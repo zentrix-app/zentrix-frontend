@@ -1,0 +1,12 @@
+{
+  "tasks": [
+    {
+      "id": "3fd1a0ee",
+      "cron": "*/10 * * * *",
+      "prompt": "Review all code changes in the zentrix-crm project at /home/verno/projects/personal/learn/zentrix/zentrix-crm. Focus on: 1) TypeScript errors from `bun run build`, 2) any new issues introduced since last check, 3) whether previous review findings are still present. Report high-priority issues (confidence >= 8/10) only. Skip if build is passing and no issues found.",
+      "createdAt": 1777649932846,
+      "recurring": true,
+      "lastFiredAt": 1777650023104
+    }
+  ]
+}
