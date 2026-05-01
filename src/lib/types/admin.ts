@@ -1,4 +1,4 @@
-import type { HmacStatus, SyncDirection, SyncStatus, EventStatus } from './domain';
+import type { HmacStatus, SyncDirection, SyncStatus } from './domain';
 
 export interface WebhookEvent {
   logId: string;

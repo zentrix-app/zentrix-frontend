@@ -8,13 +8,6 @@ interface FlowSankeyProps {
   data: FlowData;
 }
 
-const tierColors: Record<string, string> = {
-  broker: '#3b82f6',
-  f0: '#a855f7',
-  f1: '#22c55e',
-  f2: '#f97316',
-};
-
 export function FlowSankey({ data }: FlowSankeyProps) {
   const sankeyData = useMemo(() => {
     const nodeMap = new Map(data.nodes.map((n, i) => [n.id, i]));

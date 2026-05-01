@@ -2,7 +2,6 @@
 
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
-import { cn } from '@/lib/utils';
 import type { SyncOperation, SyncSummary } from '@/lib/types/admin';
 
 interface SyncBoardProps {
