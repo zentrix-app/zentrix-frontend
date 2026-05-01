@@ -6,7 +6,7 @@ import { TabNav } from '@/components/dashboard/tab-nav';
 import { TimeRangePicker } from '@/components/dashboard/time-range-picker';
 import { getDefaultTimeRange } from '@/lib/db/queries';
 import { MetricCard } from '@/components/dashboard/metric-card';
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -21,6 +21,10 @@ const queryClient = new QueryClient({
 
 const defaultRange = getDefaultTimeRange();
 
+function TimeRangePickerSkeleton() {
+  return <div className="h-10 w-[280px] animate-pulse rounded-md bg-muted" />;
+}
+
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const [timeRange] = useState(defaultRange);
 
@@ -32,7 +36,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <div className="container py-4">
               <div className="flex items-center justify-between mb-4">
                 <h1 className="text-2xl font-bold">Zentrix Flow Dashboard</h1>
-                <TimeRangePicker fromMonth={timeRange.fromMonth} toMonth={timeRange.toMonth} />
+                <Suspense fallback={<TimeRangePickerSkeleton />}>
+                  <TimeRangePicker fromMonth={timeRange.fromMonth} toMonth={timeRange.toMonth} />
+                </Suspense>
               </div>
               <TabNav />
             </div>
