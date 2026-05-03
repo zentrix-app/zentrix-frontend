@@ -18,20 +18,20 @@ export function StatsCard({ title, value, icon, description, trend }: StatsCardP
       <CardContent className="p-6">
         <div className="flex items-start justify-between">
           <div className="space-y-2">
-            <p className="text-sm font-medium text-gray-500">{title}</p>
-            <p className="text-2xl font-bold text-gray-900">{value}</p>
+            <p className="text-sm font-medium text-text-muted">{title}</p>
+            <p className="text-2xl font-bold text-text">{value}</p>
             {description && (
-              <p className="text-xs text-gray-400">{description}</p>
+              <p className="text-xs text-text-subtle">{description}</p>
             )}
             {trend && (
-              <div className={`flex items-center gap-1 text-xs ${trend.isPositive ? 'text-green-600' : 'text-red-600'}`}>
+              <div className={`flex items-center gap-1 text-xs ${trend.isPositive ? 'text-success' : 'text-danger'}`}>
                 <span>{trend.isPositive ? '↑' : '↓'}</span>
                 <span>{Math.abs(trend.value)}%</span>
               </div>
             )}
           </div>
           {icon && (
-            <div className="p-3 bg-gray-50 rounded-lg">
+            <div className="p-3 bg-surface-overlay rounded-lg">
               {icon}
             </div>
           )}

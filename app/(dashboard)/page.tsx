@@ -13,7 +13,7 @@ export default function DashboardPage() {
   if (error) {
     return (
       <div className="p-6">
-        <div className="bg-red-50 text-red-700 p-4 rounded-lg">
+        <div className="bg-danger/10 text-danger p-4 rounded-lg">
           {error}
         </div>
       </div>
@@ -23,8 +23,8 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
-        <p className="text-gray-600">Welcome back to Zentrix CRM</p>
+        <h1 className="text-2xl font-bold text-text">Dashboard</h1>
+        <p className="text-text-muted">Welcome back to Zentrix CRM</p>
       </div>
 
       {isLoading ? (
@@ -75,15 +75,15 @@ export default function DashboardPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-600">F0 (Direct)</span>
+                  <span className="text-sm text-text-muted">F0 (Direct)</span>
                   <Badge variant="success">{stats.f0Count}</Badge>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-600">F1 (Level 1)</span>
+                  <span className="text-sm text-text-muted">F1 (Level 1)</span>
                   <Badge variant="info">{stats.f1Count}</Badge>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-600">F2 (Level 2)</span>
+                  <span className="text-sm text-text-muted">F2 (Level 2)</span>
                   <Badge variant="default">{stats.f2Count}</Badge>
                 </div>
               </CardContent>
@@ -95,16 +95,16 @@ export default function DashboardPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-600">Total Referrals</span>
-                  <span className="font-medium">{stats.totalReferrals}</span>
+                  <span className="text-sm text-text-muted">Total Referrals</span>
+                  <span className="font-medium text-text">{stats.totalReferrals}</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-600">Total Earnings</span>
-                  <span className="font-medium">{formatCurrency(stats.totalEarnings)}</span>
+                  <span className="text-sm text-text-muted">Total Earnings</span>
+                  <span className="font-medium text-text">{formatCurrency(stats.totalEarnings)}</span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-600">Pending</span>
-                  <span className="font-medium">{formatCurrency(stats.pendingRebates)}</span>
+                  <span className="text-sm text-text-muted">Pending</span>
+                  <span className="font-medium text-text">{formatCurrency(stats.pendingRebates)}</span>
                 </div>
               </CardContent>
             </Card>

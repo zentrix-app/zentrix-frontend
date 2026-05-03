@@ -35,7 +35,7 @@ export default function ReferralsPage() {
   if (error) {
     return (
       <div className="p-6">
-        <div className="bg-red-50 text-red-700 p-4 rounded-lg">
+        <div className="bg-danger/10 text-danger p-4 rounded-lg">
           {error}
         </div>
       </div>
@@ -77,8 +77,8 @@ export default function ReferralsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Referrals</h1>
-        <p className="text-gray-600">Manage your F0/F1/F2 referral rebates</p>
+        <h1 className="text-2xl font-bold text-text">Referrals</h1>
+        <p className="text-text-muted">Manage your F0/F1/F2 referral rebates</p>
       </div>
 
       <Card>

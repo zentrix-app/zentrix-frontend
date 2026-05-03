@@ -46,7 +46,7 @@ export default function BalancesPage() {
   if (error) {
     return (
       <div className="p-6">
-        <div className="bg-red-50 text-red-700 p-4 rounded-lg">{error}</div>
+        <div className="bg-danger/10 text-danger p-4 rounded-lg">{error}</div>
       </div>
     );
   }
@@ -54,18 +54,18 @@ export default function BalancesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Balances</h1>
-        <p className="text-gray-600">View your balance history and withdrawals</p>
+        <h1 className="text-2xl font-bold text-text">Balances</h1>
+        <p className="text-text-muted">View your balance history and withdrawals</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <Card>
           <CardContent className="p-6">
-            <p className="text-sm font-medium text-gray-500">Pending</p>
+            <p className="text-sm font-medium text-text-muted">Pending</p>
             {isLoading ? (
               <Skeleton className="h-8 w-24 mt-1" />
             ) : (
-              <p className="text-2xl font-bold text-yellow-600 mt-1">
+              <p className="text-2xl font-bold text-warning mt-1">
                 {formatCurrency(summary?.totalPending || 0)}
               </p>
             )}
@@ -73,11 +73,11 @@ export default function BalancesPage() {
         </Card>
         <Card>
           <CardContent className="p-6">
-            <p className="text-sm font-medium text-gray-500">Approved</p>
+            <p className="text-sm font-medium text-text-muted">Approved</p>
             {isLoading ? (
               <Skeleton className="h-8 w-24 mt-1" />
             ) : (
-              <p className="text-2xl font-bold text-green-600 mt-1">
+              <p className="text-2xl font-bold text-success mt-1">
                 {formatCurrency(summary?.totalApproved || 0)}
               </p>
             )}
@@ -85,11 +85,11 @@ export default function BalancesPage() {
         </Card>
         <Card>
           <CardContent className="p-6">
-            <p className="text-sm font-medium text-gray-500">Paid</p>
+            <p className="text-sm font-medium text-text-muted">Paid</p>
             {isLoading ? (
               <Skeleton className="h-8 w-24 mt-1" />
             ) : (
-              <p className="text-2xl font-bold text-blue-600 mt-1">
+              <p className="text-2xl font-bold text-primary mt-1">
                 {formatCurrency(summary?.totalPaid || 0)}
               </p>
             )}
@@ -103,12 +103,12 @@ export default function BalancesPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           {withdrawError && (
-            <div className="p-3 bg-red-50 text-red-700 text-sm rounded-lg">
+            <div className="p-3 bg-danger/10 text-danger text-sm rounded-lg">
               {withdrawError}
             </div>
           )}
           {withdrawSuccess && (
-            <div className="p-3 bg-green-50 text-green-700 text-sm rounded-lg">
+            <div className="p-3 bg-success/10 text-success text-sm rounded-lg">
               {withdrawSuccess}
             </div>
           )}
@@ -131,7 +131,7 @@ export default function BalancesPage() {
           </div>
         </CardContent>
         <CardFooter>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-text-subtle">
             Withdrawals are processed within 2-3 business days.
           </p>
         </CardFooter>

@@ -19,7 +19,7 @@ export function DataTable<T extends { id: string | number }>({
 }: DataTableProps<T>) {
   if (data.length === 0) {
     return (
-      <div className="text-center py-12 text-gray-500">
+      <div className="text-center py-12 text-text-muted">
         {emptyMessage}
       </div>
     );
@@ -29,22 +29,22 @@ export function DataTable<T extends { id: string | number }>({
     <div className="overflow-x-auto">
       <table className="w-full">
         <thead>
-          <tr className="border-b border-gray-200">
+          <tr className="border-b border-border-subtle">
             {columns.map((col) => (
               <th
                 key={col.key}
-                className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                className="px-4 py-3 text-left text-xs font-medium text-text-muted uppercase tracking-wider"
               >
                 {col.label}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-100">
+        <tbody className="divide-y divide-border-subtle">
           {data.map((item) => (
-            <tr key={item.id} className="hover:bg-gray-50">
+            <tr key={item.id} className="hover:bg-surface-overlay">
               {columns.map((col) => (
-                <td key={col.key} className="px-4 py-3 text-sm text-gray-700">
+                <td key={col.key} className="px-4 py-3 text-sm text-text">
                   {col.render
                     ? col.render(item)
                     : (item as Record<string, unknown>)[col.key] as ReactNode}

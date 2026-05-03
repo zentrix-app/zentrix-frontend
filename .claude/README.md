@@ -12,6 +12,12 @@
 
 - **Khi muốn code gọn hơn:** Triệu hồi skill `Minimalist Refactor`.
   - _Câu lệnh:_ `Dùng skill minimal-refactor để tối ưu lại file auth.service.ts, ưu tiên dùng các decorator có sẵn của NestJS.`
+- **Khi làm việc với các thư viện cụ thể:** Dự án đã tích hợp các skill từ [Context7](https://context7.com/skills) để hỗ trợ tốt nhất cho:
+  - **Next.js 16**: `Dùng skill nextjs để tối ưu Server Components.`
+  - **React 19**: `Dùng skill react để kiểm tra patterns.`
+  - **Clerk**: `Dùng skill clerk để tích hợp Auth.`
+  - **Zustand**: `Dùng skill zustand để quản lý state.`
+  - **TailwindCSS 4**: `Dùng skill tailwindcss để viết CSS.`
 - **Khi chỉnh sửa xong:** Hệ thống sẽ **tự động chạy ESLint Fix** (nhờ hooks), bạn không cần chạy `npm run lint` thủ công.
 
 ### 🐛 Sửa lỗi (Debugging)

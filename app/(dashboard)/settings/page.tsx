@@ -24,8 +24,8 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
-        <p className="text-gray-600">Manage your account settings</p>
+        <h1 className="text-2xl font-bold text-text">Settings</h1>
+        <p className="text-text-muted">Manage your account settings</p>
       </div>
 
       <Card>
@@ -34,7 +34,7 @@ export default function SettingsPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           {success && (
-            <div className="p-3 bg-green-50 text-green-700 text-sm rounded-lg">
+            <div className="p-3 bg-success/10 text-success text-sm rounded-lg">
               {success}
             </div>
           )}
@@ -48,7 +48,7 @@ export default function SettingsPage() {
             label="Email"
             value={user?.email || ''}
             disabled
-            className="bg-gray-100"
+            className="bg-surface"
           />
           <Button onClick={handleSave} isLoading={isSaving}>
             Save Changes
@@ -61,7 +61,7 @@ export default function SettingsPage() {
           <CardTitle>Security</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-text-muted">
             Manage your password and security settings through Clerk.
           </p>
           <Button variant="outline">Change Password</Button>
