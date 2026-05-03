@@ -17,13 +17,13 @@ Xây dựng frontend architecture cho zentrix-crm đảm bảo separation of con
 ## Project Structure
 
 ```
-├── app/                          # Next.js App Router
-│   ├── (auth)/                   # Auth group (no sidebar)
-│   │   ├── login/page.tsx
-│   │   ├── register/page.tsx
-│   │   └── layout.tsx
-│   ├── (dashboard)/              # Dashboard group (with sidebar)
-│   │   ├── layout.tsx
+app/                          # Next.js App Router
+├── (auth)/                   # Auth group (no sidebar)
+│   ├── login/page.tsx
+│   ├── register/page.tsx
+│   └── layout.tsx
+├── (dashboard)/              # Dashboard group (with sidebar)
+│   ├── layout.tsx
 │   │   ├── page.tsx              # Dashboard home
 │   │   ├── referrals/page.tsx
 │   │   ├── balances/page.tsx
@@ -31,7 +31,7 @@ Xây dựng frontend architecture cho zentrix-crm đảm bảo separation of con
 │   ├── not-found.tsx             # Root 404
 │   ├── loading.tsx              # Root loading skeleton
 │   └── layout.tsx               # Root layout
-├── components/
+components/
 │   ├── ui/                      # Base UI primitives
 │   │   ├── button.tsx
 │   │   ├── input.tsx
@@ -46,7 +46,7 @@ Xây dựng frontend architecture cho zentrix-crm đảm bảo separation of con
 │       ├── header.tsx
 │       ├── stats-card.tsx
 │       └── data-table.tsx
-├── lib/
+lib/
 │   ├── services/                # API services
 │   │   ├── auth-service.ts
 │   │   ├── user-service.ts
@@ -61,7 +61,7 @@ Xây dựng frontend architecture cho zentrix-crm đảm bảo separation of con
 │   └── utils/                   # Utilities
 │       ├── format-currency.ts
 │       └── date-utils.ts
-└── types/                       # TypeScript types
+types/
     ├── auth.ts
     ├── user.ts
     └── rebate.ts
@@ -93,19 +93,17 @@ Xây dựng frontend architecture cho zentrix-crm đảm bảo separation of con
 - `/not-found` - 404 page
 - `/loading` - Global loading skeleton
 
-## Implementation Status
+## Implementation Order
 
-| Step | Task | Status |
-|------|------|--------|
-| 1 | TypeScript types (auth, user, rebate) | ✅ Done |
-| 2 | lib/services (auth-service, user-service, rebate-service) | ✅ Done |
-| 3 | lib/hooks (useAuth, useRebates, useDashboardStats) | ✅ Done |
-| 4 | lib/stores (auth-store, ui-store) | ✅ Done |
-| 5 | components/ui (button, input, card, badge, skeleton) | ✅ Done |
-| 6 | components/forms (login-form, register-form) | ✅ Done |
-| 7 | components/dashboard (sidebar, header, stats-card, data-table) | ✅ Done |
-| 8 | pages & layouts (auth, dashboard, not-found, loading) | ✅ Done |
-| 9 | Clerk integration | ⏳ Pending |
+1. TypeScript types (auth, user, rebate) - ✅ Done
+2. lib/services (API layer) - ✅ Done
+3. lib/hooks (useAuth, useRebates, useDashboardStats) - ✅ Done
+4. lib/stores (auth-store, ui-store) - ✅ Done
+5. components/ui (button, input, card, badge, skeleton) - ⏳ Pending
+6. components/forms (login-form, register-form) - ⏳ Pending
+7. components/dashboard (sidebar, header, stats-card) - ⏳ Pending
+8. pages & layouts - ⏳ Pending
+9. Clerk integration - ⏳ Pending
 
 ## Clerk Setup
 
