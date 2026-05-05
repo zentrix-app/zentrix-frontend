@@ -20,7 +20,7 @@ export function Header({ title, description, actions }: HeaderProps) {
           <Sheet>
             <SheetTrigger
               render={
-                <Button variant="ghost" size="icon" className="shrink-0">
+                <Button variant="ghost" size="icon" className="shrink-0 md:hidden">
                   <Menu className="size-5" />
                   <span className="sr-only">Toggle sidebar</span>
                 </Button>
