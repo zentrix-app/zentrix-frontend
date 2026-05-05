@@ -18,6 +18,9 @@ const ibmPlexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: 'Zentrix CRM',
   description: 'Premium high-performance CRM',
+  icons: {
+    icon: '/icon.png',
+  },
 };
 
 export default function RootLayout({
