@@ -6,6 +6,7 @@ interface Slide {
   title: string;
   subtitle: string;
   bullets: string[];
+  color: string;
 }
 
 const SLIDES: Slide[] = [
@@ -13,177 +14,191 @@ const SLIDES: Slide[] = [
     title: 'Track Every Referral, Zero Leakage',
     subtitle: 'Real-time tracking that captures every opportunity',
     bullets: ['Automated referral attribution', 'Multi-tier partner support', 'Instant referral notifications'],
+    color: '#0C5CAB', // Primary blue
   },
   {
     title: 'Automate Your Rebate Calculations',
     subtitle: 'Rule-based tiers that eliminate manual work',
     bullets: ['Customizable rebate tiers', 'Instant adjustments', 'Full audit trail'],
+    color: '#10b981', // Success green
   },
   {
     title: 'Insights That Drive Growth',
     subtitle: 'Analytics that help you scale smarter',
     bullets: ['Performance dashboards', 'Trend analysis', 'Export-ready reports'],
+    color: '#f59e0b', // Warning orange
   },
   {
     title: 'Built for Teams That Move Fast',
     subtitle: 'Collaboration tools that keep everyone aligned',
     bullets: ['Role-based access control', 'Team activity feed', 'Slack & email alerts'],
+    color: '#8b5cf6', // Purple
   },
 ];
 
-function useSlideCycle(autoAdvanceMs = 5000) {
+export function LoginHero() {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [isTransitioning, setIsTransitioning] = useState(false);
+  const [isShuffling, setIsShuffling] = useState(false);
+  const [direction, setDirection] = useState(1);
 
-  const next = useCallback(() => {
-    setIsTransitioning(true);
+  const handleNext = useCallback(() => {
+    if (isShuffling) return;
+    setIsShuffling(true);
+    setDirection(1);
     setTimeout(() => {
-      setCurrentIndex((i) => (i + 1) % SLIDES.length);
-      setIsTransitioning(false);
-    }, 300);
-  }, []);
+      setCurrentIndex((prev) => (prev + 1) % SLIDES.length);
+      setIsShuffling(false);
+    }, 400);
+  }, [isShuffling]);
 
-  const prev = useCallback(() => {
-    setIsTransitioning(true);
+  const handlePrev = useCallback(() => {
+    if (isShuffling) return;
+    setIsShuffling(true);
+    setDirection(-1);
     setTimeout(() => {
-      setCurrentIndex((i) => (i - 1 + SLIDES.length) % SLIDES.length);
-      setIsTransitioning(false);
-    }, 300);
-  }, []);
+      setCurrentIndex((prev) => (prev - 1 + SLIDES.length) % SLIDES.length);
+      setIsShuffling(false);
+    }, 400);
+  }, [isShuffling]);
 
   useEffect(() => {
-    const interval = setInterval(next, autoAdvanceMs);
+    const interval = setInterval(handleNext, 6000);
     return () => clearInterval(interval);
-  }, [next, autoAdvanceMs]);
-
-  return { currentIndex, isTransitioning, next, prev };
-}
-
-export function LoginHero() {
-  const { currentIndex, isTransitioning, next } = useSlideCycle(5000);
-  const slide = SLIDES[currentIndex];
+  }, [handleNext]);
 
   return (
-    <div className="relative w-full h-full overflow-hidden bg-surface">
-      {/* Layer 0: Background gradient blobs */}
-      <div className="absolute inset-0 z-0">
+    <div className="relative w-full h-full overflow-hidden bg-[#fbfaf8] flex flex-col items-center justify-center p-8 lg:p-12">
+      {/* Background Effects (Subtle for light mode) */}
+      <div className="absolute inset-0 z-0 overflow-hidden">
         <div
-          className="absolute top-[-20%] left-[-10%] w-[60%] h-[60%] rounded-full opacity-10 animate-blob-drift"
-          style={{
-            background: 'radial-gradient(circle, rgba(12,92,171,0.4) 0%, transparent 70%)',
-          }}
+          className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full opacity-[0.03] animate-blob-drift"
+          style={{ background: 'radial-gradient(circle, #0C5CAB 0%, transparent 70%)' }}
         />
         <div
-          className="absolute bottom-[-10%] right-[-5%] w-[50%] h-[50%] rounded-full opacity-10 animate-blob-drift"
-          style={{
-            background: 'radial-gradient(circle, rgba(16,185,129,0.3) 0%, transparent 70%)',
-            animationDelay: '-7s',
-          }}
-        />
-        <div
-          className="absolute top-[40%] left-[20%] w-[40%] h-[40%] rounded-full opacity-5 animate-blob-drift"
-          style={{
-            background: 'radial-gradient(circle, rgba(245,158,11,0.4) 0%, transparent 70%)',
-            animationDelay: '-14s',
-          }}
+          className="absolute bottom-[-10%] right-[-5%] w-[40%] h-[40%] rounded-full opacity-[0.03] animate-blob-drift"
+          style={{ background: 'radial-gradient(circle, #10b981 0%, transparent 70%)', animationDelay: '-7s' }}
         />
       </div>
 
-      {/* Layer 1: Subtle grid pattern */}
+      {/* Grid Pattern */}
       <div
-        className="absolute inset-0 z-10 opacity-[0.03] animate-grid-fade"
+        className="absolute inset-0 z-10 opacity-[0.01]"
         style={{
-          backgroundImage: `
-            linear-gradient(rgba(250,250,250,0.1) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(250,250,250,0.1) 1px, transparent 1px)
-          `,
+          backgroundImage: `linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px)`,
           backgroundSize: '40px 40px',
         }}
       />
 
-      {/* Layer 2: Floating decorative shapes */}
-      <div className="absolute inset-0 z-20 pointer-events-none">
-        {/* Circle top-right */}
-        <div
-          className="absolute top-[15%] right-[15%] w-32 h-32 rounded-full border border-primary/10 animate-float-slow"
-          style={{ animationDelay: '0s' }}
-        />
-        {/* Square mid-left */}
-        <div
-          className="absolute top-[35%] left-[8%] w-20 h-20 rounded-lg border border-success/10 rotate-45 animate-float-medium"
-          style={{ animationDelay: '-2s' }}
-        />
-        {/* Small circle bottom */}
-        <div
-          className="absolute bottom-[25%] right-[25%] w-16 h-16 rounded-full bg-warning/5 animate-float-fast"
-          style={{ animationDelay: '-1s' }}
-        />
-        {/* Ring */}
-        <div
-          className="absolute top-[60%] left-[15%] w-24 h-24 rounded-full border border-primary/5 animate-float-slow"
-          style={{ animationDelay: '-4s' }}
-        />
-        {/* Dot cluster */}
-        <div className="absolute top-[20%] left-[30%] flex gap-2 animate-float-medium">
-          <div className="w-2 h-2 rounded-full bg-primary/20" />
-          <div className="w-2 h-2 rounded-full bg-success/20" />
-          <div className="w-2 h-2 rounded-full bg-warning/20" />
-        </div>
+      {/* 3D Stacked Cards Container */}
+      <div className="relative z-30 w-full max-w-sm h-[380px] perspective-[1200px]">
+        {SLIDES.map((slide, index) => {
+          let offset = (index - currentIndex + SLIDES.length) % SLIDES.length;
+          
+          const isTop = offset === 0;
+          const isBeingShuffled = isTop && isShuffling;
+          
+          const zIndex = SLIDES.length - offset;
+          const scale = 1 - offset * 0.04;
+          const translateX = offset * 12; 
+          const translateY = offset * -12; 
+          const translateZ = offset * -30; 
+          const opacity = 1 - offset * 0.15;
+
+          return (
+            <div
+              key={index}
+              className={`absolute inset-0 w-full h-full rounded-3xl border border-[#d2d2d7]/50 bg-white p-8 shadow-[0_8px_40px_rgba(0,0,0,0.04)] transition-all duration-500 ease-out flex flex-col justify-between
+                ${isBeingShuffled ? (direction > 0 ? 'translate-x-[110%] rotate-[15deg] opacity-0' : 'translate-x-[-110%] rotate-[-15deg] opacity-0') : ''}
+              `}
+              style={{
+                zIndex,
+                transform: `translate3d(${translateX}px, ${translateY}px, ${translateZ}px) scale(${scale})`,
+                opacity: opacity < 0 ? 0 : opacity,
+                pointerEvents: isTop ? 'auto' : 'none',
+                borderColor: isTop ? `${slide.color}33` : '#d2d2d733',
+              }}
+            >
+              <div>
+                <div className="flex items-center gap-2 mb-6">
+                  <div 
+                    className="w-9 h-9 rounded-xl flex items-center justify-center text-base font-bold"
+                    style={{ backgroundColor: `${slide.color}11`, color: slide.color }}
+                  >
+                    {index + 1}
+                  </div>
+                  <div className="h-px flex-1 bg-[#d2d2d7]/30" />
+                </div>
+
+                <h3 className="text-2xl font-bold text-[#1d1d1f] mb-3 leading-tight tracking-tight">
+                  {slide.title}
+                </h3>
+                <p className="text-[#6e6e73] text-sm mb-6 leading-relaxed">
+                  {slide.subtitle}
+                </p>
+
+                <ul className="space-y-3">
+                  {slide.bullets.map((bullet, i) => (
+                    <li key={i} className="flex items-start gap-3 text-sm text-[#86868b]">
+                      <span className="mt-1.5 w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ backgroundColor: slide.color }} />
+                      {bullet}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="mt-auto pt-6 flex items-center justify-between">
+                <span className="text-[10px] uppercase tracking-[0.15em] text-[#86868b] font-bold">
+                  Zentrix Onboarding
+                </span>
+                <div className="flex gap-1">
+                  {[...Array(3)].map((_, i) => (
+                    <div key={i} className="w-1 h-1 rounded-full bg-[#d2d2d7]" />
+                  ))}
+                </div>
+              </div>
+            </div>
+          );
+        })}
       </div>
 
-      {/* Layer 3: Content area */}
-      <div className="relative z-30 flex flex-col justify-center h-full px-12 lg:px-16 max-w-xl">
-        {/* Slide content */}
-        <div
-          className={`transition-all duration-300 ${
-            isTransitioning ? 'opacity-0 translate-x-[-24px]' : 'opacity-100 translate-x-0'
-          }`}
-        >
-          {/* Slide number indicator */}
-          <div className="text-xs font-medium text-text-subtle mb-4 tracking-widest uppercase">
-            {String(currentIndex + 1).padStart(2, '0')} / {String(SLIDES.length).padStart(2, '0')}
-          </div>
-
-          {/* Title */}
-          <h2 className="text-3xl lg:text-4xl font-bold text-text leading-tight mb-3">
-            {slide.title}
-          </h2>
-
-          {/* Subtitle */}
-          <p className="text-base text-text-muted mb-6">{slide.subtitle}</p>
-
-          {/* Bullets */}
-          <ul className="space-y-3">
-            {slide.bullets.map((bullet, i) => (
-              <li key={i} className="flex items-center gap-3 text-sm text-text-muted">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary flex-shrink-0" />
-                {bullet}
-              </li>
-            ))}
-          </ul>
+      {/* Controls & Slider */}
+      <div className="relative z-40 mt-12 w-full max-w-sm flex flex-col items-center gap-6">
+        {/* Custom Slider */}
+        <div className="relative w-full h-1 bg-[#d2d2d7]/40 rounded-full group cursor-pointer overflow-hidden">
+          <div 
+            className="absolute h-full bg-primary rounded-full transition-all duration-500 ease-out"
+            style={{ width: `${((currentIndex + 1) / SLIDES.length) * 100}%` }}
+          />
+          <input 
+            type="range"
+            min="0"
+            max={SLIDES.length - 1}
+            value={currentIndex}
+            onChange={(e) => {
+              const nextVal = parseInt(e.target.value);
+              if (nextVal !== currentIndex) {
+                setDirection(nextVal > currentIndex ? 1 : -1);
+                setCurrentIndex(nextVal);
+              }
+            }}
+            className="absolute inset-0 w-full opacity-0 cursor-pointer h-4 -top-1.5"
+          />
         </div>
 
-        {/* Dot indicators */}
-        <div className="flex items-center gap-2 mt-10">
+        {/* Navigation Dots */}
+        <div className="flex gap-2.5">
           {SLIDES.map((_, i) => (
             <button
               key={i}
-              onClick={() => next()}
-              className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                i === currentIndex
-                  ? 'bg-primary w-6 animate-dot-pulse'
-                  : 'bg-text-subtle/40 hover:bg-text-subtle/60'
+              onClick={() => {
+                setDirection(i > currentIndex ? 1 : -1);
+                setCurrentIndex(i);
+              }}
+              className={`h-1.5 rounded-full transition-all duration-500 ${
+                i === currentIndex ? 'bg-[#1d1d1f] w-8' : 'bg-[#d2d2d7] w-1.5 hover:bg-[#86868b]'
               }`}
-              aria-label={`Go to slide ${i + 1}`}
             />
           ))}
-        </div>
-
-        {/* Bottom tagline */}
-        <div className="absolute bottom-8 left-12 lg:left-16">
-          <p className="text-xs text-text-subtle">
-            Zentrix CRM — Cloud-based referral & rebate management
-          </p>
         </div>
       </div>
     </div>

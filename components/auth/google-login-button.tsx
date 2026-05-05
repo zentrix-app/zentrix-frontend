@@ -1,45 +1,79 @@
 'use client';
 
-import { SignIn } from '@clerk/nextjs';
+import { SignIn, SignUp } from '@clerk/nextjs';
 
-export function GoogleLoginButton() {
+interface GoogleLoginButtonProps {
+  mode?: 'sign-in' | 'sign-up';
+}
+
+export function GoogleLoginButton({ mode = 'sign-in' }: GoogleLoginButtonProps) {
+  const commonProps = {
+    layout: {
+      logoPlacement: 'none' as const,
+      showOptionalFields: false,
+      socialButtonsPlacement: 'top' as const,
+      socialButtonsVariant: 'blockButton' as const,
+    },
+    appearance: {
+      variables: {
+        colorBackground: 'transparent',
+        colorInputBackground: '#ffffff',
+        colorInputText: '#1d1d1f',
+        colorText: '#1d1d1f',
+        colorTextSecondary: '#6e6e73',
+        colorPlaceholderText: '#86868b',
+        colorPrimary: '#0C5CAB',
+        borderRadius: '12px',
+        fontFamily: 'Inter, system-ui, sans-serif',
+      },
+      elements: {
+        rootBox: 'w-full bg-transparent shadow-none',
+        card: 'bg-transparent shadow-none border-none p-0 w-full overflow-visible',
+        main: 'bg-transparent shadow-none p-0 gap-4',
+        header: 'hidden',
+        headerTitle: 'hidden',
+        headerSubtitle: 'hidden',
+        socialButtonsBlockButton: 'bg-white border border-[#d2d2d7] hover:bg-[#f5f5f7] hover:border-[#86868b] text-[#1d1d1f] rounded-xl transition-all py-3.5 shadow-sm h-12',
+        socialButtonsBlockButtonText: 'text-[#1d1d1f] font-semibold text-base',
+        socialButtonsProviderIcon: 'w-5 h-5',
+        dividerRow: 'hidden',
+        dividerLine: 'hidden',
+        dividerText: 'hidden',
+        formFieldRoot: 'hidden',
+        formButtonPrimary: 'hidden',
+        footer: 'hidden !important',
+        footerAction: 'hidden !important',
+        footerActionLink: 'hidden !important',
+        identityPreview: 'hidden',
+        identityPreviewText: 'hidden',
+        identityPreviewEditButton: 'hidden',
+        internal: 'hidden !important',
+      },
+    },
+  };
+
   return (
-    <SignIn
-      routing="path"
-      path="/login"
-      signUpUrl="/register"
-      fallbackRedirectUrl="/"
-      appearance={{
-        variables: {
-          colorBackground: '#111113',
-          colorInputBackground: '#18181b',
-          colorInputText: '#fafafa',
-          colorText: '#fafafa',
-          colorTextSecondary: '#a1a1aa',
-          colorPlaceholderText: '#71717a',
-          colorPrimary: '#0C5CAB',
-          borderRadius: '10px',
-          fontFamily: 'IBM Plex Sans, system-ui, sans-serif',
-        },
-        elements: {
-          card: 'bg-surface-raised border border-border shadow-none rounded-2xl',
-          headerTitle: 'hidden',
-          headerSubtitle: 'hidden',
-          formButtonPrimary: 'bg-primary hover:bg-primary-hover text-white font-medium py-3 rounded-lg transition-colors',
-          socialButtonsBlockButton: 'bg-surface-overlay border border-border hover:bg-border text-text rounded-lg transition-colors',
-          socialButtonsBlockButtonText: 'text-text font-medium',
-          dividerLine: 'bg-border',
-          dividerText: 'text-text-subtle text-xs',
-          formFieldInput: 'bg-surface-overlay border border-border text-text rounded-lg focus:border-primary transition-colors',
-          formFieldLabel: 'text-text-muted text-xs font-medium mb-1',
-          footerActionLink: 'text-primary hover:text-primary-hover text-sm',
-          identityPreviewText: 'text-text text-sm',
-          identityPreviewEditButton: 'text-primary text-sm hover:text-primary-hover',
-          formFieldRoot: 'mb-4',
-          formFieldInputWrapper: 'mt-1',
-          otpCodeFieldInput: 'bg-surface-overlay border border-border text-text rounded-lg',
-        },
-      }}
-    />
+    <div className="w-full">
+      <style>{`
+        .cl-footer, 
+        .cl-internal-ph726s, 
+        .cl-internal-1dauvpw,
+        .cl-internal-18u80d9,
+        .cl-internal-488p4l { 
+          display: none !important; 
+        }
+        .cl-card, .cl-rootBox, .cl-main {
+          background: transparent !important;
+          box-shadow: none !important;
+          border: none !important;
+        }
+      `}</style>
+      
+      {mode === 'sign-in' ? (
+        <SignIn {...commonProps} path="/login" signUpUrl="/register" fallbackRedirectUrl="/" />
+      ) : (
+        <SignUp {...commonProps} path="/register" signInUrl="/login" fallbackRedirectUrl="/" />
+      )}
+    </div>
   );
 }
