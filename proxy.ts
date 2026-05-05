@@ -1,6 +1,8 @@
 import { clerkMiddleware } from '@clerk/nextjs/server';
 
-export default clerkMiddleware();
+const clerkMiddlewareHandler = clerkMiddleware();
+
+export default clerkMiddlewareHandler;
 
 export const config = {
   matcher: ['/dashboard/:path*'],
