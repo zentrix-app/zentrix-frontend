@@ -1,32 +1,30 @@
 'use client';
 
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
+import { BOTTOM_NAV_ITEMS, NAV_ITEMS } from '@/lib/constants/routes';
+import { cn } from '@/lib/utils';
+import { UserButton, useClerk } from '@clerk/nextjs';
+import {
+  BarChart3,
+  Building2,
+  FileText,
+  LayoutDashboard,
+  LogOut,
+  Settings,
+  Users,
+} from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { cn } from '@/lib/utils';
-import {
+
+const iconMap = {
   LayoutDashboard,
   Users,
   Building2,
   FileText,
   BarChart3,
   Settings,
-  ChevronLeft,
-  LogOut,
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Separator } from '@/components/ui/separator';
-import { useClerk, UserButton } from '@clerk/nextjs';
-
-const navItems = [
-  { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-  { label: 'Contacts', href: '/dashboard/contacts', icon: Users },
-  { label: 'Companies', href: '/dashboard/companies', icon: Building2 },
-  { label: 'Deals', href: '/dashboard/deals', icon: FileText },
-  { label: 'Analytics', href: '/dashboard/analytics', icon: BarChart3 },
-];
-
-const bottomNavItems = [{ label: 'Settings', href: '/dashboard/settings', icon: Settings }];
+} as const;
 
 export function Sidebar() {
   const pathname = usePathname();
@@ -46,8 +44,9 @@ export function Sidebar() {
 
       {/* Main Nav */}
       <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-        {navItems.map((item) => {
+        {NAV_ITEMS.map((item) => {
           const isActive = pathname === item.href;
+          const Icon = iconMap[item.icon as keyof typeof iconMap];
           return (
             <Link key={item.href} href={item.href}>
               <Button
@@ -59,7 +58,7 @@ export function Sidebar() {
                     : 'text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground'
                 )}
               >
-                <item.icon className="size-4 shrink-0" />
+                <Icon className="size-4 shrink-0" />
                 {item.label}
               </Button>
             </Link>
@@ -71,8 +70,9 @@ export function Sidebar() {
 
       {/* Bottom Nav */}
       <div className="px-3 py-4 space-y-1">
-        {bottomNavItems.map((item) => {
+        {BOTTOM_NAV_ITEMS.map((item) => {
           const isActive = pathname === item.href;
+          const Icon = iconMap[item.icon as keyof typeof iconMap];
           return (
             <Link key={item.href} href={item.href}>
               <Button
@@ -84,7 +84,7 @@ export function Sidebar() {
                     : 'text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground'
                 )}
               >
-                <item.icon className="size-4 shrink-0" />
+                <Icon className="size-4 shrink-0" />
                 {item.label}
               </Button>
             </Link>

@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { useSignIn } from '@clerk/nextjs/legacy';
 import { useRouter } from 'next/navigation';
+import { ROUTES } from '@/lib/constants/routes';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -15,7 +16,7 @@ interface CustomSignInProps {
 }
 
 export default function CustomSignIn({
-  redirectUrl = '/dashboard',
+  redirectUrl = ROUTES.DASHBOARD,
   onSuccess,
   onError,
 }: CustomSignInProps) {
