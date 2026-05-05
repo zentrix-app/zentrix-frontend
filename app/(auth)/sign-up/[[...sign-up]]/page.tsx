@@ -1,7 +1,9 @@
-// Minimal stub — Clerk needs <SignUp> mounted for OAuth flow.
-// Disable Google for sign-up in Clerk Dashboard so this page shows no providers.
-import { SignUp } from '@clerk/nextjs';
+import CustomSignIn from '@/components/auth/CustomSignIn';
 
 export default function SignUpPage() {
-  return <SignUp />;
+  return (
+    <div className="flex min-h-screen items-center justify-center p-4">
+      <CustomSignIn />
+    </div>
+  );
 }
