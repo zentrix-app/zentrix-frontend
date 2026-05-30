@@ -1,149 +1,173 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useState, useEffect } from 'react';
+import { useUser } from '@clerk/nextjs';
 import PageContainer from '@/components/layout/page-container';
 import { Icons } from '@/components/icons';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue
-} from '@/components/ui/select';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription
-} from '@/components/ui/dialog';
-import { LinkUidContent } from '@/features/rebate/components/link-uid-content';
-import { cn } from '@/lib/utils';
+import { ExchangeCards, exchangesData } from '@/features/rebate/components/exchange-cards';
+import { TreeDiagram } from '@/features/rebate/components/tree-diagram';
+import { LeftMetrics } from '@/features/rebate/components/left-metrics';
+import { ReferralLinkForm } from '@/features/rebate/components/referral-link-form';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 export default function RebateListPage() {
-  const router = useRouter();
-  const [activeStatus, setActiveStatus] = useState('all');
-  const [selectedExchange, setSelectedExchange] = useState('all');
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const { user } = useUser();
+  const [selectedExchangeId, setSelectedExchangeId] = useState<string | null>(null);
+  const [selectedNodeId, setSelectedNodeId] = useState<string | undefined>(undefined);
+  const [selectedNodeLabel, setSelectedNodeLabel] = useState<string | undefined>(undefined);
+  const [f2LinkedCode, setF2LinkedCode] = useState<string | null>(null);
 
-  const handleOpenModal = () => {
-    setIsModalOpen(true);
+  // Extract Clerk User Tier
+  const tier = (user?.publicMetadata?.tier as 'F0' | 'F1' | 'F2') || 'F2';
+
+  // Load linked referral code from localStorage on mount (for demo)
+  useEffect(() => {
+    const savedCode = localStorage.getItem('zentrix_f2_referral_code');
+    if (savedCode) {
+      setF2LinkedCode(savedCode);
+    }
+  }, []);
+
+  // Handle Exchange Selector with View Transitions API support
+  const handleSelectExchange = (id: string) => {
+    const action = () => {
+      setSelectedExchangeId(id);
+      // Reset selected nodes when changing exchange
+      setSelectedNodeId(undefined);
+      setSelectedNodeLabel(undefined);
+    };
+
+    if (typeof document !== 'undefined' && (document as any).startViewTransition) {
+      (document as any).startViewTransition(action);
+    } else {
+      action();
+    }
+  };
+
+  const handleBackToList = () => {
+    const action = () => {
+      setSelectedExchangeId(null);
+    };
+
+    if (typeof document !== 'undefined' && (document as any).startViewTransition) {
+      (document as any).startViewTransition(action);
+    } else {
+      action();
+    }
+  };
+
+  const handleLinkSuccess = (code: string) => {
+    setF2LinkedCode(code);
   };
 
   return (
     <PageContainer
-      pageTitle='Quản Lý Tài Khoản'
-      pageDescription='Kết nối và quản lý tài khoản sàn giao dịch của bạn'
-      pageHeaderAction={
-        <Button
-          onClick={handleOpenModal}
-          className='bg-primary hover:bg-primary/90 text-primary-foreground font-bold gap-2 rounded-xl px-5'
-        >
-          <Icons.add className='size-5' />
-          Kết Nối Sàn Mới
-        </Button>
+      pageTitle='Sàn Manager'
+      pageDescription={
+        selectedExchangeId
+          ? `Đang theo dõi chi nhánh sàn ${selectedExchangeId.toUpperCase()}`
+          : 'Quản lý phân cấp đại lý, theo dõi volume giao dịch và tỷ lệ giao kèo'
       }
     >
-      <div className='flex flex-col gap-6'>
-        {/* Filters and Tabs Row */}
-        <div className='flex flex-col lg:flex-row items-start lg:items-end justify-between gap-4 border-b border-border/50 pb-0'>
-          <Tabs value={activeStatus} onValueChange={setActiveStatus} className='w-full lg:w-auto'>
-            <TabsList className='bg-transparent p-0 h-auto gap-8 w-full lg:w-auto justify-start rounded-none border-none'>
-              <TabsTrigger
-                value='all'
-                className='rounded-none border-b-2 border-transparent px-0 py-3 data-[state=active]:border-primary data-[state=active]:text-primary text-muted-foreground hover:text-foreground text-sm font-medium transition-all shadow-none bg-transparent data-[state=active]:bg-transparent'
-              >
-                Tất Cả
-              </TabsTrigger>
-              <TabsTrigger
-                value='active'
-                className='rounded-none border-b-2 border-transparent px-0 py-3 data-[state=active]:border-primary data-[state=active]:text-primary text-muted-foreground hover:text-foreground text-sm font-medium transition-all shadow-none bg-transparent data-[state=active]:bg-transparent'
-              >
-                Đang Hoạt Động
-              </TabsTrigger>
-              <TabsTrigger
-                value='pending'
-                className='rounded-none border-b-2 border-transparent px-0 py-3 data-[state=active]:border-primary data-[state=active]:text-primary text-muted-foreground hover:text-foreground text-sm font-medium transition-all shadow-none bg-transparent data-[state=active]:bg-transparent'
-              >
-                Đang Chờ
-              </TabsTrigger>
-              <TabsTrigger
-                value='rejected'
-                className='rounded-none border-b-2 border-transparent px-0 py-3 data-[state=active]:border-primary data-[state=active]:text-primary text-muted-foreground hover:text-foreground text-sm font-medium transition-all shadow-none bg-transparent data-[state=active]:bg-transparent'
-              >
-                Từ Chối
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
+      <div className='flex flex-col gap-6 w-full max-w-6xl mx-auto'>
+        {/* State 1: Initial Selection Grid */}
+        {!selectedExchangeId ? (
+          <div className='space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300'>
+            <div className='flex items-center justify-between'>
+              <h3 className='text-lg font-black tracking-tight text-foreground'>
+                Chọn sàn giao dịch của bạn
+              </h3>
+            </div>
 
-          <div className='flex items-center gap-3 pb-2'>
-            <span className='text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest'>
-              Lọc theo sàn:
-            </span>
-            <Select value={selectedExchange} onValueChange={setSelectedExchange}>
-              <SelectTrigger className='w-[140px] bg-muted/40 border-none hover:bg-muted/60 transition-colors rounded-lg h-8 text-[11px] font-bold shadow-none focus:ring-0'>
-                <SelectValue placeholder='Tất Cả Sàn' />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value='all'>Tất Cả Sàn</SelectItem>
-                <SelectItem value='exness'>Exness</SelectItem>
-                <SelectItem value='hfm'>HFM</SelectItem>
-                <SelectItem value='vantage'>Vantage</SelectItem>
-                <SelectItem value='xm'>XM</SelectItem>
-              </SelectContent>
-            </Select>
+            <ExchangeCards
+              onSelect={handleSelectExchange}
+              selectedId={selectedExchangeId || undefined}
+              tier={tier}
+            />
           </div>
-        </div>
+        ) : (
+          /* State 2: Activated Detail State */
+          <div className='space-y-6 animate-in fade-in duration-300'>
+            {/* Control sub-header */}
+            <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/40 pb-4'>
+              <Button
+                variant='ghost'
+                onClick={handleBackToList}
+                className='w-fit h-10 px-4 font-bold rounded-xl flex items-center gap-2 hover:bg-muted/40 transition-all active:scale-95 text-muted-foreground hover:text-foreground shrink-0'
+              >
+                <Icons.chevronLeft className='size-5' />
+                Quay lại danh sách sàn
+              </Button>
 
-        {/* Main Content Area - Empty State */}
-        <Card className='bg-card/50 border-border shadow-2xl min-h-[450px] flex items-center justify-center rounded-3xl overflow-hidden'>
-          <CardContent className='flex flex-col items-center text-center p-12 max-w-md'>
-            <div className='relative group'>
-              <div className='absolute -inset-1 bg-primary/20 rounded-2xl blur-lg group-hover:bg-primary/30 transition-all opacity-0 group-hover:opacity-100' />
-              <div className='relative size-20 rounded-2xl bg-muted/50 border border-border flex items-center justify-center mb-8 text-muted-foreground transition-transform group-hover:scale-110'>
-                <Icons.wallet className='size-10 opacity-80' />
+              <div className='flex items-center gap-3 bg-muted/20 border border-border/50 py-1.5 px-4 rounded-xl text-xs font-bold text-muted-foreground'>
+                <span>ĐẠI LÝ ĐANG ĐĂNG NHẬP: </span>
+                <span className='text-primary font-black uppercase tracking-wider'>{tier}</span>
               </div>
             </div>
-            <h3 className='text-2xl font-black mb-3 tracking-tight'>Chưa Có Sàn Nào</h3>
-            <p className='text-muted-foreground mb-10 text-sm leading-relaxed'>
-              Kết nối sàn đầu tiên của bạn để bắt đầu nhận hoàn phí tự động và minh bạch từ hệ
-              thống.
-            </p>
-            <Button
-              onClick={handleOpenModal}
-              className='bg-primary hover:bg-primary/90 text-primary-foreground font-black gap-3 px-10 py-7 rounded-2xl text-base shadow-lg shadow-primary/20 transition-all hover:scale-[1.02] active:scale-[0.98]'
-            >
-              <Icons.add className='size-6' />
-              Kết Nối Sàn Mới
-            </Button>
-          </CardContent>
-        </Card>
+
+            {/* Logical splitting by user role */}
+            {tier === 'F2' && !f2LinkedCode ? (
+              /* F2 not linked yet: Referral Form */
+              <div className='py-8 animate-in zoom-in-95 duration-500'>
+                <ReferralLinkForm onLinkSuccess={handleLinkSuccess} />
+              </div>
+            ) : (
+              /* Active analysis flow (F0, F1 or linked F2) */
+              <div className='grid grid-cols-1 lg:grid-cols-12 gap-6 items-start'>
+                {/* Left Column: Stats & Transaction reports */}
+                <div className={tier === 'F2' ? 'lg:col-span-12' : 'lg:col-span-6'}>
+                  <LeftMetrics
+                    tier={tier}
+                    selectedNodeId={selectedNodeId}
+                    selectedNodeLabel={selectedNodeLabel}
+                    selectedExchangeId={selectedExchangeId}
+                  />
+                </div>
+
+                {/* Right Column: React Flow Graph Diagram (F0, F1 only) */}
+                {tier !== 'F2' && (
+                  <div className='lg:col-span-6 space-y-4'>
+                    <TreeDiagram
+                      tier={tier}
+                      selectedExchangeId={selectedExchangeId}
+                      onSelectNode={(id, label) => {
+                        // Apply transition on node select to smooth metrics updates
+                        if (
+                          typeof document !== 'undefined' &&
+                          (document as any).startViewTransition
+                        ) {
+                          (document as any).startViewTransition(() => {
+                            setSelectedNodeId(id);
+                            setSelectedNodeLabel(label);
+                          });
+                        } else {
+                          setSelectedNodeId(id);
+                          setSelectedNodeLabel(label);
+                        }
+                      }}
+                      selectedNodeId={selectedNodeId}
+                    />
+
+                    {/* Fast tooltip instructions */}
+                    <Alert className='bg-primary/5 border-primary/10 rounded-2xl py-3'>
+                      <Icons.info className='size-4 text-primary shrink-0' />
+                      <AlertTitle className='font-bold text-xs text-primary leading-none ml-1'>
+                        Bảo mật cấp bậc
+                      </AlertTitle>
+                      <AlertDescription className='text-[10px] text-muted-foreground leading-normal mt-1 ml-1'>
+                        {tier === 'F0'
+                          ? 'Dữ liệu tuyến dưới được hiển thị đầy đủ F1 và F2. Cấp dưới không thể xem thông tin của bạn.'
+                          : 'Bạn chỉ có thể xem F2 do chính mình tuyển dụng. Tuyến trên F0 hoàn toàn ẩn danh bảo mật.'}
+                      </AlertDescription>
+                    </Alert>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </div>
-
-      {/* Connection Modal */}
-      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className='sm:max-w-4xl max-h-[90vh] overflow-y-auto p-0 border-none bg-transparent shadow-none'>
-          <DialogHeader className='sr-only'>
-            <DialogTitle>Kết Nối Sàn Giao Dịch</DialogTitle>
-            <DialogDescription>
-              Thực hiện các bước để kết nối sàn giao dịch của bạn
-            </DialogDescription>
-          </DialogHeader>
-          <div className='bg-background rounded-3xl p-6 sm:p-10 shadow-2xl border border-border'>
-            <div className='flex items-center gap-4 mb-8'>
-              <div className='size-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary'>
-                <Icons.link className='size-6' />
-              </div>
-              <h2 className='text-3xl font-black tracking-tight'>Kết Nối Sàn</h2>
-            </div>
-            <LinkUidContent />
-          </div>
-        </DialogContent>
-      </Dialog>
     </PageContainer>
   );
 }

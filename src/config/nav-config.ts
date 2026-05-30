@@ -40,15 +40,10 @@ export const navGroups: NavGroup[] = [
         isActive: true,
         items: [
           {
-            title: 'Danh Sách',
+            title: 'Sàn Manager',
             url: '/dashboard/rebate/list',
             icon: 'layoutGrid'
           },
-          // {
-          //   title: 'Lịch Sử',
-          //   url: '/dashboard/rebate/history',
-          //   icon: 'history'
-          // },
           {
             title: 'Rút Tiền',
             url: '/dashboard/rebate/withdraw',
@@ -56,123 +51,6 @@ export const navGroups: NavGroup[] = [
           }
         ]
       }
-      // {
-      //   title: 'Reward Hub',
-      //   url: '#',
-      //   icon: 'gift',
-      //   isActive: true,
-      //   items: [
-      //     {
-      //       title: 'Nhiệm Vụ',
-      //       url: '/dashboard/rewards/tasks',
-      //       icon: 'tasks'
-      //     },
-      //     {
-      //       title: 'Đổi Thưởng',
-      //       url: '/dashboard/rewards/redeem',
-      //       icon: 'sparkles'
-      //     }
-      //   ]
-      // }
-
-      // {
-      //   title: 'Users',
-      //   url: '/dashboard/users',
-      //   icon: 'teams',
-      //   shortcut: ['u', 'u'],
-      //   isActive: false,
-      //   items: []
-      // },
-      // {
-      //   title: 'Kanban',
-      //   url: '/dashboard/kanban',
-      //   icon: 'kanban',
-      //   shortcut: ['k', 'k'],
-      //   isActive: false,
-      //   items: []
-      // },
-      // {
-      //   title: 'Chat',
-      //   url: '/dashboard/chat',
-      //   icon: 'chat',
-      //   shortcut: ['c', 'c'],
-      //   isActive: false,
-      //   items: []
-      // },
     ]
   }
-  // {
-  //   label: 'Elements',
-  //   items: [
-  //     {
-  //       title: 'Forms',
-  //       url: '#',
-  //       icon: 'forms',
-  //       isActive: true,
-  //       items: [
-  //         {
-  //           title: 'Basic Form',
-  //           url: '/dashboard/forms/basic',
-  //           icon: 'forms',
-  //           shortcut: ['f', 'f']
-  //         },
-  //         {
-  //           title: 'Multi-Step Form',
-  //           url: '/dashboard/forms/multi-step',
-  //           icon: 'forms'
-  //         },
-  //         {
-  //           title: 'Sheet & Dialog',
-  //           url: '/dashboard/forms/sheet-form',
-  //           icon: 'forms'
-  //         },
-  //         {
-  //           title: 'Advanced Patterns',
-  //           url: '/dashboard/forms/advanced',
-  //           icon: 'forms'
-  //         }
-  //       ]
-  //     },
-  //     {
-  //       title: 'React Query',
-  //       url: '/dashboard/react-query',
-  //       icon: 'code',
-  //       isActive: false,
-  //       items: []
-  //     },
-  //     {
-  //       title: 'Icons',
-  //       url: '/dashboard/elements/icons',
-  //       icon: 'palette',
-  //       isActive: false,
-  //       items: []
-  //     }
-  //   ]
-  // },
-  // {
-  //   label: 'Cài đặt',
-  //   items: [
-  //     {
-  //       title: 'Cài đặt',
-  //       url: '/dashboard/settings',
-  //       icon: 'settings',
-  //       shortcut: ['s', 's']
-  //     }
-  //   ]
-  // },
-  // {
-  //   label: 'Tài nguyên',
-  //   items: [
-  //     {
-  //       title: 'Blog',
-  //       url: '/dashboard/resources/blog',
-  //       icon: 'post'
-  //     },
-  //     {
-  //       title: 'Tài liệu',
-  //       url: '/dashboard/resources/docs',
-  //       icon: 'book'
-  //     }
-  //   ]
-  // }
 ];
