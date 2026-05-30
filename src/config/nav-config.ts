@@ -30,26 +30,21 @@ export const navGroups: NavGroup[] = [
         url: '/dashboard/overview',
         icon: 'dashboard',
         isActive: false,
-        shortcut: ['d', 'd'],
         items: []
       },
       {
-        title: 'Hoàn Phí',
-        url: '#',
-        icon: 'refresh',
-        isActive: true,
-        items: [
-          {
-            title: 'Sàn Manager',
-            url: '/dashboard/rebate/list',
-            icon: 'layoutGrid'
-          },
-          {
-            title: 'Rút Tiền',
-            url: '/dashboard/rebate/withdraw',
-            icon: 'download'
-          }
-        ]
+        title: 'Quản lí Sàn',
+        url: '/dashboard/exchange-manager',
+        icon: 'layoutGrid',
+        isActive: false,
+        items: []
+      },
+      {
+        title: 'Rút Tiền',
+        url: '/dashboard/withdraw',
+        icon: 'download',
+        isActive: false,
+        items: []
       }
     ]
   }

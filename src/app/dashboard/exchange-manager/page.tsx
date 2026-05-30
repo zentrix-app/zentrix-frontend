@@ -70,7 +70,7 @@ export default function RebateListPage() {
           : 'Quản lý phân cấp đại lý, theo dõi volume giao dịch và tỷ lệ giao kèo'
       }
     >
-      <div className='flex flex-col gap-6 w-full max-w-6xl mx-auto'>
+      <div className='flex flex-col gap-6 w-full'>
         {/* State 1: Initial Selection Grid */}
         {!selectedExchangeId ? (
           <div className='space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300'>
