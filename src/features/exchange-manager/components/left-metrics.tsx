@@ -360,7 +360,7 @@ export const LeftMetrics = memo(function LeftMetrics({
               <span className='text-[10px] text-muted-foreground/60 uppercase font-black tracking-wider block'>
                 Số thành viên nhánh dưới:
               </span>
-              <span className='text-[9px] text-primary font-black font-sans bg-primary/10 px-2 py-0.5 rounded border border-primary/25 shadow-sm leading-none shrink-0'>
+              <span className='text-[13px] text-primary font-black font-sans bg-primary/10 px-2 py-0.5 rounded border border-primary/25 shadow-sm leading-none shrink-0'>
                 {memberCount.f1 > 0 && `${memberCount.f1} F1`}
                 {memberCount.f1 > 0 && memberCount.f2 > 0 && ' • '}
                 {memberCount.f2 > 0 && `${memberCount.f2} F2`}
