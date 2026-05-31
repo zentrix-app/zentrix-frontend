@@ -6,12 +6,18 @@ import PageContainer from '@/components/layout/page-container';
 import { ExchangeSelector } from '@/features/exchange-manager/components/exchange-selector';
 import { ExchangeDetailHeader } from '@/features/exchange-manager/components/exchange-detail-header';
 import { ExchangeDetailContent } from '@/features/exchange-manager/components/exchange-detail-content';
+import { Button } from '@/components/ui/button';
+import { Icons } from '@/components/icons';
+import { LinkExchangeModal } from '@/features/exchange-manager/components/link-exchange-modal';
 
 export default function RebateListPage() {
   const { user } = useUser();
   const [selectedExchangeId, setSelectedExchangeId] = useState<string | null>(null);
   const [selectedNodeId, setSelectedNodeId] = useState<string | undefined>(undefined);
   const [selectedNodeLabel, setSelectedNodeLabel] = useState<string | undefined>(undefined);
+
+  // States for Link Exchange Modal
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   // Extract Clerk User Tier & Referral Code from metadata
   const tier = (user?.publicMetadata?.tier as 'F0' | 'F1' | 'F2') || 'F0';
@@ -58,6 +64,15 @@ export default function RebateListPage() {
           ? `Đang theo dõi chi nhánh sàn ${selectedExchangeId.toUpperCase()}`
           : 'Quản lý phân cấp đại lý, theo dõi volume giao dịch và tỷ lệ giao kèo'
       }
+      pageHeaderAction={
+        <Button
+          onClick={() => setIsModalOpen(true)}
+          className='flex items-center gap-2 rounded-xl bg-primary hover:bg-primary/90 font-bold shadow-sm transition-all duration-200 cursor-pointer active:scale-95'
+        >
+          <Icons.add className='size-4' />
+          Thêm liên kết sàn
+        </Button>
+      }
     >
       <div className='flex flex-col gap-6 w-full'>
         {/* State 1: Initial Selection Grid */}
@@ -85,6 +100,9 @@ export default function RebateListPage() {
           </div>
         )}
       </div>
+
+      {/* Add Identity/Exchange Modal */}
+      <LinkExchangeModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
     </PageContainer>
   );
 }
