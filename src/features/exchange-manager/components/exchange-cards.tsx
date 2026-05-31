@@ -4,77 +4,60 @@ import React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Icons } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
-
-export interface Exchange {
-  id: string;
-  name: string;
-  logo: string;
-  bgColor: string;
-  accentColor: string;
-  status: 'active' | 'pending' | 'rejected' | 'none';
-  accountsCount: number;
-  volumeWeekly: string;
-  commissionRate: string;
-}
+import type { ExchangeCard } from '@/constants/exchange-manager';
 
 interface ExchangeCardsProps {
+  exchanges?: ExchangeCard[];
   onSelect: (exchangeId: string) => void;
   selectedId?: string;
   tier: string;
+  isLoading?: boolean;
 }
 
-export const exchangesData: Exchange[] = [
-  {
-    id: 'exness',
-    name: 'Exness',
-    logo: 'E',
-    bgColor: 'from-amber-500/10 to-amber-600/5',
-    accentColor: 'text-amber-500 border-amber-500/30 shadow-amber-500/10',
-    status: 'active',
-    accountsCount: 3,
-    volumeWeekly: '$1,245,600',
-    commissionRate: '45%'
-  },
-  {
-    id: 'hfm',
-    name: 'HFM',
-    logo: 'H',
-    bgColor: 'from-red-500/10 to-red-600/5',
-    accentColor: 'text-red-500 border-red-500/30 shadow-red-500/10',
-    status: 'active',
-    accountsCount: 1,
-    volumeWeekly: '$420,000',
-    commissionRate: '40%'
-  },
-  {
-    id: 'vantage',
-    name: 'Vantage',
-    logo: 'V',
-    bgColor: 'from-blue-500/10 to-blue-600/5',
-    accentColor: 'text-blue-500 border-blue-500/30 shadow-blue-500/10',
-    status: 'pending',
-    accountsCount: 0,
-    volumeWeekly: '$0',
-    commissionRate: '35%'
-  },
-  {
-    id: 'xm',
-    name: 'XM Global',
-    logo: 'X',
-    bgColor: 'from-emerald-500/10 to-emerald-600/5',
-    accentColor: 'text-emerald-500 border-emerald-500/30 shadow-emerald-500/10',
-    status: 'none',
-    accountsCount: 0,
-    volumeWeekly: '$0',
-    commissionRate: '42%'
-  }
-];
+function ExchangeCardSkeleton() {
+  return (
+    <Card className='bg-card/40 border border-border/50 overflow-hidden backdrop-blur-md rounded-2xl'>
+      <CardContent className='p-6 space-y-4'>
+        <div className='flex justify-between items-start'>
+          <Skeleton className='h-12 w-12 rounded-xl' />
+          <Skeleton className='h-5 w-16 rounded-md' />
+        </div>
+        <div className='space-y-1'>
+          <Skeleton className='h-5 w-24' />
+          <Skeleton className='h-4 w-32' />
+        </div>
+        <div className='pt-3 border-t border-border/40'>
+          <Skeleton className='h-4 w-full' />
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
 
-export function ExchangeCards({ onSelect, selectedId, tier }: ExchangeCardsProps) {
+export function ExchangeCards({
+  exchanges,
+  onSelect,
+  selectedId,
+  tier,
+  isLoading
+}: ExchangeCardsProps) {
+  if (isLoading) {
+    return (
+      <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 w-full'>
+        {Array.from({ length: 4 }).map((_, i) => (
+          <ExchangeCardSkeleton key={i} />
+        ))}
+      </div>
+    );
+  }
+
+  const cards = exchanges ?? [];
+
   return (
     <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 w-full'>
-      {exchangesData.map((ex) => {
+      {cards.map((ex) => {
         const isSelected = selectedId === ex.id;
         return (
           <Card

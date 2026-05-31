@@ -40,9 +40,9 @@ export const navGroups: NavGroup[] = [
         items: []
       },
       {
-        title: 'Rút Tiền',
-        url: '/dashboard/withdraw',
-        icon: 'download',
+        title: 'Cài đặt',
+        url: '/dashboard/setting',
+        icon: 'settings',
         isActive: false,
         items: []
       }
