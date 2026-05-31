@@ -1,13 +1,9 @@
 'use client';
 
-import React from 'react';
 import { LeftMetrics } from './left-metrics';
-import { TreeDiagram } from './tree-diagram';
-import { TransactionTable } from './transaction-table';
-import { CovenantConfigCard } from './covenant-config-card';
 import { ReferralCodeCard } from './referral-code-card';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Icons } from '@/components/icons';
+import { TransactionTable } from './transaction-table';
+import { TreeDiagram } from './tree-diagram';
 
 interface TierParentViewProps {
   selectedExchangeId: string;
@@ -40,15 +36,9 @@ export function TierParentView({
           selectedNodeId={selectedNodeId}
           selectedNodeLabel={selectedNodeLabel}
           selectedExchangeId={selectedExchangeId}
+          onSelectNode={onSelectNode}
+          referralCode={referralCode}
         />
-
-        {/* Dynamic Covenant Covenant configuration card for F0 -> F1 */}
-        {tier === 'F0' && selectedNodeId?.startsWith('F1') && selectedNodeLabel && (
-          <CovenantConfigCard
-            selectedNodeId={selectedNodeId}
-            selectedNodeLabel={selectedNodeLabel}
-          />
-        )}
       </div>
 
       {/* Right Column: React Flow Graph Diagram & Transaction Table */}

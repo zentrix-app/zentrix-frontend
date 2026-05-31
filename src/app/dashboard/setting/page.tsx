@@ -36,7 +36,7 @@ export default function SettingsPage() {
   const [walletAddress, setWalletAddress] = useState('0x71C8F69c6B1512AFEF75583b28A3bAF8a9D68971');
   const [isSavingWallet, setIsSavingWallet] = useState(false);
 
-  const [emailAddress] = useState('vanthang23032001@gmail.com');
+  const [emailAddress] = useState('user1234@gmail.com');
   const [isEmailVerified, setIsEmailVerified] = useState(false);
   const [isSendingOTP, setIsSendingOTP] = useState(false);
   const [showOTPEntry, setShowOTPEntry] = useState(false);

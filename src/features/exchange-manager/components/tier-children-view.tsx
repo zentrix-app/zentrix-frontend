@@ -33,6 +33,7 @@ export function TierChildrenView({
               selectedNodeId={selectedNodeId}
               selectedNodeLabel={selectedNodeLabel}
               selectedExchangeId={selectedExchangeId}
+              referralCode={referralCode}
             />
           </div>
         </div>

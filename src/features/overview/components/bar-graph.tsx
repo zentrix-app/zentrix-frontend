@@ -1,6 +1,6 @@
 'use client';
 
-import { Bar, BarChart, XAxis } from 'recharts';
+import { Bar, BarChart, XAxis, Cell } from 'recharts';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -9,136 +9,84 @@ import {
   ChartTooltip,
   ChartTooltipContent
 } from '@/components/ui/chart';
-import { Badge } from '@/components/ui/badge';
-import { Icons } from '@/components/icons';
 
 const chartData = [
-  { month: 'January', desktop: 186, mobile: 80 },
-  { month: 'February', desktop: 305, mobile: 200 },
-  { month: 'March', desktop: 237, mobile: 120 },
-  { month: 'April', desktop: 73, mobile: 190 },
-  { month: 'May', desktop: 209, mobile: 130 },
-  { month: 'June', desktop: 214, mobile: 140 }
+  { name: 'Binance', value: 100, fill: '#F3BA2F' },
+  { name: 'Bybit', value: 55, fill: '#FF9900' },
+  { name: 'OKX', value: 0, fill: '#3E4149' },
+  { name: 'BingX', value: 25, fill: '#6366F1' }
 ];
 
 const chartConfig = {
-  desktop: {
-    label: 'Desktop',
-    color: 'var(--chart-1)'
+  value: {
+    label: 'Lợi Nhuận %'
   },
-  mobile: {
-    label: 'Mobile',
-    color: 'var(--chart-2)'
+  binance: {
+    label: 'Binance',
+    color: '#F3BA2F'
+  },
+  bybit: {
+    label: 'Bybit',
+    color: '#FF9900'
+  },
+  okx: {
+    label: 'OKX',
+    color: '#3E4149'
+  },
+  bingx: {
+    label: 'BingX',
+    color: '#6366F1'
   }
 } satisfies ChartConfig;
 
 export function BarGraph() {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          Bar Chart - Multiple
-          <Badge variant='outline'>
-            <Icons.trendingDown />
-            -5.2%
-          </Badge>
-        </CardTitle>
-        <CardDescription>January - June 2025</CardDescription>
+    <Card className='flex flex-col bg-card/30 border border-border/40 p-5 rounded-2xl shadow-sm hover:border-border/80 transition-all duration-200 select-none h-full'>
+      <CardHeader className='pb-6 pt-1 px-1 flex flex-row items-start justify-between gap-1'>
+        <div className='flex flex-col gap-1'>
+          <CardTitle className='text-lg font-extrabold tracking-tight text-foreground'>
+            Thống Kê Lợi Nhuận % Sàn
+          </CardTitle>
+          <CardDescription className='text-xs font-semibold text-muted-foreground'>
+            So sánh lợi nhuận thực tế giữa các sàn giao dịch liên kết
+          </CardDescription>
+        </div>
+        <div className='border border-emerald-500/20 bg-emerald-500/10 text-emerald-500 rounded px-2.5 py-0.5 text-xs font-bold font-mono select-none'>
+          USD
+        </div>
       </CardHeader>
-      <CardContent>
-        <ChartContainer config={chartConfig}>
-          <BarChart accessibilityLayer data={chartData}>
-            <rect
-              x='0'
-              y='0'
-              width='100%'
-              height='85%'
-              fill='url(#default-multiple-pattern-dots)'
-            />
-            <defs>
-              <DottedBackgroundPattern />
-            </defs>
+      <CardContent className='flex-1 pb-2 pt-2 px-1 flex items-end justify-center'>
+        <ChartContainer config={chartConfig} className='w-full aspect-[4/3] max-h-[300px]'>
+          <BarChart
+            data={chartData}
+            margin={{ top: 10, right: 10, left: 10, bottom: 0 }}
+            barSize={40}
+          >
             <XAxis
-              dataKey='month'
+              dataKey='name'
               tickLine={false}
-              tickMargin={10}
               axisLine={false}
-              tickFormatter={(value) => value.slice(0, 3)}
+              tickMargin={12}
+              className='text-xs font-bold text-muted-foreground'
             />
-            <ChartTooltip
-              cursor={false}
-              content={<ChartTooltipContent indicator='dashed' hideLabel />}
-            />
+            <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel />} />
             <Bar
-              dataKey='desktop'
-              color='var(--chart-1)'
-              fill='var(--color-desktop)'
-              shape={<CustomHatchedBar isHatched={false} />}
-              radius={4}
-            />
-            <Bar
-              dataKey='mobile'
-              fill='var(--color-mobile)'
-              shape={<CustomHatchedBar />}
-              radius={4}
-            />
+              dataKey='value'
+              radius={[12, 12, 12, 12]}
+              background={{
+                fill: 'rgba(255,255,255,0.03)',
+                radius: 12,
+                stroke: 'rgba(255,255,255,0.05)',
+                strokeWidth: 1
+              }}
+            >
+              {chartData.map((entry, index) => (
+                <Cell key={`cell-${index}`} fill={entry.fill} />
+              ))}
+            </Bar>
           </BarChart>
         </ChartContainer>
       </CardContent>
     </Card>
   );
 }
-
-const CustomHatchedBar = (
-  props: React.SVGProps<SVGRectElement> & {
-    dataKey?: string;
-    isHatched?: boolean;
-  }
-) => {
-  const { fill, x, y, width, height, dataKey } = props;
-
-  const isHatched = props.isHatched ?? true;
-
-  return (
-    <>
-      <rect
-        rx={4}
-        x={x}
-        y={y}
-        width={width}
-        height={height}
-        stroke='none'
-        fill={isHatched ? `url(#hatched-bar-pattern-${dataKey})` : fill}
-      />
-      <defs>
-        <pattern
-          key={dataKey}
-          id={`hatched-bar-pattern-${dataKey}`}
-          x='0'
-          y='0'
-          width='5'
-          height='5'
-          patternUnits='userSpaceOnUse'
-          patternTransform='rotate(-45)'
-        >
-          <rect width='10' height='10' opacity={0.5} fill={fill}></rect>
-          <rect width='1' height='10' fill={fill}></rect>
-        </pattern>
-      </defs>
-    </>
-  );
-};
-const DottedBackgroundPattern = () => {
-  return (
-    <pattern
-      id='default-multiple-pattern-dots'
-      x='0'
-      y='0'
-      width='10'
-      height='10'
-      patternUnits='userSpaceOnUse'
-    >
-      <circle className='dark:text-muted/40 text-muted' cx='2' cy='2' r='1' fill='currentColor' />
-    </pattern>
-  );
-};

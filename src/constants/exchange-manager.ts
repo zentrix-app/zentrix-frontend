@@ -165,7 +165,7 @@ export const EXCHANGES: ExchangeSummary[] = [
 
 export const F0_TREE: TreeResponse = {
   nodes: [
-    { id: 'F0', type: 'F0', label: 'Tổng Đại Lý', volume: 1245600 },
+    { id: 'F0', type: 'F0', label: 'Tổng Đại Lý', volume: 845200 },
     { id: 'F1-X', type: 'F1', label: 'Đại lý F1-X', volume: 500000, parentId: 'F0' },
     { id: 'F1-Y', type: 'F1', label: 'Đại lý F1-Y', volume: 420000, parentId: 'F0' },
     { id: 'F1-Z', type: 'F1', label: 'Đại lý F1-Z', volume: 325600, parentId: 'F0' },
@@ -174,6 +174,8 @@ export const F0_TREE: TreeResponse = {
     { id: 'F2-C', type: 'F2', label: 'Trader F2-C', volume: 55000, parentId: 'F1-X' },
     { id: 'F2-D', type: 'F2', label: 'Trader F2-D', volume: 180000, parentId: 'F1-Y' },
     { id: 'F2-E', type: 'F2', label: 'Trader F2-E', volume: 140000, parentId: 'F1-Y' },
+    { id: 'F2-I', type: 'F2', label: 'Trader F2-I', volume: 90000, parentId: 'F1-Y' },
+    { id: 'F2-J', type: 'F2', label: 'Trader F2-J', volume: 110000, parentId: 'F1-Y' },
     { id: 'F2-F', type: 'F2', label: 'Trader F2-F', volume: 100000, parentId: 'F1-Z' },
     { id: 'F2-G', type: 'F2', label: 'Trader F2-G', volume: 80000, parentId: 'F1-Z' },
     { id: 'F2-H', type: 'F2', label: 'Trader F2-H', volume: 145600, parentId: 'F1-Z' }
@@ -187,6 +189,8 @@ export const F0_TREE: TreeResponse = {
     { id: 'e-F1-X-F2-C', source: 'F1-X', target: 'F2-C' },
     { id: 'e-F1-Y-F2-D', source: 'F1-Y', target: 'F2-D' },
     { id: 'e-F1-Y-F2-E', source: 'F1-Y', target: 'F2-E' },
+    { id: 'e-F1-Y-F2-I', source: 'F1-Y', target: 'F2-I' },
+    { id: 'e-F1-Y-F2-J', source: 'F1-Y', target: 'F2-J' },
     { id: 'e-F1-Z-F2-F', source: 'F1-Z', target: 'F2-F' },
     { id: 'e-F1-Z-F2-G', source: 'F1-Z', target: 'F2-G' },
     { id: 'e-F1-Z-F2-H', source: 'F1-Z', target: 'F2-H' }
@@ -380,7 +384,7 @@ export const CHART_DATA: Record<Period, ChartDataPoint[]> = {
 // ---------- Stats by Node ----------
 
 export const NODE_STATS: Record<string, StatsData> = {
-  F0: { volume: 1245600, rebate: 24500, label: 'Tổng Đại Lý F0' },
+  F0: { volume: 845200, rebate: 38260, label: 'Tổng Đại Lý F0' },
   'F1-X': { volume: 500000, rebate: 7500, label: 'Đại lý F1-X' },
   'F1-Y': { volume: 420000, rebate: 6300, label: 'Đại lý F1-Y' },
   'F1-Z': { volume: 325600, rebate: 4884, label: 'Đại lý F1-Z' },
