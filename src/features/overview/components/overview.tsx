@@ -1,3 +1,5 @@
+'use client';
+
 import PageContainer from '@/components/layout/page-container';
 import { Button } from '@/components/ui/button';
 import {
@@ -9,118 +11,114 @@ import {
   CardAction
 } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { AreaGraph } from './area-graph';
 import { BarGraph } from './bar-graph';
 import { PieGraph } from './pie-graph';
+import { AreaGraph } from './area-graph';
 import { RecentSales } from './recent-sales';
 import { Icons } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 
 export default function OverViewPage() {
+  // Customized stats based on user role (Clerk User tier F0, F1, F2)
+  const dashboardStats = [
+    {
+      title: 'Tổng volume tuyến dưới',
+      value: '$1,245,600',
+      trend: '+15.4%',
+      trendType: 'up',
+      subtext: 'Tăng trưởng so với tháng trước'
+    },
+    {
+      title: 'Hoa hồng hệ thống',
+      value: '$24,500',
+      trend: '+12.5%',
+      trendType: 'up',
+      subtext: 'Đã hoàn về ví whitelisted'
+    },
+    {
+      title: 'Đại lý hoạt động',
+      value: '3 F1 / 12 F2',
+      trend: '+2 đại lý',
+      trendType: 'up',
+      subtext: 'Mạng lưới phân cấp đa tầng'
+    },
+    {
+      title: 'Lợi nhuận ròng F0',
+      value: '$7,240',
+      trend: '+8.3%',
+      trendType: 'up',
+      subtext: 'Hoa hồng sau khi chia sẻ giao kèo'
+    }
+  ];
   return (
     <PageContainer>
-      <div className='flex flex-1 flex-col space-y-2'>
-        <div className='flex items-center justify-between space-y-2'>
-          <h2 className='text-2xl font-bold tracking-tight'>Hi, Welcome back 👋</h2>
-          <div className='hidden items-center space-x-2 md:flex'>
-            <Button>Download</Button>
+      <div className='flex flex-1 flex-col space-y-4 select-none'>
+        <div className='flex flex-col sm:flex-row sm:items-center justify-between gap-4'>
+          <div className='space-y-1.5'>
+            <h2 className='text-2xl font-black tracking-tight text-foreground flex items-center gap-2'>
+              Chào mừng quay trở lại 👋
+            </h2>
+            <p className='text-xs text-muted-foreground font-semibold'>
+              Tài khoản cấp bậc của bạn:{' '}
+              <span className='text-primary font-black uppercase tracking-wider'>F0</span>
+            </p>
+          </div>
+          <div className='flex items-center space-x-2 shrink-0'>
+            <Button className='font-bold rounded-xl h-10 shadow-lg shadow-primary/10'>
+              <Icons.download className='size-4' />
+              Xuất báo cáo
+            </Button>
           </div>
         </div>
+
         <Tabs defaultValue='overview' className='space-y-4'>
-          <TabsList>
-            <TabsTrigger value='overview'>Overview</TabsTrigger>
-            <TabsTrigger value='analytics' disabled>
-              Analytics
+          <TabsList className='bg-muted/30 border border-border/50 p-0.5 rounded-lg text-xs font-bold h-10'>
+            <TabsTrigger value='overview' className='rounded-md px-4 py-1.5'>
+              Tổng quan tài chính
+            </TabsTrigger>
+            <TabsTrigger value='analytics' disabled className='rounded-md px-4 py-1.5'>
+              Báo cáo nâng cao
             </TabsTrigger>
           </TabsList>
-          <TabsContent value='overview' className='space-y-4'>
-            <div className='*:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card dark:*:data-[slot=card]:bg-card grid grid-cols-1 gap-4 px-4 *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:shadow-xs lg:px-6 @xl/main:grid-cols-2 @5xl/main:grid-cols-4'>
-              <Card className='@container/card'>
-                <CardHeader>
-                  <CardDescription>Total Revenue</CardDescription>
-                  <CardTitle className='text-2xl font-semibold tabular-nums @[250px]/card:text-3xl'>
-                    $1,250.00
-                  </CardTitle>
-                  <CardAction>
-                    <Badge variant='outline'>
-                      <Icons.trendingUp />
-                      +12.5%
-                    </Badge>
-                  </CardAction>
-                </CardHeader>
-                <CardFooter className='flex-col items-start gap-1.5 text-sm'>
-                  <div className='line-clamp-1 flex gap-2 font-medium'>
-                    Trending up this month <Icons.trendingUp className='size-4' />
-                  </div>
-                  <div className='text-muted-foreground'>Visitors for the last 6 months</div>
-                </CardFooter>
-              </Card>
-              <Card className='@container/card'>
-                <CardHeader>
-                  <CardDescription>New Customers</CardDescription>
-                  <CardTitle className='text-2xl font-semibold tabular-nums @[250px]/card:text-3xl'>
-                    1,234
-                  </CardTitle>
-                  <CardAction>
-                    <Badge variant='outline'>
-                      <Icons.trendingDown />
-                      -20%
-                    </Badge>
-                  </CardAction>
-                </CardHeader>
-                <CardFooter className='flex-col items-start gap-1.5 text-sm'>
-                  <div className='line-clamp-1 flex gap-2 font-medium'>
-                    Down 20% this period <Icons.trendingDown className='size-4' />
-                  </div>
-                  <div className='text-muted-foreground'>Acquisition needs attention</div>
-                </CardFooter>
-              </Card>
-              <Card className='@container/card'>
-                <CardHeader>
-                  <CardDescription>Active Accounts</CardDescription>
-                  <CardTitle className='text-2xl font-semibold tabular-nums @[250px]/card:text-3xl'>
-                    45,678
-                  </CardTitle>
-                  <CardAction>
-                    <Badge variant='outline'>
-                      <Icons.trendingUp />
-                      +12.5%
-                    </Badge>
-                  </CardAction>
-                </CardHeader>
-                <CardFooter className='flex-col items-start gap-1.5 text-sm'>
-                  <div className='line-clamp-1 flex gap-2 font-medium'>
-                    Strong user retention <Icons.trendingUp className='size-4' />
-                  </div>
-                  <div className='text-muted-foreground'>Engagement exceed targets</div>
-                </CardFooter>
-              </Card>
-              <Card className='@container/card'>
-                <CardHeader>
-                  <CardDescription>Growth Rate</CardDescription>
-                  <CardTitle className='text-2xl font-semibold tabular-nums @[250px]/card:text-3xl'>
-                    4.5%
-                  </CardTitle>
-                  <CardAction>
-                    <Badge variant='outline'>
-                      <Icons.trendingUp />
-                      +4.5%
-                    </Badge>
-                  </CardAction>
-                </CardHeader>
-                <CardFooter className='flex-col items-start gap-1.5 text-sm'>
-                  <div className='line-clamp-1 flex gap-2 font-medium'>
-                    Steady performance increase <Icons.trendingUp className='size-4' />
-                  </div>
-                  <div className='text-muted-foreground'>Meets growth projections</div>
-                </CardFooter>
-              </Card>
+
+          <TabsContent value='overview' className='space-y-6'>
+            {/* Scoped Stats Cards */}
+            <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4'>
+              {dashboardStats.map((stat, i) => (
+                <Card
+                  key={i}
+                  className='bg-card/40 border border-border/50 backdrop-blur-md shadow-md rounded-2xl relative overflow-hidden group hover:scale-[1.01] hover:border-border transition-all duration-300'
+                >
+                  <CardHeader className='pb-3'>
+                    <CardDescription className='text-[10px] text-muted-foreground uppercase font-black tracking-wider'>
+                      {stat.title}
+                    </CardDescription>
+                    <CardTitle className='text-2xl font-black font-mono text-foreground tracking-tight pt-1'>
+                      {stat.value}
+                    </CardTitle>
+                    <CardAction>
+                      <Badge
+                        variant='outline'
+                        className='bg-primary/5 text-primary border-primary/20 text-[9px] font-black uppercase tracking-widest rounded-md'
+                      >
+                        <Icons.trendingUp className='size-3 shrink-0' />
+                        {stat.trend}
+                      </Badge>
+                    </CardAction>
+                  </CardHeader>
+                  <CardFooter className='text-[10px] text-muted-foreground font-semibold pb-4'>
+                    {stat.subtext}
+                  </CardFooter>
+                </Card>
+              ))}
             </div>
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-7'>
+
+            {/* Graphs & Transaction details */}
+            <div className='grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-7'>
               <div className='col-span-4'>
                 <BarGraph />
               </div>
-              <Card className='col-span-4 md:col-span-3'>
+              <Card className='col-span-4 md:col-span-3 bg-card/40 border border-border/50 backdrop-blur-md rounded-2xl shadow-xl'>
                 <RecentSales />
               </Card>
               <div className='col-span-4'>

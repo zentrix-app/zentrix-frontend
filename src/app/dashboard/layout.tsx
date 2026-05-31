@@ -9,7 +9,7 @@ import { cookies } from 'next/headers';
 
 export const metadata: Metadata = {
   title: 'Dashboard',
-  description: 'Zentrix Dashboard',
+  description: 'Analyist your rebate',
   robots: {
     index: false,
     follow: false

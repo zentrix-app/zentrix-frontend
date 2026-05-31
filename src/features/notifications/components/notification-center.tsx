@@ -13,11 +13,8 @@ import { useRouter } from 'next/navigation';
 const MAX_VISIBLE = 5;
 
 const actionRoutes: Record<string, string> = {
-  view: '/dashboard/workspaces',
-  'view-product': '/dashboard/product',
-  billing: '/dashboard/billing',
-  open: '/dashboard/kanban',
-  'open-chat': '/dashboard/chat'
+  'view-exchange': '/dashboard/exchange-manager',
+  'view-settings': '/dashboard/setting'
 };
 
 export function NotificationCenter() {

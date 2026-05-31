@@ -23,14 +23,14 @@ type NotificationState = {
 const mockNotifications: Notification[] = [
   {
     id: '1',
-    title: 'New team member joined',
-    body: 'Sarah Connor has joined the Engineering workspace.',
+    title: 'Hoa hồng mới nhận được',
+    body: 'Bạn vừa nhận được $480.00 hoa hồng chiết khấu từ nhánh giao dịch của Trần Thị Mai (F1-X).',
     status: 'unread',
-    createdAt: new Date(Date.now() - 1000 * 60 * 5).toISOString(),
+    createdAt: new Date(Date.now() - 1000 * 60 * 3).toISOString(),
     actions: [
       {
-        id: 'view',
-        label: 'View workspace',
+        id: 'view-exchange',
+        label: 'Xem hoa hồng',
         type: 'redirect',
         style: 'primary'
       }
@@ -38,14 +38,14 @@ const mockNotifications: Notification[] = [
   },
   {
     id: '2',
-    title: 'New product added',
-    body: 'A new product "Dashboard Pro" has been added to the catalog.',
+    title: 'Đại lý F2 mới tham gia',
+    body: 'Nguyễn Hoàng Long đã đăng ký tài khoản và trở thành F2 dưới nhánh của Trần Thị Mai (F1-X).',
     status: 'unread',
-    createdAt: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
+    createdAt: new Date(Date.now() - 1000 * 60 * 28).toISOString(),
     actions: [
       {
-        id: 'view-product',
-        label: 'View products',
+        id: 'view-exchange',
+        label: 'Xem sơ đồ nhánh',
         type: 'redirect',
         style: 'primary'
       }
@@ -53,14 +53,14 @@ const mockNotifications: Notification[] = [
   },
   {
     id: '3',
-    title: 'Billing cycle updated',
-    body: 'Your Pro plan has been renewed. Next invoice on April 24, 2026.',
+    title: 'Mốc doanh số đột phá',
+    body: 'Tổng doanh số giao dịch (Volume) của nhánh Lê Minh Huy (F1-Z) vừa vượt mốc $250,000 trong tuần.',
     status: 'unread',
     createdAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
     actions: [
       {
-        id: 'billing',
-        label: 'View billing',
+        id: 'view-exchange',
+        label: 'Xem chi tiết doanh số',
         type: 'redirect',
         style: 'primary'
       }
@@ -68,29 +68,29 @@ const mockNotifications: Notification[] = [
   },
   {
     id: '4',
-    title: 'Task assigned to you',
-    body: 'You have been assigned "Update dashboard analytics" on the Kanban board.',
+    title: 'Kết nối API sàn hoàn tất',
+    body: 'API Key liên kết với sàn Binance của tài khoản Nguyễn Văn Thắng (F0) đã được xác thực thành công.',
     status: 'read',
     createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(),
     actions: [
       {
-        id: 'open',
-        label: 'Open kanban',
+        id: 'view-settings',
+        label: 'Quản lý kết nối',
         type: 'redirect',
-        style: 'primary'
+        style: 'default'
       }
     ]
   },
   {
     id: '5',
-    title: 'New message from Alex',
-    body: 'Alex sent you a message: "Hey, can we sync on the overview dashboard?"',
+    title: 'Yêu cầu điều chỉnh chiết khấu',
+    body: 'Đại lý Phạm Hoàng Nam (F1-Y) gửi yêu cầu nâng tỷ lệ chiết khấu lợi nhuận lên 45%.',
     status: 'read',
     createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 3).toISOString(),
     actions: [
       {
-        id: 'open-chat',
-        label: 'Open chat',
+        id: 'view-exchange',
+        label: 'Duyệt yêu cầu',
         type: 'redirect',
         style: 'primary'
       }

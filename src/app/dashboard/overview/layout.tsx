@@ -27,52 +27,112 @@ export default function OverViewLayout({
         </div>
 
         <div className='grid grid-cols-1 gap-6 lg:grid-cols-7'>
-          <div className='col-span-1 flex flex-col gap-6 lg:col-span-4'>
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
-              <Card className='p-4'>
-                <div className='flex items-center gap-3'>
-                  <div className='flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary'>
+          <div className='col-span-1 flex flex-col gap-6 lg:col-span-5'>
+            <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4'>
+              {/* Card 1 */}
+              <Card className='bg-card/30 border border-border/40 p-5 rounded-2xl shadow-sm hover:border-border/80 transition-all duration-200 select-none flex flex-col justify-between min-h-[140px]'>
+                <div className='flex justify-between items-start w-full'>
+                  <div>
+                    <p className='text-[10px] md:text-[11px] font-extrabold tracking-wider text-muted-foreground uppercase'>
+                      TỔNG VOLUME GIAO DỊCH
+                    </p>
+                    <p className='text-2xl font-bold font-mono text-foreground mt-2'>$3,030,400</p>
+                  </div>
+                  <div className='flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'>
                     <Icons.trendingUp className='h-5 w-5' />
                   </div>
-                  <div>
-                    <p className='text-xs font-medium text-muted-foreground'>Tổng KLGD</p>
-                    <p className='text-lg font-bold'>$0</p>
-                  </div>
+                </div>
+                <div className='mt-4 flex items-center gap-1 text-[11px] font-bold text-emerald-500'>
+                  <span>↗ +18.4% so với tháng trước</span>
                 </div>
               </Card>
-              <Card className='p-4'>
-                <div className='flex items-center gap-3'>
-                  <div className='flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary'>
-                    <Icons.billing className='h-5 w-5' />
-                  </div>
+
+              {/* Card 2 */}
+              <Card className='bg-card/30 border border-border/40 p-5 rounded-2xl shadow-sm hover:border-border/80 transition-all duration-200 select-none flex flex-col justify-between min-h-[140px]'>
+                <div className='flex justify-between items-start w-full'>
                   <div>
-                    <p className='text-xs font-medium text-muted-foreground'>Tổng Hoàn Tiền</p>
-                    <p className='text-lg font-bold'>$0</p>
-                  </div>
-                </div>
-              </Card>
-              <Card className='p-4'>
-                <div className='flex items-center gap-3'>
-                  <div className='flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary'>
-                    <Icons.clock className='h-5 w-5' />
-                  </div>
-                  <div>
-                    <p className='text-xs font-medium text-muted-foreground'>
-                      Hoàn Tiền Chờ Thanh Toán
+                    <p className='text-[10px] md:text-[11px] font-extrabold tracking-wider text-muted-foreground uppercase'>
+                      LỢI NHUẬN SÀN THỰC TẾ
                     </p>
-                    <p className='text-lg font-bold'>$0</p>
+                    <p className='text-2xl font-bold font-mono text-foreground mt-2'>$141,316</p>
                   </div>
+                  <div className='flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'>
+                    <Icons.badgeCheck className='h-5 w-5' />
+                  </div>
+                </div>
+                <div className='mt-4 flex items-center gap-1 text-[11px] font-bold text-emerald-500'>
+                  <span>↗ +12.1% so với tháng trước</span>
+                </div>
+              </Card>
+
+              {/* Card 3 */}
+              <Card className='bg-card/30 border border-border/40 p-5 rounded-2xl shadow-sm hover:border-border/80 transition-all duration-200 select-none flex flex-col justify-between min-h-[140px]'>
+                <div className='flex justify-between items-start w-full'>
+                  <div>
+                    <p className='text-[10px] md:text-[11px] font-extrabold tracking-wider text-muted-foreground uppercase'>
+                      HOA HỒNG F0 TÍCH LŨY
+                    </p>
+                    <p className='text-2xl font-bold font-mono text-foreground mt-2'>$81,342</p>
+                  </div>
+                  <div className='flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'>
+                    <Icons.wallet className='h-5 w-5' />
+                  </div>
+                </div>
+                <div className='mt-4 flex items-center gap-1.5 text-[11px] font-bold text-emerald-500'>
+                  <svg
+                    xmlns='http://www.w3.org/2000/svg'
+                    width='14'
+                    height='14'
+                    viewBox='0 0 24 24'
+                    fill='none'
+                    stroke='currentColor'
+                    strokeWidth='2.5'
+                    strokeLinecap='round'
+                    strokeLinejoin='round'
+                    className='h-3.5 w-3.5 text-emerald-500'
+                  >
+                    <path d='M12 4L3 8L12 12L21 8L12 4Z' />
+                    <path d='M3 12L12 16L21 12' />
+                    <path d='M3 16L12 20L21 16' />
+                  </svg>
+                  <span>Thu nhập ròng giữ lại</span>
+                </div>
+              </Card>
+
+              {/* Card 4 */}
+              <Card className='bg-card/30 border border-border/40 p-5 rounded-2xl shadow-sm hover:border-border/80 transition-all duration-200 select-none flex flex-col justify-between min-h-[140px]'>
+                <div className='flex justify-between items-start w-full'>
+                  <div>
+                    <p className='text-[10px] md:text-[11px] font-extrabold tracking-wider text-muted-foreground uppercase'>
+                      ĐẠI LÝ VÀ TRADER (F1/F2)
+                    </p>
+                    <p className='text-2xl font-bold font-mono text-foreground mt-2 flex items-baseline gap-1'>
+                      50
+                      <span className='text-[13px] font-bold text-muted-foreground lowercase'>
+                        thành viên
+                      </span>
+                    </p>
+                  </div>
+                  <div className='flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'>
+                    <Icons.teams className='h-5 w-5' />
+                  </div>
+                </div>
+                <div className='mt-4 flex items-center gap-1 text-[11px] font-bold text-muted-foreground'>
+                  <span>
+                    F1: <span className='text-emerald-500 font-extrabold'>11</span> • F2:{' '}
+                    <span className='text-emerald-500 font-extrabold'>39</span>
+                  </span>
                 </div>
               </Card>
             </div>
 
-            {pie_stats}
+            {bar_stats}
           </div>
 
-          <div className='col-span-1 lg:col-span-3'>{sales}</div>
+          <div className='col-span-1 lg:col-span-2'>{pie_stats}</div>
         </div>
 
-        {bar_stats}
+        {sales}
       </div>
     </PageContainer>
   );
