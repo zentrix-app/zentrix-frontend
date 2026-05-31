@@ -22,10 +22,18 @@ export function TransactionTable({
 }: TransactionTableProps) {
   const [period, setPeriod] = useState<Period>('day');
   const [searchQuery, setSearchQuery] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState('all');
-  const [dateFilter, setDateFilter] = useState('');
-
   const { data, isLoading } = useTransactions(selectedExchangeId, selectedNodeId, period);
+
+  const filteredTransactions = useMemo(() => {
+    if (!data?.transactions) return [];
+
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return data.transactions;
+
+    return data.transactions.filter(
+      (tx) => tx.id.toLowerCase().includes(query) || tx.userLabel.toLowerCase().includes(query)
+    );
+  }, [data?.transactions, searchQuery]);
 
   const formatCurrency = (val: number) => {
     return new Intl.NumberFormat('en-US', {
@@ -41,33 +49,6 @@ export function TransactionTable({
     { value: 'quarter', label: 'Quý này' },
     { value: 'year', label: 'Năm nay' }
   ];
-
-  const filteredTransactions = useMemo(() => {
-    if (!data?.transactions) return [];
-
-    return data.transactions.filter((tx) => {
-      // 1. Search Query filter (matches ID or userLabel)
-      const matchesSearch =
-        tx.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        tx.userLabel.toLowerCase().includes(searchQuery.toLowerCase());
-
-      // 2. Category Filter (high: > 150K, low: <= 150K)
-      let matchesCategory = true;
-      if (categoryFilter === 'high') {
-        matchesCategory = tx.volume > 150000;
-      } else if (categoryFilter === 'low') {
-        matchesCategory = tx.volume <= 150000;
-      }
-
-      // 3. Date Filter (YYYY-MM-DD match)
-      let matchesDate = true;
-      if (dateFilter) {
-        matchesDate = tx.createdAt === dateFilter;
-      }
-
-      return matchesSearch && matchesCategory && matchesDate;
-    });
-  }, [data, searchQuery, categoryFilter, dateFilter]);
 
   return (
     <Card className='bg-card/40 border border-border/50 shadow-xl backdrop-blur-md rounded-2xl relative overflow-hidden w-full animate-in fade-in zoom-in-95 duration-300'>
@@ -97,84 +78,48 @@ export function TransactionTable({
             </div>
           </div>
 
-          {/* Period Selectors */}
-          <div className='flex items-center gap-1.5 bg-muted/35 p-1 rounded-xl border border-border/40 w-fit shrink-0'>
-            {periodOptions.map((opt) => (
-              <button
-                key={opt.value}
-                onClick={() => setPeriod(opt.value)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all duration-200 ${
-                  period === opt.value
-                    ? 'bg-primary text-primary-foreground shadow-md'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-muted/40'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
+          {/* Right Side: Search and Period Controls */}
+          <div className='flex flex-col sm:flex-row items-center gap-3 shrink-0 w-full md:w-auto'>
+            {/* Search Input Field */}
+            <div className='relative flex items-center w-full sm:w-60 md:w-64'>
+              <Icons.search className='absolute left-3 size-4 text-muted-foreground/60' />
+              <input
+                type='text'
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder='Tìm mã GD, người thực hiện...'
+                className='w-full bg-muted/20 border border-border/50 pl-9 pr-8 py-1.5 text-xs font-bold rounded-xl focus:outline-none focus:ring-1 focus:ring-primary/45 focus:border-primary/45 transition-all leading-none placeholder:text-muted-foreground/40 text-foreground'
+              />
+              {searchQuery && (
+                <button
+                  type='button'
+                  onClick={() => setSearchQuery('')}
+                  className='absolute right-2.5 p-0.5 text-muted-foreground/60 hover:text-foreground rounded transition-colors'
+                >
+                  <Icons.close className='size-3.5' />
+                </button>
+              )}
+            </div>
+
+            {/* Period Selectors */}
+            <div className='flex items-center gap-1.5 bg-muted/35 p-1 rounded-xl border border-border/40 w-fit shrink-0 w-full sm:w-auto justify-center'>
+              {periodOptions.map((opt) => (
+                <button
+                  key={opt.value}
+                  onClick={() => setPeriod(opt.value)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all duration-200 ${
+                    period === opt.value
+                      ? 'bg-primary text-primary-foreground shadow-md'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/40'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </CardHeader>
-
-      {/* Search & Filter Controls Bar */}
-      <div className='p-4 border-b border-border/30 bg-muted/5 flex flex-col sm:flex-row items-center gap-3.5 relative z-10'>
-        {/* Search Input */}
-        <div className='relative flex-1 w-full'>
-          <Icons.search className='absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground/45' />
-          <input
-            type='text'
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder='Tìm kiếm Mã lệnh (TX-...) hoặc Người thực hiện...'
-            className='w-full bg-muted/20 border border-border/50 rounded-xl pl-9 pr-4 py-2 text-xs font-bold text-foreground placeholder:text-muted-foreground/35 focus:outline-none focus:ring-1 focus:ring-primary/45 focus:border-primary/45 transition-all'
-          />
-          {searchQuery && (
-            <button
-              onClick={() => setSearchQuery('')}
-              className='absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground/60 hover:text-foreground text-[10px] font-bold'
-            >
-              Xóa
-            </button>
-          )}
-        </div>
-
-        <div className='flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto shrink-0'>
-          {/* Category Filter */}
-          <div className='relative w-full sm:w-44'>
-            <select
-              value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value)}
-              className='w-full bg-muted/25 border border-border/50 rounded-xl px-3 py-2 text-xs font-bold text-foreground focus:outline-none focus:ring-1 focus:ring-primary/45 focus:border-primary/45 cursor-pointer appearance-none bg-none'
-            >
-              <option value='all'>Phân loại: Tất cả</option>
-              <option value='high'>Volume lớn (&gt; $150K)</option>
-              <option value='low'>Volume nhỏ (&le; $150K)</option>
-            </select>
-            <div className='absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-[9px] text-muted-foreground/60'>
-              ▼
-            </div>
-          </div>
-
-          {/* Date Picker Filter */}
-          <div className='relative w-full sm:w-44'>
-            <input
-              type='date'
-              value={dateFilter}
-              onChange={(e) => setDateFilter(e.target.value)}
-              className='w-full bg-muted/25 border border-border/50 rounded-xl px-3 py-2 text-xs font-bold text-foreground focus:outline-none focus:ring-1 focus:ring-primary/45 focus:border-primary/45 cursor-pointer text-center'
-            />
-            {dateFilter && (
-              <button
-                type='button'
-                onClick={() => setDateFilter('')}
-                className='absolute right-8 top-1/2 -translate-y-1/2 text-muted-foreground/60 hover:text-foreground text-[10px] font-bold'
-              >
-                ✕
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
 
       <CardContent className='p-0'>
         <div className='overflow-x-auto w-full'>
@@ -210,7 +155,7 @@ export function TransactionTable({
                     </td>
                   </tr>
                 ))
-              ) : !filteredTransactions || filteredTransactions.length === 0 ? (
+              ) : filteredTransactions.length === 0 ? (
                 // Empty state
                 <tr>
                   <td colSpan={5} className='py-12 text-center text-muted-foreground'>
@@ -218,9 +163,15 @@ export function TransactionTable({
                       <div className='size-12 rounded-full bg-muted/30 flex items-center justify-center border border-border/50 text-muted-foreground/60'>
                         <Icons.info className='size-6' />
                       </div>
-                      <span className='font-bold text-xs'>Không tìm thấy giao dịch nào</span>
+                      <span className='font-bold text-xs'>
+                        {searchQuery
+                          ? 'Không tìm thấy kết quả tìm kiếm'
+                          : 'Không tìm thấy giao dịch nào'}
+                      </span>
                       <p className='text-[10px] max-w-xs text-center leading-normal'>
-                        Không có giao dịch nào khớp với bộ lọc tìm kiếm được cấu hình.
+                        {searchQuery
+                          ? `Không có giao dịch nào khớp với từ khóa tìm kiếm: "${searchQuery}"`
+                          : 'Không phát sinh lệnh giao dịch hoặc phí rebate nào trong khoảng thời gian được chọn.'}
                       </p>
                     </div>
                   </td>
