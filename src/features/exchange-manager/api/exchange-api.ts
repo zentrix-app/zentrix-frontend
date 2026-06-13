@@ -1,8 +1,10 @@
 // ============================================================
-// ZENTRIX CRM - Exchange Manager Query Keys & Options
+// ZENTRIX CRM - Exchange Manager API
+// queryOptions + fetch functions co-located per endpoint
 // ============================================================
 
 import { queryOptions } from '@tanstack/react-query';
+import { typedApiClient } from '@/lib/api-client';
 import type { Tier, Period } from '@/constants/exchange-manager';
 import type {
   ExchangesResponse,
@@ -10,7 +12,6 @@ import type {
   MetricsResponse,
   TransactionsResponse
 } from './types';
-import { getExchanges, getTreeData, getMetrics, getTransactions } from './service';
 
 // ---------- Query Key Factory ----------
 
@@ -30,14 +31,14 @@ export const exchangeKeys = {
 export function exchangesQueryOptions() {
   return queryOptions<ExchangesResponse, Error>({
     queryKey: exchangeKeys.exchanges(),
-    queryFn: () => getExchanges()
+    queryFn: () => typedApiClient<ExchangesResponse>('/exchanges')
   });
 }
 
 export function treeQueryOptions(exchangeId: string | null, tier: Tier) {
   return queryOptions<TreeResponse, Error>({
     queryKey: exchangeKeys.tree(exchangeId, tier),
-    queryFn: () => getTreeData(exchangeId!, tier),
+    queryFn: () => typedApiClient<TreeResponse>(`/exchanges/${exchangeId}/tree?tier=${tier}`),
     enabled: !!exchangeId
   });
 }
@@ -49,7 +50,12 @@ export function metricsQueryOptions(
 ) {
   return queryOptions<MetricsResponse, Error>({
     queryKey: exchangeKeys.metrics(exchangeId, nodeId, period),
-    queryFn: () => getMetrics(exchangeId!, period, nodeId)
+    queryFn: () => {
+      const params = new URLSearchParams({ period });
+      if (nodeId) params.set('nodeId', nodeId);
+      return typedApiClient<MetricsResponse>(`/exchanges/${exchangeId}/metrics?${params}`);
+    },
+    enabled: !!exchangeId
   });
 }
 
@@ -60,6 +66,13 @@ export function transactionsQueryOptions(
 ) {
   return queryOptions<TransactionsResponse, Error>({
     queryKey: exchangeKeys.transactions(exchangeId, nodeId, period),
-    queryFn: () => getTransactions(exchangeId!, period, nodeId)
+    queryFn: () => {
+      const params = new URLSearchParams({ period });
+      if (nodeId) params.set('nodeId', nodeId);
+      return typedApiClient<TransactionsResponse>(
+        `/exchanges/${exchangeId}/transactions?${params}`
+      );
+    },
+    enabled: !!exchangeId
   });
 }

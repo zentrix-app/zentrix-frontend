@@ -15,7 +15,7 @@ import {
   treeQueryOptions,
   metricsQueryOptions,
   transactionsQueryOptions
-} from '../api/queries';
+} from '../api/exchange-api';
 import { useQuery } from '@tanstack/react-query';
 
 export type { Tier, Period };
