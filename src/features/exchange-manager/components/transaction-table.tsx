@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Icons } from '@/components/icons';
 import { brokerService } from '@/lib/services';
-import type { Period } from '@/constants/exchange-manager';
+import type { Period } from '../constants';
 
 interface TransactionTableProps {
   selectedExchangeId: string;
