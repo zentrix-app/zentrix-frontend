@@ -1,7 +1,7 @@
 import { BaseService } from './base.service';
-import type { UserTier } from '@/types/api/users';
-
 // ---------- Types ----------
+
+export type UserTier = 'f0' | 'f1' | 'f2';
 
 export interface AuthUserProfile {
   userId: string;

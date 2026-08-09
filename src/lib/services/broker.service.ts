@@ -7,10 +7,41 @@ import {
   type ExchangeCard,
   type Period,
   type Tier
-} from '@/constants/exchange-manager';
+} from '@/features/exchange-manager/constants';
 import { BaseService } from './base.service';
-import type { BrokerProfile } from '@/types/api/brokers';
-import type { TreeEdge as UserTreeEdge, TreeNode as UserTreeNode } from '@/types/api/users';
+
+// ---------- Types ----------
+
+export interface BrokerWallet {
+  walletId: string;
+  walletType: 'treasury' | 'relay_fund';
+  walletAddress: string;
+  label: string | null;
+  isActive: boolean;
+}
+
+export interface BrokerProfile {
+  brokerId: string;
+  name: string;
+  slug: string;
+  webhookUrl: string | null;
+  refApiUrl: string | null;
+  isActive: boolean;
+  wallets: BrokerWallet[];
+}
+
+export interface UserTreeNode {
+  id: string;
+  email: string;
+  tier: Tier;
+  rebateRate: number;
+  walletAddress: string | null;
+}
+
+export interface UserTreeEdge {
+  source: string;
+  target: string;
+}
 
 // ---------- Re-exports & Types ----------
 
@@ -166,7 +197,7 @@ export class BrokerService extends BaseService {
       return { nodes, edges };
     } catch {
       // Mock Fallback
-      return F0_TREE as TreeResponse;
+      return F0_TREE as unknown as TreeResponse;
     }
   }
 

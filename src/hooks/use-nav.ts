@@ -14,7 +14,7 @@
 
 import { useMemo } from 'react';
 import { useUser } from '@clerk/nextjs';
-import type { NavItem, NavGroup } from '@/types';
+import type { NavItem, NavGroup } from '@/config/nav-config';
 
 // Deterministic permission mapping based on user tier (matches backend specs)
 const TIER_PERMISSIONS: Record<string, string[]> = {

@@ -1,9 +1,24 @@
 import { BaseService } from './base.service';
-import type { ConnectBrokerUidResult, UserProfile } from '@/types/api/users';
+import type { UserTier } from './auth.service';
 
 // ---------- Types ----------
 
-export type { ConnectBrokerUidResult, UserProfile };
+export interface UserProfile {
+  userId: string;
+  email: string;
+  walletAddress: string | null;
+  walletStatus: 'active' | 'no_wallet';
+  tier: UserTier;
+  rebateRate: number;
+  parentUserId: string | null;
+}
+
+export interface ConnectBrokerUidResult {
+  userId: string;
+  exchangeUid: string;
+  tier: UserTier;
+  isIdempotent: boolean;
+}
 
 export interface PendingBalance {
   walletAddress: string;
