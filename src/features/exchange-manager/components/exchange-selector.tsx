@@ -1,6 +1,7 @@
 'use client';
 
-import { useExchanges } from '../hooks/use-exchange-manager';
+import { useQuery } from '@tanstack/react-query';
+import { brokerService } from '../broker.service';
 import { ExchangeCards } from './exchange-cards';
 
 interface ExchangeSelectorProps {
@@ -14,7 +15,11 @@ export function ExchangeSelector({
   onSelectExchange,
   tier
 }: ExchangeSelectorProps) {
-  const { isLoading, data } = useExchanges();
+  const { isLoading, data } = useQuery({
+    queryKey: ['brokers', 'list'],
+    queryFn: () => brokerService.getBrokers()
+  });
+
   const exchangesCards = data?.exchangesCards;
 
   return (

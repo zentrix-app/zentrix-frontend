@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Icons } from '@/components/icons';
-import { useTransactions } from '../hooks/use-exchange-manager';
+import { brokerService } from '../broker.service';
 import type { Period } from '@/constants/exchange-manager';
 
 interface TransactionTableProps {
@@ -22,7 +23,12 @@ export function TransactionTable({
 }: TransactionTableProps) {
   const [period, setPeriod] = useState<Period>('day');
   const [searchQuery, setSearchQuery] = useState('');
-  const { data, isLoading } = useTransactions(selectedExchangeId, selectedNodeId, period);
+  const brokerSlug = selectedExchangeId || null;
+  const { data, isLoading } = useQuery({
+    queryKey: ['brokers', 'transactions', brokerSlug, selectedNodeId, period],
+    queryFn: () => brokerService.getTransactions(brokerSlug, selectedNodeId, period),
+    enabled: !!brokerSlug
+  });
 
   const filteredTransactions = useMemo(() => {
     if (!data?.transactions) return [];

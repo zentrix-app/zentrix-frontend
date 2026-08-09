@@ -12,8 +12,8 @@ import ReactFlow, {
   useReactFlow
 } from 'reactflow';
 import 'reactflow/dist/style.css';
-import { useTreeData } from '../hooks/use-exchange-manager';
-import type { Tier } from '../hooks/use-exchange-manager';
+import { useQuery } from '@tanstack/react-query';
+import { brokerService, type Tier } from '../broker.service';
 import { Icons } from '@/components/icons';
 import { IconMaximize, IconMinimize } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';
@@ -28,19 +28,24 @@ const nodeStyles = {
 interface TreeDiagramProps {
   tier: 'F0' | 'F1' | 'F2';
   selectedExchangeId: string;
-  onSelectNode: (nodeId: string, nodeLabel: string) => void;
   selectedNodeId?: string;
+  onSelectNode?: (id: string, tier: Tier) => void;
 }
 
-function TreeDiagramFlow({
-  tier,
+function TreeFlowContent({
+  tier: _tier,
   selectedExchangeId,
-  onSelectNode,
-  selectedNodeId
+  selectedNodeId,
+  onSelectNode
 }: TreeDiagramProps) {
   const { fitView } = useReactFlow();
-  const { data: treeData, isLoading } = useTreeData(selectedExchangeId, tier as Tier);
-  const [expandedF1Ids, setExpandedF1Ids] = useState<Set<string>>(new Set());
+  const brokerSlug = selectedExchangeId || null;
+  const { isLoading, data: treeData } = useQuery({
+    queryKey: ['brokers', 'tree', brokerSlug],
+    queryFn: () => brokerService.getTree(brokerSlug),
+    enabled: !!brokerSlug
+  });
+  const [expandedF1Ids, setExpandedF1Ids] = useState<Set<string>>(new Set(['F1-X', 'F1-Y']));
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const toggleF1 = (id: string) => {
@@ -318,14 +323,10 @@ function TreeDiagramFlow({
               toggleF1(node.id);
             }
 
-            // Extract text label
-            const label =
-              node.id === 'F0'
-                ? 'Tổng Đại Lý'
-                : node.id.includes('F1')
-                  ? `Đại lý F1-${node.id.split('-')[1] || 'Cục bộ'}`
-                  : `Trader F2-${node.id.split('-')[1] || 'Cục bộ'}`;
-            onSelectNode(node.id, label);
+            const tierLabel = (
+              node.id.includes('F1') ? 'F1' : node.id.includes('F2') ? 'F2' : 'F0'
+            ) as Tier;
+            onSelectNode?.(node.id, tierLabel);
           }}
           fitView
           fitViewOptions={{ padding: 0.25 }}
@@ -349,7 +350,7 @@ function TreeDiagramFlow({
 export const TreeDiagram = memo(function TreeDiagram(props: TreeDiagramProps) {
   return (
     <ReactFlowProvider>
-      <TreeDiagramFlow {...props} />
+      <TreeFlowContent {...props} />
     </ReactFlowProvider>
   );
 });
