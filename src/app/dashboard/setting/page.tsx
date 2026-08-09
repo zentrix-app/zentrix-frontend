@@ -311,7 +311,7 @@ export default function SettingsPage() {
                     <div className='flex items-center gap-2 text-emerald-400'>
                       <IconWallet className='size-4.5' />
                       <span className='text-xs font-black uppercase tracking-wider'>
-                        Địa Chỉ Ví Nhận Doanh Khấu
+                        Địa Chỉ Ví Nhận
                       </span>
                     </div>
                     <div className='flex items-stretch gap-2.5'>
@@ -427,22 +427,8 @@ export default function SettingsPage() {
                   </div>
 
                   {/* Balance Display Block: Split into 3 columns (Có thể rút, Chờ duyệt, Đã rút) */}
-                  <div className='grid grid-cols-3 gap-2 sm:gap-2.5'>
-                    {/* Box 1: Có thể rút */}
-                    <div className='bg-emerald-500/[0.04] border border-emerald-500/25 hover:border-emerald-500/40 hover:bg-emerald-500/[0.07] p-3 rounded-2xl text-center space-y-1 relative overflow-hidden transition-all duration-200 flex flex-col justify-center shadow-lg shadow-emerald-500/[0.02] group/box1'>
-                      <span className='text-[10px] font-black uppercase text-emerald-400 tracking-widest block leading-none transition-colors group-hover/box1:text-emerald-300'>
-                        CÓ THỂ RÚT
-                      </span>
-                      <h3
-                        className='text-sm sm:text-base font-black font-mono text-emerald-300 leading-none truncate select-text mt-1 transition-colors group-hover/box1:text-emerald-200'
-                        title={formatCurrency(availableBalance)}
-                      >
-                        {formatCurrency(availableBalance)}
-                      </h3>
-                      <div className='absolute -bottom-6 -right-6 w-12 h-12 bg-emerald-500/10 rounded-full blur-xl pointer-events-none transition-all group-hover/box1:bg-emerald-500/20' />
-                    </div>
-
-                    {/* Box 2: Chờ duyệt */}
+                  <div className='grid grid-cols-2 gap-2 sm:gap-2.5'>
+                    {/* Box 1: Chờ duyệt */}
                     <div className='bg-amber-500/[0.04] border border-amber-500/25 hover:border-amber-500/40 hover:bg-amber-500/[0.07] p-3 rounded-2xl text-center space-y-1 relative overflow-hidden transition-all duration-200 flex flex-col justify-center shadow-lg shadow-amber-500/[0.02] group/box2'>
                       <span className='text-[10px] font-black uppercase text-amber-400 tracking-widest block leading-none transition-colors group-hover/box2:text-amber-300'>
                         CHỜ DUYỆT
@@ -456,25 +442,25 @@ export default function SettingsPage() {
                       <div className='absolute -bottom-6 -right-6 w-12 h-12 bg-amber-500/10 rounded-full blur-xl pointer-events-none transition-all group-hover/box2:bg-amber-500/20' />
                     </div>
 
-                    {/* Box 3: Đã rút */}
-                    <div className='bg-blue-500/[0.04] border border-blue-500/25 hover:border-blue-500/40 hover:bg-blue-500/[0.07] p-3 rounded-2xl text-center space-y-1 relative overflow-hidden transition-all duration-200 flex flex-col justify-center shadow-lg shadow-blue-500/[0.02] group/box3'>
-                      <span className='text-[10px] font-black uppercase text-blue-400 tracking-widest block leading-none transition-colors group-hover/box3:text-blue-300'>
-                        ĐÃ RÚT
+                    {/* Box 2: Có thể rút */}
+                    <div className='bg-emerald-500/[0.04] border border-emerald-500/25 hover:border-emerald-500/40 hover:bg-emerald-500/[0.07] p-3 rounded-2xl text-center space-y-1 relative overflow-hidden transition-all duration-200 flex flex-col justify-center shadow-lg shadow-emerald-500/[0.02] group/box1'>
+                      <span className='text-[10px] font-black uppercase text-emerald-400 tracking-widest block leading-none transition-colors group-hover/box1:text-emerald-300'>
+                        CÓ THỂ RÚT
                       </span>
                       <h3
-                        className='text-sm sm:text-base font-black font-mono text-blue-300 leading-none truncate select-text mt-1 transition-colors group-hover/box3:text-blue-200'
-                        title={formatCurrency(withdrawnTotal)}
+                        className='text-sm sm:text-base font-black font-mono text-emerald-300 leading-none truncate select-text mt-1 transition-colors group-hover/box1:text-emerald-200'
+                        title={formatCurrency(availableBalance)}
                       >
-                        {formatCurrency(withdrawnTotal)}
+                        {formatCurrency(availableBalance)}
                       </h3>
-                      <div className='absolute -bottom-6 -right-6 w-12 h-12 bg-blue-500/10 rounded-full blur-xl pointer-events-none transition-all group-hover/box3:bg-blue-500/20' />
+                      <div className='absolute -bottom-6 -right-6 w-12 h-12 bg-emerald-500/10 rounded-full blur-xl pointer-events-none transition-all group-hover/box1:bg-emerald-500/20' />
                     </div>
                   </div>
 
                   {/* Input Field */}
                   <div className='space-y-3'>
                     <label className='text-xs font-black text-muted-foreground/80 uppercase tracking-widest leading-none block'>
-                      LƯỢNG TIỀN ĐỀ NGHỊ RÚT (USD)
+                      LƯỢNG TIỀN MUỐN RÚT (USD)
                     </label>
                     <div className='relative flex items-center'>
                       <input
