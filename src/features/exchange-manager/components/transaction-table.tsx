@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Icons } from '@/components/icons';
-import { brokerService } from '../broker.service';
+import { brokerService } from '@/lib/services';
 import type { Period } from '@/constants/exchange-manager';
 
 interface TransactionTableProps {

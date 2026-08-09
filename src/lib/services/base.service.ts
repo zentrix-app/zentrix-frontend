@@ -1,0 +1,196 @@
+export interface ApiErrorResponse {
+  message: string;
+  statusCode: number;
+  error?: string | { message?: string; code?: string; status?: number };
+}
+
+export class ApiError extends Error {
+  statusCode: number;
+  error?: string;
+
+  constructor(response: ApiErrorResponse) {
+    const errorMsg = typeof response.error === 'object' ? response.error?.message : response.error;
+    super(response.message || errorMsg || 'An unknown error occurred');
+    this.statusCode = response.statusCode;
+    this.error = errorMsg;
+    this.name = 'ApiError';
+  }
+}
+
+export interface RequestOptions extends RequestInit {
+  params?: Record<string, unknown>;
+  signal?: AbortSignal;
+}
+
+export interface ServiceInterceptors {
+  onUnauthorized?: () => void;
+  onForbidden?: () => void;
+  onError?: (error: ApiError) => void;
+}
+
+/**
+ * Utility helper to build a full URL with serialized query parameters
+ */
+function buildUrl(baseUrl: string, endpoint: string, params?: Record<string, unknown>): string {
+  const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  const fullUrl = `${baseUrl}${cleanEndpoint}`;
+
+  if (!params || Object.keys(params).length === 0) {
+    return fullUrl;
+  }
+
+  const searchParams = new URLSearchParams();
+  Object.entries(params).forEach(([key, val]) => {
+    if (val !== undefined && val !== null) {
+      searchParams.append(key, String(val));
+    }
+  });
+
+  const queryString = searchParams.toString();
+  if (!queryString) return fullUrl;
+
+  return fullUrl.includes('?') ? `${fullUrl}&${queryString}` : `${fullUrl}?${queryString}`;
+}
+
+/**
+ * BaseService class for routing Client requests to Next.js API Gateway endpoints (/api/*)
+ * Microservice features inherit from this class and pass their respective domain prefix.
+ */
+export class BaseService {
+  protected readonly baseURL: string;
+  protected interceptors?: ServiceInterceptors;
+
+  constructor(baseURL: string = '/api', interceptors?: ServiceInterceptors) {
+    // Ensure standard prefix format e.g. /api/broker, /api/auth
+    const cleanUrl = baseURL.startsWith('/') ? baseURL : `/${baseURL}`;
+    this.baseURL = cleanUrl.endsWith('/') ? cleanUrl.slice(0, -1) : cleanUrl;
+    this.interceptors = interceptors;
+  }
+
+  protected async handleResponse<T>(res: Response): Promise<T> {
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || json.success === false) {
+      const errorObj = json.error;
+      const message =
+        typeof errorObj === 'object'
+          ? errorObj.message
+          : (json.message ?? `Request failed with status ${res.status}`);
+      const statusCode =
+        typeof errorObj === 'object' ? errorObj.status : (json.statusCode ?? res.status);
+
+      const apiError = new ApiError({
+        message,
+        statusCode,
+        error: errorObj
+      });
+
+      // Interceptor status code triggers
+      if (statusCode === 401) {
+        this.interceptors?.onUnauthorized?.();
+      } else if (statusCode === 403) {
+        this.interceptors?.onForbidden?.();
+      }
+      this.interceptors?.onError?.(apiError);
+
+      throw apiError;
+    }
+
+    // Unwrapping Next.js Gateway Response shape: { success: true, data: T }
+    if (json && typeof json === 'object' && json.success === true && 'data' in json) {
+      return json.data as T;
+    }
+
+    return json as T;
+  }
+
+  protected async request<T>(endpoint: string, options?: RequestOptions): Promise<T> {
+    const url = buildUrl(this.baseURL, endpoint, options?.params);
+
+    const res = await fetch(url, {
+      headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers
+      },
+      signal: options?.signal,
+      ...options
+    });
+
+    return this.handleResponse<T>(res);
+  }
+
+  public async get<T>(
+    endpoint: string,
+    paramsOrOptions?: Record<string, unknown> | RequestOptions,
+    options?: RequestOptions
+  ): Promise<T> {
+    const isOptionsObject =
+      paramsOrOptions &&
+      typeof paramsOrOptions === 'object' &&
+      ('headers' in paramsOrOptions ||
+        'signal' in paramsOrOptions ||
+        'method' in paramsOrOptions ||
+        'next' in paramsOrOptions ||
+        'cache' in paramsOrOptions);
+
+    const actualParams = isOptionsObject ? undefined : (paramsOrOptions as Record<string, unknown>);
+    const actualOptions = isOptionsObject ? (paramsOrOptions as RequestOptions) : options;
+
+    return this.request<T>(endpoint, {
+      method: 'GET',
+      params: actualParams,
+      ...actualOptions
+    });
+  }
+
+  public async post<T>(endpoint: string, body?: unknown, options?: RequestOptions): Promise<T> {
+    return this.request<T>(endpoint, {
+      method: 'POST',
+      ...(body !== undefined && { body: typeof body === 'string' ? body : JSON.stringify(body) }),
+      ...options
+    });
+  }
+
+  public async put<T>(endpoint: string, body?: unknown, options?: RequestOptions): Promise<T> {
+    return this.request<T>(endpoint, {
+      method: 'PUT',
+      ...(body !== undefined && { body: typeof body === 'string' ? body : JSON.stringify(body) }),
+      ...options
+    });
+  }
+
+  public async patch<T>(endpoint: string, body?: unknown, options?: RequestOptions): Promise<T> {
+    return this.request<T>(endpoint, {
+      method: 'PATCH',
+      ...(body !== undefined && { body: typeof body === 'string' ? body : JSON.stringify(body) }),
+      ...options
+    });
+  }
+
+  public async delete<T>(endpoint: string, options?: RequestOptions): Promise<T> {
+    return this.request<T>(endpoint, { method: 'DELETE', ...options });
+  }
+}
+
+/**
+ * Singleton default BaseService instance pointing to /api
+ */
+export const defaultBaseService = new BaseService('/api');
+
+/**
+ * Quick fetch helper for one-off API calls routing through Next.js API Gateway (/api/*)
+ */
+export async function apiClient<T>(endpoint: string, options?: RequestOptions): Promise<T> {
+  const method = (options?.method || 'GET').toUpperCase();
+  switch (method) {
+    case 'POST':
+      return defaultBaseService.post<T>(endpoint, options?.body, options);
+    case 'PUT':
+      return defaultBaseService.put<T>(endpoint, options?.body, options);
+    case 'PATCH':
+      return defaultBaseService.patch<T>(endpoint, options?.body, options);
+    case 'DELETE':
+      return defaultBaseService.delete<T>(endpoint, options);
+    default:
+      return defaultBaseService.get<T>(endpoint, options);
+  }
+}

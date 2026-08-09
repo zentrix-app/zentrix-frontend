@@ -1,4 +1,4 @@
-import { authClient } from '@/lib/api-client';
+import { BaseService } from './base.service';
 import type { UserTier } from '@/types/api/users';
 
 // ---------- Types ----------
@@ -27,15 +27,19 @@ export interface WalletLinkConfirmResponse {
   walletStatus: 'active';
 }
 
-// ---------- Service Fetcher Methods with Smart Mock Fallbacks ----------
+// ---------- Service Class extending BaseService with Smart Mock Fallbacks ----------
 
-export const authService = {
+export class AuthService extends BaseService {
+  constructor() {
+    super('/api/auth');
+  }
+
   /**
    * Exchange Clerk session token for backend JWT.
    */
-  loginWithClerkToken: async (clerkToken: string): Promise<LoginResponse> => {
+  async loginWithClerkToken(clerkToken: string): Promise<LoginResponse> {
     try {
-      return await authClient.post<LoginResponse>('/login', { clerkToken });
+      return await this.post<LoginResponse>('/login', { clerkToken });
     } catch {
       // Mock Fallback
       return {
@@ -50,14 +54,14 @@ export const authService = {
         }
       };
     }
-  },
+  }
 
   /**
    * Fetch current authenticated user profile.
    */
-  getMe: async (): Promise<AuthUserProfile> => {
+  async getMe(): Promise<AuthUserProfile> {
     try {
-      return await authClient.get<AuthUserProfile>('/me');
+      return await this.get<AuthUserProfile>('/me');
     } catch {
       // Mock Fallback
       return {
@@ -68,14 +72,14 @@ export const authService = {
         tier: 'f0'
       };
     }
-  },
+  }
 
   /**
    * Request a wallet linking verification code.
    */
-  requestWalletLink: async (walletAddress: string): Promise<WalletLinkRequestResponse> => {
+  async requestWalletLink(walletAddress: string): Promise<WalletLinkRequestResponse> {
     try {
-      return await authClient.post<WalletLinkRequestResponse>('/request-wallet-link', {
+      return await this.post<WalletLinkRequestResponse>('/request-wallet-link', {
         walletAddress
       });
     } catch {
@@ -86,17 +90,14 @@ export const authService = {
         expiresAt
       };
     }
-  },
+  }
 
   /**
    * Confirm wallet linking with OTP code.
    */
-  confirmWalletLink: async (
-    walletAddress: string,
-    code: string
-  ): Promise<WalletLinkConfirmResponse> => {
+  async confirmWalletLink(walletAddress: string, code: string): Promise<WalletLinkConfirmResponse> {
     try {
-      return await authClient.post<WalletLinkConfirmResponse>('/confirm-wallet-link', {
+      return await this.post<WalletLinkConfirmResponse>('/confirm-wallet-link', {
         walletAddress,
         code
       });
@@ -108,4 +109,6 @@ export const authService = {
       };
     }
   }
-};
+}
+
+export const authService = new AuthService();

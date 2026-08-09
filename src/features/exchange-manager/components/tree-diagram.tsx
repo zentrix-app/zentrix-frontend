@@ -13,7 +13,7 @@ import ReactFlow, {
 } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { useQuery } from '@tanstack/react-query';
-import { brokerService, type Tier } from '../broker.service';
+import { brokerService, type Tier } from '@/lib/services';
 import { Icons } from '@/components/icons';
 import { IconMaximize, IconMinimize } from '@tabler/icons-react';
 import { Button } from '@/components/ui/button';

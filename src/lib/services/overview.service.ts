@@ -1,4 +1,4 @@
-import { analyticsClient, authClient } from '@/lib/api-client';
+import { BaseService } from './base.service';
 import type { ConnectBrokerUidResult, UserProfile } from '@/types/api/users';
 
 // ---------- Types ----------
@@ -17,15 +17,23 @@ export interface UpdateRebateRateResult {
   newRate: number;
 }
 
-// ---------- Service Fetcher Methods with Smart Mock Fallbacks ----------
+// ---------- Service Class with Composed BaseServices & Smart Mock Fallbacks ----------
 
-export const overviewService = {
+export class OverviewService {
+  private readonly authService: BaseService;
+  private readonly analyticsService: BaseService;
+
+  constructor() {
+    this.authService = new BaseService('/api/auth');
+    this.analyticsService = new BaseService('/api/analytics');
+  }
+
   /**
    * Fetch full user profile with tier and rebate rate.
    */
-  getUserProfile: async (): Promise<UserProfile> => {
+  async getUserProfile(): Promise<UserProfile> {
     try {
-      return await authClient.get<UserProfile>('/me');
+      return await this.authService.get<UserProfile>('/me');
     } catch {
       // Mock Fallback
       return {
@@ -38,14 +46,14 @@ export const overviewService = {
         parentUserId: null
       };
     }
-  },
+  }
 
   /**
    * Fetch pending balance for a wallet address.
    */
-  getPendingBalance: async (wallet: string): Promise<PendingBalance> => {
+  async getPendingBalance(wallet: string): Promise<PendingBalance> {
     try {
-      return await analyticsClient.get<PendingBalance>(`/balances/pending?wallet=${wallet}`);
+      return await this.analyticsService.get<PendingBalance>(`/balances/pending?wallet=${wallet}`);
     } catch {
       // Mock Fallback
       return {
@@ -55,17 +63,14 @@ export const overviewService = {
         brokerSlug: 'exness'
       };
     }
-  },
+  }
 
   /**
    * Links an exchange UID (e.g. MT4/MT5 account ID) to the user profile.
    */
-  connectBrokerUid: async (
-    exchangeUid: string,
-    brokerSlug: string
-  ): Promise<ConnectBrokerUidResult> => {
+  async connectBrokerUid(exchangeUid: string, brokerSlug: string): Promise<ConnectBrokerUidResult> {
     try {
-      return await authClient.post<ConnectBrokerUidResult>('/connect-broker-uid', {
+      return await this.authService.post<ConnectBrokerUidResult>('/connect-broker-uid', {
         exchangeUid,
         brokerSlug
       });
@@ -78,21 +83,24 @@ export const overviewService = {
         isIdempotent: true
       };
     }
-  },
+  }
 
   /**
    * Sets the rebate rate for a direct child user (F0→F1 or F1→F2).
    */
-  updateChildRebateRate: async (
+  async updateChildRebateRate(
     targetUserId: string,
     newRate: number,
     reason?: string
-  ): Promise<UpdateRebateRateResult> => {
+  ): Promise<UpdateRebateRateResult> {
     try {
-      return await authClient.put<UpdateRebateRateResult>(`/users/${targetUserId}/rebate-rate`, {
-        newRate: newRate.toString(),
-        reason
-      });
+      return await this.authService.put<UpdateRebateRateResult>(
+        `/users/${targetUserId}/rebate-rate`,
+        {
+          newRate: newRate.toString(),
+          reason
+        }
+      );
     } catch {
       // Mock Fallback
       return {
@@ -101,4 +109,6 @@ export const overviewService = {
       };
     }
   }
-};
+}
+
+export const overviewService = new OverviewService();
