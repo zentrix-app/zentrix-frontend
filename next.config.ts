@@ -70,4 +70,3 @@ if (!process.env.NEXT_PUBLIC_SENTRY_DISABLED) {
 
 const nextConfig = withNextIntl(configWithPlugins);
 export default nextConfig;
-
