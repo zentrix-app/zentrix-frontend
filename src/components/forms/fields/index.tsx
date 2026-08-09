@@ -6,7 +6,6 @@ export { CheckboxField } from './checkbox-field';
 export { SwitchField } from './switch-field';
 export { RadioGroupField } from './radio-group-field';
 export { SliderField } from './slider-field';
-export { FileUploadField } from './file-upload-field';
 
 // Composed (standalone, for direct use in forms)
 export { FormTextField } from './text-field';
@@ -16,4 +15,3 @@ export { FormCheckboxField } from './checkbox-field';
 export { FormSwitchField } from './switch-field';
 export { FormRadioGroupField } from './radio-group-field';
 export { FormSliderField } from './slider-field';
-export { FormFileUploadField } from './file-upload-field';
