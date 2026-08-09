@@ -9,6 +9,7 @@ export interface PermissionCheck {
 
 export interface NavItem {
   title: string;
+  titleKey?: string;
   url: string;
   disabled?: boolean;
   external?: boolean;
@@ -53,6 +54,7 @@ export const navGroups: NavGroup[] = [
     items: [
       {
         title: 'Dashboard',
+        titleKey: 'dashboard',
         url: '/dashboard/overview',
         icon: 'dashboard',
         isActive: false,
@@ -60,6 +62,7 @@ export const navGroups: NavGroup[] = [
       },
       {
         title: 'Quản lí Sàn',
+        titleKey: 'exchangeManager',
         url: '/dashboard/exchange-manager',
         icon: 'layoutGrid',
         isActive: false,
@@ -67,6 +70,7 @@ export const navGroups: NavGroup[] = [
       },
       {
         title: 'Cài đặt',
+        titleKey: 'setting',
         url: '/dashboard/setting',
         icon: 'settings',
         isActive: false,

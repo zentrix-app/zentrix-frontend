@@ -3,7 +3,6 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -28,8 +27,9 @@ import { navGroups } from '@/config/nav-config';
 import { useClerk, useUser } from '@clerk/nextjs';
 import { useFilteredNavGroups } from '@/hooks/use-nav';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import * as React from 'react';
+import { useTranslations } from 'next-intl';
 import { Icons } from '../icons';
 import { Logo } from './logo';
 
@@ -37,8 +37,20 @@ export default function AppSidebar() {
   const pathname = usePathname();
   const { user } = useUser();
   const { signOut } = useClerk();
-  const router = useRouter();
   const filteredGroups = useFilteredNavGroups(navGroups);
+  const tNav = useTranslations('nav');
+  const tCommon = useTranslations('common');
+
+  const getTitle = (item: { title: string; titleKey?: string }) => {
+    if (item.titleKey) {
+      try {
+        return tNav(item.titleKey as unknown as Parameters<typeof tNav>[0]);
+      } catch {
+        return item.title;
+      }
+    }
+    return item.title;
+  };
 
   return (
     <Sidebar collapsible='icon'>
@@ -54,6 +66,7 @@ export default function AppSidebar() {
             <SidebarMenu>
               {group.items.map((item) => {
                 const Icon = item.icon ? Icons[item.icon] : Icons.logo;
+                const title = getTitle(item);
 
                 return item?.items && item?.items?.length > 0 ? (
                   <Collapsible
@@ -64,37 +77,36 @@ export default function AppSidebar() {
                   >
                     <SidebarMenuItem>
                       <CollapsibleTrigger asChild>
-                        <SidebarMenuButton tooltip={item.title} isActive={pathname === item.url}>
+                        <SidebarMenuButton tooltip={title} isActive={pathname === item.url}>
                           {item.icon && <Icon />}
-                          <span>{item.title}</span>
+                          <span>{title}</span>
                           <Icons.chevronRight className='ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90' />
                         </SidebarMenuButton>
                       </CollapsibleTrigger>
                       <CollapsibleContent>
                         <SidebarMenuSub>
-                          {item.items?.map((subItem) => (
-                            <SidebarMenuSubItem key={subItem.title}>
-                              <SidebarMenuSubButton asChild isActive={pathname === subItem.url}>
-                                <Link href={subItem.url}>
-                                  <span>{subItem.title}</span>
-                                </Link>
-                              </SidebarMenuSubButton>
-                            </SidebarMenuSubItem>
-                          ))}
+                          {item.items?.map((subItem) => {
+                            const subTitle = getTitle(subItem);
+                            return (
+                              <SidebarMenuSubItem key={subItem.title}>
+                                <SidebarMenuSubButton asChild isActive={pathname === subItem.url}>
+                                  <Link href={subItem.url}>
+                                    <span>{subTitle}</span>
+                                  </Link>
+                                </SidebarMenuSubButton>
+                              </SidebarMenuSubItem>
+                            );
+                          })}
                         </SidebarMenuSub>
                       </CollapsibleContent>
                     </SidebarMenuItem>
                   </Collapsible>
                 ) : (
                   <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton
-                      asChild
-                      tooltip={item.title}
-                      isActive={pathname === item.url}
-                    >
+                    <SidebarMenuButton asChild tooltip={title} isActive={pathname === item.url}>
                       <Link href={item.url}>
                         <Icon />
-                        <span>{item.title}</span>
+                        <span>{title}</span>
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -135,7 +147,7 @@ export default function AppSidebar() {
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => signOut({ redirectUrl: '/auth/sign-in' })}>
                   <Icons.logout className='mr-2 h-4 w-4' />
-                  <span>Sign out</span>
+                  <span>{tCommon('logout')}</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

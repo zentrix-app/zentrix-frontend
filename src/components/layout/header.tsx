@@ -2,6 +2,7 @@ import React from 'react';
 import { SidebarTrigger } from '../ui/sidebar';
 import { Separator } from '../ui/separator';
 import { NotificationCenter } from '@/features/notifications/components/notification-center';
+import { LanguageSwitcher } from './language-switcher';
 
 export default function Header() {
   return (
@@ -12,6 +13,7 @@ export default function Header() {
       </div>
 
       <div className='flex items-center gap-2 px-4'>
+        <LanguageSwitcher />
         <NotificationCenter />
       </div>
     </header>
