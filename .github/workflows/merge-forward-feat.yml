@@ -3,6 +3,16 @@ name: Merge-forward skill branches
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.gitignore'
+      - '.dockerignore'
+  workflow_dispatch:
+
+concurrency:
+  group: merge-forward-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
