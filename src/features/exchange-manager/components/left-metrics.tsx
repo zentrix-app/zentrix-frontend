@@ -2,10 +2,11 @@
 
 import { memo, useMemo, useState, useEffect } from 'react';
 import { toast } from 'sonner';
+import { useQuery } from '@tanstack/react-query';
 
 import { Icons } from '@/components/icons';
 import { Card } from '@/components/ui/card';
-import { useMetrics, useTreeData } from '../hooks/use-exchange-manager';
+import { brokerService } from '../broker.service';
 
 interface LeftMetricsProps {
   tier: 'F0' | 'F1' | 'F2';
@@ -28,83 +29,75 @@ const NODE_USER_INFO: Record<
   },
   'F1-X': {
     name: 'Trần Thị Mai',
-    email: 'maitran.agency@gmail.com',
+    email: 'maitran@gmail.com',
     tier: 'F1',
     referralCode: 'MAIF1X'
   },
   'F1-Y': {
-    name: 'Phạm Hoàng Nam',
-    email: 'nampham.invest@gmail.com',
+    name: 'Lê Văn Hoàng',
+    email: 'hoangle@gmail.com',
     tier: 'F1',
-    referralCode: 'NAMF1Y'
+    referralCode: 'HOANGF1Y'
   },
   'F1-Z': {
-    name: 'Lê Minh Huy',
-    email: 'huyle.capital@gmail.com',
+    name: 'Phạm Minh Tuấn',
+    email: 'tuanpham@gmail.com',
     tier: 'F1',
-    referralCode: 'HUYF1Z'
+    referralCode: 'TUANF1Z'
   },
-  F1: { name: 'Đại lý F1 (Bạn)', email: 'user1234@gmail.com', tier: 'F1', referralCode: 'YOURF1' },
+  F1: {
+    name: 'Đại lý F1 (Bạn)',
+    email: 'f1user@zentrix.com',
+    tier: 'F1',
+    referralCode: 'MYF1CODE'
+  },
   'F2-A': {
-    name: 'Nguyễn Hoàng Long',
-    email: 'longnguyen.trade@gmail.com',
+    name: 'Hoàng Văn An',
+    email: 'anhoang@gmail.com',
     tier: 'F2',
-    referralCode: 'LONGF2A'
+    referralCode: 'ANF2A'
   },
   'F2-B': {
-    name: 'Đỗ Văn Hùng',
-    email: 'hungdo.crypto@gmail.com',
+    name: 'Vũ Thị Bình',
+    email: 'binhvu@gmail.com',
     tier: 'F2',
-    referralCode: 'HUNGF2B'
+    referralCode: 'BINHF2B'
   },
   'F2-C': {
-    name: 'Vũ Minh Tuấn',
-    email: 'tuanvu.fx@gmail.com',
+    name: 'Đặng Quốc Cường',
+    email: 'cuongdang@gmail.com',
     tier: 'F2',
-    referralCode: 'TUANF2C'
+    referralCode: 'CUONGF2C'
   },
   'F2-D': {
-    name: 'Bùi Thanh Hải',
-    email: 'haibui.trade@gmail.com',
+    name: 'Bùi Thị Dung',
+    email: 'dungbui@gmail.com',
     tier: 'F2',
-    referralCode: 'HAIF2D'
+    referralCode: 'DUNGF2D'
   },
   'F2-E': {
-    name: 'Ngô Quốc Anh',
-    email: 'anhngo.capital@gmail.com',
+    name: 'Đỗ Minh Em',
+    email: 'emdo@gmail.com',
     tier: 'F2',
-    referralCode: 'ANHF2E'
+    referralCode: 'EMF2E'
   },
   'F2-F': {
-    name: 'Lý Gia Bảo',
-    email: 'baoly.invest@gmail.com',
+    name: 'Nông Văn Phúc',
+    email: 'phucnong@gmail.com',
     tier: 'F2',
-    referralCode: 'BAOF2F'
+    referralCode: 'PHUCF2F'
   },
   'F2-G': {
-    name: 'Đặng Quang Vinh',
-    email: 'vinhdang.fx@gmail.com',
+    name: 'Trịnh Thị Giáp',
+    email: 'giaptrinh@gmail.com',
     tier: 'F2',
-    referralCode: 'VINHF2G'
+    referralCode: 'GIAPF2G'
   },
   'F2-H': {
-    name: 'Trần Tiến Đạt',
-    email: 'dattran.trade@gmail.com',
+    name: 'Hồ Văn Hùng',
+    email: 'hungho@gmail.com',
     tier: 'F2',
-    referralCode: 'DATF2H'
-  },
-  'F2-I': { name: 'Lê Hữu Đạt', email: 'huudat.fx@gmail.com', tier: 'F2', referralCode: 'DATF2I' },
-  'F2-J': {
-    name: 'Phan Minh Trí',
-    email: 'minhtri.invest@gmail.com',
-    tier: 'F2',
-    referralCode: 'TRIF2J'
-  },
-  F2: {
-    name: 'Trịnh Công Sơn (Bạn)',
-    email: 'congson.trader@gmail.com',
-    tier: 'F2',
-    referralCode: 'SONF2'
+    referralCode: 'HUNGF2H'
   }
 };
 
@@ -116,8 +109,18 @@ export const LeftMetrics = memo(function LeftMetrics({
   onSelectNode,
   referralCode
 }: LeftMetricsProps) {
-  const { data, isLoading } = useMetrics(selectedExchangeId, selectedNodeId);
-  const { data: treeData } = useTreeData(selectedExchangeId, tier);
+  const brokerSlug = selectedExchangeId || null;
+  const { data, isLoading } = useQuery({
+    queryKey: ['brokers', 'metrics', brokerSlug, selectedNodeId, 'day'],
+    queryFn: () => brokerService.getMetrics(brokerSlug, selectedNodeId, 'day'),
+    enabled: !!brokerSlug
+  });
+
+  const { data: treeData } = useQuery({
+    queryKey: ['brokers', 'tree', brokerSlug],
+    queryFn: () => brokerService.getTree(brokerSlug),
+    enabled: !!brokerSlug
+  });
 
   const [profitShare, setProfitShare] = useState(40);
   const [isSavingShare, setIsSavingShare] = useState(false);

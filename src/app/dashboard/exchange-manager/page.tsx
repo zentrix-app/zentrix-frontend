@@ -65,13 +65,15 @@ export default function RebateListPage() {
           : 'Quản lý phân cấp đại lý, theo dõi volume giao dịch và tỷ lệ giao kèo'
       }
       pageHeaderAction={
-        <Button
-          onClick={() => setIsModalOpen(true)}
-          className='flex items-center gap-2 rounded-xl bg-primary hover:bg-primary/90 font-bold shadow-sm transition-all duration-200 cursor-pointer active:scale-95'
-        >
-          <Icons.add className='size-4' />
-          Thêm liên kết sàn
-        </Button>
+        !selectedExchangeId ? (
+          <Button
+            onClick={() => setIsModalOpen(true)}
+            className='flex items-center gap-2 rounded-xl bg-primary hover:bg-primary/90 font-bold shadow-sm transition-all duration-200 cursor-pointer active:scale-95'
+          >
+            <Icons.add className='size-4' />
+            Thêm liên kết sàn
+          </Button>
+        ) : null
       }
     >
       <div className='flex flex-col gap-6 w-full'>

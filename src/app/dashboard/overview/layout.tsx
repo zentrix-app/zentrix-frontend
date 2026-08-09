@@ -4,15 +4,11 @@ import { Icons } from '@/components/icons';
 import React from 'react';
 
 export default function OverViewLayout({
-  sales,
   pie_stats,
-  bar_stats,
-  area_stats
+  bar_stats
 }: {
-  sales: React.ReactNode;
   pie_stats: React.ReactNode;
   bar_stats: React.ReactNode;
-  area_stats: React.ReactNode;
 }) {
   return (
     <PageContainer>
@@ -131,8 +127,6 @@ export default function OverViewLayout({
 
           <div className='col-span-1 lg:col-span-2'>{pie_stats}</div>
         </div>
-
-        {sales}
       </div>
     </PageContainer>
   );
