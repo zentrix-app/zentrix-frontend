@@ -1,31 +1,53 @@
 // ============================================================
 // ZENTRIX CRM - Exchange Manager API Types
+// Aligned with NestJS backend response shapes
 // ============================================================
 
-import type { Tier, Period } from '@/constants/exchange-manager';
+import type { Tier, Period, ExchangeCard } from '@/constants/exchange-manager';
+import type { BrokerProfile } from '@/types/api/brokers';
+import type { TreeNode as UserTreeNode, TreeEdge as UserTreeEdge } from '@/types/api/users';
 
-// ---------- Shared Types ----------
+// ---------- Re-exports ----------
 
 export type { Tier, Period };
 
-export interface TreeNode {
-  id: string;
+// ---------- Broker (replaces "Exchange") ----------
+
+/**
+ * BrokerSummary extends backend BrokerProfile.
+ * `slug` is the primary identifier used in all subsequent API calls.
+ */
+export type BrokerSummary = BrokerProfile;
+
+export interface BrokersResponse {
+  brokers: BrokerSummary[];
+  exchangesCards: ExchangeCard[];
+}
+
+// ---------- Tree (referral network) ----------
+
+/**
+ * TreeNode from GET /users/tree — each node is a user in the referral tree.
+ */
+export interface TreeNode extends UserTreeNode {
+  /** tier uppercase for UI compatibility: 'f0' → 'F0' */
+  tierLabel: Tier;
   type: Tier;
   label: string;
   volume: number;
   parentId?: string;
 }
 
-export interface TreeEdge {
+export interface TreeEdge extends UserTreeEdge {
   id: string;
-  source: string;
-  target: string;
 }
 
 export interface TreeResponse {
   nodes: TreeNode[];
   edges: TreeEdge[];
 }
+
+// ---------- Metrics ----------
 
 export interface StatsData {
   volume: number;
@@ -44,6 +66,8 @@ export interface MetricsResponse {
   chart: ChartDataPoint[];
 }
 
+// ---------- Transactions (Rebate Events) ----------
+
 export interface Transaction {
   id: string;
   userId: string;
@@ -59,27 +83,4 @@ export interface Transaction {
 export interface TransactionsResponse {
   transactions: Transaction[];
   chart: ChartDataPoint[];
-}
-
-export interface ExchangeSummary {
-  id: string;
-  name: string;
-  tier: Tier;
-  summary: {
-    totalVolume: number;
-    totalRebate: number;
-    memberCount: { f1: number; f2: number };
-  };
-}
-
-export interface ExchangesResponse {
-  exchanges: ExchangeSummary[];
-  exchangesCards: import('@/constants/exchange-manager').ExchangeCard[];
-}
-
-// ---------- API Error ----------
-
-export interface ApiError {
-  message: string;
-  statusCode: number;
 }

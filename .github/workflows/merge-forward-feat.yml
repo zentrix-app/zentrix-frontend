@@ -1,0 +1,23 @@
+name: Merge-forward skill branches
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  merge-forward:
+    if: github.repository == 'zentrix-app/zentrix-frontend'
+    uses: ./.github/workflows/merge-forward-reusable.yml
+    with:
+      target-branch: 'main'
+      branch-prefix: 'feat/'
+      run-format: false
+      run-lint: true
+      run-test: false
+    secrets:
+      token: ${{ secrets.GITHUB_TOKEN }}
+      fork-dispatch-token: ${{ secrets.FORK_DISPATCH_TOKEN }}
