@@ -1,0 +1,278 @@
+name: Reusable Merge-forward Branches
+
+on:
+  workflow_call:
+    inputs:
+      target-branch:
+        type: string
+        default: 'main'
+        description: 'The base branch that was updated (e.g. main)'
+      branch-prefix:
+        type: string
+        default: 'feat/'
+        description: 'The prefix of branches to merge main into (e.g. feat/)'
+      setup-node:
+        type: boolean
+        default: true
+        description: 'Whether to install and set up Node.js'
+      node-version:
+        type: string
+        default: '22'
+        description: 'Node.js version to use'
+      package-manager:
+        type: string
+        default: 'bun'
+        description: 'Package manager to use (bun, pnpm, npm, yarn, none)'
+      package-manager-version:
+        type: string
+        default: 'latest'
+        description: 'Package manager version (if applicable)'
+      install-command:
+        type: string
+        default: 'bun install --frozen-lockfile'
+        description: 'Command to install dependencies'
+      run-format:
+        type: boolean
+        default: true
+        description: 'Whether to run code formatting check'
+      format-command:
+        type: string
+        default: 'bun run format:check'
+        description: 'Command to verify code formatting'
+      run-lint:
+        type: boolean
+        default: true
+        description: 'Whether to run code linting'
+      lint-command:
+        type: string
+        default: 'bun run lint'
+        description: 'Command to run linter'
+      run-test:
+        type: boolean
+        default: true
+        description: 'Whether to run tests'
+      test-command:
+        type: string
+        default: 'bun test'
+        description: 'Command to run tests'
+      issue-labels:
+        type: string
+        default: 'skill-maintenance'
+        description: 'Comma-separated labels to apply to the failure tracking issue'
+      forks-list-json:
+        type: string
+        default: '[]'
+        description: 'JSON array of fork repository names to notify on success'
+    secrets:
+      token:
+        required: false
+        description: 'GitHub token for checkout, push, and PR queries (defaults to github.token)'
+      fork-dispatch-token:
+        required: false
+        description: 'GitHub token to dispatch events to fork repositories'
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  merge-forward:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.token || github.token }}
+
+      - name: Set up package manager (pnpm)
+        if: inputs.setup-node && inputs.package-manager == 'pnpm'
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ inputs.package-manager-version }}
+
+      - name: Set up package manager (bun)
+        if: inputs.setup-node && inputs.package-manager == 'bun'
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ inputs.package-manager-version }}
+
+      - name: Set up Node.js
+        if: inputs.setup-node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: ${{ inputs.package-manager != 'none' && inputs.package-manager || '' }}
+
+      - name: Install dependencies
+        if: inputs.setup-node && inputs.package-manager != 'none'
+        run: ${{ inputs.install-command }}
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Merge target branch into matching feature branches
+        id: merge
+        env:
+          GH_TOKEN: ${{ secrets.token || github.token }}
+        run: |
+          FAILED=""
+          SUCCEEDED=""
+
+          # Find active open PR branches matching prefix
+          mapfile -t MATCHING_BRANCHES < <(gh pr list --base "${{ inputs.target-branch }}" --state OPEN --json headRefName --jq '.[].headRefName' | grep "^${{ inputs.branch-prefix }}" | sort -u)
+
+          if [ -z "${MATCHING_BRANCHES[*]}" ]; then
+            echo "No matching branches with open PRs found."
+            exit 0
+          fi
+
+          for BRANCH in "${MATCHING_BRANCHES[@]}"; do
+            [ -z "$BRANCH" ] && continue
+            BRANCH_SHORT=$(echo "$BRANCH" | sed "s|^${{ inputs.branch-prefix }}||")
+            echo ""
+            echo "=== Processing $BRANCH ==="
+
+            # Checkout branch
+            if ! git checkout -B "$BRANCH" "origin/$BRANCH"; then
+              echo "::warning::Could not checkout $BRANCH"
+              FAILED="$FAILED $BRANCH_SHORT"
+              continue
+            fi
+
+            # Merge target-branch
+            if ! git merge "${{ inputs.target-branch }}" --no-edit; then
+              echo "::warning::Merge conflict in $BRANCH"
+              git merge --abort || true
+              FAILED="$FAILED $BRANCH_SHORT"
+              continue
+            fi
+
+            # If no changes are introduced, we skip building/testing but mark as succeeded
+            if git diff --quiet "origin/$BRANCH"; then
+              echo "$BRANCH is already up to date with ${{ inputs.target-branch }}."
+              SUCCEEDED="$SUCCEEDED $BRANCH_SHORT"
+              continue
+            fi
+
+            # Install dependencies on the checked out branch in case package.json changed
+            if [ "${{ inputs.setup-node }}" = "true" ] && [ "${{ inputs.package-manager }}" != "none" ]; then
+              ${{ inputs.install-command }}
+            fi
+
+            # Run verification steps
+            if [ "${{ inputs.run-format }}" = "true" ]; then
+              if ! ${{ inputs.format-command }}; then
+                echo "::warning::Format check failed for $BRANCH"
+                git reset --hard "origin/$BRANCH"
+                FAILED="$FAILED $BRANCH_SHORT"
+                continue
+              fi
+            fi
+
+            if [ "${{ inputs.run-lint }}" = "true" ]; then
+              if ! ${{ inputs.lint-command }}; then
+                echo "::warning::Lint failed for $BRANCH"
+                git reset --hard "origin/$BRANCH"
+                FAILED="$FAILED $BRANCH_SHORT"
+                continue
+              fi
+            fi
+
+            if [ "${{ inputs.run-test }}" = "true" ]; then
+              if ! ${{ inputs.test-command }}; then
+                echo "::warning::Tests failed for $BRANCH"
+                git reset --hard "origin/$BRANCH"
+                FAILED="$FAILED $BRANCH_SHORT"
+                continue
+              fi
+            fi
+
+            # Push branch
+            if ! git push origin "$BRANCH"; then
+              echo "::warning::Failed to push $BRANCH"
+              FAILED="$FAILED $BRANCH_SHORT"
+              continue
+            fi
+
+            SUCCEEDED="$SUCCEEDED $BRANCH_SHORT"
+            echo "$BRANCH merged and pushed successfully."
+          done
+
+          echo ""
+          echo "=== Results ==="
+          echo "Succeeded: $SUCCEEDED"
+          echo "Failed: $FAILED"
+
+          # Trim leading/trailing whitespace
+          FAILED_TRIMMED=$(echo "$FAILED" | xargs)
+          SUCCEEDED_TRIMMED=$(echo "$SUCCEEDED" | xargs)
+
+          echo "failed=$FAILED_TRIMMED" >> "$GITHUB_OUTPUT"
+          echo "succeeded=$SUCCEEDED_TRIMMED" >> "$GITHUB_OUTPUT"
+
+      - name: Open issue for failed merges
+        if: steps.merge.outputs.failed != ''
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const failed = '${{ steps.merge.outputs.failed }}'.trim().split(/\s+/);
+            const sha = context.sha.substring(0, 7);
+            const prefix = '${{ inputs.branch-prefix }}';
+            const target = '${{ inputs.target-branch }}';
+            const labelsInput = '${{ inputs.issue-labels }}';
+            const labels = labelsInput ? labelsInput.split(',').map(l => l.trim()) : ['skill-maintenance'];
+
+            const body = [
+              `The merge-forward workflow failed to merge \`${target}\` (${sha}) into the following branches:`,
+              '',
+              ...failed.map(s => `- \`${prefix}${s}\`: merge conflict, build failure, or test failure`),
+              '',
+              'Please resolve manually:',
+              '```bash',
+              ...failed.map(s => [
+                `git checkout ${prefix}${s}`,
+                `git merge ${target}`,
+                `# resolve conflicts, then: git push`,
+                ''
+              ]).flat(),
+              '```',
+              '',
+              `Triggered by push to ${target}: ${context.sha}`
+            ].join('\n');
+
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `Merge-forward failed for ${failed.length} branch(es) after ${sha}`,
+              body,
+              labels: labels
+            });
+
+      - name: Notify channel forks
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.fork-dispatch-token || secrets.token || github.token }}
+          script: |
+            const forks = JSON.parse('${{ inputs.forks-list-json }}');
+            if (!forks || forks.length === 0) {
+              console.log('No forks to notify.');
+              return;
+            }
+            const sha = context.sha.substring(0, 7);
+            for (const repo of forks) {
+              try {
+                await github.rest.repos.createDispatchEvent({
+                  owner: context.repo.owner,
+                  repo,
+                  event_type: 'upstream-main-updated',
+                  client_payload: { sha: context.sha },
+                });
+                console.log(`Notified ${repo}`);
+              } catch (e) {
+                console.log(`Failed to notify ${repo}: ${e.message}`);
+              }
+            }

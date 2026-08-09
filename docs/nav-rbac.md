@@ -35,9 +35,15 @@ The system categorizes users into three tiers, with deterministic permissions de
 
 ```typescript
 const TIER_PERMISSIONS: Record<string, string[]> = {
-  F0: ['f0:set_rate_f1', 'f0:view_f1_list', 'f0:view_f1_volumes', 'f0:view_f2_list', 'f0:view_f2_volumes'],
+  F0: [
+    'f0:set_rate_f1',
+    'f0:view_f1_list',
+    'f0:view_f1_volumes',
+    'f0:view_f2_list',
+    'f0:view_f2_volumes'
+  ],
   F1: ['f1:set_rate_f2', 'f1:view_f2_list', 'f1:view_f2_volumes'],
-  F2: ['f2:view_own_volume'],
+  F2: ['f2:view_own_volume']
 };
 ```
 
