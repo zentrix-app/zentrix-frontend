@@ -7,10 +7,41 @@ import {
   type ExchangeCard,
   type Period,
   type Tier
-} from '@/constants/exchange-manager';
-import { brokerClient } from '@/lib/api-client';
-import type { BrokerProfile } from '@/types/api/brokers';
-import type { TreeEdge as UserTreeEdge, TreeNode as UserTreeNode } from '@/types/api/users';
+} from '@/features/exchange-manager/constants';
+import { BaseService } from './base.service';
+
+// ---------- Types ----------
+
+export interface BrokerWallet {
+  walletId: string;
+  walletType: 'treasury' | 'relay_fund';
+  walletAddress: string;
+  label: string | null;
+  isActive: boolean;
+}
+
+export interface BrokerProfile {
+  brokerId: string;
+  name: string;
+  slug: string;
+  webhookUrl: string | null;
+  refApiUrl: string | null;
+  isActive: boolean;
+  wallets: BrokerWallet[];
+}
+
+export interface UserTreeNode {
+  id: string;
+  email: string;
+  tier: Tier;
+  rebateRate: number;
+  walletAddress: string | null;
+}
+
+export interface UserTreeEdge {
+  source: string;
+  target: string;
+}
 
 // ---------- Re-exports & Types ----------
 
@@ -73,15 +104,19 @@ export interface TransactionsResponse {
   chart: ChartDataPoint[];
 }
 
-// ---------- Service Fetcher Methods with Smart Mock Fallbacks ----------
+// ---------- Service Class extending BaseService with Smart Mock Fallbacks ----------
 
-export const brokerService = {
+export class BrokerService extends BaseService {
+  constructor() {
+    super('/api/broker');
+  }
+
   /**
    * Fetch all active brokers (with fallback to mock cards).
    */
-  getBrokers: async (): Promise<BrokersResponse> => {
+  async getBrokers(): Promise<BrokersResponse> {
     try {
-      const brokers = await brokerClient.get<BrokerSummary[]>('/brokers');
+      const brokers = await this.get<BrokerSummary[]>('/brokers');
       const exchangesCards = EXCHANGES_CARDS.map((card) => {
         const matched = brokers.find((b) => b.slug.toLowerCase() === card.id.toLowerCase());
         return {
@@ -127,15 +162,15 @@ export const brokerService = {
       ];
       return { brokers: mockBrokers, exchangesCards: EXCHANGES_CARDS };
     }
-  },
+  }
 
   /**
    * Fetch referral tree structure for a broker (with fallback to F0/F1 tree mock).
    */
-  getTree: async (brokerSlug: string | null): Promise<TreeResponse> => {
+  async getTree(brokerSlug: string | null): Promise<TreeResponse> {
     try {
       const params = brokerSlug ? `?brokerSlug=${brokerSlug}` : '';
-      const raw = await brokerClient.get<{ nodes: UserTreeNode[]; edges: UserTreeEdge[] }>(
+      const raw = await this.get<{ nodes: UserTreeNode[]; edges: UserTreeEdge[] }>(
         `/users/tree${params}`
       );
 
@@ -162,23 +197,23 @@ export const brokerService = {
       return { nodes, edges };
     } catch {
       // Mock Fallback
-      return F0_TREE as TreeResponse;
+      return F0_TREE as unknown as TreeResponse;
     }
-  },
+  }
 
   /**
    * Fetch metrics (stats + chart) for a specific node or full tree.
    */
-  getMetrics: async (
+  async getMetrics(
     brokerSlug: string | null,
     nodeId: string | undefined,
     period: Period
-  ): Promise<MetricsResponse> => {
+  ): Promise<MetricsResponse> {
     try {
       const params = new URLSearchParams({ period });
       if (brokerSlug) params.set('brokerSlug', brokerSlug);
       if (nodeId) params.set('nodeId', nodeId);
-      return await brokerClient.get<MetricsResponse>(`/users/metrics?${params}`);
+      return await this.get<MetricsResponse>(`/users/metrics?${params}`);
     } catch {
       // Mock Fallback
       const targetNode = nodeId || 'F0';
@@ -186,21 +221,21 @@ export const brokerService = {
       const chart = CHART_DATA[period] || CHART_DATA['day'];
       return { stats, chart };
     }
-  },
+  }
 
   /**
    * Fetch rebate transactions list + chart data.
    */
-  getTransactions: async (
+  async getTransactions(
     brokerSlug: string | null,
     nodeId: string | undefined,
     period: Period
-  ): Promise<TransactionsResponse> => {
+  ): Promise<TransactionsResponse> {
     try {
       const params = new URLSearchParams({ period });
       if (brokerSlug) params.set('brokerSlug', brokerSlug);
       if (nodeId) params.set('nodeId', nodeId);
-      return await brokerClient.get<TransactionsResponse>(`/rebates?${params}`);
+      return await this.get<TransactionsResponse>(`/rebates?${params}`);
     } catch {
       // Mock Fallback
       const filteredTransactions = nodeId
@@ -211,4 +246,6 @@ export const brokerService = {
       return { transactions: filteredTransactions, chart };
     }
   }
-};
+}
+
+export const brokerService = new BrokerService();

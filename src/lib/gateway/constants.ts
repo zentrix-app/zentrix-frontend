@@ -9,6 +9,11 @@ export interface ServiceConfig {
 const DEFAULT_BACKEND_URL = process.env.BACKEND_API_URL ?? 'http://localhost:3001';
 
 export const SERVICE_CONFIGS: Record<string, ServiceConfig> = {
+  DEFAULT: {
+    name: 'Default Fallback Service',
+    baseUrl: DEFAULT_BACKEND_URL,
+    prefix: '/api/v1'
+  },
   AUTH: {
     name: 'Auth & User Service',
     baseUrl: process.env.AUTH_SERVICE_URL ?? DEFAULT_BACKEND_URL,

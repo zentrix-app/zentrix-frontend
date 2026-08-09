@@ -6,7 +6,7 @@ import { Icons } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
-import type { ExchangeCard } from '@/constants/exchange-manager';
+import type { ExchangeCard } from '../constants';
 
 interface ExchangeCardsProps {
   exchanges?: ExchangeCard[];

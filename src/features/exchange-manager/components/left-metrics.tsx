@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { Icons } from '@/components/icons';
 import { Card } from '@/components/ui/card';
-import { brokerService } from '../broker.service';
+import { brokerService, type Period, type Tier } from '@/lib/services';
 
 interface LeftMetricsProps {
   tier: 'F0' | 'F1' | 'F2';

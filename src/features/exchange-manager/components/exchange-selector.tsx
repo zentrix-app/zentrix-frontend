@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { brokerService } from '../broker.service';
+import { brokerService } from '@/lib/services';
 import { ExchangeCards } from './exchange-cards';
 
 interface ExchangeSelectorProps {

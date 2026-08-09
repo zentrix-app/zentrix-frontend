@@ -1,5 +1,5 @@
 // ============================================================
-// ZENTRIX CRM - Exchange Manager Mock Data
+// ZENTRIX CRM - Exchange Manager Feature Constants & Mock Data
 // ============================================================
 
 // ---------- Shared Types ----------
