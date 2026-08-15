@@ -385,11 +385,15 @@ export default function SettingsPage() {
 
                     {showOTPEntry && (
                       <div className='space-y-2.5 p-3.5 rounded-xl bg-muted/20 border border-border/40 animate-in slide-in-from-top-3 duration-200 mt-2.5'>
-                        <label className='text-[10px] font-black text-muted-foreground uppercase tracking-widest block'>
+                        <label
+                          htmlFor='otp-code-input'
+                          className='text-[10px] font-black text-muted-foreground uppercase tracking-widest block'
+                        >
                           NHẬP MÃ XÁC THỰC (OTP) GỬI QUA EMAIL
                         </label>
                         <div className='flex gap-2.5'>
                           <input
+                            id='otp-code-input'
                             type='text'
                             value={otpCode}
                             onChange={(e) =>
@@ -459,11 +463,15 @@ export default function SettingsPage() {
 
                   {/* Input Field */}
                   <div className='space-y-3'>
-                    <label className='text-xs font-black text-muted-foreground/80 uppercase tracking-widest leading-none block'>
+                    <label
+                      htmlFor='withdraw-amount-input'
+                      className='text-xs font-black text-muted-foreground/80 uppercase tracking-widest leading-none block'
+                    >
                       LƯỢNG TIỀN MUỐN RÚT (USD)
                     </label>
                     <div className='relative flex items-center'>
                       <input
+                        id='withdraw-amount-input'
                         type='number'
                         value={withdrawInput}
                         onChange={(e) => setWithdrawInput(e.target.value)}
