@@ -1,10 +1,12 @@
 'use client';
 
+import React from 'react';
+import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Icons } from '@/components/icons';
 import { LeftMetrics } from './left-metrics';
-import { ReferralCodeCard } from './referral-code-card';
 import { TransactionTable } from './transaction-table';
 import { TreeDiagram } from './tree-diagram';
-
 interface TierParentViewProps {
   selectedExchangeId: string;
   selectedNodeId: string | undefined;
@@ -22,41 +24,87 @@ export function TierParentView({
   referralCode,
   tier
 }: TierParentViewProps) {
-  const isF2Selected = selectedNodeId?.startsWith('F2');
-
   return (
-    <div className='grid grid-cols-1 lg:grid-cols-12 gap-6 items-start'>
-      {/* Left Column: Stats & Transaction reports */}
-      <div className='lg:col-span-3 space-y-6'>
-        {/* Referral Code Card */}
-        <ReferralCodeCard tier={tier} referralCode={referralCode} />
+    <div className='flex flex-col w-full h-[calc(100vh-140px)] min-h-[500px]'>
+      {/* Resizable Docking Workspace */}
+      <div className='flex-1 w-full min-h-0 relative overflow-hidden rounded-3xl border border-border/40 bg-card/10 backdrop-blur-sm'>
+        <ResizablePanelGroup direction='horizontal' className='w-full h-full rounded-3xl'>
+          {/* Left Panel: Tree Network Diagram */}
+          <ResizablePanel
+            defaultSize={60}
+            minSize={40}
+            maxSize={75}
+            className='relative p-2 flex flex-col h-full'
+          >
+            <TreeDiagram
+              tier={tier}
+              selectedExchangeId={selectedExchangeId}
+              onSelectNode={onSelectNode}
+              selectedNodeId={selectedNodeId}
+            />
+          </ResizablePanel>
 
-        <LeftMetrics
-          tier={tier}
-          selectedNodeId={selectedNodeId}
-          selectedNodeLabel={selectedNodeLabel}
-          selectedExchangeId={selectedExchangeId}
-          onSelectNode={onSelectNode}
-          referralCode={referralCode}
-        />
-      </div>
-
-      {/* Right Column: React Flow Graph Diagram & Transaction Table */}
-      <div className='lg:col-span-9 space-y-4'>
-        <TreeDiagram
-          tier={tier}
-          selectedExchangeId={selectedExchangeId}
-          onSelectNode={onSelectNode}
-          selectedNodeId={selectedNodeId}
-        />
-
-        {isF2Selected && (
-          <TransactionTable
-            selectedExchangeId={selectedExchangeId}
-            selectedNodeId={selectedNodeId}
-            selectedNodeLabel={selectedNodeLabel}
+          {/* Draggable Divider Handle */}
+          <ResizableHandle
+            withHandle
+            className='bg-border/60 hover:bg-primary/50 transition-colors'
           />
-        )}
+
+          {/* Right Panel: Tabs (Realtime Transactions & Node Metrics) */}
+          <ResizablePanel
+            defaultSize={50}
+            minSize={30}
+            maxSize={65}
+            className='p-3 flex flex-col h-full overflow-hidden bg-background/20'
+          >
+            <Tabs defaultValue='transactions' className='w-full h-full flex flex-col'>
+              <div className='flex items-center justify-between gap-2 pb-2 shrink-0 border-b border-border/40'>
+                <TabsList className='bg-muted/30 p-1 rounded-xl border border-border/40'>
+                  <TabsTrigger
+                    value='transactions'
+                    className='text-xs font-bold gap-1.5 px-3 py-1 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg transition-all'
+                  >
+                    <Icons.history className='size-3.5' />
+                    Giao Dịch Realtime
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value='metrics'
+                    className='text-xs font-bold gap-1.5 px-3 py-1 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg transition-all'
+                  >
+                    <Icons.dashboard className='size-3.5' />
+                    Chi Tiết & Hoa Hồng
+                  </TabsTrigger>
+                </TabsList>
+              </div>
+
+              {/* Tab 1: Live Transactions Table */}
+              <TabsContent
+                value='transactions'
+                className='flex-1 min-h-0 mt-2 outline-none overflow-hidden'
+              >
+                <TransactionTable
+                  selectedExchangeId={selectedExchangeId}
+                  selectedNodeId={selectedNodeId}
+                />
+              </TabsContent>
+
+              {/* Tab 2: LeftMetrics & Node Details */}
+              <TabsContent
+                value='metrics'
+                className='flex-1 min-h-0 mt-2 outline-none overflow-y-auto pr-1'
+              >
+                <LeftMetrics
+                  tier={tier}
+                  selectedNodeId={selectedNodeId}
+                  selectedNodeLabel={selectedNodeLabel}
+                  selectedExchangeId={selectedExchangeId}
+                  onSelectNode={onSelectNode}
+                  referralCode={referralCode}
+                />
+              </TabsContent>
+            </Tabs>
+          </ResizablePanel>
+        </ResizablePanelGroup>
       </div>
     </div>
   );

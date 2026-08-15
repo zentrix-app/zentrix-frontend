@@ -86,11 +86,17 @@ export function LinkExchangeModal({ isOpen, onClose }: LinkExchangeModalProps) {
     >
       <form onSubmit={handleLinkSubmit} className='space-y-4 pt-2'>
         <div className='space-y-2'>
-          <label className='text-xs font-bold text-muted-foreground uppercase tracking-wider block'>
+          <label
+            htmlFor='exchange-select'
+            className='text-xs font-bold text-muted-foreground uppercase tracking-wider block'
+          >
             Sàn giao dịch
           </label>
           <Select value={selectedExchange} onValueChange={setSelectedExchange}>
-            <SelectTrigger className='w-full h-10 border-border/60 rounded-xl bg-muted/15 dark:bg-muted/10 hover:bg-muted/20 transition-all text-sm animate-in fade-in duration-200'>
+            <SelectTrigger
+              id='exchange-select'
+              className='w-full h-10 border-border/60 rounded-xl bg-muted/15 dark:bg-muted/10 hover:bg-muted/20 transition-all text-sm animate-in fade-in duration-200'
+            >
               <SelectValue placeholder='Chọn sàn muốn liên kết...' />
             </SelectTrigger>
             <SelectContent className='rounded-xl border border-border/60 bg-popover shadow-xl z-50'>
@@ -120,10 +126,14 @@ export function LinkExchangeModal({ isOpen, onClose }: LinkExchangeModalProps) {
         </div>
 
         <div className='space-y-2'>
-          <label className='text-xs font-bold text-muted-foreground uppercase tracking-wider block'>
+          <label
+            htmlFor='exchange-uuid'
+            className='text-xs font-bold text-muted-foreground uppercase tracking-wider block'
+          >
             Mã ID danh tính / UUID sàn
           </label>
           <Input
+            id='exchange-uuid'
             type='text'
             placeholder='Ví dụ: UID889966, EX-9391...'
             value={uuid}

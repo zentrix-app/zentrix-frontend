@@ -29,7 +29,7 @@ export default function PageContainer({
   isLoading?: boolean;
   access?: boolean;
   accessFallback?: React.ReactNode;
-  pageTitle?: string;
+  pageTitle?: React.ReactNode;
   pageDescription?: string;
   pageHeaderAction?: React.ReactNode;
 }) {

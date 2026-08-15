@@ -269,7 +269,7 @@ function TreeFlowContent({
 
   if (isLoading) {
     return (
-      <div className='h-[450px] w-full border border-border/40 rounded-3xl overflow-hidden bg-card/10 backdrop-blur-sm flex flex-col items-center justify-center relative animate-pulse'>
+      <div className='h-full min-h-[520px] w-full border border-border/40 rounded-3xl overflow-hidden bg-card/10 backdrop-blur-sm flex flex-col items-center justify-center relative animate-pulse'>
         <div className='absolute top-4 left-4 bg-background/80 border border-border/50 backdrop-blur-md py-1.5 px-3 rounded-lg text-[10px] font-bold text-muted-foreground shadow-sm animate-pulse'>
           ĐANG TẢI SƠ ĐỒ...
         </div>
@@ -283,7 +283,7 @@ function TreeFlowContent({
 
   const containerClasses = isFullscreen
     ? 'fixed inset-0 z-50 bg-background/95 backdrop-blur-md p-6 h-screen w-screen flex flex-col border-none rounded-none select-none animate-in fade-in duration-300'
-    : 'h-[450px] w-full border border-border/40 rounded-3xl overflow-hidden bg-card/10 backdrop-blur-sm relative select-none animate-in fade-in duration-300 flex flex-col p-6';
+    : 'h-full min-h-[520px] w-full border border-border/40 rounded-3xl overflow-hidden bg-card/10 backdrop-blur-sm relative select-none animate-in fade-in duration-300 flex flex-col p-6';
 
   return (
     <div className={containerClasses}>
@@ -347,10 +347,19 @@ function TreeFlowContent({
   );
 }
 
-export const TreeDiagram = memo(function TreeDiagram(props: TreeDiagramProps) {
-  return (
-    <ReactFlowProvider>
-      <TreeFlowContent {...props} />
-    </ReactFlowProvider>
-  );
-});
+export const TreeDiagram = memo(
+  function TreeDiagram(props: TreeDiagramProps) {
+    return (
+      <ReactFlowProvider>
+        <TreeFlowContent {...props} />
+      </ReactFlowProvider>
+    );
+  },
+  (prevProps, nextProps) => {
+    return (
+      prevProps.tier === nextProps.tier &&
+      prevProps.selectedExchangeId === nextProps.selectedExchangeId &&
+      prevProps.selectedNodeId === nextProps.selectedNodeId
+    );
+  }
+);
