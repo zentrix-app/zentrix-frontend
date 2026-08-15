@@ -89,13 +89,17 @@ import {
   IconVideo,
   IconCrown,
   IconDownload,
+  IconFocus2,
   IconGift,
   IconHistory,
   IconLayoutGrid,
   IconLink,
   IconListCheck,
+  IconMaximize,
+  IconMinimize,
   IconRefresh,
   IconBook,
+  IconUserCheck,
   IconWallet,
   IconX
 } from '@tabler/icons-react';
@@ -239,5 +243,9 @@ export const Icons = {
   gift: IconGift,
   tasks: IconListCheck,
   book: IconBook,
-  wallet: IconWallet
+  wallet: IconWallet,
+  focus: IconFocus2,
+  maximize: IconMaximize,
+  minimize: IconMinimize,
+  userCheck: IconUserCheck
 };
