@@ -253,7 +253,7 @@ function TreeFlowContent({
       </div>
 
       {/* Top Right Unified Glass Toolbar Controls */}
-      <div className='absolute top-3 right-[10%] z-10 flex items-center gap-1 bg-background/80 border border-border/50 backdrop-blur-md p-1 rounded-xl shadow-lg'>
+      <div className='absolute top-3 right-3 z-10 flex items-center gap-1 bg-background/80 border border-border/50 backdrop-blur-md p-1 rounded-xl shadow-lg'>
         {/* Smart Subtree Toggle (Expand/Collapse All) */}
         <Button
           variant='ghost'
@@ -319,6 +319,7 @@ function TreeFlowContent({
           nodes={nodes}
           edges={edges}
           nodeTypes={nodeTypes}
+          proOptions={{ hideAttribution: true }}
           onNodeClick={(_, node) => {
             const tierLabel = (
               node.id.includes('F1') ? 'F1' : node.id.includes('F2') ? 'F2' : 'F0'
