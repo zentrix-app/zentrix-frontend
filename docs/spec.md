@@ -1,121 +1,129 @@
-# TÀI LIỆU MÔ TẢ YÊU CẦU HỆ THỐNG (SRS)
+# TÀI LIỆU MÔ TẢ YÊU CẦU HỆ THỐNG (SRS) & THỰC THI THỰC TẾ
 
-## ỨNG DỤNG QUẢN LÝ ĐẠI LÝ HỆ THỐNG SÀN (AFFILIATE DASHBOARD)
+## ỨNG DỤNG QUẢN LÝ ĐẠI LÝ HỆ THỐNG SÀN (ZENTRIX AFFILIATE DASHBOARD)
+
+---
 
 ### 1. TỔNG QUAN HỆ THỐNG
 
-- **Mục tiêu:** Xây dựng hệ thống web/app quản lý phân cấp đại lý đa tầng (F0, F1, F2), cho phép theo dõi khối lượng giao dịch (Volume), doanh thu, quản lý tỷ lệ chia sẻ lợi nhuận (giao kèo) và cấu hình dòng tiền rút về ví.
+- **Mục tiêu:** Xây dựng hệ thống Web Admin Dashboard quản lý phân cấp đại lý đa tầng (F0, F1, F2), cho phép theo dõi khối lượng giao dịch (Volume), lợi nhuận thực tế, hoa hồng tích lũy, quản lý tỷ lệ chia sẻ lợi nhuận (giao kèo) và cấu hình rút tiền về ví EVM.
 - **Nguyên tắc phân quyền:** Bảo mật tuyến trên, minh bạch tuyến dưới. Cấp dưới không biết cấp trên là ai; cấp trên chỉ nhìn thấy dữ liệu của các cấp thuộc nhánh mình quản lý.
+- **Quản lý Role & Metadata:** Xác thực qua Clerk Auth, sử dụng `publicMetadata.tier` (`'F0'` | `'F1'` | `'F2'`) và `publicMetadata.referralCode` để phân quyền và xác định phân cấp người dùng.
 
 ---
 
 ### 2. KIẾN TRÚC PHÂN QUYỀN (ROLE & PERMISSION)
 
-Hệ thống chia làm 3 phân cấp người dùng với quyền hạn hiển thị giảm dần:
+Hệ thống chia làm 3 phân cấp người dùng với quyền hạn hiển thị và điều hướng được điều khiển động:
 
-- **F0 (Tổng Đại Lý):** Toàn quyền xem sơ đồ hệ thống từ F1 đến F2. Xem được tất cả báo cáo và giao dịch của tuyến dưới.
-- **F1 (Đại Lý Cấp 1):** Chỉ xem được bản thân và các F2 do mình tuyển dụng. Hoàn toàn ẩn danh thông tin của F0.
-- **F2 (User Cuối/Người giao dịch):** Chỉ xem được dữ liệu giao dịch của chính mình. Hoàn toàn ẩn danh thông tin của F1 và F0.
-
----
-
-### 3. MÔ TẢ CHI TIẾT CÁC TRANG TRONG ỨNG DỤNG
-
-#### PAGE 1: DASHBOARD (TỔNG QUAN TÀI CHÍNH)
-
-Trang hiển thị tổng quan số liệu tài chính của tài khoản đang đăng nhập (áp dụng chung cho cả F0, F1, F2 nhưng dữ liệu hiển thị sẽ scoped theo quyền).
-
-- **Biểu đồ cột (Bar Chart):**
-- _Nội dung:_ Thống kê biến động số liệu (Volume giao dịch hoặc Lợi nhuận) theo mốc thời gian (Ngày/Tuần/Tháng).
-- _Tính năng:_ Cho phép rê chuột (hover) để xem số liệu chi tiết từng cột.
-
-- **Biểu đồ tròn (Pie Chart):**
-- _Nội dung:_ Thống kê tỷ lệ phân bổ dữ liệu.
-- _Ví dụ:_ Tỷ lệ đóng góp volume/lợi nhuận giữa các sàn khác nhau, hoặc tỷ lệ đóng góp của F1 vs F2 (đối với tài khoản F0).
+- **F0 (Tổng Đại Lý):** Toàn quyền xem sơ đồ hệ thống từ `F0 -> F1 -> F2`. Xem và cấu hình được tỷ lệ giao kèo với F1, theo dõi tổng volume, lợi nhuận ròng sàn và hoa hồng tích lũy của tất cả nhánh bên dưới.
+- **F1 (Đại Lý Cấp 1):** Chỉ xem được sơ đồ từ `F1 -> F2` trực thuộc. Hoàn toàn ẩn danh thông tin của F0. Điều chỉnh được giao kèo với các F2 do mình quản lý.
+- **F2 (User Cuối / Trader):** Không hiển thị sơ đồ phân cấp.
+  - _Chưa liên kết:_ Màn hình hiển thị thẻ nhập **Mã giới thiệu (Referral Code)** để kết nối với F1.
+  - _Đã liên kết:_ Xem được tổng Volume giao dịch, lợi nhuận cá nhân và **Bảng chi tiết transaction** của chính mình.
 
 ---
 
-#### PAGE 2: Quản lí sàn (QUẢN LÝ CHI NHÁNH & SÀN)
+### 3. MÔ TẢ CHI TIẾT CÁC MÀN HÌNH VÀ LUỒNG THỰC THI (PAGES & FLOWS)
 
-Trang core của hệ thống. Giao diện được chia thành 2 giai đoạn:
+#### 3.1. PAGE 1: DASHBOARD / OVERVIEW (`/dashboard/overview`)
 
-- **Trạng thái ban đầu:** Hiển thị danh sách các sàn giao dịch dưới dạng thẻ (Sàn Item) mà user đó đang tham gia.
-- **Trạng thái kích hoạt:** Khi người dùng click vào một Sàn Item cụ thể $\rightarrow$ Giao diện chia làm **2 Cột (Cột Trái & Cột Phải)** với logic hiển thị động theo cấp bậc:
+Trang hiển thị tổng quan số liệu tài chính của tài khoản đang đăng nhập, tối ưu hóa giao diện bằng Next.js Parallel Routes (`@bar_stats` và `@pie_stats`).
 
-##### Luồng xử lý chi tiết (Flows):
-
-##### 1. Đối với tài khoản F0 (Tổng Đại Lý)
-
-- **Cột Phải (Sơ đồ trực quan - Sử dụng React Flow):**
-- Mặc định hiển thị sơ đồ dạng cây kết nối từ node `F0 -> các node F1`.
-- Khi click vào một node `F1`: Sơ đồ mở rộng (hoặc chuyển đổi) hiển thị nhánh từ `F1 -> các node F2` trực thuộc F1 đó.
-
-- **Cột Trái (Thông tin & Báo cáo):**
-- _Mặc định:_ Hiển thị chi tiết Volume tổng, Lợi nhuận thực của F0 và danh sách/thông tin tỷ lệ giao kèo (tỷ lệ chia % hoa hồng) với các F1.
-- _Khi click vào một node F1 ở cột phải:_ Cột trái tự động cập nhật, hiển thị chi tiết Volume và Lợi nhuận thực của riêng F1 được chọn.
-- _Khi click sâu tiếp vào một node F2 ở cột phải:_ Cột trái chuyển thành **Bảng chi tiết transaction (Lịch sử giao dịch)** của user F2 đó, hỗ trợ bộ lọc/thống kê theo: **Ngày, Tháng, Quý, Năm**.
-
-##### 2. Đối với tài khoản F1 (Đại lý cấp 1)
-
-- **Cột Phải (Sơ đồ trực quan):**
-- Chỉ hiển thị sơ đồ từ `F1 -> các node F2` dưới quyền. **Tuyệt đối ẩn node F0**.
-
-- **Cột Trái (Thông tin & Báo cáo):**
-- _Mặc định:_ Hiển thị Volume, Lợi nhuận thực của F1 và thông tin tỷ lệ giao kèo của F1 với các F2.
-- _Khi click vào một node F2 ở cột phải:_ Cột trái chuyển thành **Bảng chi tiết transaction** của user F2 đó, hỗ trợ bộ lọc theo: **Ngày, Tháng, Quý, Năm**.
-
-##### 3. Đối với tài khoản F2 (User cuối)
-
-- **Cột Phải:** Ẩn sơ đồ React Flow (hoặc chuyển thành không gian trống/hình ảnh minh họa) vì F2 không có tuyến dưới và không được quyền thấy F1.
-- **Cột Trái (Giao diện toàn màn hình):**
-  - **Luồng Liên kết Đại lý (Yêu cầu bắt buộc ban đầu):**
-    - F2 khi chưa liên kết đại lý sẽ hiển thị màn hình yêu cầu nhập **Mã giới thiệu (Referral Code)** của F1.
-    - Sau khi nhập mã giới thiệu hợp lệ, F2 được xếp vào sơ đồ tuyến dưới trực thuộc F1 tương ứng. Volume giao dịch của F2 lúc này mới bắt đầu được ghi nhận vào hệ thống để tính hoa hồng cho các tuyến trên (F1, F0).
-    - Giao diện xem đầy đủ sẽ được mở khóa hoàn toàn sau khi liên kết thành công.
-  - **Luồng sau khi đã liên kết thành công:**
-    - Hiển thị chi tiết Volume tổng và Lợi nhuận thực của chính mình.
-    - Hiển thị **Bảng chi tiết transaction** của bản thân, có bộ lọc thống kê theo: **Ngày, Tháng, Quý, Năm**.
+- **Thẻ chỉ số chính (Key Metrics Cards):**
+  1. **Tổng Volume Giao Dịch:** Hiển thị tổng doanh số giao dịch toàn hệ thống (Ví dụ: `$3,030,400`, tăng trưởng `%` so với tháng trước).
+  2. **Lợi Nhuận Sàn Thực Tế:** Thống kê lợi nhuận thực tạo ra từ khối lượng giao dịch.
+  3. **Hoa Hồng F0 Tích Lũy / Thu Nhập Ròng:** Số tiền hoa hồng ròng giữ lại sau khi đã khấu trừ tỷ lệ chia cho F1/F2.
+  4. **Thành Viên Đại Lý & Trader:** Tổng số lượng đại lý/trader trong tuyến (Phân rã rõ số lượng F1 và F2).
+- **Biểu đồ cột (Bar Graph - Recharts):**
+  - Component: `BarGraph` (Slot `@bar_stats`).
+  - Thống kê biến động Volume giao dịch và Lợi nhuận theo mốc thời gian (Ngày/Tuần/Tháng/Năm) với hiệu ứng tooltip khi hover.
+- **Biểu đồ tròn (Pie Graph - Recharts):**
+  - Component: `PieGraph` (Slot `@pie_stats`).
+  - Thống kê tỷ lệ phân bổ Volume/Lợi nhuận theo từng sàn giao dịch (Exness, HFM, Vantage...) hoặc tỷ lệ đóng góp giữa F1 và F2.
 
 ---
 
-#### PAGE 3: SETTING (CẤU HÌNH TÀI KHOẢN)
+#### 3.2. PAGE 2: QUẢN LÝ SÀN (`/dashboard/exchange-manager`)
 
-Nơi quản lý thông tin bảo mật và dòng tiền rút ra của tài khoản.
+Màn hình cốt lõi của ứng dụng. Quản lý trạng thái và bộ lọc thông qua URL Search Parameters (`exchange`, `node`) bằng thư viện `nuqs` kết hợp với **View Transitions API**.
 
-- **Cấu hình Địa chỉ ví nhận & Luồng xác thực OTP (Đồng bộ với Zentrix Backend):**
-  - Người dùng nhập địa chỉ ví điện tử/Crypto (EVM Wallet) dùng để nhận tiền hoa hồng/lợi nhuận.
-  - Nhấp nút **Lưu/Cập nhật** $\rightarrow$ Hệ thống kích hoạt API `requestWalletLink` để tự động sinh mã xác thực OTP gồm 6 chữ số và gửi qua Email đã đăng ký của người dùng.
-  - Giao diện hiển thị pop-up nhập mã OTP.
-  - Khi người dùng nhập mã OTP và nhấp **Xác thực** $\rightarrow$ Kích hoạt API `confirmWalletLink` kiểm tra tính chính xác và thời hạn hiệu lực của OTP (15 phút). Nếu hợp lệ, hệ thống sẽ lưu ví nhận (trạng thái `active`) vào tài khoản của người dùng.
+##### Giai đoạn 1: Trạng thái chưa chọn sàn (Initial Selection State)
 
-- **Quản lý dòng tiền rút:**
-  - Hiển thị **Tổng số tiền có thể rút** (Số dư khả dụng - Available Balance).
-  - Form nhập số tiền muốn rút và nút "Gửi yêu cầu rút tiền" (Trigger cổng thanh toán hoặc gửi yêu cầu về Admin).
+- Component: `ExchangeSelector`.
+- Hiển thị danh sách các thẻ sàn giao dịch (Exchange Cards: Exness, HFM, Vantage...).
+- Nút header **"Thêm liên kết sàn"** mở modal `LinkExchangeModal` hỗ trợ thêm liên kết mới.
+
+##### Giai đoạn 2: Trạng thái đã kích hoạt chọn sàn (Activated Detail State)
+
+Header trang tự động cập nhật hiển thị Tên sàn đang chọn, nút Quay lại danh sách, và Badge vai trò đang đăng nhập (`F0`, `F1`, `F2`). Giao diện chia thành 2 cột:
+
+##### Cột Phải: Sơ đồ trực quan (Tree Diagram - React Flow)
+
+- Component: `TreeDiagram` & `CustomTreeNode` (sử dụng `reactflow` v11).
+- **Tính năng sơ đồ:**
+  - Hỗ trợ Zoom, Pan, FitView tự động, tính năng Bật/Tắt chế độ toàn màn hình (Fullscreen) và Thu gọn/Mở rộng tất cả cây con (Expand/Collapse All).
+  - Node tùy chỉnh (`CustomTreeNode`): Hiển thị avatar, email/label, badge vai trò, volume, % rebate và nút bấm thao tác nhanh.
+  - Khi click vào bất kỳ Node nào trên sơ đồ: Cập nhật URL parameter `node=<id>`, kích hoạt làm mới dữ liệu Cột Trái.
+- **Logic theo vai trò:**
+  - **F0:** Hiển thị cây toàn vẹn `F0 -> F1 -> F2`. Click F1 để lọc dữ liệu F1; click F2 để chuyển sang bảng giao dịch F2.
+  - **F1:** Ẩn node F0, chỉ hiển thị cây `F1 -> F2`. Click F2 để xem giao dịch F2.
+  - **F2:** Thay sơ đồ bằng thẻ trạng thái liên kết (`ReferralCodeCard`).
+
+##### Cột Trái: Chỉ số, Giao kèo & Báo cáo giao dịch (`LeftMetrics`)
+
+- **Đối với tài khoản F0 / F1 (`TierParentView`):**
+  - _Chưa chọn node con (Default):_ Hiển thị chỉ số Volume tổng, Lợi nhuận ròng, Thẻ cấu hình giao kèo (`CovenantConfigCard`) điều chỉnh tỷ lệ chia chia % hoa hồng cho các cấp bên dưới, và biểu đồ biến động theo các khung thời gian (Day/Week/Month/Year).
+  - _Khi chọn một Node F1:_ Hiển thị chi tiết Volume/Lợi nhuận ròng của riêng F1 đó và bảng cấu hình tỷ lệ giao kèo riêng cho F1.
+  - _Khi chọn một Node F2:_ Cột trái tự động chuyển sang **Bảng lịch sử giao dịch (`TransactionTable`)** của user F2 đó, hỗ trợ lọc theo Từ khóa và Khung thời gian (Ngày, Tháng, Quý, Năm).
+- **Đối với tài khoản F2 (`TierChildrenView`):**
+  - _Chưa liên kết:_ Hiển thị `ReferralCodeCard` yêu cầu nhập mã giới thiệu F1 để kích hoạt ghi nhận Volume.
+  - _Đã liên kết:_ Hiển thị Volume/Lợi nhuận cá nhân và **Bảng chi tiết transaction** của chính mình.
 
 ---
 
-### 4. YÊU CẦU KỸ THUẬT (SUGGESTED TECH STACK)
+#### 3.3. PAGE 3: SETTING (`/dashboard/setting`)
 
-- **Frontend:** React.js hoặc Next.js (sử dụng Next.js App Router để tối ưu hóa quản lý state và routing).
-- **Thư viện Sơ đồ:** `React Flow` (bắt buộc cho Cột Phải ở Page Quản lí sàn để dựng các Node và Edge mượt mà).
-- **Thư viện Biểu đồ:** `Recharts` (được khuyên dùng vì khả năng tương thích tốt với CSS Grid và Tailwind CSS để thiết kế responsive).
-- **Bảo mật & Xác thực:** Clerk Auth (phân quyền client-side qua `publicMetadata.tier` thành các cấp F0, F1, F2), JWT Session cho backend, hệ thống OTP Mail qua Nodemailer/SendGrid cho việc cấu hình ví.
+Quản lý thông tin bảo mật, liên kết ví nhận lợi nhuận và luồng rút tiền.
+
+- **Cột Trái: Cấu hình ví EVM & Luồng xác thực OTP Email:**
+  - Nhập địa chỉ ví Crypto EVM (`0x...`) dùng nhận lợi nhuận.
+  - Luồng xác thực OTP (Đồng bộ qua `authService.requestWalletLink` & `authService.confirmWalletLink`):
+    1. Nhấp nút **Lưu/Cập nhật** $\rightarrow$ Kích hoạt API gửi mã OTP 6 chữ số qua Email (có thời hạn 15 phút).
+    2. Hiển thị hộp thoại/pop-up nhập mã OTP (`input-otp`).
+    3. Nhập mã OTP và nhấp **Xác thực** $\rightarrow$ Hệ thống cập nhật trạng thái ví thành `active`.
+- **Cột Phải: Quản lý rút tiền & Lịch sử:**
+  - Thẻ thông tin số dư: **Available Balance** (Số dư khả dụng), **Pending Balance** (Đang xử lý), **Total Withdrawn** (Đã rút).
+  - Form gửi yêu cầu rút tiền với kiểm tra hạn mức khả dụng.
+  - **Bảng lịch sử rút tiền (Withdrawal History):** Hiển thị 10 bản ghi gần nhất (`wd-001` đến `wd-010`) gồm Trạng thái (Thành công / Đang xử lý / Thất bại), Ngày rút, Số tiền, Phí mạng, và liên kết xem/sao chép `txHash`.
 
 ---
 
-### 5. ĐỀ XUẤT CẢI TIẾN TRẢI NGHIỆM & KIẾN TRÚC (WOW FACTORS)
+### 4. THÔNG SỐ KỸ THUẬT VÀ KIẾN TRÚC CODEBASE (ACTUAL TECH STACK)
 
-Nhằm nâng cao trải nghiệm người dùng đạt chuẩn cao cấp (Premium UI/UX), hệ thống sẽ tích hợp các giải pháp sau:
+- **Core Framework:** Next.js 16.2.1 (App Router), React 19.2.4, TypeScript 5.7.2.
+- **Styling & Components:** Tailwind CSS v4 (`@import 'tailwindcss'`), `@tailwindcss/postcss`, shadcn/ui (Radix UI primitives), Tabler Icons (`@tabler/icons-react` & registry `@/components/icons`).
+- **Diagram & Charts:** `reactflow` (v11.11.4), `recharts` (v2.15.4).
+- **State Management & Routing:**
+  - `@tanstack/react-query` v5 cho caching & data fetching client-side.
+  - `nuqs` v2 cho quản lý URL search params (`exchange`, `node`).
+  - `zustand` v5 cho real-time state (`useExchangeRealtimeStore`).
+  - `@tanstack/react-form` + `zod` v4 cho form management & validation.
+- **Authentication & Security:** Clerk Auth (`@clerk/nextjs` v6), hỗ trợ RBAC client-side và lưu trữ thông tin Tier (`publicMetadata.tier`).
+- **Proxy & i18n:**
+  - Next.js 16 `src/proxy.ts` tích hợp middleware xác thực Clerk và tự động thiết lập cookie ngôn ngữ `NEXT_LOCALE`.
+  - `next-intl` v4 cho đa ngôn ngữ (Tiếng Việt `vi` mặc định, Tiếng Anh `en`).
+- **Service Layer Architecture:**
+  - Base Service `BaseService` (`src/lib/services/base.service.ts`) xử lý HTTP requests với cơ chế **Smart Mock Fallbacks** khi Backend API offline.
+  - Feature Services: `authService`, `brokerService`, `overviewService`.
+  - API Gateway Proxy (`src/lib/gateway/genericProxy.ts` & `src/app/api/`) hỗ trợ BFF pattern.
+- **Monitoring:** `@sentry/nextjs` v10 cho giám sát lỗi production.
 
-#### A. Kiến trúc State & Chuyển đổi Giao diện Mượt mà
+---
 
-- **Shared Context & State Selector:** Đồng bộ hóa dữ liệu lập tức giữa Cột Trái và Cột Phải ở Page Quản lí sàn . Khi nhấp vào bất kỳ Node nào trên React Flow, Cột Trái sẽ hiển thị chi tiết dữ liệu tương ứng mà không bị giật lag hoặc tải lại trang.
-- **View Transitions API:** Khi thay đổi chế độ hiển thị ở Cột Trái (từ báo cáo tổng hợp sang danh sách giao dịch chi tiết), giao diện sẽ biến đổi mượt mà bằng hiệu ứng chuyển cảnh tự nhiên của trình duyệt.
-- **Tự động Sắp xếp Sơ đồ (Auto-layout):** Tích hợp thư viện `@reactflow/dagre` để tính toán tự động khoảng cách và vị trí các Node dưới dạng cây phân cấp cân đối, ngay cả khi F0/F1 có số lượng tuyến dưới cực lớn.
+### 5. ĐIỂM SÁNG TRẢI NGHIỆM NGƯỜI DÙNG (WOW FACTORS IMPLEMENTED)
 
-#### B. Ngôn ngữ Thiết kế Premium & Micro-animations
-
-- **Hệ màu Harmonious HSL:** Sử dụng tông màu tối sang trọng (Dark Slate/Zinc) kết hợp với các dải màu điểm nhấn phát sáng **Neon Teal/Cyan** (đại diện cho dòng tiền, ví Web3) và **Neon Indigo** (đại diện cho liên kết mạng lưới đại lý).
-- **Kính mờ (Glassmorphism):** Áp dụng hiệu ứng mờ hậu cảnh (`backdrop-blur-md`) kết hợp viền mờ phản quang (`border-white/10`) trên các Sàn Item, bảng dữ liệu và thẻ báo cáo để tạo chiều sâu cho giao diện.
-- **Đường nối Động (Animated Edges):** Các đường liên kết giữa các Node đại lý trong React Flow sẽ có chấm sáng chạy dọc mượt mà (`animated: true`). Tốc độ và tần suất của dòng sáng có thể tương thích với khối lượng Volume giao dịch thực tế của nhánh đại lý đó để biểu thị trực quan độ sôi động của dòng tiền.
-- **Tooltip xem nhanh (Hover Tooltip):** Hỗ trợ rê chuột vào các Node đại lý trên sơ đồ để hiển thị nhanh (Quick View) thông tin Volume và hoa hồng tạm tính của tuần hiện tại mà không làm mất trạng thái đang tương tác của màn hình chính.
+1. **Hiệu ứng chuyển cảnh mượt mà (View Transitions API):** Chuyển đổi giữa danh sách chọn sàn và giao diện chi tiết sàn mà không làm giật lag hoặc tải lại trang.
+2. **Sơ đồ cây tương tác nâng cao (React Flow Integration):** Node cây tùy chỉnh (`CustomTreeNode`) với badge vai trò phát sáng, khả năng mở rộng/thu gọn nhanh các nhánh F1, chế độ Fullscreen và tự động căn chỉnh khung hình (fitView animation).
+3. **Đồng bộ hóa URL Parameter & Real-time State:** Trạng thái giao diện (sàn chọn, node chọn) được lưu trên URL nhờ `nuqs`, giúp chia sẻ liên kết trực tiếp chính xác trạng thái màn hình.
+4. **Hệ thống Mock Thông Minh (Smart Fallback Architecture):** Toàn bộ service layer tích hợp sẵn dữ liệu mẫu (mock data), cho phép frontend chạy hoàn chỉnh độc lập ngay cả khi API Backend chưa khởi chạy.
