@@ -1,29 +1,22 @@
 'use client';
 
-import React, { useMemo, useState, useEffect, memo, useCallback } from 'react';
+import { Icons } from '@/components/icons';
+import { Button } from '@/components/ui/button';
+import { brokerService, type Tier } from '@/lib/services';
+import { cn } from '@/lib/utils';
+import { useQuery } from '@tanstack/react-query';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import ReactFlow, {
-  Node,
-  Edge,
-  Controls,
   Background,
+  Controls,
+  Edge,
   MarkerType,
+  Node,
   ReactFlowProvider,
   useReactFlow
 } from 'reactflow';
 import 'reactflow/dist/style.css';
-import { useQuery } from '@tanstack/react-query';
-import { brokerService, type Tier } from '@/lib/services';
-import { Icons } from '@/components/icons';
-import {
-  IconMaximize,
-  IconMinimize,
-  IconChevronDown,
-  IconChevronUp,
-  IconFocus2
-} from '@tabler/icons-react';
-import { Button } from '@/components/ui/button';
 import { CustomTreeNode } from './custom-tree-node';
-import { cn } from '@/lib/utils';
 
 interface TreeDiagramProps {
   tier: 'F0' | 'F1' | 'F2';
@@ -264,12 +257,12 @@ function TreeFlowContent({
         >
           {areAllExpanded ? (
             <>
-              <IconChevronUp className='size-3.5 text-indigo-400' />
+              <Icons.chevronUp className='size-3.5 text-indigo-400' />
               <span className='hidden md:inline text-[10px] font-black uppercase'>THU GỌN</span>
             </>
           ) : (
             <>
-              <IconChevronDown className='size-3.5 text-indigo-400' />
+              <Icons.chevronDown className='size-3.5 text-indigo-400' />
               <span className='hidden md:inline text-[10px] font-black uppercase'>MỞ RỘNG</span>
             </>
           )}
@@ -283,7 +276,7 @@ function TreeFlowContent({
           title='Căn chỉnh góc nhìn vừa khung hình'
           className='h-7 px-2 rounded-lg text-muted-foreground hover:text-foreground active:scale-95 transition-all duration-150 gap-1'
         >
-          <IconFocus2 className='size-3.5 text-primary' />
+          <Icons.focus className='size-3.5 text-primary' />
           <span className='hidden md:inline text-[10px] font-black uppercase'>CĂN CHỈNH</span>
         </Button>
 
@@ -302,12 +295,12 @@ function TreeFlowContent({
         >
           {isFullscreen ? (
             <>
-              <IconMinimize className='size-3.5 text-primary' />
+              <Icons.minimize className='size-3.5 text-primary' />
               <span className='hidden md:inline text-[10px] font-black uppercase'>THU NHỎ</span>
             </>
           ) : (
             <>
-              <IconMaximize className='size-3.5 text-primary' />
+              <Icons.maximize className='size-3.5 text-primary' />
               <span className='hidden md:inline text-[10px] font-black uppercase'>PHÓNG TO</span>
             </>
           )}

@@ -2,13 +2,7 @@
 
 import React, { memo } from 'react';
 import { Handle, Position, NodeProps } from 'reactflow';
-import {
-  IconChevronDown,
-  IconChevronUp,
-  IconCrown,
-  IconUserCheck,
-  IconUsers
-} from '@tabler/icons-react';
+import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
 
 export interface CustomTreeNodeData {
@@ -29,7 +23,7 @@ const tierConfig = {
     badgeColor: 'text-amber-400 bg-amber-500/10 border-amber-500/30',
     borderColor: 'border-amber-500/40 hover:border-amber-400/80 shadow-amber-500/10',
     gradient: 'bg-gradient-to-b from-amber-950/40 via-card/90 to-card/95',
-    icon: IconCrown,
+    icon: Icons.pro,
     iconColor: 'text-amber-400'
   },
   F1: {
@@ -37,7 +31,7 @@ const tierConfig = {
     badgeColor: 'text-indigo-400 bg-indigo-500/10 border-indigo-500/30',
     borderColor: 'border-indigo-500/35 hover:border-indigo-400/80 shadow-indigo-500/10',
     gradient: 'bg-gradient-to-b from-indigo-950/30 via-card/90 to-card/95',
-    icon: IconUsers,
+    icon: Icons.teams,
     iconColor: 'text-indigo-400'
   },
   F2: {
@@ -45,7 +39,7 @@ const tierConfig = {
     badgeColor: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30',
     borderColor: 'border-emerald-500/30 hover:border-emerald-400/70 shadow-emerald-500/10',
     gradient: 'bg-gradient-to-b from-emerald-950/20 via-card/90 to-card/95',
-    icon: IconUserCheck,
+    icon: Icons.userCheck,
     iconColor: 'text-emerald-400'
   }
 };
@@ -143,12 +137,12 @@ export const CustomTreeNode = memo(function CustomTreeNode({
         >
           {isExpanded ? (
             <>
-              <IconChevronUp className='size-2.5 text-indigo-300 transition-transform duration-200' />
+              <Icons.chevronUp className='size-2.5 text-indigo-300 transition-transform duration-200' />
               <span>Thu gọn F2</span>
             </>
           ) : (
             <>
-              <IconChevronDown className='size-2.5 text-indigo-400 transition-transform duration-200' />
+              <Icons.chevronDown className='size-2.5 text-indigo-400 transition-transform duration-200' />
               <span>Hiện F2</span>
             </>
           )}
