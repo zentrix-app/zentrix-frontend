@@ -167,16 +167,22 @@ export class BrokerService extends BaseService {
   /**
    * Fetch referral tree structure for a broker (with fallback to F0/F1 tree mock).
    */
-  async getTree(brokerSlug: string | null): Promise<TreeResponse> {
+  /**
+   * Fetch referral tree structure for a broker (with support for parentId lazy loading).
+   */
+  async getTree(brokerSlug: string | null, parentId?: string): Promise<TreeResponse> {
     try {
-      const params = brokerSlug ? `?brokerSlug=${brokerSlug}` : '';
+      const params = new URLSearchParams();
+      if (brokerSlug) params.set('brokerSlug', brokerSlug);
+      if (parentId) params.set('parentId', parentId);
+
       const raw = await this.get<{ nodes: UserTreeNode[]; edges: UserTreeEdge[] }>(
-        `/users/tree${params}`
+        `/users/tree?${params.toString()}`
       );
 
       const nodes = raw.nodes.map((n) => {
         const edge = raw.edges.find((e) => e.target === n.id);
-        const parentId = edge ? edge.source : undefined;
+        const parent = edge ? edge.source : undefined;
         const tierLabel = n.tier.toUpperCase() as TreeResponse['nodes'][number]['tierLabel'];
 
         return {
@@ -185,7 +191,7 @@ export class BrokerService extends BaseService {
           type: tierLabel,
           label: n.email,
           volume: 0,
-          parentId
+          parentId: parent
         };
       });
 
@@ -197,6 +203,12 @@ export class BrokerService extends BaseService {
       return { nodes, edges };
     } catch {
       // Mock Fallback
+      if (parentId) {
+        // Filter sub-nodes for lazy loading mock
+        const subNodes = F0_TREE.nodes.filter((n) => n.parentId === parentId);
+        const subEdges = F0_TREE.edges.filter((e) => e.source === parentId);
+        return { nodes: subNodes, edges: subEdges } as unknown as TreeResponse;
+      }
       return F0_TREE as unknown as TreeResponse;
     }
   }
@@ -224,26 +236,42 @@ export class BrokerService extends BaseService {
   }
 
   /**
-   * Fetch rebate transactions list + chart data.
+   * Fetch rebate transactions list + chart data with search & pagination.
    */
   async getTransactions(
     brokerSlug: string | null,
     nodeId: string | undefined,
-    period: Period
+    period: Period,
+    search?: string,
+    page: number = 1,
+    limit: number = 20
   ): Promise<TransactionsResponse> {
     try {
-      const params = new URLSearchParams({ period });
+      const params = new URLSearchParams({
+        period,
+        page: page.toString(),
+        limit: limit.toString()
+      });
       if (brokerSlug) params.set('brokerSlug', brokerSlug);
       if (nodeId) params.set('nodeId', nodeId);
-      return await this.get<TransactionsResponse>(`/rebates?${params}`);
+      if (search) params.set('search', search);
+
+      return await this.get<TransactionsResponse>(`/rebates?${params.toString()}`);
     } catch {
       // Mock Fallback
-      const filteredTransactions = nodeId
-        ? TRANSACTIONS.filter((t) => t.userId === nodeId)
-        : TRANSACTIONS;
+      let filtered = TRANSACTIONS;
+      if (nodeId) {
+        filtered = filtered.filter((t) => t.userId === nodeId);
+      }
+      if (search && search.trim()) {
+        const q = search.trim().toLowerCase();
+        filtered = filtered.filter(
+          (t) => t.id.toLowerCase().includes(q) || t.userLabel.toLowerCase().includes(q)
+        );
+      }
 
       const chart = CHART_DATA[period] || CHART_DATA['day'];
-      return { transactions: filteredTransactions, chart };
+      return { transactions: filtered, chart };
     }
   }
 }

@@ -43,7 +43,6 @@ export function TierChildrenView({
           <TransactionTable
             selectedExchangeId={selectedExchangeId}
             selectedNodeId={selectedNodeId}
-            selectedNodeLabel={selectedNodeLabel}
           />
         </div>
       </div>

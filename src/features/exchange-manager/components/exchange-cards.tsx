@@ -12,7 +12,6 @@ interface ExchangeCardsProps {
   exchanges?: ExchangeCard[];
   onSelect: (exchangeId: string) => void;
   selectedId?: string;
-  tier: string;
   isLoading?: boolean;
 }
 
@@ -36,13 +35,7 @@ function ExchangeCardSkeleton() {
   );
 }
 
-export function ExchangeCards({
-  exchanges,
-  onSelect,
-  selectedId,
-  tier,
-  isLoading
-}: ExchangeCardsProps) {
+export function ExchangeCards({ exchanges, onSelect, selectedId, isLoading }: ExchangeCardsProps) {
   if (isLoading) {
     return (
       <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 w-full'>

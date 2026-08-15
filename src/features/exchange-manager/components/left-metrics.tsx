@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { Icons } from '@/components/icons';
 import { Card } from '@/components/ui/card';
-import { brokerService, type Period, type Tier } from '@/lib/services';
+import { brokerService } from '@/lib/services';
 
 interface LeftMetricsProps {
   tier: 'F0' | 'F1' | 'F2';
@@ -250,7 +250,8 @@ export const LeftMetrics = memo(function LeftMetrics({
         {userInfo.referralCode && (
           <div className='flex items-center justify-between shrink-0'>
             <span>UUID:</span>
-            <div
+            <button
+              type='button'
               onClick={() => {
                 navigator.clipboard.writeText(userInfo.referralCode);
                 toast.success('Đã copy mã giới thiệu!');
@@ -262,7 +263,7 @@ export const LeftMetrics = memo(function LeftMetrics({
                 {userInfo.referralCode}
               </span>
               <Icons.copy className='size-3 shrink-0' />
-            </div>
+            </button>
           </div>
         )}
 
@@ -380,7 +381,8 @@ export const LeftMetrics = memo(function LeftMetrics({
                 const isSelected = activeNodeId === member.id;
 
                 return (
-                  <div
+                  <button
+                    type='button'
                     key={member.id}
                     onClick={() => {
                       // Call onSelectNode if defined to update system selection
@@ -391,7 +393,7 @@ export const LeftMetrics = memo(function LeftMetrics({
                           : `Trader F2-${member.id.split('-')[1] || 'Cục bộ'}`
                       );
                     }}
-                    className={`flex items-center justify-between p-2.5 rounded-xl border text-xs transition-all duration-200 cursor-pointer select-none ${
+                    className={`w-full text-left flex items-center justify-between p-2.5 rounded-xl border text-xs transition-all duration-200 cursor-pointer select-none ${
                       isSelected
                         ? 'bg-primary/10 border-primary/40 shadow-sm text-foreground ring-1 ring-primary/20'
                         : 'bg-muted/10 border-border/30 hover:bg-muted/20 hover:border-border/50 text-muted-foreground hover:text-foreground'
@@ -435,7 +437,7 @@ export const LeftMetrics = memo(function LeftMetrics({
                         {formatCurrency(member.volume)}
                       </span>
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>

@@ -7,14 +7,9 @@ import { ExchangeCards } from './exchange-cards';
 interface ExchangeSelectorProps {
   selectedExchangeId: string | null;
   onSelectExchange: (id: string) => void;
-  tier: string;
 }
 
-export function ExchangeSelector({
-  selectedExchangeId,
-  onSelectExchange,
-  tier
-}: ExchangeSelectorProps) {
+export function ExchangeSelector({ selectedExchangeId, onSelectExchange }: ExchangeSelectorProps) {
   const { isLoading, data } = useQuery({
     queryKey: ['brokers', 'list'],
     queryFn: () => brokerService.getBrokers()
@@ -34,7 +29,6 @@ export function ExchangeSelector({
         exchanges={exchangesCards}
         onSelect={onSelectExchange}
         selectedId={selectedExchangeId || undefined}
-        tier={tier}
         isLoading={isLoading}
       />
     </div>
