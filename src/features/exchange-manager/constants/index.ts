@@ -81,14 +81,58 @@ export interface ExchangeCard {
 
 export const EXCHANGES_CARDS: ExchangeCard[] = [
   {
+    id: 'binance',
+    name: 'Binance',
+    logo: 'B',
+    bgColor: 'from-amber-500/10 to-amber-600/5',
+    accentColor: 'text-[#F3BA2F] border-[#F3BA2F]/30 shadow-[#F3BA2F]/10',
+    status: 'active',
+    accountsCount: 26,
+    volumeWeekly: '$1,420,500',
+    commissionRate: '50%'
+  },
+  {
+    id: 'bybit',
+    name: 'Bybit',
+    logo: 'BY',
+    bgColor: 'from-orange-500/10 to-orange-600/5',
+    accentColor: 'text-[#FF9900] border-[#FF9900]/30 shadow-[#FF9900]/10',
+    status: 'active',
+    accountsCount: 16,
+    volumeWeekly: '$965,200',
+    commissionRate: '45%'
+  },
+  {
+    id: 'okx',
+    name: 'OKX',
+    logo: 'OK',
+    bgColor: 'from-sky-500/10 to-sky-600/5',
+    accentColor: 'text-[#38BDF8] border-[#38BDF8]/30 shadow-[#38BDF8]/10',
+    status: 'active',
+    accountsCount: 8,
+    volumeWeekly: '$540,800',
+    commissionRate: '40%'
+  },
+  {
+    id: 'bingx',
+    name: 'BingX',
+    logo: 'BX',
+    bgColor: 'from-indigo-500/10 to-indigo-600/5',
+    accentColor: 'text-[#6366F1] border-[#6366F1]/30 shadow-[#6366F1]/10',
+    status: 'active',
+    accountsCount: 5,
+    volumeWeekly: '$285,450',
+    commissionRate: '45%'
+  },
+  {
     id: 'exness',
     name: 'Exness',
-    logo: 'E',
-    bgColor: 'from-amber-500/10 to-amber-600/5',
-    accentColor: 'text-amber-500 border-amber-500/30 shadow-amber-500/10',
+    logo: 'EX',
+    bgColor: 'from-emerald-500/10 to-emerald-600/5',
+    accentColor: 'text-[#10B981] border-[#10B981]/30 shadow-[#10B981]/10',
     status: 'active',
     accountsCount: 3,
-    volumeWeekly: '$1,245,600',
+    volumeWeekly: '$217,000',
     commissionRate: '45%'
   },
   {
@@ -117,8 +161,8 @@ export const EXCHANGES_CARDS: ExchangeCard[] = [
     id: 'xm',
     name: 'XM Global',
     logo: 'X',
-    bgColor: 'from-emerald-500/10 to-emerald-600/5',
-    accentColor: 'text-emerald-500 border-emerald-500/30 shadow-emerald-500/10',
+    bgColor: 'from-purple-500/10 to-purple-600/5',
+    accentColor: 'text-purple-500 border-purple-500/30 shadow-purple-500/10',
     status: 'none',
     accountsCount: 0,
     volumeWeekly: '$0',
