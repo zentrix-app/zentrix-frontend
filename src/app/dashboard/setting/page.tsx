@@ -4,602 +4,495 @@ import React, { useState } from 'react';
 import PageContainer from '@/components/layout/page-container';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Icons } from '@/components/icons';
 import { toast } from 'sonner';
-import {
-  IconWallet,
-  IconMail,
-  IconCoin,
-  IconHistory,
-  IconDeviceFloppy,
-  IconSend,
-  IconCheck,
-  IconClock,
-  IconShieldCheck,
-  IconLoader2,
-  IconExternalLink,
-  IconCopy,
-  IconSettings
-} from '@tabler/icons-react';
+import { useUser } from '@clerk/nextjs';
+import { useTranslations } from 'next-intl';
 
-interface WithdrawalRecord {
-  id: string;
-  amount: number;
-  date: string;
-  method: string;
-  status: 'Thành công' | 'Đang xử lý' | 'Thất bại';
-  txHash?: string;
-  fee: number;
-}
+type SettingSection = 'profile' | 'appearance' | 'security' | 'notifications';
 
 export default function SettingsPage() {
-  // --- Left Column States ---
-  const [walletAddress, setWalletAddress] = useState('0x71C8F69c6B1512AFEF75583b28A3bAF8a9D68971');
-  const [isSavingWallet, setIsSavingWallet] = useState(false);
+  const t = useTranslations('settings');
+  const { user } = useUser();
+  const [activeSection, setActiveSection] = useState<SettingSection>('profile');
 
-  const [emailAddress] = useState('user1234@gmail.com');
-  const [isEmailVerified, setIsEmailVerified] = useState(false);
-  const [isSendingOTP, setIsSendingOTP] = useState(false);
-  const [showOTPEntry, setShowOTPEntry] = useState(false);
-  const [otpCode, setOtpCode] = useState('');
-  const [isConfirmingOTP, setIsConfirmingOTP] = useState(false);
+  // --- Profile State ---
+  const [displayName, setDisplayName] = useState(user?.fullName || 'Nguyễn Văn Thắng');
+  const [email] = useState(user?.emailAddresses[0]?.emailAddress || 'admin_f0@zentrix.io');
+  const [phoneNumber, setPhoneNumber] = useState('+84 988 123 456');
+  const [telegramUsername, setTelegramUsername] = useState('@thang_master_ib');
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
 
-  // --- Right Column States ---
-  const [availableBalance, setAvailableBalance] = useState(15240.5);
-  const [pendingBalance, setPendingBalance] = useState(0.0);
-  const [withdrawnTotal, setWithdrawnTotal] = useState(8500.0);
-  const [withdrawInput, setWithdrawInput] = useState('');
-  const [isSubmittingWithdraw, setIsSubmittingWithdraw] = useState(false);
+  // --- Appearance State ---
+  const [currency, setCurrency] = useState<'USD' | 'USDT' | 'VND'>('USD');
+  const [compactTable, setCompactTable] = useState(false);
 
-  // 10 recent withdrawal logs for a high-end finance experience
-  const [history, setHistory] = useState<WithdrawalRecord[]>([
-    {
-      id: 'wd-001',
-      amount: 5000.0,
-      date: '2026-05-15 14:10',
-      method: 'EVM',
-      status: 'Thành công',
-      txHash: '0xe8a95d40df35c7f8c057193ab4d5cf33a59bd2d9e05f013d56b4618e4ff88902',
-      fee: 0
-    },
-    {
-      id: 'wd-002',
-      amount: 3500.0,
-      date: '2026-05-02 09:45',
-      method: 'EVM',
-      status: 'Thành công',
-      txHash: '0x7a3d92ecf6b7c93848b57a1b3294318c4cbe8495029a1b183fbc3cf72ef13ea0',
-      fee: 0
-    },
-    {
-      id: 'wd-003',
-      amount: 1200.0,
-      date: '2026-04-20 16:30',
-      method: 'EVM',
-      status: 'Thành công',
-      txHash: '0x4b7f329ea7c89f5bc3e284a1e94cf68bd93b5847293bcfd81ad94cfec839bf01',
-      fee: 0
-    },
-    {
-      id: 'wd-004',
-      amount: 2450.0,
-      date: '2026-04-12 11:15',
-      method: 'EVM',
-      status: 'Thành công',
-      txHash: '0x88c42b78d2b968a3e9cde61a6813470d01ba293cfd8123e421a94cb2cf5b6a71',
-      fee: 0
-    },
-    {
-      id: 'wd-005',
-      amount: 950.0,
-      date: '2026-03-28 08:20',
-      method: 'EVM',
-      status: 'Thành công',
-      txHash: '0x99ad8837e29bcfa273183017a61d19db2cfd812e9bcf281ac948cfbe231a4781',
-      fee: 0
-    },
-    {
-      id: 'wd-006',
-      amount: 4100.0,
-      date: '2026-03-15 15:40',
-      method: 'EVM',
-      status: 'Thành công',
-      txHash: '0x15f8ea94cdb59ac2731d102e3ab9f2d1e05f013d56b4618e4ff88902c2e0b571',
-      fee: 0
-    },
-    {
-      id: 'wd-007',
-      amount: 1800.0,
-      date: '2026-02-25 10:05',
-      method: 'EVM',
-      status: 'Thành công',
-      txHash: '0x27ecfb38173d19ae3ab238a29a1b183fbc3cf72ef13ea01b183fbc3cf72ef13ea0',
-      fee: 0
-    },
-    {
-      id: 'wd-008',
-      amount: 3200.0,
-      date: '2026-02-10 14:50',
-      method: 'EVM',
-      status: 'Thành công',
-      txHash: '0x38bcf82a1d94cfec839bf01ef2b97c93848b57a1b3294318c4cbe8495029a1b1',
-      fee: 0
-    },
-    {
-      id: 'wd-009',
-      amount: 750.0,
-      date: '2026-01-20 09:15',
-      method: 'EVM',
-      status: 'Thành công',
-      txHash: '0x49efc839bf01ef2b97c93848b57a1b3294318c4cbe8495029a1b183fbc3cf72',
-      fee: 0
-    },
-    {
-      id: 'wd-010',
-      amount: 2150.0,
-      date: '2026-01-05 13:40',
-      method: 'EVM',
-      status: 'Thành công',
-      txHash: '0x50fbc3cf72ef13ea01b183fbc3cf72ef13ea01b183fbc3cf72ef13ea01b183fbc3',
-      fee: 0
-    }
-  ]);
+  // --- Security State ---
+  const [twoFactorEnabled, setTwoFactorEnabled] = useState(true);
+  const [isUpdating2FA, setIsUpdating2FA] = useState(false);
 
-  // --- Handlers ---
-  const handleSaveWallet = () => {
-    if (!walletAddress.trim()) {
-      toast.error('Địa chỉ ví không được để trống!');
-      return;
-    }
-    if (!/^0x[a-fA-F0-9]{40}$/.test(walletAddress)) {
-      toast.error('Địa chỉ ví EVM không đúng định dạng!');
-      return;
-    }
+  // --- Notifications State ---
+  const [notifyCommission, setNotifyCommission] = useState(true);
+  const [notifyPayout, setNotifyPayout] = useState(true);
+  const [notifySecurity, setNotifySecurity] = useState(true);
 
-    setIsSavingWallet(true);
+  const handleSaveProfile = () => {
+    setIsSavingProfile(true);
     setTimeout(() => {
-      setIsSavingWallet(false);
-      toast.success('Đã lưu địa chỉ ví EVM nhận doanh khấu thành công!');
-    }, 1000);
-  };
-
-  const handleSendOTP = () => {
-    setIsSendingOTP(true);
-    setTimeout(() => {
-      setIsSendingOTP(false);
-      setShowOTPEntry(true);
-      toast.success('Mã OTP xác minh đã được gửi tới email của bạn!');
-    }, 1000);
-  };
-
-  const handleConfirmOTP = () => {
-    if (otpCode.length < 4) {
-      toast.error('Mã OTP xác thực không hợp lệ!');
-      return;
-    }
-
-    setIsConfirmingOTP(true);
-    setTimeout(() => {
-      setIsConfirmingOTP(false);
-      setIsEmailVerified(true);
-      setShowOTPEntry(false);
-      toast.success('Xác thực danh tính email thành công!');
-    }, 1000);
-  };
-
-  const handleWithdrawMax = () => {
-    setWithdrawInput(availableBalance.toFixed(2));
-  };
-
-  const handleWithdrawSubmit = () => {
-    const amount = parseFloat(withdrawInput);
-    if (isNaN(amount) || amount <= 0) {
-      toast.error('Vui lòng điền số tiền rút hợp lệ!');
-      return;
-    }
-    if (amount > availableBalance) {
-      toast.error('Số dư hoa hồng khả dụng không đủ!');
-      return;
-    }
-
-    setIsSubmittingWithdraw(true);
-    setTimeout(() => {
-      setIsSubmittingWithdraw(false);
-      setAvailableBalance((prev) => prev - amount);
-      setPendingBalance((prev) => prev + amount);
-      setWithdrawInput('');
-
-      // Generate a realistic transaction hash
-      const hex = '0123456789abcdef';
-      let randomHash = '0x';
-      for (let i = 0; i < 64; i++) {
-        randomHash += hex[Math.floor(Math.random() * 16)];
-      }
-
-      // Add dynamic pending record to top of history
-      const nextIndex = history.length + 1;
-      const newId = `wd-${String(nextIndex).padStart(3, '0')}`;
-      const now = new Date();
-      const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-
-      const newRecord: WithdrawalRecord = {
-        id: newId,
-        amount: amount,
-        date: dateStr,
-        method: 'EVM',
-        status: 'Đang xử lý',
-        txHash: randomHash,
-        fee: 0
-      };
-
-      setHistory((prev) => [newRecord, ...prev]);
-      toast.success('Gửi yêu cầu rút tiền thành công! Phiếu lệnh đang được xử lý.');
-
-      // Dynamic completion effect: change status from 'Đang xử lý' to 'Thành công' after 5 seconds
-      setTimeout(() => {
-        setHistory((prevList) =>
-          prevList.map((rec) => {
-            if (rec.id === newId) {
-              return { ...rec, status: 'Thành công' };
-            }
-            return rec;
-          })
-        );
-
-        // Deduct from pending balance and add to completed withdrawn total
-        setPendingBalance((prev) => Math.max(0, prev - amount));
-        setWithdrawnTotal((prev) => prev + amount);
-
-        toast.info(`Phiếu lệnh ${newId} đã được phê duyệt thành công!`);
-      }, 5000);
-    }, 1500);
-  };
-
-  const handleCopyHash = (hash?: string) => {
-    if (!hash) return;
-    navigator.clipboard.writeText(hash);
-    toast.success('Đã sao chép mã giao dịch (TxHash)!');
-  };
-
-  const formatCurrency = (val: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      maximumFractionDigits: 2
-    }).format(val);
-  };
-
-  const truncateHash = (hash?: string) => {
-    if (!hash) return 'N/A';
-    return `${hash.slice(0, 6)}...${hash.slice(-4)}`;
+      setIsSavingProfile(false);
+      toast.success(t('profile.saveBtn') + ' successful!');
+    }, 800);
   };
 
   return (
-    <PageContainer
-      pageTitle='Cấu Hình Tài Khoản & Tài Chính'
-      pageDescription='Cài đặt phân mục ví rút hoa hồng tự động, xác minh mã kiểm soát OTP và thanh khoản.'
-    >
-      <div className='w-full space-y-6 animate-in fade-in duration-300 select-none text-sm'>
-        {/* Main Grid Layout (5-7 Column Ratio) */}
-        <div className='grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch'>
-          {/* ================= LEFT COLUMN (lg:col-span-5) ================= */}
-          {/* Combined compact settings card containing Wallet, Email, and Withdrawal controls */}
-          <div className='lg:col-span-5'>
-            <Card className='bg-card/40 border border-border/50 shadow-xl backdrop-blur-md rounded-2xl relative overflow-hidden flex flex-col h-full'>
-              <div className='absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 animate-pulse' />
+    <PageContainer>
+      <div className='w-full space-y-6 animate-in fade-in duration-300 select-none'>
+        {/* Header */}
+        <div className='space-y-1 border-b border-border/30 pb-4'>
+          <div className='flex items-center gap-2.5'>
+            <div className='p-2 rounded-xl bg-primary/10 text-primary border border-primary/20 shadow-sm'>
+              <Icons.settings className='size-5' />
+            </div>
+            <h2 className='text-2xl font-black tracking-tight text-foreground'>{t('title')}</h2>
+          </div>
+          <p className='text-xs text-muted-foreground font-medium'>{t('subtitle')}</p>
+        </div>
 
-              <CardHeader className='pb-4 border-b border-border/20 shrink-0'>
-                <div className='flex items-center gap-3'>
-                  <div className='size-11 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0 shadow-lg shadow-primary/5'>
-                    <IconSettings className='size-5.5' />
-                  </div>
-                  <div className='space-y-0.5'>
-                    <CardTitle className='text-base font-black text-foreground'>
-                      Thiết Lập Tài Khoản & Tài Chính
-                    </CardTitle>
-                    <CardDescription className='text-xs text-muted-foreground leading-normal'>
-                      Cài đặt ví nhận, xác thực Email OTP và gửi yêu cầu rút tiền đại lý.
-                    </CardDescription>
-                  </div>
-                </div>
-              </CardHeader>
+        {/* Navigation Tabs */}
+        <div className='flex items-center bg-muted/40 p-1 rounded-2xl border border-border/40 text-xs font-bold w-fit shadow-inner flex-wrap gap-1'>
+          <button
+            onClick={() => setActiveSection('profile')}
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl transition-all ${
+              activeSection === 'profile'
+                ? 'bg-primary text-primary-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+            }`}
+          >
+            <Icons.user className='size-3.5' />
+            <span>{t('tabProfile')}</span>
+          </button>
 
-              <CardContent className='p-6 space-y-6 flex-1 flex flex-col justify-between'>
-                {/* Upper portion: Wallet Address and Email settings */}
-                <div className='space-y-5'>
-                  {/* SECTION 1: Cấu hình Ví EVM */}
-                  <div className='space-y-2.5 pb-5 border-b border-border/10'>
-                    <div className='flex items-center gap-2 text-emerald-400'>
-                      <IconWallet className='size-4.5' />
-                      <span className='text-xs font-black uppercase tracking-wider'>
-                        Địa Chỉ Ví Nhận
-                      </span>
-                    </div>
-                    <div className='flex items-stretch gap-2.5'>
-                      <input
-                        type='text'
-                        value={walletAddress}
-                        onChange={(e) => setWalletAddress(e.target.value)}
-                        className='flex-1 bg-muted/20 border border-border/50 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-foreground focus:outline-none focus:ring-1 focus:ring-emerald-500/40 focus:border-emerald-500/40 transition-all leading-none'
-                        placeholder='0x...'
-                      />
-                      <Button
-                        onClick={handleSaveWallet}
-                        disabled={isSavingWallet}
-                        className='h-11 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 text-black font-black text-sm gap-1.5 shrink-0 transition-all leading-none shadow-md shadow-emerald-500/10'
-                      >
-                        {isSavingWallet ? (
-                          <IconLoader2 className='size-4 animate-spin' />
-                        ) : (
-                          <IconDeviceFloppy className='size-4' />
-                        )}
-                        <span>Lưu ví</span>
-                      </Button>
-                    </div>
-                  </div>
+          <button
+            onClick={() => setActiveSection('appearance')}
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl transition-all ${
+              activeSection === 'appearance'
+                ? 'bg-primary text-primary-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+            }`}
+          >
+            <Icons.palette className='size-3.5' />
+            <span>{t('tabAppearance')}</span>
+          </button>
 
-                  {/* SECTION 2: Xác Thực Email */}
-                  <div className='space-y-2.5 pb-5 border-b border-border/10'>
-                    <div className='flex items-center justify-between'>
-                      <div className='flex items-center gap-2 text-blue-400'>
-                        <IconMail className='size-4.5' />
-                        <span className='text-xs font-black uppercase tracking-wider'>
-                          Xác Thực Danh Tính Qua Mail
-                        </span>
-                      </div>
-                      <div>
-                        {isEmailVerified ? (
-                          <span className='px-2.5 py-1 rounded bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold uppercase tracking-wider flex items-center gap-1 shadow-sm leading-none'>
-                            <IconShieldCheck className='size-3 shrink-0' />
-                            ĐÃ XÁC THỰC
-                          </span>
-                        ) : (
-                          <span className='px-2.5 py-1 rounded bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-bold uppercase tracking-wider shadow-sm leading-none'>
-                            CHƯA XÁC THỰC
-                          </span>
-                        )}
-                      </div>
-                    </div>
+          <button
+            onClick={() => setActiveSection('security')}
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl transition-all ${
+              activeSection === 'security'
+                ? 'bg-primary text-primary-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+            }`}
+          >
+            <Icons.shieldCheck className='size-3.5' />
+            <span>{t('tabSecurity')}</span>
+          </button>
 
-                    <div className='flex items-stretch gap-2.5'>
-                      <input
-                        type='email'
-                        value={emailAddress}
-                        disabled
-                        className='flex-1 bg-muted/10 border border-border/30 rounded-xl px-3.5 py-2.5 text-sm font-bold text-muted-foreground/80 cursor-not-allowed leading-none'
-                      />
-                      {!isEmailVerified && !showOTPEntry && (
-                        <Button
-                          onClick={handleSendOTP}
-                          disabled={isSendingOTP}
-                          className='h-11 px-4.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-900 border border-border/40 text-foreground font-black text-sm gap-1.5 shrink-0 transition-all leading-none'
-                        >
-                          {isSendingOTP ? (
-                            <IconLoader2 className='size-4 animate-spin' />
-                          ) : (
-                            <IconSend className='size-3.5 text-primary' />
-                          )}
-                          <span>Xác thực</span>
-                        </Button>
-                      )}
-                    </div>
+          <button
+            onClick={() => setActiveSection('notifications')}
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl transition-all ${
+              activeSection === 'notifications'
+                ? 'bg-primary text-primary-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+            }`}
+          >
+            <Icons.notification className='size-3.5' />
+            <span>{t('tabNotifications')}</span>
+          </button>
+        </div>
 
-                    {showOTPEntry && (
-                      <div className='space-y-2.5 p-3.5 rounded-xl bg-muted/20 border border-border/40 animate-in slide-in-from-top-3 duration-200 mt-2.5'>
-                        <label
-                          htmlFor='otp-code-input'
-                          className='text-[10px] font-black text-muted-foreground uppercase tracking-widest block'
-                        >
-                          NHẬP MÃ XÁC THỰC (OTP) GỬI QUA EMAIL
-                        </label>
-                        <div className='flex gap-2.5'>
-                          <input
-                            id='otp-code-input'
-                            type='text'
-                            value={otpCode}
-                            onChange={(e) =>
-                              setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))
-                            }
-                            className='flex-1 bg-muted/30 border border-border/60 rounded-lg px-2.5 py-2 text-center text-sm font-black font-mono tracking-widest text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40 focus:border-primary/40 transition-all'
-                            placeholder='------'
-                            maxLength={6}
-                          />
-                          <Button
-                            onClick={handleConfirmOTP}
-                            disabled={isConfirmingOTP}
-                            className='px-4.5 rounded-lg bg-primary hover:bg-primary/95 text-primary-foreground font-black text-sm gap-1.5'
-                          >
-                            {isConfirmingOTP ? (
-                              <IconLoader2 className='size-3.5 animate-spin' />
-                            ) : (
-                              <IconCheck className='size-3.5' />
-                            )}
-                            Xác nhận
-                          </Button>
-                        </div>
-                      </div>
-                    )}
-                  </div>
+        {/* SECTION 1: PROFILE */}
+        {activeSection === 'profile' && (
+          <div className='grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch animate-in fade-in duration-200'>
+            {/* Left: Profile Form (Col 8) */}
+            <div className='lg:col-span-8 space-y-6'>
+              <Card className='bg-card/40 border border-border/50 shadow-xl backdrop-blur-md rounded-2xl p-6 space-y-5'>
+                <div className='border-b border-border/20 pb-3 space-y-0.5'>
+                  <CardTitle className='text-base font-black text-foreground'>
+                    {t('profile.title')}
+                  </CardTitle>
+                  <CardDescription className='text-xs text-muted-foreground'>
+                    {t('profile.desc')}
+                  </CardDescription>
                 </div>
 
-                {/* Lower portion: Withdraw controls */}
-                <div className='space-y-6 pt-5'>
-                  <div className='flex items-center gap-2 text-amber-400'>
-                    <IconCoin className='size-4.5' />
-                    <span className='text-xs font-black uppercase tracking-wider'>
-                      Yêu Cầu Rút Hoa Hồng Khả Dụng
-                    </span>
-                  </div>
-
-                  {/* Balance Display Block: Split into 3 columns (Có thể rút, Chờ duyệt, Đã rút) */}
-                  <div className='grid grid-cols-2 gap-2 sm:gap-2.5'>
-                    {/* Box 1: Chờ duyệt */}
-                    <div className='bg-amber-500/[0.04] border border-amber-500/25 hover:border-amber-500/40 hover:bg-amber-500/[0.07] p-3 rounded-2xl text-center space-y-1 relative overflow-hidden transition-all duration-200 flex flex-col justify-center shadow-lg shadow-amber-500/[0.02] group/box2'>
-                      <span className='text-[10px] font-black uppercase text-amber-400 tracking-widest block leading-none transition-colors group-hover/box2:text-amber-300'>
-                        CHỜ DUYỆT
-                      </span>
-                      <h3
-                        className='text-sm sm:text-base font-black font-mono text-amber-300 leading-none truncate select-text mt-1 transition-colors group-hover/box2:text-amber-200'
-                        title={formatCurrency(pendingBalance)}
-                      >
-                        {formatCurrency(pendingBalance)}
-                      </h3>
-                      <div className='absolute -bottom-6 -right-6 w-12 h-12 bg-amber-500/10 rounded-full blur-xl pointer-events-none transition-all group-hover/box2:bg-amber-500/20' />
-                    </div>
-
-                    {/* Box 2: Có thể rút */}
-                    <div className='bg-emerald-500/[0.04] border border-emerald-500/25 hover:border-emerald-500/40 hover:bg-emerald-500/[0.07] p-3 rounded-2xl text-center space-y-1 relative overflow-hidden transition-all duration-200 flex flex-col justify-center shadow-lg shadow-emerald-500/[0.02] group/box1'>
-                      <span className='text-[10px] font-black uppercase text-emerald-400 tracking-widest block leading-none transition-colors group-hover/box1:text-emerald-300'>
-                        CÓ THỂ RÚT
-                      </span>
-                      <h3
-                        className='text-sm sm:text-base font-black font-mono text-emerald-300 leading-none truncate select-text mt-1 transition-colors group-hover/box1:text-emerald-200'
-                        title={formatCurrency(availableBalance)}
-                      >
-                        {formatCurrency(availableBalance)}
-                      </h3>
-                      <div className='absolute -bottom-6 -right-6 w-12 h-12 bg-emerald-500/10 rounded-full blur-xl pointer-events-none transition-all group-hover/box1:bg-emerald-500/20' />
-                    </div>
-                  </div>
-
-                  {/* Input Field */}
-                  <div className='space-y-3'>
-                    <label
-                      htmlFor='withdraw-amount-input'
-                      className='text-xs font-black text-muted-foreground/80 uppercase tracking-widest leading-none block'
-                    >
-                      LƯỢNG TIỀN MUỐN RÚT (USD)
+                <div className='grid grid-cols-1 sm:grid-cols-2 gap-4'>
+                  <div className='space-y-1.5'>
+                    <label className='text-xs font-bold text-muted-foreground block'>
+                      {t('profile.fullName')}
                     </label>
-                    <div className='relative flex items-center'>
-                      <input
-                        id='withdraw-amount-input'
-                        type='number'
-                        value={withdrawInput}
-                        onChange={(e) => setWithdrawInput(e.target.value)}
-                        className='w-full bg-muted/15 border border-border/50 rounded-2xl pl-4 pr-20 py-3.5 text-lg sm:text-xl font-mono font-black text-foreground focus:outline-none focus:ring-2 focus:ring-amber-400/10 focus:border-amber-400 transition-all leading-none placeholder:text-muted-foreground/30'
-                        placeholder='Điền số USD...'
-                        min={0}
-                      />
-                      <button
-                        onClick={handleWithdrawMax}
-                        className='absolute right-3 bg-muted border border-border/60 hover:bg-muted/80 text-muted-foreground hover:text-foreground text-xs font-black px-2.5 py-1.5 rounded-lg transition-all font-mono leading-none shadow-sm'
-                      >
-                        MAX
-                      </button>
-                    </div>
+                    <Input
+                      value={displayName}
+                      onChange={(e) => setDisplayName(e.target.value)}
+                      className='h-11 bg-background/50 border-border/60 text-xs font-bold rounded-xl'
+                    />
                   </div>
 
-                  {/* Submit withdrawal action button */}
+                  <div className='space-y-1.5'>
+                    <label className='text-xs font-bold text-muted-foreground block'>
+                      {t('profile.email')}
+                    </label>
+                    <Input
+                      value={email}
+                      disabled
+                      className='h-11 bg-muted/20 border-border/40 text-xs font-mono font-bold text-muted-foreground rounded-xl cursor-not-allowed'
+                    />
+                  </div>
+
+                  <div className='space-y-1.5'>
+                    <label className='text-xs font-bold text-muted-foreground block'>
+                      {t('profile.phone')}
+                    </label>
+                    <Input
+                      value={phoneNumber}
+                      onChange={(e) => setPhoneNumber(e.target.value)}
+                      className='h-11 bg-background/50 border-border/60 text-xs font-mono font-bold rounded-xl'
+                    />
+                  </div>
+
+                  <div className='space-y-1.5'>
+                    <label className='text-xs font-bold text-muted-foreground block'>
+                      {t('profile.telegram')}
+                    </label>
+                    <Input
+                      value={telegramUsername}
+                      onChange={(e) => setTelegramUsername(e.target.value)}
+                      className='h-11 bg-background/50 border-border/60 text-xs font-mono font-bold rounded-xl'
+                    />
+                  </div>
+                </div>
+
+                <div className='pt-2 flex justify-end'>
                   <Button
-                    onClick={handleWithdrawSubmit}
-                    disabled={isSubmittingWithdraw}
-                    className='w-full h-11 rounded-xl bg-amber-400 hover:bg-amber-500 active:bg-amber-600 text-black font-black text-sm gap-1.5 shadow-md shadow-amber-400/10 transition-all'
+                    onClick={handleSaveProfile}
+                    disabled={isSavingProfile}
+                    className='h-10 px-5 rounded-xl bg-primary text-primary-foreground font-black text-xs gap-1.5 shadow-md shadow-primary/20'
                   >
-                    {isSubmittingWithdraw ? (
-                      <IconLoader2 className='size-4 animate-spin' />
+                    {isSavingProfile ? (
+                      <Icons.spinner className='size-4 animate-spin' />
                     ) : (
-                      <IconCoin className='size-4' />
+                      <Icons.deviceFloppy className='size-4' />
                     )}
-                    Gửi Yêu Cầu Rút Tiền
+                    <span>{t('profile.saveBtn')}</span>
                   </Button>
                 </div>
-              </CardContent>
-            </Card>
-          </div>
+              </Card>
+            </div>
 
-          {/* ================= RIGHT COLUMN (lg:col-span-7) ================= */}
-          {/* Highly detailed ledger-style Withdrawal History displaying 10 recent transactions on 1 clean line */}
-          <div className='lg:col-span-7'>
-            <Card className='bg-card/40 border border-border/50 shadow-xl backdrop-blur-md rounded-2xl relative overflow-hidden h-full flex flex-col'>
-              <div className='absolute top-0 right-0 w-32 h-32 bg-blue-500/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 animate-pulse' />
+            {/* Right: Role & VIP Card (Col 4) */}
+            <div className='lg:col-span-4 space-y-6'>
+              <Card className='bg-gradient-to-br from-primary/15 via-card/50 to-card/30 border border-primary/25 shadow-xl backdrop-blur-md rounded-2xl p-6 space-y-4 text-center flex flex-col items-center justify-center'>
+                <div className='size-16 rounded-3xl bg-primary/20 border border-primary/40 text-primary font-black text-2xl flex items-center justify-center shadow-lg shadow-primary/20'>
+                  F0
+                </div>
+                <div className='space-y-1'>
+                  <h3 className='text-base font-black text-foreground'>{displayName}</h3>
+                  <p className='text-xs text-muted-foreground font-mono'>admin_f0@zentrix.io</p>
+                </div>
 
-              <CardHeader className='pb-4 border-b border-border/20 shrink-0'>
-                <div className='flex items-center gap-3'>
-                  <div className='size-11 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 shrink-0 shadow-lg shadow-blue-500/5'>
-                    <IconHistory className='size-5.5' />
+                <div className='w-full pt-3 border-t border-border/30 grid grid-cols-2 gap-2 text-xs'>
+                  <div className='p-2 rounded-xl bg-background/40 border border-border/40'>
+                    <span className='text-[10px] text-muted-foreground block font-bold'>
+                      {t('profile.role')}
+                    </span>
+                    <span className='font-black text-primary font-mono'>Master IB</span>
                   </div>
-                  <div className='space-y-0.5'>
-                    <CardTitle className='text-base font-black text-foreground'>
-                      Lịch Sử In Phiếu Lệnh Rút File & On-chain
-                    </CardTitle>
-                    <CardDescription className='text-xs text-muted-foreground'>
-                      Chi tiết 10 giao dịch thanh khoản gần nhất, tối giản hóa và tích hợp trực tiếp
-                      mã TxHash.
-                    </CardDescription>
+                  <div className='p-2 rounded-xl bg-background/40 border border-border/40'>
+                    <span className='text-[10px] text-muted-foreground block font-bold'>
+                      {t('profile.rebate')}
+                    </span>
+                    <span className='font-black text-emerald-400 font-mono'>
+                      {t('profile.maxRate')}
+                    </span>
                   </div>
                 </div>
-              </CardHeader>
+              </Card>
+            </div>
+          </div>
+        )}
 
-              {/* Minimized history rows (exactly 1 line per record, date omitted, optimized like standard txhash feed) */}
-              <CardContent className='p-0 flex-1 overflow-y-auto max-h-[640px] custom-scrollbar divide-y divide-border/15'>
-                {history.map((record) => (
-                  <div
-                    key={record.id}
-                    className='flex items-center justify-between py-4 px-6 hover:bg-muted/15 transition-all duration-150 group gap-4 text-base'
-                  >
-                    {/* Segment A: ID Badge & Amount (Minimized Left side) */}
-                    <div className='flex items-center gap-3 shrink-0'>
-                      <span className='text-xs font-black font-mono px-2 py-1 rounded bg-muted border border-border/40 text-muted-foreground uppercase leading-none shadow-sm'>
-                        {record.id}
-                      </span>
-                      <h4 className='font-black text-[#ff2e93] font-mono text-base leading-none shrink-0'>
-                        -{formatCurrency(record.amount)}
-                      </h4>
-                    </div>
+        {/* SECTION 2: APPEARANCE & LOCALIZATION */}
+        {activeSection === 'appearance' && (
+          <div className='grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch animate-in fade-in duration-200'>
+            {/* Theme & Display */}
+            <Card className='bg-card/40 border border-border/50 shadow-xl backdrop-blur-md rounded-2xl p-6 space-y-5'>
+              <div className='border-b border-border/20 pb-3 space-y-0.5'>
+                <CardTitle className='text-base font-black text-foreground'>
+                  {t('appearance.title')}
+                </CardTitle>
+                <CardDescription className='text-xs text-muted-foreground'>
+                  {t('appearance.desc')}
+                </CardDescription>
+              </div>
 
-                    {/* Segment B: On-chain TxHash & Explorer Actions (Minimized Middle) */}
-                    <div className='flex-1 flex items-center justify-center gap-2 min-w-0'>
-                      {record.txHash && (
-                        <div className='flex items-center gap-1.5 bg-muted/20 border border-border/40 px-3 py-1 rounded-xl hover:border-border/70 hover:bg-muted/30 transition-all text-sm shrink-0 shadow-sm'>
-                          <span className='font-mono text-muted-foreground font-semibold'>
-                            Hash:{' '}
-                            <span className='text-foreground font-bold'>
-                              {truncateHash(record.txHash)}
-                            </span>
-                          </span>
-
-                          {/* Copy quick action */}
-                          <button
-                            onClick={() => handleCopyHash(record.txHash)}
-                            title='Sao chép mã giao dịch'
-                            className='p-0.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded transition-all shrink-0'
-                          >
-                            <IconCopy className='size-4' />
-                          </button>
-
-                          {/* Block Explorer action */}
-                          <a
-                            href={`https://bscscan.com/tx/${record.txHash}`}
-                            target='_blank'
-                            rel='noopener noreferrer'
-                            title='Xem chi tiết trên BscScan'
-                            className='p-0.5 text-blue-400 hover:text-blue-300 hover:bg-muted rounded transition-all shrink-0'
-                          >
-                            <IconExternalLink className='size-4' />
-                          </a>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Segment C: Status Badge (Minimized Right side) */}
-                    <div className='shrink-0 flex items-center justify-end'>
-                      {record.status === 'Thành công' ? (
-                        <span className='px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-black uppercase tracking-wider shadow-sm flex items-center gap-1.5 leading-none shrink-0'>
-                          <IconShieldCheck className='size-3.5 shrink-0' />
-                          Thành công
-                        </span>
-                      ) : (
-                        <span className='px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-black uppercase tracking-wider flex items-center gap-1.5 shadow-sm animate-pulse leading-none shrink-0'>
-                          <IconClock className='size-3.5 shrink-0' />
-                          Đang xử lý
-                        </span>
-                      )}
-                    </div>
+              <div className='space-y-4'>
+                <div className='space-y-2'>
+                  <label className='text-xs font-bold text-muted-foreground block'>
+                    {t('appearance.currency')}
+                  </label>
+                  <div className='grid grid-cols-3 gap-3'>
+                    {(['USD', 'USDT', 'VND'] as const).map((curr) => (
+                      <button
+                        key={curr}
+                        onClick={() => {
+                          setCurrency(curr);
+                          toast.success(`Currency switched to ${curr}`);
+                        }}
+                        className={`p-3 rounded-xl border text-center font-black font-mono text-xs transition-all ${
+                          currency === curr
+                            ? 'bg-primary text-primary-foreground shadow-sm'
+                            : 'bg-muted/20 border-border/40 text-muted-foreground hover:text-foreground'
+                        }`}
+                      >
+                        {curr}
+                      </button>
+                    ))}
                   </div>
-                ))}
-              </CardContent>
+                </div>
+
+                <div className='flex items-center justify-between p-3 rounded-xl bg-muted/20 border border-border/30'>
+                  <div className='space-y-0.5'>
+                    <p className='text-xs font-bold text-foreground'>
+                      {t('appearance.compactTable')}
+                    </p>
+                    <p className='text-[10px] text-muted-foreground'>
+                      {t('appearance.compactTableDesc')}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setCompactTable(!compactTable)}
+                    className={`size-6 rounded-lg font-black text-xs flex items-center justify-center transition-all ${
+                      compactTable
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-muted border border-border/60 text-muted-foreground'
+                    }`}
+                  >
+                    {compactTable ? '✓' : ''}
+                  </button>
+                </div>
+              </div>
+            </Card>
+
+            {/* Language & Regional */}
+            <Card className='bg-card/40 border border-border/50 shadow-xl backdrop-blur-md rounded-2xl p-6 space-y-5'>
+              <div className='border-b border-border/20 pb-3 space-y-0.5'>
+                <CardTitle className='text-base font-black text-foreground'>
+                  {t('appearance.langTitle')}
+                </CardTitle>
+                <CardDescription className='text-xs text-muted-foreground'>
+                  {t('appearance.langDesc')}
+                </CardDescription>
+              </div>
+
+              <div className='space-y-4'>
+                <div className='space-y-2'>
+                  <label className='text-xs font-bold text-muted-foreground block'>
+                    {t('appearance.langInterface')}
+                  </label>
+                  <div className='grid grid-cols-2 gap-3'>
+                    <button
+                      onClick={() => {
+                        document.cookie = 'NEXT_LOCALE=vi; path=/; max-age=31536000; SameSite=Lax';
+                        window.location.reload();
+                      }}
+                      className='p-3 rounded-xl bg-muted/20 border border-border/40 hover:border-primary text-foreground font-black text-xs text-center transition-all'
+                    >
+                      {t('appearance.vietnamese')}
+                    </button>
+                    <button
+                      onClick={() => {
+                        document.cookie = 'NEXT_LOCALE=en; path=/; max-age=31536000; SameSite=Lax';
+                        window.location.reload();
+                      }}
+                      className='p-3 rounded-xl bg-muted/20 border border-border/40 hover:border-primary text-foreground font-black text-xs text-center transition-all'
+                    >
+                      {t('appearance.english')}
+                    </button>
+                  </div>
+                </div>
+
+                <div className='space-y-1.5'>
+                  <label className='text-xs font-bold text-muted-foreground block'>
+                    {t('appearance.timezone')}
+                  </label>
+                  <Input
+                    value='(GMT+07:00) Bangkok, Hanoi, Jakarta'
+                    disabled
+                    className='h-11 bg-muted/20 text-xs font-bold'
+                  />
+                </div>
+              </div>
             </Card>
           </div>
-        </div>
+        )}
+
+        {/* SECTION 3: SECURITY & 2FA */}
+        {activeSection === 'security' && (
+          <div className='grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch animate-in fade-in duration-200'>
+            {/* 2FA Card */}
+            <Card className='bg-card/40 border border-border/50 shadow-xl backdrop-blur-md rounded-2xl p-6 space-y-5 flex flex-col justify-between'>
+              <div className='space-y-4'>
+                <div className='flex items-center justify-between border-b border-border/20 pb-3'>
+                  <div className='space-y-0.5'>
+                    <CardTitle className='text-base font-black text-foreground'>
+                      {t('security.title')}
+                    </CardTitle>
+                    <CardDescription className='text-xs text-muted-foreground'>
+                      {t('security.desc')}
+                    </CardDescription>
+                  </div>
+                  <span
+                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${
+                      twoFactorEnabled
+                        ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/25'
+                        : 'bg-muted/40 text-muted-foreground'
+                    }`}
+                  >
+                    {twoFactorEnabled ? t('security.enabled') : t('security.disabled')}
+                  </span>
+                </div>
+
+                <div className='p-3.5 rounded-xl bg-muted/20 border border-border/30 text-xs text-muted-foreground space-y-1.5'>
+                  <p className='font-bold text-foreground'>Security Check:</p>
+                  <p>• Payout verification code.</p>
+                  <p>• Destination wallet modifications.</p>
+                </div>
+              </div>
+
+              <Button
+                onClick={() => {
+                  setIsUpdating2FA(true);
+                  setTimeout(() => {
+                    setIsUpdating2FA(false);
+                    setTwoFactorEnabled(!twoFactorEnabled);
+                    toast.success(twoFactorEnabled ? '2FA disabled' : '2FA enabled successfully!');
+                  }, 600);
+                }}
+                disabled={isUpdating2FA}
+                variant='outline'
+                className='w-full h-11 rounded-xl border-border/60 text-xs font-black gap-2 hover:bg-muted/50'
+              >
+                {isUpdating2FA ? (
+                  <Icons.spinner className='size-4 animate-spin' />
+                ) : (
+                  <Icons.shieldCheck className='size-4 text-primary' />
+                )}
+                <span>{twoFactorEnabled ? t('security.disableBtn') : t('security.enableBtn')}</span>
+              </Button>
+            </Card>
+
+            {/* Active Sessions */}
+            <Card className='bg-card/40 border border-border/50 shadow-xl backdrop-blur-md rounded-2xl p-6 space-y-4'>
+              <div className='border-b border-border/20 pb-3 space-y-0.5'>
+                <CardTitle className='text-base font-black text-foreground'>
+                  {t('security.sessionsTitle')}
+                </CardTitle>
+                <CardDescription className='text-xs text-muted-foreground'>
+                  {t('security.sessionsDesc')}
+                </CardDescription>
+              </div>
+
+              <div className='space-y-3 text-xs'>
+                <div className='p-3 rounded-xl bg-emerald-500/5 border border-emerald-500/20 flex items-center justify-between'>
+                  <div className='space-y-0.5'>
+                    <div className='flex items-center gap-2'>
+                      <p className='font-bold text-foreground'>{t('security.currentDevice')}</p>
+                      <span className='px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-400 text-[9px] font-black'>
+                        {t('security.currentBadge')}
+                      </span>
+                    </div>
+                    <p className='text-[10px] text-muted-foreground font-mono'>
+                      IP: 118.70.192.44 • TP. Hồ Chí Minh, VN
+                    </p>
+                  </div>
+                  <span className='size-2 rounded-full bg-emerald-500 animate-pulse' />
+                </div>
+              </div>
+            </Card>
+          </div>
+        )}
+
+        {/* SECTION 4: NOTIFICATIONS */}
+        {activeSection === 'notifications' && (
+          <Card className='bg-card/40 border border-border/50 shadow-xl backdrop-blur-md rounded-2xl p-6 space-y-5 animate-in fade-in duration-200'>
+            <div className='border-b border-border/20 pb-3 space-y-0.5'>
+              <CardTitle className='text-base font-black text-foreground'>
+                {t('notifications.title')}
+              </CardTitle>
+              <CardDescription className='text-xs text-muted-foreground'>
+                {t('notifications.desc')}
+              </CardDescription>
+            </div>
+
+            <div className='space-y-3 text-xs'>
+              <div className='flex items-center justify-between p-3.5 rounded-xl bg-muted/20 border border-border/30'>
+                <div className='space-y-0.5'>
+                  <p className='font-bold text-foreground'>{t('notifications.newCommission')}</p>
+                  <p className='text-[11px] text-muted-foreground'>
+                    {t('notifications.newCommissionDesc')}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setNotifyCommission(!notifyCommission)}
+                  className={`size-6 rounded-lg font-black text-xs flex items-center justify-center transition-all ${
+                    notifyCommission
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-muted border border-border/60 text-muted-foreground'
+                  }`}
+                >
+                  {notifyCommission ? '✓' : ''}
+                </button>
+              </div>
+
+              <div className='flex items-center justify-between p-3.5 rounded-xl bg-muted/20 border border-border/30'>
+                <div className='space-y-0.5'>
+                  <p className='font-bold text-foreground'>{t('notifications.payout')}</p>
+                  <p className='text-[11px] text-muted-foreground'>
+                    {t('notifications.payoutDesc')}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setNotifyPayout(!notifyPayout)}
+                  className={`size-6 rounded-lg font-black text-xs flex items-center justify-center transition-all ${
+                    notifyPayout
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-muted border border-border/60 text-muted-foreground'
+                  }`}
+                >
+                  {notifyPayout ? '✓' : ''}
+                </button>
+              </div>
+
+              <div className='flex items-center justify-between p-3.5 rounded-xl bg-muted/20 border border-border/30'>
+                <div className='space-y-0.5'>
+                  <p className='font-bold text-foreground'>{t('notifications.securityAlerts')}</p>
+                  <p className='text-[11px] text-muted-foreground'>
+                    {t('notifications.securityAlertsDesc')}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setNotifySecurity(!notifySecurity)}
+                  className={`size-6 rounded-lg font-black text-xs flex items-center justify-center transition-all ${
+                    notifySecurity
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-muted border border-border/60 text-muted-foreground'
+                  }`}
+                >
+                  {notifySecurity ? '✓' : ''}
+                </button>
+              </div>
+            </div>
+          </Card>
+        )}
       </div>
     </PageContainer>
   );
