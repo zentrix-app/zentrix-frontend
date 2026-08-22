@@ -1,3 +1,4 @@
+import localFont from 'next/font/local';
 import {
   Architects_Daughter,
   DM_Sans,
@@ -14,8 +15,34 @@ import {
   Outfit,
   Space_Mono
 } from 'next/font/google';
-
 import { cn } from '@/lib/utils';
+
+export const fontSFPro = localFont({
+  src: [
+    {
+      path: '../../../public/fonts/SF-Pro-Display-Regular.otf',
+      weight: '400',
+      style: 'normal'
+    },
+    {
+      path: '../../../public/fonts/SF-Pro-Display-Medium.otf',
+      weight: '500',
+      style: 'normal'
+    },
+    {
+      path: '../../../public/fonts/SF-Pro-Display-Semibold.otf',
+      weight: '600',
+      style: 'normal'
+    },
+    {
+      path: '../../../public/fonts/SF-Pro-Display-Bold.otf',
+      weight: '700',
+      style: 'normal'
+    }
+  ],
+  variable: '--font-sf-pro',
+  display: 'swap'
+});
 
 const fontSans = Geist({
   subsets: ['latin'],
@@ -43,7 +70,8 @@ const fontMullish = Mulish({
 });
 
 const fontInter = Inter({
-  subsets: ['latin'],
+  subsets: ['latin', 'vietnamese'],
+  display: 'swap',
   variable: '--font-inter'
 });
 
@@ -91,6 +119,7 @@ const fontPlayfairDisplay = Playfair_Display({
 });
 
 export const fontVariables = cn(
+  fontSFPro.variable,
   fontSans.variable,
   fontMono.variable,
   fontInstrument.variable,

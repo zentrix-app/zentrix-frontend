@@ -18,6 +18,8 @@ export interface NavItem {
   label?: string;
   description?: string;
   isActive?: boolean;
+  badge?: string;
+  badgeVariant?: 'vip' | 'hot' | 'default';
   items?: NavItem[];
   access?: PermissionCheck;
 }
@@ -28,43 +30,48 @@ export interface NavGroup {
 }
 
 /**
- * Navigation configuration with RBAC support
- *
- * This configuration is used for both the sidebar navigation and Cmd+K bar.
- * Items are organized into groups, each rendered with a SidebarGroupLabel.
- *
- * RBAC Access Control:
- * Each navigation item can have an `access` property that controls visibility
- * based on permissions, roles, and user tier.
- *
- * Examples:
- *
- * 1. Require specific permission:
- *    access: { permission: 'f1:set_rate_f2' }
- *
- * 2. Require specific role (tier):
- *    access: { role: 'F0' }
- *
- * Note: The `visible` function is deprecated but still supported for backward compatibility.
- * Use the `access` property for new items.
+ * Navigation configuration with RBAC support and Collapsible Submenu
  */
 export const navGroups: NavGroup[] = [
   {
-    label: 'Overview',
+    label: 'Platform',
     items: [
       {
-        title: 'Dashboard',
-        titleKey: 'dashboard',
+        title: 'Tổng Quan',
+        titleKey: 'overview',
         url: '/dashboard/overview',
         icon: 'dashboard',
         isActive: false,
         items: []
       },
       {
-        title: 'Quản lí Sàn',
+        title: 'Quản lý Sàn',
         titleKey: 'exchangeManager',
         url: '/dashboard/exchange-manager',
         icon: 'layoutGrid',
+        isActive: false,
+        items: [
+          {
+            title: 'Danh sách',
+            titleKey: 'exchangeList',
+            url: '/dashboard/exchange-manager',
+            icon: 'layoutGrid',
+            items: []
+          },
+          {
+            title: 'Liên kết UID',
+            titleKey: 'linkUid',
+            url: '/dashboard/exchange-manager/link',
+            icon: 'link',
+            items: []
+          }
+        ]
+      },
+      {
+        title: 'Rút Tiền',
+        titleKey: 'withdrawal',
+        url: '/dashboard/withdrawal',
+        icon: 'wallet',
         isActive: false,
         items: []
       },

@@ -101,6 +101,16 @@ import {
   IconBook,
   IconUserCheck,
   IconWallet,
+  IconMail,
+  IconCoin,
+  IconShieldCheck,
+  IconDeviceFloppy,
+  IconActivity,
+  IconChartBar,
+  IconChartPie,
+  IconChartLine,
+  IconChartArea,
+  IconFlame,
   IconX
 } from '@tabler/icons-react';
 
@@ -247,5 +257,15 @@ export const Icons = {
   focus: IconFocus2,
   maximize: IconMaximize,
   minimize: IconMinimize,
-  userCheck: IconUserCheck
+  userCheck: IconUserCheck,
+  mail: IconMail,
+  coin: IconCoin,
+  shieldCheck: IconShieldCheck,
+  deviceFloppy: IconDeviceFloppy,
+  activity: IconActivity,
+  chartBar: IconChartBar,
+  pieGraph: IconChartPie,
+  chartLine: IconChartLine,
+  chartArea: IconChartArea,
+  flame: IconFlame
 };

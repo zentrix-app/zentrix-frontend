@@ -11,8 +11,8 @@ import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import { COOKIE_NAME, defaultLocale, Locale, locales } from '@/i18n/config';
+import { AgentationProvider } from '@/components/agentation-provider';
 import '../styles/globals.css';
-
 const META_THEME_COLORS = {
   light: '#ffffff',
   dark: '#09090b'
@@ -82,6 +82,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             >
               <Providers activeThemeValue={themeToApply}>
                 <Toaster />
+                <AgentationProvider />
                 {children}
               </Providers>
             </ThemeProvider>

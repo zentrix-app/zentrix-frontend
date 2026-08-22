@@ -25,18 +25,40 @@ export function createProxyHandler(config: ServiceConfig): ProxyRouteHandler {
       return errorResponse(`Service ${config.name} is not configured`, 503, 'SERVICE_UNAVAILABLE');
     }
 
+    // Loop detection header check
+    const hopCount = parseInt(req.headers.get('x-gateway-proxy-hop') || '0', 10);
+    if (hopCount >= 3) {
+      return errorResponse(
+        'Proxy loop detected. Upstream URL may point to frontend gateway.',
+        508,
+        'LOOP_DETECTED'
+      );
+    }
+
     const { path } = await context.params;
-    const pathStr = path ? path.join('/') : '';
+    let pathStr = path ? path.join('/') : '';
     const searchParams = req.nextUrl.searchParams.toString();
 
+    // Prevent duplicate /v1 or /api prefixes if pathStr already starts with them
+    let prefix = config.prefix ? config.prefix : '';
+    if (prefix.endsWith('/') && pathStr.startsWith('/')) {
+      pathStr = pathStr.slice(1);
+    }
+    if (pathStr.startsWith('v1/') && prefix.includes('/v1')) {
+      pathStr = pathStr.replace(/^v1\/?/, '');
+    }
+
     // Construct upstream backend target URL
-    const prefix = config.prefix ? config.prefix : '';
-    const targetUrl = `${config.baseUrl}${prefix}${pathStr ? `/${pathStr}` : ''}${
-      searchParams ? `?${searchParams}` : ''
-    }`;
+    const cleanBaseUrl = config.baseUrl.endsWith('/')
+      ? config.baseUrl.slice(0, -1)
+      : config.baseUrl;
+    const cleanPrefix = prefix.startsWith('/') ? prefix : prefix ? `/${prefix}` : '';
+    const cleanPath = pathStr ? (pathStr.startsWith('/') ? pathStr : `/${pathStr}`) : '';
+    const targetUrl = `${cleanBaseUrl}${cleanPrefix}${cleanPath}${searchParams ? `?${searchParams}` : ''}`;
 
     // Build forwarded headers
     const headers = new Headers();
+    headers.set('x-gateway-proxy-hop', String(hopCount + 1));
     for (const key of FORWARDED_HEADERS) {
       const value = req.headers.get(key);
       if (value) headers.set(key, value);

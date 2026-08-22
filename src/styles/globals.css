@@ -6,12 +6,37 @@
 
 @import './theme.css';
 
+@theme {
+  --font-sans:
+    var(--font-sf-pro), 'SF Pro Display', 'SF Pro Text', 'SF Pro', -apple-system,
+    BlinkMacSystemFont, 'San Francisco', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-mono:
+    var(--font-jetbrains-mono), var(--font-mono), 'JetBrains Mono', SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
   body {
     @apply bg-background text-foreground;
+    font-family:
+      var(--font-sf-pro),
+      'SF Pro Display',
+      'SF Pro Text',
+      'SF Pro',
+      -apple-system,
+      BlinkMacSystemFont,
+      'San Francisco',
+      'Helvetica Neue',
+      Helvetica,
+      Arial,
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11', 'tnum';
   }
 
   /* Global scrollbar styling to match ScrollArea */
