@@ -1,13 +1,14 @@
 'use client';
 
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Icons } from '@/components/icons';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
-import type { TreeNode, TreeEdge } from '@/lib/services/broker.service';
+import { brokerService, type TreeNode, type TreeEdge } from '@/lib/services';
 import { AffiliateTreeNode } from './affiliate-tree-node';
 
 export interface HierarchyNode extends TreeNode {
@@ -16,10 +17,12 @@ export interface HierarchyNode extends TreeNode {
 }
 
 export interface AffiliateTreeDirectoryProps {
+  tier?: 'F0' | 'F1' | 'F2';
+  selectedExchangeId?: string;
   nodes?: TreeNode[];
   edges?: TreeEdge[] | Array<{ id?: string; source: string; target: string }>;
   selectedNodeId?: string;
-  onSelectNode?: (node: TreeNode | undefined) => void;
+  onSelectNode?: (id: string | undefined, label: string | undefined) => void;
   className?: string;
   isLoading?: boolean;
   title?: string;
@@ -27,15 +30,29 @@ export interface AffiliateTreeDirectoryProps {
 }
 
 export function AffiliateTreeDirectory({
-  nodes = [],
-  edges = [],
+  tier: _tier,
+  selectedExchangeId,
+  nodes: nodesProp,
+  edges: edgesProp,
   selectedNodeId,
   onSelectNode,
   className,
-  isLoading = false,
+  isLoading: isLoadingProp = false,
   title = 'Cây Phân Cấp Đại Lý',
   defaultExpanded = true
 }: AffiliateTreeDirectoryProps) {
+  const brokerSlug = selectedExchangeId || null;
+  const { isLoading: isQueryLoading, data: treeData } = useQuery({
+    queryKey: ['brokers', 'tree', brokerSlug],
+    queryFn: () => brokerService.getTree(brokerSlug),
+    enabled: !!brokerSlug && (!nodesProp || nodesProp.length === 0)
+  });
+
+  const nodes = useMemo(() => nodesProp ?? treeData?.nodes ?? [], [nodesProp, treeData]);
+  const edges = useMemo(() => edgesProp ?? treeData?.edges ?? [], [edgesProp, treeData]);
+  const isLoading =
+    isLoadingProp || (!!brokerSlug && isQueryLoading && (!nodesProp || nodesProp.length === 0));
+
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => {
     if (!defaultExpanded || !nodes.length) return new Set<string>();
@@ -45,6 +62,16 @@ export function AffiliateTreeDirectory({
     );
   });
 
+  // Auto-expand default nodes once async nodes data arrives
+  useEffect(() => {
+    if (defaultExpanded && nodes.length > 0 && expandedIds.size === 0) {
+      setExpandedIds(
+        new Set(
+          nodes.filter((n) => !n.parentId || n.type === 'F0' || n.type === 'F1').map((n) => n.id)
+        )
+      );
+    }
+  }, [nodes, defaultExpanded, expandedIds.size]);
   // 1. Build parentId map if missing using edges
   const normalizedNodes = useMemo(() => {
     if (!nodes || nodes.length === 0) return [];
@@ -221,9 +248,9 @@ export function AffiliateTreeDirectory({
     (node: TreeNode) => {
       if (selectedNodeId === node.id) {
         // Deselect if already selected
-        onSelectNode?.(undefined);
+        onSelectNode?.(undefined, undefined);
       } else {
-        onSelectNode?.(node);
+        onSelectNode?.(node.id, node.label || node.email || node.id);
       }
     },
     [selectedNodeId, onSelectNode]
