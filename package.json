@@ -15,7 +15,10 @@
     "lint:strict": "oxlint --deny-warnings",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
-    "prepare": "husky"
+    "prepare": "husky",
+    "tenant:list": "bun run scripts/tenant-cli.ts list",
+    "tenant:create": "bun run scripts/tenant-cli.ts create",
+    "tenant:validate": "bun run scripts/tenant-cli.ts validate"
   },
   "dependencies": {
     "@clerk/nextjs": "^6.39.1",
