@@ -236,14 +236,6 @@ export function AffiliateTreeDirectory({
     });
   }, []);
 
-  const handleExpandAll = useCallback(() => {
-    setExpandedIds(new Set(allParentIds));
-  }, [allParentIds]);
-
-  const handleCollapseAll = useCallback(() => {
-    setExpandedIds(new Set());
-  }, []);
-
   const handleSelectNode = useCallback(
     (node: TreeNode) => {
       if (selectedNodeId === node.id) {
@@ -312,32 +304,6 @@ export function AffiliateTreeDirectory({
             >
               {isFiltering ? `${filteredRoots.length}/${totalCount}` : totalCount}
             </Badge>
-          </div>
-
-          {/* Expand / Collapse All Quick Actions */}
-          <div className='flex items-center gap-1 shrink-0'>
-            <Button
-              type='button'
-              variant='ghost'
-              size='icon'
-              onClick={handleExpandAll}
-              className='h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/80'
-              title='Mở rộng tất cả'
-              aria-label='Mở rộng tất cả'
-            >
-              <Icons.maximize className='size-3.5' />
-            </Button>
-            <Button
-              type='button'
-              variant='ghost'
-              size='icon'
-              onClick={handleCollapseAll}
-              className='h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/80'
-              title='Thu gọn tất cả'
-              aria-label='Thu gọn tất cả'
-            >
-              <Icons.minimize className='size-3.5' />
-            </Button>
           </div>
         </div>
 
