@@ -1,14 +1,19 @@
 # TÀI LIỆU MÔ TẢ YÊU CẦU HỆ THỐNG (SRS) & THỰC THI THỰC TẾ
 
 ## ỨNG DỤNG QUẢN LÝ ĐẠI LÝ HỆ THỐNG SÀN (ZENTRIX AFFILIATE DASHBOARD)
+### Multi-Tenant White-Label Architecture & Direct Exchange Management
 
 ---
 
-### 1. TỔNG QUAN HỆ THỐNG
+### 1. TỔNG QUAN HỆ THỐNG (SYSTEM OVERVIEW)
 
 - **Mục tiêu:** Xây dựng hệ thống Web Admin Dashboard quản lý phân cấp đại lý đa tầng (F0, F1, F2), cho phép theo dõi khối lượng giao dịch (Volume), lợi nhuận thực tế, hoa hồng tích lũy, quản lý tỷ lệ chia sẻ lợi nhuận (giao kèo) và cấu hình rút tiền về ví EVM.
+- **Mô hình Kiến trúc White-Label Multi-Tenant:**
+  - Hệ thống hỗ trợ đa đối tác / đối tác nhượng quyền (Binance, OKX, Default/Custom Exchange...) trên cùng một mã nguồn duy nhất (Single Codebase Multi-Tenant).
+  - Từng đối tác có thể triển khai độc lập theo Domain / Build độc lập thông qua biến môi trường `NEXT_PUBLIC_APP_TENANT` hoặc `APP_TENANT`.
+  - Mỗi Tenant sở hữu toàn bộ nhận diện thương hiệu riêng biệt (Brand Name, Tagline, Logo Light/Dark, Favicon, Color Tokens `theme.css`), cấu hình sàn giao dịch mặc định (`exchange.id`, `name`, `defaultCurrency`, `authRequirement`), và cơ chế xác thực riêng biệt.
 - **Nguyên tắc phân quyền:** Bảo mật tuyến trên, minh bạch tuyến dưới. Cấp dưới không biết cấp trên là ai; cấp trên chỉ nhìn thấy dữ liệu của các cấp thuộc nhánh mình quản lý.
-- **Quản lý Role & Metadata:** Xác thực qua Clerk Auth, sử dụng `publicMetadata.tier` (`'F0'` | `'F1'` | `'F2'`) và `publicMetadata.referralCode` để phân quyền và xác định phân cấp người dùng.
+- **Quản lý Role & Metadata:** Xác thực qua tầng Auth Abstraction (`AuthUser`), đồng bộ với Clerk Auth hoặc Keycloak SSO, sử dụng `publicMetadata.tier` (`'F0'` | `'F1'` | `'F2'`), `publicMetadata.referralCode` và `publicMetadata.linkedExchanges` để phân quyền và xác định phân cấp người dùng.
 
 ---
 
@@ -19,7 +24,7 @@ Hệ thống chia làm 3 phân cấp người dùng với quyền hạn hiển t
 - **F0 (Tổng Đại Lý):** Toàn quyền xem sơ đồ hệ thống từ `F0 -> F1 -> F2`. Xem và cấu hình được tỷ lệ giao kèo với F1, theo dõi tổng volume, lợi nhuận ròng sàn và hoa hồng tích lũy của tất cả nhánh bên dưới.
 - **F1 (Đại Lý Cấp 1):** Chỉ xem được sơ đồ từ `F1 -> F2` trực thuộc. Hoàn toàn ẩn danh thông tin của F0. Điều chỉnh được giao kèo với các F2 do mình quản lý.
 - **F2 (User Cuối / Trader):** Không hiển thị sơ đồ phân cấp.
-  - _Chưa liên kết:_ Màn hình hiển thị thẻ nhập **Mã giới thiệu (Referral Code)** để kết nối với F1.
+  - _Chưa liên kết sàn / Chưa nhập mã giới thiệu:_ Màn hình hiển thị `LinkExchangeBanner` hoặc thẻ nhập **Mã giới thiệu (Referral Code)** để kết nối với F1.
   - _Đã liên kết:_ Xem được tổng Volume giao dịch, lợi nhuận cá nhân và **Bảng chi tiết transaction** của chính mình.
 
 ---
@@ -40,26 +45,26 @@ Trang hiển thị tổng quan số liệu tài chính của tài khoản đang 
   - Thống kê biến động Volume giao dịch và Lợi nhuận theo mốc thời gian (Ngày/Tuần/Tháng/Năm) với hiệu ứng tooltip khi hover.
 - **Biểu đồ tròn (Pie Graph - Recharts):**
   - Component: `PieGraph` (Slot `@pie_stats`).
-  - Thống kê tỷ lệ phân bổ Volume/Lợi nhuận theo từng sàn giao dịch (Exness, HFM, Vantage...) hoặc tỷ lệ đóng góp giữa F1 và F2.
+  - Thống kê tỷ lệ phân bổ Volume/Lợi nhuận theo từng sàn giao dịch hoặc tỷ lệ đóng góp giữa F1 và F2.
 
 ---
 
-#### 3.2. PAGE 2: QUẢN LÝ SÀN (`/dashboard/exchange-manager`)
+#### 3.2. PAGE 2: QUẢN LÝ SÀN TRỰC TIẾP (`/dashboard/exchange-manager`)
 
-Màn hình cốt lõi của ứng dụng. Quản lý trạng thái và bộ lọc thông qua URL Search Parameters (`exchange`, `node`) bằng thư viện `nuqs` kết hợp với **View Transitions API**.
+Màn hình cốt lõi của ứng dụng. Trong kiến trúc White-Label Multi-Tenant, người dùng khi điều hướng đến `/dashboard/exchange-manager` sẽ **truy cập trực tiếp vào sàn giao dịch được cấu hình cho Tenant hiện tại (`tenant.exchange.id`)**, loại bỏ hoàn toàn lưới chọn sàn thủ công (`ExchangeSelector`) lỗi thời.
 
-##### Giai đoạn 1: Trạng thái chưa chọn sàn (Initial Selection State)
+Trạng thái node chọn lọc được quản lý linh hoạt qua URL Search Parameters (`node`) bằng thư viện `nuqs` kết hợp với **View Transitions API**.
 
-- Component: `ExchangeSelector`.
-- Hiển thị danh sách các thẻ sàn giao dịch (Exchange Cards: Exness, HFM, Vantage...).
-- Nút header **"Thêm liên kết sàn"** mở modal `LinkExchangeModal` hỗ trợ thêm liên kết mới.
+##### Trạng thái liên kết tài khoản sàn (Exchange Link Status):
+- **Nếu tài khoản chưa liên kết sàn (`!isLinked`):** 
+  - Hiển thị banner cảnh báo đầu trang: `<LinkExchangeBanner />` thông báo người dùng chưa liên kết tài khoản sàn của tenant (kèm nút "Liên kết ngay").
+  - Nút Header hiển thị hành động nhanh **"Liên kết sàn"** mở popup `LinkExchangeModal`.
+- **Nếu tài khoản đã liên kết (`isLinked`):** Banner liên kết được ẩn đi, giao diện kích hoạt đầy đủ các chức năng quản lý chi tiết.
 
-##### Giai đoạn 2: Trạng thái đã kích hoạt chọn sàn (Activated Detail State)
-
-Header trang tự động cập nhật hiển thị Tên sàn đang chọn, nút Quay lại danh sách, và Badge vai trò đang đăng nhập (`F0`, `F1`, `F2`). Giao diện chia thành 2 cột:
+##### Cấu trúc màn hình chi tiết sàn (ExchangeDetailContent):
+Header trang tự động hiển thị Tên sàn Tenant (`tenant.exchange.name`), Badge vai trò hiện tại (`F0`, `F1`, `F2`), và nút liên kết sàn (nếu cần). Giao diện chia thành 2 cột tương tác:
 
 ##### Cột Phải: Sơ đồ trực quan (Tree Diagram - React Flow)
-
 - Component: `TreeDiagram` & `CustomTreeNode` (sử dụng `reactflow` v11).
 - **Tính năng sơ đồ:**
   - Hỗ trợ Zoom, Pan, FitView tự động, tính năng Bật/Tắt chế độ toàn màn hình (Fullscreen) và Thu gọn/Mở rộng tất cả cây con (Expand/Collapse All).
@@ -71,13 +76,12 @@ Header trang tự động cập nhật hiển thị Tên sàn đang chọn, nút
   - **F2:** Thay sơ đồ bằng thẻ trạng thái liên kết (`ReferralCodeCard`).
 
 ##### Cột Trái: Chỉ số, Giao kèo & Báo cáo giao dịch (`LeftMetrics`)
-
 - **Đối với tài khoản F0 / F1 (`TierParentView`):**
-  - _Chưa chọn node con (Default):_ Hiển thị chỉ số Volume tổng, Lợi nhuận ròng, Thẻ cấu hình giao kèo (`CovenantConfigCard`) điều chỉnh tỷ lệ chia chia % hoa hồng cho các cấp bên dưới, và biểu đồ biến động theo các khung thời gian (Day/Week/Month/Year).
+  - _Chưa chọn node con (Default):_ Hiển thị chỉ số Volume tổng, Lợi nhuận ròng, Thẻ cấu hình giao kèo (`CovenantConfigCard`) điều chỉnh tỷ lệ chia % hoa hồng cho các cấp bên dưới, và biểu đồ biến động theo các khung thời gian (Day/Week/Month/Year).
   - _Khi chọn một Node F1:_ Hiển thị chi tiết Volume/Lợi nhuận ròng của riêng F1 đó và bảng cấu hình tỷ lệ giao kèo riêng cho F1.
   - _Khi chọn một Node F2:_ Cột trái tự động chuyển sang **Bảng lịch sử giao dịch (`TransactionTable`)** của user F2 đó, hỗ trợ lọc theo Từ khóa và Khung thời gian (Ngày, Tháng, Quý, Năm).
 - **Đối với tài khoản F2 (`TierChildrenView`):**
-  - _Chưa liên kết:_ Hiển thị `ReferralCodeCard` yêu cầu nhập mã giới thiệu F1 để kích hoạt ghi nhận Volume.
+  - _Chưa liên kết / Chưa có mã:_ Hiển thị `ReferralCodeCard` yêu cầu nhập mã giới thiệu F1 để kích hoạt ghi nhận Volume.
   - _Đã liên kết:_ Hiển thị Volume/Lợi nhuận cá nhân và **Bảng chi tiết transaction** của chính mình.
 
 ---
@@ -99,9 +103,33 @@ Quản lý thông tin bảo mật, liên kết ví nhận lợi nhuận và lu�
 
 ---
 
-### 4. THÔNG SỐ KỸ THUẬT VÀ KIẾN TRÚC CODEBASE (ACTUAL TECH STACK)
+### 4. THÔNG SỐ KỸ THUẬT VÀ KIẾN TRÚC CODEBASE (TECH STACK & ARCHITECTURE)
 
 - **Core Framework:** Next.js 16.2.1 (App Router), React 19.2.4, TypeScript 5.7.2.
+- **Kiến trúc Multi-Tenant White-Label (`src/tenants/<tenant_id>/`):**
+  - Cấu trúc thư mục độc lập cho từng Tenant:
+    ```
+    src/tenants/
+    ├── default/           # Tenant mặc định (Zentrix Standard)
+    │   ├── config.ts      # Cấu hình thương hiệu, sàn, auth
+    │   └── theme.css      # CSS Variables định nghĩa Palette màu
+    ├── binance/           # Tenant đối tác Binance
+    │   ├── config.ts
+    │   └── theme.css
+    ├── okx/               # Tenant đối tác OKX
+    │   ├── config.ts
+    │   └── theme.css
+    └── [custom_tenant]/   # Thêm mới qua CLI tooling
+    ```
+  - **Cơ chế Resolution (`src/config/current-tenant.ts`):** Phân giải Tenant theo biến môi trường `NEXT_PUBLIC_APP_TENANT` hoặc `APP_TENANT`. Hỗ trợ hook `useCurrentTenant()` và server context.
+  - **Tenant CLI Tools:** Bộ công cụ quản lý tự động hóa:
+    - `bun run tenant:list`: Liệt kê tất cả các tenant đã được đăng ký và cấu hình trong hệ thống.
+    - `bun run tenant:create <id>`: Tự động khởi tạo thư mục tenant mới kèm template `config.ts`, `theme.css` và thư mục assets.
+    - `bun run tenant:validate`: Kiểm tra tính hợp lệ của toàn bộ schema cấu hình tenant (`TenantConfig`).
+- **Tầng Auth Abstraction (`src/lib/auth/`):**
+  - Chuẩn hóa thực thể người dùng `AuthUser` độc lập với nhà cung cấp xác thực (Provider-Agnostic).
+  - Adapter hỗ trợ Clerk Auth (`@clerk/nextjs`) và sẵn sàng mở rộng Keycloak SSO / Custom OAuth (`TenantAuthConfig`).
+  - Hooks chuẩn hóa: `useAppUser()` và `useAppAuth()` cung cấp metadata người dùng, phân cấp `tier`, và thông tin liên kết sàn `linkedExchanges`.
 - **Styling & Components:** Tailwind CSS v4 (`@import 'tailwindcss'`), `@tailwindcss/postcss`, shadcn/ui (Radix UI primitives), Tabler Icons (`@tabler/icons-react` & registry `@/components/icons`).
 - **Diagram & Charts:** `reactflow` (v11.11.4), `recharts` (v2.15.4).
 - **State Management & Routing:**
@@ -109,7 +137,6 @@ Quản lý thông tin bảo mật, liên kết ví nhận lợi nhuận và lu�
   - `nuqs` v2 cho quản lý URL search params (`exchange`, `node`).
   - `zustand` v5 cho real-time state (`useExchangeRealtimeStore`).
   - `@tanstack/react-form` + `zod` v4 cho form management & validation.
-- **Authentication & Security:** Clerk Auth (`@clerk/nextjs` v6), hỗ trợ RBAC client-side và lưu trữ thông tin Tier (`publicMetadata.tier`).
 - **Proxy & i18n:**
   - Next.js 16 `src/proxy.ts` tích hợp middleware xác thực Clerk và tự động thiết lập cookie ngôn ngữ `NEXT_LOCALE`.
   - `next-intl` v4 cho đa ngôn ngữ (Tiếng Việt `vi` mặc định, Tiếng Anh `en`).
@@ -121,9 +148,11 @@ Quản lý thông tin bảo mật, liên kết ví nhận lợi nhuận và lu�
 
 ---
 
-### 5. ĐIỂM SÁNG TRẢI NGHIỆM NGƯỜI DÙNG (WOW FACTORS IMPLEMENTED)
+### 5. ĐIỂM SÁNG TRẢI NGHIỆM VÀ ĐỘT PHÁ KIẾN TRÚC (ARCHITECTURAL & UX HIGHLIGHTS)
 
-1. **Hiệu ứng chuyển cảnh mượt mà (View Transitions API):** Chuyển đổi giữa danh sách chọn sàn và giao diện chi tiết sàn mà không làm giật lag hoặc tải lại trang.
-2. **Sơ đồ cây tương tác nâng cao (React Flow Integration):** Node cây tùy chỉnh (`CustomTreeNode`) với badge vai trò phát sáng, khả năng mở rộng/thu gọn nhanh các nhánh F1, chế độ Fullscreen và tự động căn chỉnh khung hình (fitView animation).
-3. **Đồng bộ hóa URL Parameter & Real-time State:** Trạng thái giao diện (sàn chọn, node chọn) được lưu trên URL nhờ `nuqs`, giúp chia sẻ liên kết trực tiếp chính xác trạng thái màn hình.
-4. **Hệ thống Mock Thông Minh (Smart Fallback Architecture):** Toàn bộ service layer tích hợp sẵn dữ liệu mẫu (mock data), cho phép frontend chạy hoàn chỉnh độc lập ngay cả khi API Backend chưa khởi chạy.
+1. **Kiến trúc Multi-Tenant White-Label linh hoạt:** Khả năng đóng gói và triển khai độc lập cho nhiều đối tác sàn khác nhau chỉ với 1 codebase duy nhất, tùy biến màu sắc thương hiệu và luồng sàn trực tiếp theo tenant build.
+2. **Trải nghiệm Quản lý sàn trực tiếp (Direct Exchange Flow):** Tự động điều hướng và đồng bộ dữ liệu theo sàn của Tenant hiện tại, loại bỏ bước chọn sàn trung gian, tự động nhắc nhở người dùng chưa liên kết qua `LinkExchangeBanner`.
+3. **Hiệu ứng chuyển cảnh mượt mà (View Transitions API):** Chuyển đổi giữa các cấp dữ liệu và sơ đồ mà không làm giật lag hoặc tải lại trang.
+4. **Sơ đồ cây tương tác nâng cao (React Flow Integration):** Node cây tùy chỉnh (`CustomTreeNode`) với badge vai trò phát sáng, khả năng mở rộng/thu gọn nhanh các nhánh F1, chế độ Fullscreen và tự động căn chỉnh khung hình (fitView animation).
+5. **Đồng bộ hóa URL Parameter & Real-time State:** Trạng thái giao diện (node chọn) được lưu trên URL nhờ `nuqs`, giúp chia sẻ liên kết trực tiếp chính xác trạng thái màn hình.
+6. **Hệ thống Mock Thông Minh (Smart Fallback Architecture):** Toàn bộ service layer tích hợp sẵn dữ liệu mẫu (mock data), cho phép frontend chạy hoàn chỉnh độc lập ngay cả khi API Backend chưa khởi chạy.
