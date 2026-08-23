@@ -1,58 +1,39 @@
-export interface LinkedExchangeDetail {
-  isLinked: boolean;
-  exchangeUid?: string;
-  referralCode?: string;
-  linkedAt?: string;
-}
-
 export interface AuthUser {
   id: string;
-  email: string;
-  name: string;
-  avatarUrl?: string;
+  email?: string;
+  name?: string;
+  imageUrl?: string;
   tier: 'F0' | 'F1' | 'F2';
-  linkedExchanges: Record<string, LinkedExchangeDetail>;
+  referralCode?: string;
 }
 
 export interface ClerkUserLike {
-  id?: string;
-  primaryEmailAddress?: { emailAddress?: string } | null;
-  emailAddresses?: Array<{ emailAddress?: string }>;
+  id: string;
+  primaryEmailAddress?: { emailAddress: string } | null;
   fullName?: string | null;
   firstName?: string | null;
-  imageUrl?: string;
+  lastName?: string | null;
+  imageUrl?: string | null;
   publicMetadata?: {
     tier?: string;
     referralCode?: string;
-    linkedExchanges?: Record<string, LinkedExchangeDetail>;
     [key: string]: unknown;
   };
   [key: string]: unknown;
 }
 
-export function mapClerkUserToAuthUser(
-  clerkUser: ClerkUserLike | null | undefined | unknown
-): AuthUser | null {
-  if (!clerkUser || typeof clerkUser !== 'object') return null;
+export function mapClerkUserToAuthUser(user: ClerkUserLike | null | undefined): AuthUser | null {
+  if (!user) return null;
 
-  const user = clerkUser as ClerkUserLike;
   const metadata = user.publicMetadata || {};
-  const linkedExchanges = (metadata.linkedExchanges as Record<string, LinkedExchangeDetail>) || {};
-
   const topLevelReferralCode = metadata.referralCode as string | undefined;
 
   return {
-    id: user.id || '',
-    email: user.primaryEmailAddress?.emailAddress || user.emailAddresses?.[0]?.emailAddress || '',
-    name: user.fullName || user.firstName || 'User',
-    avatarUrl: user.imageUrl,
+    id: user.id,
+    email: user.primaryEmailAddress?.emailAddress || undefined,
+    name: user.fullName || `${user.firstName || ''} ${user.lastName || ''}`.trim() || undefined,
+    imageUrl: user.imageUrl || undefined,
     tier: (metadata.tier as 'F0' | 'F1' | 'F2') || 'F0',
-    linkedExchanges: {
-      ...linkedExchanges,
-      default: {
-        isLinked: true,
-        referralCode: topLevelReferralCode
-      }
-    }
+    referralCode: topLevelReferralCode || undefined
   };
 }

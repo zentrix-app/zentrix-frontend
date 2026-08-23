@@ -10,9 +10,7 @@ describe('Auth User Mapper', () => {
       imageUrl: 'https://zentrix.io/avatar.png',
       publicMetadata: {
         tier: 'F1',
-        linkedExchanges: {
-          binance: { isLinked: true, exchangeUid: '1002938' }
-        }
+        referralCode: 'REF_123'
       }
     };
 
@@ -21,8 +19,7 @@ describe('Auth User Mapper', () => {
     expect(authUser?.id).toBe('user_123');
     expect(authUser?.email).toBe('user@zentrix.io');
     expect(authUser?.tier).toBe('F1');
-    expect(authUser?.linkedExchanges.binance.isLinked).toBe(true);
-    expect(authUser?.linkedExchanges.binance.exchangeUid).toBe('1002938');
+    expect(authUser?.referralCode).toBe('REF_123');
   });
 
   it('handles user with top-level referralCode gracefully', () => {
@@ -37,6 +34,6 @@ describe('Auth User Mapper', () => {
 
     const authUser = mapClerkUserToAuthUser(rawClerkUser);
     expect(authUser?.tier).toBe('F0');
-    expect(authUser?.linkedExchanges.default.referralCode).toBe('REF_TOP_LEVEL');
+    expect(authUser?.referralCode).toBe('REF_TOP_LEVEL');
   });
 });
