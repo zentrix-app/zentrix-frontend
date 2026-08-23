@@ -39,20 +39,13 @@ To prevent vendor lock-in and allow seamless switching between identity provider
 ### Core Type Definitions (`src/lib/auth/types.ts`)
 
 ```typescript
-export interface LinkedExchangeDetail {
-  isLinked: boolean;
-  exchangeUid?: string;
-  referralCode?: string;
-  linkedAt?: string;
-}
-
 export interface AuthUser {
   id: string;
-  email: string;
-  name: string;
-  avatarUrl?: string;
+  email?: string;
+  name?: string;
+  imageUrl?: string;
   tier: 'F0' | 'F1' | 'F2';
-  linkedExchanges: Record<string, LinkedExchangeDetail>;
+  referralCode?: string;
 }
 ```
 
@@ -89,8 +82,7 @@ The mapper function `mapClerkUserToAuthUser()` extracts standard profile attribu
 
 1. **Identity & Profile**: Maps user ID, primary email address, full name / first name, and avatar image URL.
 2. **User Tier**: Reads `publicMetadata.tier` (defaults to `'F0'`).
-3. **Linked Exchanges**: Maps exchange-specific accounts from `publicMetadata.linkedExchanges` and provides backwards compatibility for legacy top-level `referralCode` under `linkedExchanges.default`.
-
+3. **Referral Code**: Reads `publicMetadata.referralCode`.
 ---
 
 ## 2. Clerk Setup & Configuration
@@ -141,18 +133,7 @@ To test different user tiers in development:
 ```json
 {
   "tier": "F0",
-  "referralCode": "REF_MASTER_01",
-  "linkedExchanges": {
-    "binance": {
-      "isLinked": true,
-      "exchangeUid": "88291039",
-      "referralCode": "ZENTRIX_BN",
-      "linkedAt": "2026-08-01T00:00:00Z"
-    },
-    "okx": {
-      "isLinked": false
-    }
-  }
+  "referralCode": "REF_MASTER_01"
 }
 ```
 
@@ -204,7 +185,7 @@ The authentication abstraction layer guarantees that migrating from Clerk to Key
    - Production: `https://*.zentrix.io/*`
 4. Configure Token Mappers in Keycloak to include custom user attributes in the Access Token / ID Token:
    - `tier` (String) -> claim `tier`
-   - `linked_exchanges` (JSON) -> claim `linkedExchanges`
+   - `referralCode` (String) -> claim `referralCode`
 
 #### Step 2: Implement Keycloak Adapter in `src/lib/auth/`
 
@@ -217,16 +198,11 @@ export function mapKeycloakUserToAuthUser(keycloakProfile: any): AuthUser | null
 
   return {
     id: keycloakProfile.sub || keycloakProfile.id,
-    email: keycloakProfile.email || '',
-    name: keycloakProfile.name || keycloakProfile.preferred_username || 'User',
-    avatarUrl: keycloakProfile.picture,
+    email: keycloakProfile.email || undefined,
+    name: keycloakProfile.name || keycloakProfile.preferred_username || undefined,
+    imageUrl: keycloakProfile.picture || undefined,
     tier: (keycloakProfile.tier as 'F0' | 'F1' | 'F2') || 'F0',
-    linkedExchanges: keycloakProfile.linkedExchanges || {
-      default: {
-        isLinked: true,
-        referralCode: keycloakProfile.referralCode
-      }
-    }
+    referralCode: keycloakProfile.referralCode || undefined
   };
 }
 ```
@@ -279,4 +255,4 @@ Run tests using Bun:
 bun test tests/unit/auth-types.test.ts
 ```
 
-All test cases verify proper mapping of standard profile attributes, tier extraction, and `linkedExchanges` compatibility.
+All test cases verify proper mapping of standard profile attributes, tier extraction, and `referralCode` mapping.

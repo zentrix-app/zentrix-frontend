@@ -14,12 +14,7 @@ export interface ClerkUserLike {
   firstName?: string | null;
   lastName?: string | null;
   imageUrl?: string | null;
-  publicMetadata?: {
-    tier?: string;
-    referralCode?: string;
-    [key: string]: unknown;
-  };
-  [key: string]: unknown;
+  publicMetadata?: Record<string, unknown> | null;
 }
 
 export function mapClerkUserToAuthUser(user: ClerkUserLike | null | undefined): AuthUser | null {

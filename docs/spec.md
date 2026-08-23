@@ -13,7 +13,7 @@
   - Từng đối tác có thể triển khai độc lập theo Domain / Build độc lập thông qua biến môi trường `NEXT_PUBLIC_APP_TENANT` hoặc `APP_TENANT`.
   - Mỗi Tenant sở hữu toàn bộ nhận diện thương hiệu riêng biệt (Brand Name, Tagline, Logo Light/Dark, Favicon, Color Tokens `theme.css`), cấu hình sàn giao dịch mặc định (`exchange.id`, `name`, `defaultCurrency`, `authRequirement`), và cơ chế xác thực riêng biệt.
 - **Nguyên tắc phân quyền:** Bảo mật tuyến trên, minh bạch tuyến dưới. Cấp dưới không biết cấp trên là ai; cấp trên chỉ nhìn thấy dữ liệu của các cấp thuộc nhánh mình quản lý.
-- **Quản lý Role & Metadata:** Xác thực qua tầng Auth Abstraction (`AuthUser`), đồng bộ với Clerk Auth hoặc Keycloak SSO, sử dụng `publicMetadata.tier` (`'F0'` | `'F1'` | `'F2'`), `publicMetadata.referralCode` và `publicMetadata.linkedExchanges` để phân quyền và xác định phân cấp người dùng.
+- **Quản lý Role & Metadata:** Xác thực qua tầng Auth Abstraction (`AuthUser`), đồng bộ với Clerk Auth hoặc Keycloak SSO, sử dụng `publicMetadata.tier` (`'F0'` | `'F1'` | `'F2'`) và `publicMetadata.referralCode` để phân quyền và xác định phân cấp người dùng.
 
 ---
 
@@ -24,8 +24,7 @@ Hệ thống chia làm 3 phân cấp người dùng với quyền hạn hiển t
 - **F0 (Tổng Đại Lý):** Toàn quyền xem sơ đồ hệ thống từ `F0 -> F1 -> F2`. Xem và cấu hình được tỷ lệ giao kèo với F1, theo dõi tổng volume, lợi nhuận ròng sàn và hoa hồng tích lũy của tất cả nhánh bên dưới.
 - **F1 (Đại Lý Cấp 1):** Chỉ xem được sơ đồ từ `F1 -> F2` trực thuộc. Hoàn toàn ẩn danh thông tin của F0. Điều chỉnh được giao kèo với các F2 do mình quản lý.
 - **F2 (User Cuối / Trader):** Không hiển thị sơ đồ phân cấp.
-  - _Chưa liên kết sàn / Chưa nhập mã giới thiệu:_ Màn hình hiển thị `LinkExchangeBanner` hoặc thẻ nhập **Mã giới thiệu (Referral Code)** để kết nối với F1.
-  - _Đã liên kết:_ Xem được tổng Volume giao dịch, lợi nhuận cá nhân và **Bảng chi tiết transaction** của chính mình.
+  - Xem được mã giới thiệu của tuyến trên, tổng Volume giao dịch, lợi nhuận cá nhân và **Bảng chi tiết transaction** của chính mình.
 
 ---
 
@@ -55,15 +54,8 @@ Màn hình cốt lõi của ứng dụng. Trong kiến trúc White-Label Multi-T
 
 Trạng thái node chọn lọc được quản lý linh hoạt qua URL Search Parameters (`node`) bằng thư viện `nuqs` kết hợp với **View Transitions API**.
 
-##### Trạng thái liên kết tài khoản sàn (Exchange Link Status):
-- **Nếu tài khoản chưa liên kết sàn (`!isLinked`):** 
-  - Hiển thị banner cảnh báo đầu trang: `<LinkExchangeBanner />` thông báo người dùng chưa liên kết tài khoản sàn của tenant (kèm nút "Liên kết ngay").
-  - Nút Header hiển thị hành động nhanh **"Liên kết sàn"** mở popup `LinkExchangeModal`.
-- **Nếu tài khoản đã liên kết (`isLinked`):** Banner liên kết được ẩn đi, giao diện kích hoạt đầy đủ các chức năng quản lý chi tiết.
-
 ##### Cấu trúc màn hình chi tiết sàn (ExchangeDetailContent):
-Header trang tự động hiển thị Tên sàn Tenant (`tenant.exchange.name`), Badge vai trò hiện tại (`F0`, `F1`, `F2`), và nút liên kết sàn (nếu cần). Giao diện chia thành 2 cột tương tác:
-
+Header trang tự động hiển thị Tên sàn Tenant (`tenant.exchange.name`) và Badge vai trò hiện tại (`ĐẠI LÝ: F0 / F1 / F2`). Giao diện chia thành 2 cột tương tác:
 ##### Cột Phải: Sơ đồ trực quan (Tree Diagram - React Flow)
 - Component: `TreeDiagram` & `CustomTreeNode` (sử dụng `reactflow` v11).
 - **Tính năng sơ đồ:**
@@ -129,7 +121,7 @@ Quản lý thông tin bảo mật, liên kết ví nhận lợi nhuận và lu�
 - **Tầng Auth Abstraction (`src/lib/auth/`):**
   - Chuẩn hóa thực thể người dùng `AuthUser` độc lập với nhà cung cấp xác thực (Provider-Agnostic).
   - Adapter hỗ trợ Clerk Auth (`@clerk/nextjs`) và sẵn sàng mở rộng Keycloak SSO / Custom OAuth (`TenantAuthConfig`).
-  - Hooks chuẩn hóa: `useAppUser()` và `useAppAuth()` cung cấp metadata người dùng, phân cấp `tier`, và thông tin liên kết sàn `linkedExchanges`.
+  - Hooks chuẩn hóa: `useAppUser()` và `useAppAuth()` cung cấp metadata người dùng, phân cấp `tier`, và mã giới thiệu `referralCode`.
 - **Styling & Components:** Tailwind CSS v4 (`@import 'tailwindcss'`), `@tailwindcss/postcss`, shadcn/ui (Radix UI primitives), Tabler Icons (`@tabler/icons-react` & registry `@/components/icons`).
 - **Diagram & Charts:** `reactflow` (v11.11.4), `recharts` (v2.15.4).
 - **State Management & Routing:**
@@ -151,7 +143,7 @@ Quản lý thông tin bảo mật, liên kết ví nhận lợi nhuận và lu�
 ### 5. ĐIỂM SÁNG TRẢI NGHIỆM VÀ ĐỘT PHÁ KIẾN TRÚC (ARCHITECTURAL & UX HIGHLIGHTS)
 
 1. **Kiến trúc Multi-Tenant White-Label linh hoạt:** Khả năng đóng gói và triển khai độc lập cho nhiều đối tác sàn khác nhau chỉ với 1 codebase duy nhất, tùy biến màu sắc thương hiệu và luồng sàn trực tiếp theo tenant build.
-2. **Trải nghiệm Quản lý sàn trực tiếp (Direct Exchange Flow):** Tự động điều hướng và đồng bộ dữ liệu theo sàn của Tenant hiện tại, loại bỏ bước chọn sàn trung gian, tự động nhắc nhở người dùng chưa liên kết qua `LinkExchangeBanner`.
+2. **Trải nghiệm Quản lý sàn trực tiếp (Direct Exchange Flow):** Tự động điều hướng và hiển thị trực tiếp dữ liệu đại lý của sàn theo Tenant hiện tại, loại bỏ hoàn toàn các bước trung gian chọn sàn hoặc liên kết sàn rườm rà.
 3. **Hiệu ứng chuyển cảnh mượt mà (View Transitions API):** Chuyển đổi giữa các cấp dữ liệu và sơ đồ mà không làm giật lag hoặc tải lại trang.
 4. **Sơ đồ cây tương tác nâng cao (React Flow Integration):** Node cây tùy chỉnh (`CustomTreeNode`) với badge vai trò phát sáng, khả năng mở rộng/thu gọn nhanh các nhánh F1, chế độ Fullscreen và tự động căn chỉnh khung hình (fitView animation).
 5. **Đồng bộ hóa URL Parameter & Real-time State:** Trạng thái giao diện (node chọn) được lưu trên URL nhờ `nuqs`, giúp chia sẻ liên kết trực tiếp chính xác trạng thái màn hình.
