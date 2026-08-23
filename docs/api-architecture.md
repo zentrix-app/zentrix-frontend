@@ -26,7 +26,7 @@ flowchart TD
     subgraph BFFGateway["Next.js API Gateway Layer (BFF Proxy)"]
         Route["Next.js Route Handlers\nsrc/app/api/[...path]/route.ts\nsrc/app/api/auth/[...path]/route.ts\nsrc/app/api/broker/[...path]/route.ts\nsrc/app/api/analytics/[...path]/route.ts\nsrc/app/api/notifications/[...path]/route.ts\nsrc/app/api/affiliate/[...path]/route.ts"]
         StreamRoute["Stream Route Handler\nsrc/app/api/stream/[...path]/route.ts"]
-        ProxyEngine["genericProxy.ts\n(createProxyHandler)"]
+        ProxyEngine["generic-proxy.ts\n(createProxyHandler)"]
         Registry["constants.ts\n(SERVICE_CONFIGS)"]
         RespHelper["response.ts\n(successResponse / errorResponse)"]
 
@@ -73,7 +73,7 @@ src/
 ├── lib/
 │   └── gateway/
 │       ├── constants.ts       # Registry cấu hình các Microservices (SERVICE_CONFIGS)
-│       ├── genericProxy.ts    # Proxy handler engine và Next.js route wrapper
+│       ├── generic-proxy.ts   # Proxy handler engine và Next.js route wrapper
 │       └── response.ts        # Helper đóng gói response chuẩn (successResponse, errorResponse)
 └── app/
     └── api/
@@ -156,7 +156,7 @@ export const SERVICE_CONFIGS: Record<string, ServiceConfig> = {
 
 ---
 
-### 2.3. Bộ xử lý Generic Proxy (`src/lib/gateway/genericProxy.ts`)
+### 2.3. Bộ xử lý Generic Proxy (`src/lib/gateway/generic-proxy.ts`)
 
 Được thiết kế dưới dạng Higher-Order Functions (HOF):
 1. **`createProxyHandler(config)`**: Xây dựng hàm xử lý ủy quyền cho một microservice cụ thể:
@@ -169,7 +169,7 @@ export const SERVICE_CONFIGS: Record<string, ServiceConfig> = {
 2. **`createRouteHandlers(handler)`**: Tạo sẵn các exports HTTP method (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `OPTIONS`) cho Next.js App Router.
 
 ```typescript
-// Trích đoạn src/lib/gateway/genericProxy.ts
+// Trích đoạn src/lib/gateway/generic-proxy.ts
 export function createProxyHandler(config: ServiceConfig): ProxyRouteHandler {
   return async function proxyHandler(
     req: NextRequest,
@@ -315,7 +315,7 @@ Nhờ vào kiến trúc HOF, việc tạo một Route Handler cho microservice c
 ```typescript
 // src/app/api/broker/[...path]/route.ts
 import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
-import { createProxyHandler, createRouteHandlers } from '@/lib/gateway/genericProxy';
+import { createProxyHandler, createRouteHandlers } from '@/lib/gateway/generic-proxy';
 
 const handler = createProxyHandler(SERVICE_CONFIGS.BROKER);
 export const { GET, POST, PUT, PATCH, DELETE, OPTIONS } = createRouteHandlers(handler);
@@ -694,12 +694,12 @@ sequenceDiagram
     S->>BS: this.get('/users/tree?brokerSlug=exness')
     BS->>GW: fetch('http://localhost:3000/api/broker/users/tree?brokerSlug=exness')
     
-    Note over GW: genericProxy.ts xử lý:<br/>1. Lấy token zentrix_access_token<br/>2. Gắn header X-Broker-API-Key<br/>3. Ánh xạ sang BROKER_SERVICE_URL
+    Note over GW: generic-proxy.ts xử lý:<br/>1. Lấy token zentrix_access_token<br/>2. Gắn header X-Broker-API-Key<br/>3. Ánh xạ sang BROKER_SERVICE_URL
     
     GW->>MS: GET https://broker-api.zentrix.internal/api/v1/broker/users/tree?brokerSlug=exness
     MS-->>GW: Upstream Raw JSON Data
     
-    Note over GW: genericProxy bọc response qua successResponse()<br/>{ success: true, data: { nodes, edges } }
+    Note over GW: generic-proxy bọc response qua successResponse()<br/>{ success: true, data: { nodes, edges } }
     
     GW-->>BS: HTTP 200 { success: true, data: { nodes, edges } }
     Note over BS: handleResponse() unwrap data<br/>trả về { nodes, edges }
@@ -761,7 +761,7 @@ Tạo file `src/app/api/payment/[...path]/route.ts`:
 
 ```typescript
 import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
-import { createProxyHandler, createRouteHandlers } from '@/lib/gateway/genericProxy';
+import { createProxyHandler, createRouteHandlers } from '@/lib/gateway/generic-proxy';
 
 const handler = createProxyHandler(SERVICE_CONFIGS.PAYMENT);
 export const { GET, POST, PUT, PATCH, DELETE, OPTIONS } = createRouteHandlers(handler);
