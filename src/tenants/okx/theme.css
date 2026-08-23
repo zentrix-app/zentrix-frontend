@@ -1,0 +1,15 @@
+:root {
+  --primary: oklch(0.55 0.25 142.5);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.55 0.25 142.5);
+  --sidebar-primary: oklch(0.55 0.25 142.5);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+}
+
+.dark {
+  --primary: oklch(0.55 0.25 142.5);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.55 0.25 142.5);
+  --sidebar-primary: oklch(0.55 0.25 142.5);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+}
