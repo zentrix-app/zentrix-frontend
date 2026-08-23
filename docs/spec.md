@@ -56,18 +56,17 @@ Trạng thái node chọn lọc được quản lý linh hoạt qua URL Search P
 
 ##### Cấu trúc màn hình chi tiết sàn (ExchangeDetailContent):
 Header trang tự động hiển thị Tên sàn Tenant (`tenant.exchange.name`) và Badge vai trò hiện tại (`ĐẠI LÝ: F0 / F1 / F2`). Giao diện chia thành 2 cột tương tác:
-##### Cột Phải: Sơ đồ trực quan (Tree Diagram - React Flow)
-- Component: `TreeDiagram` & `CustomTreeNode` (sử dụng `reactflow` v11).
-- **Tính năng sơ đồ:**
-  - Hỗ trợ Zoom, Pan, FitView tự động, tính năng Bật/Tắt chế độ toàn màn hình (Fullscreen) và Thu gọn/Mở rộng tất cả cây con (Expand/Collapse All).
-  - Node tùy chỉnh (`CustomTreeNode`): Hiển thị avatar, email/label, badge vai trò, volume, % rebate và nút bấm thao tác nhanh.
-  - Khi click vào bất kỳ Node nào trên sơ đồ: Cập nhật URL parameter `node=<id>`, kích hoạt làm mới dữ liệu Cột Trái.
+##### Cột Trái: Cây đại lý dạng Thư mục mở rộng (Affiliate Tree Directory)
+- Component: `AffiliateTreeDirectory` & `AffiliateTreeNode`.
+- **Tính năng thư mục:**
+  - **Tìm kiếm thời gian thực:** Ô tìm kiếm hỗ trợ lọc nhanh theo Tên, Email hoặc Node ID của thành viên.
+  - **Điều khiển thu phóng nhánh:** Nút Bấm **Mở rộng (Expand All)** và **Thu gọn (Collapse All)** toàn bộ cây hệ thống.
+  - **Cấu trúc hàng (AffiliateTreeNode):** Đường guide line phân cấp dóng thẳng hàng, icon Thư mục/User, Badge cấp bậc (`F0: Vàng`, `F1: Primary`, `F2: Emerald`), Khối lượng giao dịch (Volume), Tỷ lệ hoa hồng (% Rebate) và số lượng trader trực thuộc.
+  - **Tương tác chọn (Selection):** Khi click vào bất kỳ thành viên nào, hệ thống đồng bộ URL search param `node=<id>`, kích hoạt cập nhật bảng giao dịch và thông số hoa hồng ở cột bên phải.
 - **Logic theo vai trò:**
   - **F0:** Hiển thị cây toàn vẹn `F0 -> F1 -> F2`. Click F1 để lọc dữ liệu F1; click F2 để chuyển sang bảng giao dịch F2.
   - **F1:** Ẩn node F0, chỉ hiển thị cây `F1 -> F2`. Click F2 để xem giao dịch F2.
-  - **F2:** Thay sơ đồ bằng thẻ trạng thái liên kết (`ReferralCodeCard`).
-
-##### Cột Trái: Chỉ số, Giao kèo & Báo cáo giao dịch (`LeftMetrics`)
+  - **F2:** Thay cây bằng thẻ trạng thái liên kết (`ReferralCodeCard`).
 - **Đối với tài khoản F0 / F1 (`TierParentView`):**
   - _Chưa chọn node con (Default):_ Hiển thị chỉ số Volume tổng, Lợi nhuận ròng, Thẻ cấu hình giao kèo (`CovenantConfigCard`) điều chỉnh tỷ lệ chia % hoa hồng cho các cấp bên dưới, và biểu đồ biến động theo các khung thời gian (Day/Week/Month/Year).
   - _Khi chọn một Node F1:_ Hiển thị chi tiết Volume/Lợi nhuận ròng của riêng F1 đó và bảng cấu hình tỷ lệ giao kèo riêng cho F1.
@@ -123,7 +122,7 @@ Quản lý thông tin bảo mật, liên kết ví nhận lợi nhuận và lu�
   - Adapter hỗ trợ Clerk Auth (`@clerk/nextjs`) và sẵn sàng mở rộng Keycloak SSO / Custom OAuth (`TenantAuthConfig`).
   - Hooks chuẩn hóa: `useAppUser()` và `useAppAuth()` cung cấp metadata người dùng, phân cấp `tier`, và mã giới thiệu `referralCode`.
 - **Styling & Components:** Tailwind CSS v4 (`@import 'tailwindcss'`), `@tailwindcss/postcss`, shadcn/ui (Radix UI primitives), Tabler Icons (`@tabler/icons-react` & registry `@/components/icons`).
-- **Diagram & Charts:** `reactflow` (v11.11.4), `recharts` (v2.15.4).
+- **Charts & Visualization:** `recharts` (v2.15.4) cho biểu đồ phân tích và Affiliate Tree Directory cho quản lý cây phân cấp.
 - **State Management & Routing:**
   - `@tanstack/react-query` v5 cho caching & data fetching client-side.
   - `nuqs` v2 cho quản lý URL search params (`exchange`, `node`).
@@ -145,6 +144,6 @@ Quản lý thông tin bảo mật, liên kết ví nhận lợi nhuận và lu�
 1. **Kiến trúc Multi-Tenant White-Label linh hoạt:** Khả năng đóng gói và triển khai độc lập cho nhiều đối tác sàn khác nhau chỉ với 1 codebase duy nhất, tùy biến màu sắc thương hiệu và luồng sàn trực tiếp theo tenant build.
 2. **Trải nghiệm Quản lý sàn trực tiếp (Direct Exchange Flow):** Tự động điều hướng và hiển thị trực tiếp dữ liệu đại lý của sàn theo Tenant hiện tại, loại bỏ hoàn toàn các bước trung gian chọn sàn hoặc liên kết sàn rườm rà.
 3. **Hiệu ứng chuyển cảnh mượt mà (View Transitions API):** Chuyển đổi giữa các cấp dữ liệu và sơ đồ mà không làm giật lag hoặc tải lại trang.
-4. **Sơ đồ cây tương tác nâng cao (React Flow Integration):** Node cây tùy chỉnh (`CustomTreeNode`) với badge vai trò phát sáng, khả năng mở rộng/thu gọn nhanh các nhánh F1, chế độ Fullscreen và tự động căn chỉnh khung hình (fitView animation).
+4. **Cây đại lý tương tác nâng cao (Affiliate Tree Directory):** Cấu trúc thư mục phân cấp mở rộng linh hoạt, đường kẻ dóng thẳng hàng, tìm kiếm realtime theo tên/email, hiển thị tức thì volume và % hoa hồng của từng thành viên, tối ưu hiệu năng không giới hạn số lượng user.
 5. **Đồng bộ hóa URL Parameter & Real-time State:** Trạng thái giao diện (node chọn) được lưu trên URL nhờ `nuqs`, giúp chia sẻ liên kết trực tiếp chính xác trạng thái màn hình.
 6. **Hệ thống Mock Thông Minh (Smart Fallback Architecture):** Toàn bộ service layer tích hợp sẵn dữ liệu mẫu (mock data), cho phép frontend chạy hoàn chỉnh độc lập ngay cả khi API Backend chưa khởi chạy.
