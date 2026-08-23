@@ -1,7 +1,7 @@
 # Design Document: Multi-Tenant White-Label Broker Configuration & Architecture
 
 - **Date:** 2026-08-23
-- **Status:** Approved
+- **Status:** Approved (Updated - Feature flags omitted as requested)
 - **Target Release:** Zentrix Admin Dashboard v1.1.0
 
 ---
@@ -10,10 +10,11 @@
 
 Zentrix Admin Dashboard is evolving from a single-brand portal into a **White-Label, Multi-Tenant Architecture** where each crypto exchange / broker partner operates on an independent domain (e.g., `binance.zentrix.io`, `okx.zentrix.io`, `broker-a.com`) with:
 1. **Custom Branding:** Unique color palettes (OKLCH CSS variables), logos (light/dark), favicons, and SEO metadata.
-2. **Feature Flags:** Modular toggling of UI sections (Tree diagrams, covenant configuration, transaction tables, referral code generation).
-3. **Direct Exchange Navigation:** The Exchange Manager page (`/dashboard/exchange-manager`) opens directly into the active tenant's exchange details without an intermediate exchange selector.
-4. **Independent Build Isolation:** Each tenant has an independent build command (e.g., `APP_TENANT=binance bun run build`), producing standalone deployment artifacts with zero cross-tenant code or asset leakage.
-5. **Keycloak-Ready Authentication:** An authentication abstraction layer decoupling the UI from the current auth provider (Clerk) to enable seamless transition to Keycloak (OpenID Connect / OAuth2).
+2. **Direct Exchange Navigation:** The Exchange Manager page (`/dashboard/exchange-manager`) opens directly into the active tenant's exchange details without an intermediate exchange selector.
+3. **Independent Build Isolation:** Each tenant has an independent build command (e.g., `APP_TENANT=binance bun run build`), producing standalone deployment artifacts with zero cross-tenant code or asset leakage.
+4. **Keycloak-Ready Authentication:** An authentication abstraction layer decoupling the UI from the current auth provider (Clerk) to enable seamless transition to Keycloak (OpenID Connect / OAuth2).
+
+*(Note: Feature flags are omitted per current requirements to keep the configuration lean and straightforward).*
 
 ---
 
@@ -37,7 +38,7 @@ Zentrix Admin Dashboard is evolving from a single-brand portal into a **White-La
          | src/tenants/<tenant_id> |                 | Layouts & Pages |
          | - config.ts             |                 | - Brand Logo    |
          | - theme.css             |                 | - Theme OKLCH   |
-         | - assets/               |                 | - Feature Flags |
+         | - assets/               |                 | - Exchange View |
          +------------+------------+                 +--------+--------+
                       |                                       |
          +------------v------------+                 +--------v--------+
@@ -72,10 +73,9 @@ src/
 │       └── assets/
 ├── config/
 │   ├── current-tenant.ts            # Active tenant resolver (build & runtime fallback)
-│   └── nav-config.ts                # Updated with tenant feature flags filtering
+│   └── nav-config.ts                # Navigation configuration
 ├── hooks/
-│   ├── use-current-tenant.ts        # React hook to access active tenant config
-│   └── use-tenant-features.ts       # Utility hook for feature flag gating
+│   └── use-current-tenant.ts        # React hook to access active tenant config
 ├── lib/
 │   └── auth/
 │       ├── types.ts                 # Generic AuthUser & AuthSession types
@@ -87,7 +87,7 @@ src/
 ├── features/
 │   └── exchange-manager/
 │       └── components/
-│           ├── exchange-detail-content.tsx # Refactored with feature flags
+│           ├── exchange-detail-content.tsx # Directly bound to tenant exchange
 │           └── link-exchange-banner.tsx    # Banner displayed when unlinked
 scripts/
 └── tenant-cli.ts                    # CLI generator & validator for tenants
@@ -126,15 +126,6 @@ export interface TenantExchangeConfig {
   supportUrl?: string;
 }
 
-export interface TenantFeatureFlags {
-  enableTreeDiagram: boolean;        // Tier F0/F1/F2 referral tree
-  enableCovenantConfig: boolean;    // Commission rebate/covenant settings
-  enableTransactionsTable: boolean; // Transactions history data table
-  enableReferralCodes: boolean;     // Referral code generation & sharing
-  enableNotifications: boolean;     // Notification center & push alerts
-  enableDarkModeToggle: boolean;    // Allow users to switch dark/light mode
-}
-
 export interface TenantAuthConfig {
   provider: 'clerk' | 'keycloak';
   keycloak?: {
@@ -148,7 +139,6 @@ export interface TenantConfig {
   id: string;
   brand: TenantBrandConfig;
   exchange: TenantExchangeConfig;
-  features: TenantFeatureFlags;
   auth: TenantAuthConfig;
   customNavigation?: Array<{
     title: string;
@@ -203,10 +193,10 @@ Add scripts to `package.json`:
 
 #### CLI Functions (`scripts/tenant-cli.ts`):
 1. **`tenant:create <id>`:**
-   - Prompts for Tenant Name, Exchange ID, Brand Color (Hex/OKLCH), and Features.
+   - Prompts for Tenant Name, Exchange ID, and Brand Colors.
    - Automatically generates the folder `src/tenants/<id>/` with `config.ts`, `theme.css`, and default placeholder assets.
 2. **`tenant:list`:**
-   - Scans `src/tenants/` and displays a table of configured tenants, associated exchange IDs, and feature flag summaries.
+   - Scans `src/tenants/` and displays a table of configured tenants and associated exchange IDs.
 3. **`tenant:validate`:**
    - Type-checks all tenant configs against `TenantConfig` schema to prevent runtime misconfigurations.
 
@@ -249,14 +239,11 @@ export interface AuthAdapter {
 
 1. **Elimination of `ExchangeSelector`:**
    - When the user navigates to `/dashboard/exchange-manager`, the page immediately resolves `currentTenant.exchange.id`.
-   - The dropdown / card selection step is bypassed.
+   - The dropdown / card selection step is bypassed completely.
 2. **Unlinked Exchange State Handling:**
    - If `user.linkedExchanges[currentTenant.exchange.id]?.isLinked === false`, the page displays `<LinkExchangeBanner />` with an inline modal to enter Exchange UID / API Key.
-3. **Feature Flag Dynamic Rendering:**
-   - `<TreeDiagramSection />` only renders if `features.enableTreeDiagram === true`.
-   - `<CovenantConfigCard />` only renders if `features.enableCovenantConfig === true`.
-   - `<TransactionTable />` only renders if `features.enableTransactionsTable === true`.
-   - `<ReferralCodeCard />` only renders if `features.enableReferralCodes === true`.
+3. **Full Exchange Detail View:**
+   - Renders the complete suite of exchange management tools (Tree diagram, covenant configuration, transactions table, referral code) directly for the active tenant's exchange.
 
 ---
 
@@ -269,7 +256,6 @@ export interface AuthAdapter {
    - Run `APP_TENANT=binance bun run build` -> Verify build succeeds, primary color matches Binance palette, and no OKX assets exist in output bundle.
 3. **Page Flow & UI Verification:**
    - Navigate to `/dashboard/exchange-manager` -> Confirm direct transition to Binance exchange details without selector step.
-   - Toggle `features.enableTreeDiagram = false` in `src/tenants/binance/config.ts` -> Confirm Tree diagram is cleanly omitted from the view.
 4. **Auth Flow Verification:**
    - Verify unlinked account prompts the link modal/banner for the active tenant's exchange.
 
@@ -280,6 +266,6 @@ export interface AuthAdapter {
 1. **Step 1:** Create `src/types/tenant.ts` and scaffold `src/tenants/default/` and `src/tenants/binance/`.
 2. **Step 2:** Implement `scripts/tenant-cli.ts` for tenant scaffolding and validation.
 3. **Step 3:** Implement `src/config/current-tenant.ts` and `src/hooks/use-current-tenant.ts`.
-4. **Step 4:** Refactor `src/features/exchange-manager` to bind directly to the active tenant config and feature flags.
+4. **Step 4:** Refactor `src/features/exchange-manager` to bind directly to the active tenant config.
 5. **Step 5:** Abstract `src/lib/auth` with Clerk adapter and Keycloak-ready interface.
 6. **Step 6:** Run full validation suite (`bun run lint`, `bun run build`).
