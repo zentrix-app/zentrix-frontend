@@ -42,6 +42,7 @@ import {
   IconFileTypeXls,
   IconFileZip,
   IconFolder,
+  IconFolderOpen,
   IconGripVertical,
   IconHelpCircle,
   IconInfoCircle,
@@ -149,6 +150,7 @@ export const Icons = {
   account: IconUserCircle,
   profile: IconUser,
   employee: IconUserX,
+  userX: IconUserX,
   userPen: IconUserEdit,
   teams: IconUsers,
 
@@ -172,6 +174,8 @@ export const Icons = {
   fileTypeDoc: IconFileTypeDoc,
   fileTypeXls: IconFileTypeXls,
   fileZip: IconFileZip,
+  folder: IconFolder,
+  folderOpen: IconFolderOpen,
   media: IconPhoto,
   music: IconMusic,
 
