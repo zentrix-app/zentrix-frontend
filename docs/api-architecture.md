@@ -3,6 +3,7 @@
 ## Zentrix Frontend Backend-For-Frontend (BFF) & Client Service Architecture
 
 Tài liệu này mô tả toàn diện kiến trúc kết nối và xử lý dữ liệu 2 tầng (Two-Tier Architecture) trong dự án **Zentrix Frontend**:
+
 1. **Server API Gateway (BFF Proxy Layer):** Forward Proxy tập trung tại Next.js App Router API Routes (`/api/*`), đảm bảo bảo mật upstream microservices, chuẩn hóa response và hỗ trợ Server-Sent Events (SSE).
 2. **Client Service Layer:** Lớp giao tiếp Typed Service phía trình duyệt kế thừa `BaseService`, tích hợp quản lý AbortSignal, serialization query params, error interceptors và cơ chế **Smart Mock Fallbacks** giúp ứng dụng hoạt động ổn định trong mọi điều kiện môi trường.
 
@@ -17,7 +18,7 @@ flowchart TD
         FS["Feature Services\n(authService, brokerService, overviewService)"]
         BS["BaseService (Native fetch wrapper)\n(AbortSignal, Interceptors, Response Unwrapper)"]
         Mock["Smart Mock Fallback\n(Local constants & fixtures)"]
-        
+
         UI --> FS
         FS --> BS
         FS -. "On Network/Upstream Error" .-> Mock
@@ -55,6 +56,7 @@ flowchart TD
 ```
 
 ### Lợi ích cốt lõi của mô hình
+
 - **Bảo mật tuyệt đối (Security & Masking):** Toàn bộ địa chỉ thực (URLs) của các microservices và các secret API keys (`X-*-API-Key`) được lưu ở biến môi trường server, không bao giờ lộ ra phía client.
 - **Tránh lỗi CORS (Single Origin):** Client chỉ gửi request tới cùng domain (`/api/*`), Next.js Server đóng vai trò forward request tới các upstream domain.
 - **Chuẩn hóa phản hồi (Standardized Response Envelope):** Mọi response được bọc trong định dạng thống nhất `ApiResponse<T>` (`{ success: true, data }` hoặc `{ success: false, error: { message, status, code } }`).
@@ -159,6 +161,7 @@ export const SERVICE_CONFIGS: Record<string, ServiceConfig> = {
 ### 2.3. Bộ xử lý Generic Proxy (`src/lib/gateway/generic-proxy.ts`)
 
 Được thiết kế dưới dạng Higher-Order Functions (HOF):
+
 1. **`createProxyHandler(config)`**: Xây dựng hàm xử lý ủy quyền cho một microservice cụ thể:
    - Ghép nối URL đích: `config.baseUrl + config.prefix + path + searchParams`.
    - Forward các header quan trọng: `content-type`, `x-broker-slug`, `x-signature`, `x-timestamp`.
@@ -338,7 +341,10 @@ export async function GET(
 
   const upstream = await fetch(targetUrl, { method: 'GET', headers });
   if (!upstream.ok || !upstream.body) {
-    return errorResponse(`Stream connection failed with status ${upstream.status}`, upstream.status);
+    return errorResponse(
+      `Stream connection failed with status ${upstream.status}`,
+      upstream.status
+    );
   }
 
   // Pipe upstream stream directly to client using Web Streams API
@@ -402,6 +408,7 @@ flowchart LR
 ```
 
 #### Các tính năng chính của `BaseService`:
+
 1. **Quản lý tiền tố `baseURL`:** Chuẩn hóa prefix route (ví dụ `/api/auth`, `/api/broker`).
 2. **Helper `buildUrl()`:** Tự động serialize object params thành query string (loại bỏ `null`/`undefined`).
 3. **Quản lý `AbortSignal`:** Cho phép truyền `signal` để tự động hủy request khi component unmount hoặc user thao tác nhanh.
@@ -447,11 +454,25 @@ export class BaseService {
     return json as T;
   }
 
-  public async get<T>(endpoint: string, paramsOrOptions?: Record<string, unknown> | RequestOptions, options?: RequestOptions): Promise<T> { /* ... */ }
-  public async post<T>(endpoint: string, body?: unknown, options?: RequestOptions): Promise<T> { /* ... */ }
-  public async put<T>(endpoint: string, body?: unknown, options?: RequestOptions): Promise<T> { /* ... */ }
-  public async patch<T>(endpoint: string, body?: unknown, options?: RequestOptions): Promise<T> { /* ... */ }
-  public async delete<T>(endpoint: string, options?: RequestOptions): Promise<T> { /* ... */ }
+  public async get<T>(
+    endpoint: string,
+    paramsOrOptions?: Record<string, unknown> | RequestOptions,
+    options?: RequestOptions
+  ): Promise<T> {
+    /* ... */
+  }
+  public async post<T>(endpoint: string, body?: unknown, options?: RequestOptions): Promise<T> {
+    /* ... */
+  }
+  public async put<T>(endpoint: string, body?: unknown, options?: RequestOptions): Promise<T> {
+    /* ... */
+  }
+  public async patch<T>(endpoint: string, body?: unknown, options?: RequestOptions): Promise<T> {
+    /* ... */
+  }
+  public async delete<T>(endpoint: string, options?: RequestOptions): Promise<T> {
+    /* ... */
+  }
 }
 ```
 
@@ -478,6 +499,7 @@ async getFeatureData(id: string): Promise<FeatureData> {
 ### 3.3. Chi tiết các Feature Services
 
 #### 1. `AuthService` (`src/lib/services/auth.service.ts`)
+
 Quản lý xác thực người dùng, tích hợp Clerk session token exchange, lấy thông tin hồ sơ người dùng và quy trình liên kết ví EVM với OTP:
 
 - **Endpoint prefix:** `/api/auth`
@@ -536,6 +558,7 @@ export const authService = new AuthService();
 ---
 
 #### 2. `BrokerService` (`src/lib/services/broker.service.ts`)
+
 Phục vụ tính năng quản lý sàn giao dịch, sơ đồ phân cấp đại lý đa tầng (F0/F1/F2), thống kê số liệu và lịch sử giao dịch hoàn tiền (rebates):
 
 - **Endpoint prefix:** `/api/broker`
@@ -595,6 +618,7 @@ export const brokerService = new BrokerService();
 ---
 
 #### 3. `OverviewService` (`src/lib/services/overview.service.ts`)
+
 Tổng hợp dữ liệu cho trang Dashboard Overview thông qua kỹ thuật **Service Composition** (kết hợp cả `/api/auth` và `/api/analytics`):
 
 - **Thành phần:** `private readonly authService: BaseService` và `private readonly analyticsService: BaseService`
@@ -659,12 +683,19 @@ export class OverviewService {
     }
   }
 
-  async updateChildRebateRate(targetUserId: string, newRate: number, reason?: string): Promise<UpdateRebateRateResult> {
+  async updateChildRebateRate(
+    targetUserId: string,
+    newRate: number,
+    reason?: string
+  ): Promise<UpdateRebateRateResult> {
     try {
-      return await this.authService.put<UpdateRebateRateResult>(`/users/${targetUserId}/rebate-rate`, {
-        newRate: newRate.toString(),
-        reason
-      });
+      return await this.authService.put<UpdateRebateRateResult>(
+        `/users/${targetUserId}/rebate-rate`,
+        {
+          newRate: newRate.toString(),
+          reason
+        }
+      );
     } catch {
       return { userId: targetUserId, newRate };
     }
@@ -693,14 +724,14 @@ sequenceDiagram
     Note over S: BaseService cấu hình baseURL = '/api/broker'
     S->>BS: this.get('/users/tree?brokerSlug=exness')
     BS->>GW: fetch('http://localhost:3000/api/broker/users/tree?brokerSlug=exness')
-    
+
     Note over GW: generic-proxy.ts xử lý:<br/>1. Lấy token zentrix_access_token<br/>2. Gắn header X-Broker-API-Key<br/>3. Ánh xạ sang BROKER_SERVICE_URL
-    
+
     GW->>MS: GET https://broker-api.zentrix.internal/api/v1/broker/users/tree?brokerSlug=exness
     MS-->>GW: Upstream Raw JSON Data
-    
+
     Note over GW: generic-proxy bọc response qua successResponse()<br/>{ success: true, data: { nodes, edges } }
-    
+
     GW-->>BS: HTTP 200 { success: true, data: { nodes, edges } }
     Note over BS: handleResponse() unwrap data<br/>trả về { nodes, edges }
     BS-->>S: { nodes, edges }
@@ -722,13 +753,13 @@ sequenceDiagram
     UI->>S: overviewService.getPendingBalance('0x71C...3902')
     S->>BS: this.get('/balances/pending?wallet=0x71C...3902')
     BS->>GW: fetch('/api/analytics/balances/pending?wallet=0x71C...3902')
-    
+
     Note over GW: Upstream Analytics Service bị timeout hoặc 503 Service Unavailable
     GW-->>BS: HTTP 502 Bad Gateway / Connection Error
-    
+
     Note over BS: handleResponse ném ApiError
     BS-->>S: catch (err: ApiError)
-    
+
     Note over S: Smart Mock Fallback kích hoạt:<br/>Trả về pendingAmount: '12450.50', currency: 'USD'
     S-->>UI: PendingBalance (Dữ liệu Mock có kiểu chuẩn)
     Note over UI: UI hiển thị bình thường, không crash
@@ -741,6 +772,7 @@ sequenceDiagram
 Khi cần bổ sung một Microservice mới vào hệ thống Zentrix, thực hiện theo 3 bước sau:
 
 ### Bước 1: Đăng ký Microservice tại `constants.ts`
+
 Thêm cấu hình vào `SERVICE_CONFIGS` trong `src/lib/gateway/constants.ts`:
 
 ```typescript
@@ -757,6 +789,7 @@ export const SERVICE_CONFIGS: Record<string, ServiceConfig> = {
 ```
 
 ### Bước 2: Tạo Route Handler Catch-all trong `src/app/api/`
+
 Tạo file `src/app/api/payment/[...path]/route.ts`:
 
 ```typescript
@@ -768,6 +801,7 @@ export const { GET, POST, PUT, PATCH, DELETE, OPTIONS } = createRouteHandlers(ha
 ```
 
 ### Bước 3: Tạo Client Feature Service kế thừa `BaseService`
+
 Tạo file `src/lib/services/payment.service.ts`:
 
 ```typescript

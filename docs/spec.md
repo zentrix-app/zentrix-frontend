@@ -1,6 +1,7 @@
 # TÀI LIỆU MÔ TẢ YÊU CẦU HỆ THỐNG (SRS) & THỰC THI THỰC TẾ
 
 ## ỨNG DỤNG QUẢN LÝ ĐẠI LÝ HỆ THỐNG SÀN (ZENTRIX AFFILIATE DASHBOARD)
+
 ### Multi-Tenant White-Label Architecture & Direct Exchange Management
 
 ---
@@ -55,8 +56,11 @@ Màn hình cốt lõi của ứng dụng. Trong kiến trúc White-Label Multi-T
 Trạng thái node chọn lọc được quản lý linh hoạt qua URL Search Parameters (`node`) bằng thư viện `nuqs` kết hợp với **View Transitions API**.
 
 ##### Cấu trúc màn hình chi tiết sàn (ExchangeDetailContent):
+
 Header trang tự động hiển thị Tên sàn Tenant (`tenant.exchange.name`) và Badge vai trò hiện tại (`ĐẠI LÝ: F0 / F1 / F2`). Giao diện chia thành 2 cột tương tác:
+
 ##### Cột Trái: Cây đại lý dạng Thư mục mở rộng (Affiliate Tree Directory)
+
 - Component: `AffiliateTreeDirectory` & `AffiliateTreeNode`.
 - **Tính năng thư mục:**
   - **Tìm kiếm thời gian thực:** Ô tìm kiếm hỗ trợ lọc nhanh theo Tên, Email hoặc Node ID của thành viên.

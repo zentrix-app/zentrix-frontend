@@ -83,6 +83,7 @@ The mapper function `mapClerkUserToAuthUser()` extracts standard profile attribu
 1. **Identity & Profile**: Maps user ID, primary email address, full name / first name, and avatar image URL.
 2. **User Tier**: Reads `publicMetadata.tier` (defaults to `'F0'`).
 3. **Referral Code**: Reads `publicMetadata.referralCode`.
+
 ---
 
 ## 2. Clerk Setup & Configuration
@@ -155,7 +156,7 @@ export const tenantConfig: TenantConfig = {
       clientId: 'zentrix-binance-portal',
       authServerUrl: 'https://auth.zentrix.io'
     }
-  },
+  }
   // ...
 };
 ```
@@ -240,6 +241,7 @@ export function useAppAuth() {
 #### Step 4: Backend Token Validation Cutover
 
 In `src/lib/services/auth-service.ts`, ensure token exchange points to the Keycloak-validated endpoint:
+
 - Clerk: `loginWithClerkToken(token)`
 - Keycloak: `loginWithKeycloakToken(accessToken)`
 

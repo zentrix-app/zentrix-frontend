@@ -9,6 +9,7 @@
 Zentrix is engineered as a **White-Label, Multi-Tenant Platform** where each broker / crypto exchange partner runs on an independent domain with its own branding, color palette (OKLCH CSS variables), logos, and direct exchange management workflow.
 
 ### Key Capabilities
+
 - **Independent Tenant Builds:** Build and deploy standalone bundles per exchange domain (e.g. `binance.zentrix.io`, `okx.zentrix.io`) with zero cross-tenant code or asset leakage.
 - **Direct Exchange Flow:** The Exchange Manager page (`/dashboard/exchange-manager`) bypasses the selector and directly loads the current tenant's exchange details.
 - **Keycloak-Ready Authentication:** Abstracted auth layer (`src/lib/auth/`) currently using Clerk, designed for a zero-refactor migration to Keycloak OIDC.
@@ -18,6 +19,7 @@ Zentrix is engineered as a **White-Label, Multi-Tenant Platform** where each bro
 ## 🛠️ Multi-Tenant CLI & Configuration Guide
 
 Each exchange/tenant is defined in `src/tenants/<tenant_id>/`:
+
 ```text
 src/tenants/
 ├── default/                 # Fallback / default tenant
@@ -35,17 +37,23 @@ src/tenants/
 ```
 
 ### 1. View Configured Tenants
+
 To list all active tenants and their configuration status:
+
 ```bash
 bun run tenant:list
 ```
 
 ### 2. Create a New Tenant
+
 To scaffold a new tenant template (e.g., `bybit`):
+
 ```bash
 bun run tenant:create bybit
 ```
+
 This automatically generates:
+
 - `src/tenants/bybit/config.ts` (Typed schema)
 - `src/tenants/bybit/theme.css` (Color variables)
 - `src/tenants/bybit/assets/` (Asset directory)
@@ -53,7 +61,9 @@ This automatically generates:
 After creating, register the tenant in `src/config/current-tenant.ts` under `TENANTS_MAP`.
 
 ### 3. Validate Tenant Configurations
+
 To verify that all tenant configurations satisfy the TypeScript schema:
+
 ```bash
 bun run tenant:validate
 ```
@@ -63,6 +73,7 @@ bun run tenant:validate
 ## 💻 Development & Build Workflows
 
 ### Running Local Development by Tenant
+
 Run the development server scoped to a specific exchange configuration:
 
 ```bash
@@ -77,6 +88,7 @@ APP_TENANT=okx bun run dev
 ```
 
 ### Building Standalone Production Bundles
+
 Build an isolated production artifact for each exchange domain:
 
 ```bash
@@ -95,6 +107,7 @@ APP_TENANT=okx bun run build
 ## 🔐 Authentication Architecture
 
 The application uses an **Auth Abstraction Layer** at `src/lib/auth/`:
+
 - **`useAppUser()`**: Returns unified `AuthUser` data (email, tier, linked exchanges metadata).
 - **`useAppAuth()`**: Returns user ID and `signOut` helper.
 - Components never consume `@clerk/nextjs` directly. When migrating to **Keycloak**, only the adapter in `src/lib/auth/` is updated, preserving all UI components.
@@ -114,14 +127,14 @@ The application uses an **Auth Abstraction Layer** at `src/lib/auth/`:
 
 ## 📜 Available Scripts
 
-| Command | Description |
-|---|---|
-| `bun run dev` | Start development server |
-| `APP_TENANT=<id> bun run dev` | Start dev server for a specific tenant |
+| Command                         | Description                                              |
+| ------------------------------- | -------------------------------------------------------- |
+| `bun run dev`                   | Start development server                                 |
+| `APP_TENANT=<id> bun run dev`   | Start dev server for a specific tenant                   |
 | `APP_TENANT=<id> bun run build` | Build standalone production bundle for a specific tenant |
-| `bun run tenant:list` | List all registered tenants |
-| `bun run tenant:create <id>` | Scaffold a new tenant folder with template files |
-| `bun run tenant:validate` | Validate all tenant schemas |
-| `bun test` | Run unit tests suite |
-| `bun run lint` | Run code linter |
-| `bun run format` | Format code with oxfmt |
+| `bun run tenant:list`           | List all registered tenants                              |
+| `bun run tenant:create <id>`    | Scaffold a new tenant folder with template files         |
+| `bun run tenant:validate`       | Validate all tenant schemas                              |
+| `bun test`                      | Run unit tests suite                                     |
+| `bun run lint`                  | Run code linter                                          |
+| `bun run format`                | Format code with oxfmt                                   |
