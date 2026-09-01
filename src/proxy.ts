@@ -1,12 +1,29 @@
-import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 import { NextResponse, NextRequest } from 'next/server';
 import { COOKIE_NAME, defaultLocale, locales, Locale } from '@/i18n/config';
 
-const isProtectedRoute = createRouteMatcher(['/dashboard(.*)']);
+export const ACCESS_TOKEN_COOKIE = 'zentrix_access_token';
 
-export default clerkMiddleware(async (auth, req: NextRequest) => {
-  if (isProtectedRoute(req)) await auth.protect();
+export async function proxy(req: NextRequest) {
+  const { pathname } = req.nextUrl;
 
+  // 1. Protect dashboard routes
+  if (pathname.startsWith('/dashboard')) {
+    const accessToken = req.cookies.get(ACCESS_TOKEN_COOKIE)?.value;
+    if (!accessToken) {
+      const signInUrl = new URL('/auth/sign-in', req.url);
+      signInUrl.searchParams.set('redirect_url', pathname);
+      return NextResponse.redirect(signInUrl);
+    }
+  }
+
+  // 2. Redirect root to /dashboard/overview or /auth/sign-in
+  if (pathname === '/') {
+    const accessToken = req.cookies.get(ACCESS_TOKEN_COOKIE)?.value;
+    const dest = accessToken ? '/dashboard/overview' : '/auth/sign-in';
+    return NextResponse.redirect(new URL(dest, req.url));
+  }
+
+  // 3. Locale cookie resolution
   const currentCookie = req.cookies.get(COOKIE_NAME)?.value;
 
   if (!currentCookie || !locales.includes(currentCookie as Locale)) {
@@ -17,7 +34,11 @@ export default clerkMiddleware(async (auth, req: NextRequest) => {
     });
     return res;
   }
-});
+
+  return NextResponse.next();
+}
+
+export default proxy;
 
 export const config = {
   matcher: [

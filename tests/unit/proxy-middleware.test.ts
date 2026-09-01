@@ -1,0 +1,247 @@
+import { describe, expect, it, mock, afterEach } from 'bun:test';
+import { NextRequest, NextResponse } from 'next/server';
+import { proxy, ACCESS_TOKEN_COOKIE, config } from '@/proxy';
+import { COOKIE_NAME, defaultLocale } from '@/i18n/config';
+import { createProxyHandler, createRouteHandlers } from '@/lib/gateway/generic-proxy';
+import { ServiceConfig } from '@/lib/gateway/constants';
+
+describe('Proxy Middleware (src/proxy.ts)', () => {
+  describe('Dashboard Route Protection', () => {
+    it('redirects to sign-in with redirect_url when unauthenticated on /dashboard', async () => {
+      const req = new NextRequest('http://localhost:3000/dashboard');
+      const res = await proxy(req);
+
+      expect(res.status).toBe(307);
+      const location = res.headers.get('location');
+      expect(location).toBe('http://localhost:3000/auth/sign-in?redirect_url=%2Fdashboard');
+    });
+
+    it('redirects to sign-in with nested redirect_url when unauthenticated on /dashboard/overview', async () => {
+      const req = new NextRequest('http://localhost:3000/dashboard/overview');
+      const res = await proxy(req);
+
+      expect(res.status).toBe(307);
+      const location = res.headers.get('location');
+      expect(location).toBe(
+        'http://localhost:3000/auth/sign-in?redirect_url=%2Fdashboard%2Foverview'
+      );
+    });
+
+    it('allows access to /dashboard when zentrix_access_token cookie is present', async () => {
+      const req = new NextRequest('http://localhost:3000/dashboard', {
+        headers: {
+          cookie: `${ACCESS_TOKEN_COOKIE}=mock-valid-jwt-token; ${COOKIE_NAME}=en`
+        }
+      });
+      const res = await proxy(req);
+
+      // Should not redirect
+      expect(res.status).toBe(200);
+      expect(res.headers.get('location')).toBeNull();
+    });
+
+    it('sets default NEXT_LOCALE cookie when authenticated user visits /dashboard without locale cookie', async () => {
+      const req = new NextRequest('http://localhost:3000/dashboard', {
+        headers: {
+          cookie: `${ACCESS_TOKEN_COOKIE}=mock-valid-jwt-token`
+        }
+      });
+      const res = await proxy(req);
+
+      expect(res.status).toBe(200);
+      const setCookie = res.headers.get('set-cookie');
+      expect(setCookie).toContain(`${COOKIE_NAME}=${defaultLocale}`);
+    });
+  });
+
+  describe('Root Path (/) Redirection', () => {
+    it('redirects / to /auth/sign-in when unauthenticated', async () => {
+      const req = new NextRequest('http://localhost:3000/');
+      const res = await proxy(req);
+
+      expect(res.status).toBe(307);
+      expect(res.headers.get('location')).toBe('http://localhost:3000/auth/sign-in');
+    });
+
+    it('redirects / to /dashboard/overview when authenticated', async () => {
+      const req = new NextRequest('http://localhost:3000/', {
+        headers: {
+          cookie: `${ACCESS_TOKEN_COOKIE}=mock-jwt-token`
+        }
+      });
+      const res = await proxy(req);
+
+      expect(res.status).toBe(307);
+      expect(res.headers.get('location')).toBe('http://localhost:3000/dashboard/overview');
+    });
+  });
+
+  describe('Locale Cookie Resolution', () => {
+    it('sets default NEXT_LOCALE cookie on public routes when cookie is missing', async () => {
+      const req = new NextRequest('http://localhost:3000/auth/sign-in');
+      const res = await proxy(req);
+
+      expect(res.status).toBe(200);
+      const setCookie = res.headers.get('set-cookie');
+      expect(setCookie).toContain(`${COOKIE_NAME}=${defaultLocale}`);
+    });
+
+    it('resets NEXT_LOCALE to default when an invalid locale cookie is supplied', async () => {
+      const req = new NextRequest('http://localhost:3000/auth/sign-in', {
+        headers: {
+          cookie: `${COOKIE_NAME}=fr`
+        }
+      });
+      const res = await proxy(req);
+
+      expect(res.status).toBe(200);
+      const setCookie = res.headers.get('set-cookie');
+      expect(setCookie).toContain(`${COOKIE_NAME}=${defaultLocale}`);
+    });
+
+    it('preserves valid NEXT_LOCALE cookie (e.g. en)', async () => {
+      const req = new NextRequest('http://localhost:3000/auth/sign-in', {
+        headers: {
+          cookie: `${COOKIE_NAME}=en`
+        }
+      });
+      const res = await proxy(req);
+
+      expect(res.status).toBe(200);
+      expect(res.headers.get('set-cookie')).toBeNull();
+    });
+  });
+
+  describe('Proxy Config Matcher', () => {
+    it('exports valid matcher config', () => {
+      expect(config).toBeDefined();
+      expect(Array.isArray(config.matcher)).toBe(true);
+      expect(config.matcher.length).toBeGreaterThan(0);
+    });
+  });
+});
+
+describe('Generic Proxy Gateway (src/lib/gateway/generic-proxy.ts)', () => {
+  const originalFetch = globalThis.fetch;
+
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+  });
+
+  const testServiceConfig: ServiceConfig = {
+    name: 'TEST_SERVICE',
+    baseUrl: 'https://api.zentrix.internal',
+    prefix: '/api/v1'
+  };
+
+  describe('Path Traversal & Sanitization', () => {
+    it('rejects path segment containing relative traversal ".."', async () => {
+      const handler = createProxyHandler(testServiceConfig);
+      const req = new NextRequest('http://localhost:3000/api/test/..%2Fsecret');
+      const context = {
+        params: Promise.resolve({ path: ['..', 'secret'] })
+      };
+
+      const res = await handler(req, context);
+      expect(res.status).toBe(400);
+
+      const json = await res.json();
+      expect(json.success).toBe(false);
+      expect(json.error.code).toBe('BAD_REQUEST');
+      expect(json.error.message).toBe('Invalid path segment');
+    });
+
+    it('rejects path segment containing URL-encoded dot "%2e"', async () => {
+      const handler = createProxyHandler(testServiceConfig);
+      const req = new NextRequest('http://localhost:3000/api/test');
+      const context = {
+        params: Promise.resolve({ path: ['%2e%2e', 'secret'] })
+      };
+
+      const res = await handler(req, context);
+      expect(res.status).toBe(400);
+
+      const json = await res.json();
+      expect(json.success).toBe(false);
+      expect(json.error.code).toBe('BAD_REQUEST');
+    });
+
+    it('rejects path segment containing slashes or backslashes', async () => {
+      const handler = createProxyHandler(testServiceConfig);
+      const req = new NextRequest('http://localhost:3000/api/test');
+      const context = {
+        params: Promise.resolve({ path: ['foo/bar', 'secret'] })
+      };
+
+      const res = await handler(req, context);
+      expect(res.status).toBe(400);
+
+      const json = await res.json();
+      expect(json.success).toBe(false);
+      expect(json.error.code).toBe('BAD_REQUEST');
+    });
+  });
+
+  describe('Upstream Request Proxying', () => {
+    it('forwards valid requests to upstream with Bearer auth from cookie', async () => {
+      let interceptedUrl = '';
+      let interceptedAuthHeader = '';
+
+      globalThis.fetch = mock(async (url: string | URL | Request, init?: RequestInit) => {
+        interceptedUrl = url.toString();
+        const headers = init?.headers as Headers;
+        interceptedAuthHeader = headers?.get('authorization') || '';
+        return new Response(JSON.stringify({ status: 'ok', items: [1, 2, 3] }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }) as unknown as typeof fetch;
+
+      const handler = createProxyHandler(testServiceConfig);
+      const req = new NextRequest('http://localhost:3000/api/test/users/list?page=1', {
+        headers: {
+          cookie: 'zentrix_access_token=my-secret-jwt'
+        }
+      });
+      const context = {
+        params: Promise.resolve({ path: ['users', 'list'] })
+      };
+
+      const res = await handler(req, context);
+      expect(res.status).toBe(200);
+      expect(interceptedUrl).toBe('https://api.zentrix.internal/api/v1/users/list?page=1');
+      expect(interceptedAuthHeader).toBe('Bearer my-secret-jwt');
+
+      const json = await res.json();
+      expect(json.success).toBe(true);
+      expect(json.data.items).toEqual([1, 2, 3]);
+    });
+
+    it('returns 503 if service is not configured', async () => {
+      const unconfiguredService: ServiceConfig = {
+        name: 'UNCONFIGURED',
+        baseUrl: ''
+      };
+
+      const handler = createProxyHandler(unconfiguredService);
+      const req = new NextRequest('http://localhost:3000/api/test');
+      const context = {
+        params: Promise.resolve({ path: ['test'] })
+      };
+
+      const res = await handler(req, context);
+      expect(res.status).toBe(503);
+      const json = await res.json();
+      expect(json.success).toBe(false);
+      expect(json.error.code).toBe('SERVICE_UNAVAILABLE');
+    });
+
+    it('handles OPTIONS preflight method', async () => {
+      const handler = createProxyHandler(testServiceConfig);
+      const handlers = createRouteHandlers(handler);
+
+      const res = await handlers.OPTIONS();
+      expect(res.status).toBe(204);
+    });
+  });
+});
