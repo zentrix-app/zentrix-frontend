@@ -13,6 +13,7 @@
 This specification details the end-to-end migration from `@clerk/nextjs` to a **Native Go Backend Authentication System** backed by Next.js 16 BFF (Backend-for-Frontend) Route Handlers and secure `httpOnly` cookies.
 
 ### Primary Objectives
+
 1. **Zero Third-Party Auth Dependency**: Completely remove `@clerk/nextjs` and `@clerk/themes`.
 2. **Native Go Backend Integration**: Fully align with `core-go` REST endpoints (`/api/v1/auth/*` and `/api/v1/referral/*`).
 3. **High Security Standards**: Store JWTs (`access_token`, `refresh_token`) exclusively in server-managed `httpOnly` secure cookies, eliminating XSS token theft vectors.
@@ -53,6 +54,7 @@ This specification details the end-to-end migration from `@clerk/nextjs` to a **
 ```
 
 ### Authentication Lifecycle
+
 1. **Sign-In (`POST /api/auth/login`)**:
    - Client sends `{ email, password }` to Next.js route handler.
    - Next.js forwards to Go Backend `POST /api/v1/auth/login`.
@@ -75,6 +77,7 @@ This specification details the end-to-end migration from `@clerk/nextjs` to a **
 ## 3. Data Contracts & Field Specifications
 
 ### 3.1. User Model (`AuthUser`)
+
 Aligned with Go Backend `entity.User` and `dto.UserResponse`:
 
 ```typescript
@@ -83,24 +86,25 @@ export type UserStatus = 'active' | 'banned';
 export type ReferralStatus = 'linked' | 'unlinked';
 
 export interface AuthUser {
-  id: string;              // Maps to public_id in Go backend
-  email: string;           // User email
-  name: string;            // User display name
-  tier: UserTier;          // Role: 'F0' (Master IB), 'F1' (Sub-IB), 'F2' (Trader)
-  status: UserStatus;      // 'active' | 'banned'
-  referralCode?: string;   // User's own 8-character referral code
+  id: string; // Maps to public_id in Go backend
+  email: string; // User email
+  name: string; // User display name
+  tier: UserTier; // Role: 'F0' (Master IB), 'F1' (Sub-IB), 'F2' (Trader)
+  status: UserStatus; // 'active' | 'banned'
+  referralCode?: string; // User's own 8-character referral code
   referralStatus?: ReferralStatus; // 'linked' | 'unlinked'
-  createdAt?: string;      // ISO datetime
+  createdAt?: string; // ISO datetime
 }
 ```
 
 ### 3.2. DTO Specifications
+
 ```typescript
 // Registration Payload
 export interface RegisterRequestPayload {
-  name: string;          // min 2, max 100
-  email: string;         // valid email
-  password: string;      // min 8, max 64
+  name: string; // min 2, max 100
+  email: string; // valid email
+  password: string; // min 8, max 64
   referralCode?: string; // optional 8 alphanumeric chars
 }
 
@@ -137,10 +141,12 @@ export interface AuthUserBackendResponse {
 ## 4. File Modification & Cleanup Plan
 
 ### 4.1. Dependencies to Remove (`package.json`)
+
 - `@clerk/nextjs`
 - `@clerk/themes`
 
 ### 4.2. Files to Delete
+
 - `src/app/auth/sign-in/[[...sign-in]]/` (Replaced by single clean `src/app/auth/sign-in/page.tsx`)
 - `src/app/auth/sign-up/[[...sign-up]]/` (Replaced by single clean `src/app/auth/sign-up/page.tsx`)
 - `src/features/auth/components/sign-in-view.tsx` (Legacy Clerk component)
@@ -148,6 +154,7 @@ export interface AuthUserBackendResponse {
 - `src/features/auth/components/github-auth-button.tsx` (Obsolete third-party auth button)
 
 ### 4.3. Files to Create or Update
+
 1. **`src/app/api/auth/[...path]/route.ts`**:
    - Handles `/login`, `/register`, `/logout`, `/refresh`, `/me`.
    - Manages `httpOnly` cookie lifecycle.
@@ -174,6 +181,7 @@ export interface AuthUserBackendResponse {
 ## 5. UI/UX Specifications
 
 ### 5.1. Sign-In Screen (`/auth/sign-in`)
+
 - Clean centered card or split-view layout.
 - Inputs: Email, Password (with show/hide toggle).
 - "Đăng nhập" submit button with animated spinner during request.
@@ -181,6 +189,7 @@ export interface AuthUserBackendResponse {
 - Direct navigation link to `/auth/sign-up`.
 
 ### 5.2. Sign-Up Screen (`/auth/sign-up`)
+
 - Inputs:
   - Họ và tên (`name`)
   - Email (`email`)
@@ -192,6 +201,7 @@ export interface AuthUserBackendResponse {
 - Direct navigation link to `/auth/sign-in`.
 
 ### 5.3. User Menu Dropdown (`UserNav`)
+
 - Header user avatar displaying initials (e.g., "NV" for "Nguyen Van A").
 - Dropdown header showing Name, Email, and **Tier Badge** (`F0 - Tổng Đại Lý`, `F1 - Đại Lý Cấp 1`, `F2 - Khách Hàng`).
 - Interactive menu item: **"Mã giới thiệu: [ABC12345] (Click để sao chép link)"**.

@@ -20,10 +20,12 @@
 ### Task 1: Core Type Contracts & Auth Utilities
 
 **Files:**
+
 - Create: `src/lib/auth/types.ts`
 - Create: `tests/unit/auth-core.test.ts`
 
 **Interfaces:**
+
 - Produces: `AuthUser`, `UserTier`, `RegisterRequestPayload`, `LoginRequestPayload`, `AuthTokenBackendResponse`, `AuthUserBackendResponse`, `mapBackendUserToAuthUser(raw: unknown): AuthUser`.
 
 - [ ] **Step 1: Write the failing unit test**
@@ -174,10 +176,12 @@ git commit -m "feat(auth): define native core-go auth types and mapping utilitie
 ### Task 2: BFF Route Handlers for Auth Lifecycle
 
 **Files:**
+
 - Create: `src/app/api/auth/[...path]/route.ts`
 - Create: `tests/unit/auth-routes.test.ts`
 
 **Interfaces:**
+
 - Consumes: `src/lib/auth/types.ts`, `process.env.AUTH_SERVICE_URL || process.env.BACKEND_API_URL`
 - Produces: API endpoints `/api/auth/login`, `/api/auth/register`, `/api/auth/logout`, `/api/auth/refresh`, `/api/auth/me`.
 
@@ -216,9 +220,17 @@ const ACCESS_COOKIE = 'zentrix_access_token';
 const REFRESH_COOKIE = 'zentrix_refresh_token';
 const PROFILE_COOKIE = 'zentrix_user_profile';
 
-const BACKEND_AUTH_BASE = (SERVICE_CONFIGS.AUTH.baseUrl || 'http://localhost:3001') + (SERVICE_CONFIGS.AUTH.prefix || '/api/v1/auth');
+const BACKEND_AUTH_BASE =
+  (SERVICE_CONFIGS.AUTH.baseUrl || 'http://localhost:3001') +
+  (SERVICE_CONFIGS.AUTH.prefix || '/api/v1/auth');
 
-function setAuthCookies(res: NextResponse, accessToken: string, refreshToken: string, accessExpiresIn: number = 900, userProfile?: AuthUser) {
+function setAuthCookies(
+  res: NextResponse,
+  accessToken: string,
+  refreshToken: string,
+  accessExpiresIn: number = 900,
+  userProfile?: AuthUser
+) {
   const isProd = process.env.NODE_ENV === 'production';
 
   res.cookies.set(ACCESS_COOKIE, accessToken, {
@@ -280,7 +292,13 @@ export async function POST(
       const userProfile = mapBackendUserToAuthUser(rawUser);
 
       const res = successResponse({ user: userProfile });
-      setAuthCookies(res, token.access_token, token.refresh_token, token.expires_in || 900, userProfile);
+      setAuthCookies(
+        res,
+        token.access_token,
+        token.refresh_token,
+        token.expires_in || 900,
+        userProfile
+      );
       return res;
     }
 
@@ -308,7 +326,13 @@ export async function POST(
 
       const res = successResponse({ user: userProfile }, 201);
       if (token?.access_token && token?.refresh_token) {
-        setAuthCookies(res, token.access_token, token.refresh_token, token.expires_in || 900, userProfile);
+        setAuthCookies(
+          res,
+          token.access_token,
+          token.refresh_token,
+          token.expires_in || 900,
+          userProfile
+        );
       }
       return res;
     }
@@ -351,7 +375,12 @@ export async function POST(
 
       const token = upstreamData.data;
       const res = successResponse({ success: true });
-      setAuthCookies(res, token.access_token, token.refresh_token || refreshToken, token.expires_in || 900);
+      setAuthCookies(
+        res,
+        token.access_token,
+        token.refresh_token || refreshToken,
+        token.expires_in || 900
+      );
       return res;
     }
 
@@ -411,10 +440,12 @@ git commit -m "feat(api): implement native auth BFF route handlers with httpOnly
 ### Task 3: Update Proxy Middleware & Gateway Proxy
 
 **Files:**
+
 - Modify: `src/proxy.ts`
 - Modify: `src/lib/gateway/generic-proxy.ts`
 
 **Interfaces:**
+
 - Consumes: Next.js Request cookies (`zentrix_access_token`, `NEXT_LOCALE`).
 - Produces: Protected route redirection for `/dashboard/*` without Clerk.
 
@@ -499,11 +530,13 @@ git commit -m "feat(proxy): replace clerkMiddleware with native cookie-based ses
 ### Task 4: Auth Client Context & Hooks (`src/lib/auth/`)
 
 **Files:**
+
 - Create: `src/lib/auth/auth-context.tsx`
 - Modify: `src/lib/auth/use-app-auth.ts`
 - Modify: `src/lib/auth/index.ts`
 
 **Interfaces:**
+
 - Produces: `AuthProvider`, `useAppUser()`, `useAppAuth()` providing `user`, `login(payload)`, `register(payload)`, `logout()`, `isLoading`, `isAuthenticated`.
 
 - [ ] **Step 1: Create `src/lib/auth/auth-context.tsx`**
@@ -694,6 +727,7 @@ git commit -m "feat(auth): create native React AuthProvider and client hooks"
 ### Task 5: Native UI Forms (`LoginForm`, `RegisterForm`) & Pages
 
 **Files:**
+
 - Create: `src/features/auth/components/login-form.tsx`
 - Create: `src/features/auth/components/register-form.tsx`
 - Create: `src/app/auth/sign-in/page.tsx`
@@ -705,6 +739,7 @@ git commit -m "feat(auth): create native React AuthProvider and client hooks"
 - Delete: `src/features/auth/components/github-auth-button.tsx`
 
 **Interfaces:**
+
 - Produces: Polished, responsive login & register UI with Zod validation, loading indicators, and auto-detecting `?ref=` query param.
 
 - [ ] **Step 1: Create `src/features/auth/components/login-form.tsx`**
@@ -776,7 +811,10 @@ export function LoginForm() {
 
       <div className='text-center text-sm text-muted-foreground'>
         Chưa có tài khoản?{' '}
-        <Link href='/auth/sign-up' className='underline underline-offset-4 hover:text-primary font-medium'>
+        <Link
+          href='/auth/sign-up'
+          className='underline underline-offset-4 hover:text-primary font-medium'
+        >
           Đăng ký ngay
         </Link>
       </div>
@@ -836,9 +874,7 @@ export function RegisterForm() {
     <div className='grid gap-6 w-full max-w-sm'>
       <div className='flex flex-col space-y-2 text-center'>
         <h1 className='text-2xl font-bold tracking-tight'>Đăng Ký Tài Khoản</h1>
-        <p className='text-sm text-muted-foreground'>
-          Tạo tài khoản mới trên nền tảng Zentrix
-        </p>
+        <p className='text-sm text-muted-foreground'>Tạo tài khoản mới trên nền tảng Zentrix</p>
       </div>
 
       <form onSubmit={handleSubmit} className='space-y-4'>
@@ -906,7 +942,10 @@ export function RegisterForm() {
 
       <div className='text-center text-sm text-muted-foreground'>
         Đã có tài khoản?{' '}
-        <Link href='/auth/sign-in' className='underline underline-offset-4 hover:text-primary font-medium'>
+        <Link
+          href='/auth/sign-in'
+          className='underline underline-offset-4 hover:text-primary font-medium'
+        >
           Đăng nhập
         </Link>
       </div>
@@ -971,6 +1010,7 @@ git commit -m "feat(auth-ui): create native login & register views with referral
 ### Task 6: Layout & Navigation Integration (Clerk Cleanse)
 
 **Files:**
+
 - Modify: `src/components/layout/providers.tsx`
 - Modify: `src/components/layout/user-nav.tsx`
 - Modify: `src/components/layout/user-avatar-profile.tsx`
@@ -980,6 +1020,7 @@ git commit -m "feat(auth-ui): create native login & register views with referral
 - Modify: `src/app/dashboard/page.tsx`
 
 **Interfaces:**
+
 - Removes: All `@clerk/nextjs` and `@clerk/themes` usages across layouts, components, and pages.
 - Connects: User profile, tier badge (`F0/F1/F2`), referral copy button, and logout action via `useAppUser()` and `useAppAuth()`.
 
@@ -1034,6 +1075,7 @@ git commit -m "refactor(layout): integrate native auth provider and remove Clerk
 ### Task 7: Dependency Cleanup & Final Verification
 
 **Files:**
+
 - Modify: `package.json`
 - Modify: `bun.lock`
 
