@@ -24,7 +24,7 @@ import {
 } from '@/components/ui/sidebar';
 import { UserAvatarProfile } from './user-avatar-profile';
 import { navGroups } from '@/config/nav-config';
-import { useClerk, useUser } from '@clerk/nextjs';
+import { useAppUser, useAppAuth } from '@/lib/auth';
 import { useFilteredNavGroups } from '@/hooks/use-nav';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -35,8 +35,8 @@ import { Logo } from './logo';
 
 export default function AppSidebar() {
   const pathname = usePathname();
-  const { user } = useUser();
-  const { signOut } = useClerk();
+  const { user } = useAppUser();
+  const { signOut } = useAppAuth();
   const filteredGroups = useFilteredNavGroups(navGroups);
   const tNav = useTranslations('nav');
   const tCommon = useTranslations('common');
@@ -145,7 +145,7 @@ export default function AppSidebar() {
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => signOut({ redirectUrl: '/auth/sign-in' })}>
+                <DropdownMenuItem onClick={() => signOut()} className='cursor-pointer'>
                   <Icons.logout className='mr-2 h-4 w-4' />
                   <span>{tCommon('logout')}</span>
                 </DropdownMenuItem>
