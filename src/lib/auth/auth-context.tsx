@@ -1,0 +1,136 @@
+'use client';
+
+import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
+import { AuthUser, LoginRequestPayload, RegisterRequestPayload } from './types';
+
+export interface AuthContextType {
+  user: AuthUser | null;
+  isLoading: boolean;
+  isAuthenticated: boolean;
+  login: (payload: LoginRequestPayload) => Promise<boolean>;
+  register: (payload: RegisterRequestPayload) => Promise<boolean>;
+  logout: () => Promise<void>;
+  refreshUser: () => Promise<void>;
+}
+
+export const AuthContext = createContext<AuthContextType | null>(null);
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const router = useRouter();
+
+  const refreshUser = useCallback(async () => {
+    try {
+      const res = await fetch('/api/auth/me');
+      if (res.ok) {
+        const data = await res.json().catch(() => null);
+        if (data?.data?.user) {
+          setUser(data.data.user);
+          return;
+        }
+      }
+      setUser(null);
+    } catch {
+      setUser(null);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshUser();
+  }, [refreshUser]);
+
+  const login = async (payload: LoginRequestPayload): Promise<boolean> => {
+    setIsLoading(true);
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data || data.success === false) {
+        const errorMsg = data?.error?.message || data?.message || 'Đăng nhập không thành công';
+        toast.error(errorMsg);
+        return false;
+      }
+      setUser(data.data.user);
+      toast.success('Đăng nhập thành công!');
+      router.push('/dashboard/overview');
+      return true;
+    } catch {
+      toast.error('Lỗi kết nối máy chủ xác thực');
+      return false;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const register = async (payload: RegisterRequestPayload): Promise<boolean> => {
+    setIsLoading(true);
+    try {
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data || data.success === false) {
+        const errorMsg = data?.error?.message || data?.message || 'Đăng ký không thành công';
+        toast.error(errorMsg);
+        return false;
+      }
+      setUser(data.data.user);
+      toast.success('Đăng ký tài khoản thành công!');
+      router.push('/dashboard/overview');
+      return true;
+    } catch {
+      toast.error('Lỗi kết nối máy chủ');
+      return false;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const logout = async () => {
+    setIsLoading(true);
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } catch {
+      // Ignore logout network failure to clear client state
+    } finally {
+      setUser(null);
+      setIsLoading(false);
+      toast.success('Đã đăng xuất');
+      router.push('/auth/sign-in');
+    }
+  };
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        isLoading,
+        isAuthenticated: !!user,
+        login,
+        register,
+        logout,
+        refreshUser
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuthContext() {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error('useAuthContext must be used within an AuthProvider');
+  }
+  return context;
+}

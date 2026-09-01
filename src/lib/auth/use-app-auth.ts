@@ -1,29 +1,44 @@
 'use client';
 
-import { useAuth as useClerkAuth, useUser as useClerkUser } from '@clerk/nextjs';
-import { useMemo } from 'react';
-import { AuthUser, mapClerkUserToAuthUser } from './types';
+import { useAuthContext } from './auth-context';
+import { AuthUser, LoginRequestPayload, RegisterRequestPayload } from './types';
 
-export function useAppUser() {
-  const { user: clerkUser, isLoaded, isSignedIn } = useClerkUser();
+export interface AppUserHookResult {
+  user: AuthUser | null;
+  isLoaded: boolean;
+  isSignedIn: boolean;
+}
 
-  const user: AuthUser | null = useMemo(() => {
-    return mapClerkUserToAuthUser(clerkUser);
-  }, [clerkUser]);
+export interface AppAuthHookResult {
+  userId: string | undefined;
+  user: AuthUser | null;
+  login: (payload: LoginRequestPayload) => Promise<boolean>;
+  register: (payload: RegisterRequestPayload) => Promise<boolean>;
+  logout: () => Promise<void>;
+  signOut: () => Promise<void>;
+  isLoaded: boolean;
+  isSignedIn: boolean;
+}
 
+export function useAppUser(): AppUserHookResult {
+  const { user, isLoading, isAuthenticated } = useAuthContext();
   return {
     user,
-    isLoaded,
-    isSignedIn: !!isSignedIn
+    isLoaded: !isLoading,
+    isSignedIn: isAuthenticated
   };
 }
 
-export function useAppAuth() {
-  const { userId, signOut, isLoaded } = useClerkAuth();
-
+export function useAppAuth(): AppAuthHookResult {
+  const { user, login, register, logout, isLoading, isAuthenticated } = useAuthContext();
   return {
-    userId,
-    signOut,
-    isLoaded
+    userId: user?.id,
+    user,
+    login,
+    register,
+    logout,
+    signOut: logout,
+    isLoaded: !isLoading,
+    isSignedIn: isAuthenticated
   };
 }

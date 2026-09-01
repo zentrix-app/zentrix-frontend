@@ -1,39 +1,35 @@
 import { describe, expect, it } from 'bun:test';
-import { mapClerkUserToAuthUser } from '@/lib/auth/types';
+import { normalizeTier, mapBackendUserToAuthUser } from '@/lib/auth/types';
 
-describe('Auth User Mapper', () => {
-  it('maps Clerk user data and publicMetadata to unified AuthUser', () => {
-    const rawClerkUser = {
-      id: 'user_123',
-      primaryEmailAddress: { emailAddress: 'user@zentrix.io' },
-      fullName: 'Crypto Trader',
-      imageUrl: 'https://zentrix.io/avatar.png',
-      publicMetadata: {
-        tier: 'F1',
-        referralCode: 'REF_123'
-      }
-    };
+describe('Auth Types & Tier Normalizer', () => {
+  it('normalizes various role strings to proper UserTier', () => {
+    expect(normalizeTier('F0')).toBe('F0');
+    expect(normalizeTier('ROLE_F0')).toBe('F0');
+    expect(normalizeTier('MASTER')).toBe('F0');
+    expect(normalizeTier('f0')).toBe('F0');
 
-    const authUser = mapClerkUserToAuthUser(rawClerkUser);
+    expect(normalizeTier('F1')).toBe('F1');
+    expect(normalizeTier('ROLE_F1')).toBe('F1');
+    expect(normalizeTier('SUB_IB')).toBe('F1');
+    expect(normalizeTier('f1')).toBe('F1');
 
-    expect(authUser?.id).toBe('user_123');
-    expect(authUser?.email).toBe('user@zentrix.io');
-    expect(authUser?.tier).toBe('F1');
-    expect(authUser?.referralCode).toBe('REF_123');
+    expect(normalizeTier('F2')).toBe('F2');
+    expect(normalizeTier('TRADER')).toBe('F2');
+    expect(normalizeTier(null)).toBe('F2');
+    expect(normalizeTier(undefined)).toBe('F2');
   });
 
-  it('handles user with top-level referralCode gracefully', () => {
-    const rawClerkUser = {
-      id: 'user_456',
-      primaryEmailAddress: { emailAddress: 'trader@zentrix.io' },
-      publicMetadata: {
-        tier: 'F0',
-        referralCode: 'REF_TOP_LEVEL'
-      }
-    };
+  it('maps backend user with fallback name and unlinked referral status', () => {
+    const user = mapBackendUserToAuthUser({
+      public_id: 'usr_unlinked',
+      email: 'unlinked@zentrix.io'
+    });
 
-    const authUser = mapClerkUserToAuthUser(rawClerkUser);
-    expect(authUser?.tier).toBe('F0');
-    expect(authUser?.referralCode).toBe('REF_TOP_LEVEL');
+    expect(user.id).toBe('usr_unlinked');
+    expect(user.name).toBe('User');
+    expect(user.email).toBe('unlinked@zentrix.io');
+    expect(user.tier).toBe('F2');
+    expect(user.status).toBe('active');
+    expect(user.referralStatus).toBe('unlinked');
   });
 });
