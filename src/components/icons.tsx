@@ -102,6 +102,10 @@ import {
   IconBook,
   IconUserCheck,
   IconWallet,
+  IconMail,
+  IconCoin,
+  IconDeviceFloppy,
+  IconShieldCheck,
   IconX
 } from '@tabler/icons-react';
 
@@ -238,6 +242,11 @@ export const Icons = {
   slash: IconSlash,
   calendar: IconCalendar,
   galleryVerticalEnd: IconStack2,
+  stack2: IconStack2,
+  mail: IconMail,
+  coin: IconCoin,
+  deviceFloppy: IconDeviceFloppy,
+  shieldCheck: IconShieldCheck,
   moreHorizontal: IconDots,
   refresh: IconRefresh,
   layoutGrid: IconLayoutGrid,

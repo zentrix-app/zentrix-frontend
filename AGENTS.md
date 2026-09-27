@@ -12,7 +12,7 @@ This file provides essential information for AI coding agents working on this pr
 - **Language**: TypeScript 5.7
 - **Styling**: Tailwind CSS v4
 - **UI Components**: shadcn/ui (New York style)
-- **Authentication**: Clerk
+- **Authentication**: Native Go Auth (JWT/Cookies via BFF)
 - **Internationalization**: `next-intl` (Vietnamese default, English)
 - **Error Tracking**: Sentry
 - **Charts**: Recharts
@@ -36,7 +36,7 @@ The project follows a feature-based folder structure designed for scalability in
 - `next-intl` v4 for multi-language support (Vietnamese `vi` default, English `en`)
 - Cookie-based locale resolution (`NEXT_LOCALE`) without route prefixing
 - Translation dictionaries at `src/locales/vi.json` and `src/locales/en.json`
-- Next.js 16 `src/proxy.ts` integration combining Clerk authentication and locale resolution
+- Next.js 16 `src/proxy.ts` integration combining native auth cookies (`zentrix_access_token`) and locale resolution
 
 ### Styling & UI
 
@@ -58,11 +58,11 @@ The project follows a feature-based folder structure designed for scalability in
 - Client-side `useQuery` + nuqs `shallow: true` for tables (no RSC round-trips on pagination/filter)
 - `useMutation` + `invalidateQueries` for form submissions
 - Query client singleton in `src/lib/query-client.ts`
-
 ### Authentication & Authorization
 
-- Clerk for authentication and user management
-- Client-side RBAC for navigation visibility
+- Native Auth using backend-for-frontend (BFF) route handlers.
+- Client-side RBAC for navigation visibility.
+
 
 ### Data & APIs
 
@@ -115,7 +115,7 @@ The project follows a feature-based folder structure designed for scalability in
 │
 ├── i18n/                  # i18n configuration (config.ts, request.ts)
 ├── locales/               # Translation dictionaries (vi.json, en.json)
-├── proxy.ts               # Next.js 16 proxy (Clerk auth + i18n cookie resolution)
+├── proxy.ts               # Next.js 16 proxy (Native auth + i18n cookie resolution)
 │
 ├── config/                # Configuration files
 │   ├── nav-config.ts      # Navigation with RBAC & i18n keys
