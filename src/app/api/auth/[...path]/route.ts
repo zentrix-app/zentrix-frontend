@@ -156,13 +156,13 @@ export async function POST(
       });
 
       const upstreamData = await upstreamRes.json().catch(() => null);
-      if (!upstreamRes.ok || !upstreamData?.data?.access_token) {
+      const token = upstreamData?.data?.token || upstreamData?.data;
+      if (!upstreamRes.ok || !token?.access_token) {
         const res = errorResponse('Session expired, please login again', 401, 'SESSION_EXPIRED');
         clearAuthCookies(res);
         return res;
       }
 
-      const token = upstreamData.data;
       const res = successResponse({ success: true });
       setAuthCookies(
         res,
