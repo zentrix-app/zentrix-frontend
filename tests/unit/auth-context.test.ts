@@ -10,8 +10,6 @@ import {
   AppUserHookResult,
   AppAuthHookResult,
   AuthUser,
-  LoginRequestPayload,
-  RegisterRequestPayload,
   mapBackendUserToAuthUser,
   normalizeTier
 } from '@/lib/auth';

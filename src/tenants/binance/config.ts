@@ -26,7 +26,7 @@ export const binanceConfig: TenantConfig = {
     supportUrl: 'https://binance.com'
   },
   auth: {
-    provider: 'clerk',
+    provider: 'native',
     keycloak: {
       realm: 'zentrix-master',
       clientId: 'zentrix-binance-portal',

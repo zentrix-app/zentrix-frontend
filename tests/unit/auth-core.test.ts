@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { mapBackendUserToAuthUser, AuthUser } from '@/lib/auth/types';
+import { mapBackendUserToAuthUser } from '@/lib/auth/types';
 
 describe('Auth Core Utilities', () => {
   it('correctly maps backend user response to AuthUser', () => {

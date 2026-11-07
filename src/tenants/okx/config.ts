@@ -26,7 +26,7 @@ export const okxConfig: TenantConfig = {
     supportUrl: 'https://okx.com'
   },
   auth: {
-    provider: 'clerk',
+    provider: 'native',
     keycloak: {
       realm: 'zentrix-master',
       clientId: 'zentrix-okx-portal',

@@ -35,31 +35,6 @@ export class AuthService extends BaseService {
   }
 
   /**
-   * Exchange Clerk session token for backend JWT.
-   */
-  async loginWithClerkToken(clerkToken: string): Promise<LoginResponse> {
-    try {
-      return await this.post<LoginResponse>('/login', { clerkToken });
-    } catch (err) {
-      // Mock Fallback only in development environment
-      if (process.env.NODE_ENV === 'development') {
-        return {
-          accessToken: 'mock_jwt_access_token_zentrix_900s',
-          refreshToken: 'mock_jwt_refresh_token_zentrix',
-          user: {
-            userId: 'user-001-f0',
-            email: 'master_f0@zentrix.io',
-            walletAddress: '0x71C...3902',
-            walletStatus: 'active',
-            tier: 'f0'
-          }
-        };
-      }
-      throw err;
-    }
-  }
-
-  /**
    * Fetch current authenticated user profile.
    */
   async getMe(): Promise<AuthUserProfile> {

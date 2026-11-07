@@ -13,7 +13,7 @@ This document explains the client-side Role-Based Access Control (RBAC) system f
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                       Auth Layer                            │
-│           (Clerk / Keycloak via useAppUser())               │
+│        (Native Go Auth / Keycloak via useAppUser())         │
 └──────────────────────────────┬──────────────────────────────┘
                                │
                                ▼ AuthUser (tier: 'F0'|'F1'|'F2')
@@ -187,4 +187,4 @@ export function AppSidebarNav() {
 
 1. **UX vs. Security**: Navigation filtering ensures users only see relevant menu items for their tier. Never rely solely on client-side filtering for protecting sensitive data.
 2. **Server-Side Enforcement**: All API routes (`/api/v1/...`) and smart contract interactions must independently authenticate the user and verify their tier/permissions.
-3. **Provider Agnostic**: Always access user data through the Auth Abstraction layer (`useAppUser()`) rather than importing direct SDK hooks from Clerk or Keycloak.
+3. **Provider Agnostic**: Always access user data through the Auth Abstraction layer (`useAppUser()`) rather than importing direct SDK hooks from third-party auth vendors.
