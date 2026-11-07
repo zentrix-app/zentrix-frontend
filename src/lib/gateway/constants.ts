@@ -42,6 +42,20 @@ export const SERVICE_CONFIGS: Record<string, ServiceConfig> = {
     apiKeyHeader: 'X-Broker-API-Key',
     apiKey: process.env.BROKER_SERVICE_API_KEY
   },
+  WALLET: {
+    name: 'Wallet & Payout-Wallet Service',
+    baseUrl: process.env.WALLET_SERVICE_URL ?? DEFAULT_BACKEND_URL,
+    prefix: '/api/v1/wallet',
+    apiKeyHeader: 'X-Wallet-API-Key',
+    apiKey: process.env.WALLET_SERVICE_API_KEY
+  },
+  PAYOUT: {
+    name: 'EVM Payout Service',
+    baseUrl: process.env.PAYOUT_SERVICE_URL ?? DEFAULT_BACKEND_URL,
+    prefix: '/api/v1/payouts',
+    apiKeyHeader: 'X-Payout-API-Key',
+    apiKey: process.env.PAYOUT_SERVICE_API_KEY
+  },
   NOTIFICATIONS: {
     name: 'Notifications & Alerts Service',
     baseUrl: process.env.NOTIFICATIONS_SERVICE_URL ?? DEFAULT_BACKEND_URL,
