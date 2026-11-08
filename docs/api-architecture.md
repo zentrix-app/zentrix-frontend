@@ -25,7 +25,7 @@ flowchart TD
     end
 
     subgraph BFFGateway["Next.js API Gateway Layer (BFF Proxy)"]
-        Route["Next.js Route Handlers\nsrc/app/api/[...path]/route.ts\nsrc/app/api/auth/[...path]/route.ts\nsrc/app/api/broker/[...path]/route.ts\nsrc/app/api/analytics/[...path]/route.ts\nsrc/app/api/notifications/[...path]/route.ts\nsrc/app/api/affiliate/[...path]/route.ts"]
+        Route["Next.js Route Handlers\nsrc/app/api/[...path]/route.ts\nsrc/app/api/auth/[...path]/route.ts\nsrc/app/api/broker/[...path]/route.ts\nsrc/app/api/wallet/[...path]/route.ts\nsrc/app/api/payout/[...path]/route.ts\nsrc/app/api/notifications/[...path]/route.ts"]
         StreamRoute["Stream Route Handler\nsrc/app/api/stream/[...path]/route.ts"]
         ProxyEngine["generic-proxy.ts\n(createProxyHandler)"]
         Registry["constants.ts\n(SERVICE_CONFIGS)"]
@@ -39,18 +39,17 @@ flowchart TD
     end
 
     subgraph UpstreamMicroservices["Upstream Backend Microservices"]
-        AuthMS["Auth & User Service\n(AUTH_SERVICE_URL)"]
-        BrokerMS["Broker & Exchange Service\n(BROKER_SERVICE_URL)"]
-        AnalyticsMS["Analytics & Reporting Service\n(ANALYTICS_SERVICE_URL)"]
-        AffiliateMS["Affiliate Network Service\n(AFFILIATE_SERVICE_URL)"]
-        NotifyMS["Notifications Service\n(NOTIFICATIONS_SERVICE_URL)"]
+        AuthMS["Auth & User Service\n(AUTH_SERVICE_URL / :8081)"]
+        WalletMS["Wallet & Payout-Wallet Service\n(WALLET_SERVICE_URL / :8082)"]
+        BrokerMS["Broker & Statement Service\n(BROKER_SERVICE_URL / :8083)"]
+        PayoutMS["EVM On-Chain Payout Service\n(PAYOUT_SERVICE_URL / :8084)"]
+        NotifyMS["Notifications Service\n(NOTIFICATIONS_SERVICE_URL / :8085)"]
         StreamMS["Real-time Event Stream (SSE)\n(STREAM_SERVICE_URL)"]
-    end
 
     ProxyEngine -- "Forward with JWT & API Key" --> AuthMS
+    ProxyEngine -- "Forward with JWT & API Key" --> WalletMS
     ProxyEngine -- "Forward with JWT & API Key" --> BrokerMS
-    ProxyEngine -- "Forward with JWT & API Key" --> AnalyticsMS
-    ProxyEngine -- "Forward with JWT & API Key" --> AffiliateMS
+    ProxyEngine -- "Forward with JWT & API Key" --> PayoutMS
     ProxyEngine -- "Forward with JWT & API Key" --> NotifyMS
     StreamRoute -- "Direct Pipe Stream (No Buffering)" --> StreamMS
 ```

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { getCurrentTenant, resolveTenantConfig } from '@/config/current-tenant';
+import { resolveTenantConfig } from '@/config/current-tenant';
 
 describe('Current Tenant Resolution', () => {
   it('returns default config when no APP_TENANT is set', () => {

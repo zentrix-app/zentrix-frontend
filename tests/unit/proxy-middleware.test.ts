@@ -1,5 +1,5 @@
 import { describe, expect, it, mock, afterEach } from 'bun:test';
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
 import { proxy, ACCESS_TOKEN_COOKIE, config } from '@/proxy';
 import { COOKIE_NAME, defaultLocale } from '@/i18n/config';
 import { createProxyHandler, createRouteHandlers } from '@/lib/gateway/generic-proxy';

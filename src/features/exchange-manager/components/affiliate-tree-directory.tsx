@@ -92,9 +92,8 @@ export function AffiliateTreeDirectory({
   }, [nodes, edges]);
 
   // 2. Build full hierarchical tree
-  const { rootNodes, allParentIds, totalCount, tierCounts } = useMemo(() => {
+  const { rootNodes, totalCount, tierCounts } = useMemo(() => {
     const nodeMap = new Map<string, HierarchyNode>();
-    const parents = new Set<string>();
     const counts = { F0: 0, F1: 0, F2: 0 };
 
     normalizedNodes.forEach((node) => {
@@ -116,7 +115,6 @@ export function AffiliateTreeDirectory({
       if (node.parentId && nodeMap.has(node.parentId)) {
         const parentNode = nodeMap.get(node.parentId)!;
         parentNode.children.push(hierarchyNode);
-        parents.add(parentNode.id);
       } else {
         roots.push(hierarchyNode);
       }
@@ -136,7 +134,6 @@ export function AffiliateTreeDirectory({
 
     return {
       rootNodes: roots,
-      allParentIds: parents,
       totalCount: normalizedNodes.length,
       tierCounts: counts
     };

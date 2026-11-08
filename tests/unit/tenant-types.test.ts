@@ -26,7 +26,7 @@ describe('Tenant Types & Validation', () => {
         authRequirement: 'uid_only'
       },
       auth: {
-        provider: 'clerk'
+        provider: 'native'
       }
     };
 

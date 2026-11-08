@@ -16,6 +16,18 @@ interface WithdrawalRecord {
   txHash?: string;
   fee: number;
 }
+function formatCurrency(val: number) {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 2
+  }).format(val);
+}
+
+function truncateHash(hash?: string) {
+  if (!hash) return 'N/A';
+  return `${hash.slice(0, 6)}...${hash.slice(-4)}`;
+}
 
 export function SettingClient() {
   // --- Left Column States ---
@@ -32,7 +44,7 @@ export function SettingClient() {
   // --- Right Column States ---
   const [availableBalance, setAvailableBalance] = useState(15240.5);
   const [pendingBalance, setPendingBalance] = useState(0.0);
-  const [withdrawnTotal, setWithdrawnTotal] = useState(8500.0);
+  const [_withdrawnTotal, setWithdrawnTotal] = useState(8500.0);
   const [withdrawInput, setWithdrawInput] = useState('');
   const [isSubmittingWithdraw, setIsSubmittingWithdraw] = useState(false);
 
@@ -244,19 +256,6 @@ export function SettingClient() {
     if (!hash) return;
     navigator.clipboard.writeText(hash);
     toast.success('Đã sao chép mã giao dịch (TxHash)!');
-  };
-
-  const formatCurrency = (val: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      maximumFractionDigits: 2
-    }).format(val);
-  };
-
-  const truncateHash = (hash?: string) => {
-    if (!hash) return 'N/A';
-    return `${hash.slice(0, 6)}...${hash.slice(-4)}`;
   };
 
   return (

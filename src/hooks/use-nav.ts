@@ -48,7 +48,7 @@ export function useFilteredNavItems(items: NavItem[]) {
       tier,
       permissions
     };
-  }, [user?.id, user?.tier]);
+  }, [user]);
 
   // Filter items synchronously (all client-side)
   const filteredItems = useMemo(() => {
