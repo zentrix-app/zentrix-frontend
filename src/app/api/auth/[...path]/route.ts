@@ -1,7 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
 import { errorResponse, successResponse } from '@/lib/gateway/response';
-import { AuthUser, mapBackendUserToAuthUser } from '@/lib/auth/types';
+import { AuthTokenBackendResponse, AuthUser, BackendProfileDto } from '@/lib/auth/types';
+import {
+  decodeTokenClaims,
+  isAdminToken,
+  secondsUntilExpiry,
+  subjectFromClaims,
+  tierFromClaims,
+  ZentrixTokenClaims
+} from '@/lib/auth/jwt';
 
 export const ACCESS_COOKIE = 'zentrix_access_token';
 export const REFRESH_COOKIE = 'zentrix_refresh_token';
@@ -11,38 +19,32 @@ export const BACKEND_AUTH_BASE =
   (SERVICE_CONFIGS.AUTH.baseUrl || 'http://localhost:3001') +
   (SERVICE_CONFIGS.AUTH.prefix || '/api/v1/auth');
 
+const DEFAULT_ACCESS_MAX_AGE = 15 * 60;
+const DEFAULT_REFRESH_MAX_AGE = 30 * 24 * 60 * 60;
+
 export function setAuthCookies(
   res: NextResponse,
   accessToken: string,
   refreshToken: string,
-  accessExpiresIn: number = 900,
-  userProfile?: AuthUser
+  accessExpiresIn: number = DEFAULT_ACCESS_MAX_AGE,
+  userProfile?: AuthUser,
+  refreshExpiresIn: number = DEFAULT_REFRESH_MAX_AGE
 ) {
-  const isProd = process.env.NODE_ENV === 'production';
-
-  res.cookies.set(ACCESS_COOKIE, accessToken, {
+  const base = {
     httpOnly: true,
-    secure: isProd,
-    sameSite: 'lax',
-    path: '/',
-    maxAge: accessExpiresIn
-  });
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax' as const,
+    path: '/'
+  };
 
-  res.cookies.set(REFRESH_COOKIE, refreshToken, {
-    httpOnly: true,
-    secure: isProd,
-    sameSite: 'lax',
-    path: '/',
-    maxAge: 30 * 24 * 60 * 60 // 30 days
-  });
+  res.cookies.set(ACCESS_COOKIE, accessToken, { ...base, maxAge: accessExpiresIn });
+  res.cookies.set(REFRESH_COOKIE, refreshToken, { ...base, maxAge: refreshExpiresIn });
 
   if (userProfile) {
+    // Only read server-side by GET /api/auth/me
     res.cookies.set(PROFILE_COOKIE, JSON.stringify(userProfile), {
-      httpOnly: false, // Accessible to client UI state hydration
-      secure: isProd,
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 30 * 24 * 60 * 60
+      ...base,
+      maxAge: refreshExpiresIn
     });
   }
 }
@@ -51,6 +53,66 @@ export function clearAuthCookies(res: NextResponse) {
   res.cookies.set(ACCESS_COOKIE, '', { path: '/', maxAge: 0 });
   res.cookies.set(REFRESH_COOKIE, '', { path: '/', maxAge: 0 });
   res.cookies.set(PROFILE_COOKIE, '', { path: '/', maxAge: 0 });
+}
+
+async function postJson(url: string, payload: unknown) {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  const json = await res.json().catch(() => null);
+  return { res, json };
+}
+
+function readTokens(json: unknown): AuthTokenBackendResponse | null {
+  const data = (json as { data?: Partial<AuthTokenBackendResponse> } | null)?.data;
+  if (!data?.access_token || !data?.refresh_token) return null;
+  return data as AuthTokenBackendResponse;
+}
+
+// Admin tokens are rejected by auth-svc /me, so only users get a backend profile.
+async function fetchUserProfile(accessToken: string): Promise<BackendProfileDto | null> {
+  try {
+    const res = await fetch(`${BACKEND_AUTH_BASE}/me`, {
+      headers: { Authorization: `Bearer ${accessToken}` }
+    });
+    if (!res.ok) return null;
+    const json = await res.json().catch(() => null);
+    return json?.data ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function buildProfile(
+  claims: ZentrixTokenClaims | null,
+  fallbackEmail: string,
+  backendProfile?: BackendProfileDto | null
+): AuthUser {
+  const email = backendProfile?.email || fallbackEmail;
+  return {
+    id: subjectFromClaims(claims),
+    email,
+    name: backendProfile?.name || email.split('@')[0] || (isAdminToken(claims) ? 'Admin' : 'User'),
+    tier: tierFromClaims(claims),
+    status: 'active'
+  };
+}
+
+function setSessionCookies(
+  res: NextResponse,
+  tokens: AuthTokenBackendResponse,
+  userProfile?: AuthUser
+) {
+  setAuthCookies(
+    res,
+    tokens.access_token,
+    tokens.refresh_token,
+    secondsUntilExpiry(decodeTokenClaims(tokens.access_token), DEFAULT_ACCESS_MAX_AGE),
+    userProfile,
+    secondsUntilExpiry(decodeTokenClaims(tokens.refresh_token), DEFAULT_REFRESH_MAX_AGE)
+  );
 }
 
 export async function POST(
@@ -62,82 +124,50 @@ export async function POST(
 
   try {
     if (action === 'login') {
-      const body = await req.json();
-      const upstreamRes = await fetch(`${BACKEND_AUTH_BASE}/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: body.email, password: body.password })
+      const body = await req.json().catch(() => ({}));
+      const email = String(body?.email ?? '')
+        .trim()
+        .toLowerCase();
+      const { res: upstreamRes, json } = await postJson(`${BACKEND_AUTH_BASE}/login`, {
+        email,
+        password: body?.password
       });
 
-      const upstreamData = await upstreamRes.json().catch(() => null);
-      if (!upstreamRes.ok || !upstreamData?.data?.token?.access_token) {
-        const msg = upstreamData?.message || 'Đăng nhập không thành công';
-        return errorResponse(msg, upstreamRes.status || 401, 'AUTH_FAILED');
+      if (!upstreamRes.ok) {
+        const msg =
+          upstreamRes.status === 401
+            ? 'Email hoặc mật khẩu không đúng'
+            : json?.message || 'Đăng nhập không thành công';
+        return errorResponse(msg, upstreamRes.status, 'AUTH_FAILED');
       }
 
-      const { user: rawUser, token } = upstreamData.data;
-      const userProfile = mapBackendUserToAuthUser(rawUser);
+      const tokens = readTokens(json);
+      if (!tokens) {
+        return errorResponse('Phản hồi đăng nhập không hợp lệ', 502, 'AUTH_FAILED');
+      }
+
+      const claims = decodeTokenClaims(tokens.access_token);
+      const backendProfile = isAdminToken(claims)
+        ? null
+        : await fetchUserProfile(tokens.access_token);
+      const userProfile = buildProfile(claims, email, backendProfile);
 
       const res = successResponse({ user: userProfile });
-      setAuthCookies(
-        res,
-        token.access_token,
-        token.refresh_token,
-        token.expires_in || 900,
-        userProfile
-      );
+      setSessionCookies(res, tokens, userProfile);
       return res;
     }
 
     if (action === 'register') {
-      const body = await req.json();
-      const upstreamRes = await fetch(`${BACKEND_AUTH_BASE}/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: body.name,
-          email: body.email,
-          password: body.password,
-          referral_code: body.referralCode || undefined
-        })
-      });
-
-      const upstreamData = await upstreamRes.json().catch(() => null);
-      if (!upstreamRes.ok) {
-        const msg = upstreamData?.message || 'Đăng ký không thành công';
-        return errorResponse(msg, upstreamRes.status || 400, 'REGISTER_FAILED');
-      }
-
-      const { user: rawUser, token } = upstreamData.data || {};
-      const userProfile = mapBackendUserToAuthUser(rawUser, undefined, body.referralCode);
-
-      const res = successResponse({ user: userProfile }, 201);
-      if (token?.access_token && token?.refresh_token) {
-        setAuthCookies(
-          res,
-          token.access_token,
-          token.refresh_token,
-          token.expires_in || 900,
-          userProfile
-        );
-      }
-      return res;
+      // auth-svc has no password sign-up: users join via broker SSO.
+      return errorResponse(
+        'Đăng ký bằng mật khẩu không được hỗ trợ. Vui lòng đăng nhập qua sàn (SSO).',
+        501,
+        'NOT_SUPPORTED'
+      );
     }
 
     if (action === 'logout') {
-      const refreshToken = req.cookies.get(REFRESH_COOKIE)?.value;
-      if (refreshToken) {
-        try {
-          await fetch(`${BACKEND_AUTH_BASE}/logout`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ refresh_token: refreshToken })
-          });
-        } catch {
-          // Ignore logout network failure to ensure cookies are still cleared
-        }
-      }
-
+      // auth-svc has no revoke endpoint; dropping the cookies ends the session.
       const res = successResponse({ message: 'Logged out successfully' });
       clearAuthCookies(res);
       return res;
@@ -149,27 +179,19 @@ export async function POST(
         return errorResponse('Missing refresh token', 401, 'UNAUTHORIZED');
       }
 
-      const upstreamRes = await fetch(`${BACKEND_AUTH_BASE}/refresh`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refresh_token: refreshToken })
+      const { res: upstreamRes, json } = await postJson(`${BACKEND_AUTH_BASE}/token/refresh`, {
+        refresh_token: refreshToken
       });
 
-      const upstreamData = await upstreamRes.json().catch(() => null);
-      const token = upstreamData?.data?.token || upstreamData?.data;
-      if (!upstreamRes.ok || !token?.access_token) {
+      const tokens = upstreamRes.ok ? readTokens(json) : null;
+      if (!tokens) {
         const res = errorResponse('Session expired, please login again', 401, 'SESSION_EXPIRED');
         clearAuthCookies(res);
         return res;
       }
 
       const res = successResponse({ success: true });
-      setAuthCookies(
-        res,
-        token.access_token,
-        token.refresh_token || refreshToken,
-        token.expires_in || 900
-      );
+      setSessionCookies(res, tokens);
       return res;
     }
 
@@ -188,31 +210,24 @@ export async function GET(
   const action = path?.[0] || '';
 
   if (action === 'me') {
-    const profileCookie = req.cookies.get(PROFILE_COOKIE)?.value;
-    if (profileCookie) {
-      try {
-        const user = JSON.parse(profileCookie);
-        return successResponse({ user });
-      } catch {
-        // Ignore JSON parse error and fallback to access token check
-      }
-    }
-
-    const accessToken = req.cookies.get(ACCESS_COOKIE)?.value;
-    if (!accessToken) {
+    const claims = decodeTokenClaims(req.cookies.get(ACCESS_COOKIE)?.value);
+    if (!claims) {
       return errorResponse('Unauthenticated', 401, 'UNAUTHORIZED');
     }
 
-    // Default authenticated response if profile cookie is absent
-    return successResponse({
-      user: {
-        id: 'usr_me',
-        email: '',
-        name: 'Zentrix User',
-        tier: 'F2',
-        status: 'active'
-      }
-    });
+    let stored: Partial<AuthUser> = {};
+    try {
+      stored = JSON.parse(req.cookies.get(PROFILE_COOKIE)?.value || '{}');
+    } catch {
+      // Ignore a malformed profile cookie
+    }
+
+    // Identity and tier always come from the token, not the profile cookie.
+    const user: AuthUser = {
+      ...buildProfile(claims, stored.email || ''),
+      ...(stored.name ? { name: stored.name } : {})
+    };
+    return successResponse({ user });
   }
 
   return errorResponse(`Endpoint not found: /api/auth/${action}`, 404, 'NOT_FOUND');
