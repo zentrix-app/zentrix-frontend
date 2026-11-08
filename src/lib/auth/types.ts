@@ -25,12 +25,20 @@ export interface LoginRequestPayload {
   password: string;
 }
 
+// `data` of auth-svc POST /auth/login and /auth/token/refresh.
 export interface AuthTokenBackendResponse {
+  status: boolean;
   access_token: string;
   refresh_token: string;
-  token_type: string;
-  expires_in: number;
-  refresh_expires_in: number;
+}
+
+// `data` of auth-svc GET /auth/me (user tokens only).
+export interface BackendProfileDto {
+  id: number;
+  email: string;
+  name: string;
+  email_verified: boolean;
+  status: string;
 }
 
 export interface BackendUserDto {
@@ -39,11 +47,6 @@ export interface BackendUserDto {
   email: string;
   created_at?: string;
   updated_at?: string;
-}
-
-export interface AuthUserBackendResponse {
-  user: BackendUserDto;
-  token: AuthTokenBackendResponse;
 }
 
 export function normalizeTier(role?: string | null): UserTier {

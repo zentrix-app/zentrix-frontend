@@ -1,0 +1,40 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { payoutService } from './service';
+import { HotWalletBalanceDto, PayoutDetailDto, RetryPayoutResponseDto } from './types';
+
+export const payoutKeys = {
+  all: ['payout'] as const,
+  detail: (withdrawalId: string) => [...payoutKeys.all, 'detail', withdrawalId] as const,
+  hotWallet: () => [...payoutKeys.all, 'hot-wallet'] as const
+};
+
+export function usePayoutStatus(withdrawalId: string, enabled: boolean = true) {
+  return useQuery<PayoutDetailDto>({
+    queryKey: payoutKeys.detail(withdrawalId),
+    queryFn: () => payoutService.getPayoutStatus(withdrawalId),
+    enabled: enabled && !!withdrawalId,
+    refetchInterval: (query) => {
+      const status = query.state.data?.status;
+      return status === 'BROADCAST' || status === 'REQUESTED' ? 5000 : false;
+    }
+  });
+}
+
+export function useHotWalletBalance(enabled: boolean = true) {
+  return useQuery<HotWalletBalanceDto>({
+    queryKey: payoutKeys.hotWallet(),
+    queryFn: () => payoutService.getHotWalletBalance(),
+    enabled
+  });
+}
+
+export function useRetryPayout() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (withdrawalId: string) => payoutService.retryPayout(withdrawalId),
+    onSuccess: (_: RetryPayoutResponseDto, withdrawalId: string) => {
+      queryClient.invalidateQueries({ queryKey: payoutKeys.detail(withdrawalId) });
+      queryClient.invalidateQueries({ queryKey: ['wallet'] });
+    }
+  });
+}

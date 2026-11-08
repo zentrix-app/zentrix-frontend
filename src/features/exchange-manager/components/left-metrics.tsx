@@ -101,6 +101,15 @@ const NODE_USER_INFO: Record<
   }
 };
 
+function formatCurrency(val?: number) {
+  if (val === undefined) return '$0';
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 0
+  }).format(val);
+}
+
 export const LeftMetrics = memo(function LeftMetrics({
   tier,
   selectedNodeId,
@@ -124,15 +133,6 @@ export const LeftMetrics = memo(function LeftMetrics({
 
   const [profitShare, setProfitShare] = useState(40);
   const [isSavingShare, setIsSavingShare] = useState(false);
-
-  const formatCurrency = (val?: number) => {
-    if (val === undefined) return '$0';
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      maximumFractionDigits: 0
-    }).format(val);
-  };
 
   const activeNodeId = selectedNodeId || (tier === 'F0' ? 'F0' : tier === 'F1' ? 'F1' : 'F2');
 

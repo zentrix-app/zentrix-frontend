@@ -14,7 +14,7 @@
   - Từng đối tác có thể triển khai độc lập theo Domain / Build độc lập thông qua biến môi trường `NEXT_PUBLIC_APP_TENANT` hoặc `APP_TENANT`.
   - Mỗi Tenant sở hữu toàn bộ nhận diện thương hiệu riêng biệt (Brand Name, Tagline, Logo Light/Dark, Favicon, Color Tokens `theme.css`), cấu hình sàn giao dịch mặc định (`exchange.id`, `name`, `defaultCurrency`, `authRequirement`), và cơ chế xác thực riêng biệt.
 - **Nguyên tắc phân quyền:** Bảo mật tuyến trên, minh bạch tuyến dưới. Cấp dưới không biết cấp trên là ai; cấp trên chỉ nhìn thấy dữ liệu của các cấp thuộc nhánh mình quản lý.
-- **Quản lý Role & Metadata:** Xác thực qua tầng Auth Abstraction (`AuthUser`), đồng bộ với Clerk Auth hoặc Keycloak SSO, sử dụng `publicMetadata.tier` (`'F0'` | `'F1'` | `'F2'`) và `publicMetadata.referralCode` để phân quyền và xác định phân cấp người dùng.
+- **Quản lý Role & Metadata:** Xác thực qua tầng Auth Abstraction (`AuthUser`), đồng bộ với Native Go Auth (`auth-svc`) hoặc Keycloak SSO, sử dụng claims `tier` (`'F0'` | `'F1'` | `'F2'`) và `referralCode` để phân quyền và xác định phân cấp người dùng.
 
 ---
 
@@ -27,6 +27,26 @@ Hệ thống chia làm 3 phân cấp người dùng với quyền hạn hiển t
 - **F2 (User Cuối / Trader):** Không hiển thị sơ đồ phân cấp.
   - Xem được mã giới thiệu của tuyến trên, tổng Volume giao dịch, lợi nhuận cá nhân và **Bảng chi tiết transaction** của chính mình.
 
+#### 2.1. Client-Side RBAC Navigation Filtering
+
+Menu điều hướng (Sidebar, Header Nav, Cmd+K Bar) được lọc ngay tại client bằng hook `useFilteredNavGroups()` (`src/hooks/use-nav.ts`) dựa trên claim `tier` từ `useAppUser()`:
+
+```typescript
+// src/hooks/use-nav.ts - Ma trận quyền hạn theo Tier
+const TIER_PERMISSIONS: Record<string, string[]> = {
+  F0: [
+    'f0:set_rate_f1',
+    'f0:view_f1_list',
+    'f0:view_f1_volumes',
+    'f0:view_f2_list',
+    'f0:view_f2_volumes'
+  ],
+  F1: ['f1:set_rate_f2', 'f1:view_f2_list', 'f1:view_f2_volumes'],
+  F2: ['f2:view_own_volume']
+};
+```
+
+> **Nguyên tắc cốt lõi:** Lọc điều hướng ở Client là tầng trải nghiệm người dùng (UX layer, zero UI flash), không thay thế bảo mật server. Các Route Handler BFF và backend Go microservices luôn kiểm tra JWT token để thực thi phân quyền thật sự.
 ---
 
 ### 3. MÔ TẢ CHI TIẾT CÁC MÀN HÌNH VÀ LUỒNG THỰC THI (PAGES & FLOWS)
@@ -123,7 +143,7 @@ Quản lý thông tin bảo mật, liên kết ví nhận lợi nhuận và lu�
     - `bun run tenant:validate`: Kiểm tra tính hợp lệ của toàn bộ schema cấu hình tenant (`TenantConfig`).
 - **Tầng Auth Abstraction (`src/lib/auth/`):**
   - Chuẩn hóa thực thể người dùng `AuthUser` độc lập với nhà cung cấp xác thực (Provider-Agnostic).
-  - Adapter hỗ trợ Clerk Auth (`@clerk/nextjs`) và sẵn sàng mở rộng Keycloak SSO / Custom OAuth (`TenantAuthConfig`).
+  - Native Go Auth adapter qua cookie `httpOnly` (`zentrix_access_token`) và sẵn sàng mở rộng Keycloak SSO / Custom OAuth (`TenantAuthConfig`).
   - Hooks chuẩn hóa: `useAppUser()` và `useAppAuth()` cung cấp metadata người dùng, phân cấp `tier`, và mã giới thiệu `referralCode`.
 - **Styling & Components:** Tailwind CSS v4 (`@import 'tailwindcss'`), `@tailwindcss/postcss`, shadcn/ui (Radix UI primitives), Tabler Icons (`@tabler/icons-react` & registry `@/components/icons`).
 - **Charts & Visualization:** `recharts` (v2.15.4) cho biểu đồ phân tích và Affiliate Tree Directory cho quản lý cây phân cấp.
@@ -133,12 +153,12 @@ Quản lý thông tin bảo mật, liên kết ví nhận lợi nhuận và lu�
   - `zustand` v5 cho real-time state (`useExchangeRealtimeStore`).
   - `@tanstack/react-form` + `zod` v4 cho form management & validation.
 - **Proxy & i18n:**
-  - Next.js 16 `src/proxy.ts` tích hợp middleware xác thực Clerk và tự động thiết lập cookie ngôn ngữ `NEXT_LOCALE`.
+  - Next.js 16 `src/proxy.ts` tích hợp bảo vệ route qua cookie `zentrix_access_token` và tự động thiết lập cookie ngôn ngữ `NEXT_LOCALE`.
   - `next-intl` v4 cho đa ngôn ngữ (Tiếng Việt `vi` mặc định, Tiếng Anh `en`).
 - **Service Layer Architecture:**
   - Base Service `BaseService` (`src/lib/services/base.service.ts`) xử lý HTTP requests với cơ chế **Smart Mock Fallbacks** khi Backend API offline.
-  - Feature Services: `authService`, `brokerService`, `overviewService`.
-  - API Gateway Proxy (`src/lib/gateway/genericProxy.ts` & `src/app/api/`) hỗ trợ BFF pattern.
+  - Feature Services: `authService`, `brokerService`, `overviewService`, `walletService`, `payoutService`.
+  - API Gateway Proxy (`src/lib/gateway/generic-proxy.ts` & `src/app/api/`) hỗ trợ BFF pattern.
 - **Monitoring:** `@sentry/nextjs` v10 cho giám sát lỗi production.
 
 ---

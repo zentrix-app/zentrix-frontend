@@ -139,7 +139,6 @@ The project follows a feature-based folder structure designed for scalability in
     ├── theme.css          # Theme imports
     └── themes/            # Individual theme files
 
-DESIGN.md                  # Design system tokens and UI source of truth
 Dockerfile                 # Node.js production Dockerfile
 Dockerfile.bun             # Bun production Dockerfile
 .dockerignore              # Docker build exclusions

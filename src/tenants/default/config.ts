@@ -25,6 +25,6 @@ export const defaultConfig: TenantConfig = {
     authRequirement: 'uid_only'
   },
   auth: {
-    provider: 'clerk'
+    provider: 'native'
   }
 };

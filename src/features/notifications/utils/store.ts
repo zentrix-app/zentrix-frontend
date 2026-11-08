@@ -10,6 +10,94 @@ export type Notification = {
   createdAt: string;
   actions?: NotificationAction[];
 };
+export type KafkaNotificationTopic =
+  | 'broker.rebate-events'
+  | 'withdrawals-requested'
+  | 'withdrawals-status-updated'
+  | 'notification-events';
+
+export type NotificationChannel = 'email' | 'telegram' | 'push';
+
+export type KafkaNotificationPayload = {
+  topic: KafkaNotificationTopic;
+  eventId: string;
+  recipientId: string;
+  title: string;
+  message: string;
+  channel?: NotificationChannel;
+  metadata?: Record<string, unknown>;
+  timestamp?: string;
+};
+
+export function mapKafkaEventToNotification(
+  event: KafkaNotificationPayload
+): Omit<Notification, 'status'> {
+  const createdAt = event.timestamp || new Date().toISOString();
+  const baseId = event.eventId || `kafka-${Date.now()}`;
+
+  switch (event.topic) {
+    case 'broker.rebate-events':
+      return {
+        id: baseId,
+        title: event.title || 'Hoa hồng mới nhận được',
+        body: event.message,
+        createdAt,
+        actions: [
+          {
+            id: 'view-exchange',
+            label: 'Xem hoa hồng',
+            type: 'redirect',
+            style: 'primary'
+          }
+        ]
+      };
+
+    case 'withdrawals-requested':
+      return {
+        id: baseId,
+        title: event.title || 'Yêu cầu rút tiền đang chờ xử lý',
+        body: event.message,
+        createdAt,
+        actions: [
+          {
+            id: 'view-settings',
+            label: 'Xem lịch sử rút',
+            type: 'redirect',
+            style: 'default'
+          }
+        ]
+      };
+
+    case 'withdrawals-status-updated': {
+      const isConfirmed = event.metadata?.status === 'CONFIRMED';
+      return {
+        id: baseId,
+        title:
+          event.title ||
+          (isConfirmed ? 'Giải ngân thành công (On-Chain)' : 'Cập nhật trạng thái rút tiền'),
+        body: event.message,
+        createdAt,
+        actions: [
+          {
+            id: 'view-settings',
+            label: 'Kiểm tra TxHash',
+            type: 'redirect',
+            style: 'primary'
+          }
+        ]
+      };
+    }
+
+    case 'notification-events':
+    default:
+      return {
+        id: baseId,
+        title: event.title || 'Thông báo hệ thống',
+        body: event.message,
+        createdAt
+      };
+  }
+}
 
 type NotificationState = {
   notifications: Notification[];
@@ -18,6 +106,7 @@ type NotificationState = {
   removeNotification: (id: string) => void;
   addNotification: (notification: Omit<Notification, 'status'>) => void;
   unreadCount: () => number;
+  receiveKafkaEvent: (event: KafkaNotificationPayload) => void;
 };
 
 const mockNotifications: Notification[] = [
@@ -129,7 +218,11 @@ export const useNotificationStore = create<NotificationState>()(
         notifications: [{ ...notification, status: 'unread' as const }, ...state.notifications]
       })),
 
-    unreadCount: () => get().notifications.filter((n) => n.status === 'unread').length
+    unreadCount: () => get().notifications.filter((n) => n.status === 'unread').length,
+    receiveKafkaEvent: (event) => {
+      const notification = mapKafkaEventToNotification(event);
+      get().addNotification(notification);
+    }
   })
   //   ,
   //   { name: 'notifications' }

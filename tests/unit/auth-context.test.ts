@@ -5,13 +5,12 @@ import {
   AuthProvider,
   useAuthContext,
   AuthContext,
+  AuthContextType,
   useAppUser,
   useAppAuth,
   AppUserHookResult,
   AppAuthHookResult,
   AuthUser,
-  LoginRequestPayload,
-  RegisterRequestPayload,
   mapBackendUserToAuthUser,
   normalizeTier
 } from '@/lib/auth';
@@ -52,6 +51,10 @@ mock.module('sonner', () => ({
 
 describe('Auth Context & Hooks', () => {
   const originalFetch = globalThis.fetch;
+
+  function mockFetch(handler: () => Promise<Response>) {
+    globalThis.fetch = mock(handler) as unknown as typeof fetch;
+  }
 
   beforeEach(() => {
     pushedRoutes.length = 0;
@@ -121,7 +124,7 @@ describe('Auth Context & Hooks', () => {
         status: 'active'
       };
 
-      globalThis.fetch = mock(async () => {
+      mockFetch(async () => {
         return new Response(
           JSON.stringify({
             success: true,
@@ -146,7 +149,7 @@ describe('Auth Context & Hooks', () => {
     it('login: handles failed login with error message and returns false', async () => {
       const auth = extractContextMethods();
 
-      globalThis.fetch = mock(async () => {
+      mockFetch(async () => {
         return new Response(
           JSON.stringify({
             success: false,
@@ -171,7 +174,7 @@ describe('Auth Context & Hooks', () => {
     it('login: handles network exception gracefully and returns false', async () => {
       const auth = extractContextMethods();
 
-      globalThis.fetch = mock(async () => {
+      mockFetch(async () => {
         throw new Error('Network timeout');
       });
 
@@ -198,7 +201,7 @@ describe('Auth Context & Hooks', () => {
         referralStatus: 'linked'
       };
 
-      globalThis.fetch = mock(async () => {
+      mockFetch(async () => {
         return new Response(
           JSON.stringify({
             success: true,
@@ -225,7 +228,7 @@ describe('Auth Context & Hooks', () => {
     it('register: handles failed registration and displays error toast', async () => {
       const auth = extractContextMethods();
 
-      globalThis.fetch = mock(async () => {
+      mockFetch(async () => {
         return new Response(
           JSON.stringify({
             success: false,
@@ -250,7 +253,7 @@ describe('Auth Context & Hooks', () => {
     it('register: handles network exception during registration', async () => {
       const auth = extractContextMethods();
 
-      globalThis.fetch = mock(async () => {
+      mockFetch(async () => {
         throw new Error('Connection refused');
       });
 
@@ -269,7 +272,7 @@ describe('Auth Context & Hooks', () => {
     it('logout: clears user session, calls toast success, and redirects to sign-in', async () => {
       const auth = extractContextMethods();
 
-      globalThis.fetch = mock(async () => {
+      mockFetch(async () => {
         return new Response(JSON.stringify({ success: true }), {
           status: 200,
           headers: { 'Content-Type': 'application/json' }
@@ -292,7 +295,7 @@ describe('Auth Context & Hooks', () => {
         status: 'active'
       };
 
-      globalThis.fetch = mock(async () => {
+      mockFetch(async () => {
         return new Response(
           JSON.stringify({
             success: true,
@@ -308,41 +311,51 @@ describe('Auth Context & Hooks', () => {
   });
 
   describe('useAppUser & useAppAuth Hook Integrations', () => {
-    it('useAppUser properly extracts user state inside AuthProvider', () => {
-      let appUserResult: AppUserHookResult | null = null;
+    function extractAppUser(): AppUserHookResult {
+      let captured: AppUserHookResult | null = null;
       function AppUserConsumer() {
-        appUserResult = useAppUser();
+        captured = useAppUser();
         return React.createElement('span', null, 'user');
       }
-
       ReactDOMServer.renderToString(
         React.createElement(AuthProvider, null, React.createElement(AppUserConsumer))
       );
+      if (!captured) {
+        throw new Error('Failed to capture AppUser');
+      }
+      return captured;
+    }
 
-      expect(appUserResult).not.toBeNull();
-      expect(appUserResult?.isLoaded).toBeDefined();
-      expect(appUserResult?.isSignedIn).toBeDefined();
-    });
-
-    it('useAppAuth properly extracts auth methods and user state inside AuthProvider', () => {
-      let appAuthResult: AppAuthHookResult | null = null;
+    function extractAppAuth(): AppAuthHookResult {
+      let captured: AppAuthHookResult | null = null;
       function AppAuthConsumer() {
-        appAuthResult = useAppAuth();
+        captured = useAppAuth();
         return React.createElement('span', null, 'auth');
       }
-
       ReactDOMServer.renderToString(
         React.createElement(AuthProvider, null, React.createElement(AppAuthConsumer))
       );
+      if (!captured) {
+        throw new Error('Failed to capture AppAuth');
+      }
+      return captured;
+    }
 
-      expect(appAuthResult).not.toBeNull();
-      expect(typeof appAuthResult?.login).toBe('function');
-      expect(typeof appAuthResult?.register).toBe('function');
-      expect(typeof appAuthResult?.logout).toBe('function');
-      expect(typeof appAuthResult?.signOut).toBe('function');
-      expect(appAuthResult?.signOut).toBe(appAuthResult?.logout);
-      expect(appAuthResult?.isLoaded).toBeDefined();
-      expect(appAuthResult?.isSignedIn).toBeDefined();
+    it('useAppUser properly extracts user state inside AuthProvider', () => {
+      const appUserResult = extractAppUser();
+      expect(appUserResult.isLoaded).toBeDefined();
+      expect(appUserResult.isSignedIn).toBeDefined();
+    });
+
+    it('useAppAuth properly extracts auth methods and user state inside AuthProvider', () => {
+      const appAuthResult = extractAppAuth();
+      expect(typeof appAuthResult.login).toBe('function');
+      expect(typeof appAuthResult.register).toBe('function');
+      expect(typeof appAuthResult.logout).toBe('function');
+      expect(typeof appAuthResult.signOut).toBe('function');
+      expect(appAuthResult.signOut).toBe(appAuthResult.logout);
+      expect(appAuthResult.isLoaded).toBeDefined();
+      expect(appAuthResult.isSignedIn).toBeDefined();
     });
   });
 });

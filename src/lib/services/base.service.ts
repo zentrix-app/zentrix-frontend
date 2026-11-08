@@ -33,8 +33,12 @@ export interface ServiceInterceptors {
  */
 function buildUrl(baseUrl: string, endpoint: string, params?: Record<string, unknown>): string {
   const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
-  const fullUrl = `${baseUrl}${cleanEndpoint}`;
+  let fullUrl = `${baseUrl}${cleanEndpoint}`;
 
+  if (typeof window === 'undefined' && fullUrl.startsWith('/')) {
+    const host = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+    fullUrl = `${host}${fullUrl}`;
+  }
   if (!params || Object.keys(params).length === 0) {
     return fullUrl;
   }
@@ -103,7 +107,11 @@ export class BaseService {
     return json as T;
   }
 
-  protected async request<T>(endpoint: string, options?: RequestOptions): Promise<T> {
+  protected async request<T>(
+    endpoint: string,
+    options?: RequestOptions,
+    isRetry: boolean = false
+  ): Promise<T> {
     const url = buildUrl(this.baseURL, endpoint, options?.params);
 
     const res = await fetch(url, {
@@ -114,6 +122,22 @@ export class BaseService {
       signal: options?.signal,
       ...options
     });
+
+    if (
+      res.status === 401 &&
+      !isRetry &&
+      typeof window !== 'undefined' &&
+      !url.includes('/api/auth/')
+    ) {
+      try {
+        const refreshRes = await fetch('/api/auth/refresh', { method: 'POST' });
+        if (refreshRes.ok) {
+          return this.request<T>(endpoint, options, true);
+        }
+      } catch {
+        // Fall through to handleResponse
+      }
+    }
 
     return this.handleResponse<T>(res);
   }

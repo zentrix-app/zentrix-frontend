@@ -5,17 +5,15 @@ This is a Next.js 16 + shadcn/ui admin dashboard starter kit.
 ## Key References
 
 - **[AGENTS.md](./AGENTS.md)** — Full project overview, tech stack, structure, conventions, data fetching patterns, deployment
-- **[docs/forms.md](./docs/forms.md)** — Form system: TanStack Form + Zod, composable fields, validation, multi-step, sheet/dialog forms
-- **[docs/themes.md](./docs/themes.md)** — Theme system: OKLCH colors, adding themes, font config
-- **[docs/nav-rbac.md](./docs/nav-rbac.md)** — Navigation RBAC: client-side access control based on user tiers
-- **[docs/clerk_setup.md](./docs/clerk_setup.md)** — Clerk auth setup: basic authentication and environment variables
+- **[docs/spec.md](./docs/spec.md)** — System Requirements Specification (SRS), White-label multi-tenant & Client RBAC
+- **[docs/api-architecture.md](./docs/api-architecture.md)** — BFF API Gateway, Microservice Forwarding, Web Streams SSE & Service Layer
 
 ## Critical Conventions
 
 - **React Query** for all data fetching — `void prefetchQuery()` on server + `useSuspenseQuery` on client (standard TanStack pattern), `useMutation` for forms, `HydrationBoundary` + `dehydrate` for hydration, `<Suspense fallback>` for streaming
 - **API layer** per feature — `api/types.ts` → `api/service.ts` → `api/queries.ts`; queries use key factories (`entityKeys.all/list/detail`); components import from service and queries, never from mock APIs directly
 - **i18n & Multi-Language** — `next-intl` with cookie-based locale resolution (`NEXT_LOCALE`), dictionaries in `src/locales/{vi,en}.json`, default locale `vi`, switch via `<LanguageSwitcher />` in header
-- **Next.js 16 Middleware & Proxy** — uses `src/proxy.ts` (combining Clerk auth & `NEXT_LOCALE` cookie detection); do not create `middleware.ts`
+- **Next.js 16 Middleware & Proxy** — uses `src/proxy.ts` (combining native Go auth `zentrix_access_token` & `NEXT_LOCALE` cookie detection); do not create `middleware.ts`
 - **nuqs** for URL search params — `searchParamsCache` on server, `useQueryStates` on client, use `getSortingStateParser` for sort (same parser as `useDataTable`)
 - **Icons** — only import from `@/components/icons`, never from `@tabler/icons-react` directly
 - **Forms** — use `useAppForm` + `useFormFields<T>()` from `@/components/ui/tanstack-form`

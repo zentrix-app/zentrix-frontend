@@ -25,7 +25,7 @@ export interface TenantExchangeConfig {
 }
 
 export interface TenantAuthConfig {
-  provider: 'clerk' | 'keycloak';
+  provider: 'native' | 'keycloak';
   keycloak?: {
     realm: string;
     clientId: string;
