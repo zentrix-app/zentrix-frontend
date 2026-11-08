@@ -16,6 +16,9 @@ import { AddPayoutWalletModal } from '@/features/wallet/components/add-payout-wa
 import { WithdrawalModal } from '@/features/wallet/components/withdrawal-modal';
 import { EVM_ADDRESS_REGEX } from '@/features/wallet/schemas';
 import { toast } from 'sonner';
+import { AdminHotWalletCard } from '@/features/payout/components/admin-hot-wallet-card';
+import { PayoutStatusBadge } from '@/features/payout/components/payout-status-badge';
+import { TxHashLink } from '@/features/payout/components/tx-hash-link';
 
 function formatCurrency(val: number) {
   return new Intl.NumberFormat('en-US', {
@@ -23,11 +26,6 @@ function formatCurrency(val: number) {
     currency: 'USD',
     maximumFractionDigits: 2
   }).format(val);
-}
-
-function truncateHash(hash?: string) {
-  if (!hash) return 'N/A';
-  return `${hash.slice(0, 6)}...${hash.slice(-4)}`;
 }
 
 export function SettingClient() {
@@ -38,6 +36,11 @@ export function SettingClient() {
 
   const availableBalance = balances?.availableBalance ?? 0;
   const pendingBalance = balances?.pendingBalance ?? 0;
+
+  const failedWithdrawals = React.useMemo(
+    () => history.filter((r) => r.status === 'FAILED'),
+    [history]
+  );
 
   // --- Left Column States & Mutations ---
   const defaultWallet = wallets.find((w) => w.isDefault) || wallets[0];
@@ -150,18 +153,15 @@ export function SettingClient() {
     }
   };
 
-  const handleCopyHash = (hash?: string) => {
-    if (!hash) return;
-    navigator.clipboard.writeText(hash);
-    toast.success('Đã sao chép mã giao dịch (TxHash)!');
-  };
-
   return (
     <PageContainer
       pageTitle='Cấu Hình Tài Khoản & Tài Chính'
       pageDescription='Cài đặt phân mục ví rút hoa hồng tự động, xác minh mã kiểm soát OTP và thanh khoản.'
     >
       <div className='w-full space-y-6 animate-in fade-in duration-300 select-none text-sm'>
+        {/* Admin / F0 Hot Wallet Liquidity Monitor */}
+        <AdminHotWalletCard failedWithdrawals={failedWithdrawals} />
+
         {/* Main Grid Layout (5-7 Column Ratio) */}
         <div className='grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch'>
           {/* ================= LEFT COLUMN (lg:col-span-5) ================= */}
@@ -455,62 +455,13 @@ export function SettingClient() {
                       </div>
 
                       {/* Segment B: On-chain TxHash & Explorer Actions */}
-                      <div className='flex-1 flex items-center justify-center gap-2 min-w-0'>
-                        {record.txHash && (
-                          <div className='flex items-center gap-1.5 bg-muted/20 border border-border/40 px-3 py-1 rounded-xl hover:border-border/70 hover:bg-muted/30 transition-all text-sm shrink-0 shadow-sm'>
-                            <span className='font-mono text-muted-foreground font-semibold'>
-                              Hash:{' '}
-                              <span className='text-foreground font-bold'>
-                                {truncateHash(record.txHash)}
-                              </span>
-                            </span>
-
-                            {/* Copy quick action */}
-                            <button
-                              onClick={() => handleCopyHash(record.txHash)}
-                              title='Sao chép mã giao dịch'
-                              className='p-0.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded transition-all shrink-0'
-                            >
-                              <Icons.copy className='size-4' />
-                            </button>
-
-                            {/* Block Explorer action */}
-                            <a
-                              href={`https://etherscan.io/tx/${record.txHash}`}
-                              target='_blank'
-                              rel='noopener noreferrer'
-                              title='Xem chi tiết trên Explorer'
-                              className='p-0.5 text-blue-400 hover:text-blue-300 hover:bg-muted rounded transition-all shrink-0'
-                            >
-                              <Icons.externalLink className='size-4' />
-                            </a>
-                          </div>
-                        )}
+                      <div className='flex-1 flex items-center justify-center min-w-0'>
+                        {record.txHash && <TxHashLink hash={record.txHash} />}
                       </div>
 
                       {/* Segment C: Status Badge */}
                       <div className='shrink-0 flex items-center justify-end'>
-                        {record.status === 'CONFIRMED' ? (
-                          <span className='px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-black uppercase tracking-wider shadow-sm flex items-center gap-1.5 leading-none shrink-0'>
-                            <Icons.shieldCheck className='size-3.5 shrink-0' />
-                            Thành công
-                          </span>
-                        ) : record.status === 'BROADCAST' ? (
-                          <span className='px-3 py-1.5 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-black uppercase tracking-wider flex items-center gap-1.5 shadow-sm animate-pulse leading-none shrink-0'>
-                            <Icons.clock className='size-3.5 shrink-0' />
-                            Đang xử lý
-                          </span>
-                        ) : record.status === 'FAILED' ? (
-                          <span className='px-3 py-1.5 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-xs font-black uppercase tracking-wider flex items-center gap-1.5 shadow-sm leading-none shrink-0'>
-                            <Icons.alertCircle className='size-3.5 shrink-0' />
-                            Thất bại
-                          </span>
-                        ) : (
-                          <span className='px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-black uppercase tracking-wider flex items-center gap-1.5 shadow-sm leading-none shrink-0'>
-                            <Icons.clock className='size-3.5 shrink-0' />
-                            Chờ duyệt
-                          </span>
-                        )}
+                        <PayoutStatusBadge status={record.status} />
                       </div>
                     </div>
                   ))
