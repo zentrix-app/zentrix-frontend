@@ -1,7 +1,7 @@
 import { BaseService } from './base.service';
-// ---------- Types ----------
+import type { UserTier } from '@/lib/auth/types';
 
-export type UserTier = 'f0' | 'f1' | 'f2';
+export type { UserTier };
 
 export interface AuthUserProfile {
   userId: string;
@@ -47,7 +47,7 @@ export class AuthService extends BaseService {
         email: 'master_f0@zentrix.io',
         walletAddress: '0x71C...3902',
         walletStatus: 'active',
-        tier: 'f0'
+        tier: 'F0'
       };
     }
   }

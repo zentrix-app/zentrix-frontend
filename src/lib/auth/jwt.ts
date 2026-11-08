@@ -23,6 +23,10 @@ export function decodeTokenClaims(token: string | undefined | null): ZentrixToke
     return null;
   }
 }
+export function isTokenExpired(claims: ZentrixTokenClaims | null): boolean {
+  if (!claims?.exp) return false;
+  return claims.exp <= Math.floor(Date.now() / 1000);
+}
 
 export function isAdminToken(claims: ZentrixTokenClaims | null): boolean {
   return !!claims?.token_type?.startsWith('admin');

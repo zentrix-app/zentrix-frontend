@@ -1,7 +1,6 @@
 'use client';
 
 import { Icons } from '@/components/icons';
-import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -38,10 +37,10 @@ export function NotificationCenter() {
       </PopoverTrigger>
       <PopoverContent align='end' className='w-[calc(100vw-2rem)] p-0 sm:w-[380px]' sideOffset={8}>
         <div className='flex items-center justify-between px-4 py-3'>
-          <Link href='/dashboard/notifications' className='group flex items-center gap-1'>
-            <h4 className='text-sm font-semibold group-hover:underline'>Notifications</h4>
-            <Icons.chevronRight className='text-muted-foreground h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5' />
-          </Link>
+          <div className='flex items-center gap-1.5'>
+            <Icons.notification className='text-muted-foreground h-4 w-4' />
+            <h4 className='text-sm font-semibold'>Thông Báo</h4>
+          </div>
           <div className='flex items-center gap-2'>
             {count > 0 && (
               <span className='bg-muted text-muted-foreground rounded-full px-2 py-0.5 text-xs'>

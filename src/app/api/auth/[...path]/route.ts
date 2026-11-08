@@ -5,6 +5,7 @@ import { AuthTokenBackendResponse, AuthUser, BackendProfileDto } from '@/lib/aut
 import {
   decodeTokenClaims,
   isAdminToken,
+  isTokenExpired,
   secondsUntilExpiry,
   subjectFromClaims,
   tierFromClaims,
@@ -221,7 +222,7 @@ export async function GET(
 
   if (action === 'me') {
     const claims = decodeTokenClaims(req.cookies.get(ACCESS_COOKIE)?.value);
-    if (!claims) {
+    if (!claims || isTokenExpired(claims)) {
       return errorResponse('Unauthenticated', 401, 'UNAUTHORIZED');
     }
 

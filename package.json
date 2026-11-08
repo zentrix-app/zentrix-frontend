@@ -8,8 +8,9 @@
   },
   "scripts": {
     "dev": "node scripts/postinstall.js 2>/dev/null; next dev",
-    "build": "next build",
+    "build": "node node_modules/.bin/next build",
     "start": "next start",
+    "test": "bun test",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix && bun format",
     "lint:strict": "oxlint --deny-warnings",

@@ -69,7 +69,7 @@ Tầng Gateway được đặt tại `src/lib/gateway/` và được ánh xạ v
 
 ### 2.1. Cấu trúc thư mục Gateway
 
-```
+````
 src/
 ├── lib/
 │   └── gateway/
@@ -254,7 +254,7 @@ export function createProxyHandler(config: ServiceConfig): ProxyRouteHandler {
     }
   };
 }
-```
+````
 
 ---
 

@@ -11,17 +11,11 @@ export default function OverViewLayout({
   bar_stats: React.ReactNode;
 }) {
   return (
-    <PageContainer>
+    <PageContainer
+      pageTitle='Thống Kê'
+      pageDescription='Tổng quan hiệu suất giao dịch và hoa hồng đối tác'
+    >
       <div className='flex flex-1 flex-col space-y-6'>
-        <div className='flex items-center justify-between'>
-          <div className='space-y-1'>
-            <h2 className='text-2xl font-bold tracking-tight'>Thống Kê</h2>
-          </div>
-          <div className='flex items-center gap-2 text-sm text-muted-foreground'>
-            <span>Cập nhật lúc: {new Date().toLocaleTimeString()}</span>
-          </div>
-        </div>
-
         <div className='grid grid-cols-1 gap-6 lg:grid-cols-7'>
           <div className='col-span-1 flex flex-col gap-6 lg:col-span-5'>
             <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4'>

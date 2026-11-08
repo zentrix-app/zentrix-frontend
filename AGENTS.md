@@ -58,11 +58,11 @@ The project follows a feature-based folder structure designed for scalability in
 - Client-side `useQuery` + nuqs `shallow: true` for tables (no RSC round-trips on pagination/filter)
 - `useMutation` + `invalidateQueries` for form submissions
 - Query client singleton in `src/lib/query-client.ts`
+
 ### Authentication & Authorization
 
 - Native Auth using backend-for-frontend (BFF) route handlers.
 - Client-side RBAC for navigation visibility.
-
 
 ### Data & APIs
 

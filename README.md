@@ -62,15 +62,16 @@ This automatically generates:
 
 Every tenant defines design tokens in `theme.css` using the `oklch(L C H)` color format for both light (`:root`) and dark (`.dark`) modes:
 
-| CSS Variable | Role / Usage |
-| :--- | :--- |
-| `--primary` | Main brand accent color for primary buttons, active tabs, highlighted borders |
-| `--primary-foreground` | High-contrast text/icon color layered over `--primary` |
-| `--ring` | Focus ring color for inputs, dropdowns, and interactive elements |
-| `--sidebar-primary` | Accent color for active navigation items in the sidebar |
-| `--sidebar-primary-foreground` | Text and icon color for active sidebar items |
+| CSS Variable                   | Role / Usage                                                                  |
+| :----------------------------- | :---------------------------------------------------------------------------- |
+| `--primary`                    | Main brand accent color for primary buttons, active tabs, highlighted borders |
+| `--primary-foreground`         | High-contrast text/icon color layered over `--primary`                        |
+| `--ring`                       | Focus ring color for inputs, dropdowns, and interactive elements              |
+| `--sidebar-primary`            | Accent color for active navigation items in the sidebar                       |
+| `--sidebar-primary-foreground` | Text and icon color for active sidebar items                                  |
 
 After creating, register the tenant in `src/config/current-tenant.ts` under `TENANTS_MAP`.
+
 ### 3. Validate Tenant Configurations
 
 To verify that all tenant configurations satisfy the TypeScript schema:

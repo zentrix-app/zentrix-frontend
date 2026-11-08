@@ -54,7 +54,7 @@ export class OverviewService {
       return {
         userId: 'user-001-f0',
         email: 'master_f0@zentrix.io',
-        tier: 'f0',
+        tier: 'F0',
         rebateRate: 0.45,
         walletAddress: '0x71C...3902',
         walletStatus: 'active',
@@ -94,7 +94,7 @@ export class OverviewService {
       return {
         userId: 'user-001-f0',
         exchangeUid,
-        tier: 'f0',
+        tier: 'F0',
         isIdempotent: true
       };
     }

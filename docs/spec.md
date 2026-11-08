@@ -47,6 +47,7 @@ const TIER_PERMISSIONS: Record<string, string[]> = {
 ```
 
 > **Nguyên tắc cốt lõi:** Lọc điều hướng ở Client là tầng trải nghiệm người dùng (UX layer, zero UI flash), không thay thế bảo mật server. Các Route Handler BFF và backend Go microservices luôn kiểm tra JWT token để thực thi phân quyền thật sự.
+
 ---
 
 ### 3. MÔ TẢ CHI TIẾT CÁC MÀN HÌNH VÀ LUỒNG THỰC THI (PAGES & FLOWS)

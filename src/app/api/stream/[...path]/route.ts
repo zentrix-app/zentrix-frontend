@@ -12,6 +12,26 @@ export async function GET(
   }
 
   const { path } = await context.params;
+  if (
+    path &&
+    path.some((seg) => {
+      const raw = seg.toLowerCase();
+      if (raw.includes('..') || raw.includes('%2e') || raw.includes('/') || raw.includes('\\')) {
+        return true;
+      }
+      try {
+        const decoded = decodeURIComponent(seg).toLowerCase();
+        if (decoded.includes('..') || decoded.includes('/') || decoded.includes('\\')) {
+          return true;
+        }
+      } catch {
+        return true;
+      }
+      return false;
+    })
+  ) {
+    return errorResponse('Invalid path segment', 400, 'BAD_REQUEST');
+  }
   const pathStr = path ? path.join('/') : '';
   const searchParams = req.nextUrl.searchParams.toString();
 
@@ -57,10 +77,9 @@ export async function GET(
             if (done) break;
             controller.enqueue(value);
           }
+          controller.close();
         } catch (err) {
           controller.error(err);
-        } finally {
-          controller.close();
         }
       }
     });

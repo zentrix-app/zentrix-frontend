@@ -7,7 +7,7 @@ import { cookies } from 'next/headers';
 
 export const metadata: Metadata = {
   title: 'Dashboard',
-  description: 'Analyist your rebate',
+  description: 'Analyze your rebate and affiliate performance',
   robots: {
     index: false,
     follow: false

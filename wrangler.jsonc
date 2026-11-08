@@ -3,10 +3,7 @@
   "name": "zentrix-admin-dashboard",
   "main": ".open-next/worker.js",
   "compatibility_date": "2024-12-30",
-  "compatibility_flags": [
-    "nodejs_compat",
-    "global_fetch_strictly_public"
-  ],
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
@@ -38,7 +35,10 @@
           "binding": "WORKER_SELF_REFERENCE",
           "service": "zentrix-admin-dashboard-staging"
         }
-      ]
+      ],
+      "images": {
+        "binding": "IMAGES"
+      }
     },
     "production": {
       "name": "zentrix-admin-dashboard-production",
@@ -57,7 +57,10 @@
           "binding": "WORKER_SELF_REFERENCE",
           "service": "zentrix-admin-dashboard-production"
         }
-      ]
+      ],
+      "images": {
+        "binding": "IMAGES"
+      }
     }
   }
 }
