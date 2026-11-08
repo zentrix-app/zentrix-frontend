@@ -5,9 +5,8 @@ This is a Next.js 16 + shadcn/ui admin dashboard starter kit.
 ## Key References
 
 - **[AGENTS.md](./AGENTS.md)** — Full project overview, tech stack, structure, conventions, data fetching patterns, deployment
-- **[docs/forms.md](./docs/forms.md)** — Form system: TanStack Form + Zod, composable fields, validation, multi-step, sheet/dialog forms
-- **[docs/themes.md](./docs/themes.md)** — Theme system: OKLCH colors, adding themes, font config
-- **[docs/nav-rbac.md](./docs/nav-rbac.md)** — Navigation RBAC: client-side access control based on user tiers
+- **[docs/spec.md](./docs/spec.md)** — System Requirements Specification (SRS), White-label multi-tenant & Client RBAC
+- **[docs/api-architecture.md](./docs/api-architecture.md)** — BFF API Gateway, Microservice Forwarding, Web Streams SSE & Service Layer
 
 ## Critical Conventions
 

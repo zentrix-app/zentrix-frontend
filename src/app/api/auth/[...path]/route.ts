@@ -56,9 +56,14 @@ export function clearAuthCookies(res: NextResponse) {
 }
 
 async function postJson(url: string, payload: unknown) {
+  const headers = new Headers({ 'Content-Type': 'application/json' });
+  const config = SERVICE_CONFIGS.AUTH;
+  if (config.apiKeyHeader && config.apiKey) {
+    headers.set(config.apiKeyHeader, config.apiKey);
+  }
   const res = await fetch(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers,
     body: JSON.stringify(payload)
   });
   const json = await res.json().catch(() => null);
@@ -74,8 +79,13 @@ function readTokens(json: unknown): AuthTokenBackendResponse | null {
 // Admin tokens are rejected by auth-svc /me, so only users get a backend profile.
 async function fetchUserProfile(accessToken: string): Promise<BackendProfileDto | null> {
   try {
+    const headers = new Headers({ Authorization: `Bearer ${accessToken}` });
+    const config = SERVICE_CONFIGS.AUTH;
+    if (config.apiKeyHeader && config.apiKey) {
+      headers.set(config.apiKeyHeader, config.apiKey);
+    }
     const res = await fetch(`${BACKEND_AUTH_BASE}/me`, {
-      headers: { Authorization: `Bearer ${accessToken}` }
+      headers
     });
     if (!res.ok) return null;
     const json = await res.json().catch(() => null);

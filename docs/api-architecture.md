@@ -25,7 +25,7 @@ flowchart TD
     end
 
     subgraph BFFGateway["Next.js API Gateway Layer (BFF Proxy)"]
-        Route["Next.js Route Handlers\nsrc/app/api/[...path]/route.ts\nsrc/app/api/auth/[...path]/route.ts\nsrc/app/api/broker/[...path]/route.ts\nsrc/app/api/wallet/[...path]/route.ts\nsrc/app/api/payout/[...path]/route.ts\nsrc/app/api/notifications/[...path]/route.ts"]
+        Route["Next.js Route Handlers\nsrc/app/api/auth/[...path]/route.ts\nsrc/app/api/broker/[...path]/route.ts\nsrc/app/api/analytics/[...path]/route.ts\nsrc/app/api/wallet/[...path]/route.ts\nsrc/app/api/payout/[...path]/route.ts"]
         StreamRoute["Stream Route Handler\nsrc/app/api/stream/[...path]/route.ts"]
         ProxyEngine["generic-proxy.ts\n(createProxyHandler)"]
         Registry["constants.ts\n(SERVICE_CONFIGS)"]
@@ -43,14 +43,14 @@ flowchart TD
         WalletMS["Wallet & Payout-Wallet Service\n(WALLET_SERVICE_URL / :8082)"]
         BrokerMS["Broker & Statement Service\n(BROKER_SERVICE_URL / :8083)"]
         PayoutMS["EVM On-Chain Payout Service\n(PAYOUT_SERVICE_URL / :8084)"]
-        NotifyMS["Notifications Service\n(NOTIFICATIONS_SERVICE_URL / :8085)"]
+        WalletMS["Wallet Service\n(WALLET_SERVICE_URL / :8082)"]
         StreamMS["Real-time Event Stream (SSE)\n(STREAM_SERVICE_URL)"]
 
     ProxyEngine -- "Forward with JWT & API Key" --> AuthMS
     ProxyEngine -- "Forward with JWT & API Key" --> WalletMS
     ProxyEngine -- "Forward with JWT & API Key" --> BrokerMS
     ProxyEngine -- "Forward with JWT & API Key" --> PayoutMS
-    ProxyEngine -- "Forward with JWT & API Key" --> NotifyMS
+    ProxyEngine -- "Forward with JWT & API Key" --> AnalyticsMS["Analytics Service\n(ANALYTICS_SERVICE_URL)"]
     StreamRoute -- "Direct Pipe Stream (No Buffering)" --> StreamMS
 ```
 
@@ -78,14 +78,12 @@ src/
 │       └── response.ts        # Helper đóng gói response chuẩn (successResponse, errorResponse)
 └── app/
     └── api/
-        ├── [...path]/route.ts              # Default fallback proxy route
-        ├── auth/[...path]/route.ts         # Auth & User microservice route
+        ├── auth/[...path]/route.ts         # Auth & User BFF session gateway route
         ├── broker/[...path]/route.ts       # Broker & Exchange microservice route
         ├── analytics/[...path]/route.ts    # Analytics & Reporting microservice route
-        ├── affiliate/[...path]/route.ts    # Affiliate Network microservice route
-        ├── notifications/[...path]/route.ts# Notifications & Alerts route
+        ├── wallet/[...path]/route.ts       # Wallet & Payout-Wallet microservice route
+        ├── payout/[...path]/route.ts       # EVM Payout microservice route
         └── stream/[...path]/route.ts       # Real-time SSE streaming route
-```
 
 ---
 
@@ -105,24 +103,12 @@ export interface ServiceConfig {
 const DEFAULT_BACKEND_URL = process.env.BACKEND_API_URL ?? 'http://localhost:3001';
 
 export const SERVICE_CONFIGS: Record<string, ServiceConfig> = {
-  DEFAULT: {
-    name: 'Default Fallback Service',
-    baseUrl: DEFAULT_BACKEND_URL,
-    prefix: '/api/v1'
-  },
   AUTH: {
     name: 'Auth & User Service',
     baseUrl: process.env.AUTH_SERVICE_URL ?? DEFAULT_BACKEND_URL,
     prefix: '/api/v1/auth',
     apiKeyHeader: 'X-Auth-API-Key',
     apiKey: process.env.AUTH_SERVICE_API_KEY
-  },
-  AFFILIATE: {
-    name: 'Affiliate Network Service',
-    baseUrl: process.env.AFFILIATE_SERVICE_URL ?? DEFAULT_BACKEND_URL,
-    prefix: '/api/v1/affiliate',
-    apiKeyHeader: 'X-Affiliate-API-Key',
-    apiKey: process.env.AFFILIATE_SERVICE_API_KEY
   },
   ANALYTICS: {
     name: 'Analytics & Reporting Service',
@@ -138,12 +124,19 @@ export const SERVICE_CONFIGS: Record<string, ServiceConfig> = {
     apiKeyHeader: 'X-Broker-API-Key',
     apiKey: process.env.BROKER_SERVICE_API_KEY
   },
-  NOTIFICATIONS: {
-    name: 'Notifications & Alerts Service',
-    baseUrl: process.env.NOTIFICATIONS_SERVICE_URL ?? DEFAULT_BACKEND_URL,
-    prefix: '/api/v1/notifications',
-    apiKeyHeader: 'X-Notifications-API-Key',
-    apiKey: process.env.NOTIFICATIONS_SERVICE_API_KEY
+  WALLET: {
+    name: 'Wallet & Payout-Wallet Service',
+    baseUrl: process.env.WALLET_SERVICE_URL ?? DEFAULT_BACKEND_URL,
+    prefix: '/api/v1/wallet',
+    apiKeyHeader: 'X-Wallet-API-Key',
+    apiKey: process.env.WALLET_SERVICE_API_KEY
+  },
+  PAYOUT: {
+    name: 'EVM Payout Service',
+    baseUrl: process.env.PAYOUT_SERVICE_URL ?? DEFAULT_BACKEND_URL,
+    prefix: '/api/v1/payouts',
+    apiKeyHeader: 'X-Payout-API-Key',
+    apiKey: process.env.PAYOUT_SERVICE_API_KEY
   },
   STREAM: {
     name: 'Real-time Event Stream Service',
@@ -153,7 +146,6 @@ export const SERVICE_CONFIGS: Record<string, ServiceConfig> = {
     apiKey: process.env.STREAM_SERVICE_API_KEY
   }
 };
-```
 
 ---
 
@@ -499,11 +491,10 @@ async getFeatureData(id: string): Promise<FeatureData> {
 
 #### 1. `AuthService` (`src/lib/services/auth.service.ts`)
 
-Quản lý xác thực người dùng, tích hợp Clerk session token exchange, lấy thông tin hồ sơ người dùng và quy trình liên kết ví EVM với OTP:
+Quản lý phiên xác thực người dùng, lấy thông tin hồ sơ người dùng và quy trình liên kết ví EVM qua mã OTP:
 
 - **Endpoint prefix:** `/api/auth`
 - **Các phương thức:**
-  - `loginWithClerkToken(clerkToken)`: Trao đổi session token của Clerk để lấy JWT backend (`accessToken`, `refreshToken`, `AuthUserProfile`).
   - `getMe()`: Lấy thông tin user hiện tại (`userId`, `email`, `walletAddress`, `walletStatus`, `tier`).
   - `requestWalletLink(walletAddress)`: Yêu cầu gửi mã OTP xác thực liên kết ví EVM.
   - `confirmWalletLink(walletAddress, code)`: Xác nhận mã OTP để kích hoạt ví nhận hoa hồng.
@@ -512,27 +503,6 @@ Quản lý xác thực người dùng, tích hợp Clerk session token exchange,
 export class AuthService extends BaseService {
   constructor() {
     super('/api/auth');
-  }
-
-  async loginWithClerkToken(clerkToken: string): Promise<LoginResponse> {
-    try {
-      return await this.post<LoginResponse>('/login', { clerkToken });
-    } catch (err) {
-      if (process.env.NODE_ENV === 'development') {
-        return {
-          accessToken: 'mock_jwt_access_token_zentrix_900s',
-          refreshToken: 'mock_jwt_refresh_token_zentrix',
-          user: {
-            userId: 'user-001-f0',
-            email: 'master_f0@zentrix.io',
-            walletAddress: '0x71C...3902',
-            walletStatus: 'active',
-            tier: 'f0'
-          }
-        };
-      }
-      throw err;
-    }
   }
 
   async getMe(): Promise<AuthUserProfile> {
@@ -548,7 +518,34 @@ export class AuthService extends BaseService {
       };
     }
   }
-  // ...
+
+  async requestWalletLink(walletAddress: string): Promise<WalletLinkRequestResponse> {
+    try {
+      return await this.post<WalletLinkRequestResponse>('/request-wallet-link', {
+        walletAddress
+      });
+    } catch {
+      const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+      return {
+        message: 'Mã xác thực OTP (6 chữ số) đã được gửi đến email của bạn!',
+        expiresAt
+      };
+    }
+  }
+
+  async confirmWalletLink(walletAddress: string, code: string): Promise<WalletLinkConfirmResponse> {
+    try {
+      return await this.post<WalletLinkConfirmResponse>('/confirm-wallet-link', {
+        walletAddress,
+        code
+      });
+    } catch {
+      return {
+        walletAddress,
+        walletStatus: 'active'
+      };
+    }
+  }
 }
 
 export const authService = new AuthService();

@@ -12,7 +12,7 @@ Zentrix is engineered as a **White-Label, Multi-Tenant Platform** where each bro
 
 - **Independent Tenant Builds:** Build and deploy standalone bundles per exchange domain (e.g. `binance.zentrix.io`, `okx.zentrix.io`) with zero cross-tenant code or asset leakage.
 - **Direct Exchange Flow:** The Exchange Manager page (`/dashboard/exchange-manager`) bypasses the selector and directly loads the current tenant's exchange details.
-- **Keycloak-Ready Authentication:** Abstracted auth layer (`src/lib/auth/`) currently using Clerk, designed for a zero-refactor migration to Keycloak OIDC.
+- **Native Go Auth (BFF):** Native Go Auth via Next.js 16 Route Handlers BFF and secure `httpOnly` cookies (`zentrix_access_token`, `zentrix_refresh_token`). Zero third-party auth vendor dependencies.
 
 ---
 
@@ -58,8 +58,19 @@ This automatically generates:
 - `src/tenants/bybit/theme.css` (Color variables)
 - `src/tenants/bybit/assets/` (Asset directory)
 
-After creating, register the tenant in `src/config/current-tenant.ts` under `TENANTS_MAP`.
+#### Core OKLCH Tokens (`theme.css`)
 
+Every tenant defines design tokens in `theme.css` using the `oklch(L C H)` color format for both light (`:root`) and dark (`.dark`) modes:
+
+| CSS Variable | Role / Usage |
+| :--- | :--- |
+| `--primary` | Main brand accent color for primary buttons, active tabs, highlighted borders |
+| `--primary-foreground` | High-contrast text/icon color layered over `--primary` |
+| `--ring` | Focus ring color for inputs, dropdowns, and interactive elements |
+| `--sidebar-primary` | Accent color for active navigation items in the sidebar |
+| `--sidebar-primary-foreground` | Text and icon color for active sidebar items |
+
+After creating, register the tenant in `src/config/current-tenant.ts` under `TENANTS_MAP`.
 ### 3. Validate Tenant Configurations
 
 To verify that all tenant configurations satisfy the TypeScript schema:
