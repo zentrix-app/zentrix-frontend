@@ -12,6 +12,61 @@ import {
 } from '@/app/api/auth/[...path]/route';
 import { AuthUser } from '@/lib/auth/types';
 
+const b64url = (v: unknown) => Buffer.from(JSON.stringify(v)).toString('base64url');
+
+// Unsigned JWT with the given payload (the BFF never verifies signatures).
+function fakeJwt(claims: Record<string, unknown>): string {
+  return `${b64url({ alg: 'RS256', typ: 'JWT' })}.${b64url(claims)}.sig`;
+}
+
+function setFetch(fn: (url: string | URL | Request, init?: RequestInit) => Promise<Response>) {
+  const fetchMock = mock(fn);
+  globalThis.fetch = fetchMock as unknown as typeof fetch;
+  return fetchMock;
+}
+
+const now = () => Math.floor(Date.now() / 1000);
+
+const adminAccess = fakeJwt({
+  admin_id: 'adm-uuid-1',
+  sub: 'adm-uuid-1',
+  role: 'SUPER_ADMIN',
+  token_type: 'admin_access',
+  exp: now() + 3600
+});
+const adminRefresh = fakeJwt({
+  admin_id: 'adm-uuid-1',
+  role: 'SUPER_ADMIN',
+  token_type: 'admin_refresh',
+  exp: now() + 7 * 24 * 3600
+});
+const userAccess = fakeJwt({
+  user_id: 42,
+  tenant_id: 'tenant-1',
+  role: 'F1',
+  token_type: 'access',
+  exp: now() + 3600
+});
+
+function tokenResponse(access: string, refresh: string, status = 200) {
+  return new Response(
+    JSON.stringify({
+      status_code: status,
+      message: 'Success',
+      data: { status: true, access_token: access, refresh_token: refresh }
+    }),
+    { status, headers: { 'Content-Type': 'application/json' } }
+  );
+}
+
+function loginRequest(email: string, password: string) {
+  return new NextRequest('http://localhost:3000/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password })
+  });
+}
+
 describe('Auth Route Handlers & Cookie Helpers', () => {
   const originalFetch = globalThis.fetch;
 
@@ -20,7 +75,7 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
   });
 
   describe('Cookie Helpers', () => {
-    it('setAuthCookies sets access, refresh, and profile cookies properly', () => {
+    it('setAuthCookies sets httpOnly access, refresh, and profile cookies', () => {
       const res = NextResponse.json({ ok: true });
       const userProfile: AuthUser = {
         id: 'usr_123',
@@ -30,22 +85,18 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
         status: 'active'
       };
 
-      setAuthCookies(res, 'access_jwt', 'refresh_jwt', 900, userProfile);
+      setAuthCookies(res, 'access_jwt', 'refresh_jwt', 900, userProfile, 3600);
 
-      const accessCookie = res.cookies.get(ACCESS_COOKIE);
-      const refreshCookie = res.cookies.get(REFRESH_COOKIE);
-      const profileCookie = res.cookies.get(PROFILE_COOKIE);
+      expect(res.cookies.get(ACCESS_COOKIE)?.value).toBe('access_jwt');
+      expect(res.cookies.get(ACCESS_COOKIE)?.httpOnly).toBe(true);
+      expect(res.cookies.get(ACCESS_COOKIE)?.maxAge).toBe(900);
 
-      expect(accessCookie?.value).toBe('access_jwt');
-      expect(accessCookie?.httpOnly).toBe(true);
-      expect(accessCookie?.maxAge).toBe(900);
+      expect(res.cookies.get(REFRESH_COOKIE)?.value).toBe('refresh_jwt');
+      expect(res.cookies.get(REFRESH_COOKIE)?.httpOnly).toBe(true);
+      expect(res.cookies.get(REFRESH_COOKIE)?.maxAge).toBe(3600);
 
-      expect(refreshCookie?.value).toBe('refresh_jwt');
-      expect(refreshCookie?.httpOnly).toBe(true);
-      expect(refreshCookie?.maxAge).toBe(30 * 24 * 60 * 60);
-
-      expect(profileCookie?.value).toBe(JSON.stringify(userProfile));
-      expect(profileCookie?.httpOnly).toBe(false);
+      expect(res.cookies.get(PROFILE_COOKIE)?.value).toBe(JSON.stringify(userProfile));
+      expect(res.cookies.get(PROFILE_COOKIE)?.httpOnly).toBe(true);
     });
 
     it('clearAuthCookies sets cookies maxAge to 0', () => {
@@ -65,38 +116,26 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
       const body = await res.json();
 
       expect(res.status).toBe(401);
-      expect(body.success).toBe(false);
       expect(body.error.code).toBe('UNAUTHORIZED');
     });
 
-    it('GET me parses and returns user profile from cookie', async () => {
-      const profile: AuthUser = {
-        id: 'usr_vip',
-        email: 'vip@zentrix.io',
-        name: 'VIP Trader',
-        tier: 'F0',
-        status: 'active'
-      };
-
+    it('GET me returns 401 for a profile cookie without a valid access token', async () => {
+      const profile = { id: 'x', email: 'x@zentrix.io', name: 'X', tier: 'F0', status: 'active' };
       const req = new NextRequest('http://localhost:3000/api/auth/me', {
         headers: {
-          cookie: `${PROFILE_COOKIE}=${encodeURIComponent(JSON.stringify(profile))}; ${ACCESS_COOKIE}=valid_token`
+          cookie: `${PROFILE_COOKIE}=${encodeURIComponent(JSON.stringify(profile))}; ${ACCESS_COOKIE}=not-a-jwt`
         }
       });
 
       const res = await GET(req, { params: Promise.resolve({ path: ['me'] }) });
-      const body = await res.json();
-
-      expect(res.status).toBe(200);
-      expect(body.success).toBe(true);
-      expect(body.data.user.id).toBe('usr_vip');
-      expect(body.data.user.tier).toBe('F0');
+      expect(res.status).toBe(401);
     });
 
-    it('GET me falls back to default authenticated user if profile cookie is absent but access token exists', async () => {
+    it('GET me takes id and tier from the token, not the profile cookie', async () => {
+      const tampered = { id: 'evil', email: 'u@zentrix.io', name: 'User U', tier: 'F0' };
       const req = new NextRequest('http://localhost:3000/api/auth/me', {
         headers: {
-          cookie: `${ACCESS_COOKIE}=valid_jwt_token`
+          cookie: `${PROFILE_COOKIE}=${encodeURIComponent(JSON.stringify(tampered))}; ${ACCESS_COOKIE}=${userAccess}`
         }
       });
 
@@ -104,9 +143,22 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
       const body = await res.json();
 
       expect(res.status).toBe(200);
-      expect(body.success).toBe(true);
-      expect(body.data.user.id).toBe('usr_me');
-      expect(body.data.user.tier).toBe('F2');
+      expect(body.data.user.id).toBe('42');
+      expect(body.data.user.tier).toBe('F1');
+      expect(body.data.user.email).toBe('u@zentrix.io');
+      expect(body.data.user.name).toBe('User U');
+    });
+
+    it('GET me maps admin tokens to F0', async () => {
+      const req = new NextRequest('http://localhost:3000/api/auth/me', {
+        headers: { cookie: `${ACCESS_COOKIE}=${adminAccess}` }
+      });
+
+      const res = await GET(req, { params: Promise.resolve({ path: ['me'] }) });
+      const body = await res.json();
+
+      expect(body.data.user.id).toBe('adm-uuid-1');
+      expect(body.data.user.tier).toBe('F0');
     });
 
     it('GET unknown endpoint returns 404', async () => {
@@ -115,158 +167,127 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
       const body = await res.json();
 
       expect(res.status).toBe(404);
-      expect(body.success).toBe(false);
       expect(body.error.code).toBe('NOT_FOUND');
     });
   });
 
   describe('POST /api/auth/[...path]', () => {
-    it('POST login calls backend /login and sets httpOnly cookies on success', async () => {
-      let capturedUrl = '';
+    it('POST login (admin) reads flat tokens, skips /me and sets cookies from token expiry', async () => {
+      const calls: string[] = [];
       let capturedBody: Record<string, unknown> = {};
 
-      globalThis.fetch = mock(async (url: string | URL | Request, init?: RequestInit) => {
-        capturedUrl = url.toString();
+      setFetch(async (url: string | URL | Request, init?: RequestInit) => {
+        calls.push(url.toString());
         capturedBody = typeof init?.body === 'string' ? JSON.parse(init.body) : {};
-        return new Response(
-          JSON.stringify({
-            success: true,
-            data: {
-              user: {
-                public_id: 'usr_login_123',
-                name: 'Trader One',
-                email: 'trader1@zentrix.io'
-              },
-              token: {
-                access_token: 'jwt_access_123',
-                refresh_token: 'jwt_refresh_123',
-                token_type: 'Bearer',
-                expires_in: 900,
-                refresh_expires_in: 2592000
-              }
-            }
-          }),
-          { status: 200, headers: { 'Content-Type': 'application/json' } }
-        );
+        return tokenResponse(adminAccess, adminRefresh);
       });
 
-      const req = new NextRequest('http://localhost:3000/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: 'trader1@zentrix.io', password: 'secretpassword' })
+      const res = await POST(loginRequest(' Admin@Sim.Local ', 'pw'), {
+        params: Promise.resolve({ path: ['login'] })
       });
-
-      const res = await POST(req, { params: Promise.resolve({ path: ['login'] }) });
       const body = await res.json();
 
-      expect(capturedUrl).toBe(`${BACKEND_AUTH_BASE}/login`);
-      expect(capturedBody).toEqual({ email: 'trader1@zentrix.io', password: 'secretpassword' });
+      expect(calls).toEqual([`${BACKEND_AUTH_BASE}/login`]);
+      expect(capturedBody).toEqual({ email: 'admin@sim.local', password: 'pw' });
       expect(res.status).toBe(200);
       expect(body.success).toBe(true);
-      expect(body.data.user.id).toBe('usr_login_123');
-      expect(res.cookies.get(ACCESS_COOKIE)?.value).toBe('jwt_access_123');
-      expect(res.cookies.get(REFRESH_COOKIE)?.value).toBe('jwt_refresh_123');
-      expect(res.cookies.get(ACCESS_COOKIE)?.httpOnly).toBe(true);
+      expect(body.data.user).toMatchObject({
+        id: 'adm-uuid-1',
+        email: 'admin@sim.local',
+        tier: 'F0'
+      });
+      expect(res.cookies.get(ACCESS_COOKIE)?.value).toBe(adminAccess);
+      expect(res.cookies.get(REFRESH_COOKIE)?.value).toBe(adminRefresh);
+      expect(res.cookies.get(ACCESS_COOKIE)?.maxAge).toBeGreaterThan(3590);
+      expect(res.cookies.get(REFRESH_COOKIE)?.maxAge).toBeGreaterThan(7 * 24 * 3600 - 10);
     });
 
-    it('POST login returns 401 error if upstream login fails', async () => {
-      globalThis.fetch = mock(async () => {
-        return new Response(
-          JSON.stringify({
-            success: false,
-            message: 'Invalid email or password'
-          }),
-          { status: 401, headers: { 'Content-Type': 'application/json' } }
-        );
+    it('POST login (user) loads name and email from auth-svc /me', async () => {
+      const calls: string[] = [];
+      setFetch(async (url: string | URL | Request, init?: RequestInit) => {
+        calls.push(url.toString());
+        if (url.toString().endsWith('/me')) {
+          expect(new Headers(init?.headers).get('authorization')).toBe(`Bearer ${userAccess}`);
+          return new Response(
+            JSON.stringify({ data: { id: 42, email: 'trader@zentrix.io', name: 'Trader' } }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          );
+        }
+        return tokenResponse(userAccess, 'user_refresh');
       });
 
-      const req = new NextRequest('http://localhost:3000/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: 'bad@zentrix.io', password: 'wrong' })
+      const res = await POST(loginRequest('trader@zentrix.io', 'pw'), {
+        params: Promise.resolve({ path: ['login'] })
       });
+      const body = await res.json();
 
-      const res = await POST(req, { params: Promise.resolve({ path: ['login'] }) });
+      expect(calls).toEqual([`${BACKEND_AUTH_BASE}/login`, `${BACKEND_AUTH_BASE}/me`]);
+      expect(body.data.user).toMatchObject({ id: '42', name: 'Trader', tier: 'F1' });
+    });
+
+    it('POST login returns a generic message on upstream 401', async () => {
+      setFetch(
+        async () =>
+          new Response(JSON.stringify({ status_code: 401, message: 'User not found' }), {
+            status: 401,
+            headers: { 'Content-Type': 'application/json' }
+          })
+      );
+
+      const res = await POST(loginRequest('bad@zentrix.io', 'wrong'), {
+        params: Promise.resolve({ path: ['login'] })
+      });
       const body = await res.json();
 
       expect(res.status).toBe(401);
-      expect(body.success).toBe(false);
       expect(body.error.code).toBe('AUTH_FAILED');
-      expect(body.error.message).toBe('Invalid email or password');
+      expect(body.error.message).toBe('Email hoặc mật khẩu không đúng');
+      expect(res.cookies.get(ACCESS_COOKIE)).toBeUndefined();
     });
 
-    it('POST register calls backend /register with referral_code and returns 201', async () => {
-      let capturedBody: Record<string, unknown> = {};
+    it('POST login returns 502 when a 200 response carries no tokens', async () => {
+      setFetch(
+        async () =>
+          new Response(JSON.stringify({ status_code: 200, message: 'Success', data: {} }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' }
+          })
+      );
 
-      globalThis.fetch = mock(async (_url: string | URL | Request, init?: RequestInit) => {
-        capturedBody = typeof init?.body === 'string' ? JSON.parse(init.body) : {};
-        return new Response(
-          JSON.stringify({
-            success: true,
-            data: {
-              user: {
-                public_id: 'usr_new_999',
-                name: 'New Trader',
-                email: 'new@zentrix.io'
-              },
-              token: {
-                access_token: 'jwt_reg_access',
-                refresh_token: 'jwt_reg_refresh',
-                expires_in: 900
-              }
-            }
-          }),
-          { status: 201, headers: { 'Content-Type': 'application/json' } }
-        );
+      const res = await POST(loginRequest('a@zentrix.io', 'pw'), {
+        params: Promise.resolve({ path: ['login'] })
       });
+
+      expect(res.status).toBe(502);
+      expect(res.cookies.get(ACCESS_COOKIE)).toBeUndefined();
+    });
+
+    it('POST register is not supported and never calls the backend', async () => {
+      const fetchMock = setFetch(async () => new Response('{}'));
 
       const req = new NextRequest('http://localhost:3000/api/auth/register', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: 'New Trader',
-          email: 'new@zentrix.io',
-          password: 'password123',
-          referralCode: 'REF_TEST'
-        })
+        body: JSON.stringify({ name: 'N', email: 'n@zentrix.io', password: 'p' })
       });
-
       const res = await POST(req, { params: Promise.resolve({ path: ['register'] }) });
       const body = await res.json();
 
-      expect(capturedBody).toEqual({
-        name: 'New Trader',
-        email: 'new@zentrix.io',
-        password: 'password123',
-        referral_code: 'REF_TEST'
-      });
-      expect(res.status).toBe(201);
-      expect(body.success).toBe(true);
-      expect(body.data.user.id).toBe('usr_new_999');
-      expect(body.data.user.referralCode).toBe('REF_TEST');
-      expect(res.cookies.get(ACCESS_COOKIE)?.value).toBe('jwt_reg_access');
+      expect(res.status).toBe(501);
+      expect(body.error.code).toBe('NOT_SUPPORTED');
+      expect(fetchMock).not.toHaveBeenCalled();
     });
 
-    it('POST logout calls backend /logout and clears auth cookies', async () => {
-      let capturedBody: Record<string, unknown> = {};
-
-      globalThis.fetch = mock(async (_url: string | URL | Request, init?: RequestInit) => {
-        capturedBody = typeof init?.body === 'string' ? JSON.parse(init.body) : {};
-        return new Response(JSON.stringify({ success: true }), { status: 200 });
-      });
+    it('POST logout clears auth cookies without calling the backend', async () => {
+      const fetchMock = setFetch(async () => new Response('{}'));
 
       const req = new NextRequest('http://localhost:3000/api/auth/logout', {
         method: 'POST',
-        headers: {
-          cookie: `${REFRESH_COOKIE}=current_refresh_token; ${ACCESS_COOKIE}=current_access_token`
-        }
+        headers: { cookie: `${REFRESH_COOKIE}=r; ${ACCESS_COOKIE}=a` }
       });
-
       const res = await POST(req, { params: Promise.resolve({ path: ['logout'] }) });
       const body = await res.json();
 
-      expect(capturedBody).toEqual({ refresh_token: 'current_refresh_token' });
-      expect(res.status).toBe(200);
+      expect(fetchMock).not.toHaveBeenCalled();
       expect(body.success).toBe(true);
       expect(res.cookies.get(ACCESS_COOKIE)?.maxAge).toBe(0);
       expect(res.cookies.get(REFRESH_COOKIE)?.maxAge).toBe(0);
@@ -274,72 +295,53 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
     });
 
     it('POST refresh returns 401 when refresh token cookie is missing', async () => {
-      const req = new NextRequest('http://localhost:3000/api/auth/refresh', {
-        method: 'POST'
-      });
-
+      const req = new NextRequest('http://localhost:3000/api/auth/refresh', { method: 'POST' });
       const res = await POST(req, { params: Promise.resolve({ path: ['refresh'] }) });
       const body = await res.json();
 
       expect(res.status).toBe(401);
-      expect(body.success).toBe(false);
       expect(body.error.code).toBe('UNAUTHORIZED');
     });
 
-    it('POST refresh updates cookies on successful token renewal', async () => {
-      globalThis.fetch = mock(async () => {
-        return new Response(
-          JSON.stringify({
-            success: true,
-            data: {
-              access_token: 'new_refreshed_access_token',
-              refresh_token: 'new_refreshed_refresh_token',
-              expires_in: 900
-            }
-          }),
-          { status: 200, headers: { 'Content-Type': 'application/json' } }
-        );
+    it('POST refresh calls /token/refresh and rotates cookies', async () => {
+      let capturedUrl = '';
+      let capturedBody: Record<string, unknown> = {};
+      setFetch(async (url: string | URL | Request, init?: RequestInit) => {
+        capturedUrl = url.toString();
+        capturedBody = typeof init?.body === 'string' ? JSON.parse(init.body) : {};
+        return tokenResponse(adminAccess, adminRefresh);
       });
 
       const req = new NextRequest('http://localhost:3000/api/auth/refresh', {
         method: 'POST',
-        headers: {
-          cookie: `${REFRESH_COOKIE}=old_refresh_token`
-        }
+        headers: { cookie: `${REFRESH_COOKIE}=old_refresh_token` }
       });
-
       const res = await POST(req, { params: Promise.resolve({ path: ['refresh'] }) });
-      const body = await res.json();
 
+      expect(capturedUrl).toBe(`${BACKEND_AUTH_BASE}/token/refresh`);
+      expect(capturedBody).toEqual({ refresh_token: 'old_refresh_token' });
       expect(res.status).toBe(200);
-      expect(body.success).toBe(true);
-      expect(res.cookies.get(ACCESS_COOKIE)?.value).toBe('new_refreshed_access_token');
-      expect(res.cookies.get(REFRESH_COOKIE)?.value).toBe('new_refreshed_refresh_token');
+      expect(res.cookies.get(ACCESS_COOKIE)?.value).toBe(adminAccess);
+      expect(res.cookies.get(REFRESH_COOKIE)?.value).toBe(adminRefresh);
     });
 
     it('POST refresh clears cookies and returns 401 when upstream refresh fails', async () => {
-      globalThis.fetch = mock(async () => {
-        return new Response(
-          JSON.stringify({
-            success: false,
-            message: 'Refresh token has expired'
-          }),
-          { status: 401, headers: { 'Content-Type': 'application/json' } }
-        );
-      });
+      setFetch(
+        async () =>
+          new Response(JSON.stringify({ status_code: 401, message: 'expired' }), {
+            status: 401,
+            headers: { 'Content-Type': 'application/json' }
+          })
+      );
 
       const req = new NextRequest('http://localhost:3000/api/auth/refresh', {
         method: 'POST',
-        headers: {
-          cookie: `${REFRESH_COOKIE}=expired_token`
-        }
+        headers: { cookie: `${REFRESH_COOKIE}=expired_token` }
       });
-
       const res = await POST(req, { params: Promise.resolve({ path: ['refresh'] }) });
       const body = await res.json();
 
       expect(res.status).toBe(401);
-      expect(body.success).toBe(false);
       expect(body.error.code).toBe('SESSION_EXPIRED');
       expect(res.cookies.get(ACCESS_COOKIE)?.maxAge).toBe(0);
       expect(res.cookies.get(REFRESH_COOKIE)?.maxAge).toBe(0);
@@ -349,12 +351,10 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
       const req = new NextRequest('http://localhost:3000/api/auth/invalid-action', {
         method: 'POST'
       });
-
       const res = await POST(req, { params: Promise.resolve({ path: ['invalid-action'] }) });
       const body = await res.json();
 
       expect(res.status).toBe(404);
-      expect(body.success).toBe(false);
       expect(body.error.code).toBe('NOT_FOUND');
     });
   });

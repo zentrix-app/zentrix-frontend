@@ -27,6 +27,26 @@ Hệ thống chia làm 3 phân cấp người dùng với quyền hạn hiển t
 - **F2 (User Cuối / Trader):** Không hiển thị sơ đồ phân cấp.
   - Xem được mã giới thiệu của tuyến trên, tổng Volume giao dịch, lợi nhuận cá nhân và **Bảng chi tiết transaction** của chính mình.
 
+#### 2.1. Client-Side RBAC Navigation Filtering
+
+Menu điều hướng (Sidebar, Header Nav, Cmd+K Bar) được lọc ngay tại client bằng hook `useFilteredNavGroups()` (`src/hooks/use-nav.ts`) dựa trên claim `tier` từ `useAppUser()`:
+
+```typescript
+// src/hooks/use-nav.ts - Ma trận quyền hạn theo Tier
+const TIER_PERMISSIONS: Record<string, string[]> = {
+  F0: [
+    'f0:set_rate_f1',
+    'f0:view_f1_list',
+    'f0:view_f1_volumes',
+    'f0:view_f2_list',
+    'f0:view_f2_volumes'
+  ],
+  F1: ['f1:set_rate_f2', 'f1:view_f2_list', 'f1:view_f2_volumes'],
+  F2: ['f2:view_own_volume']
+};
+```
+
+> **Nguyên tắc cốt lõi:** Lọc điều hướng ở Client là tầng trải nghiệm người dùng (UX layer, zero UI flash), không thay thế bảo mật server. Các Route Handler BFF và backend Go microservices luôn kiểm tra JWT token để thực thi phân quyền thật sự.
 ---
 
 ### 3. MÔ TẢ CHI TIẾT CÁC MÀN HÌNH VÀ LUỒNG THỰC THI (PAGES & FLOWS)
