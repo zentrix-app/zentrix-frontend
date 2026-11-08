@@ -19,5 +19,37 @@
   ],
   "images": {
     "binding": "IMAGES"
+  },
+  "env": {
+    "staging": {
+      "name": "zentrix-admin-dashboard-staging",
+      "routes": [
+        {
+          "pattern": "staging-app.zentrix.cash",
+          "custom_domain": true
+        }
+      ],
+      "services": [
+        {
+          "binding": "WORKER_SELF_REFERENCE",
+          "service": "zentrix-admin-dashboard-staging"
+        }
+      ]
+    },
+    "production": {
+      "name": "zentrix-admin-dashboard-production",
+      "routes": [
+        {
+          "pattern": "app.zentrix.cash",
+          "custom_domain": true
+        }
+      ],
+      "services": [
+        {
+          "binding": "WORKER_SELF_REFERENCE",
+          "service": "zentrix-admin-dashboard-production"
+        }
+      ]
+    }
   }
 }
