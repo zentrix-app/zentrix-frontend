@@ -23,6 +23,10 @@
   "env": {
     "staging": {
       "name": "zentrix-admin-dashboard-staging",
+      "vars": {
+        "NEXTJS_ENV": "staging",
+        "NEXT_PUBLIC_APP_ENV": "staging"
+      },
       "routes": [
         {
           "pattern": "staging-app.zentrix.cash",
@@ -38,6 +42,10 @@
     },
     "production": {
       "name": "zentrix-admin-dashboard-production",
+      "vars": {
+        "NEXTJS_ENV": "production",
+        "NEXT_PUBLIC_APP_ENV": "production"
+      },
       "routes": [
         {
           "pattern": "app.zentrix.cash",
