@@ -42,6 +42,7 @@ import {
   IconFileTypeXls,
   IconFileZip,
   IconFolder,
+  IconFolderOpen,
   IconGripVertical,
   IconHelpCircle,
   IconInfoCircle,
@@ -101,6 +102,10 @@ import {
   IconBook,
   IconUserCheck,
   IconWallet,
+  IconMail,
+  IconCoin,
+  IconDeviceFloppy,
+  IconShieldCheck,
   IconX
 } from '@tabler/icons-react';
 
@@ -149,6 +154,7 @@ export const Icons = {
   account: IconUserCircle,
   profile: IconUser,
   employee: IconUserX,
+  userX: IconUserX,
   userPen: IconUserEdit,
   teams: IconUsers,
 
@@ -172,6 +178,8 @@ export const Icons = {
   fileTypeDoc: IconFileTypeDoc,
   fileTypeXls: IconFileTypeXls,
   fileZip: IconFileZip,
+  folder: IconFolder,
+  folderOpen: IconFolderOpen,
   media: IconPhoto,
   music: IconMusic,
 
@@ -234,6 +242,11 @@ export const Icons = {
   slash: IconSlash,
   calendar: IconCalendar,
   galleryVerticalEnd: IconStack2,
+  stack2: IconStack2,
+  mail: IconMail,
+  coin: IconCoin,
+  deviceFloppy: IconDeviceFloppy,
+  shieldCheck: IconShieldCheck,
   moreHorizontal: IconDots,
   refresh: IconRefresh,
   layoutGrid: IconLayoutGrid,

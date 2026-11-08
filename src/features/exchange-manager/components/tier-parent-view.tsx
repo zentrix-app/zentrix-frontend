@@ -4,9 +4,9 @@ import React from 'react';
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Icons } from '@/components/icons';
+import { AffiliateTreeDirectory } from './affiliate-tree-directory';
 import { LeftMetrics } from './left-metrics';
 import { TransactionTable } from './transaction-table';
-import { TreeDiagram } from './tree-diagram';
 interface TierParentViewProps {
   selectedExchangeId: string;
   selectedNodeId: string | undefined;
@@ -29,18 +29,18 @@ export function TierParentView({
       {/* Resizable Docking Workspace */}
       <div className='flex-1 w-full min-h-0 relative overflow-hidden rounded-3xl border border-border/40 bg-card/10 backdrop-blur-sm'>
         <ResizablePanelGroup direction='horizontal' className='w-full h-full rounded-3xl'>
-          {/* Left Panel: Tree Network Diagram */}
+          {/* Left Panel: Affiliate Tree Directory */}
           <ResizablePanel
-            defaultSize={60}
-            minSize={40}
-            maxSize={75}
-            className='relative p-2 flex flex-col h-full'
+            defaultSize={45}
+            minSize={30}
+            maxSize={60}
+            className='relative p-3 flex flex-col h-full'
           >
-            <TreeDiagram
+            <AffiliateTreeDirectory
               tier={tier}
               selectedExchangeId={selectedExchangeId}
-              onSelectNode={onSelectNode}
               selectedNodeId={selectedNodeId}
+              onSelectNode={onSelectNode}
             />
           </ResizablePanel>
 

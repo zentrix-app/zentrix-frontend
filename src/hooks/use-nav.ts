@@ -2,8 +2,7 @@
 
 /**
  * Fully client-side hook for filtering navigation items based on RBAC using user's tier.
- *
- * This hook uses Clerk's client-side useUser hook to retrieve the user's publicMetadata.tier
+ * This hook uses useAppUser to retrieve the user's tier
  * and filter navigation options instantly.
  *
  * Tiers:
@@ -13,7 +12,7 @@
  */
 
 import { useMemo } from 'react';
-import { useUser } from '@clerk/nextjs';
+import { useAppUser } from '@/lib/auth';
 import type { NavItem, NavGroup } from '@/config/nav-config';
 
 // Deterministic permission mapping based on user tier (matches backend specs)
@@ -36,12 +35,12 @@ const TIER_PERMISSIONS: Record<string, string[]> = {
  * @returns Filtered items
  */
 export function useFilteredNavItems(items: NavItem[]) {
-  const { user } = useUser();
+  const { user } = useAppUser();
 
   // Extract active user context and tier
   const accessContext = useMemo(() => {
     // Default tier is F2 (standard retail client)
-    const tier = (user?.publicMetadata?.tier as string) || 'F2';
+    const tier = user?.tier || 'F2';
     const permissions = TIER_PERMISSIONS[tier] || TIER_PERMISSIONS.F2;
 
     return {
@@ -49,7 +48,7 @@ export function useFilteredNavItems(items: NavItem[]) {
       tier,
       permissions
     };
-  }, [user?.id, user?.publicMetadata?.tier]);
+  }, [user?.id, user?.tier]);
 
   // Filter items synchronously (all client-side)
   const filteredItems = useMemo(() => {

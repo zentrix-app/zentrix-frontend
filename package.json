@@ -15,11 +15,12 @@
     "lint:strict": "oxlint --deny-warnings",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
-    "prepare": "husky"
+    "prepare": "husky",
+    "tenant:list": "bun run scripts/tenant-cli.ts list",
+    "tenant:create": "bun run scripts/tenant-cli.ts create",
+    "tenant:validate": "bun run scripts/tenant-cli.ts validate"
   },
   "dependencies": {
-    "@clerk/nextjs": "^6.39.1",
-    "@clerk/themes": "^2.4.57",
     "@radix-ui/react-accordion": "^1.2.12",
     "@radix-ui/react-alert-dialog": "^1.1.15",
     "@radix-ui/react-aspect-ratio": "^1.1.8",
@@ -76,7 +77,6 @@
     "react-dropzone": "^14.4.1",
     "react-resizable-panels": "^2.1.9",
     "react-responsive": "^10.0.1",
-    "reactflow": "^11.11.4",
     "recharts": "^2.15.4",
     "sharp": "^0.33.5",
     "sonner": "^1.7.4",
@@ -92,6 +92,7 @@
   },
   "devDependencies": {
     "@faker-js/faker": "^9.9.0",
+    "@types/bun": "^1.4.0",
     "@types/node": "22.10.2",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
