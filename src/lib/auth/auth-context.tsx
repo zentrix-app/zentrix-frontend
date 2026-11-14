@@ -60,11 +60,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       setUser(data.data.user);
       toast.success('Đăng nhập thành công!');
-      const redirectUrl =
+      const rawRedirectUrl =
         typeof window !== 'undefined'
           ? new URLSearchParams(window.location.search).get('redirect_url')
           : null;
-      router.push(redirectUrl && redirectUrl.startsWith('/') ? redirectUrl : '/dashboard/overview');
+      const isValidRedirect =
+        rawRedirectUrl &&
+        rawRedirectUrl.startsWith('/') &&
+        !rawRedirectUrl.startsWith('//') &&
+        !rawRedirectUrl.includes('\\');
+      router.push(isValidRedirect ? rawRedirectUrl : '/dashboard/overview');
       return true;
     } catch {
       toast.error('Lỗi kết nối máy chủ xác thực');

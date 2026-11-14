@@ -68,9 +68,10 @@ export async function GET(
     }
 
     // Pipe upstream stream directly to client using Web Streams API without buffering
+    let reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
     const stream = new ReadableStream({
       async start(controller) {
-        const reader = upstream.body!.getReader();
+        reader = upstream.body!.getReader();
         try {
           while (true) {
             const { done, value } = await reader.read();
@@ -81,6 +82,9 @@ export async function GET(
         } catch (err) {
           controller.error(err);
         }
+      },
+      cancel() {
+        reader?.cancel().catch(() => {});
       }
     });
 

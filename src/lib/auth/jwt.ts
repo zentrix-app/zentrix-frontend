@@ -24,7 +24,7 @@ export function decodeTokenClaims(token: string | undefined | null): ZentrixToke
   }
 }
 export function isTokenExpired(claims: ZentrixTokenClaims | null): boolean {
-  if (!claims?.exp) return false;
+  if (!claims?.exp) return true;
   return claims.exp <= Math.floor(Date.now() / 1000);
 }
 
