@@ -24,7 +24,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const refreshUser = useCallback(async () => {
     try {
-      const res = await fetch('/api/auth/me');
+      let res = await fetch('/api/auth/me');
+      if (res.status === 401) {
+        // Attempt token recovery via refresh token before clearing user session
+        const refreshRes = await fetch('/api/auth/refresh', { method: 'POST' }).catch(() => null);
+        if (refreshRes && refreshRes.ok) {
+          res = await fetch('/api/auth/me');
+        }
+      }
       if (res.ok) {
         const data = await res.json().catch(() => null);
         if (data?.data?.user) {
@@ -42,6 +49,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     refreshUser();
+
+    // Proactive background silent refresh every 10 minutes to keep session active while working
+    const interval = setInterval(
+      async () => {
+        try {
+          const refreshRes = await fetch('/api/auth/refresh', { method: 'POST' });
+          if (refreshRes.ok) {
+            const meRes = await fetch('/api/auth/me');
+            if (meRes.ok) {
+              const data = await meRes.json().catch(() => null);
+              if (data?.data?.user) {
+                setUser(data.data.user);
+              }
+            }
+          }
+        } catch {
+          // Background refresh failure handled gracefully
+        }
+      },
+      10 * 60 * 1000
+    );
+
+    return () => clearInterval(interval);
   }, [refreshUser]);
 
   const login = async (payload: LoginRequestPayload): Promise<boolean> => {

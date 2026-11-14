@@ -229,7 +229,31 @@ export async function GET(
   const action = path?.[0] || '';
 
   if (action === 'me') {
-    const claims = decodeTokenClaims(req.cookies.get(ACCESS_COOKIE)?.value);
+    let rawAccess = req.cookies.get(ACCESS_COOKIE)?.value;
+    let claims = decodeTokenClaims(rawAccess);
+    let newTokens: AuthTokenBackendResponse | null = null;
+
+    if (!claims || isTokenExpired(claims)) {
+      // Access token missing or expired: attempt recovery using refresh token
+      const refreshToken = req.cookies.get(REFRESH_COOKIE)?.value;
+      if (refreshToken) {
+        try {
+          const { res: upstreamRes, json } = await postJson(`${BACKEND_AUTH_BASE}/token/refresh`, {
+            refresh_token: refreshToken
+          });
+          if (upstreamRes.ok) {
+            newTokens = readTokens(json);
+            if (newTokens) {
+              rawAccess = newTokens.access_token;
+              claims = decodeTokenClaims(rawAccess);
+            }
+          }
+        } catch {
+          // Fall through to 401
+        }
+      }
+    }
+
     if (!claims || isTokenExpired(claims)) {
       return errorResponse('Unauthenticated', 401, 'UNAUTHORIZED');
     }
@@ -246,7 +270,11 @@ export async function GET(
       ...buildProfile(claims, stored.email || ''),
       ...(stored.name ? { name: stored.name } : {})
     };
-    return successResponse({ user });
+    const res = successResponse({ user });
+    if (newTokens) {
+      setSessionCookies(res, newTokens, user);
+    }
+    return res;
   }
 
   return errorResponse(`Endpoint not found: /api/auth/${action}`, 404, 'NOT_FOUND');

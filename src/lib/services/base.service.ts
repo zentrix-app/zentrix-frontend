@@ -56,6 +56,28 @@ function buildUrl(baseUrl: string, endpoint: string, params?: Record<string, unk
   return fullUrl.includes('?') ? `${fullUrl}&${queryString}` : `${fullUrl}?${queryString}`;
 }
 
+// Shared promise across all BaseService instances to prevent Token Rotation collisions
+let activeRefreshPromise: Promise<boolean> | null = null;
+
+export async function executeSingleFlightRefresh(): Promise<boolean> {
+  if (activeRefreshPromise) {
+    return activeRefreshPromise;
+  }
+
+  activeRefreshPromise = (async () => {
+    try {
+      const res = await fetch('/api/auth/refresh', { method: 'POST' });
+      return res.ok;
+    } catch {
+      return false;
+    } finally {
+      activeRefreshPromise = null;
+    }
+  })();
+
+  return activeRefreshPromise;
+}
+
 /**
  * BaseService class for routing Client requests to Next.js API Gateway endpoints (/api/*)
  * Microservice features inherit from this class and pass their respective domain prefix.
@@ -129,13 +151,9 @@ export class BaseService {
       typeof window !== 'undefined' &&
       !url.includes('/api/auth/')
     ) {
-      try {
-        const refreshRes = await fetch('/api/auth/refresh', { method: 'POST' });
-        if (refreshRes.ok) {
-          return this.request<T>(endpoint, options, true);
-        }
-      } catch {
-        // Fall through to handleResponse
+      const refreshed = await executeSingleFlightRefresh();
+      if (refreshed) {
+        return this.request<T>(endpoint, options, true);
       }
     }
 

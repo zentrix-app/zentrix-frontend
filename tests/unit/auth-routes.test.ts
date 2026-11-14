@@ -131,6 +131,40 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
       expect(res.status).toBe(401);
     });
 
+    it('GET me automatically recovers session and rotates cookies when access token is expired but refresh token is valid', async () => {
+      setFetch(async (url) => {
+        if (String(url).includes('/token/refresh')) {
+          return new Response(
+            JSON.stringify({
+              status_code: 200,
+              data: {
+                status: true,
+                access_token: userAccess,
+                refresh_token: 'new_refreshed_token'
+              }
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          );
+        }
+        return new Response('{}', { status: 404 });
+      });
+
+      const expiredAccess = fakeJwt({ exp: Math.floor(Date.now() / 1000) - 300 });
+      const req = new NextRequest('http://localhost:3000/api/auth/me', {
+        headers: {
+          cookie: `${ACCESS_COOKIE}=${expiredAccess}; ${REFRESH_COOKIE}=valid_refresh_token`
+        }
+      });
+
+      const res = await GET(req, { params: Promise.resolve({ path: ['me'] }) });
+      const body = await res.json();
+
+      expect(res.status).toBe(200);
+      expect(body.data.user.id).toBe('42');
+      expect(res.cookies.get(ACCESS_COOKIE)?.value).toBe(userAccess);
+      expect(res.cookies.get(REFRESH_COOKIE)?.value).toBe('new_refreshed_token');
+    });
+
     it('GET me takes id and tier from the token, not the profile cookie', async () => {
       const tampered = { id: 'evil', email: 'u@zentrix.io', name: 'User U', tier: 'F0' };
       const req = new NextRequest('http://localhost:3000/api/auth/me', {
