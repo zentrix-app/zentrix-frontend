@@ -16,7 +16,15 @@ export async function proxy(req: NextRequest) {
     }
   }
 
-  // 2. Redirect root to /dashboard/overview or /auth/sign-in
+  // 2. Redirect authenticated users away from /auth routes to dashboard
+  if (pathname.startsWith('/auth')) {
+    const accessToken = req.cookies.get(ACCESS_TOKEN_COOKIE)?.value;
+    if (accessToken) {
+      return NextResponse.redirect(new URL('/dashboard/overview', req.url));
+    }
+  }
+
+  // 3. Redirect root to /dashboard/overview or /auth/sign-in
   if (pathname === '/') {
     const accessToken = req.cookies.get(ACCESS_TOKEN_COOKIE)?.value;
     const dest = accessToken ? '/dashboard/overview' : '/auth/sign-in';

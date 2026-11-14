@@ -69,7 +69,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         rawRedirectUrl.startsWith('/') &&
         !rawRedirectUrl.startsWith('//') &&
         !rawRedirectUrl.includes('\\');
-      router.push(isValidRedirect ? rawRedirectUrl : '/dashboard/overview');
+      const targetUrl = isValidRedirect ? rawRedirectUrl : '/dashboard/overview';
+      router.push(targetUrl);
+      router.refresh();
+      if (typeof window !== 'undefined') {
+        setTimeout(() => {
+          try {
+            if (typeof window.location.assign === 'function') {
+              window.location.assign(targetUrl);
+            } else {
+              window.location.href = targetUrl;
+            }
+          } catch {
+            // Ignore in non-browser testing environments
+          }
+        }, 300);
+      }
       return true;
     } catch {
       toast.error('Lỗi kết nối máy chủ xác thực');

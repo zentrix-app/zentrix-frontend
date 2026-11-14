@@ -9,14 +9,21 @@ import { Icons } from '@/components/icons';
 import Link from 'next/link';
 
 export function LoginForm() {
-  const { login } = useAppAuth();
+  const { login, isAuthenticated } = useAppAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
+  React.useEffect(() => {
+    if (isAuthenticated && typeof window !== 'undefined') {
+      window.location.href = '/dashboard/overview';
+    }
+  }, [isAuthenticated]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !password) return;
+    e.stopPropagation();
+    if (!email || !password || loading) return;
     setLoading(true);
     try {
       await login({ email, password });
@@ -34,7 +41,7 @@ export function LoginForm() {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className='space-y-4'>
+      <form onSubmit={handleSubmit} method='post' action='#' className='space-y-4'>
         <div className='space-y-2'>
           <Label htmlFor='email'>Email</Label>
           <Input

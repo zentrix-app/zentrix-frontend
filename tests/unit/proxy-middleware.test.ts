@@ -76,6 +76,20 @@ describe('Proxy Middleware (src/proxy.ts)', () => {
     });
   });
 
+  describe('Auth Route Redirection for Authenticated Users', () => {
+    it('redirects /auth/sign-in to /dashboard/overview when user is already authenticated', async () => {
+      const req = new NextRequest('http://localhost:3000/auth/sign-in', {
+        headers: {
+          cookie: `${ACCESS_TOKEN_COOKIE}=mock-valid-jwt-token`
+        }
+      });
+      const res = await proxy(req);
+
+      expect(res.status).toBe(307);
+      expect(res.headers.get('location')).toBe('http://localhost:3000/dashboard/overview');
+    });
+  });
+
   describe('Locale Cookie Resolution', () => {
     it('sets default NEXT_LOCALE cookie on public routes when cookie is missing', async () => {
       const req = new NextRequest('http://localhost:3000/auth/sign-in');
