@@ -8,6 +8,8 @@ export interface AuthUser {
   name: string;
   tier: UserTier;
   status: UserStatus;
+  tenantId?: string;
+  tenantUserId?: string;
   referralCode?: string;
   referralStatus?: ReferralStatus;
   createdAt?: string;
@@ -61,7 +63,9 @@ export function mapBackendUserToAuthUser(
   rawUser: Partial<BackendUserDto> | null | undefined,
   role?: string,
   referralCode?: string,
-  referralStatus?: ReferralStatus
+  referralStatus?: ReferralStatus,
+  tenantId?: string,
+  tenantUserId?: string
 ): AuthUser {
   return {
     id: rawUser?.public_id || '',
@@ -69,6 +73,8 @@ export function mapBackendUserToAuthUser(
     name: rawUser?.name || 'User',
     tier: normalizeTier(role),
     status: 'active',
+    tenantId,
+    tenantUserId,
     referralCode: referralCode || undefined,
     referralStatus: referralStatus || 'unlinked',
     createdAt: rawUser?.created_at

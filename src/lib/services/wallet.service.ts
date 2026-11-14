@@ -1,11 +1,4 @@
-import {
-  createMockPayoutWallet,
-  createMockWithdrawal,
-  MOCK_PAYOUT_WALLETS,
-  MOCK_WALLET_BALANCES,
-  MOCK_WITHDRAWALS,
-  setMockDefaultPayoutWallet
-} from '@/features/wallet/api/mock';
+import { walletFallbackAdapter } from '@/features/wallet/api/fallback';
 import {
   CreatePayoutWalletPayload,
   CreateWithdrawalPayload,
@@ -23,20 +16,17 @@ export class WalletService extends BaseService {
 
   /**
    * Fetch current balance (available, pending, withdrawn)
+   * Matches Go backend: GET /api/v1/wallet/balances/:tenantId/:tenantUserId
    */
   async getBalances(
     tenantId: string = 'default',
-    userId: string = 'me'
+    tenantUserId: string = 'me'
   ): Promise<WalletBalanceDto> {
     try {
-      return await this.get<WalletBalanceDto>(`/balances/${tenantId}/${userId}`);
+      return await this.get<WalletBalanceDto>(`/balances/${tenantId}/${tenantUserId}`);
     } catch (err) {
       if (process.env.NODE_ENV !== 'production') {
-        return {
-          ...MOCK_WALLET_BALANCES,
-          tenantId,
-          userId
-        };
+        return walletFallbackAdapter.getBalances(tenantId, tenantUserId);
       }
       throw err;
     }
@@ -44,13 +34,17 @@ export class WalletService extends BaseService {
 
   /**
    * List user EVM payout wallets
+   * Matches Go backend: GET /api/v1/wallet/payout-wallets/:tenantId/:tenantUserId
    */
-  async getPayoutWallets(): Promise<PayoutWalletDto[]> {
+  async getPayoutWallets(
+    tenantId: string = 'default',
+    tenantUserId: string = 'me'
+  ): Promise<PayoutWalletDto[]> {
     try {
-      return await this.get<PayoutWalletDto[]>('/payout-wallets');
+      return await this.get<PayoutWalletDto[]>(`/payout-wallets/${tenantId}/${tenantUserId}`);
     } catch (err) {
       if (process.env.NODE_ENV !== 'production') {
-        return MOCK_PAYOUT_WALLETS;
+        return walletFallbackAdapter.getPayoutWallets();
       }
       throw err;
     }
@@ -58,13 +52,14 @@ export class WalletService extends BaseService {
 
   /**
    * Add a new payout wallet
+   * Matches Go backend: POST /api/v1/wallet/payout-wallets
    */
   async createPayoutWallet(payload: CreatePayoutWalletPayload): Promise<PayoutWalletDto> {
     try {
       return await this.post<PayoutWalletDto>('/payout-wallets', payload);
     } catch (err) {
       if (process.env.NODE_ENV !== 'production') {
-        return createMockPayoutWallet(payload);
+        return walletFallbackAdapter.createPayoutWallet(payload);
       }
       throw err;
     }
@@ -82,7 +77,7 @@ export class WalletService extends BaseService {
       );
     } catch (err) {
       if (process.env.NODE_ENV !== 'production') {
-        return setMockDefaultPayoutWallet(walletId);
+        return walletFallbackAdapter.setDefaultPayoutWallet(walletId);
       }
       throw err;
     }
@@ -90,13 +85,14 @@ export class WalletService extends BaseService {
 
   /**
    * Fetch user withdrawal history
+   * Matches Go backend: GET /api/v1/wallet/withdrawals
    */
   async getWithdrawals(): Promise<WithdrawalRecordDto[]> {
     try {
       return await this.get<WithdrawalRecordDto[]>('/withdrawals');
     } catch (err) {
       if (process.env.NODE_ENV !== 'production') {
-        return MOCK_WITHDRAWALS;
+        return walletFallbackAdapter.getWithdrawals();
       }
       throw err;
     }
@@ -104,13 +100,14 @@ export class WalletService extends BaseService {
 
   /**
    * Submit a new withdrawal request
+   * Matches Go backend: POST /api/v1/wallet/withdrawals/request
    */
   async createWithdrawal(payload: CreateWithdrawalPayload): Promise<CreateWithdrawalResponseDto> {
     try {
-      return await this.post<CreateWithdrawalResponseDto>('/withdrawals', payload);
+      return await this.post<CreateWithdrawalResponseDto>('/withdrawals/request', payload);
     } catch (err) {
       if (process.env.NODE_ENV !== 'production') {
-        return createMockWithdrawal(payload);
+        return walletFallbackAdapter.createWithdrawal(payload);
       }
       throw err;
     }

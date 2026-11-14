@@ -107,7 +107,9 @@ function buildProfile(
     email,
     name: backendProfile?.name || email.split('@')[0] || (isAdminToken(claims) ? 'Admin' : 'User'),
     tier: tierFromClaims(claims),
-    status: 'active'
+    status: 'active',
+    tenantId: claims?.tenant_id,
+    tenantUserId: claims?.tenant_user_id
   };
 }
 
@@ -178,7 +180,13 @@ export async function POST(
     }
 
     if (action === 'logout') {
-      // auth-svc has no revoke endpoint; dropping the cookies ends the session.
+      const refreshToken = req.cookies.get(REFRESH_COOKIE)?.value;
+      if (refreshToken) {
+        // Revoke token on Go backend TokenStore (Redis/In-memory)
+        await postJson(`${BACKEND_AUTH_BASE}/logout`, {
+          refresh_token: refreshToken
+        }).catch(() => null);
+      }
       const res = successResponse({ message: 'Logged out successfully' });
       clearAuthCookies(res);
       return res;

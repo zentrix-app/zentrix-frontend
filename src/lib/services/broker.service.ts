@@ -1,13 +1,10 @@
 import {
-  CHART_DATA,
   EXCHANGES_CARDS,
-  F0_TREE,
-  NODE_STATS,
-  TRANSACTIONS,
   type ExchangeCard,
   type Period,
   type Tier
 } from '@/features/exchange-manager/constants';
+import { brokerFallbackAdapter } from '@/features/exchange-manager/api/fallback';
 import { BaseService } from './base.service';
 
 // ---------- Types ----------
@@ -104,7 +101,7 @@ export interface TransactionsResponse {
   chart: ChartDataPoint[];
 }
 
-// ---------- Service Class extending BaseService with Smart Mock Fallbacks ----------
+// ---------- Service Class extending BaseService with Isolated Mock Fallbacks ----------
 
 export class BrokerService extends BaseService {
   constructor() {
@@ -112,11 +109,12 @@ export class BrokerService extends BaseService {
   }
 
   /**
-   * Fetch all active brokers (with fallback to mock cards).
+   * Fetch all active brokers (with fallback to isolated mock adapter).
+   * Matches Go backend: GET /api/v1/brokers
    */
   async getBrokers(): Promise<BrokersResponse> {
     try {
-      const brokers = await this.get<BrokerSummary[]>('/brokers');
+      const brokers = await this.get<BrokerSummary[]>('');
       const exchangesCards = EXCHANGES_CARDS.map((card) => {
         const matched = brokers.find((b) => b.slug.toLowerCase() === card.id.toLowerCase());
         return {
@@ -130,45 +128,13 @@ export class BrokerService extends BaseService {
       });
       return { brokers, exchangesCards };
     } catch {
-      // Mock Fallback when backend is not live
-      const mockBrokers: BrokerSummary[] = [
-        {
-          brokerId: 'b-01',
-          name: 'Exness',
-          slug: 'exness',
-          webhookUrl: null,
-          refApiUrl: null,
-          isActive: true,
-          wallets: []
-        },
-        {
-          brokerId: 'b-02',
-          name: 'HFM',
-          slug: 'hfm',
-          webhookUrl: null,
-          refApiUrl: null,
-          isActive: true,
-          wallets: []
-        },
-        {
-          brokerId: 'b-03',
-          name: 'Vantage',
-          slug: 'vantage',
-          webhookUrl: null,
-          refApiUrl: null,
-          isActive: false,
-          wallets: []
-        }
-      ];
-      return { brokers: mockBrokers, exchangesCards: EXCHANGES_CARDS };
+      return brokerFallbackAdapter.getBrokers();
     }
   }
 
   /**
-   * Fetch referral tree structure for a broker (with fallback to F0/F1 tree mock).
-   */
-  /**
    * Fetch referral tree structure for a broker (with support for parentId lazy loading).
+   * Connects to backend or falls back to isolated adapter.
    */
   async getTree(brokerSlug: string | null, parentId?: string): Promise<TreeResponse> {
     try {
@@ -202,14 +168,7 @@ export class BrokerService extends BaseService {
 
       return { nodes, edges };
     } catch {
-      // Mock Fallback
-      if (parentId) {
-        // Filter sub-nodes for lazy loading mock
-        const subNodes = F0_TREE.nodes.filter((n) => n.parentId === parentId);
-        const subEdges = F0_TREE.edges.filter((e) => e.source === parentId);
-        return { nodes: subNodes, edges: subEdges } as unknown as TreeResponse;
-      }
-      return F0_TREE as unknown as TreeResponse;
+      return brokerFallbackAdapter.getTree(parentId);
     }
   }
 
@@ -227,11 +186,7 @@ export class BrokerService extends BaseService {
       if (nodeId) params.set('nodeId', nodeId);
       return await this.get<MetricsResponse>(`/users/metrics?${params}`);
     } catch {
-      // Mock Fallback
-      const targetNode = nodeId || 'F0';
-      const stats = NODE_STATS[targetNode] || NODE_STATS['F0'];
-      const chart = CHART_DATA[period] || CHART_DATA['day'];
-      return { stats, chart };
+      return brokerFallbackAdapter.getMetrics(nodeId, period);
     }
   }
 
@@ -258,20 +213,7 @@ export class BrokerService extends BaseService {
 
       return await this.get<TransactionsResponse>(`/rebates?${params.toString()}`);
     } catch {
-      // Mock Fallback
-      let filtered = TRANSACTIONS;
-      if (nodeId) {
-        filtered = filtered.filter((t) => t.userId === nodeId);
-      }
-      if (search && search.trim()) {
-        const q = search.trim().toLowerCase();
-        filtered = filtered.filter(
-          (t) => t.id.toLowerCase().includes(q) || t.userLabel.toLowerCase().includes(q)
-        );
-      }
-
-      const chart = CHART_DATA[period] || CHART_DATA['day'];
-      return { transactions: filtered, chart };
+      return brokerFallbackAdapter.getTransactions(nodeId, period, search);
     }
   }
 }

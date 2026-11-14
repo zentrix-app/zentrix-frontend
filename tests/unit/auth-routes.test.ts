@@ -277,8 +277,14 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
       expect(fetchMock).not.toHaveBeenCalled();
     });
 
-    it('POST logout clears auth cookies without calling the backend', async () => {
-      const fetchMock = setFetch(async () => new Response('{}'));
+    it('POST logout revokes token on backend and clears auth cookies', async () => {
+      let capturedUrl = '';
+      let capturedBody = '';
+      setFetch(async (url, init) => {
+        capturedUrl = String(url);
+        capturedBody = String(init?.body);
+        return new Response('{"code":200,"message":"logged out successfully"}', { status: 200 });
+      });
 
       const req = new NextRequest('http://localhost:3000/api/auth/logout', {
         method: 'POST',
@@ -287,7 +293,8 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
       const res = await POST(req, { params: Promise.resolve({ path: ['logout'] }) });
       const body = await res.json();
 
-      expect(fetchMock).not.toHaveBeenCalled();
+      expect(capturedUrl).toContain('/api/v1/auth/logout');
+      expect(capturedBody).toContain('"refresh_token":"r"');
       expect(body.success).toBe(true);
       expect(res.cookies.get(ACCESS_COOKIE)?.maxAge).toBe(0);
       expect(res.cookies.get(REFRESH_COOKIE)?.maxAge).toBe(0);

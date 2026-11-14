@@ -6,6 +6,7 @@ export interface ZentrixTokenClaims {
   user_id?: number;
   admin_id?: string;
   tenant_id?: string;
+  tenant_user_id?: string;
   role?: string;
   token_type?: string;
   exp?: number;
