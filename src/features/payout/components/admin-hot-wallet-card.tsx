@@ -14,17 +14,21 @@ interface AdminHotWalletCardProps {
     amount: number;
     payoutAddress?: string;
   }>;
+  forceVisible?: boolean;
 }
 
-export function AdminHotWalletCard({ failedWithdrawals = [] }: AdminHotWalletCardProps) {
+export function AdminHotWalletCard({
+  failedWithdrawals = [],
+  forceVisible = false
+}: AdminHotWalletCardProps) {
   const { user } = useAppUser();
 
-  // RBAC Guard: Only F0 / Master / Admin can see the Hot Wallet monitor
-  const isAdminOrF0 = user?.tier === 'F0';
-  const { data: hotWallet, isLoading, refetch } = useHotWalletBalance(isAdminOrF0);
+  // RBAC Guard: F0 / Master / Admin can see the Hot Wallet monitor
+  const isAuthorized = forceVisible || user?.tier === 'F0';
+  const { data: hotWallet, isLoading, refetch } = useHotWalletBalance(isAuthorized);
   const retryPayout = useRetryPayout();
 
-  if (!isAdminOrF0) {
+  if (!isAuthorized) {
     return null;
   }
 

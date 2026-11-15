@@ -54,7 +54,7 @@ describe('Proxy Middleware (src/proxy.ts)', () => {
           }),
           { status: 200, headers: { 'Content-Type': 'application/json' } }
         );
-      });
+      }) as unknown as typeof fetch;
 
       try {
         const req = new NextRequest('http://localhost:3000/dashboard', {

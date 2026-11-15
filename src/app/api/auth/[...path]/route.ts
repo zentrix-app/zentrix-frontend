@@ -15,6 +15,9 @@ import {
 export const ACCESS_COOKIE = 'zentrix_access_token';
 export const REFRESH_COOKIE = 'zentrix_refresh_token';
 export const PROFILE_COOKIE = 'zentrix_user_profile';
+export const ADMIN_ACCESS_COOKIE = 'zentrix_admin_access_token';
+export const ADMIN_REFRESH_COOKIE = 'zentrix_admin_refresh_token';
+export const ADMIN_PROFILE_COOKIE = 'zentrix_admin_profile';
 
 export const BACKEND_AUTH_BASE =
   (SERVICE_CONFIGS.AUTH.baseUrl || 'http://localhost:3001') +
@@ -170,6 +173,72 @@ export async function POST(
       return res;
     }
 
+    if (action === 'admin-login') {
+      const body = await req.json().catch(() => ({}));
+      const email = String(body?.email ?? '')
+        .trim()
+        .toLowerCase();
+      const { res: upstreamRes, json } = await postJson(`${BACKEND_AUTH_BASE}/admin/login`, {
+        email,
+        password: body?.password
+      });
+
+      if (!upstreamRes.ok) {
+        const msg =
+          upstreamRes.status === 401
+            ? 'Email hoặc mật khẩu admin không đúng'
+            : json?.message || 'Đăng nhập admin không thành công';
+        return errorResponse(msg, upstreamRes.status, 'AUTH_FAILED');
+      }
+
+      const tokens = readTokens(json);
+      if (!tokens) {
+        return errorResponse('Phản hồi đăng nhập không hợp lệ', 502, 'AUTH_FAILED');
+      }
+
+      const adminData = json?.data;
+      const adminProfile = {
+        id: adminData?.admin_id || 'admin',
+        email,
+        role: adminData?.role || 'SUPER_ADMIN'
+      };
+
+      const res = successResponse({ admin: adminProfile });
+      const base = {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax' as const,
+        path: '/'
+      };
+      res.cookies.set(ADMIN_ACCESS_COOKIE, tokens.access_token, {
+        ...base,
+        maxAge: secondsUntilExpiry(decodeTokenClaims(tokens.access_token), DEFAULT_ACCESS_MAX_AGE)
+      });
+      res.cookies.set(ADMIN_REFRESH_COOKIE, tokens.refresh_token, {
+        ...base,
+        maxAge: secondsUntilExpiry(decodeTokenClaims(tokens.refresh_token), DEFAULT_REFRESH_MAX_AGE)
+      });
+      res.cookies.set(ADMIN_PROFILE_COOKIE, JSON.stringify(adminProfile), {
+        ...base,
+        maxAge: DEFAULT_REFRESH_MAX_AGE
+      });
+      return res;
+    }
+
+    if (action === 'admin-logout') {
+      const refreshToken = req.cookies.get(ADMIN_REFRESH_COOKIE)?.value;
+      if (refreshToken) {
+        await postJson(`${BACKEND_AUTH_BASE}/logout`, {
+          refresh_token: refreshToken
+        }).catch(() => null);
+      }
+      const res = successResponse({ message: 'Admin logged out successfully' });
+      res.cookies.set(ADMIN_ACCESS_COOKIE, '', { path: '/', maxAge: 0 });
+      res.cookies.set(ADMIN_REFRESH_COOKIE, '', { path: '/', maxAge: 0 });
+      res.cookies.set(ADMIN_PROFILE_COOKIE, '', { path: '/', maxAge: 0 });
+      return res;
+    }
+
     if (action === 'register') {
       // auth-svc has no password sign-up: users join via broker SSO.
       return errorResponse(
@@ -227,6 +296,74 @@ export async function GET(
 ): Promise<NextResponse> {
   const { path } = await context.params;
   const action = path?.[0] || '';
+
+  if (action === 'admin-me') {
+    let rawAccess = req.cookies.get(ADMIN_ACCESS_COOKIE)?.value;
+    let claims = decodeTokenClaims(rawAccess);
+    let newTokens: AuthTokenBackendResponse | null = null;
+
+    if (!claims || isTokenExpired(claims) || !isAdminToken(claims)) {
+      const refreshToken = req.cookies.get(ADMIN_REFRESH_COOKIE)?.value;
+      if (refreshToken) {
+        try {
+          const { res: upstreamRes, json } = await postJson(`${BACKEND_AUTH_BASE}/token/refresh`, {
+            refresh_token: refreshToken
+          });
+          if (upstreamRes.ok) {
+            newTokens = readTokens(json);
+            if (newTokens) {
+              rawAccess = newTokens.access_token;
+              claims = decodeTokenClaims(rawAccess);
+            }
+          }
+        } catch {
+          // fall through
+        }
+      }
+    }
+
+    if (!claims || isTokenExpired(claims) || !isAdminToken(claims)) {
+      return errorResponse('Unauthenticated Admin', 401, 'UNAUTHORIZED');
+    }
+
+    let stored: { id?: string; email?: string; role?: string } = {};
+    try {
+      stored = JSON.parse(req.cookies.get(ADMIN_PROFILE_COOKIE)?.value || '{}');
+    } catch {
+      // ignore
+    }
+
+    const admin = {
+      id: claims.admin_id || claims.sub || stored.id || 'admin',
+      email: stored.email || 'admin@sim.local',
+      role: claims.role || stored.role || 'SUPER_ADMIN'
+    };
+
+    const res = successResponse({ admin });
+    if (newTokens) {
+      const base = {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax' as const,
+        path: '/'
+      };
+      res.cookies.set(ADMIN_ACCESS_COOKIE, newTokens.access_token, {
+        ...base,
+        maxAge: secondsUntilExpiry(
+          decodeTokenClaims(newTokens.access_token),
+          DEFAULT_ACCESS_MAX_AGE
+        )
+      });
+      res.cookies.set(ADMIN_REFRESH_COOKIE, newTokens.refresh_token, {
+        ...base,
+        maxAge: secondsUntilExpiry(
+          decodeTokenClaims(newTokens.refresh_token),
+          DEFAULT_REFRESH_MAX_AGE
+        )
+      });
+    }
+    return res;
+  }
 
   if (action === 'me') {
     let rawAccess = req.cookies.get(ACCESS_COOKIE)?.value;

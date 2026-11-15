@@ -62,8 +62,9 @@ export function createProxyHandler(config: ServiceConfig): ProxyRouteHandler {
       if (value) headers.set(key, value);
     }
 
-    // Inject Auth JWT (from Cookie zentrix_access_token or Authorization Header)
+    // Inject Auth JWT (from admin or user cookie, or Authorization Header)
     const accessToken =
+      req.cookies.get('zentrix_admin_access_token')?.value ||
       req.cookies.get('zentrix_access_token')?.value ||
       req.headers.get('authorization')?.replace('Bearer ', '');
 
