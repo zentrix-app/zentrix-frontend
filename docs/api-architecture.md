@@ -43,7 +43,6 @@ flowchart TD
         WalletMS["Wallet & Payout-Wallet Service\n(WALLET_SERVICE_URL / :8082)"]
         BrokerMS["Broker & Statement Service\n(BROKER_SERVICE_URL / :8083)"]
         PayoutMS["EVM On-Chain Payout Service\n(PAYOUT_SERVICE_URL / :8084)"]
-        WalletMS["Wallet Service\n(WALLET_SERVICE_URL / :8082)"]
         StreamMS["Real-time Event Stream (SSE)\n(STREAM_SERVICE_URL)"]
 
     ProxyEngine -- "Forward with JWT & API Key" --> AuthMS

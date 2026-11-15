@@ -27,8 +27,8 @@ The project follows a feature-based folder structure designed for scalability in
 
 ### Core Framework & Runtime
 
-- Next.js 16.0.10 with App Router
-- React 19.2.0
+- Next.js 16.2.1 with App Router (Turbopack)
+- React 19.2.4
 - TypeScript 5.7.2 with strict mode enabled
 
 ### Internationalization (i18n)
@@ -161,12 +161,15 @@ bun run build
 # Start production server
 bun run start
 
-# Linting
-bun run lint         # Run ESLint/oxlint
-bun run lint:fix     # Fix ESLint issues and format
+# Linting & Quality
+bun run lint         # Run oxlint
+bun run lint:strict  # Run oxlint denying warnings
+bun run lint:fix     # Fix lint issues and format
+bun run typecheck    # Check TypeScript types (tsc --noEmit)
+bun test             # Run unit test suite
 
 # Formatting
-bun run format       # Format with oxfmt
+bun run format       # Format with oxfmt (src, tests)
 bun run format:check # Check formatting
 ```
 

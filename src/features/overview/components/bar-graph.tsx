@@ -1,6 +1,7 @@
 'use client';
 
 import { Bar, BarChart, XAxis, Cell } from 'recharts';
+import { useTranslations } from 'next-intl';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -9,8 +10,9 @@ import {
   ChartTooltip,
   ChartTooltipContent
 } from '@/components/ui/chart';
+import { useExchangeProfitStats } from '../api/queries';
 
-const chartData = [
+const FALLBACK_CHART_DATA = [
   { name: 'Binance', value: 100, fill: '#F3BA2F' },
   { name: 'Bybit', value: 55, fill: '#FF9900' },
   { name: 'OKX', value: 0, fill: '#3E4149' },
@@ -40,15 +42,19 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 export function BarGraph() {
+  const t = useTranslations('overview');
+  const { data: serverData } = useExchangeProfitStats();
+  const chartData = serverData && serverData.length > 0 ? serverData : FALLBACK_CHART_DATA;
+
   return (
     <Card className='flex flex-col bg-card/30 border border-border/40 p-5 rounded-2xl shadow-sm hover:border-border/80 transition-all duration-200 select-none h-full'>
       <CardHeader className='pb-6 pt-1 px-1 flex flex-row items-start justify-between gap-1'>
         <div className='flex flex-col gap-1'>
           <CardTitle className='text-lg font-extrabold tracking-tight text-foreground'>
-            Thống Kê Lợi Nhuận % Sàn
+            {t('profitChartTitle')}
           </CardTitle>
           <CardDescription className='text-xs font-semibold text-muted-foreground'>
-            So sánh lợi nhuận thực tế giữa các sàn giao dịch liên kết
+            {t('profitChartDesc')}
           </CardDescription>
         </div>
         <div className='border border-emerald-500/20 bg-emerald-500/10 text-emerald-500 rounded px-2.5 py-0.5 text-xs font-bold font-mono select-none'>

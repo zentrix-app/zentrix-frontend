@@ -1,6 +1,7 @@
 'use client';
 
 import { Pie, PieChart, Cell } from 'recharts';
+import { useTranslations } from 'next-intl';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -9,8 +10,9 @@ import {
   ChartTooltip,
   ChartTooltipContent
 } from '@/components/ui/chart';
+import { useExchangeVolumeStats } from '../api/queries';
 
-const chartData = [
+const FALLBACK_CHART_DATA = [
   { exchange: 'binance', volume: 1254300, fill: '#F3BA2F' },
   { exchange: 'bybit', volume: 845200, fill: '#FF9900' },
   { exchange: 'okx', volume: 620400, fill: '#3E4149' },
@@ -40,14 +42,28 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 export function PieGraph() {
+  const t = useTranslations('overview');
+  const { data: serverData } = useExchangeVolumeStats();
+  const chartData = serverData && serverData.length > 0 ? serverData : FALLBACK_CHART_DATA;
+
+  // Calculate percentages dynamically
+  const totalVolume = chartData.reduce((acc, curr) => acc + curr.volume, 0);
+
+  const stats = chartData.map((item) => ({
+    name: item.exchange.charAt(0).toUpperCase() + item.exchange.slice(1),
+    pct: totalVolume > 0 ? Math.round((item.volume / totalVolume) * 100) : 0,
+    color: item.fill,
+    val: `$${(item.volume / 1000).toFixed(0)}K`
+  }));
+
   return (
     <Card className='flex h-full flex-col bg-card/30 border border-border/40 p-5 rounded-2xl shadow-sm hover:border-border/80 transition-all duration-200 select-none'>
       <CardHeader className='pb-0 pt-1 px-1 flex flex-col items-start gap-1'>
         <CardTitle className='text-lg font-extrabold tracking-tight text-foreground'>
-          Phân Phối Volume Giao Dịch
+          {t('volumeChartTitle')}
         </CardTitle>
         <CardDescription className='text-xs font-semibold text-muted-foreground'>
-          Tỷ lệ đóng góp của từng sàn liên kết
+          {t('volumeChartDesc')}
         </CardDescription>
       </CardHeader>
       <CardContent className='flex flex-col flex-1 pb-2 pt-6 px-1 justify-between'>
@@ -59,10 +75,11 @@ export function PieGraph() {
                 data={chartData}
                 dataKey='volume'
                 nameKey='exchange'
-                innerRadius='72%'
-                outerRadius='90%'
-                strokeWidth={0}
+                innerRadius={58}
+                outerRadius={78}
                 paddingAngle={4}
+                cornerRadius={6}
+                stroke='transparent'
               >
                 {chartData.map((entry, index) => (
                   <Cell key={`cell-${index}`} fill={entry.fill} />
@@ -70,64 +87,35 @@ export function PieGraph() {
               </Pie>
             </PieChart>
           </ChartContainer>
-          <div className='absolute flex flex-col items-center justify-center text-center select-none pointer-events-none'>
-            <span className='text-[10px] font-extrabold text-muted-foreground uppercase tracking-widest'>
-              BINGX
+          <div className='absolute flex flex-col items-center justify-center pointer-events-none'>
+            <span className='text-[10px] font-bold tracking-wider text-muted-foreground uppercase'>
+              Tổng Cộng
             </span>
-            <span className='text-xl font-extrabold text-foreground font-mono mt-1'>$310,500</span>
-            <span className='text-[11px] text-muted-foreground font-bold mt-0.5'>10.2%</span>
+            <span className='text-xl font-black font-mono tracking-tight text-foreground'>
+              ${(totalVolume / 1000000).toFixed(1)}M
+            </span>
           </div>
         </div>
 
-        {/* Legends / List items */}
-        <div className='mt-6 space-y-2 w-full'>
-          {/* Binance */}
-          <div className='flex items-center justify-between text-xs py-1 px-1.5'>
-            <div className='flex items-center gap-2'>
-              <span className='h-2.5 w-2.5 rounded-full bg-[#F3BA2F]' />
-              <span className='font-bold text-muted-foreground'>Binance</span>
+        {/* Legend / Metrics List */}
+        <div className='grid grid-cols-2 gap-2 mt-6 pt-4 border-t border-border/40 w-full'>
+          {stats.map((item, idx) => (
+            <div
+              key={idx}
+              className='flex items-center justify-between p-2 rounded-xl bg-background/40 border border-border/30 hover:border-border/60 transition-all duration-150'
+            >
+              <div className='flex items-center gap-2'>
+                <div
+                  className='h-2.5 w-2.5 rounded-full shrink-0 shadow-sm'
+                  style={{ backgroundColor: item.color }}
+                />
+                <span className='text-xs font-bold text-muted-foreground'>{item.name}</span>
+              </div>
+              <div className='flex items-baseline gap-1.5'>
+                <span className='text-xs font-black font-mono text-foreground'>{item.pct}%</span>
+              </div>
             </div>
-            <div className='flex items-center gap-1.5 font-mono'>
-              <span className='font-black text-foreground'>$1,254,300</span>
-              <span className='text-muted-foreground font-semibold text-[10px]'>(41.4%)</span>
-            </div>
-          </div>
-
-          {/* Bybit */}
-          <div className='flex items-center justify-between text-xs py-1 px-1.5'>
-            <div className='flex items-center gap-2'>
-              <span className='h-2.5 w-2.5 rounded-full bg-[#FF9900]' />
-              <span className='font-bold text-muted-foreground'>Bybit</span>
-            </div>
-            <div className='flex items-center gap-1.5 font-mono'>
-              <span className='font-black text-foreground'>$845,200</span>
-              <span className='text-muted-foreground font-semibold text-[10px]'>(27.9%)</span>
-            </div>
-          </div>
-
-          {/* OKX */}
-          <div className='flex items-center justify-between text-xs py-1 px-1.5'>
-            <div className='flex items-center gap-2'>
-              <span className='h-2.5 w-2.5 rounded-full bg-[#3E4149]' />
-              <span className='font-bold text-muted-foreground'>OKX</span>
-            </div>
-            <div className='flex items-center gap-1.5 font-mono'>
-              <span className='font-black text-foreground'>$620,400</span>
-              <span className='text-muted-foreground font-semibold text-[10px]'>(20.5%)</span>
-            </div>
-          </div>
-
-          {/* BingX (Highlighted) */}
-          <div className='flex items-center justify-between text-xs py-2 px-3 bg-indigo-500/5 border border-indigo-500/10 rounded-xl'>
-            <div className='flex items-center gap-2'>
-              <span className='h-2.5 w-2.5 rounded-full bg-[#6366F1]' />
-              <span className='font-black text-foreground'>BingX</span>
-            </div>
-            <div className='flex items-center gap-1.5 font-mono'>
-              <span className='font-black text-foreground'>$310,500</span>
-              <span className='text-indigo-400 font-bold text-[10px]'>(10.2%)</span>
-            </div>
-          </div>
+          ))}
         </div>
       </CardContent>
     </Card>
