@@ -62,25 +62,10 @@ export function createProxyHandler(config: ServiceConfig): ProxyRouteHandler {
       if (value) headers.set(key, value);
     }
 
-    // Contextual Token Resolution:
-    // When called from /admin or for admin-only endpoints, prioritize zentrix_admin_access_token.
-    // For user dashboard operations (/dashboard), prioritize zentrix_access_token to prevent cross-contamination.
-    const referer = req.headers.get('referer') || '';
-    const isAdminTarget =
-      req.nextUrl.pathname.includes('/hot-wallet') ||
-      req.nextUrl.pathname.includes('/confirm') ||
-      req.nextUrl.pathname.includes('/fail') ||
-      req.nextUrl.pathname.includes('/tree/f0') ||
-      req.nextUrl.pathname.includes('/retry');
-    const isAdminCaller = referer.includes('/admin') || isAdminTarget;
-
-    const accessToken = isAdminCaller
-      ? req.cookies.get('zentrix_admin_access_token')?.value ||
-        req.cookies.get('zentrix_access_token')?.value ||
-        req.headers.get('authorization')?.replace('Bearer ', '')
-      : req.cookies.get('zentrix_access_token')?.value ||
-        req.cookies.get('zentrix_admin_access_token')?.value ||
-        req.headers.get('authorization')?.replace('Bearer ', '');
+    // Inject Auth JWT (from Cookie zentrix_access_token or Authorization Header)
+    const accessToken =
+      req.cookies.get('zentrix_access_token')?.value ||
+      req.headers.get('authorization')?.replace('Bearer ', '');
 
     if (accessToken) {
       headers.set('Authorization', `Bearer ${accessToken}`);
