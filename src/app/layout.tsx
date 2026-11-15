@@ -3,6 +3,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { fontVariables } from '@/components/themes/font.config';
 import { DEFAULT_THEME, THEMES } from '@/components/themes/theme.config';
 import ThemeProvider from '@/components/themes/theme-provider';
+import { PwaRegistration } from '@/components/pwa/pwa-registration';
 import { cn } from '@/lib/utils';
 import type { Metadata, Viewport } from 'next';
 import { cookies } from 'next/headers';
@@ -24,10 +25,15 @@ export const metadata: Metadata = {
     template: '%s | Zentrix'
   },
   description: 'Automated Rebate Platform - Safe & Transparent',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'Zentrix'
+  },
   icons: {
     icon: '/assets/icon.png',
     shortcut: '/assets/icon.png',
-    apple: '/assets/icon.png'
+    apple: '/assets/icons/apple-touch-icon.png'
   },
   keywords: ['Zentrix', 'Rebate Platform'],
   authors: [{ name: 'Zentrix Team' }],
@@ -81,6 +87,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               enableColorScheme
             >
               <Providers activeThemeValue={themeToApply}>
+                <PwaRegistration />
                 <Toaster />
                 {children}
               </Providers>

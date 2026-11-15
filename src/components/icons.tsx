@@ -106,6 +106,7 @@ import {
   IconCoin,
   IconDeviceFloppy,
   IconShieldCheck,
+  IconWifiOff,
   IconX
 } from '@tabler/icons-react';
 
@@ -249,6 +250,7 @@ export const Icons = {
   shieldCheck: IconShieldCheck,
   moreHorizontal: IconDots,
   refresh: IconRefresh,
+  wifiOff: IconWifiOff,
   layoutGrid: IconLayoutGrid,
   link: IconLink,
   history: IconHistory,
