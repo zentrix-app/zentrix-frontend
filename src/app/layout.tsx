@@ -36,8 +36,8 @@ export const metadata: Metadata = {
     apple: '/assets/icons/apple-touch-icon.png'
   },
   keywords: ['Zentrix', 'Rebate Platform'],
-  authors: [{ name: 'Zentrix Team' }],
-  creator: 'Zentrix'
+  authors: [{ name: 'Zentrix App', url: 'https://github.com/zentrix-app' }],
+  creator: 'Zentrix App'
 };
 
 export const viewport: Viewport = {
