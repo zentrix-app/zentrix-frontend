@@ -20,7 +20,7 @@ import type {
   MetricsResponse,
   TransactionsResponse,
   TreeResponse
-} from '@/lib/services/broker.service';
+} from './types';
 
 export const brokerFallbackAdapter = {
   getBrokers(): BrokersResponse {
