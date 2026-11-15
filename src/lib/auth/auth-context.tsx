@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useState, useCallback } fr
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { AuthUser, LoginRequestPayload, RegisterRequestPayload } from './types';
+import { ROUTES } from '@/config/routes';
 
 export interface AuthContextType {
   user: AuthUser | null;
@@ -99,7 +100,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         rawRedirectUrl.startsWith('/') &&
         !rawRedirectUrl.startsWith('//') &&
         !rawRedirectUrl.includes('\\');
-      const targetUrl = isValidRedirect ? rawRedirectUrl : '/dashboard/overview';
+      const targetUrl = isValidRedirect ? rawRedirectUrl : ROUTES.DASHBOARD.OVERVIEW;
       router.push(targetUrl);
       router.refresh();
       if (typeof window !== 'undefined') {
@@ -140,7 +141,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       setUser(data.data.user);
       toast.success('Đăng ký tài khoản thành công!');
-      router.push('/dashboard/overview');
+      router.push(ROUTES.DASHBOARD.OVERVIEW);
       return true;
     } catch {
       toast.error('Lỗi kết nối máy chủ');
@@ -160,7 +161,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(null);
       setIsLoading(false);
       toast.success('Đã đăng xuất');
-      router.push('/auth/sign-in');
+      router.push(ROUTES.AUTH.SIGN_IN);
     }
   };
 

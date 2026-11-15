@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
 import { errorResponse } from '@/lib/gateway/response';
+import { AUTH_COOKIES } from '@/lib/auth';
 
 export async function GET(
   req: NextRequest,
@@ -43,7 +44,7 @@ export async function GET(
   headers.set('Accept', 'text/event-stream');
 
   const accessToken =
-    req.cookies.get('zentrix_access_token')?.value ||
+    req.cookies.get(AUTH_COOKIES.ACCESS_TOKEN)?.value ||
     req.headers.get('authorization')?.replace('Bearer ', '');
 
   if (accessToken) {

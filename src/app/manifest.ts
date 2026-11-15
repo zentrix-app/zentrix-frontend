@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { getCurrentTenant } from '@/config/current-tenant';
+import { ROUTES } from '@/config/routes';
 
 export default function manifest(): MetadataRoute.Manifest {
   const tenant = getCurrentTenant();
@@ -11,7 +12,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: brandName,
     short_name: brandName.replace(' Admin', '').replace(' Portal', ''),
     description,
-    start_url: '/dashboard/overview',
+    start_url: ROUTES.DASHBOARD.OVERVIEW,
     display: 'standalone',
     background_color: '#09090b',
     theme_color: '#09090b',
@@ -38,12 +39,12 @@ export default function manifest(): MetadataRoute.Manifest {
     shortcuts: [
       {
         name: 'Overview',
-        url: '/dashboard/overview',
+        url: ROUTES.DASHBOARD.OVERVIEW,
         icons: [{ src: '/assets/icons/icon-192x192.png', sizes: '192x192' }]
       },
       {
         name: 'Exchange Manager',
-        url: '/dashboard/exchange-manager',
+        url: ROUTES.DASHBOARD.EXCHANGE_MANAGER,
         icons: [{ src: '/assets/icons/icon-192x192.png', sizes: '192x192' }]
       }
     ]

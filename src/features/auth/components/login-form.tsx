@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Icons } from '@/components/icons';
 import Link from 'next/link';
+import { ROUTES } from '@/config/routes';
 
 export function LoginForm() {
   const router = useRouter();
@@ -18,7 +19,7 @@ export function LoginForm() {
 
   useEffect(() => {
     if (isAuthenticated) {
-      router.push('/dashboard/overview');
+      router.push(ROUTES.DASHBOARD.OVERVIEW);
     }
   }, [isAuthenticated, router]);
 
@@ -76,7 +77,7 @@ export function LoginForm() {
       <div className='text-center text-sm text-muted-foreground'>
         Chưa có tài khoản?{' '}
         <Link
-          href='/auth/sign-up'
+          href={ROUTES.AUTH.SIGN_UP}
           className='underline underline-offset-4 hover:text-primary font-medium'
         >
           Đăng ký ngay

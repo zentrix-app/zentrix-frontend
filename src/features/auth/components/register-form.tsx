@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Icons } from '@/components/icons';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { ROUTES } from '@/config/routes';
 
 export function RegisterForm() {
   const { register } = useAppAuth();
@@ -118,7 +119,7 @@ export function RegisterForm() {
       <div className='text-center text-sm text-muted-foreground'>
         Đã có tài khoản?{' '}
         <Link
-          href='/auth/sign-in'
+          href={ROUTES.AUTH.SIGN_IN}
           className='underline underline-offset-4 hover:text-primary font-medium'
         >
           Đăng nhập

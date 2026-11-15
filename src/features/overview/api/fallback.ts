@@ -5,6 +5,13 @@ import type {
   OverviewMetricData
 } from './types';
 
+export const EXCHANGE_COLORS = {
+  BINANCE: '#F3BA2F',
+  BYBIT: '#FF9900',
+  OKX: '#3E4149',
+  BINGX: '#6366F1'
+} as const;
+
 export const overviewFallbackAdapter = {
   getOverviewMetrics(): OverviewMetricData {
     return {
@@ -20,19 +27,19 @@ export const overviewFallbackAdapter = {
 
   getProfitByExchange(): ExchangeProfitItem[] {
     return [
-      { name: 'Binance', value: 100, fill: '#F3BA2F' },
-      { name: 'Bybit', value: 55, fill: '#FF9900' },
-      { name: 'OKX', value: 0, fill: '#3E4149' },
-      { name: 'BingX', value: 25, fill: '#6366F1' }
+      { name: 'Binance', value: 100, fill: EXCHANGE_COLORS.BINANCE },
+      { name: 'Bybit', value: 55, fill: EXCHANGE_COLORS.BYBIT },
+      { name: 'OKX', value: 0, fill: EXCHANGE_COLORS.OKX },
+      { name: 'BingX', value: 25, fill: EXCHANGE_COLORS.BINGX }
     ];
   },
 
   getVolumeByExchange(): ExchangeVolumeItem[] {
     return [
-      { exchange: 'binance', volume: 1254300, fill: '#F3BA2F' },
-      { exchange: 'bybit', volume: 845200, fill: '#FF9900' },
-      { exchange: 'okx', volume: 620400, fill: '#3E4149' },
-      { exchange: 'bingx', volume: 310500, fill: '#6366F1' }
+      { exchange: 'binance', volume: 1254300, fill: EXCHANGE_COLORS.BINANCE },
+      { exchange: 'bybit', volume: 845200, fill: EXCHANGE_COLORS.BYBIT },
+      { exchange: 'okx', volume: 620400, fill: EXCHANGE_COLORS.OKX },
+      { exchange: 'bingx', volume: 310500, fill: EXCHANGE_COLORS.BINGX }
     ];
   },
 

@@ -1,15 +1,17 @@
 import { NextResponse, NextRequest } from 'next/server';
 import { COOKIE_NAME, defaultLocale, locales, Locale } from '@/i18n/config';
 import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
+import { AUTH_COOKIES, AUTH_EXPIRY } from '@/lib/auth';
+import { ROUTES } from '@/config/routes';
 
-export const ACCESS_TOKEN_COOKIE = 'zentrix_access_token';
-export const REFRESH_TOKEN_COOKIE = 'zentrix_refresh_token';
+export const ACCESS_TOKEN_COOKIE = AUTH_COOKIES.ACCESS_TOKEN;
+export const REFRESH_TOKEN_COOKIE = AUTH_COOKIES.REFRESH_TOKEN;
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   // 1. Protect dashboard routes
-  if (pathname.startsWith('/dashboard')) {
+  if (pathname.startsWith(ROUTES.DASHBOARD.ROOT)) {
     const accessToken = req.cookies.get(ACCESS_TOKEN_COOKIE)?.value;
     const refreshToken = req.cookies.get(REFRESH_TOKEN_COOKIE)?.value;
 
@@ -39,11 +41,11 @@ export async function proxy(req: NextRequest) {
               };
               res.cookies.set(ACCESS_TOKEN_COOKIE, newTokens.access_token, {
                 ...base,
-                maxAge: 3600
+                maxAge: AUTH_EXPIRY.ACCESS_TOKEN_MAX_AGE
               });
               res.cookies.set(REFRESH_TOKEN_COOKIE, newTokens.refresh_token, {
                 ...base,
-                maxAge: 30 * 24 * 60 * 60
+                maxAge: AUTH_EXPIRY.REFRESH_TOKEN_MAX_AGE
               });
               return res;
             }
@@ -53,7 +55,7 @@ export async function proxy(req: NextRequest) {
         }
       }
 
-      const signInUrl = new URL('/auth/sign-in', req.url);
+      const signInUrl = new URL(ROUTES.AUTH.SIGN_IN, req.url);
       signInUrl.searchParams.set('redirect_url', pathname);
       const res = NextResponse.redirect(signInUrl);
       res.cookies.set(ACCESS_TOKEN_COOKIE, '', { path: '/', maxAge: 0 });
@@ -63,19 +65,19 @@ export async function proxy(req: NextRequest) {
   }
 
   // 2. Redirect authenticated users away from /auth routes to dashboard
-  if (pathname.startsWith('/auth')) {
+  if (pathname.startsWith(ROUTES.AUTH.ROOT)) {
     const accessToken = req.cookies.get(ACCESS_TOKEN_COOKIE)?.value;
     const refreshToken = req.cookies.get(REFRESH_TOKEN_COOKIE)?.value;
     if (accessToken || refreshToken) {
-      return NextResponse.redirect(new URL('/dashboard/overview', req.url));
+      return NextResponse.redirect(new URL(ROUTES.DASHBOARD.OVERVIEW, req.url));
     }
   }
 
   // 3. Redirect root to /dashboard/overview or /auth/sign-in
-  if (pathname === '/') {
+  if (pathname === ROUTES.HOME) {
     const accessToken = req.cookies.get(ACCESS_TOKEN_COOKIE)?.value;
     const refreshToken = req.cookies.get(REFRESH_TOKEN_COOKIE)?.value;
-    const dest = accessToken || refreshToken ? '/dashboard/overview' : '/auth/sign-in';
+    const dest = accessToken || refreshToken ? ROUTES.DASHBOARD.OVERVIEW : ROUTES.AUTH.SIGN_IN;
     return NextResponse.redirect(new URL(dest, req.url));
   }
 

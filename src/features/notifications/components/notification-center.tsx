@@ -8,12 +8,13 @@ import { Separator } from '@/components/ui/separator';
 import { NotificationCard } from '@/components/ui/notification-card';
 import { useNotificationStore } from '../utils/store';
 import { useRouter } from 'next/navigation';
+import { ROUTES } from '@/config/routes';
 
 const MAX_VISIBLE = 5;
 
 const actionRoutes: Record<string, string> = {
-  'view-exchange': '/dashboard/exchange-manager',
-  'view-settings': '/dashboard/setting'
+  'view-exchange': ROUTES.DASHBOARD.EXCHANGE_MANAGER,
+  'view-settings': ROUTES.DASHBOARD.SETTING
 };
 
 export function NotificationCenter() {
