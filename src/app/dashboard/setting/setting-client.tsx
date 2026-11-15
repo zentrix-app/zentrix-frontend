@@ -16,7 +16,6 @@ import { AddPayoutWalletModal } from '@/features/wallet/components/add-payout-wa
 import { WithdrawalModal } from '@/features/wallet/components/withdrawal-modal';
 import { EVM_ADDRESS_REGEX } from '@/features/wallet/schemas';
 import { toast } from 'sonner';
-import { AdminHotWalletCard } from '@/features/payout/components/admin-hot-wallet-card';
 import { PayoutStatusBadge } from '@/features/payout/components/payout-status-badge';
 import { TxHashLink } from '@/features/payout/components/tx-hash-link';
 
@@ -36,11 +35,6 @@ export function SettingClient() {
 
   const availableBalance = balances?.availableBalance ?? 0;
   const pendingBalance = balances?.pendingBalance ?? 0;
-
-  const failedWithdrawals = React.useMemo(
-    () => history.filter((r) => r.status === 'FAILED'),
-    [history]
-  );
 
   // --- Left Column States & Mutations ---
   const defaultWallet = wallets.find((w) => w.isDefault) || wallets[0];
@@ -159,9 +153,6 @@ export function SettingClient() {
       pageDescription='Cài đặt phân mục ví rút hoa hồng tự động, xác minh mã kiểm soát OTP và thanh khoản.'
     >
       <div className='w-full space-y-6 animate-in fade-in duration-300 select-none text-sm'>
-        {/* Admin / F0 Hot Wallet Liquidity Monitor */}
-        <AdminHotWalletCard failedWithdrawals={failedWithdrawals} />
-
         {/* Main Grid Layout (5-7 Column Ratio) */}
         <div className='grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch'>
           {/* ================= LEFT COLUMN (lg:col-span-5) ================= */}
