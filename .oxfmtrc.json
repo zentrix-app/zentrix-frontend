@@ -12,11 +12,14 @@
   "experimentalSortTailwindcss": true,
   "ignorePatterns": [
     ".next/**",
+    ".open-next/**",
+    ".wrangler/**",
+    ".agents/**",
     "out/**",
     "build/**",
     "node_modules/**",
     "scripts/**",
-    "pnpm-lock.yaml",
+    "bun.lock",
     "CHANGELOG.md"
   ],
   "overrides": [
