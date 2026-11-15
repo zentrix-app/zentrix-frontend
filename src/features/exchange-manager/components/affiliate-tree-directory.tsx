@@ -1,14 +1,14 @@
 'use client';
 
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { Icons } from '@/components/icons';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
-import { brokerService, type TreeNode, type TreeEdge } from '@/lib/services';
+import type { TreeNode, TreeEdge } from '../api/types';
+import { useBrokerTree } from '../api/queries';
 import { AffiliateTreeNode } from './affiliate-tree-node';
 
 export interface HierarchyNode extends TreeNode {
@@ -42,11 +42,8 @@ export function AffiliateTreeDirectory({
   defaultExpanded = true
 }: AffiliateTreeDirectoryProps) {
   const brokerSlug = selectedExchangeId || null;
-  const { isLoading: isQueryLoading, data: treeData } = useQuery({
-    queryKey: ['brokers', 'tree', brokerSlug],
-    queryFn: () => brokerService.getTree(brokerSlug),
-    enabled: !!brokerSlug && (!nodesProp || nodesProp.length === 0)
-  });
+  const shouldFetchTree = !nodesProp || nodesProp.length === 0;
+  const { isLoading: isQueryLoading, data: treeData } = useBrokerTree(brokerSlug, shouldFetchTree);
 
   const nodes = useMemo(() => nodesProp ?? treeData?.nodes ?? [], [nodesProp, treeData]);
   const edges = useMemo(() => edgesProp ?? treeData?.edges ?? [], [edgesProp, treeData]);

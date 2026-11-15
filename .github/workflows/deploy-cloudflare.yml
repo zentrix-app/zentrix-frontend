@@ -23,22 +23,45 @@ on:
 
 concurrency:
   group: deploy-cloudflare-${{ github.ref_name }}
-  cancel-in-progress: true
+  # Cancel intermediate deployments on staging/feature branches, but allow production to finish cleanly
+  cancel-in-progress: ${{ github.ref_name != 'main' }}
 
 permissions:
   contents: read
 
 jobs:
+  pre-deploy-check:
+    name: Pre-deployment Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun & Dependencies
+        uses: ./.github/actions/setup-project
+
+      - name: Lint check (oxlint)
+        run: bun run lint
+
+      - name: Type check (tsc)
+        run: bun run typecheck
+
+      - name: Fast unit tests
+        run: bun test
+
   deploy:
     name: Deploy to Cloudflare
     runs-on: ubuntu-latest
+    needs: pre-deploy-check
     timeout-minutes: 15
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set deployment environment
+      - name: Resolve deployment environment
         id: env-setup
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
@@ -57,31 +80,42 @@ jobs:
 
           echo "target_env=$TARGET_ENV" >> "$GITHUB_OUTPUT"
           echo "subdomain=$SUBDOMAIN" >> "$GITHUB_OUTPUT"
-          echo "Deploying branch '${{ github.ref_name }}' as '$TARGET_ENV' -> https://$SUBDOMAIN"
+          echo "Target Environment: $TARGET_ENV"
+          echo "Target Domain: https://$SUBDOMAIN"
 
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+      - name: Setup Bun, Dependencies & Next.js Build Cache
+        uses: ./.github/actions/setup-project
         with:
-          bun-version: latest
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-
-      - name: Lint check
-        run: bun run lint
+          cache-next: 'true'
 
       - name: Build & Deploy with OpenNext
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          bunx opennextjs-cloudflare build --env ${{ steps.env-setup.outputs.target_env }}
-          bunx opennextjs-cloudflare deploy --env ${{ steps.env-setup.outputs.target_env }}
+          echo "🚀 Building OpenNext Cloudflare package for $TARGET_ENV..."
+          bun run deploy:${{ steps.env-setup.outputs.target_env }}
+
+      - name: Post-deployment Smoke Check
+        run: |
+          TARGET_URL="https://${{ steps.env-setup.outputs.subdomain }}"
+          echo "Verifying $TARGET_URL endpoint availability..."
+          # Probe endpoint with curl (allow redirect or success codes)
+          HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" --retry 3 --retry-delay 5 --max-time 15 "$TARGET_URL" || echo "000")
+          echo "HTTP Response Status: $HTTP_STATUS"
+          if [[ "$HTTP_STATUS" =~ ^(200|301|302|307|308)$ ]]; then
+            echo "Smoke check passed with status $HTTP_STATUS"
+          else
+            echo "::warning::Probe returned status $HTTP_STATUS. Deployment may take a few seconds to propagate on Cloudflare edge."
+          fi
 
       - name: Deployment Summary
+        if: always()
         run: |
-          echo "### 🚀 Cloudflare Deployment Successful" >> $GITHUB_STEP_SUMMARY
+          echo "### 🚀 Cloudflare Deployment Summary" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- **Status**: \`${{ job.status }}\`" >> $GITHUB_STEP_SUMMARY
           echo "- **Environment**: \`${{ steps.env-setup.outputs.target_env }}\`" >> $GITHUB_STEP_SUMMARY
           echo "- **Branch**: \`${{ github.ref_name }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "- **Commit**: \`${{ github.sha }}\`" >> $GITHUB_STEP_SUMMARY
           echo "- **Custom Domain**: [https://${{ steps.env-setup.outputs.subdomain }}](https://${{ steps.env-setup.outputs.subdomain }})" >> $GITHUB_STEP_SUMMARY

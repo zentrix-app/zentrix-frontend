@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { useAppAuth } from '@/lib/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,16 +10,17 @@ import { Icons } from '@/components/icons';
 import Link from 'next/link';
 
 export function LoginForm() {
+  const router = useRouter();
   const { login, isAuthenticated } = useAppAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
-  React.useEffect(() => {
-    if (isAuthenticated && typeof window !== 'undefined') {
-      window.location.href = '/dashboard/overview';
+  useEffect(() => {
+    if (isAuthenticated) {
+      router.push('/dashboard/overview');
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
