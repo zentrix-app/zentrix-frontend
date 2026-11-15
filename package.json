@@ -17,7 +17,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "node node_modules/.bin/next build",
+    "build": "next build",
     "start": "next start",
     "test": "bun test",
     "lint": "oxlint",
