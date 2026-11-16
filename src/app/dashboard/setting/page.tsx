@@ -1,10 +1,14 @@
 import { SettingClient } from './setting-client';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
-export const metadata: Metadata = {
-  title: 'Cài Đặt',
-  description: 'Thiết lập tài khoản và tài chính'
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('settings.metadata');
+  return {
+    title: t('title'),
+    description: t('description')
+  };
+}
 
 export default function SettingsPage() {
   return <SettingClient />;

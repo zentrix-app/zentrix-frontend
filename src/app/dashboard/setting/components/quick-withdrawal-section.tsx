@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { Button } from '@/components/ui/button';
@@ -23,6 +24,10 @@ export function QuickWithdrawalSection({
   onOpenDetailModal,
   onOpenAddWalletModal
 }: QuickWithdrawalSectionProps) {
+  const t = useTranslations('settings.quickWithdrawal');
+  const tStatus = useTranslations('wallet.status');
+  const tCommon = useTranslations('common');
+
   const [withdrawInput, setWithdrawInput] = React.useState('');
   const createWithdrawal = useCreateWithdrawal();
 
@@ -33,19 +38,19 @@ export function QuickWithdrawalSection({
   const handleWithdrawSubmit = async () => {
     const amount = parseFloat(withdrawInput);
     if (isNaN(amount) || amount <= 0) {
-      toast.error('Vui lòng điền số tiền rút hợp lệ!');
+      toast.error(t('invalidAmountToast'));
       return;
     }
     if (amount < 10) {
-      toast.error('Số tiền rút tối thiểu là $10.00!');
+      toast.error(t('minAmountToast'));
       return;
     }
     if (amount > availableBalance) {
-      toast.error('Số dư hoa hồng khả dụng không đủ!');
+      toast.error(t('insufficientToast'));
       return;
     }
     if (!defaultWallet) {
-      toast.error('Vui lòng cài đặt ví nhận tiền trước khi rút!');
+      toast.error(t('noWalletToast'));
       onOpenAddWalletModal();
       return;
     }
@@ -56,9 +61,9 @@ export function QuickWithdrawalSection({
         payoutWalletId: defaultWallet.id
       });
       setWithdrawInput('');
-      toast.success(`Đã tạo lệnh rút $${amount.toLocaleString()} thành công!`);
+      toast.success(t('successToast', { amount: amount.toLocaleString() }));
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Lỗi khi gửi yêu cầu rút tiền';
+      const msg = err instanceof Error ? err.message : tCommon('error');
       toast.error(msg);
     }
   };
@@ -68,9 +73,7 @@ export function QuickWithdrawalSection({
       <div className='flex items-center justify-between'>
         <div className='flex items-center gap-2 text-amber-400'>
           <Icons.coin className='size-4.5' />
-          <span className='text-xs font-black uppercase tracking-wider'>
-            Yêu Cầu Rút Hoa Hồng Khả Dụng
-          </span>
+          <span className='text-xs font-black uppercase tracking-wider'>{t('title')}</span>
         </div>
         <Button
           variant='ghost'
@@ -78,7 +81,7 @@ export function QuickWithdrawalSection({
           onClick={onOpenDetailModal}
           className='text-xs font-bold text-muted-foreground hover:text-foreground h-7'
         >
-          Mở Form Chi Tiết
+          {t('openModal')}
         </Button>
       </div>
 
@@ -87,7 +90,7 @@ export function QuickWithdrawalSection({
         {/* Box 1: Chờ duyệt */}
         <div className='bg-amber-500/[0.04] border border-amber-500/25 hover:border-amber-500/40 hover:bg-amber-500/[0.07] p-3 rounded-2xl text-center space-y-1 relative overflow-hidden transition-all duration-200 flex flex-col justify-center shadow-lg shadow-amber-500/[0.02] group/box2'>
           <span className='text-[10px] font-black uppercase text-amber-400 tracking-widest block leading-none transition-colors group-hover/box2:text-amber-300'>
-            CHỜ DUYỆT
+            {tStatus('pending')}
           </span>
           <h3
             className='text-sm sm:text-base font-black font-mono text-amber-300 leading-none truncate select-text mt-1 transition-colors group-hover/box2:text-amber-200'
@@ -101,7 +104,7 @@ export function QuickWithdrawalSection({
         {/* Box 2: Có thể rút */}
         <div className='bg-emerald-500/[0.04] border border-emerald-500/25 hover:border-emerald-500/40 hover:bg-emerald-500/[0.07] p-3 rounded-2xl text-center space-y-1 relative overflow-hidden transition-all duration-200 flex flex-col justify-center shadow-lg shadow-emerald-500/[0.02] group/box1'>
           <span className='text-[10px] font-black uppercase text-emerald-400 tracking-widest block leading-none transition-colors group-hover/box1:text-emerald-300'>
-            CÓ THỂ RÚT
+            {t('withdrawable')}
           </span>
           <h3
             className='text-sm sm:text-base font-black font-mono text-emerald-300 leading-none truncate select-text mt-1 transition-colors group-hover/box1:text-emerald-200'
@@ -119,7 +122,7 @@ export function QuickWithdrawalSection({
           htmlFor='withdraw-amount-input'
           className='text-xs font-black text-muted-foreground/80 uppercase tracking-widest leading-none block'
         >
-          LƯỢNG TIỀN MUỐN RÚT (USD)
+          {t('amountLabel')}
         </label>
         <div className='relative flex items-center'>
           <input
@@ -128,7 +131,7 @@ export function QuickWithdrawalSection({
             value={withdrawInput}
             onChange={(e) => setWithdrawInput(e.target.value)}
             className='w-full bg-muted/15 border border-border/50 rounded-2xl pl-4 pr-20 py-3.5 text-lg sm:text-xl font-mono font-black text-foreground focus:outline-none focus:ring-2 focus:ring-amber-400/10 focus:border-amber-400 transition-all leading-none placeholder:text-muted-foreground/30'
-            placeholder='Điền số USD...'
+            placeholder={t('amountPlaceholder')}
             min={0}
           />
           <button
@@ -151,7 +154,7 @@ export function QuickWithdrawalSection({
         ) : (
           <Icons.coin className='size-4' />
         )}
-        Gửi Yêu Cầu Rút Tiền
+        {createWithdrawal.isPending ? t('submitting') : t('requestBtn')}
       </Button>
     </div>
   );

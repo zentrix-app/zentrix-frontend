@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useTranslations } from 'next-intl';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Icons } from '@/components/icons';
@@ -12,16 +13,18 @@ interface ReferralCodeCardProps {
 }
 
 export function ReferralCodeCard({ tier, referralCode }: ReferralCodeCardProps) {
+  const t = useTranslations('exchange.referralCard');
+
   if (!referralCode) {
     return null;
   }
 
   const tierLabel =
-    tier === 'F0' ? 'Tổng Đại Lý' : tier === 'F1' ? 'Đại Lý Cấp 1' : 'Người Giao Dịch';
+    tier === 'F0' ? t('tierLabelF0') : tier === 'F1' ? t('tierLabelF1') : t('tierLabelF2');
 
   const handleCopy = () => {
     navigator.clipboard.writeText(referralCode);
-    toast.success('Đã copy mã giới thiệu!');
+    toast.success(t('copySuccess'));
   };
 
   return (
@@ -35,11 +38,9 @@ export function ReferralCodeCard({ tier, referralCode }: ReferralCodeCardProps) 
             <Icons.share className='size-4 text-primary' />
           </div>
           <div>
-            <CardTitle className='text-sm font-bold text-foreground'>
-              Mã Giới Thiệu Của Bạn
-            </CardTitle>
+            <CardTitle className='text-sm font-bold text-foreground'>{t('title')}</CardTitle>
             <CardDescription className='text-[10px] text-muted-foreground'>
-              Dùng mã này để giới thiệu {tier === 'F0' ? 'F1' : 'F2'} tham gia sàn
+              {t('description', { target: tier === 'F0' ? 'F1' : 'F2' })}
             </CardDescription>
           </div>
         </div>
@@ -51,7 +52,9 @@ export function ReferralCodeCard({ tier, referralCode }: ReferralCodeCardProps) 
             <span className='text-lg font-black font-mono tracking-wider text-primary uppercase'>
               {referralCode}
             </span>
-            <p className='text-[10px] text-muted-foreground mt-0.5'>Cấp bậc: {tierLabel}</p>
+            <p className='text-[10px] text-muted-foreground mt-0.5'>
+              {t('tierLevel', { tier: tierLabel })}
+            </p>
           </div>
           <Button
             variant='outline'
@@ -60,7 +63,7 @@ export function ReferralCodeCard({ tier, referralCode }: ReferralCodeCardProps) 
             className='h-9 px-3 rounded-lg bg-primary/5 border-primary/20 hover:bg-primary/10 text-primary font-bold text-xs gap-1.5 shrink-0'
           >
             <Icons.copy className='size-3.5' />
-            Copy
+            {t('copyBtn')}
           </Button>
         </div>
       </CardContent>

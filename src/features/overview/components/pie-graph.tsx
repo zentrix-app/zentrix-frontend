@@ -89,7 +89,7 @@ export function PieGraph() {
           </ChartContainer>
           <div className='absolute flex flex-col items-center justify-center pointer-events-none'>
             <span className='text-[10px] font-bold tracking-wider text-muted-foreground uppercase'>
-              Tổng Cộng
+              {t('total')}
             </span>
             <span className='text-xl font-black font-mono tracking-tight text-foreground'>
               ${(totalVolume / 1000000).toFixed(1)}M

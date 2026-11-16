@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { PayoutStatusBadge } from '@/features/payout/components/payout-status-badge';
@@ -13,6 +14,8 @@ interface WithdrawalHistorySectionProps {
 }
 
 export function WithdrawalHistorySection({ history }: WithdrawalHistorySectionProps) {
+  const t = useTranslations('settings.withdrawalHistory');
+
   return (
     <Card className='bg-card/40 border border-border/50 shadow-xl backdrop-blur-md rounded-2xl relative overflow-hidden h-full flex flex-col'>
       <div className='absolute top-0 right-0 w-32 h-32 bg-blue-500/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 animate-pulse' />
@@ -23,11 +26,9 @@ export function WithdrawalHistorySection({ history }: WithdrawalHistorySectionPr
             <Icons.history className='size-5.5' />
           </div>
           <div className='space-y-0.5'>
-            <CardTitle className='text-base font-black text-foreground'>
-              Lịch Sử In Phiếu Lệnh Rút File & On-chain
-            </CardTitle>
+            <CardTitle className='text-base font-black text-foreground'>{t('title')}</CardTitle>
             <CardDescription className='text-xs text-muted-foreground'>
-              Chi tiết các giao dịch thanh khoản thực tế, tích hợp trực tiếp mã TxHash.
+              {t('description')}
             </CardDescription>
           </div>
         </div>
@@ -36,9 +37,7 @@ export function WithdrawalHistorySection({ history }: WithdrawalHistorySectionPr
       {/* History rows rendered from React Query state */}
       <CardContent className='p-0 flex-1 overflow-y-auto max-h-[640px] custom-scrollbar divide-y divide-border/15'>
         {history.length === 0 ? (
-          <div className='p-8 text-center text-muted-foreground'>
-            Chưa có lịch sử giao dịch rút tiền nào.
-          </div>
+          <div className='p-8 text-center text-muted-foreground'>{t('empty')}</div>
         ) : (
           history.map((record) => (
             <div

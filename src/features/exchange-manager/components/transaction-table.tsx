@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo, useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Icons } from '@/components/icons';
 import { formatCurrency } from '@/lib/utils';
@@ -15,6 +16,7 @@ interface TransactionTableProps {
 }
 
 export function TransactionTable({ selectedExchangeId, selectedNodeId }: TransactionTableProps) {
+  const t = useTranslations('exchange.transactionTable');
   const [params, setParams] = useExchangeParams();
   const period = (params.period as Period) || 'day';
   const searchQuery = params.search || '';
@@ -87,10 +89,10 @@ export function TransactionTable({ selectedExchangeId, selectedNodeId }: Transac
   }, [data?.transactions, realtimeTransactions, selectedNodeId, searchQuery]);
 
   const periodOptions: { value: Period; label: string }[] = [
-    { value: 'day', label: 'Hôm nay' },
-    { value: 'month', label: 'Tháng này' },
-    { value: 'quarter', label: 'Quý này' },
-    { value: 'year', label: 'Năm nay' }
+    { value: 'day', label: t('filterDay') },
+    { value: 'month', label: t('filterMonth') },
+    { value: 'quarter', label: t('filterQuarter') },
+    { value: 'year', label: t('filterYear') }
   ];
 
   return (
@@ -104,7 +106,7 @@ export function TransactionTable({ selectedExchangeId, selectedNodeId }: Transac
               <CardTitle className='text-sm sm:text-base font-black text-foreground flex items-center gap-2 flex-wrap'>
                 <span className='flex items-center gap-1.5 shrink-0'>
                   <Icons.history className='size-4 text-primary shrink-0' />
-                  Lịch sử giao dịch
+                  {t('title')}
                 </span>
 
                 {/* Live Feed Status Switch Badge */}
@@ -116,7 +118,7 @@ export function TransactionTable({ selectedExchangeId, selectedNodeId }: Transac
                       ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 shadow-sm shadow-emerald-500/20 animate-pulse'
                       : 'bg-muted/40 text-muted-foreground border border-border/50 hover:border-primary/40 hover:text-foreground'
                   }`}
-                  title='Bấm để bật/tắt luồng giao dịch realtime giả lập'
+                  title={t('realtimeToggleTitle')}
                 >
                   <span
                     className={`size-1.5 rounded-full ${
@@ -155,7 +157,7 @@ export function TransactionTable({ selectedExchangeId, selectedNodeId }: Transac
               type='text'
               value={searchQuery}
               onChange={(e) => setParams({ search: e.target.value || null })}
-              placeholder='Tìm mã giao dịch, tên người thực hiện...'
+              placeholder={t('searchPlaceholder')}
               className='w-full h-10 bg-muted/30 hover:bg-muted/40 border border-border/60 pl-10 pr-10 text-xs sm:text-sm font-bold rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/60 transition-all placeholder:text-muted-foreground/50 text-foreground shadow-xs'
             />
             {searchQuery && (
@@ -176,11 +178,11 @@ export function TransactionTable({ selectedExchangeId, selectedNodeId }: Transac
         <table className='w-full text-left border-collapse min-w-[500px]'>
           <thead className='sticky top-0 z-10 bg-card/95 backdrop-blur-md border-b border-border/40 shadow-xs'>
             <tr className='text-[10px] font-black text-muted-foreground uppercase tracking-wider'>
-              <th className='py-2.5 px-3.5 w-28 whitespace-nowrap'>Mã GD</th>
-              <th className='py-2.5 px-3.5 whitespace-nowrap min-w-[120px]'>Người Thực Hiện</th>
-              <th className='py-2.5 px-3.5 text-right whitespace-nowrap'>Volume</th>
-              <th className='py-2.5 px-3.5 text-right whitespace-nowrap'>Rebate</th>
-              <th className='py-2.5 px-3.5 text-center w-24 whitespace-nowrap'>Thời Gian</th>
+              <th className='py-2.5 px-3.5 w-28 whitespace-nowrap'>{t('colTxId')}</th>
+              <th className='py-2.5 px-3.5 whitespace-nowrap min-w-[120px]'>{t('colTrader')}</th>
+              <th className='py-2.5 px-3.5 text-right whitespace-nowrap'>{t('colVolume')}</th>
+              <th className='py-2.5 px-3.5 text-right whitespace-nowrap'>{t('colRebate')}</th>
+              <th className='py-2.5 px-3.5 text-center w-24 whitespace-nowrap'>{t('colTime')}</th>
             </tr>
           </thead>
           <tbody className='divide-y divide-border/20 text-xs font-semibold text-foreground'>
@@ -214,14 +216,12 @@ export function TransactionTable({ selectedExchangeId, selectedNodeId }: Transac
                       <Icons.info className='size-5' />
                     </div>
                     <span className='font-bold text-xs'>
-                      {searchQuery
-                        ? 'Không tìm thấy kết quả tìm kiếm'
-                        : 'Không có giao dịch nào phát sinh'}
+                      {searchQuery ? t('noSearchFound') : t('noTransactionsPeriod')}
                     </span>
                     <p className='text-[10px] max-w-xs text-center leading-normal text-muted-foreground/70'>
                       {searchQuery
-                        ? `Không có giao dịch nào khớp với từ khóa: "${searchQuery}"`
-                        : 'Chưa phát sinh giao dịch mới trong khoảng thời gian này.'}
+                        ? t('noSearchFoundDesc', { query: searchQuery })
+                        : t('noTransactionsPeriodDesc')}
                     </p>
                   </div>
                 </td>

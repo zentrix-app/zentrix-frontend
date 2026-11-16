@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { Button } from '@/components/ui/button';
@@ -12,6 +13,9 @@ interface EmailSecuritySectionProps {
 export function EmailSecuritySection({
   emailAddress = 'user1234@gmail.com'
 }: EmailSecuritySectionProps) {
+  const t = useTranslations('settings.emailSecurity');
+  const tCommon = useTranslations('common');
+
   const [isEmailVerified, setIsEmailVerified] = React.useState(false);
   const [isSendingOTP, setIsSendingOTP] = React.useState(false);
   const [showOTPEntry, setShowOTPEntry] = React.useState(false);
@@ -23,13 +27,13 @@ export function EmailSecuritySection({
     setTimeout(() => {
       setIsSendingOTP(false);
       setShowOTPEntry(true);
-      toast.success('Mã OTP xác minh đã được gửi tới email của bạn!');
+      toast.success(t('otpSentToast'));
     }, 1000);
   };
 
   const handleConfirmOTP = () => {
     if (otpCode.length < 4) {
-      toast.error('Mã OTP xác thực không hợp lệ!');
+      toast.error(t('otpInvalidToast'));
       return;
     }
 
@@ -38,7 +42,7 @@ export function EmailSecuritySection({
       setIsConfirmingOTP(false);
       setIsEmailVerified(true);
       setShowOTPEntry(false);
-      toast.success('Xác thực danh tính email thành công!');
+      toast.success(t('otpSuccessToast'));
     }, 1000);
   };
 
@@ -47,19 +51,17 @@ export function EmailSecuritySection({
       <div className='flex items-center justify-between'>
         <div className='flex items-center gap-2 text-blue-400'>
           <Icons.mail className='size-4.5' />
-          <span className='text-xs font-black uppercase tracking-wider'>
-            Xác Thực Danh Tính Qua Mail
-          </span>
+          <span className='text-xs font-black uppercase tracking-wider'>{t('title')}</span>
         </div>
         <div>
           {isEmailVerified ? (
             <span className='px-2.5 py-1 rounded bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold uppercase tracking-wider flex items-center gap-1 shadow-sm leading-none'>
               <Icons.shieldCheck className='size-3 shrink-0' />
-              ĐÃ XÁC THỰC
+              {t('verified')}
             </span>
           ) : (
             <span className='px-2.5 py-1 rounded bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-bold uppercase tracking-wider shadow-sm leading-none'>
-              CHƯA XÁC THỰC
+              {t('unverified')}
             </span>
           )}
         </div>
@@ -83,7 +85,7 @@ export function EmailSecuritySection({
             ) : (
               <Icons.send className='size-3.5 text-primary' />
             )}
-            <span>Xác thực</span>
+            <span>{t('verify')}</span>
           </Button>
         )}
       </div>
@@ -94,7 +96,7 @@ export function EmailSecuritySection({
             htmlFor='otp-code-input'
             className='text-[10px] font-black text-muted-foreground uppercase tracking-widest block'
           >
-            NHẬP MÃ XÁC THỰC (OTP) GỬI QUA EMAIL
+            {t('otpLabel')}
           </label>
           <div className='flex gap-2.5'>
             <input
@@ -116,7 +118,7 @@ export function EmailSecuritySection({
               ) : (
                 <Icons.check className='size-3.5' />
               )}
-              Xác nhận
+              {tCommon('confirm')}
             </Button>
           </div>
         </div>

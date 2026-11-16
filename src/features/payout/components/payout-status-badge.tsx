@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { PayoutStatus } from '../api/types';
@@ -12,6 +13,8 @@ interface PayoutStatusBadgeProps {
 }
 
 export function PayoutStatusBadge({ status, className, showIcon = true }: PayoutStatusBadgeProps) {
+  const t = useTranslations('wallet.status');
+
   switch (status) {
     case 'CONFIRMED':
       return (
@@ -22,7 +25,7 @@ export function PayoutStatusBadge({ status, className, showIcon = true }: Payout
           )}
         >
           {showIcon && <Icons.shieldCheck className='size-3.5 shrink-0' />}
-          Thành công
+          {t('success')}
         </span>
       );
 
@@ -35,7 +38,7 @@ export function PayoutStatusBadge({ status, className, showIcon = true }: Payout
           )}
         >
           {showIcon && <Icons.clock className='size-3.5 shrink-0' />}
-          Đang xác nhận khối
+          {t('confirming')}
         </span>
       );
 
@@ -48,7 +51,7 @@ export function PayoutStatusBadge({ status, className, showIcon = true }: Payout
           )}
         >
           {showIcon && <Icons.alertCircle className='size-3.5 shrink-0' />}
-          Thất bại
+          {t('failed')}
         </span>
       );
 
@@ -62,7 +65,7 @@ export function PayoutStatusBadge({ status, className, showIcon = true }: Payout
           )}
         >
           {showIcon && <Icons.clock className='size-3.5 shrink-0' />}
-          Chờ duyệt
+          {t('pending')}
         </span>
       );
   }

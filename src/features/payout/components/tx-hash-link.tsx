@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -12,6 +13,8 @@ interface TxHashLinkProps {
 }
 
 export function TxHashLink({ hash, chain = 'bsc', className }: TxHashLinkProps) {
+  const t = useTranslations('wallet.txHash');
+
   if (!hash) {
     return <span className='text-xs text-muted-foreground'>N/A</span>;
   }
@@ -34,7 +37,7 @@ export function TxHashLink({ hash, chain = 'bsc', className }: TxHashLinkProps) 
 
   const handleCopy = () => {
     navigator.clipboard.writeText(hash);
-    toast.success('Đã sao chép mã giao dịch (TxHash)!');
+    toast.success(t('copySuccess'));
   };
 
   return (
@@ -52,7 +55,7 @@ export function TxHashLink({ hash, chain = 'bsc', className }: TxHashLinkProps) 
       <button
         type='button'
         onClick={handleCopy}
-        title='Sao chép mã giao dịch'
+        title={t('copyTitle')}
         className='p-0.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded transition-all shrink-0'
       >
         <Icons.copy className='size-3.5' />
@@ -63,7 +66,7 @@ export function TxHashLink({ hash, chain = 'bsc', className }: TxHashLinkProps) 
         href={getExplorerUrl(hash)}
         target='_blank'
         rel='noopener noreferrer'
-        title={`Xem chi tiết trên ${chain.toUpperCase()} Explorer`}
+        title={t('explorerTitle', { chain: chain.toUpperCase() })}
         className='p-0.5 text-blue-400 hover:text-blue-300 hover:bg-muted rounded transition-all shrink-0'
       >
         <Icons.externalLink className='size-3.5' />

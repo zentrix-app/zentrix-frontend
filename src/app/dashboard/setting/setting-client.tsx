@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -17,6 +18,7 @@ import { QuickWithdrawalSection } from './components/quick-withdrawal-section';
 import { WithdrawalHistorySection } from './components/withdrawal-history-section';
 
 export function SettingClient() {
+  const t = useTranslations('settings');
   const { data: balances } = useWalletBalances();
   const { data: wallets = [] } = usePayoutWallets();
   const { data: history = [] } = useWithdrawalsHistory();
@@ -29,10 +31,7 @@ export function SettingClient() {
   const [addWalletModalOpen, setAddWalletModalOpen] = React.useState(false);
 
   return (
-    <PageContainer
-      pageTitle='Cấu Hình Tài Khoản & Tài Chính'
-      pageDescription='Cài đặt phân mục ví rút hoa hồng tự động, xác minh mã kiểm soát OTP và thanh khoản.'
-    >
+    <PageContainer pageTitle={t('pageTitle')} pageDescription={t('pageDescription')}>
       <div className='w-full space-y-6 animate-in fade-in duration-300 select-none text-sm'>
         <div className='grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch'>
           {/* LEFT COLUMN: Settings & Withdrawal */}
@@ -48,10 +47,10 @@ export function SettingClient() {
                     </div>
                     <div className='space-y-0.5'>
                       <CardTitle className='text-base font-black text-foreground'>
-                        Thiết Lập Tài Khoản & Tài Chính
+                        {t('headerTitle')}
                       </CardTitle>
                       <CardDescription className='text-xs text-muted-foreground leading-normal'>
-                        Cài đặt ví nhận, xác thực Email OTP và gửi yêu cầu rút tiền đại lý.
+                        {t('headerSubtitle')}
                       </CardDescription>
                     </div>
                   </div>

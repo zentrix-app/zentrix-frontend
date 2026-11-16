@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import {
@@ -30,6 +31,10 @@ export function WithdrawalModal({
   open: controlledOpen,
   onOpenChange: setControlledOpen
 }: WithdrawalModalProps) {
+  const t = useTranslations('wallet.withdrawalModal');
+  const tCommon = useTranslations('common');
+  const tVal = useTranslations('wallet.validation');
+
   const [internalOpen, setInternalOpen] = React.useState(false);
   const isOpen = controlledOpen !== undefined ? controlledOpen : internalOpen;
   const setIsOpen = setControlledOpen || setInternalOpen;
@@ -63,17 +68,21 @@ export function WithdrawalModal({
     setError(null);
 
     if (!selectedWalletId) {
-      setError('Vui lòng chọn hoặc thêm ví nhận tiền trước khi rút');
+      setError(tVal('walletRequired'));
       return;
     }
 
     if (isNaN(amountNum) || amountNum < 10) {
-      setError('Số tiền rút tối thiểu là $10.00');
+      setError(tVal('amountMin', { min: 10 }));
       return;
     }
 
     if (amountNum > availableBalance) {
-      setError(`Số tiền vượt quá số dư khả dụng ($${availableBalance.toLocaleString()})`);
+      setError(
+        tVal('insufficientBalance', {
+          balance: `$${availableBalance.toLocaleString()}`
+        })
+      );
       return;
     }
 
@@ -82,11 +91,11 @@ export function WithdrawalModal({
         amount: amountNum,
         payoutWalletId: selectedWalletId
       });
-      toast.success(`Đã tạo lệnh rút $${amountNum.toLocaleString()} thành công!`);
+      toast.success(t('successToast', { amount: amountNum.toLocaleString() }));
       setAmountStr('');
       setIsOpen(false);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Lỗi khi tạo lệnh rút tiền';
+      const msg = err instanceof Error ? err.message : tCommon('error');
       toast.error(msg);
       setError(msg);
     }
@@ -100,24 +109,21 @@ export function WithdrawalModal({
         <DialogTrigger asChild>
           <Button className='gap-2'>
             <Icons.wallet className='h-4 w-4' />
-            Tạo Lệnh Rút Tiền
+            {t('triggerBtn')}
           </Button>
         </DialogTrigger>
       )}
       <DialogContent className='sm:max-w-[480px]'>
         <form onSubmit={handleSubmit}>
           <DialogHeader>
-            <DialogTitle>Yêu Cầu Rút Tiền Hoa Hồng</DialogTitle>
-            <DialogDescription>
-              Giải ngân trực tiếp vào ví EVM thông qua hợp đồng thanh khoản. Thời gian xử lý khối từ
-              1 - 3 phút.
-            </DialogDescription>
+            <DialogTitle>{t('title')}</DialogTitle>
+            <DialogDescription>{t('description')}</DialogDescription>
           </DialogHeader>
 
           <div className='grid gap-4 py-4'>
             {/* Balance info */}
             <div className='flex items-center justify-between rounded-lg bg-muted/50 p-3'>
-              <span className='text-sm text-muted-foreground'>Số dư khả dụng:</span>
+              <span className='text-sm text-muted-foreground'>{t('availableBalance')}</span>
               <span className='font-mono text-base font-semibold text-emerald-500'>
                 ${availableBalance.toLocaleString('en-US', { minimumFractionDigits: 2 })}
               </span>
@@ -125,10 +131,10 @@ export function WithdrawalModal({
 
             {/* Select wallet */}
             <div className='grid gap-2'>
-              <Label htmlFor='wallet-select'>Ví nhận tiền</Label>
+              <Label htmlFor='wallet-select'>{t('selectWallet')}</Label>
               {wallets.length === 0 ? (
                 <div className='rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-xs text-destructive'>
-                  Chưa có ví EVM nào được cài đặt. Vui lòng thêm ví trước khi rút tiền.
+                  {t('noWalletsAlert')}
                 </div>
               ) : (
                 <select
@@ -140,7 +146,7 @@ export function WithdrawalModal({
                 >
                   {wallets.map((w) => (
                     <option key={w.id} value={w.id} className='bg-background text-foreground'>
-                      {w.address} {w.isDefault ? '(Mặc định)' : ''}
+                      {w.address} {w.isDefault ? t('defaultWalletTag') : ''}
                     </option>
                   ))}
                 </select>
@@ -150,7 +156,7 @@ export function WithdrawalModal({
             {/* Amount Input */}
             <div className='grid gap-2'>
               <div className='flex items-center justify-between'>
-                <Label htmlFor='withdraw-amount'>Số tiền rút (USD)</Label>
+                <Label htmlFor='withdraw-amount'>{t('amountLabel')}</Label>
                 <div className='flex gap-1'>
                   {[25, 50, 100].map((pct) => (
                     <Button
@@ -161,7 +167,7 @@ export function WithdrawalModal({
                       className='h-6 px-2 text-[10px]'
                       onClick={() => handleSetPercent(pct)}
                     >
-                      {pct === 100 ? 'Tối đa' : `${pct}%`}
+                      {pct === 100 ? t('maxBtn') : `${pct}%`}
                     </Button>
                   ))}
                 </div>
@@ -170,7 +176,7 @@ export function WithdrawalModal({
                 id='withdraw-amount'
                 type='number'
                 step='any'
-                placeholder='Tối thiểu 10.00'
+                placeholder={t('amountPlaceholder')}
                 value={amountStr}
                 onChange={(e) => {
                   setAmountStr(e.target.value);
@@ -185,11 +191,11 @@ export function WithdrawalModal({
             {/* Breakdown card */}
             <div className='space-y-1.5 rounded-lg border p-3 text-xs'>
               <div className='flex justify-between text-muted-foreground'>
-                <span>Phí mạng lưới / Gas:</span>
-                <span>$0.00 (Miễn phí)</span>
+                <span>{t('gasFee')}</span>
+                <span>{t('freeGasText')}</span>
               </div>
               <div className='flex justify-between font-medium'>
-                <span>Thực nhận (Net):</span>
+                <span>{t('netAmount')}</span>
                 <span className='font-mono text-sm text-foreground'>
                   ${netAmount.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                 </span>
@@ -204,7 +210,7 @@ export function WithdrawalModal({
               onClick={() => setIsOpen(false)}
               disabled={createWithdrawal.isPending}
             >
-              Hủy
+              {tCommon('cancel')}
             </Button>
             <Button
               type='submit'
@@ -214,12 +220,12 @@ export function WithdrawalModal({
               {createWithdrawal.isPending ? (
                 <>
                   <Icons.spinner className='h-4 w-4 animate-spin' />
-                  Đang gửi lệnh...
+                  {t('submittingOrder')}
                 </>
               ) : (
                 <>
                   <Icons.check className='h-4 w-4' />
-                  Xác Nhận Rút
+                  {t('confirmWithdrawBtn')}
                 </>
               )}
             </Button>

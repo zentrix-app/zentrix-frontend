@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useAppAuth } from '@/lib/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,6 +12,7 @@ import Link from 'next/link';
 import { ROUTES } from '@/config/routes';
 
 export function LoginForm() {
+  const t = useTranslations('auth.login');
   const router = useRouter();
   const { login, isAuthenticated } = useAppAuth();
   const [email, setEmail] = useState('');
@@ -38,19 +40,17 @@ export function LoginForm() {
   return (
     <div className='grid gap-6 w-full max-w-sm'>
       <div className='flex flex-col space-y-2 text-center'>
-        <h1 className='text-2xl font-bold tracking-tight'>Đăng Nhập</h1>
-        <p className='text-sm text-muted-foreground'>
-          Nhập email và mật khẩu của bạn để truy cập hệ thống
-        </p>
+        <h1 className='text-2xl font-bold tracking-tight'>{t('title')}</h1>
+        <p className='text-sm text-muted-foreground'>{t('subtitle')}</p>
       </div>
 
       <form onSubmit={handleSubmit} method='post' action='#' className='space-y-4'>
         <div className='space-y-2'>
-          <Label htmlFor='email'>Email</Label>
+          <Label htmlFor='email'>{t('emailLabel')}</Label>
           <Input
             id='email'
             type='email'
-            placeholder='name@example.com'
+            placeholder={t('emailPlaceholder')}
             required
             disabled={loading}
             value={email}
@@ -58,7 +58,7 @@ export function LoginForm() {
           />
         </div>
         <div className='space-y-2'>
-          <Label htmlFor='password'>Mật Khẩu</Label>
+          <Label htmlFor='password'>{t('passwordLabel')}</Label>
           <Input
             id='password'
             type='password'
@@ -70,17 +70,17 @@ export function LoginForm() {
         </div>
         <Button type='submit' className='w-full' disabled={loading}>
           {loading && <Icons.spinner className='mr-2 h-4 w-4 animate-spin' />}
-          Đăng Nhập
+          {loading ? t('submitting') : t('submit')}
         </Button>
       </form>
 
       <div className='text-center text-sm text-muted-foreground'>
-        Chưa có tài khoản?{' '}
+        {t('noAccount')}{' '}
         <Link
           href={ROUTES.AUTH.SIGN_UP}
           className='underline underline-offset-4 hover:text-primary font-medium'
         >
-          Đăng ký ngay
+          {t('registerNow')}
         </Link>
       </div>
     </div>

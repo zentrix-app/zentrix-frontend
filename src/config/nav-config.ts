@@ -41,7 +41,7 @@ export const navGroups: NavGroup[] = [
         items: []
       },
       {
-        title: 'Quản lí Sàn',
+        title: 'Exchange Manager',
         titleKey: 'exchangeManager',
         url: ROUTES.DASHBOARD.EXCHANGE_MANAGER,
         icon: 'layoutGrid',
@@ -49,7 +49,7 @@ export const navGroups: NavGroup[] = [
         items: []
       },
       {
-        title: 'Cài đặt',
+        title: 'Settings',
         titleKey: 'setting',
         url: ROUTES.DASHBOARD.SETTING,
         icon: 'settings',

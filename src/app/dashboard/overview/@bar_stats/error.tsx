@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -13,6 +14,7 @@ interface StatsErrorProps {
   reset: () => void; // Add reset function from error boundary
 }
 export default function StatsError({ error, reset }: StatsErrorProps) {
+  const t = useTranslations('common');
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -33,10 +35,8 @@ export default function StatsError({ error, reset }: StatsErrorProps) {
         <div className='flex flex-1 flex-col justify-center gap-1 px-6 py-5 sm:py-6'>
           <Alert variant='destructive' className='border-none'>
             <Icons.alertCircle className='h-4 w-4' />
-            <AlertTitle>Error</AlertTitle>
-            <AlertDescription className='mt-2'>
-              Failed to load statistics: {error.message}
-            </AlertDescription>
+            <AlertTitle>{t('error')}</AlertTitle>
+            <AlertDescription className='mt-2'>{error.message}</AlertDescription>
           </Alert>
         </div>
       </CardHeader>

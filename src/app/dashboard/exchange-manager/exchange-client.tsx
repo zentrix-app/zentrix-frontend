@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import PageContainer from '@/components/layout/page-container';
 import { ExchangeDetailContent } from '@/features/exchange-manager/components/exchange-detail-content';
 import { useExchangeParams } from '@/features/exchange-manager/hooks/use-exchange-params';
@@ -8,6 +9,7 @@ import { useAppUser } from '@/lib/auth';
 import { useCallback, useState } from 'react';
 
 export function ExchangeClient() {
+  const t = useTranslations('exchange');
   const tenant = useCurrentTenant();
   const { user } = useAppUser();
   const [params, setParams] = useExchangeParams();
@@ -41,11 +43,11 @@ export function ExchangeClient() {
           </span>
         </div>
       }
-      pageDescription='Hệ thống quản lý đại lý, cây thành viên và hoa hồng hoàn phí giao dịch'
+      pageDescription={t('pageDescription')}
       pageHeaderAction={
         <div className='flex items-center gap-2 bg-muted/20 border border-border/50 py-1.5 px-3 rounded-xl text-xs font-bold text-muted-foreground shrink-0'>
-          <span className='hidden sm:inline'>VAI TRÒ TÀI KHOẢN:</span>
-          <span className='inline sm:hidden'>VAI TRÒ:</span>
+          <span className='hidden sm:inline'>{t('accountRole')}</span>
+          <span className='inline sm:hidden'>{t('accountRoleShort')}</span>
           <span className='text-primary font-black uppercase tracking-wider'>{tierLabel}</span>
         </div>
       }

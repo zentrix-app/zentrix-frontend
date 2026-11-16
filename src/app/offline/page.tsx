@@ -1,11 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/layout/logo';
 
 export default function OfflinePage() {
+  const t = useTranslations('offline');
   const [isRetrying, setIsRetrying] = useState(false);
 
   useEffect(() => {
@@ -36,11 +38,8 @@ export default function OfflinePage() {
         </div>
 
         <div className='space-y-2'>
-          <h1 className='text-2xl font-bold tracking-tight'>Mất kết nối mạng</h1>
-          <p className='text-muted-foreground text-sm leading-relaxed'>
-            Không thể tải nội dung do thiết bị của bạn đang ngoại tuyến. Vui lòng kiểm tra lại đường
-            truyền internet hoặc Wi-Fi.
-          </p>
+          <h1 className='text-2xl font-bold tracking-tight'>{t('title')}</h1>
+          <p className='text-muted-foreground text-sm leading-relaxed'>{t('description')}</p>
         </div>
 
         <div className='pt-2'>
@@ -54,7 +53,7 @@ export default function OfflinePage() {
             ) : (
               <Icons.refresh className='size-4' />
             )}
-            Thử kết nối lại
+            {t('retry')}
           </Button>
         </div>
       </div>

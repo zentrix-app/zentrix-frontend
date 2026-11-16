@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import {
@@ -30,6 +31,10 @@ export function AddPayoutWalletModal({
   open: controlledOpen,
   onOpenChange: setControlledOpen
 }: AddPayoutWalletModalProps) {
+  const t = useTranslations('wallet.addWalletModal');
+  const tCommon = useTranslations('common');
+  const tVal = useTranslations('wallet.validation');
+
   const [internalOpen, setInternalOpen] = React.useState(false);
   const isOpen = controlledOpen !== undefined ? controlledOpen : internalOpen;
   const setIsOpen = setControlledOpen || setInternalOpen;
@@ -46,7 +51,14 @@ export function AddPayoutWalletModal({
 
     const validation = payoutWalletSchema.safeParse({ address, isDefault });
     if (!validation.success) {
-      setError(validation.error.issues[0]?.message || 'Dữ liệu không hợp lệ');
+      const issue = validation.error.issues[0]?.message;
+      const errorMsg =
+        issue === 'wallet.validation.addressRequired'
+          ? tVal('addressRequired')
+          : issue === 'wallet.validation.addressInvalid'
+            ? tVal('addressInvalid')
+            : issue || tCommon('error');
+      setError(errorMsg);
       return;
     }
 
@@ -56,12 +68,12 @@ export function AddPayoutWalletModal({
         address: validation.data.address,
         isDefault: validation.data.isDefault
       });
-      toast.success('Đã thêm ví rút EVM thành công!');
+      toast.success(t('successToast'));
       setAddress('');
       setIsDefault(false);
       setIsOpen(false);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Không thể lưu ví';
+      const msg = err instanceof Error ? err.message : tCommon('error');
       toast.error(msg);
       setError(msg);
     }
@@ -75,26 +87,23 @@ export function AddPayoutWalletModal({
         <DialogTrigger asChild>
           <Button variant='outline' size='sm' className='gap-2'>
             <Icons.add className='h-4 w-4' />
-            Thêm Ví Mới
+            {t('triggerBtn')}
           </Button>
         </DialogTrigger>
       )}
       <DialogContent className='sm:max-w-[440px]'>
         <form onSubmit={handleSubmit}>
           <DialogHeader>
-            <DialogTitle>Thêm Ví Nhận Tiền EVM</DialogTitle>
-            <DialogDescription>
-              Hệ thống hỗ trợ mạng lưới EVM (Ethereum, BSC, Arbitrum, Polygon). Vui lòng kiểm tra kỹ
-              địa chỉ trước khi lưu.
-            </DialogDescription>
+            <DialogTitle>{t('title')}</DialogTitle>
+            <DialogDescription>{t('description')}</DialogDescription>
           </DialogHeader>
 
           <div className='grid gap-4 py-4'>
             <div className='grid gap-2'>
-              <Label htmlFor='evm-address'>Địa chỉ ví (0x...)</Label>
+              <Label htmlFor='evm-address'>{t('addressLabel')}</Label>
               <Input
                 id='evm-address'
-                placeholder='0x71C8F69c6B1512AFEF75583b28A3bAF8a9D68971'
+                placeholder={t('addressPlaceholder')}
                 value={address}
                 onChange={(e) => {
                   setAddress(e.target.value);
@@ -109,11 +118,9 @@ export function AddPayoutWalletModal({
             <div className='flex items-center justify-between rounded-lg border p-3'>
               <div className='space-y-0.5'>
                 <Label htmlFor='is-default' className='text-sm font-medium'>
-                  Đặt làm ví mặc định
+                  {t('setDefaultLabel')}
                 </Label>
-                <p className='text-xs text-muted-foreground'>
-                  Lệnh rút tiền mới sẽ tự động chuyển về địa chỉ ví này.
-                </p>
+                <p className='text-xs text-muted-foreground'>{t('setDefaultDesc')}</p>
               </div>
               <Switch
                 id='is-default'
@@ -131,18 +138,18 @@ export function AddPayoutWalletModal({
               onClick={() => setIsOpen(false)}
               disabled={createWallet.isPending}
             >
-              Hủy
+              {tCommon('cancel')}
             </Button>
             <Button type='submit' disabled={createWallet.isPending} className='gap-2'>
               {createWallet.isPending ? (
                 <>
                   <Icons.spinner className='h-4 w-4 animate-spin' />
-                  Đang lưu...
+                  {tCommon('saving')}
                 </>
               ) : (
                 <>
                   <Icons.check className='h-4 w-4' />
-                  Lưu Ví
+                  {t('submitBtn')}
                 </>
               )}
             </Button>

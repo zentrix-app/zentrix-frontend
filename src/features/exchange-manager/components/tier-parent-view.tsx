@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useTranslations } from 'next-intl';
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Icons } from '@/components/icons';
@@ -24,6 +25,7 @@ export function TierParentView({
   referralCode,
   tier
 }: TierParentViewProps) {
+  const t = useTranslations('exchange');
   return (
     <div className='flex flex-col w-full h-[calc(100vh-140px)] min-h-[500px]'>
       {/* Resizable Docking Workspace */}
@@ -65,14 +67,14 @@ export function TierParentView({
                     className='text-xs font-bold gap-1.5 px-3 py-1 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg transition-all'
                   >
                     <Icons.history className='size-3.5' />
-                    Giao Dịch Realtime
+                    {t('realtimeTransactions')}
                   </TabsTrigger>
                   <TabsTrigger
                     value='metrics'
                     className='text-xs font-bold gap-1.5 px-3 py-1 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg transition-all'
                   >
                     <Icons.dashboard className='size-3.5' />
-                    Chi Tiết & Hoa Hồng
+                    {t('detailsCommission')}
                   </TabsTrigger>
                 </TabsList>
               </div>

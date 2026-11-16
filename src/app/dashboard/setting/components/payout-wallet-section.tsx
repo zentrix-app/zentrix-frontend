@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { Button } from '@/components/ui/button';
@@ -14,6 +15,7 @@ interface PayoutWalletSectionProps {
 }
 
 export function PayoutWalletSection({ wallets, defaultWallet }: PayoutWalletSectionProps) {
+  const t = useTranslations('settings.payoutWallet');
   const [walletAddress, setWalletAddress] = React.useState('');
   const createPayoutWallet = useCreatePayoutWallet();
 
@@ -26,11 +28,11 @@ export function PayoutWalletSection({ wallets, defaultWallet }: PayoutWalletSect
   const handleSaveWallet = async () => {
     const trimmed = walletAddress.trim();
     if (!trimmed) {
-      toast.error('Địa chỉ ví không được để trống!');
+      toast.error(t('emptyToast'));
       return;
     }
     if (!EVM_ADDRESS_REGEX.test(trimmed)) {
-      toast.error('Địa chỉ ví EVM không đúng định dạng (0x...)!');
+      toast.error(t('formatToast'));
       return;
     }
 
@@ -40,9 +42,9 @@ export function PayoutWalletSection({ wallets, defaultWallet }: PayoutWalletSect
         address: trimmed,
         isDefault: true
       });
-      toast.success('Đã lưu địa chỉ ví EVM nhận doanh khấu thành công!');
+      toast.success(t('savedToast'));
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Không thể lưu ví';
+      const msg = err instanceof Error ? err.message : t('saveError');
       toast.error(msg);
     }
   };
@@ -52,12 +54,12 @@ export function PayoutWalletSection({ wallets, defaultWallet }: PayoutWalletSect
       <div className='flex items-center justify-between'>
         <div className='flex items-center gap-2 text-emerald-400'>
           <Icons.wallet className='size-4.5' />
-          <span className='text-xs font-black uppercase tracking-wider'>
-            Địa Chỉ Ví Nhận (Mặc định)
-          </span>
+          <span className='text-xs font-black uppercase tracking-wider'>{t('title')}</span>
         </div>
         {wallets.length > 1 && (
-          <span className='text-xs text-muted-foreground'>{wallets.length} ví đã lưu</span>
+          <span className='text-xs text-muted-foreground'>
+            {t('savedWallets', { count: wallets.length })}
+          </span>
         )}
       </div>
       <div className='flex items-stretch gap-2.5'>
@@ -66,7 +68,7 @@ export function PayoutWalletSection({ wallets, defaultWallet }: PayoutWalletSect
           value={walletAddress}
           onChange={(e) => setWalletAddress(e.target.value)}
           className='flex-1 bg-muted/20 border border-border/50 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-foreground focus:outline-none focus:ring-1 focus:ring-emerald-500/40 focus:border-emerald-500/40 transition-all leading-none'
-          placeholder='0x...'
+          placeholder={t('placeholder')}
         />
         <Button
           onClick={handleSaveWallet}
@@ -78,7 +80,7 @@ export function PayoutWalletSection({ wallets, defaultWallet }: PayoutWalletSect
           ) : (
             <Icons.deviceFloppy className='size-4' />
           )}
-          <span>Lưu ví</span>
+          <span>{createPayoutWallet.isPending ? t('saving') : t('save')}</span>
         </Button>
       </div>
     </div>

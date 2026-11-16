@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo } from 'react';
 import { Bar, BarChart, XAxis, Cell } from 'recharts';
 import { useTranslations } from 'next-intl';
 
@@ -19,30 +20,33 @@ const FALLBACK_CHART_DATA = [
   { name: 'BingX', value: 25, fill: '#6366F1' }
 ];
 
-const chartConfig = {
-  value: {
-    label: 'Lợi Nhuận %'
-  },
-  binance: {
-    label: 'Binance',
-    color: '#F3BA2F'
-  },
-  bybit: {
-    label: 'Bybit',
-    color: '#FF9900'
-  },
-  okx: {
-    label: 'OKX',
-    color: '#3E4149'
-  },
-  bingx: {
-    label: 'BingX',
-    color: '#6366F1'
-  }
-} satisfies ChartConfig;
-
 export function BarGraph() {
   const t = useTranslations('overview');
+  const chartConfig = useMemo<ChartConfig>(
+    () => ({
+      value: {
+        label: t('profitPercent')
+      },
+      binance: {
+        label: 'Binance',
+        color: '#F3BA2F'
+      },
+      bybit: {
+        label: 'Bybit',
+        color: '#FF9900'
+      },
+      okx: {
+        label: 'OKX',
+        color: '#3E4149'
+      },
+      bingx: {
+        label: 'BingX',
+        color: '#6366F1'
+      }
+    }),
+    [t]
+  );
+
   const { data: serverData } = useExchangeProfitStats();
   const chartData = serverData && serverData.length > 0 ? serverData : FALLBACK_CHART_DATA;
 

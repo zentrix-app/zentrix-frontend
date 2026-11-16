@@ -41,6 +41,43 @@ mock.module('next/navigation', () => ({
   })
 }));
 
+// Mock next-intl
+mock.module('next-intl', () => ({
+  useTranslations: (namespace?: string) => (key: string) => {
+    const translations: Record<string, Record<string, string>> = {
+      'auth.login': {
+        title: 'Đăng Nhập',
+        subtitle: 'Nhập email và mật khẩu của bạn để truy cập hệ thống',
+        emailLabel: 'Email',
+        emailPlaceholder: 'name@example.com',
+        passwordLabel: 'Mật Khẩu',
+        submit: 'Đăng Nhập',
+        submitting: 'Đang đăng nhập...',
+        noAccount: 'Chưa có tài khoản?',
+        registerNow: 'Đăng ký ngay'
+      },
+      'auth.register': {
+        title: 'Đăng Ký Tài Khoản',
+        subtitle: 'Tạo tài khoản mới trên nền tảng Zentrix',
+        nameLabel: 'Họ và Tên',
+        namePlaceholder: 'Nguyen Van A',
+        emailLabel: 'Email',
+        emailPlaceholder: 'name@example.com',
+        passwordLabel: 'Mật Khẩu',
+        passwordPlaceholder: 'Ít nhất 8 ký tự',
+        referralLabel: 'Mã Giới Thiệu (Không bắt buộc)',
+        referralPlaceholder: 'VD: ABC12345',
+        autoFilledRef: 'Tự động điền từ link',
+        submit: 'Đăng Ký Tài Khoản',
+        submitting: 'Đang tạo tài khoản...',
+        hasAccount: 'Đã có tài khoản?',
+        loginNow: 'Đăng nhập ngay'
+      }
+    };
+    return (namespace && translations[namespace]?.[key]) || key;
+  }
+}));
+
 describe('Auth UI Components & Pages', () => {
   describe('LoginForm', () => {
     it('renders login form properly', () => {

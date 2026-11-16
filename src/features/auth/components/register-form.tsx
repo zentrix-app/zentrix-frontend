@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 import { useAppAuth } from '@/lib/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,6 +12,7 @@ import Link from 'next/link';
 import { ROUTES } from '@/config/routes';
 
 export function RegisterForm() {
+  const t = useTranslations('auth.register');
   const { register } = useAppAuth();
   const searchParams = useSearchParams();
 
@@ -49,17 +51,17 @@ export function RegisterForm() {
   return (
     <div className='grid gap-6 w-full max-w-sm'>
       <div className='flex flex-col space-y-2 text-center'>
-        <h1 className='text-2xl font-bold tracking-tight'>Đăng Ký Tài Khoản</h1>
-        <p className='text-sm text-muted-foreground'>Tạo tài khoản mới trên nền tảng Zentrix</p>
+        <h1 className='text-2xl font-bold tracking-tight'>{t('title')}</h1>
+        <p className='text-sm text-muted-foreground'>{t('subtitle')}</p>
       </div>
 
       <form onSubmit={handleSubmit} className='space-y-4'>
         <div className='space-y-2'>
-          <Label htmlFor='name'>Họ và Tên</Label>
+          <Label htmlFor='name'>{t('nameLabel')}</Label>
           <Input
             id='name'
             type='text'
-            placeholder='Nguyen Van A'
+            placeholder={t('namePlaceholder')}
             required
             disabled={loading}
             value={name}
@@ -67,11 +69,11 @@ export function RegisterForm() {
           />
         </div>
         <div className='space-y-2'>
-          <Label htmlFor='email'>Email</Label>
+          <Label htmlFor='email'>{t('emailLabel')}</Label>
           <Input
             id='email'
             type='email'
-            placeholder='name@example.com'
+            placeholder={t('emailPlaceholder')}
             required
             disabled={loading}
             value={email}
@@ -79,11 +81,11 @@ export function RegisterForm() {
           />
         </div>
         <div className='space-y-2'>
-          <Label htmlFor='password'>Mật Khẩu</Label>
+          <Label htmlFor='password'>{t('passwordLabel')}</Label>
           <Input
             id='password'
             type='password'
-            placeholder='Ít nhất 8 ký tự'
+            placeholder={t('passwordPlaceholder')}
             required
             minLength={8}
             disabled={loading}
@@ -93,17 +95,17 @@ export function RegisterForm() {
         </div>
         <div className='space-y-2'>
           <div className='flex items-center justify-between'>
-            <Label htmlFor='referralCode'>Mã Giới Thiệu (Không bắt buộc)</Label>
+            <Label htmlFor='referralCode'>{t('referralLabel')}</Label>
             {hasRefFromUrl && (
               <span className='text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded font-bold'>
-                Tự động điền từ link
+                {t('autoFilledRef')}
               </span>
             )}
           </div>
           <Input
             id='referralCode'
             type='text'
-            placeholder='VD: ABC12345'
+            placeholder={t('referralPlaceholder')}
             maxLength={8}
             disabled={loading}
             value={referralCode}
@@ -112,17 +114,17 @@ export function RegisterForm() {
         </div>
         <Button type='submit' className='w-full' disabled={loading}>
           {loading && <Icons.spinner className='mr-2 h-4 w-4 animate-spin' />}
-          Đăng Ký
+          {loading ? t('submitting') : t('submit')}
         </Button>
       </form>
 
       <div className='text-center text-sm text-muted-foreground'>
-        Đã có tài khoản?{' '}
+        {t('hasAccount')}{' '}
         <Link
           href={ROUTES.AUTH.SIGN_IN}
           className='underline underline-offset-4 hover:text-primary font-medium'
         >
-          Đăng nhập
+          {t('loginNow')}
         </Link>
       </div>
     </div>
