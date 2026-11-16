@@ -53,12 +53,8 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
-  // 1. Strict Security: NEVER intercept or cache API routes, Sentry monitoring, or internal endpoints
-  if (
-    url.pathname.startsWith('/api/') ||
-    url.pathname.startsWith('/monitoring') ||
-    url.pathname.startsWith('/trpc')
-  ) {
+  // 1. Strict Security: NEVER intercept or cache API routes or internal endpoints
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/trpc')) {
     return;
   }
 
