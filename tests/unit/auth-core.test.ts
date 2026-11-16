@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { mapBackendUserToAuthUser } from '@/lib/auth/types';
+import { isTokenExpired, type ZentrixTokenClaims } from '@/lib/auth/jwt';
 
 describe('Auth Core Utilities', () => {
   it('correctly maps backend user response to AuthUser', () => {
@@ -36,5 +37,34 @@ describe('Auth Core Utilities', () => {
     });
     expect(user.tier).toBe('F2');
     expect(user.status).toBe('active');
+  });
+
+  describe('isTokenExpired utility (fail-closed)', () => {
+    it('returns false for unexpired token with future exp', () => {
+      const claims: ZentrixTokenClaims = {
+        sub: 'usr_1',
+        exp: Math.floor(Date.now() / 1000) + 3600
+      };
+      expect(isTokenExpired(claims)).toBe(false);
+    });
+
+    it('returns true for expired token with past exp', () => {
+      const claims: ZentrixTokenClaims = {
+        sub: 'usr_1',
+        exp: Math.floor(Date.now() / 1000) - 60
+      };
+      expect(isTokenExpired(claims)).toBe(true);
+    });
+
+    it('returns true when claims is null (fail-closed)', () => {
+      expect(isTokenExpired(null)).toBe(true);
+    });
+
+    it('returns true when claims has no exp field (fail-closed)', () => {
+      const claims: ZentrixTokenClaims = {
+        sub: 'usr_1'
+      };
+      expect(isTokenExpired(claims)).toBe(true);
+    });
   });
 });

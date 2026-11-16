@@ -1,0 +1,47 @@
+name: 'Setup Project with Bun & Cache'
+description: 'Installs Bun, configures dependency caching, installs dependencies, and optionally restores Next.js build cache.'
+
+inputs:
+  bun-version:
+    description: 'Bun version to install'
+    required: false
+    default: 'latest'
+  install-deps:
+    description: 'Whether to execute bun install'
+    required: false
+    default: 'true'
+  cache-next:
+    description: 'Whether to cache Next.js .next/cache directory'
+    required: false
+    default: 'false'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Bun
+      uses: oven-sh/setup-bun@v2
+      with:
+        bun-version: ${{ inputs.bun-version }}
+
+    - name: Cache Bun dependencies
+      uses: actions/cache@v4
+      with:
+        path: ~/.bun/install/cache
+        key: ${{ runner.os }}-bun-${{ hashFiles('**/bun.lock') }}
+        restore-keys: |
+          ${{ runner.os }}-bun-
+
+    - name: Install dependencies
+      if: inputs.install-deps == 'true'
+      shell: bash
+      run: bun install --frozen-lockfile
+
+    - name: Cache Next.js build cache
+      if: inputs.cache-next == 'true'
+      uses: actions/cache@v4
+      with:
+        path: ${{ github.workspace }}/.next/cache
+        key: ${{ runner.os }}-nextjs-${{ hashFiles('**/bun.lock') }}-${{ hashFiles('src/**', 'public/**') }}
+        restore-keys: |
+          ${{ runner.os }}-nextjs-${{ hashFiles('**/bun.lock') }}-
+          ${{ runner.os }}-nextjs-

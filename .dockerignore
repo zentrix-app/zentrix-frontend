@@ -1,6 +1,8 @@
 # Dependencies (installed inside Docker)
 node_modules/
 .pnpm-store/
+pnpm-lock.yaml
+pnpm-workspace.yaml
 
 # Build outputs (generated during docker build)
 .next/
@@ -8,6 +10,9 @@ out/
 dist/
 build/
 .vercel/
+.open-next/
+.wrangler/
+cloudflare-env.d.ts
 
 # Tests
 coverage/
@@ -29,6 +34,7 @@ __mocks__/
 .env.development
 .env.test
 .env.production.local
+.dev.vars*
 
 # Docker files
 Dockerfile*
@@ -48,6 +54,7 @@ docs/
 # Cache
 .cache/
 .eslintcache
+.oxlintcache
 .swc/
 .turbo/
 
@@ -61,17 +68,22 @@ docs/
 prettier.config.*
 .eslintrc*
 eslint.config.*
+.oxlintrc*
+.oxfmtrc*
 husky/
 .husky/
 
 # OS junk
 .DS_Store
 Thumbs.db
+ehthumbs.db
+Desktop.ini
 
-# AI tool configs
+# AI tool configs & agent knowledge
+.agents/
 .cursor/
-.claude
+.cursorrules
+.claude/
+memory-bank/
 AGENTS.md
-
-# Cleanup guide
-__CLEANUP__/
+CLAUDE.md

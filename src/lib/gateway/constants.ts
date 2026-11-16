@@ -6,7 +6,7 @@ export interface ServiceConfig {
   apiKey?: string;
 }
 
-const DEFAULT_BACKEND_URL = process.env.BACKEND_API_URL ?? 'http://localhost:3001';
+const DEFAULT_BACKEND_URL = process.env.BACKEND_API_URL ?? 'http://localhost:8080';
 
 export const SERVICE_CONFIGS: Record<string, ServiceConfig> = {
   AUTH: {
@@ -26,7 +26,7 @@ export const SERVICE_CONFIGS: Record<string, ServiceConfig> = {
   BROKER: {
     name: 'Broker & Exchange Management Service',
     baseUrl: process.env.BROKER_SERVICE_URL ?? DEFAULT_BACKEND_URL,
-    prefix: '/api/v1/broker',
+    prefix: '/api/v1/brokers',
     apiKeyHeader: 'X-Broker-API-Key',
     apiKey: process.env.BROKER_SERVICE_API_KEY
   },

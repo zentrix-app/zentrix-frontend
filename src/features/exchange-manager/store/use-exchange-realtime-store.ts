@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { Transaction } from '@/lib/services/broker.service';
+import type { Transaction } from '../api/types';
 
 interface RealtimeStoreState {
   realtimeTransactions: Transaction[];

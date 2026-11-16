@@ -22,3 +22,19 @@ export function formatBytes(
     sizeType === 'accurate' ? (accurateSizes[i] ?? 'Bytest') : (sizes[i] ?? 'Bytes')
   }`;
 }
+
+export function formatCurrency(
+  val?: number | null,
+  options: {
+    maximumFractionDigits?: number;
+    currency?: string;
+  } = {}
+): string {
+  if (val === undefined || val === null || Number.isNaN(val)) return '$0';
+  const { maximumFractionDigits = 0, currency = 'USD' } = options;
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency,
+    maximumFractionDigits
+  }).format(val);
+}

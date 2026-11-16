@@ -1,25 +1,17 @@
 'use client';
 
 import React, { useMemo, useEffect, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Icons } from '@/components/icons';
-import { brokerService, type Transaction } from '@/lib/services';
-import type { Period } from '../constants';
+import { formatCurrency } from '@/lib/utils';
+import type { Transaction, Period } from '../api/types';
+import { useBrokerTransactions } from '../api/queries';
 import { useExchangeParams } from '../hooks/use-exchange-params';
 import { useExchangeRealtimeStore } from '../store/use-exchange-realtime-store';
 
 interface TransactionTableProps {
   selectedExchangeId: string;
   selectedNodeId?: string;
-}
-
-function formatCurrency(val: number) {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    maximumFractionDigits: 0
-  }).format(val);
 }
 
 export function TransactionTable({ selectedExchangeId, selectedNodeId }: TransactionTableProps) {
@@ -35,11 +27,12 @@ export function TransactionTable({ selectedExchangeId, selectedNodeId }: Transac
   const [isSimulating, setIsSimulating] = useState(false);
 
   const brokerSlug = selectedExchangeId || null;
-  const { data, isLoading } = useQuery({
-    queryKey: ['brokers', 'transactions', brokerSlug, selectedNodeId, period, searchQuery],
-    queryFn: () => brokerService.getTransactions(brokerSlug, selectedNodeId, period, searchQuery),
-    enabled: !!brokerSlug
-  });
+  const { data, isLoading } = useBrokerTransactions(
+    brokerSlug,
+    selectedNodeId,
+    period,
+    searchQuery
+  );
 
   // Simulated WebSocket feed generator for testing real-time stream performance
   useEffect(() => {

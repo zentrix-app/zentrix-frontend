@@ -2,25 +2,27 @@ import { NextRequest, NextResponse } from 'next/server';
 import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
 import { errorResponse, successResponse } from '@/lib/gateway/response';
 import { AuthTokenBackendResponse, AuthUser, BackendProfileDto } from '@/lib/auth/types';
+import { AUTH_COOKIES, AUTH_EXPIRY } from '@/lib/auth';
 import {
   decodeTokenClaims,
   isAdminToken,
+  isTokenExpired,
   secondsUntilExpiry,
   subjectFromClaims,
   tierFromClaims,
   ZentrixTokenClaims
 } from '@/lib/auth/jwt';
 
-export const ACCESS_COOKIE = 'zentrix_access_token';
-export const REFRESH_COOKIE = 'zentrix_refresh_token';
-export const PROFILE_COOKIE = 'zentrix_user_profile';
+export const ACCESS_COOKIE = AUTH_COOKIES.ACCESS_TOKEN;
+export const REFRESH_COOKIE = AUTH_COOKIES.REFRESH_TOKEN;
+export const PROFILE_COOKIE = AUTH_COOKIES.USER_PROFILE;
 
 export const BACKEND_AUTH_BASE =
   (SERVICE_CONFIGS.AUTH.baseUrl || 'http://localhost:3001') +
   (SERVICE_CONFIGS.AUTH.prefix || '/api/v1/auth');
 
-const DEFAULT_ACCESS_MAX_AGE = 15 * 60;
-const DEFAULT_REFRESH_MAX_AGE = 30 * 24 * 60 * 60;
+const DEFAULT_ACCESS_MAX_AGE = AUTH_EXPIRY.ACCESS_TOKEN_MAX_AGE;
+const DEFAULT_REFRESH_MAX_AGE = AUTH_EXPIRY.REFRESH_TOKEN_MAX_AGE;
 
 export function setAuthCookies(
   res: NextResponse,
@@ -106,7 +108,9 @@ function buildProfile(
     email,
     name: backendProfile?.name || email.split('@')[0] || (isAdminToken(claims) ? 'Admin' : 'User'),
     tier: tierFromClaims(claims),
-    status: 'active'
+    status: 'active',
+    tenantId: claims?.tenant_id,
+    tenantUserId: claims?.tenant_user_id
   };
 }
 
@@ -177,7 +181,13 @@ export async function POST(
     }
 
     if (action === 'logout') {
-      // auth-svc has no revoke endpoint; dropping the cookies ends the session.
+      const refreshToken = req.cookies.get(REFRESH_COOKIE)?.value;
+      if (refreshToken) {
+        // Revoke token on Go backend TokenStore (Redis/In-memory)
+        await postJson(`${BACKEND_AUTH_BASE}/logout`, {
+          refresh_token: refreshToken
+        }).catch(() => null);
+      }
       const res = successResponse({ message: 'Logged out successfully' });
       clearAuthCookies(res);
       return res;
@@ -220,8 +230,32 @@ export async function GET(
   const action = path?.[0] || '';
 
   if (action === 'me') {
-    const claims = decodeTokenClaims(req.cookies.get(ACCESS_COOKIE)?.value);
-    if (!claims) {
+    let rawAccess = req.cookies.get(ACCESS_COOKIE)?.value;
+    let claims = decodeTokenClaims(rawAccess);
+    let newTokens: AuthTokenBackendResponse | null = null;
+
+    if (!claims || isTokenExpired(claims)) {
+      // Access token missing or expired: attempt recovery using refresh token
+      const refreshToken = req.cookies.get(REFRESH_COOKIE)?.value;
+      if (refreshToken) {
+        try {
+          const { res: upstreamRes, json } = await postJson(`${BACKEND_AUTH_BASE}/token/refresh`, {
+            refresh_token: refreshToken
+          });
+          if (upstreamRes.ok) {
+            newTokens = readTokens(json);
+            if (newTokens) {
+              rawAccess = newTokens.access_token;
+              claims = decodeTokenClaims(rawAccess);
+            }
+          }
+        } catch {
+          // Fall through to 401
+        }
+      }
+    }
+
+    if (!claims || isTokenExpired(claims)) {
       return errorResponse('Unauthenticated', 401, 'UNAUTHORIZED');
     }
 
@@ -237,7 +271,11 @@ export async function GET(
       ...buildProfile(claims, stored.email || ''),
       ...(stored.name ? { name: stored.name } : {})
     };
-    return successResponse({ user });
+    const res = successResponse({ user });
+    if (newTokens) {
+      setSessionCookies(res, newTokens, user);
+    }
+    return res;
   }
 
   return errorResponse(`Endpoint not found: /api/auth/${action}`, 404, 'NOT_FOUND');

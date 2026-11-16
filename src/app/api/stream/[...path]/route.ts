@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
 import { errorResponse } from '@/lib/gateway/response';
+import { AUTH_COOKIES } from '@/lib/auth';
 
 export async function GET(
   req: NextRequest,
@@ -12,6 +13,26 @@ export async function GET(
   }
 
   const { path } = await context.params;
+  if (
+    path &&
+    path.some((seg) => {
+      const raw = seg.toLowerCase();
+      if (raw.includes('..') || raw.includes('%2e') || raw.includes('/') || raw.includes('\\')) {
+        return true;
+      }
+      try {
+        const decoded = decodeURIComponent(seg).toLowerCase();
+        if (decoded.includes('..') || decoded.includes('/') || decoded.includes('\\')) {
+          return true;
+        }
+      } catch {
+        return true;
+      }
+      return false;
+    })
+  ) {
+    return errorResponse('Invalid path segment', 400, 'BAD_REQUEST');
+  }
   const pathStr = path ? path.join('/') : '';
   const searchParams = req.nextUrl.searchParams.toString();
 
@@ -23,7 +44,7 @@ export async function GET(
   headers.set('Accept', 'text/event-stream');
 
   const accessToken =
-    req.cookies.get('zentrix_access_token')?.value ||
+    req.cookies.get(AUTH_COOKIES.ACCESS_TOKEN)?.value ||
     req.headers.get('authorization')?.replace('Bearer ', '');
 
   if (accessToken) {
@@ -48,20 +69,23 @@ export async function GET(
     }
 
     // Pipe upstream stream directly to client using Web Streams API without buffering
+    let reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
     const stream = new ReadableStream({
       async start(controller) {
-        const reader = upstream.body!.getReader();
+        reader = upstream.body!.getReader();
         try {
           while (true) {
             const { done, value } = await reader.read();
             if (done) break;
             controller.enqueue(value);
           }
+          controller.close();
         } catch (err) {
           controller.error(err);
-        } finally {
-          controller.close();
         }
+      },
+      cancel() {
+        reader?.cancel().catch(() => {});
       }
     });
 

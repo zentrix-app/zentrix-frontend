@@ -20,17 +20,6 @@ export interface TreeResponse {
   edges: { id: string; source: string; target: string }[];
 }
 
-export interface ExchangeSummary {
-  id: string;
-  name: string;
-  tier: Tier;
-  summary: {
-    totalVolume: number;
-    totalRebate: number;
-    memberCount: { f1: number; f2: number };
-  };
-}
-
 export interface StatsData {
   volume: number;
   rebate: number;
@@ -126,41 +115,6 @@ export const EXCHANGES_CARDS: ExchangeCard[] = [
   }
 ];
 
-// ---------- Exchanges ----------
-
-export const EXCHANGES: ExchangeSummary[] = [
-  {
-    id: 'binance',
-    name: 'Binance',
-    tier: 'F0',
-    summary: {
-      totalVolume: 1245600,
-      totalRebate: 24500,
-      memberCount: { f1: 3, f2: 12 }
-    }
-  },
-  {
-    id: 'bybit',
-    name: 'Bybit',
-    tier: 'F1',
-    summary: {
-      totalVolume: 500000,
-      totalRebate: 7500,
-      memberCount: { f1: 1, f2: 4 }
-    }
-  },
-  {
-    id: 'okx',
-    name: 'OKX',
-    tier: 'F2',
-    summary: {
-      totalVolume: 165000,
-      totalRebate: 1650,
-      memberCount: { f1: 0, f2: 1 }
-    }
-  }
-];
-
 // ---------- F0 Tree Data ----------
 
 export const F0_TREE: TreeResponse = {
@@ -194,22 +148,6 @@ export const F0_TREE: TreeResponse = {
     { id: 'e-F1-Z-F2-F', source: 'F1-Z', target: 'F2-F' },
     { id: 'e-F1-Z-F2-G', source: 'F1-Z', target: 'F2-G' },
     { id: 'e-F1-Z-F2-H', source: 'F1-Z', target: 'F2-H' }
-  ]
-};
-
-// ---------- F1 Tree Data (F0 hidden) ----------
-
-export const F1_TREE: TreeResponse = {
-  nodes: [
-    { id: 'F1', type: 'F1', label: 'Đại lý F1 (bạn)', volume: 500000 },
-    { id: 'F2-A', type: 'F2', label: 'Trader F2-A', volume: 210000, parentId: 'F1' },
-    { id: 'F2-B', type: 'F2', label: 'Trader F2-B', volume: 235000, parentId: 'F1' },
-    { id: 'F2-C', type: 'F2', label: 'Trader F2-C', volume: 55000, parentId: 'F1' }
-  ],
-  edges: [
-    { id: 'e-F1-F2-A', source: 'F1', target: 'F2-A' },
-    { id: 'e-F1-F2-B', source: 'F1', target: 'F2-B' },
-    { id: 'e-F1-F2-C', source: 'F1', target: 'F2-C' }
   ]
 };
 

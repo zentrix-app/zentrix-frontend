@@ -1,60 +1,66 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
-/node_modules
+# Dependencies
+node_modules/
 /.pnp
 .pnp.js
 
-# testing
-/coverage
+# Testing & Coverage
+coverage/
+*.lcov
+.nyc_output/
 
-# next.js
-/.next/
-/out/
+# Next.js & Build outputs
+.next/
+out/
+build/
+dist/
 
-# production
-/build
-
-# misc
-.DS_Store
-*.pem
-
-# debug
+# Logs & Debug
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+pnpm-debug.log*
+bun-error.log*
 
-# local env files
+# Local environment files
 .env*
-.env*.local
 !.env.example
+.dev.vars*
+!.dev.vars.example
 
-# vercel
-.vercel
+# Vercel & Cloudflare
+.vercel/
+.open-next/
+.wrangler/
+cloudflare-env.d.ts
 
-# typescript
+# TypeScript
 *.tsbuildinfo
 next-env.d.ts
 
+# IDEs & Editors
 .idea/
-# clerk configuration (can include secrets)
-/.clerk/
+.vscode/*
+!.vscode/launch.json
+*.swp
+*.swo
+*~
 
+# OS Files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
 
-# cursor 
+# Auth & Secrets
+.clerk/
+*.pem
+
+# AI Tools & Rules (local/editor specific)
 .cursorrules
-/memory-bank
+memory-bank/
+.claude/
 
-# Sentry Config File
-.env.sentry-build-plugin
-
-.agents
-.claude
-docs/superpowers
-.superpowers
-
-# cloudflare / open-next
-.open-next/
-.wrangler/
-.dev.vars*
-cloudflare-env.d.ts
+# Python cache
+__pycache__/
+*.pyc

@@ -4,7 +4,7 @@ import React, { memo } from 'react';
 import { Icons } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import type { TreeNode, Tier } from '@/lib/services/broker.service';
+import type { TreeNode, Tier } from '../api/types';
 
 export interface AffiliateTreeNodeProps {
   node: TreeNode;

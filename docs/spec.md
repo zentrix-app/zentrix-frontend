@@ -47,6 +47,7 @@ const TIER_PERMISSIONS: Record<string, string[]> = {
 ```
 
 > **Nguyên tắc cốt lõi:** Lọc điều hướng ở Client là tầng trải nghiệm người dùng (UX layer, zero UI flash), không thay thế bảo mật server. Các Route Handler BFF và backend Go microservices luôn kiểm tra JWT token để thực thi phân quyền thật sự.
+
 ---
 
 ### 3. MÔ TẢ CHI TIẾT CÁC MÀN HÌNH VÀ LUỒNG THỰC THI (PAGES & FLOWS)
@@ -145,7 +146,7 @@ Quản lý thông tin bảo mật, liên kết ví nhận lợi nhuận và lu�
   - Chuẩn hóa thực thể người dùng `AuthUser` độc lập với nhà cung cấp xác thực (Provider-Agnostic).
   - Native Go Auth adapter qua cookie `httpOnly` (`zentrix_access_token`) và sẵn sàng mở rộng Keycloak SSO / Custom OAuth (`TenantAuthConfig`).
   - Hooks chuẩn hóa: `useAppUser()` và `useAppAuth()` cung cấp metadata người dùng, phân cấp `tier`, và mã giới thiệu `referralCode`.
-- **Styling & Components:** Tailwind CSS v4 (`@import 'tailwindcss'`), `@tailwindcss/postcss`, shadcn/ui (Radix UI primitives), Tabler Icons (`@tabler/icons-react` & registry `@/components/icons`).
+- **Styling & Components:** Tailwind CSS v4 (`@import 'tailwindcss'`), `@tailwindcss/postcss`, shadcn/ui (Radix UI primitives), Tabler Icons (quy chuẩn nhập qua Icon Registry `@/components/icons`, không nhập trực tiếp từ `@tabler/icons-react`).
 - **Charts & Visualization:** `recharts` (v2.15.4) cho biểu đồ phân tích và Affiliate Tree Directory cho quản lý cây phân cấp.
 - **State Management & Routing:**
   - `@tanstack/react-query` v5 cho caching & data fetching client-side.

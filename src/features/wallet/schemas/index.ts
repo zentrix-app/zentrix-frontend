@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 export const EVM_ADDRESS_REGEX = /^0x[a-fA-F0-9]{40}$/;
+export const MIN_WITHDRAWAL_AMOUNT = 10;
 
 export const payoutWalletSchema = z.object({
   address: z
@@ -19,7 +20,7 @@ export type PayoutWalletFormValues = z.infer<typeof payoutWalletSchema>;
 export const withdrawalSchema = z.object({
   amount: z
     .number({ message: 'Vui lòng nhập số tiền hợp lệ' })
-    .min(10, 'Số tiền rút tối thiểu là $10.00'),
+    .min(MIN_WITHDRAWAL_AMOUNT, `Số tiền rút tối thiểu là $${MIN_WITHDRAWAL_AMOUNT}.00`),
   payoutWalletId: z.string().min(1, 'Vui lòng chọn ví nhận tiền')
 });
 

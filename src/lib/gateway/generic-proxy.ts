@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ServiceConfig } from './constants';
 import { errorResponse, successResponse } from './response';
+import { AUTH_COOKIES } from '@/lib/auth';
 
 const FORWARDED_HEADERS = ['content-type', 'x-broker-slug', 'x-signature', 'x-timestamp'];
 
@@ -64,7 +65,7 @@ export function createProxyHandler(config: ServiceConfig): ProxyRouteHandler {
 
     // Inject Auth JWT (from Cookie zentrix_access_token or Authorization Header)
     const accessToken =
-      req.cookies.get('zentrix_access_token')?.value ||
+      req.cookies.get(AUTH_COOKIES.ACCESS_TOKEN)?.value ||
       req.headers.get('authorization')?.replace('Bearer ', '');
 
     if (accessToken) {

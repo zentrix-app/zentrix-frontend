@@ -1,4 +1,5 @@
 import { Icons } from '@/components/icons';
+import { ROUTES } from './routes';
 
 export interface PermissionCheck {
   permission?: string;
@@ -34,7 +35,7 @@ export const navGroups: NavGroup[] = [
       {
         title: 'Dashboard',
         titleKey: 'dashboard',
-        url: '/dashboard/overview',
+        url: ROUTES.DASHBOARD.OVERVIEW,
         icon: 'dashboard',
         isActive: false,
         items: []
@@ -42,7 +43,7 @@ export const navGroups: NavGroup[] = [
       {
         title: 'Quản lí Sàn',
         titleKey: 'exchangeManager',
-        url: '/dashboard/exchange-manager',
+        url: ROUTES.DASHBOARD.EXCHANGE_MANAGER,
         icon: 'layoutGrid',
         isActive: false,
         items: []
@@ -50,7 +51,7 @@ export const navGroups: NavGroup[] = [
       {
         title: 'Cài đặt',
         titleKey: 'setting',
-        url: '/dashboard/setting',
+        url: ROUTES.DASHBOARD.SETTING,
         icon: 'settings',
         isActive: false,
         items: []

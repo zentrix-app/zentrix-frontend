@@ -62,15 +62,16 @@ This automatically generates:
 
 Every tenant defines design tokens in `theme.css` using the `oklch(L C H)` color format for both light (`:root`) and dark (`.dark`) modes:
 
-| CSS Variable | Role / Usage |
-| :--- | :--- |
-| `--primary` | Main brand accent color for primary buttons, active tabs, highlighted borders |
-| `--primary-foreground` | High-contrast text/icon color layered over `--primary` |
-| `--ring` | Focus ring color for inputs, dropdowns, and interactive elements |
-| `--sidebar-primary` | Accent color for active navigation items in the sidebar |
-| `--sidebar-primary-foreground` | Text and icon color for active sidebar items |
+| CSS Variable                   | Role / Usage                                                                  |
+| :----------------------------- | :---------------------------------------------------------------------------- |
+| `--primary`                    | Main brand accent color for primary buttons, active tabs, highlighted borders |
+| `--primary-foreground`         | High-contrast text/icon color layered over `--primary`                        |
+| `--ring`                       | Focus ring color for inputs, dropdowns, and interactive elements              |
+| `--sidebar-primary`            | Accent color for active navigation items in the sidebar                       |
+| `--sidebar-primary-foreground` | Text and icon color for active sidebar items                                  |
 
 After creating, register the tenant in `src/config/current-tenant.ts` under `TENANTS_MAP`.
+
 ### 3. Validate Tenant Configurations
 
 To verify that all tenant configurations satisfy the TypeScript schema:
@@ -121,7 +122,7 @@ The application uses an **Auth Abstraction Layer** at `src/lib/auth/`:
 
 - **`useAppUser()`**: Returns unified `AuthUser` data (email, tier, linked exchanges metadata).
 - **`useAppAuth()`**: Returns user ID and `signOut` helper.
-- Components never consume `@clerk/nextjs` directly. When migrating to **Keycloak**, only the adapter in `src/lib/auth/` is updated, preserving all UI components.
+- **Native Go Auth Integration**: Authentication runs via Next.js Route Handlers BFF with secure `httpOnly` cookies (`zentrix_access_token`). The UI layer remains fully decoupled from specific auth providers through the `AuthUser` abstraction.
 
 ---
 
@@ -142,10 +143,16 @@ The application uses an **Auth Abstraction Layer** at `src/lib/auth/`:
 | ------------------------------- | -------------------------------------------------------- |
 | `bun run dev`                   | Start development server                                 |
 | `APP_TENANT=<id> bun run dev`   | Start dev server for a specific tenant                   |
+| `bun run build`                 | Build Next.js production bundle                          |
 | `APP_TENANT=<id> bun run build` | Build standalone production bundle for a specific tenant |
 | `bun run tenant:list`           | List all registered tenants                              |
 | `bun run tenant:create <id>`    | Scaffold a new tenant folder with template files         |
 | `bun run tenant:validate`       | Validate all tenant schemas                              |
-| `bun test`                      | Run unit tests suite                                     |
-| `bun run lint`                  | Run code linter                                          |
-| `bun run format`                | Format code with oxfmt                                   |
+| `bun test`                      | Run unit tests suite (124+ unit tests)                   |
+| `bun run typecheck`             | Run TypeScript compiler type checking                    |
+| `bun run lint`                  | Run oxlint code linter                                   |
+| `bun run lint:strict`           | Run linter denying any warnings                          |
+| `bun run format`                | Format code with oxfmt (`src`, `tests`)                  |
+| `bun run format:check`          | Check code formatting with oxfmt                         |
+| `bun run deploy:staging`        | Build & Deploy OpenNext bundle to Cloudflare Staging     |
+| `bun run deploy:production`     | Build & Deploy OpenNext bundle to Cloudflare Production  |

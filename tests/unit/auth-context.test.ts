@@ -146,6 +146,81 @@ describe('Auth Context & Hooks', () => {
       expect(pushedRoutes).toContain('/dashboard/overview');
     });
 
+    it('login: redirects to valid internal redirect_url when provided in query param', async () => {
+      const originalWindow = globalThis.window;
+      // @ts-expect-error mock window for redirect testing
+      globalThis.window = { location: { search: '?redirect_url=%2Fdashboard%2Fsetting' } };
+
+      try {
+        const auth = extractContextMethods();
+        const mockUserData: AuthUser = {
+          id: 'usr_login_101',
+          email: 'trader@zentrix.io',
+          name: 'Trader VIP',
+          tier: 'F0',
+          status: 'active'
+        };
+
+        mockFetch(async () => {
+          return new Response(
+            JSON.stringify({
+              success: true,
+              data: { user: mockUserData }
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          );
+        });
+
+        const success = await auth.login({
+          email: 'trader@zentrix.io',
+          password: 'password123'
+        });
+
+        expect(success).toBe(true);
+        expect(pushedRoutes).toContain('/dashboard/setting');
+      } finally {
+        globalThis.window = originalWindow;
+      }
+    });
+
+    it('login: prevents open redirect when protocol-relative or backslash url is provided', async () => {
+      const originalWindow = globalThis.window;
+      // @ts-expect-error mock window for redirect testing
+      globalThis.window = { location: { search: '?redirect_url=//evil.com/phish' } };
+
+      try {
+        const auth = extractContextMethods();
+        const mockUserData: AuthUser = {
+          id: 'usr_login_102',
+          email: 'trader@zentrix.io',
+          name: 'Trader VIP',
+          tier: 'F0',
+          status: 'active'
+        };
+
+        mockFetch(async () => {
+          return new Response(
+            JSON.stringify({
+              success: true,
+              data: { user: mockUserData }
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          );
+        });
+
+        const success = await auth.login({
+          email: 'trader@zentrix.io',
+          password: 'password123'
+        });
+
+        expect(success).toBe(true);
+        expect(pushedRoutes).toContain('/dashboard/overview');
+        expect(pushedRoutes).not.toContain('//evil.com/phish');
+      } finally {
+        globalThis.window = originalWindow;
+      }
+    });
+
     it('login: handles failed login with error message and returns false', async () => {
       const auth = extractContextMethods();
 

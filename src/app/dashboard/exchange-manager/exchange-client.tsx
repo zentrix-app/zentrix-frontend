@@ -17,6 +17,8 @@ export function ExchangeClient() {
   const [selectedNodeLabel, setSelectedNodeLabel] = useState<string | undefined>(undefined);
 
   const tier = user?.tier || 'F0';
+  const tierLabel =
+    tier === 'F2' ? 'TRADER (F2)' : tier === 'F1' ? 'SUB-IB (F1)' : 'MASTER IB (F0)';
   const referralCode = user?.referralCode || null;
 
   const handleSelectNode = useCallback(
@@ -42,9 +44,9 @@ export function ExchangeClient() {
       pageDescription='Hệ thống quản lý đại lý, cây thành viên và hoa hồng hoàn phí giao dịch'
       pageHeaderAction={
         <div className='flex items-center gap-2 bg-muted/20 border border-border/50 py-1.5 px-3 rounded-xl text-xs font-bold text-muted-foreground shrink-0'>
-          <span className='hidden sm:inline'>BẠN ĐANG ĐĂNG NHẬP VỚI TƯ CÁCH:</span>
-          <span className='inline sm:hidden'>ĐẠI LÝ:</span>
-          <span className='text-primary font-black uppercase tracking-wider'>{tier}</span>
+          <span className='hidden sm:inline'>VAI TRÒ TÀI KHOẢN:</span>
+          <span className='inline sm:hidden'>VAI TRÒ:</span>
+          <span className='text-primary font-black uppercase tracking-wider'>{tierLabel}</span>
         </div>
       }
     >

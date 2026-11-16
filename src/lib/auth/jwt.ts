@@ -6,6 +6,7 @@ export interface ZentrixTokenClaims {
   user_id?: number;
   admin_id?: string;
   tenant_id?: string;
+  tenant_user_id?: string;
   role?: string;
   token_type?: string;
   exp?: number;
@@ -22,6 +23,10 @@ export function decodeTokenClaims(token: string | undefined | null): ZentrixToke
   } catch {
     return null;
   }
+}
+export function isTokenExpired(claims: ZentrixTokenClaims | null): boolean {
+  if (!claims?.exp) return true;
+  return claims.exp <= Math.floor(Date.now() / 1000);
 }
 
 export function isAdminToken(claims: ZentrixTokenClaims | null): boolean {

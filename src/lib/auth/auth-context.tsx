@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useState, useCallback } fr
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { AuthUser, LoginRequestPayload, RegisterRequestPayload } from './types';
+import { ROUTES } from '@/config/routes';
 
 export interface AuthContextType {
   user: AuthUser | null;
@@ -24,7 +25,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const refreshUser = useCallback(async () => {
     try {
-      const res = await fetch('/api/auth/me');
+      let res = await fetch('/api/auth/me');
+      if (res.status === 401) {
+        // Attempt token recovery via refresh token before clearing user session
+        const refreshRes = await fetch('/api/auth/refresh', { method: 'POST' }).catch(() => null);
+        if (refreshRes && refreshRes.ok) {
+          res = await fetch('/api/auth/me');
+        }
+      }
       if (res.ok) {
         const data = await res.json().catch(() => null);
         if (data?.data?.user) {
@@ -42,6 +50,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     refreshUser();
+
+    // Proactive background silent refresh every 10 minutes to keep session active while working
+    const interval = setInterval(
+      async () => {
+        try {
+          const refreshRes = await fetch('/api/auth/refresh', { method: 'POST' });
+          if (refreshRes.ok) {
+            const meRes = await fetch('/api/auth/me');
+            if (meRes.ok) {
+              const data = await meRes.json().catch(() => null);
+              if (data?.data?.user) {
+                setUser(data.data.user);
+              }
+            }
+          }
+        } catch {
+          // Background refresh failure handled gracefully
+        }
+      },
+      10 * 60 * 1000
+    );
+
+    return () => clearInterval(interval);
   }, [refreshUser]);
 
   const login = async (payload: LoginRequestPayload): Promise<boolean> => {
@@ -60,7 +91,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       setUser(data.data.user);
       toast.success('Đăng nhập thành công!');
-      router.push('/dashboard/overview');
+      const rawRedirectUrl =
+        typeof window !== 'undefined'
+          ? new URLSearchParams(window.location.search).get('redirect_url')
+          : null;
+      const isValidRedirect =
+        rawRedirectUrl &&
+        rawRedirectUrl.startsWith('/') &&
+        !rawRedirectUrl.startsWith('//') &&
+        !rawRedirectUrl.includes('\\');
+      const targetUrl = isValidRedirect ? rawRedirectUrl : ROUTES.DASHBOARD.OVERVIEW;
+      router.push(targetUrl);
+      router.refresh();
+      if (typeof window !== 'undefined') {
+        setTimeout(() => {
+          try {
+            if (typeof window.location.assign === 'function') {
+              window.location.assign(targetUrl);
+            } else {
+              window.location.href = targetUrl;
+            }
+          } catch {
+            // Ignore in non-browser testing environments
+          }
+        }, 300);
+      }
       return true;
     } catch {
       toast.error('Lỗi kết nối máy chủ xác thực');
@@ -86,7 +141,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       setUser(data.data.user);
       toast.success('Đăng ký tài khoản thành công!');
-      router.push('/dashboard/overview');
+      router.push(ROUTES.DASHBOARD.OVERVIEW);
       return true;
     } catch {
       toast.error('Lỗi kết nối máy chủ');
@@ -106,7 +161,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(null);
       setIsLoading(false);
       toast.success('Đã đăng xuất');
-      router.push('/auth/sign-in');
+      router.push(ROUTES.AUTH.SIGN_IN);
     }
   };
 

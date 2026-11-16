@@ -18,6 +18,7 @@ export interface AppAuthHookResult {
   signOut: () => Promise<void>;
   isLoaded: boolean;
   isSignedIn: boolean;
+  isAuthenticated: boolean;
 }
 
 export function useAppUser(): AppUserHookResult {
@@ -39,6 +40,7 @@ export function useAppAuth(): AppAuthHookResult {
     logout,
     signOut: logout,
     isLoaded: !isLoading,
-    isSignedIn: isAuthenticated
+    isSignedIn: isAuthenticated,
+    isAuthenticated
   };
 }

@@ -40,6 +40,38 @@ describe('Proxy Middleware (src/proxy.ts)', () => {
       expect(res.headers.get('location')).toBeNull();
     });
 
+    it('silently refreshes and allows access to /dashboard when access token is missing but refresh token is present', async () => {
+      const originalFetch = globalThis.fetch;
+      globalThis.fetch = mock(async () => {
+        return new Response(
+          JSON.stringify({
+            status_code: 200,
+            message: 'token refreshed',
+            data: {
+              access_token: 'new-refreshed-access-token',
+              refresh_token: 'new-refreshed-refresh-token'
+            }
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }) as unknown as typeof fetch;
+
+      try {
+        const req = new NextRequest('http://localhost:3000/dashboard', {
+          headers: {
+            cookie: `zentrix_refresh_token=valid-refresh-token`
+          }
+        });
+        const res = await proxy(req);
+
+        expect(res.status).toBe(200);
+        expect(res.headers.get('location')).toBeNull();
+        expect(res.cookies.get(ACCESS_TOKEN_COOKIE)?.value).toBe('new-refreshed-access-token');
+      } finally {
+        globalThis.fetch = originalFetch;
+      }
+    });
+
     it('sets default NEXT_LOCALE cookie when authenticated user visits /dashboard without locale cookie', async () => {
       const req = new NextRequest('http://localhost:3000/dashboard', {
         headers: {
@@ -67,6 +99,20 @@ describe('Proxy Middleware (src/proxy.ts)', () => {
       const req = new NextRequest('http://localhost:3000/', {
         headers: {
           cookie: `${ACCESS_TOKEN_COOKIE}=mock-jwt-token`
+        }
+      });
+      const res = await proxy(req);
+
+      expect(res.status).toBe(307);
+      expect(res.headers.get('location')).toBe('http://localhost:3000/dashboard/overview');
+    });
+  });
+
+  describe('Auth Route Redirection for Authenticated Users', () => {
+    it('redirects /auth/sign-in to /dashboard/overview when user is already authenticated', async () => {
+      const req = new NextRequest('http://localhost:3000/auth/sign-in', {
+        headers: {
+          cookie: `${ACCESS_TOKEN_COOKIE}=mock-valid-jwt-token`
         }
       });
       const res = await proxy(req);

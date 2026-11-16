@@ -104,6 +104,15 @@ jobs:
         with:
           bun-version: ${{ inputs.package-manager-version }}
 
+      - name: Cache Bun dependencies
+        if: steps.check-branches.outputs.has_branches == 'true' && inputs.setup-node && inputs.package-manager == 'bun'
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('**/bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-
+
       - name: Set up Node.js
         if: steps.check-branches.outputs.has_branches == 'true' && inputs.setup-node && inputs.package-manager != 'bun'
         uses: actions/setup-node@v4
@@ -166,9 +175,14 @@ jobs:
               continue
             fi
 
-            # Install dependencies on the checked out branch in case package.json changed
+            # Install dependencies on the checked out branch only if package.json or bun.lock changed
             if [ "${{ inputs.setup-node }}" = "true" ] && [ "${{ inputs.package-manager }}" != "none" ]; then
-              ${{ inputs.install-command }}
+              if git diff --name-only "origin/$BRANCH" HEAD | grep -E '^(package\.json|bun\.lock)$' > /dev/null; then
+                echo "Dependencies updated in merge, running install command..."
+                ${{ inputs.install-command }}
+              else
+                echo "Dependencies unchanged, skipping redundant install."
+              fi
             fi
 
             # Run verification steps

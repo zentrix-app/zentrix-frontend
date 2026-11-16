@@ -43,7 +43,6 @@ flowchart TD
         WalletMS["Wallet & Payout-Wallet Service\n(WALLET_SERVICE_URL / :8082)"]
         BrokerMS["Broker & Statement Service\n(BROKER_SERVICE_URL / :8083)"]
         PayoutMS["EVM On-Chain Payout Service\n(PAYOUT_SERVICE_URL / :8084)"]
-        WalletMS["Wallet Service\n(WALLET_SERVICE_URL / :8082)"]
         StreamMS["Real-time Event Stream (SSE)\n(STREAM_SERVICE_URL)"]
 
     ProxyEngine -- "Forward with JWT & API Key" --> AuthMS
@@ -69,7 +68,7 @@ Tầng Gateway được đặt tại `src/lib/gateway/` và được ánh xạ v
 
 ### 2.1. Cấu trúc thư mục Gateway
 
-```
+````
 src/
 ├── lib/
 │   └── gateway/
@@ -254,7 +253,7 @@ export function createProxyHandler(config: ServiceConfig): ProxyRouteHandler {
     }
   };
 }
-```
+````
 
 ---
 

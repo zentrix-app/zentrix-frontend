@@ -1,22 +1,32 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { useAppAuth } from '@/lib/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Icons } from '@/components/icons';
 import Link from 'next/link';
+import { ROUTES } from '@/config/routes';
 
 export function LoginForm() {
-  const { login } = useAppAuth();
+  const router = useRouter();
+  const { login, isAuthenticated } = useAppAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    if (isAuthenticated) {
+      router.push(ROUTES.DASHBOARD.OVERVIEW);
+    }
+  }, [isAuthenticated, router]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !password) return;
+    e.stopPropagation();
+    if (!email || !password || loading) return;
     setLoading(true);
     try {
       await login({ email, password });
@@ -34,7 +44,7 @@ export function LoginForm() {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className='space-y-4'>
+      <form onSubmit={handleSubmit} method='post' action='#' className='space-y-4'>
         <div className='space-y-2'>
           <Label htmlFor='email'>Email</Label>
           <Input
@@ -67,7 +77,7 @@ export function LoginForm() {
       <div className='text-center text-sm text-muted-foreground'>
         Chưa có tài khoản?{' '}
         <Link
-          href='/auth/sign-up'
+          href={ROUTES.AUTH.SIGN_UP}
           className='underline underline-offset-4 hover:text-primary font-medium'
         >
           Đăng ký ngay
