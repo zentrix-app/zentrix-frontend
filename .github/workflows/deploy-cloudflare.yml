@@ -80,13 +80,15 @@ jobs:
 
           echo "target_env=$TARGET_ENV" >> "$GITHUB_OUTPUT"
           echo "subdomain=$SUBDOMAIN" >> "$GITHUB_OUTPUT"
+          echo "TARGET_ENV=$TARGET_ENV" >> "$GITHUB_ENV"
+          echo "SUBDOMAIN=$SUBDOMAIN" >> "$GITHUB_ENV"
           echo "Target Environment: $TARGET_ENV"
           echo "Target Domain: https://$SUBDOMAIN"
 
-      - name: Setup Bun, Dependencies & Next.js Build Cache
+      - name: Setup Bun & Dependencies
         uses: ./.github/actions/setup-project
         with:
-          cache-next: 'true'
+          cache-next: 'false'
 
       - name: Build & Deploy with OpenNext
         env:
