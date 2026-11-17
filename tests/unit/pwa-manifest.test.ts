@@ -80,9 +80,8 @@ describe('PWA Static Assets & Service Worker Files', () => {
 
     const swContent = fs.readFileSync(swPath, 'utf8');
 
-    // Security: Must exclude /api/ and /monitoring
+    // Security: Must exclude /api/
     expect(swContent).toContain("url.pathname.startsWith('/api/')");
-    expect(swContent).toContain("url.pathname.startsWith('/monitoring')");
 
     // Offline fallback
     expect(swContent).toContain('/offline');

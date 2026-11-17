@@ -14,7 +14,6 @@ This file provides essential information for AI coding agents working on this pr
 - **UI Components**: shadcn/ui (New York style)
 - **Authentication**: Native Go Auth (JWT/Cookies via BFF)
 - **Internationalization**: `next-intl` (Vietnamese default, English)
-- **Error Tracking**: Sentry
 - **Charts**: Recharts
 - **Containerization**: Docker (Node.js & Bun Dockerfiles)
 - **Package Manager**: Bun
@@ -95,7 +94,7 @@ The project follows a feature-based folder structure designed for scalability in
 │   ├── api/               # API route handlers
 │   ├── layout.tsx         # Root layout with providers
 │   ├── page.tsx           # Landing redirect page
-│   ├── global-error.tsx   # Sentry-integrated error boundary
+│   ├── global-error.tsx   # Global root error boundary
 │   └── not-found.tsx      # 404 page
 │
 ├── components/
