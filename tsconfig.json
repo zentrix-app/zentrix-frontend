@@ -14,7 +14,9 @@
     "jsx": "react-jsx",
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@tenants/*": ["./tenants/*"],
+      "@/tenants/*": ["./tenants/*"]
     },
     "incremental": true,
     "plugins": [

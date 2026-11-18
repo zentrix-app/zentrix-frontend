@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'bun:test';
 import { DEFAULT_THEME, THEMES, getTenantDefaultTheme } from '@/components/themes/theme.config';
-import { defaultConfig } from '@/tenants/default/config';
-import { binanceConfig } from '@/tenants/binance/config';
-import { okxConfig } from '@/tenants/okx/config';
+import { defaultConfig } from '@tenants/default/config';
+import { binanceConfig } from '@tenants/binance/config';
+import { okxConfig } from '@tenants/okx/config';
 import { resolveTenantConfig } from '@/config/current-tenant';
 
 describe('Tenant Theme Resolution & Dynamic Colors', () => {

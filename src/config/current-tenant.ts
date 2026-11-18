@@ -1,7 +1,7 @@
 import { TenantConfig } from '@/types/tenant';
-import { defaultConfig } from '@/tenants/default/config';
-import { binanceConfig } from '@/tenants/binance/config';
-import { okxConfig } from '@/tenants/okx/config';
+import { defaultConfig } from '@tenants/default/config';
+import { binanceConfig } from '@tenants/binance/config';
+import { okxConfig } from '@tenants/okx/config';
 
 export const TENANTS_MAP: Record<string, TenantConfig> = {
   default: defaultConfig,
