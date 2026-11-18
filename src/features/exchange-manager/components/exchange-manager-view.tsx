@@ -8,7 +8,7 @@ import { useCurrentTenant } from '@/hooks/use-current-tenant';
 import { useAppUser } from '@/lib/auth';
 import { useCallback, useState } from 'react';
 
-export function ExchangeClient() {
+export function ExchangeManagerView() {
   const t = useTranslations('exchange');
   const tenant = useCurrentTenant();
   const { user } = useAppUser();
@@ -65,3 +65,5 @@ export function ExchangeClient() {
     </PageContainer>
   );
 }
+
+export const ExchangeClient = ExchangeManagerView;

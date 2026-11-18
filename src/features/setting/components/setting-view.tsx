@@ -12,12 +12,12 @@ import {
 } from '@/features/wallet/api/queries';
 import { AddPayoutWalletModal } from '@/features/wallet/components/add-payout-wallet-modal';
 import { WithdrawalModal } from '@/features/wallet/components/withdrawal-modal';
-import { PayoutWalletSection } from './components/payout-wallet-section';
-import { EmailSecuritySection } from './components/email-security-section';
-import { QuickWithdrawalSection } from './components/quick-withdrawal-section';
-import { WithdrawalHistorySection } from './components/withdrawal-history-section';
+import { PayoutWalletSection } from './payout-wallet-section';
+import { EmailSecuritySection } from './email-security-section';
+import { QuickWithdrawalSection } from './quick-withdrawal-section';
+import { WithdrawalHistorySection } from './withdrawal-history-section';
 
-export function SettingClient() {
+export function SettingView() {
   const t = useTranslations('settings');
   const { data: balances } = useWalletBalances();
   const { data: wallets = [] } = usePayoutWallets();
@@ -93,3 +93,5 @@ export function SettingClient() {
     </PageContainer>
   );
 }
+
+export const SettingClient = SettingView;

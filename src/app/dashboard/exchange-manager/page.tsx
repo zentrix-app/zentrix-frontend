@@ -1,4 +1,4 @@
-import { ExchangeClient } from './exchange-client';
+import { ExchangeManagerView } from '@/features/exchange-manager/components/exchange-manager-view';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
@@ -11,5 +11,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function ExchangeManagerPage() {
-  return <ExchangeClient />;
+  return <ExchangeManagerView />;
 }

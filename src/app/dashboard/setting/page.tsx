@@ -1,4 +1,4 @@
-import { SettingClient } from './setting-client';
+import { SettingView } from '@/features/setting/components/setting-view';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
@@ -11,5 +11,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function SettingsPage() {
-  return <SettingClient />;
+  return <SettingView />;
 }
