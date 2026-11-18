@@ -51,7 +51,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const currentTenant = getCurrentTenant();
   const tenantDefaultTheme = getTenantDefaultTheme(currentTenant.id);
   const isValidTheme = THEMES.some((t) => t.value === activeThemeValue);
-  const themeToApply = isValidTheme ? activeThemeValue! : tenantDefaultTheme;
+
+  // White-label Lock: Branded tenants lock their brand theme, default tenant allows switching
+  const isWhiteLabelTenant = currentTenant.id !== 'default';
+  const themeToApply = isWhiteLabelTenant
+    ? tenantDefaultTheme
+    : isValidTheme
+      ? activeThemeValue!
+      : tenantDefaultTheme;
 
   const localeCookie = cookieStore.get(COOKIE_NAME)?.value as Locale | undefined;
   const locale = localeCookie && locales.includes(localeCookie) ? localeCookie : defaultLocale;
@@ -65,6 +72,24 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       data-tenant={currentTenant.id}
     >
       <head>
+        {currentTenant.theme?.primaryColor && (
+          <style
+            dangerouslySetInnerHTML={{
+              __html: `
+                [data-tenant='${currentTenant.id}'] {
+                  --primary: ${currentTenant.theme.primaryColor};
+                  --ring: ${currentTenant.theme.primaryColor};
+                  --sidebar-primary: ${currentTenant.theme.primaryColor};
+                  ${
+                    currentTenant.theme.primaryForeground
+                      ? `--primary-foreground: ${currentTenant.theme.primaryForeground}; --sidebar-primary-foreground: ${currentTenant.theme.primaryForeground};`
+                      : ''
+                  }
+                }
+              `
+            }}
+          />
+        )}
         <script
           dangerouslySetInnerHTML={{
             __html: `

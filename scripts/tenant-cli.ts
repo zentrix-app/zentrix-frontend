@@ -67,34 +67,19 @@ export const ${id}Config: TenantConfig = {
     authRequirement: 'uid_only'
   },
   auth: {
-    provider: 'clerk'
+    provider: 'native'
+  },
+  theme: {
+    themeName: '${id}',
+    primaryColor: 'oklch(0.6509 0.1283 170.4258)',
+    primaryForeground: 'oklch(1 0 0)'
   }
 };
 `;
   writeFileSync(join(targetDir, 'config.ts'), configTemplate, 'utf-8');
 
-  // 2. Create theme.css
-  const themeTemplate = `/* tenants/${id}/theme.css */
-:root {
-  --primary: oklch(0.623 0.214 259.815);
-  --primary-foreground: oklch(0.985 0 0);
-  --ring: oklch(0.623 0.214 259.815);
-  --sidebar-primary: oklch(0.623 0.214 259.815);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-}
-
-.dark {
-  --primary: oklch(0.623 0.214 259.815);
-  --primary-foreground: oklch(0.985 0 0);
-  --ring: oklch(0.623 0.214 259.815);
-  --sidebar-primary: oklch(0.623 0.214 259.815);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-}
-`;
-  writeFileSync(join(targetDir, 'theme.css'), themeTemplate, 'utf-8');
-
   console.log(`\n✅ Successfully created tenant template for "${id}"!`);
-  console.log(`📁 Files generated at: tenants/${id}/`);
+  console.log(`📁 Files generated at: tenants/${id}/config.ts`);
   console.log(`👉 Add "${id}" to TENANTS_MAP in src/config/current-tenant.ts\n`);
 }
 

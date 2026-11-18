@@ -2,10 +2,12 @@ import { useRegisterActions } from 'kbar';
 import { useTheme } from 'next-themes';
 import { useThemeConfig } from '@/components/themes/active-theme';
 import { THEMES } from '@/components/themes/theme.config';
+import { useCurrentTenant } from '@/hooks/use-current-tenant';
 
 const useThemeSwitching = () => {
   const { theme, setTheme } = useTheme();
   const { activeTheme, setActiveTheme } = useThemeConfig();
+  const tenant = useCurrentTenant();
 
   const toggleDarkLight = () => {
     setTheme(theme === 'light' ? 'dark' : 'light');
@@ -17,14 +19,21 @@ const useThemeSwitching = () => {
     setActiveTheme(THEMES[nextIndex].value);
   };
 
+  // Branded partner tenants lock their brand theme; only default tenant allows theme cycling
+  const isDefaultTenant = tenant.id === 'default';
+
   const themeActions = [
-    {
-      id: 'cycleTheme',
-      name: 'Switch Theme',
-      shortcut: ['t', 't'],
-      section: 'Theme',
-      perform: cycleTheme
-    },
+    ...(isDefaultTenant
+      ? [
+          {
+            id: 'cycleTheme',
+            name: 'Switch Theme',
+            shortcut: ['t', 't'],
+            section: 'Theme',
+            perform: cycleTheme
+          }
+        ]
+      : []),
     {
       id: 'toggleDarkLight',
       name: 'Toggle Dark/Light Mode',

@@ -1,6 +1,7 @@
+import { resolveTenantConfig } from '@/config/current-tenant';
+
 /**
- * Default theme that loads when no user preference is set
- * Change this value to set a different default theme
+ * Default theme that loads when no tenant or user preference is set
  */
 export const DEFAULT_THEME = 'whatsapp';
 
@@ -19,8 +20,11 @@ export const THEMES = [
   }
 ] as const;
 
+/**
+ * Resolves the default brand theme dynamically from the tenant's configuration.
+ * Avoids hardcoded if/else switches and enables true plug-and-play white-label themes.
+ */
 export function getTenantDefaultTheme(tenantId?: string): string {
-  if (tenantId === 'binance') return 'binance';
-  if (tenantId === 'okx') return 'okx';
-  return DEFAULT_THEME;
+  const config = resolveTenantConfig(tenantId);
+  return config.theme?.themeName || DEFAULT_THEME;
 }
