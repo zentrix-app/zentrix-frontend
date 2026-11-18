@@ -33,11 +33,18 @@ export interface TenantAuthConfig {
   };
 }
 
+export interface TenantThemeConfig {
+  themeName?: string;
+  primaryColor?: string;
+  primaryForeground?: string;
+}
+
 export interface TenantConfig {
   id: string;
   brand: TenantBrandConfig;
   exchange: TenantExchangeConfig;
   auth: TenantAuthConfig;
+  theme?: TenantThemeConfig;
   customNavigation?: Array<{
     title: string;
     url: string;

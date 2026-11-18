@@ -61,7 +61,7 @@ export function BarGraph() {
             {t('profitChartDesc')}
           </CardDescription>
         </div>
-        <div className='border border-emerald-500/20 bg-emerald-500/10 text-emerald-500 rounded px-2.5 py-0.5 text-xs font-bold font-mono select-none'>
+        <div className='border border-primary/20 bg-primary/10 text-primary rounded px-2.5 py-0.5 text-xs font-bold font-mono select-none'>
           USD
         </div>
       </CardHeader>

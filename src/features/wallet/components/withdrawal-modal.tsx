@@ -124,7 +124,7 @@ export function WithdrawalModal({
             {/* Balance info */}
             <div className='flex items-center justify-between rounded-lg bg-muted/50 p-3'>
               <span className='text-sm text-muted-foreground'>{t('availableBalance')}</span>
-              <span className='font-mono text-base font-semibold text-emerald-500'>
+              <span className='font-mono text-base font-semibold text-primary'>
                 ${availableBalance.toLocaleString('en-US', { minimumFractionDigits: 2 })}
               </span>
             </div>

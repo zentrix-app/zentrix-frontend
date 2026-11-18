@@ -26,5 +26,9 @@ export const defaultConfig: TenantConfig = {
   },
   auth: {
     provider: 'native'
+  },
+  theme: {
+    themeName: 'whatsapp',
+    primaryColor: 'oklch(0.6509 0.1283 170.4258)'
   }
 };

@@ -32,5 +32,10 @@ export const binanceConfig: TenantConfig = {
       clientId: 'zentrix-binance-portal',
       url: 'https://auth.zentrix.io'
     }
+  },
+  theme: {
+    themeName: 'binance',
+    primaryColor: 'oklch(0.795 0.184 86.047)',
+    primaryForeground: 'oklch(0.145 0 0)'
   }
 };

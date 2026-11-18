@@ -1,0 +1,22 @@
+/* OKX Theme - Primary Emerald Dark (#00C853) */
+[data-theme='okx'],
+[data-tenant='okx'] {
+  --primary: oklch(0.55 0.25 142.5);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.55 0.25 142.5);
+  --chart-2: oklch(0.55 0.25 142.5);
+  --sidebar-primary: oklch(0.55 0.25 142.5);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-ring: oklch(0.55 0.25 142.5);
+}
+
+[data-theme='okx'].dark,
+[data-tenant='okx'].dark {
+  --primary: oklch(0.55 0.25 142.5);
+  --primary-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.55 0.25 142.5);
+  --chart-2: oklch(0.55 0.25 142.5);
+  --sidebar-primary: oklch(0.55 0.25 142.5);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-ring: oklch(0.55 0.25 142.5);
+}

@@ -306,7 +306,7 @@ export const LeftMetrics = memo(function LeftMetrics({
                         className={`size-7.5 rounded-lg font-black text-[10px] flex items-center justify-center shrink-0 shadow-sm ${
                           member.type === 'F1'
                             ? 'bg-indigo-500/15 text-indigo-400 border border-indigo-500/20'
-                            : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
+                            : 'bg-primary/15 text-primary border border-primary/20'
                         }`}
                       >
                         {info.name.charAt(0)}
@@ -329,7 +329,7 @@ export const LeftMetrics = memo(function LeftMetrics({
                         className={`px-1.5 py-0.5 rounded text-[8px] font-black tracking-wider uppercase leading-none ${
                           member.type === 'F1'
                             ? 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/10'
-                            : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/10'
+                            : 'bg-primary/10 text-primary border border-primary/10'
                         }`}
                       >
                         {member.type}
