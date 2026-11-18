@@ -5,30 +5,29 @@ import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  usePayoutWallets,
-  useWalletBalances,
-  useWithdrawalsHistory
-} from '@/features/wallet/api/queries';
 import { AddPayoutWalletModal } from '@/features/wallet/components/add-payout-wallet-modal';
 import { WithdrawalModal } from '@/features/wallet/components/withdrawal-modal';
 import { PayoutWalletSection } from './payout-wallet-section';
 import { EmailSecuritySection } from './email-security-section';
 import { QuickWithdrawalSection } from './quick-withdrawal-section';
 import { WithdrawalHistorySection } from './withdrawal-history-section';
+import { useSetting } from '../hooks/use-setting';
 
 export function SettingView() {
   const t = useTranslations('settings');
-  const { data: balances } = useWalletBalances();
-  const { data: wallets = [] } = usePayoutWallets();
-  const { data: history = [] } = useWithdrawalsHistory();
-
-  const availableBalance = balances?.availableBalance ?? 0;
-  const pendingBalance = balances?.pendingBalance ?? 0;
-  const defaultWallet = wallets.find((w) => w.isDefault) || wallets[0];
-
-  const [withdrawModalOpen, setWithdrawModalOpen] = React.useState(false);
-  const [addWalletModalOpen, setAddWalletModalOpen] = React.useState(false);
+  const {
+    wallets,
+    history,
+    availableBalance,
+    pendingBalance,
+    defaultWallet,
+    withdrawModalOpen,
+    setWithdrawModalOpen,
+    addWalletModalOpen,
+    setAddWalletModalOpen,
+    openWithdrawModal,
+    openAddWalletModal
+  } = useSetting();
 
   return (
     <PageContainer pageTitle={t('pageTitle')} pageDescription={t('pageDescription')}>
@@ -71,8 +70,8 @@ export function SettingView() {
                   availableBalance={availableBalance}
                   pendingBalance={pendingBalance}
                   defaultWallet={defaultWallet}
-                  onOpenDetailModal={() => setWithdrawModalOpen(true)}
-                  onOpenAddWalletModal={() => setAddWalletModalOpen(true)}
+                  onOpenDetailModal={openWithdrawModal}
+                  onOpenAddWalletModal={openAddWalletModal}
                 />
               </CardContent>
             </Card>
