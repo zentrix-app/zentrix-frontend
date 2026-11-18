@@ -3,8 +3,8 @@ import ReactDOMServer from 'react-dom/server';
 import { describe, expect, it, mock } from 'bun:test';
 import { LoginForm } from '@/features/auth/components/login-form';
 import { RegisterForm } from '@/features/auth/components/register-form';
-import SignInPage, { metadata as signInMetadata } from '@/app/auth/sign-in/page';
-import SignUpPage, { metadata as signUpMetadata } from '@/app/auth/sign-up/page';
+import SignInPage, { generateMetadata as generateSignInMetadata } from '@/app/auth/sign-in/page';
+import SignUpPage, { generateMetadata as generateSignUpMetadata } from '@/app/auth/sign-up/page';
 
 // Mock auth module
 const mockLogin = mock(async () => true);
@@ -78,6 +78,20 @@ mock.module('next-intl', () => ({
   }
 }));
 
+mock.module('next-intl/server', () => ({
+  getTranslations: async (namespace?: string) => (key: string) => {
+    const translations: Record<string, Record<string, string>> = {
+      'auth.metadata': {
+        signInTitle: 'Đăng Nhập | Zentrix',
+        signInDesc: 'Đăng nhập vào hệ thống Zentrix',
+        signUpTitle: 'Đăng Ký | Zentrix',
+        signUpDesc: 'Tạo tài khoản mới trên Zentrix'
+      }
+    };
+    return (namespace && translations[namespace]?.[key]) || key;
+  }
+}));
+
 describe('Auth UI Components & Pages', () => {
   describe('LoginForm', () => {
     it('renders login form properly', () => {
@@ -122,13 +136,15 @@ describe('Auth UI Components & Pages', () => {
   });
 
   describe('Pages & Metadata', () => {
-    it('renders SignInPage and verifies metadata', () => {
+    it('renders SignInPage and verifies metadata', async () => {
+      const signInMetadata = await generateSignInMetadata();
       expect(signInMetadata.title).toContain('Đăng Nhập');
       const html = ReactDOMServer.renderToString(<SignInPage />);
       expect(html).toContain('Đăng Nhập');
     });
 
-    it('renders SignUpPage and verifies metadata', () => {
+    it('renders SignUpPage and verifies metadata', async () => {
+      const signUpMetadata = await generateSignUpMetadata();
       expect(signUpMetadata.title).toContain('Đăng Ký');
       const html = ReactDOMServer.renderToString(<SignUpPage />);
       expect(html).toContain('Đăng Ký Tài Khoản');
