@@ -1,12 +1,13 @@
 import React from 'react';
 import { getTranslations } from 'next-intl/server';
 import PageContainer from '@/components/layout/page-container';
-import { OverviewStatsCards } from '@/features/overview/components/overview-stats-cards';
 
 export default async function OverViewLayout({
+  children,
   pie_stats,
   bar_stats
 }: {
+  children: React.ReactNode;
   pie_stats: React.ReactNode;
   bar_stats: React.ReactNode;
 }) {
@@ -17,7 +18,7 @@ export default async function OverViewLayout({
       <div className='flex flex-1 flex-col space-y-6'>
         <div className='grid grid-cols-1 gap-6 lg:grid-cols-7'>
           <div className='col-span-1 flex flex-col gap-6 lg:col-span-5'>
-            <OverviewStatsCards />
+            {children}
             {bar_stats}
           </div>
 
