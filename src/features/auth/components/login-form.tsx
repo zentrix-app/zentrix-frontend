@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useAppAuth } from '@/lib/auth';
 import { Button } from '@/components/ui/button';
@@ -14,16 +14,23 @@ import { ROUTES } from '@/config/routes';
 export function LoginForm() {
   const t = useTranslations('auth.login');
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { login, isAuthenticated } = useAppAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
+  const rawRedirect = searchParams?.get('redirect_url');
+  const redirectTarget =
+    rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
+      ? rawRedirect
+      : ROUTES.DASHBOARD.OVERVIEW;
+
   useEffect(() => {
     if (isAuthenticated) {
-      router.push(ROUTES.DASHBOARD.OVERVIEW);
+      router.push(redirectTarget);
     }
-  }, [isAuthenticated, router]);
+  }, [isAuthenticated, router, redirectTarget]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
