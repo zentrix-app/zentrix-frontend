@@ -185,7 +185,8 @@
       "tierLabelF2": "Trader",
       "tierLevel": "Tier: {tier}",
       "copySuccess": "Referral code copied!",
-      "copyBtn": "Copy"
+      "copyBtn": "Copy",
+      "shareBtn": "Share"
     },
     "metadata": {
       "title": "Exchange Manager",
