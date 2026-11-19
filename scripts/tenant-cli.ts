@@ -7,7 +7,7 @@ const command = process.argv[2];
 const argTenant = process.argv[3];
 
 const ROOT_DIR = resolve(__dirname, '..');
-const TENANTS_DIR = join(ROOT_DIR, 'src', 'tenants');
+const TENANTS_DIR = join(ROOT_DIR, 'tenants');
 
 function listTenants() {
   console.log('\n📦 Registered Tenants:');
@@ -74,7 +74,7 @@ export const ${id}Config: TenantConfig = {
   writeFileSync(join(targetDir, 'config.ts'), configTemplate, 'utf-8');
 
   // 2. Create theme.css
-  const themeTemplate = `/* src/tenants/${id}/theme.css */
+  const themeTemplate = `/* tenants/${id}/theme.css */
 :root {
   --primary: oklch(0.623 0.214 259.815);
   --primary-foreground: oklch(0.985 0 0);
@@ -94,7 +94,7 @@ export const ${id}Config: TenantConfig = {
   writeFileSync(join(targetDir, 'theme.css'), themeTemplate, 'utf-8');
 
   console.log(`\n✅ Successfully created tenant template for "${id}"!`);
-  console.log(`📁 Files generated at: src/tenants/${id}/`);
+  console.log(`📁 Files generated at: tenants/${id}/`);
   console.log(`👉 Add "${id}" to TENANTS_MAP in src/config/current-tenant.ts\n`);
 }
 

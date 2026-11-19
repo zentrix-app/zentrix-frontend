@@ -18,7 +18,7 @@ export function OverviewMetricCard({ title, value, icon, footer }: OverviewMetri
           </p>
           <div className='text-2xl font-bold font-mono text-foreground mt-2'>{value}</div>
         </div>
-        <div className='flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'>
+        <div className='flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20'>
           {icon}
         </div>
       </div>

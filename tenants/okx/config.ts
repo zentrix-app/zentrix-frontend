@@ -32,5 +32,10 @@ export const okxConfig: TenantConfig = {
       clientId: 'zentrix-okx-portal',
       url: 'https://auth.zentrix.io'
     }
+  },
+  theme: {
+    themeName: 'okx',
+    primaryColor: 'oklch(0.55 0.25 142.5)',
+    primaryForeground: 'oklch(0.985 0 0)'
   }
 };

@@ -115,14 +115,14 @@ export function TransactionTable({ selectedExchangeId, selectedNodeId }: Transac
                   onClick={() => setIsSimulating(!isSimulating)}
                   className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider transition-all cursor-pointer ${
                     isSimulating
-                      ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 shadow-sm shadow-emerald-500/20 animate-pulse'
+                      ? 'bg-primary/20 text-primary border border-primary/40 shadow-sm shadow-primary/20 animate-pulse'
                       : 'bg-muted/40 text-muted-foreground border border-border/50 hover:border-primary/40 hover:text-foreground'
                   }`}
                   title={t('realtimeToggleTitle')}
                 >
                   <span
                     className={`size-1.5 rounded-full ${
-                      isSimulating ? 'bg-emerald-400 animate-ping' : 'bg-muted-foreground/60'
+                      isSimulating ? 'bg-primary animate-ping' : 'bg-muted-foreground/60'
                     }`}
                   />
                   {isSimulating ? 'LIVE' : 'REALTIME'}
@@ -234,14 +234,14 @@ export function TransactionTable({ selectedExchangeId, selectedNodeId }: Transac
                     key={tx.id}
                     className={`transition-colors duration-150 group ${
                       isLive
-                        ? 'bg-emerald-500/10 hover:bg-emerald-500/15 animate-in fade-in slide-in-from-top-1 duration-300'
+                        ? 'bg-primary/10 hover:bg-primary/15 animate-in fade-in slide-in-from-top-1 duration-300'
                         : 'hover:bg-muted/10'
                     }`}
                   >
                     <td className='py-2.5 px-3.5 font-mono font-bold text-muted-foreground group-hover:text-foreground transition-colors whitespace-nowrap'>
                       <div className='flex items-center gap-1.5'>
                         {isLive && (
-                          <span className='px-1 py-0.2 rounded bg-emerald-500/20 text-emerald-400 text-[8px] font-black uppercase shrink-0'>
+                          <span className='px-1 py-0.2 rounded bg-primary/20 text-primary text-[8px] font-black uppercase shrink-0'>
                             NEW
                           </span>
                         )}

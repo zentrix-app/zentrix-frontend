@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'bun:test';
 import { isTenantConfig } from '@/types/tenant';
-import { defaultConfig } from '@/tenants/default/config';
-import { binanceConfig } from '@/tenants/binance/config';
-import { okxConfig } from '@/tenants/okx/config';
+import { defaultConfig } from '@tenants/default/config';
+import { binanceConfig } from '@tenants/binance/config';
+import { okxConfig } from '@tenants/okx/config';
 
 describe('Tenant Configurations', () => {
   it('validates defaultConfig', () => {

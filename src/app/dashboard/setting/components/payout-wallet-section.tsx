@@ -52,7 +52,7 @@ export function PayoutWalletSection({ wallets, defaultWallet }: PayoutWalletSect
   return (
     <div className='space-y-2.5 pb-5 border-b border-border/10'>
       <div className='flex items-center justify-between'>
-        <div className='flex items-center gap-2 text-emerald-400'>
+        <div className='flex items-center gap-2 text-primary'>
           <Icons.wallet className='size-4.5' />
           <span className='text-xs font-black uppercase tracking-wider'>{t('title')}</span>
         </div>
@@ -67,13 +67,13 @@ export function PayoutWalletSection({ wallets, defaultWallet }: PayoutWalletSect
           type='text'
           value={walletAddress}
           onChange={(e) => setWalletAddress(e.target.value)}
-          className='flex-1 bg-muted/20 border border-border/50 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-foreground focus:outline-none focus:ring-1 focus:ring-emerald-500/40 focus:border-emerald-500/40 transition-all leading-none'
+          className='flex-1 bg-muted/20 border border-border/50 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-foreground focus:outline-none focus:ring-1 focus:ring-primary/40 focus:border-primary/40 transition-all leading-none'
           placeholder={t('placeholder')}
         />
         <Button
           onClick={handleSaveWallet}
           disabled={createPayoutWallet.isPending}
-          className='h-11 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 text-black font-black text-sm gap-1.5 shrink-0 transition-all leading-none shadow-md shadow-emerald-500/10'
+          className='h-11 px-5 rounded-xl bg-primary hover:bg-primary/90 active:bg-primary/80 text-primary-foreground font-black text-sm gap-1.5 shrink-0 transition-all leading-none shadow-md shadow-primary/10'
         >
           {createPayoutWallet.isPending ? (
             <Icons.spinner className='size-4 animate-spin' />

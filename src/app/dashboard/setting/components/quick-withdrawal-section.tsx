@@ -102,17 +102,17 @@ export function QuickWithdrawalSection({
         </div>
 
         {/* Box 2: Có thể rút */}
-        <div className='bg-emerald-500/[0.04] border border-emerald-500/25 hover:border-emerald-500/40 hover:bg-emerald-500/[0.07] p-3 rounded-2xl text-center space-y-1 relative overflow-hidden transition-all duration-200 flex flex-col justify-center shadow-lg shadow-emerald-500/[0.02] group/box1'>
-          <span className='text-[10px] font-black uppercase text-emerald-400 tracking-widest block leading-none transition-colors group-hover/box1:text-emerald-300'>
+        <div className='bg-primary/[0.04] border border-primary/25 hover:border-primary/40 hover:bg-primary/[0.07] p-3 rounded-2xl text-center space-y-1 relative overflow-hidden transition-all duration-200 flex flex-col justify-center shadow-lg shadow-primary/[0.02] group/box1'>
+          <span className='text-[10px] font-black uppercase text-primary tracking-widest block leading-none transition-colors group-hover/box1:text-primary/80'>
             {t('withdrawable')}
           </span>
           <h3
-            className='text-sm sm:text-base font-black font-mono text-emerald-300 leading-none truncate select-text mt-1 transition-colors group-hover/box1:text-emerald-200'
+            className='text-sm sm:text-base font-black font-mono text-primary leading-none truncate select-text mt-1 transition-colors group-hover/box1:text-primary/90'
             title={formatCurrency(availableBalance, { maximumFractionDigits: 2 })}
           >
             {formatCurrency(availableBalance, { maximumFractionDigits: 2 })}
           </h3>
-          <div className='absolute -bottom-6 -right-6 w-12 h-12 bg-emerald-500/10 rounded-full blur-xl pointer-events-none transition-all group-hover/box1:bg-emerald-500/20' />
+          <div className='absolute -bottom-6 -right-6 w-12 h-12 bg-primary/10 rounded-full blur-xl pointer-events-none transition-all group-hover/box1:bg-primary/20' />
         </div>
       </div>
 

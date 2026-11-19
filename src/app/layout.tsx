@@ -1,7 +1,8 @@
 import Providers from '@/components/layout/providers';
 import { Toaster } from '@/components/ui/sonner';
 import { fontVariables } from '@/components/themes/font.config';
-import { DEFAULT_THEME, THEMES } from '@/components/themes/theme.config';
+import { THEMES, getTenantDefaultTheme } from '@/components/themes/theme.config';
+import { getCurrentTenant } from '@/config/current-tenant';
 import ThemeProvider from '@/components/themes/theme-provider';
 import { PwaRegistration } from '@/components/pwa/pwa-registration';
 import { cn } from '@/lib/utils';
@@ -47,15 +48,22 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const cookieStore = await cookies();
   const activeThemeValue = cookieStore.get('active_theme')?.value;
+  const currentTenant = getCurrentTenant();
+  const tenantDefaultTheme = getTenantDefaultTheme(currentTenant.id);
   const isValidTheme = THEMES.some((t) => t.value === activeThemeValue);
-  const themeToApply = isValidTheme ? activeThemeValue! : DEFAULT_THEME;
+  const themeToApply = isValidTheme ? activeThemeValue! : tenantDefaultTheme;
 
   const localeCookie = cookieStore.get(COOKIE_NAME)?.value as Locale | undefined;
   const locale = localeCookie && locales.includes(localeCookie) ? localeCookie : defaultLocale;
   const messages = await getMessages();
 
   return (
-    <html lang={locale} suppressHydrationWarning data-theme={themeToApply}>
+    <html
+      lang={locale}
+      suppressHydrationWarning
+      data-theme={themeToApply}
+      data-tenant={currentTenant.id}
+    >
       <head>
         <script
           dangerouslySetInnerHTML={{

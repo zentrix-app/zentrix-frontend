@@ -28,7 +28,7 @@ export function OverviewStatsCards() {
         value={formatCurrency(totalVolume)}
         icon={<Icons.trendingUp className='h-5 w-5' />}
         footer={
-          <span className='text-emerald-500'>
+          <span className='text-primary'>
             ↗ +{volumeChange}% {t('vsLastMonth')}
           </span>
         }
@@ -40,7 +40,7 @@ export function OverviewStatsCards() {
         value={formatCurrency(actualProfit)}
         icon={<Icons.badgeCheck className='h-5 w-5' />}
         footer={
-          <span className='text-emerald-500'>
+          <span className='text-primary'>
             ↗ +{profitChange}% {t('vsLastMonth')}
           </span>
         }
@@ -52,8 +52,8 @@ export function OverviewStatsCards() {
         value={formatCurrency(accumulatedF0)}
         icon={<Icons.wallet className='h-5 w-5' />}
         footer={
-          <span className='flex items-center gap-1.5 text-emerald-500'>
-            <Icons.stack2 className='h-3.5 w-3.5 text-emerald-500' strokeWidth={2.5} />
+          <span className='flex items-center gap-1.5 text-primary'>
+            <Icons.stack2 className='h-3.5 w-3.5 text-primary' strokeWidth={2.5} />
             {t('retainedIncome')}
           </span>
         }
@@ -73,8 +73,8 @@ export function OverviewStatsCards() {
         icon={<Icons.teams className='h-5 w-5' />}
         footer={
           <span className='text-muted-foreground'>
-            F1: <span className='text-emerald-500 font-extrabold'>{f1Count}</span> • F2:{' '}
-            <span className='text-emerald-500 font-extrabold'>{f2Count}</span>
+            F1: <span className='text-primary font-extrabold'>{f1Count}</span> • F2:{' '}
+            <span className='text-primary font-extrabold'>{f2Count}</span>
           </span>
         }
       />
