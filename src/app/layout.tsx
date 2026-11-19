@@ -2,7 +2,6 @@ import Providers from '@/components/layout/providers';
 import { Toaster } from '@/components/ui/sonner';
 import { fontVariables } from '@/components/themes/font.config';
 import { getCurrentTenant } from '@/config/current-tenant';
-import ThemeProvider from '@/components/themes/theme-provider';
 import { PwaRegistration } from '@/components/pwa/pwa-registration';
 import { cn } from '@/lib/utils';
 import type { Metadata, Viewport } from 'next';
@@ -13,11 +12,6 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import { COOKIE_NAME, defaultLocale, Locale, locales } from '@/i18n/config';
 import '../styles/globals.css';
-
-const META_THEME_COLORS = {
-  light: '#ffffff',
-  dark: '#0a1117'
-};
 
 export const metadata: Metadata = {
   title: {
@@ -41,7 +35,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: META_THEME_COLORS.dark
+  themeColor: '#0a1117'
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -77,20 +71,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         )}
         <script
           dangerouslySetInnerHTML={{
-            __html: `
-              try {
-                var d = document.documentElement;
-                var t = localStorage.getItem('theme');
-                var isDark = t === 'dark' || (!t && true) || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-                if (isDark) {
-                  d.classList.add('dark');
-                  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '${META_THEME_COLORS.dark}');
-                } else {
-                  d.classList.remove('dark');
-                  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '${META_THEME_COLORS.light}');
-                }
-              } catch (_) {}
-            `
+            __html: `try{localStorage.removeItem('theme')}catch(_){}`
           }}
         />
       </head>
@@ -103,19 +84,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <NextTopLoader color='var(--primary)' showSpinner={false} />
         <NextIntlClientProvider locale={locale} messages={messages}>
           <NuqsAdapter>
-            <ThemeProvider
-              attribute='class'
-              defaultTheme='dark'
-              enableSystem
-              disableTransitionOnChange
-              enableColorScheme
-            >
-              <Providers>
-                <PwaRegistration />
-                <Toaster />
-                {children}
-              </Providers>
-            </ThemeProvider>
+            <Providers>
+              <PwaRegistration />
+              <Toaster />
+              {children}
+            </Providers>
           </NuqsAdapter>
         </NextIntlClientProvider>
       </body>

@@ -2,7 +2,7 @@
   "settingsCenter": {
     "metadata": {
       "title": "Cài đặt",
-      "description": "Biến động số dư, ví nhận tiền BEP-20, tài khoản và giao diện."
+      "description": "Biến động số dư, ví nhận tiền BEP-20, tài khoản và ngôn ngữ hiển thị."
     },
     "page": {
       "eyebrow": "{exchange} · {role}",
@@ -109,20 +109,9 @@
       "agent": "Đại lý",
       "unlinked": "Chưa liên kết",
       "linkAgent": "Nhập mã",
+      "language": "Ngôn ngữ",
+      "languageSwitching": "Đang đổi ngôn ngữ…",
       "signOut": "Đăng xuất"
-    },
-    "appearance": {
-      "title": "Giao diện & ngôn ngữ",
-      "theme": {
-        "label": "Giao diện",
-        "light": "Sáng",
-        "dark": "Tối",
-        "system": "Hệ thống"
-      },
-      "language": {
-        "label": "Ngôn ngữ",
-        "switching": "Đang đổi ngôn ngữ…"
-      }
     }
   }
 }
