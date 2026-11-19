@@ -54,21 +54,17 @@ bun run tenant:create bybit
 
 This automatically generates:
 
-- `src/tenants/bybit/config.ts` (Typed schema)
-- `src/tenants/bybit/theme.css` (Color variables)
-- `src/tenants/bybit/assets/` (Asset directory)
+- `tenants/bybit/config.ts` (Typed schema including brand, exchange, auth, and theme tokens)
+- `tenants/bybit/assets/` (Asset directory)
 
-#### Core OKLCH Tokens (`theme.css`)
+#### Core OKLCH Tokens (`config.ts` theme property)
 
-Every tenant defines design tokens in `theme.css` using the `oklch(L C H)` color format for both light (`:root`) and dark (`.dark`) modes:
+Every tenant defines design tokens in `config.ts` under the `theme` configuration using the `oklch(L C H)` color format:
 
-| CSS Variable                   | Role / Usage                                                                  |
-| :----------------------------- | :---------------------------------------------------------------------------- |
-| `--primary`                    | Main brand accent color for primary buttons, active tabs, highlighted borders |
-| `--primary-foreground`         | High-contrast text/icon color layered over `--primary`                        |
-| `--ring`                       | Focus ring color for inputs, dropdowns, and interactive elements              |
-| `--sidebar-primary`            | Accent color for active navigation items in the sidebar                       |
-| `--sidebar-primary-foreground` | Text and icon color for active sidebar items                                  |
+| Token Property      | Role / Usage                                                                  |
+| :------------------ | :---------------------------------------------------------------------------- |
+| `primaryColor`      | Main brand accent color for primary buttons, active tabs, highlighted borders |
+| `primaryForeground` | High-contrast text/icon color layered over `--primary`                        |
 
 After creating, register the tenant in `src/config/current-tenant.ts` under `TENANTS_MAP`.
 
