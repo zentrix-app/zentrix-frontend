@@ -28,7 +28,6 @@ import {
   IconCode,
   IconCommand,
   IconCreditCard,
-  IconDeviceLaptop,
   IconDots,
   IconDotsVertical,
   IconEdit,
@@ -55,9 +54,7 @@ import {
   IconLogout,
   IconMessage,
   IconMinus,
-  IconMoon,
   IconMusic,
-  IconPalette,
   IconPaperclip,
   IconPhone,
   IconPhoto,
@@ -74,8 +71,6 @@ import {
   IconSparkles,
   IconStack2,
   IconStar,
-  IconSun,
-  IconBrightness,
   IconTrash,
   IconTrendingDown,
   IconTrendingUp,
@@ -200,13 +195,6 @@ export const Icons = {
   plusCircle: IconCirclePlus,
   xCircle: IconCircleX,
   minus: IconMinus,
-
-  // Theme
-  sun: IconSun,
-  moon: IconMoon,
-  brightness: IconBrightness,
-  laptop: IconDeviceLaptop,
-  palette: IconPalette,
 
   // Commerce / Plans
   billing: IconCreditCard,

@@ -5,23 +5,7 @@ import { LoginForm } from '@/features/auth/components/login-form';
 import { RegisterForm } from '@/features/auth/components/register-form';
 import SignInPage, { generateMetadata as generateSignInMetadata } from '@/app/auth/sign-in/page';
 import SignUpPage, { generateMetadata as generateSignUpMetadata } from '@/app/auth/sign-up/page';
-
-// Mock auth module
-const mockLogin = mock(async () => true);
-const mockRegister = mock(async () => true);
-
-mock.module('@/lib/auth', () => ({
-  useAppAuth: () => ({
-    userId: undefined,
-    user: null,
-    login: mockLogin,
-    register: mockRegister,
-    logout: async () => {},
-    signOut: async () => {},
-    isLoaded: true,
-    isSignedIn: false
-  })
-}));
+import { AuthProvider } from '@/lib/auth';
 
 let currentSearchParamKey: string | null = 'ref';
 let currentSearchParamValue: string | null = 'TESTREF1';
@@ -92,10 +76,14 @@ mock.module('next-intl/server', () => ({
   }
 }));
 
+function renderWithAuth(ui: React.ReactElement): string {
+  return ReactDOMServer.renderToString(<AuthProvider>{ui}</AuthProvider>);
+}
+
 describe('Auth UI Components & Pages', () => {
   describe('LoginForm', () => {
     it('renders login form properly', () => {
-      const html = ReactDOMServer.renderToString(<LoginForm />);
+      const html = renderWithAuth(<LoginForm />);
       expect(html).toContain('Đăng Nhập');
       expect(html).toContain('name@example.com');
       expect(html).toContain('type="email"');
@@ -108,7 +96,7 @@ describe('Auth UI Components & Pages', () => {
     it('renders register form properly and detects referral from ?ref=', () => {
       currentSearchParamKey = 'ref';
       currentSearchParamValue = 'myrefcode';
-      const html = ReactDOMServer.renderToString(<RegisterForm />);
+      const html = renderWithAuth(<RegisterForm />);
       expect(html).toContain('Đăng Ký Tài Khoản');
       expect(html).toContain('Họ và Tên');
       expect(html).toContain('name@example.com');
@@ -121,7 +109,7 @@ describe('Auth UI Components & Pages', () => {
     it('renders register form properly and detects referral from ?referral=', () => {
       currentSearchParamKey = 'referral';
       currentSearchParamValue = 'partner88';
-      const html = ReactDOMServer.renderToString(<RegisterForm />);
+      const html = renderWithAuth(<RegisterForm />);
       expect(html).toContain('PARTNER88');
       expect(html).toContain('Tự động điền từ link');
     });
@@ -129,7 +117,7 @@ describe('Auth UI Components & Pages', () => {
     it('renders register form properly without referral code', () => {
       currentSearchParamKey = null;
       currentSearchParamValue = null;
-      const html = ReactDOMServer.renderToString(<RegisterForm />);
+      const html = renderWithAuth(<RegisterForm />);
       expect(html).toContain('Đăng Ký Tài Khoản');
       expect(html).not.toContain('Tự động điền từ link');
     });
@@ -139,14 +127,14 @@ describe('Auth UI Components & Pages', () => {
     it('renders SignInPage and verifies metadata', async () => {
       const signInMetadata = await generateSignInMetadata();
       expect(signInMetadata.title).toContain('Đăng Nhập');
-      const html = ReactDOMServer.renderToString(<SignInPage />);
+      const html = renderWithAuth(<SignInPage />);
       expect(html).toContain('Đăng Nhập');
     });
 
     it('renders SignUpPage and verifies metadata', async () => {
       const signUpMetadata = await generateSignUpMetadata();
       expect(signUpMetadata.title).toContain('Đăng Ký');
-      const html = ReactDOMServer.renderToString(<SignUpPage />);
+      const html = renderWithAuth(<SignUpPage />);
       expect(html).toContain('Đăng Ký Tài Khoản');
     });
   });

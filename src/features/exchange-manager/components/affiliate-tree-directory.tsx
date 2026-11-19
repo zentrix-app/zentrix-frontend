@@ -331,7 +331,7 @@ export function AffiliateTreeDirectory({
           {tierCounts.F0 > 0 && (
             <Badge
               variant='outline'
-              className='text-[10px] px-1.5 py-0 h-4 bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30'
+              className='text-[10px] px-1.5 py-0 h-4 bg-amber-500/10 text-amber-400 border-amber-500/30'
             >
               F0: {tierCounts.F0}
             </Badge>
@@ -347,7 +347,7 @@ export function AffiliateTreeDirectory({
           {tierCounts.F2 > 0 && (
             <Badge
               variant='outline'
-              className='text-[10px] px-1.5 py-0 h-4 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+              className='text-[10px] px-1.5 py-0 h-4 bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
             >
               F2: {tierCounts.F2}
             </Badge>

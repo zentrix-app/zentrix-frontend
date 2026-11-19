@@ -12,7 +12,6 @@ import type { ViewPersona } from '@/lib/view-persona';
 import { getSettingsMock } from '../data/mock';
 import { maskEmail } from '../utils/format';
 import { AccountCard } from './account-card';
-import { AppearanceCard } from './appearance-card';
 import { BalanceLedger } from './balance-ledger';
 import { PayoutWalletCard } from './payout-wallet-card';
 
@@ -37,7 +36,6 @@ export async function SettingsView({ persona }: SettingsViewProps) {
         <div className='col-span-12 flex min-w-0 flex-col gap-5 min-[1181px]:col-span-4'>
           <PayoutWalletCard wallet={payoutWallet} maskedEmail={maskEmail(me.email)} />
           <AccountCard persona={me} roleLabel={roleLabel} exchange={SHELL_EXCHANGE} />
-          <AppearanceCard />
           <ZCard>
             <Link
               href={ROUTES.DASHBOARD.NOTIFICATIONS}

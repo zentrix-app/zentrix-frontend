@@ -33,10 +33,10 @@ const tierConfig: Record<
   }
 > = {
   F0: {
-    badgeClass: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30',
+    badgeClass: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
     borderClass: 'border-amber-500/30 hover:border-amber-500/60',
     bgHoverClass: 'hover:bg-amber-500/5',
-    textClass: 'text-amber-500 dark:text-amber-400',
+    textClass: 'text-amber-400',
     dotClass: 'bg-amber-500',
     accentGlow: 'shadow-amber-500/10'
   },
@@ -49,10 +49,10 @@ const tierConfig: Record<
     accentGlow: 'shadow-primary/10'
   },
   F2: {
-    badgeClass: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
+    badgeClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
     borderClass: 'border-emerald-500/30 hover:border-emerald-500/60',
     bgHoverClass: 'hover:bg-emerald-500/5',
-    textClass: 'text-emerald-500 dark:text-emerald-400',
+    textClass: 'text-emerald-400',
     dotClass: 'bg-emerald-500',
     accentGlow: 'shadow-emerald-500/10'
   }

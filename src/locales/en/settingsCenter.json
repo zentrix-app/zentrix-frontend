@@ -2,7 +2,7 @@
   "settingsCenter": {
     "metadata": {
       "title": "Settings",
-      "description": "Balance activity, BEP-20 payout wallet, account and appearance."
+      "description": "Balance activity, BEP-20 payout wallet, account and display language."
     },
     "page": {
       "eyebrow": "{exchange} · {role}",
@@ -109,20 +109,9 @@
       "agent": "Agent",
       "unlinked": "Not linked",
       "linkAgent": "Enter code",
+      "language": "Language",
+      "languageSwitching": "Switching language…",
       "signOut": "Sign out"
-    },
-    "appearance": {
-      "title": "Appearance & language",
-      "theme": {
-        "label": "Theme",
-        "light": "Light",
-        "dark": "Dark",
-        "system": "System"
-      },
-      "language": {
-        "label": "Language",
-        "switching": "Switching language…"
-      }
     }
   }
 }

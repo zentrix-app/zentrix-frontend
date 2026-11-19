@@ -1,8 +1,10 @@
 'use client';
 
+import * as React from 'react';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import { Icons } from '@/components/icons';
@@ -14,8 +16,10 @@ import {
   ZCardBody,
   ZCardHeader,
   ZKv,
+  ZSegmented,
   zText
 } from '@/components/zentrix/primitives';
+import { COOKIE_NAME, localeLabels, locales, type Locale } from '@/i18n/config';
 import { ROUTES } from '@/config/routes';
 import { useAppAuth } from '@/lib/auth';
 import { cn } from '@/lib/utils';
@@ -28,8 +32,17 @@ interface AccountCardProps {
 
 export function AccountCard({ persona, roleLabel, exchange }: AccountCardProps) {
   const t = useTranslations('settingsCenter.account');
+  const router = useRouter();
+  const locale = useLocale() as Locale;
+  const [isPending, startTransition] = React.useTransition();
   const { signOut } = useAppAuth();
   const { referral } = persona;
+
+  function handleLocale(next: Locale): void {
+    if (next === locale) return;
+    document.cookie = `${COOKIE_NAME}=${next}; path=/; max-age=31536000; SameSite=Lax`;
+    startTransition(() => router.refresh());
+  }
 
   async function handleCopy(code: string): Promise<void> {
     try {
@@ -118,6 +131,21 @@ export function AccountCard({ persona, roleLabel, exchange }: AccountCardProps) 
             }
           />
           {referralRow}
+        </div>
+        <div>
+          <div className={cn(zText.label, 'mb-1.5')}>{t('language')}</div>
+          <ZSegmented
+            value={locale}
+            onValueChange={handleLocale}
+            options={locales.map((value) => ({ value, label: localeLabels[value].label }))}
+            ariaLabel={t('language')}
+            className='flex w-full [&>button]:flex-1 [&>button]:px-2'
+          />
+          {isPending && (
+            <div role='status' className='text-z-muted mt-1.5 text-[12px]'>
+              {t('languageSwitching')}
+            </div>
+          )}
         </div>
         <ZButton className='w-full' onClick={() => void signOut()}>
           <Icons.logout size={16} /> {t('signOut')}
