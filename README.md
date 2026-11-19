@@ -16,61 +16,46 @@ Zentrix is engineered as a **White-Label, Multi-Tenant Platform** where each bro
 
 ---
 
-## 🛠️ Multi-Tenant CLI & Configuration Guide
+## 🛠️ Dynamic White-Label & Multi-Tenant Architecture
 
-Each exchange/tenant is defined in `src/tenants/<tenant_id>/`:
+The system operates from a **single dynamic source of truth**:
+- **Default (Unassigned):** Completely defaults to **Zentrix** brand, logo, and theme tokens.
+- **Dynamic Exchange Mode:** Can dynamically follow any trading partner/exchange by supplying environment variables during build or deployment, with zero static record mapping required.
 
-```text
-src/tenants/
-├── default/                 # Fallback / default tenant
-│   ├── config.ts            # Brand, exchange, metadata config
-│   ├── theme.css            # OKLCH color variables
-│   └── assets/              # Logos and icons
-├── binance/                 # Binance partner config
-│   ├── config.ts
-│   ├── theme.css
-│   └── assets/
-└── okx/                     # OKX partner config
-    ├── config.ts
-    ├── theme.css
-    └── assets/
-```
+### 1. View Active Dynamic Configuration
 
-### 1. View Configured Tenants
-
-To list all active tenants and their configuration status:
+To inspect the current active tenant and exchange status:
 
 ```bash
 bun run tenant:list
 ```
 
-### 2. Create a New Tenant
+### 2. Configure an Exchange Instance
 
-To scaffold a new tenant template (e.g., `bybit`):
+To configure the portal for an exchange (e.g. `bybit`, `binance`, `okx`), configure the environment variables in `.env.local` or your deployment platform:
 
-```bash
-bun run tenant:create bybit
+```env
+# Exchange identifier & names
+NEXT_PUBLIC_APP_TENANT="bybit"
+NEXT_PUBLIC_EXCHANGE_NAME="Bybit"
+NEXT_PUBLIC_APP_NAME="Zentrix Bybit"
+
+# Brand theme accent (OKLCH color format)
+NEXT_PUBLIC_PRIMARY_COLOR="oklch(0.6509 0.1283 170.4258)"
 ```
 
-This automatically generates:
+#### Core OKLCH Tokens (`theme` property)
 
-- `tenants/bybit/config.ts` (Typed schema including brand, exchange, auth, and theme tokens)
-- `tenants/bybit/assets/` (Asset directory)
-
-#### Core OKLCH Tokens (`config.ts` theme property)
-
-Every tenant defines design tokens in `config.ts` under the `theme` configuration using the `oklch(L C H)` color format:
+The theme accent dynamically injects into the root CSS variables:
 
 | Token Property      | Role / Usage                                                                  |
 | :------------------ | :---------------------------------------------------------------------------- |
 | `primaryColor`      | Main brand accent color for primary buttons, active tabs, highlighted borders |
 | `primaryForeground` | High-contrast text/icon color layered over `--primary`                        |
 
-After creating, register the tenant in `src/config/current-tenant.ts` under `TENANTS_MAP`.
-
 ### 3. Validate Tenant Configurations
 
-To verify that all tenant configurations satisfy the TypeScript schema:
+To verify that the default and resolved configurations satisfy the TypeScript schema:
 
 ```bash
 bun run tenant:validate
@@ -141,9 +126,9 @@ The application uses an **Auth Abstraction Layer** at `src/lib/auth/`:
 | `APP_TENANT=<id> bun run dev`   | Start dev server for a specific tenant                   |
 | `bun run build`                 | Build Next.js production bundle                          |
 | `APP_TENANT=<id> bun run build` | Build standalone production bundle for a specific tenant |
-| `bun run tenant:list`           | List all registered tenants                              |
-| `bun run tenant:create <id>`    | Scaffold a new tenant folder with template files         |
-| `bun run tenant:validate`       | Validate all tenant schemas                              |
+| `bun run tenant:list`           | Show active dynamic tenant and exchange status           |
+| `bun run tenant:create <id>`    | Show configuration help for an exchange                  |
+| `bun run tenant:validate`       | Validate tenant schema configurations                    |
 | `bun test`                      | Run unit tests suite (124+ unit tests)                   |
 | `bun run typecheck`             | Run TypeScript compiler type checking                    |
 | `bun run lint`                  | Run oxlint code linter                                   |

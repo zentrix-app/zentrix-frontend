@@ -20,6 +20,9 @@ describe('Theme Configuration & Primary Color Resolution', () => {
       process.env.NEXT_PUBLIC_PRIMARY_COLOR = 'oklch(0.795 0.184 86.047)';
       const config = getThemeConfig();
       expect(config.primaryColor).toBe('oklch(0.795 0.184 86.047)');
+
+      const resolved = resolveTenantConfig();
+      expect(resolved.theme?.primaryColor).toBe('oklch(0.795 0.184 86.047)');
     } finally {
       if (originalPrimary !== undefined) {
         process.env.NEXT_PUBLIC_PRIMARY_COLOR = originalPrimary;
@@ -29,30 +32,14 @@ describe('Theme Configuration & Primary Color Resolution', () => {
     }
   });
 
-  it('provides theme configuration in all registered tenant presets', () => {
-    const defaultConfig = resolveTenantConfig('default');
-    expect(defaultConfig.theme?.primaryColor).toBeDefined();
-
-    const binanceConfig = resolveTenantConfig('binance');
-    expect(binanceConfig.theme?.primaryColor).toBe('oklch(0.795 0.184 86.047)');
-    expect(binanceConfig.theme?.primaryForeground).toBe('oklch(0.145 0 0)');
-
-    const okxConfig = resolveTenantConfig('okx');
-    expect(okxConfig.theme?.primaryColor).toBe('oklch(0.55 0.25 142.5)');
-    expect(okxConfig.theme?.primaryForeground).toBe('oklch(0.985 0 0)');
-  });
-
   it('preserves tenant resolution fallback', () => {
     const defaultResolved = resolveTenantConfig(undefined);
     expect(defaultResolved.id).toBe('default');
     expect(defaultResolved.theme?.primaryColor).toBeDefined();
 
-    const binanceResolved = resolveTenantConfig('binance');
-    expect(binanceResolved.id).toBe('binance');
-    expect(binanceResolved.theme?.primaryColor).toBe('oklch(0.795 0.184 86.047)');
-
-    const okxResolved = resolveTenantConfig('okx');
-    expect(okxResolved.id).toBe('okx');
-    expect(okxResolved.theme?.primaryColor).toBe('oklch(0.55 0.25 142.5)');
+    const customResolved = resolveTenantConfig({
+      theme: { primaryColor: 'oklch(0.55 0.25 142.5)' }
+    });
+    expect(customResolved.theme?.primaryColor).toBe('oklch(0.55 0.25 142.5)');
   });
 });
