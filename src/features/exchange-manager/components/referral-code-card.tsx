@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Icons } from '@/components/icons';
 import { toast } from 'sonner';
+import { shareContent } from '@/lib/web-share';
 
 interface ReferralCodeCardProps {
   tier: 'F0' | 'F1' | 'F2';
@@ -25,6 +26,23 @@ export function ReferralCodeCard({ tier, referralCode }: ReferralCodeCardProps) 
   const handleCopy = () => {
     navigator.clipboard.writeText(referralCode);
     toast.success(t('copySuccess'));
+  };
+
+  const handleShare = async () => {
+    const inviteUrl =
+      typeof window !== 'undefined'
+        ? `${window.location.origin}/auth/sign-up?ref=${referralCode}`
+        : '';
+
+    const result = await shareContent({
+      title: 'Zentrix Partner Invitation',
+      text: `Mã giới thiệu đối tác: ${referralCode}`,
+      url: inviteUrl
+    });
+
+    if (result.method === 'clipboard' && result.shared) {
+      toast.success(t('copySuccess'));
+    }
   };
 
   return (
@@ -56,15 +74,28 @@ export function ReferralCodeCard({ tier, referralCode }: ReferralCodeCardProps) 
               {t('tierLevel', { tier: tierLabel })}
             </p>
           </div>
-          <Button
-            variant='outline'
-            size='sm'
-            onClick={handleCopy}
-            className='h-9 px-3 rounded-lg bg-primary/5 border-primary/20 hover:bg-primary/10 text-primary font-bold text-xs gap-1.5 shrink-0'
-          >
-            <Icons.copy className='size-3.5' />
-            {t('copyBtn')}
-          </Button>
+          <div className='flex items-center gap-2 shrink-0'>
+            <Button
+              variant='outline'
+              size='sm'
+              onClick={handleShare}
+              className='h-9 px-3 rounded-lg bg-primary/10 border-primary/30 hover:bg-primary/20 text-primary font-bold text-xs gap-1.5'
+              title='Chia sẻ liên kết qua mạng xã hội'
+            >
+              <Icons.share className='size-3.5' />
+              <span>{t('shareBtn')}</span>
+            </Button>
+            <Button
+              variant='outline'
+              size='sm'
+              onClick={handleCopy}
+              className='h-9 px-3 rounded-lg bg-muted/40 border-border/60 hover:bg-muted text-muted-foreground hover:text-foreground font-bold text-xs gap-1.5'
+              title='Copy mã giới thiệu'
+            >
+              <Icons.copy className='size-3.5' />
+              <span>{t('copyBtn')}</span>
+            </Button>
+          </div>
         </div>
       </CardContent>
     </Card>

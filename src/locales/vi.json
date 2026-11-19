@@ -185,7 +185,8 @@
       "tierLabelF2": "Người Giao Dịch",
       "tierLevel": "Cấp bậc: {tier}",
       "copySuccess": "Đã copy mã giới thiệu!",
-      "copyBtn": "Copy"
+      "copyBtn": "Copy",
+      "shareBtn": "Chia sẻ"
     },
     "metadata": {
       "title": "Quản Lý Sàn",

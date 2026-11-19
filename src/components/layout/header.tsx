@@ -5,8 +5,8 @@ import { useTranslations } from 'next-intl';
 
 import { Icons } from '@/components/icons';
 import { NotificationCenter } from '@/features/notifications/components/notification-center';
+import { PwaInstallButton } from '@/components/pwa/pwa-install-button';
 import { LanguageSwitcher } from './language-switcher';
-import { ThemeToggle } from './theme-toggle';
 
 export default function Header() {
   const t = useTranslations('portal');
@@ -33,8 +33,8 @@ export default function Header() {
         </span>
       </div>
       <span className='flex-1' />
+      <PwaInstallButton />
       <LanguageSwitcher />
-      <ThemeToggle />
       <NotificationCenter />
     </header>
   );

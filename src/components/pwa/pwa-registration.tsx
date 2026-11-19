@@ -2,8 +2,27 @@
 
 import { useEffect } from 'react';
 import { toast } from 'sonner';
+import { syncAppBadge } from '@/lib/pwa-badge';
+import { useNotificationStore } from '@/features/notifications/utils/store';
 
 export function PwaRegistration() {
+  // Synchronize native OS app badge with unread notifications
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const initialUnread = useNotificationStore.getState().unreadCount();
+    syncAppBadge(initialUnread);
+
+    const unsubscribe = useNotificationStore.subscribe((state) => {
+      const unread = state.notifications.filter((n) => n.status === 'unread').length;
+      syncAppBadge(unread);
+    });
+
+    return () => {
+      unsubscribe();
+    };
+  }, []);
+
   useEffect(() => {
     if (typeof window === 'undefined' || !('serviceWorker' in navigator)) {
       return;
