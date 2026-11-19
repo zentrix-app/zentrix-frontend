@@ -26,18 +26,39 @@
       "list": "List",
       "rootLabel": "You · F0",
       "rootMeta": "{lots} lots · keep {kept}",
-      "lot": "Lots",
+      "treeAria": "F1 agents and traders",
+      "searchPlaceholder": "Search name, email, code, account",
+      "searchAria": "Search the agent tree",
+      "clearSearch": "Clear search",
+      "resultCount": "{matched}/{total} results",
+      "countsAria": "Count by tier",
+      "countF1": "F1 {count}",
+      "countF2": "F2 {count}",
+      "countUnlinked": "Unlinked {count}",
+      "expandAll": "Expand all",
+      "collapseAll": "Collapse",
+      "rootSummary": "{agents} F1 · {traders} traders",
+      "lot": "lots",
       "r1": "R1",
-      "moreCount": "+{count}",
-      "moreAgents": "more F1 agents"
+      "traders": "traders",
+      "traderReceives": "trader gets",
+      "youKeep": "you keep",
+      "new": "New",
+      "groupLabel": "Unlinked",
+      "groupTitle": "Unlinked · {count}",
+      "groupMeta": "No F1 code yet · you keep 100%",
+      "more": "Show {count} more",
+      "moreMeta": "{shown}/{total}",
+      "remind": "Remind all {count} traders",
+      "emptyTitle": "No one found",
+      "emptyDescription": "No agent or trader matches “{query}”."
     },
     "list": {
       "agent": "Agent",
       "code": "Code",
       "traders": "Traders",
       "lots": "Lots",
-      "r1": "R1",
-      "more": "+{count} more F1 agents"
+      "r1": "R1"
     },
     "traders": {
       "title": "{count} traders under {name}",
@@ -61,6 +82,17 @@
       "branchPaid": "Paid to branch",
       "agentReceives": "{name} gets",
       "youKeep": "You keep"
+    },
+    "selection": {
+      "ariaLabel": "Selection details",
+      "emptyTitle": "No agent selected",
+      "emptyDescription": "Pick an F1 agent in the tree to see their figures and R1 deal.",
+      "unlinkedPill": "Unlinked",
+      "monthLots": "Lots this month",
+      "youKeep": "You keep 100%",
+      "unlinkedDescription": "{name} hasn’t entered an F1 code yet, so you keep the full exchange rebate. Remind them to enter one to share it with an agent.",
+      "remind": "Send reminder",
+      "reminded": "Reminder sent to {name}"
     },
     "r1": {
       "label": "R1 deal",
@@ -118,7 +150,35 @@
         "new": "New",
         "empty": "No trader matches “{query}”",
         "meta": "Amounts in USD · sorted by lots",
-        "viewAll": "View all {count} traders"
+        "viewAll": "View all {count} traders",
+        "viewAria": "View mode",
+        "diagram": "Diagram",
+        "list": "List"
+      },
+      "tree": {
+        "rootLabel": "You · F1",
+        "rootMeta": "{lots} lots · branch gets {received} · you keep {kept}",
+        "rootSummary": "{count} traders",
+        "searchPlaceholder": "Search name, email, account",
+        "searchAria": "Search traders in your branch",
+        "treeAria": "Traders in your branch",
+        "emptyDescription": "No trader matches “{query}”.",
+        "countActive": "Trading {count}",
+        "countNew": "New {count}"
+      },
+      "selected": {
+        "ariaLabel": "Selected trader: {name}",
+        "title": "Selected trader",
+        "close": "Deselect",
+        "new": "New",
+        "account": "Account <mono>{account}</mono>",
+        "lots": "Lots this month",
+        "branchReceived": "Branch receives",
+        "traderReceived": "Trader gets",
+        "youKeep": "You keep",
+        "active": "Trading",
+        "idle": "No trades yet",
+        "viewTrades": "View trades"
       },
       "r2": {
         "label": "Trader share (R2)",

@@ -4,9 +4,12 @@ import * as React from 'react';
 import { useTranslations } from 'next-intl';
 import { ZCard, ZCardBody, ZCardHeader, ZGrid, ZSegmented } from '@/components/zentrix/primitives';
 import type { F1Agent, NetworkOverview } from '../api/types';
+import { useNetworkParams } from '../hooks/use-network-params';
+import type { TreeData } from '../lib/tree';
 import { AgentDetailCard } from './agent-detail-card';
 import { AgentList } from './agent-list';
-import { AgentTree } from './agent-tree';
+import { NetworkTree } from './network-tree';
+import { SelectionHintCard } from './selection-hint-card';
 import { TraderPanel } from './trader-panel';
 import { UnlinkedBanner } from './unlinked-banner';
 import { MotionSwap } from '@/components/zentrix/motion';
@@ -29,13 +32,31 @@ function applyR1(agent: F1Agent, rate: number): F1Agent {
   };
 }
 
+// The F1 behind a node: the agent itself, or the branch owner of an F2
+function agentOf(agents: F1Agent[], nodeId: string): F1Agent | undefined {
+  return (
+    agents.find((agent) => agent.id === nodeId) ??
+    agents.find((agent) => agent.traders.some((tr) => tr.id === nodeId))
+  );
+}
+
 export function NetworkView({ data }: NetworkViewProps) {
   const t = useTranslations('network.tree');
   const [agents, setAgents] = React.useState(data.agents);
-  const [selectedId, setSelectedId] = React.useState(data.defaultAgentId);
   const [view, setView] = React.useState<TreeView>('diagram');
+  const [{ node }, setParams] = useNetworkParams(data.defaultAgentId);
+  const treeData = React.useMemo<TreeData>(
+    () => ({ mode: 'network', root: data.root, agents, unlinked: data.unlinked }),
+    [data.root, agents, data.unlinked]
+  );
 
-  const selected = agents.find((agent) => agent.id === selectedId) ?? agents[0];
+  const selected = agentOf(agents, node);
+  const unlinkedTrader = data.unlinked.find((tr) => tr.id === node);
+
+  function handleSelect(id: string | null): void {
+    // Empty string keeps "nothing selected" distinct from the default F1
+    void setParams({ node: id ?? '' });
+  }
 
   function handleSaveR1(agentId: string, rate: number): void {
     setAgents((prev) => prev.map((agent) => (agent.id === agentId ? applyR1(agent, rate) : agent)));
@@ -58,32 +79,31 @@ export function NetworkView({ data }: NetworkViewProps) {
             />
           }
         />
-        <ZCardBody className='items-stretch gap-0 pt-6'>
+        <ZCardBody className='items-stretch gap-0 pt-5'>
           <MotionSwap swapKey={view}>
             {view === 'diagram' ? (
-              <AgentTree
-                root={data.root}
-                agents={agents}
-                hiddenCount={data.hiddenAgentCount}
-                selectedId={selected.id}
-                onSelect={setSelectedId}
-              />
+              <NetworkTree data={treeData} selectedId={node} onSelect={handleSelect} />
             ) : (
-              <AgentList
-                agents={agents}
-                hiddenCount={data.hiddenAgentCount}
-                selectedId={selected.id}
-                onSelect={setSelectedId}
-              />
+              <AgentList agents={agents} selectedId={selected?.id ?? ''} onSelect={handleSelect} />
             )}
           </MotionSwap>
-          <MotionSwap swapKey={selected.id}>
-            <TraderPanel agent={selected} />
-          </MotionSwap>
-          <UnlinkedBanner count={data.stats.unlinked} />
+          {view === 'list' && (
+            <>
+              {selected && (
+                <MotionSwap swapKey={selected.id}>
+                  <TraderPanel agent={selected} />
+                </MotionSwap>
+              )}
+              <UnlinkedBanner count={data.stats.unlinked} />
+            </>
+          )}
         </ZCardBody>
       </ZCard>
-      <AgentDetailCard agent={selected} presets={data.r1Presets} onSaveR1={handleSaveR1} />
+      {selected ? (
+        <AgentDetailCard agent={selected} presets={data.r1Presets} onSaveR1={handleSaveR1} />
+      ) : (
+        <SelectionHintCard trader={unlinkedTrader} />
+      )}
     </ZGrid>
   );
 }

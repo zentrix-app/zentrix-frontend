@@ -7,6 +7,8 @@ import { cn } from '@/lib/utils';
 import type { F1Agent } from '../api/types';
 
 const ROW_COLS = 'grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_90px] gap-3';
+// Top traders shown in the list view; the tree pages through the rest
+const PANEL_ROWS = 6;
 
 interface TraderPanelProps {
   agent: F1Agent;
@@ -29,7 +31,7 @@ export function TraderPanel({ agent }: TraderPanelProps) {
         <span>{t('lot')}</span>
         <span className='text-right'>{t('received')}</span>
       </div>
-      {agent.traders.map((tr) => (
+      {agent.traders.slice(0, PANEL_ROWS).map((tr) => (
         <Link
           key={tr.id}
           href={`${ROUTES.DASHBOARD.TRADES}/${tr.tradeId}`}
