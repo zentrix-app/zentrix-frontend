@@ -23,6 +23,7 @@ import { COOKIE_NAME, localeLabels, locales, type Locale } from '@/i18n/config';
 import { ROUTES } from '@/config/routes';
 import { useAppAuth } from '@/lib/auth';
 import { cn } from '@/lib/utils';
+import { PwaUpdateButton } from '@/components/pwa/pwa-update-button';
 
 interface AccountCardProps {
   persona: ShellPersona;
@@ -146,6 +147,15 @@ export function AccountCard({ persona, roleLabel, exchange }: AccountCardProps) 
               {t('languageSwitching')}
             </div>
           )}
+        </div>
+        <div className='border-z-line flex items-center justify-between border-t pt-2 text-[12px]'>
+          <div className='text-z-muted flex items-center gap-1.5'>
+            <span>v1.0.0</span>
+            <span className='bg-z-surface2 text-z-ph border-z-line rounded border px-1.5 py-0.5 text-[10px]'>
+              Ctrl+Shift+U
+            </span>
+          </div>
+          <PwaUpdateButton size='sm' variant='ghost' />
         </div>
         <ZButton className='w-full' onClick={() => void signOut()}>
           <Icons.logout size={16} /> {t('signOut')}

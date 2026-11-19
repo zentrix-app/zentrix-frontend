@@ -1,9 +1,13 @@
 'use client';
 
 import { useEffect } from 'react';
-import { toast } from 'sonner';
 import { syncAppBadge } from '@/lib/pwa-badge';
 import { useNotificationStore } from '@/features/notifications/utils/store';
+import {
+  setServiceWorkerRegistration,
+  setupPwaUpdateListeners,
+  showUpdatePrompt
+} from '@/lib/pwa-update';
 
 export function PwaRegistration() {
   // Synchronize native OS app badge with unread notifications
@@ -28,55 +32,52 @@ export function PwaRegistration() {
       return;
     }
 
+    // Always enable global keyboard shortcut listeners (e.g. Ctrl+Shift+U)
+    let cleanupListeners: (() => void) | null = null;
+
     // Only register service worker in production or when NEXT_PUBLIC_ENABLE_SW is set
     const isProduction = process.env.NODE_ENV === 'production';
     const isExplicitlyEnabled = process.env.NEXT_PUBLIC_ENABLE_SW === 'true';
 
     if (!isProduction && !isExplicitlyEnabled) {
-      return;
+      cleanupListeners = setupPwaUpdateListeners(null);
+      return () => {
+        cleanupListeners?.();
+      };
     }
-
-    let refreshing = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (!refreshing) {
-        refreshing = true;
-        window.location.reload();
-      }
-    });
 
     navigator.serviceWorker
       .register('/sw.js', { scope: '/' })
       .then((registration) => {
-        // Check for updates periodically
+        setServiceWorkerRegistration(registration);
+        cleanupListeners = setupPwaUpdateListeners(registration);
+
+        // If there is already a waiting worker from a previous session, prompt user
+        if (registration.waiting) {
+          showUpdatePrompt();
+        }
+
+        // Listen for newly discovered updates
         registration.addEventListener('updatefound', () => {
           const installingWorker = registration.installing;
           if (!installingWorker) return;
 
           installingWorker.addEventListener('statechange', () => {
             if (installingWorker.state === 'installed' && navigator.serviceWorker.controller) {
-              // A new version is available
-              toast.info('Bản cập nhật mới đã sẵn sàng!', {
-                description: 'Nhấn tải lại để áp dụng các cải tiến mới nhất.',
-                duration: 10000,
-                action: {
-                  label: 'Tải lại',
-                  onClick: () => {
-                    // ServiceWorker.postMessage does not accept targetOrigin
-                    // oxlint-disable-next-line eslint-plugin-unicorn(require-post-message-target-origin)
-                    installingWorker.postMessage({ type: 'SKIP_WAITING' });
-                  }
-                }
-              });
+              showUpdatePrompt();
             }
           });
         });
       })
       .catch((error) => {
-        // Silently capture registration errors without breaking UI
         if (process.env.NODE_ENV !== 'production') {
           console.error('[PWA] Service Worker registration failed:', error);
         }
       });
+
+    return () => {
+      cleanupListeners?.();
+    };
   }, []);
 
   return null;

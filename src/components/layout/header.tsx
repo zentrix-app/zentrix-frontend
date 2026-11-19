@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { NotificationCenter } from '@/features/notifications/components/notification-center';
 import { PwaInstallButton } from '@/components/pwa/pwa-install-button';
+import { PwaUpdateButton } from '@/components/pwa/pwa-update-button';
 import { LanguageSwitcher } from './language-switcher';
 
 export default function Header() {
@@ -33,6 +34,7 @@ export default function Header() {
         </span>
       </div>
       <span className='flex-1' />
+      <PwaUpdateButton />
       <PwaInstallButton />
       <LanguageSwitcher />
       <NotificationCenter />

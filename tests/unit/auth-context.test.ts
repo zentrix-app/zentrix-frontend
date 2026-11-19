@@ -45,7 +45,9 @@ mock.module('sonner', () => ({
     },
     warning: (message: string) => {
       toasts.push({ type: 'warning', message });
-    }
+    },
+    loading: () => 'mock-loading-id',
+    dismiss: () => {}
   }
 }));
 

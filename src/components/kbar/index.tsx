@@ -5,12 +5,13 @@ import { useRouter } from 'next/navigation';
 import { useMemo } from 'react';
 import RenderResults from './render-result';
 import { useFilteredNavGroups } from '@/hooks/use-nav';
+import { checkForAppUpdate } from '@/lib/pwa-update';
 
 export default function KBar({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const filteredGroups = useFilteredNavGroups(navGroups);
 
-  // These action are for the navigation
+  // These actions are for navigation and system utilities
   const actions = useMemo(() => {
     // Define navigateTo inside the useMemo callback to avoid dependency array issues
     const navigateTo = (url: string) => {
@@ -19,7 +20,7 @@ export default function KBar({ children }: { children: React.ReactNode }) {
 
     const allItems = filteredGroups.flatMap((group) => group.items);
 
-    return allItems.flatMap((navItem) => {
+    const navActions = allItems.flatMap((navItem) => {
       // Only include base action if the navItem has a real URL and is not just a container
       const baseAction =
         navItem.url !== '#'
@@ -49,6 +50,20 @@ export default function KBar({ children }: { children: React.ReactNode }) {
       // Return only valid actions (ignoring null base actions for containers)
       return baseAction ? [baseAction, ...childActions] : childActions;
     });
+
+    const systemActions = [
+      {
+        id: 'checkForUpdatesAction',
+        name: 'Kiểm tra bản cập nhật',
+        shortcut: ['u'],
+        keywords: 'update cap nhat phien ban moi reload refresh pwa sw',
+        section: 'Hệ thống',
+        subtitle: 'Tìm và cập nhật phiên bản mới nhất của ứng dụng (Ctrl+Shift+U)',
+        perform: () => void checkForAppUpdate({ showFeedbackIfLatest: true })
+      }
+    ];
+
+    return [...navActions, ...systemActions];
   }, [router, filteredGroups]);
 
   return (
