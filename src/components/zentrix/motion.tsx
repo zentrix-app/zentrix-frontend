@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import gsap from 'gsap';
+import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 
 import { formatAmount, formatSigned } from '@/lib/format-number';

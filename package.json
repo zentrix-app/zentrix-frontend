@@ -31,6 +31,7 @@
     "tenant:list": "bun run scripts/tenant-cli.ts list",
     "tenant:create": "bun run scripts/tenant-cli.ts create",
     "tenant:validate": "bun run scripts/tenant-cli.ts validate",
+    "icons:generate": "bun run scripts/generate-pwa-icons.ts",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "deploy:staging": "opennextjs-cloudflare build --env staging && opennextjs-cloudflare deploy --env staging",
