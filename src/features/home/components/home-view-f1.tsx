@@ -1,0 +1,83 @@
+import { getTranslations } from 'next-intl/server';
+
+import { Icons } from '@/components/icons';
+import PageContainer from '@/components/layout/page-container';
+import { ZButton, ZGrid } from '@/components/zentrix/primitives';
+import { formatAmount, formatPercent } from '@/lib/format-number';
+import { homeOverviewF1Mock } from '../data/mock-f1';
+import { ActionItems } from './action-items';
+import { ActivityFeed } from './activity-feed';
+import { CommissionCard } from './commission-card';
+import { F1SplitCard } from './f1-split-card';
+import { PeriodSwitch } from './period-switch';
+import { StatCard } from './stat-card';
+import { TopTradersTable } from './top-traders-table';
+import { WalletCard } from './wallet-card';
+
+// F1 sees only their own branch (F1 → F2); nothing about the master IB
+export async function HomeViewF1() {
+  const t = await getTranslations('home');
+  const data = homeOverviewF1Mock;
+  const { greeting, stats } = data;
+  const comparison = t('vsMonth', { month: greeting.previousMonth });
+
+  return (
+    <PageContainer
+      pageEyebrow={t('greeting', {
+        name: greeting.name,
+        weekday: t(`weekdays.${greeting.weekday}`),
+        date: greeting.date
+      })}
+      pageTitle={t('title', { month: greeting.month })}
+      pageHeaderAction={
+        <>
+          <PeriodSwitch />
+          <ZButton>
+            <Icons.zDownload size={16} />
+            {t('exportReport')}
+          </ZButton>
+        </>
+      }
+    >
+      <ZGrid>
+        <CommissionCard
+          data={data.commission}
+          month={greeting.month}
+          previousMonth={greeting.previousMonth}
+        />
+        <WalletCard data={data.wallet} />
+        <StatCard
+          label={t('f1.stats.volume')}
+          icon={<Icons.zLayers size={16} />}
+          value={formatAmount(stats.volumeLots)}
+          unit={t('stats.lot')}
+          change={formatPercent(stats.volumeChangePct)}
+          comparison={comparison}
+          series={stats.volumeSeries}
+        />
+        <StatCard
+          label={t('f1.stats.branch')}
+          icon={<Icons.zCoins size={16} />}
+          value={formatAmount(stats.branchTotal)}
+          unit={data.split.currency}
+          change={formatPercent(stats.branchChangePct)}
+          comparison={comparison}
+          series={stats.branchSeries}
+        />
+        <StatCard
+          label={t('f1.stats.traders')}
+          icon={<Icons.zUsers size={16} />}
+          value={formatAmount(stats.traders, 0)}
+          unit={t('f1.stats.tradersActive', { count: stats.tradersActive })}
+          change={t('stats.peopleDelta', { count: stats.linkedThisMonth })}
+          comparison={t('f1.stats.linkedThisMonth')}
+          series={stats.tradersSeries}
+        />
+        <F1SplitCard data={data.split} />
+        <ActionItems items={data.actions} />
+        <TopTradersTable traders={data.topTraders} />
+        <ActivityFeed items={data.activity} />
+      </ZGrid>
+    </PageContainer>
+  );
+}

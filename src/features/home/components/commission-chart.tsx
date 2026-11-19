@@ -1,0 +1,215 @@
+'use client';
+
+import * as React from 'react';
+import { useTranslations } from 'next-intl';
+
+import { type ChartPoint, smoothPath, toChartPoints } from '@/components/zentrix/chart-utils';
+import { formatAmount, formatSigned } from '@/lib/format-number';
+import { cn } from '@/lib/utils';
+import type { CommissionPoint } from '../api/types';
+
+const W = 700;
+const H = 200;
+// Default value-axis ceiling; both series share the domain so they sit on the same scale
+const DEFAULT_MAX = 800;
+
+export type CommissionChartKind = 'commission' | 'rebate';
+
+// Label namespace per chart kind (under `home`)
+const LABELS: Record<CommissionChartKind, string> = {
+  commission: 'commission',
+  rebate: 'f2.rebate'
+};
+
+interface CommissionChartProps {
+  points: CommissionPoint[];
+  currency: string;
+  max?: number;
+  kind?: CommissionChartKind;
+  // Straight segments avoid spline overshoot on step-like (cumulative) series
+  curve?: 'smooth' | 'linear';
+}
+
+function linearPath(points: ChartPoint[]): string {
+  return points.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+}
+
+function xPercent(index: number, count: number): string {
+  return `${((index / Math.max(1, count - 1)) * 100).toFixed(2)}%`;
+}
+
+function labelTransform(index: number, count: number): string {
+  if (index === 0) return 'translateX(0)';
+  if (index === count - 1) return 'translateX(-100%)';
+  return 'translateX(-50%)';
+}
+
+export function CommissionChart({
+  points,
+  currency,
+  max = DEFAULT_MAX,
+  kind = 'commission',
+  curve = 'smooth'
+}: CommissionChartProps) {
+  const t = useTranslations('home');
+  const gradientId = React.useId();
+  const domain = { min: 0, max, padTop: 0, padBottom: 0 };
+  const ns = LABELS[kind];
+
+  const current = toChartPoints(
+    points.map((p) => p.value),
+    W,
+    H,
+    domain
+  );
+  const previous = toChartPoints(
+    points.map((p) => p.previousValue),
+    W,
+    H,
+    domain
+  );
+  const toPath = curve === 'linear' ? linearPath : smoothPath;
+  const line = toPath(current);
+  const area = `${line} L${W.toFixed(1)} ${H} L0 ${H} Z`;
+
+  const peakIndex = points.reduce((best, p, i) => (p.value > points[best].value ? i : best), 0);
+  const peak = points[peakIndex];
+  // Hovered day; falls back to the peak like the static design
+  const [hoverIndex, setHoverIndex] = React.useState<number | null>(null);
+  const activeIndex = hoverIndex ?? peakIndex;
+  const active = points[activeIndex];
+  const activeLeft = xPercent(activeIndex, points.length);
+  const activeTop = Number(current[activeIndex][1].toFixed(1));
+  const delta = active.value - active.previousValue;
+  // Keep the tooltip inside the card on the right half
+  const flip = activeIndex / Math.max(1, points.length - 1) > 0.6;
+
+  const indexFromPointer = (e: React.PointerEvent<HTMLDivElement>): number => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (e.clientX - box.left) / box.width));
+    return Math.round(ratio * (points.length - 1));
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>): void => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const step = e.key === 'ArrowLeft' ? -1 : 1;
+    setHoverIndex(Math.min(points.length - 1, Math.max(0, activeIndex + step)));
+  };
+
+  return (
+    <div
+      className='focus-visible:outline-z-primary relative mt-5 h-[236px] cursor-crosshair rounded-md focus-visible:outline-2 focus-visible:outline-offset-4'
+      role='slider'
+      data-motion-wipe=''
+      tabIndex={0}
+      aria-label={t(`${ns}.chartHint`)}
+      aria-valuemin={0}
+      aria-valuemax={points.length - 1}
+      aria-valuenow={activeIndex}
+      aria-valuetext={`${active.date}: ${formatAmount(active.value)} ${currency}`}
+      onPointerMove={(e) => setHoverIndex(indexFromPointer(e))}
+      onPointerLeave={() => setHoverIndex(null)}
+      onBlur={() => setHoverIndex(null)}
+      onKeyDown={onKeyDown}
+    >
+      <div className='absolute inset-[0_0_36px_0] flex flex-col justify-between' aria-hidden='true'>
+        <div className='border-z-line border-t border-dashed' />
+        <div className='border-z-line border-t border-dashed' />
+        <div className='border-z-line border-t border-dashed' />
+        <div className='border-z-line2 border-t' />
+      </div>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        preserveAspectRatio='none'
+        className='absolute top-0 left-0 h-[200px] w-full overflow-visible'
+        role='img'
+        aria-label={t(`${ns}.chartAria`, {
+          from: points[0]?.date ?? '',
+          peak: formatAmount(peak.value),
+          currency,
+          peakDate: peak.date
+        })}
+      >
+        <defs>
+          <linearGradient id={gradientId} x1='0' y1='0' x2='0' y2='1'>
+            <stop offset='0' style={{ stopColor: 'var(--z-primary)' }} stopOpacity={0.32} />
+            <stop offset='1' style={{ stopColor: 'var(--z-primary)' }} stopOpacity={0} />
+          </linearGradient>
+        </defs>
+        <path d={area} fill={`url(#${gradientId})`} />
+        <path
+          d={toPath(previous)}
+          fill='none'
+          style={{ stroke: 'var(--z-muted)' }}
+          strokeWidth={1.5}
+          strokeDasharray='4 5'
+          vectorEffect='non-scaling-stroke'
+          opacity={0.7}
+        />
+        <path
+          d={line}
+          fill='none'
+          style={{ stroke: 'var(--z-primary)' }}
+          strokeWidth={2.5}
+          vectorEffect='non-scaling-stroke'
+          strokeLinejoin='round'
+        />
+      </svg>
+      <div
+        className='border-z-primary-line pointer-events-none absolute top-0 bottom-9 border-l transition-[left] duration-150 ease-out'
+        style={{ left: activeLeft }}
+        aria-hidden='true'
+      />
+      <span
+        className='bg-z-primary pointer-events-none absolute -mt-1.5 -ml-1.5 size-3 rounded-full shadow-[0_0_0_4px_var(--z-primary-soft),inset_0_0_0_2px_var(--z-surface)] transition-[left,top] duration-150 ease-out'
+        style={{ left: activeLeft, top: `${activeTop}px` }}
+        aria-hidden='true'
+      />
+      <div
+        role='status'
+        aria-live='polite'
+        className='bg-z-surface border-z-line shadow-z-pop pointer-events-none absolute rounded-xl border px-3 py-2 whitespace-nowrap transition-[left,top] duration-150 ease-out'
+        style={{
+          left: flip ? undefined : `calc(${activeLeft} + 14px)`,
+          right: flip ? `calc(100% - ${activeLeft} + 14px)` : undefined,
+          top: `${Math.max(0, activeTop - 10).toFixed(1)}px`
+        }}
+      >
+        <div className='text-z-muted text-[11px]'>
+          {t('commission.tooltipDate', {
+            weekday: t(`weekdays.${active.weekday}`),
+            date: active.date
+          })}
+        </div>
+        <div className='num text-[15px] font-bold'>
+          {formatAmount(active.value)}{' '}
+          <span className='text-z-muted text-[11px] font-medium'>{currency}</span>
+        </div>
+        <div className={cn('num text-[11px]', delta >= 0 ? 'text-z-up-text' : 'text-z-down-text')}>
+          {t('commission.tooltipDelta', {
+            delta: formatSigned(delta),
+            date: active.previousDate
+          })}
+        </div>
+      </div>
+      <div className='absolute right-0 bottom-0 left-0 h-5'>
+        {points.map((p, i) => (
+          <span
+            key={p.date}
+            className={cn(
+              'num absolute text-[11px] whitespace-nowrap',
+              hoverIndex === i ? 'text-z-fg font-semibold' : 'text-z-muted'
+            )}
+            style={{
+              left: xPercent(i, points.length),
+              transform: labelTransform(i, points.length)
+            }}
+          >
+            {p.isToday ? t('commission.today') : p.date}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}

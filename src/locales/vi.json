@@ -311,7 +311,7 @@
     }
   },
   "notifications": {
-    "title": "Thông Báo",
+    "title": "Thông báo",
     "empty": "Chưa có thông báo nào",
     "new": "mới",
     "markAllAsRead": "Đánh dấu tất cả đã đọc",
@@ -322,7 +322,9 @@
     "payoutConfirmed": "Giải ngân thành công (On-Chain)",
     "payoutStatusUpdated": "Cập nhật trạng thái rút tiền",
     "checkTxHash": "Kiểm tra TxHash",
-    "systemNotification": "Thông báo hệ thống"
+    "systemNotification": "Thông báo hệ thống",
+    "triggerAria": "Thông báo, {count} chưa đọc",
+    "viewAll": "Xem tất cả"
   },
   "offline": {
     "title": "Mất kết nối mạng",

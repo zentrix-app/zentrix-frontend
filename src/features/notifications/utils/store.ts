@@ -1,5 +1,10 @@
 import { create } from 'zustand';
 import type { NotificationStatus, NotificationAction } from '@/components/ui/notification-card';
+import { ROUTES } from '@/config/routes';
+import type { ViewPersona } from '@/lib/view-persona';
+import { PERSONA_NOTIFICATIONS } from '../data/mock';
+
+export type NotificationKind = 'commission' | 'clawback' | 'withdrawal' | 'network' | 'system';
 
 export type Notification = {
   id: string;
@@ -7,6 +12,8 @@ export type Notification = {
   body: string;
   status: NotificationStatus;
   createdAt: string;
+  kind?: NotificationKind;
+  href?: string;
   actions?: NotificationAction[];
 };
 export type KafkaNotificationTopic =
@@ -41,6 +48,8 @@ export function mapKafkaEventToNotification(
         title: event.title || 'Hoa hồng mới nhận được',
         body: event.message,
         createdAt,
+        kind: 'commission',
+        href: ROUTES.DASHBOARD.TRADES,
         actions: [
           {
             id: 'view-exchange',
@@ -57,6 +66,8 @@ export function mapKafkaEventToNotification(
         title: event.title || 'Yêu cầu rút tiền đang chờ xử lý',
         body: event.message,
         createdAt,
+        kind: 'withdrawal',
+        href: ROUTES.DASHBOARD.WALLET,
         actions: [
           {
             id: 'view-settings',
@@ -76,6 +87,8 @@ export function mapKafkaEventToNotification(
           (isConfirmed ? 'Giải ngân thành công (On-Chain)' : 'Cập nhật trạng thái rút tiền'),
         body: event.message,
         createdAt,
+        kind: 'withdrawal',
+        href: ROUTES.DASHBOARD.WALLET,
         actions: [
           {
             id: 'view-settings',
@@ -93,13 +106,17 @@ export function mapKafkaEventToNotification(
         id: baseId,
         title: event.title || 'Thông báo hệ thống',
         body: event.message,
-        createdAt
+        createdAt,
+        kind: 'system'
       };
   }
 }
 
 type NotificationState = {
   notifications: Notification[];
+  persona: ViewPersona;
+  // Swaps in the mock feed of the previewed role (UI-only)
+  seedPersona: (persona: ViewPersona) => void;
   markAsRead: (id: string) => void;
   markAllAsRead: () => void;
   removeNotification: (id: string) => void;
@@ -108,89 +125,17 @@ type NotificationState = {
   receiveKafkaEvent: (event: KafkaNotificationPayload) => void;
 };
 
-const mockNotifications: Notification[] = [
-  {
-    id: '1',
-    title: 'Hoa hồng mới nhận được',
-    body: 'Bạn vừa nhận được $480.00 hoa hồng chiết khấu từ nhánh giao dịch của Trần Thị Mai (F1-X).',
-    status: 'unread',
-    createdAt: new Date(Date.now() - 1000 * 60 * 3).toISOString(),
-    actions: [
-      {
-        id: 'view-exchange',
-        label: 'Xem hoa hồng',
-        type: 'redirect',
-        style: 'primary'
-      }
-    ]
-  },
-  {
-    id: '2',
-    title: 'Đại lý F2 mới tham gia',
-    body: 'Nguyễn Hoàng Long đã đăng ký tài khoản và trở thành F2 dưới nhánh của Trần Thị Mai (F1-X).',
-    status: 'unread',
-    createdAt: new Date(Date.now() - 1000 * 60 * 28).toISOString(),
-    actions: [
-      {
-        id: 'view-exchange',
-        label: 'Xem sơ đồ nhánh',
-        type: 'redirect',
-        style: 'primary'
-      }
-    ]
-  },
-  {
-    id: '3',
-    title: 'Mốc doanh số đột phá',
-    body: 'Tổng doanh số giao dịch (Volume) của nhánh Lê Minh Huy (F1-Z) vừa vượt mốc $250,000 trong tuần.',
-    status: 'unread',
-    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(),
-    actions: [
-      {
-        id: 'view-exchange',
-        label: 'Xem chi tiết doanh số',
-        type: 'redirect',
-        style: 'primary'
-      }
-    ]
-  },
-  {
-    id: '4',
-    title: 'Kết nối API sàn hoàn tất',
-    body: 'API Key liên kết với sàn Binance của tài khoản Nguyễn Văn Thắng (F0) đã được xác thực thành công.',
-    status: 'read',
-    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(),
-    actions: [
-      {
-        id: 'view-settings',
-        label: 'Quản lý kết nối',
-        type: 'redirect',
-        style: 'default'
-      }
-    ]
-  },
-  {
-    id: '5',
-    title: 'Yêu cầu điều chỉnh chiết khấu',
-    body: 'Đại lý Phạm Hoàng Nam (F1-Y) gửi yêu cầu nâng tỷ lệ chiết khấu lợi nhuận lên 45%.',
-    status: 'read',
-    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 3).toISOString(),
-    actions: [
-      {
-        id: 'view-exchange',
-        label: 'Duyệt yêu cầu',
-        type: 'redirect',
-        style: 'primary'
-      }
-    ]
-  }
-];
-
 export const useNotificationStore = create<NotificationState>()(
   // To enable persistence across refreshes, uncomment the persist wrapper below:
   // persist(
   (set, get) => ({
-    notifications: mockNotifications,
+    notifications: PERSONA_NOTIFICATIONS.f0,
+    persona: 'f0',
+
+    seedPersona: (persona) => {
+      if (get().persona === persona) return;
+      set({ persona, notifications: PERSONA_NOTIFICATIONS[persona] });
+    },
 
     markAsRead: (id) =>
       set((state) => ({

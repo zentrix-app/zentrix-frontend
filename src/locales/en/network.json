@@ -1,0 +1,149 @@
+{
+  "network": {
+    "metadata": {
+      "title": "Agent network",
+      "description": "Your F1 agent tree, F2 traders and R1 deals"
+    },
+    "eyebrow": "Exness · you are the master agent",
+    "title": "Agent network",
+    "actions": {
+      "export": "Export list",
+      "invite": "Invite F1 agent"
+    },
+    "stats": {
+      "ariaLabel": "Network figures",
+      "members": "Members",
+      "f1Agents": "F1 agents",
+      "f2Traders": "F2 traders",
+      "unlinked": "Unlinked",
+      "monthLots": "Lots this month"
+    },
+    "tree": {
+      "ariaLabel": "Agent tree",
+      "title": "Agent tree",
+      "viewAria": "View mode",
+      "diagram": "Diagram",
+      "list": "List",
+      "rootLabel": "You · F0",
+      "rootMeta": "{lots} lots · keep {kept}",
+      "lot": "Lots",
+      "r1": "R1",
+      "moreCount": "+{count}",
+      "moreAgents": "more F1 agents"
+    },
+    "list": {
+      "agent": "Agent",
+      "code": "Code",
+      "traders": "Traders",
+      "lots": "Lots",
+      "r1": "R1",
+      "more": "+{count} more F1 agents"
+    },
+    "traders": {
+      "title": "{count} traders under {name}",
+      "meta": "Shared R2 {rate}% · sorted by lots",
+      "trader": "Trader",
+      "lot": "Lots",
+      "received": "Trader gets",
+      "new": "New",
+      "viewAll": "View all {count} traders"
+    },
+    "unlinked": {
+      "title": "{count} unlinked traders",
+      "description": "They signed up under your Exness account but haven't entered an F1 code yet. You keep 100%.",
+      "remind": "Send reminder",
+      "reminded": "Reminder sent to {count} traders"
+    },
+    "detail": {
+      "ariaLabel": "{name} details",
+      "meta": "F1 · code <mono>{code}</mono> · joined {date}",
+      "monthLots": "Lots this month",
+      "branchPaid": "Paid to branch",
+      "agentReceives": "{name} gets",
+      "youKeep": "You keep"
+    },
+    "r1": {
+      "label": "R1 deal",
+      "current": "currently {rate}",
+      "none": "no deal yet",
+      "previewTitle": "Per {base} USD the exchange pays {name}'s branch",
+      "youKeep": "You keep",
+      "agentReceives": "{name} gets",
+      "note": "Only applies to trades closed after saving. {name} is notified right away.",
+      "cancel": "Cancel",
+      "save": "Save {rate} deal",
+      "saveNoRate": "Save deal",
+      "saved": "R1 deal of {rate} saved for {name}"
+    },
+    "history": {
+      "title": "R1 history",
+      "since": "since {date}",
+      "range": "{from} – {to}",
+      "active": "Active",
+      "empty": "No deals yet"
+    },
+    "branch": {
+      "metadata": {
+        "title": "My branch",
+        "description": "Your F2 traders, R2 share and referral code"
+      },
+      "eyebrow": "Exness · you are an F1 agent",
+      "title": "My branch",
+      "actions": {
+        "export": "Export list",
+        "invite": "Invite trader",
+        "invited": "Trader invite link copied (code {code})",
+        "copyFailed": "Couldn't copy, please try again"
+      },
+      "stats": {
+        "ariaLabel": "Branch figures",
+        "traders": "Traders",
+        "activeTraders": "Trading",
+        "monthLots": "Lots this month",
+        "branchReceived": "Branch receives",
+        "youKeep": "You keep"
+      },
+      "traders": {
+        "title": "Traders in your branch",
+        "searchPlaceholder": "Search traders",
+        "searchAria": "Search traders by name",
+        "trader": "Trader",
+        "lot": "Lots",
+        "branchReceived": "Branch receives",
+        "traderReceived": "Trader gets",
+        "youKeep": "You keep",
+        "status": "Status",
+        "active": "Trading",
+        "idle": "No trades yet",
+        "new": "New",
+        "empty": "No trader matches “{query}”",
+        "meta": "Amounts in USD · sorted by lots",
+        "viewAll": "View all {count} traders"
+      },
+      "r2": {
+        "label": "Trader share (R2)",
+        "current": "currently {rate}",
+        "previewTitle": "Per {base} USD the branch receives",
+        "traderReceives": "Trader gets",
+        "youKeep": "You keep",
+        "note": "Applies to all {count} traders, for trades closed after saving.",
+        "cancel": "Cancel",
+        "save": "Save {rate} share",
+        "saveNoRate": "Save share",
+        "saved": "{rate} share saved for all {count} traders"
+      },
+      "history": {
+        "title": "R2 history"
+      },
+      "referral": {
+        "title": "Referral code",
+        "copy": "Copy",
+        "copied": "Code {code} copied",
+        "copyFailed": "Couldn't copy, please try again",
+        "description": "Traders enter this code to join your branch. Links are permanent.",
+        "linkedThisMonth": "Linked this month",
+        "linkedCount": "+{count}"
+      }
+    }
+  }
+}

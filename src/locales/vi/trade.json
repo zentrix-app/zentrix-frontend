@@ -1,0 +1,123 @@
+{
+  "trade": {
+    "meta": {
+      "title": "Chi tiết giao dịch #{ticket}",
+      "description": "Dòng tiền hoa hồng và phần sàn thu hồi của lệnh #{ticket}"
+    },
+    "you": "Bạn",
+    "breadcrumb": {
+      "ariaLabel": "Đường dẫn",
+      "trades": "Giao dịch",
+      "ticket": "#{ticket}",
+      "myTrades": "Giao dịch của tôi"
+    },
+    "header": {
+      "title": "{symbol} · {volume} lot",
+      "description": "Ticket <mono>#{ticket}</mono> · MT5 {account} · đóng {closedAt}"
+    },
+    "status": {
+      "settled": "Đã chia đủ",
+      "partialClawback": "Thu hồi một phần",
+      "fullClawback": "Thu hồi toàn bộ"
+    },
+    "actions": {
+      "copyLink": "Sao chép link",
+      "copied": "Đã sao chép link",
+      "copyFailed": "Không sao chép được link",
+      "openOnBroker": "Mở trên {broker}"
+    },
+    "summary": {
+      "ariaLabel": "Tóm tắt lệnh",
+      "commission": "Hoa hồng sàn trả",
+      "clawback": "Sàn thu hồi",
+      "net": "Thực chia",
+      "youKeep": "Bạn giữ cuối cùng",
+      "branchReceived": "Nhánh nhận",
+      "rebate": "Hoàn phí",
+      "youReceive": "Bạn nhận cuối cùng"
+    },
+    "flow": {
+      "title": "Dòng tiền của lệnh",
+      "subtitle": "Mỗi dải rộng theo số tiền · số màu đỏ là sau khi sàn thu hồi",
+      "viewMode": "Chế độ xem",
+      "viewDiagram": "Sơ đồ",
+      "viewTable": "Bảng"
+    },
+    "diagram": {
+      "source": "{broker} trả",
+      "sourceAmount": "{amount} {currency}",
+      "selfNode": "Bạn · {level} · {percent}",
+      "branchNode": "Nhánh {name} · {percent}",
+      "memberNode": "{name} · {level}",
+      "ariaLabel": "Lệnh {ticket}: sàn trả {total} {currency}, bạn nhận {self}, nhánh {branch} {branchAmount}, trong đó {members}. Sàn thu hồi {rate}%: trừ {deductions}.",
+      "ariaLabelNoClawback": "Lệnh {ticket}: sàn trả {total} {currency}, bạn nhận {self}, nhánh {branch} {branchAmount}, trong đó {members}.",
+      "ariaAgent": "{name} giữ {amount}",
+      "ariaTrader": "trader {name} {amount}",
+      "tipShare": "Tỷ lệ thực",
+      "tipOriginal": "Ban đầu",
+      "tipClawback": "Thu hồi",
+      "tipFinal": "Cuối cùng",
+      "branchSource": "Nhánh nhận",
+      "ariaLabelBranch": "Lệnh {ticket}: nhánh của bạn nhận {total} {currency}, bạn giữ {self}, {members}. Sàn thu hồi {rate}%: trừ {deductions}.",
+      "ariaLabelBranchNoClawback": "Lệnh {ticket}: nhánh của bạn nhận {total} {currency}, bạn giữ {self}, {members}.",
+      "tipBranchShare": "Tỷ lệ trong nhánh"
+    },
+    "table": {
+      "recipient": "Người nhận",
+      "effectiveRate": "Tỷ lệ thực",
+      "original": "Ban đầu",
+      "clawback": "Thu hồi",
+      "final": "Cuối cùng ({currency})",
+      "total": "Tổng",
+      "branchRate": "Tỷ lệ trong nhánh"
+    },
+    "timeline": {
+      "title": "Diễn biến",
+      "closedTitle": "Lệnh đóng trên MT5",
+      "closedDetail": "{time} · {symbol} {volume} lot · tài khoản {account}",
+      "statementTitle": "Sao kê ghi nhận hoa hồng",
+      "statementDetail": "{time} · {amount} {currency}, chia theo R1 {r1} · R2 {r2}",
+      "clawbackTitle": "Sàn thu hồi {rate}%",
+      "clawbackDetail": "{time} · {amount} {currency} · lý do: {reason}",
+      "notifiedTitle": "Đã báo cho {count} người",
+      "notifiedDetail": "{names} nhận thông báo và email",
+      "statementDetailBranch": "{time} · nhánh nhận {amount} {currency}, chia cho trader R2 {r2}",
+      "statementDetailOwn": "{time} · hoàn phí {amount} {currency} cho bạn",
+      "clawbackDetailBranch": "{time} · nhánh bị trừ {amount} {currency} · lý do: {reason}",
+      "clawbackDetailOwn": "{time} · bạn bị trừ {amount} {currency} · lý do: {reason}",
+      "notifiedTitleOwn": "Đã báo cho bạn"
+    },
+    "reasons": {
+      "scalping": "scalping (giữ lệnh dưới 1 phút)"
+    },
+    "explainer": {
+      "ariaLabel": "Vì sao bị thu hồi",
+      "title": "Vì sao bị thu hồi?",
+      "body": "{broker} không trả hoa hồng cho lệnh giữ dưới 1 phút. Phần bị thu hồi được trừ theo đúng tỷ lệ mỗi người đã nhận, nên không ai chịu thay ai.",
+      "rulesLink": "Đọc quy tắc thu hồi",
+      "bodyOwn": "{broker} không trả hoa hồng cho lệnh giữ dưới 1 phút, nên hoàn phí lệnh này bị trừ {amount} {currency}.",
+      "negativeBalance": "Số dư khả dụng còn <strong>{balance} {currency}</strong>. Hoàn phí mới sẽ bù phần âm trước khi rút được.",
+      "walletLink": "Xem ví"
+    },
+    "rebate": {
+      "title": "Hoàn phí của lệnh này",
+      "intro": "Hoàn phí tính theo {volume} lot, cộng vào số dư sau khi {broker} sao kê.",
+      "symbol": "Cặp giao dịch",
+      "volume": "Khối lượng",
+      "volumeValue": "{volume} lot",
+      "account": "Tài khoản MT5",
+      "closedAt": "Đóng lệnh",
+      "before": "Hoàn phí ban đầu",
+      "clawback": "Sàn thu hồi",
+      "clawbackRate": "{rate}%",
+      "after": "Bạn nhận cuối cùng",
+      "note": "Số tiền tính bằng USD, rút ra bằng USDT theo tỷ lệ 1:1."
+    },
+    "empty": {
+      "title": "Giao dịch của tôi",
+      "heading": "Chưa có giao dịch được tính hoàn phí",
+      "body": "Lệnh chỉ được chia hoàn phí sau khi bạn liên kết đại lý F1.",
+      "cta": "Nhập mã đại lý"
+    }
+  }
+}

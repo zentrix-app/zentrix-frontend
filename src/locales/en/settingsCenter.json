@@ -1,0 +1,128 @@
+{
+  "settingsCenter": {
+    "metadata": {
+      "title": "Settings",
+      "description": "Balance activity, BEP-20 payout wallet, account and appearance."
+    },
+    "page": {
+      "eyebrow": "{exchange} · {role}",
+      "title": "Settings",
+      "notifications": {
+        "title": "Notification channels",
+        "description": "Turn email and Telegram on or off in Notifications"
+      },
+      "walletNote": "Withdrawals and their history live on <link>Wallet & withdrawals</link>."
+    },
+    "ledger": {
+      "title": "Balance activity",
+      "filterLabel": "Filter activity",
+      "filters": {
+        "all": "All",
+        "payout": "Withdrawals & clawbacks"
+      },
+      "income": {
+        "commission": "Commission",
+        "rebate": "Rebate"
+      },
+      "types": {
+        "clawback": "Exchange clawback",
+        "withdrawHold": "Withdrawal hold",
+        "withdrawSuccess": "Withdrawal sent · funds left",
+        "withdrawRefund": "Withdrawal refunded"
+      },
+      "columns": {
+        "time": "Time",
+        "type": "Type",
+        "change": "Available change",
+        "availableAfter": "Available after",
+        "processingAfter": "Processing after"
+      },
+      "processingNote": "Processing {amount}",
+      "gap": {
+        "label": "{label} hidden · {amount}",
+        "show": "Show",
+        "hide": "Hide",
+        "showAria": "Show {count, plural, one {# hidden {label} row} other {# hidden {label} rows}}",
+        "hideAria": "Hide {count, plural, one {# {label} row} other {# {label} rows}} again"
+      },
+      "note": "Rows add up in order. Withdrawals hold funds in Processing; clawbacks come straight out of Available.",
+      "empty": {
+        "title": "No balance activity yet",
+        "commission": "Commissions, withdrawals and clawbacks show up here.",
+        "rebate": "Link an agent to start earning rebates. Activity shows up here."
+      }
+    },
+    "wallet": {
+      "title": "Payout wallet",
+      "verified": "Verified",
+      "network": "BNB Smart Chain · BEP-20",
+      "otpEmail": "OTP email",
+      "change": "Change wallet",
+      "add": "Add wallet",
+      "emptyTitle": "No payout wallet yet",
+      "emptyDescription": "Add a USDT BEP-20 wallet and verify it by email to withdraw."
+    },
+    "walletDialog": {
+      "changeTitle": "Change payout wallet",
+      "addTitle": "Add payout wallet",
+      "description": "We'll send a verification code to {email}",
+      "close": "Close",
+      "current": "Current wallet",
+      "addressLabel": "New wallet address",
+      "addressHint": "EVM address: 0x followed by 40 characters, on BNB Smart Chain (BEP-20).",
+      "caution": "Check the address. USDT sent to a wrong address or network is lost.",
+      "errors": {
+        "required": "Enter a wallet address",
+        "format": "Invalid address · needs 0x followed by 40 hex characters",
+        "same": "This is the wallet you're already using"
+      },
+      "cancel": "Cancel",
+      "sendCode": "Send code",
+      "otp": {
+        "title": "Verify new wallet",
+        "description": "A 6-digit code was sent to {email}",
+        "editAddress": "Edit address",
+        "legend": "Verification code",
+        "digit": "Digit {index}",
+        "wrong": "Wrong code · {count, plural, one {# attempt} other {# attempts}} left",
+        "locked": "{max} wrong tries, the code was cancelled. Click Resend code for a new one.",
+        "expired": "The code has expired. Click Resend code to get a new one.",
+        "expiresIn": "Expires in",
+        "expiredShort": "Code expired",
+        "resend": "Resend code",
+        "resendIn": "Resend code in {seconds}s",
+        "resent": "New code sent to {email}",
+        "devHint": "Test code: {code}",
+        "verify": "Verify",
+        "success": "New wallet verified",
+        "successDescription": "Your next withdrawal will go to {address}."
+      }
+    },
+    "account": {
+      "title": "Account",
+      "role": "Role",
+      "exchange": "Exchange",
+      "referralCode": "Referral code",
+      "copy": "Copy code {code}",
+      "copied": "Copied code {code}",
+      "copyFailed": "Couldn't copy, please try again",
+      "agent": "Agent",
+      "unlinked": "Not linked",
+      "linkAgent": "Enter code",
+      "signOut": "Sign out"
+    },
+    "appearance": {
+      "title": "Appearance & language",
+      "theme": {
+        "label": "Theme",
+        "light": "Light",
+        "dark": "Dark",
+        "system": "System"
+      },
+      "language": {
+        "label": "Language",
+        "switching": "Switching language…"
+      }
+    }
+  }
+}

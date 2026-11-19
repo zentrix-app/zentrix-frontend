@@ -1,0 +1,105 @@
+{
+  "walletCenter": {
+    "metadata": {
+      "title": "Ví & rút tiền",
+      "description": "Số dư USDT, rút tiền về ví BEP-20 và lịch sử rút tiền."
+    },
+    "page": {
+      "eyebrow": "USDT trên BNB Smart Chain (BEP-20)",
+      "title": "Ví & rút tiền",
+      "statement": "Sao kê số dư",
+      "statementToast": "Đang chuẩn bị sao kê số dư…"
+    },
+    "balance": {
+      "ariaLabel": "Số dư",
+      "available": "Số dư khả dụng",
+      "unit": "USD",
+      "rules": "Rút tối thiểu {min} USDT · phí mạng cố định {fee}",
+      "processing": "Đang xử lý",
+      "withdrawn": "Đã rút"
+    },
+    "running": {
+      "status": "Đang chạy",
+      "amount": "{amount} USDT",
+      "receive": "→ nhận {amount}",
+      "viewTx": "Xem giao dịch {hash} trên BscScan",
+      "steps": {
+        "created": "Tạo lệnh, giữ tiền",
+        "broadcast": "Gửi lên BNB Chain",
+        "confirming": "Đang xác nhận",
+        "completed": "Hoàn tất"
+      },
+      "blocks": "{done}/{required} block",
+      "completedHint": "tiền vào ví của bạn"
+    },
+    "form": {
+      "ariaLabel": "Rút USDT",
+      "title": "Rút USDT",
+      "verified": "Ví đã xác thực",
+      "amount": "Số tiền",
+      "unit": "USDT",
+      "max": "Tối đa",
+      "payoutWallet": "Ví nhận",
+      "network": "BNB Smart Chain · BEP-20",
+      "change": "Đổi",
+      "summaryAmount": "Số tiền rút",
+      "summaryFee": "Phí mạng",
+      "summaryReceive": "Bạn nhận",
+      "summaryReceiveValue": "{amount} USDT",
+      "summaryAfter": "Khả dụng sau khi rút",
+      "submit": "Rút {amount} USDT",
+      "note": "Thường xong trong 1–3 phút. Nếu chain báo lỗi, tiền tự về lại Khả dụng.",
+      "errorEmpty": "Nhập số tiền muốn rút",
+      "errorMin": "Tối thiểu {min} USDT",
+      "errorMax": "Vượt quá số dư khả dụng ({available} USDT)",
+      "toastSuccess": "Đã tạo lệnh rút {amount} USDT",
+      "toastDescription": "Bạn sẽ nhận {receive} USDT về ví {wallet}.",
+      "noWallet": "Chưa có ví nhận",
+      "addWallet": "Thêm ví",
+      "submitLocked": "Chưa rút được",
+      "lock": {
+        "negative": "Số dư đang âm ({balance} USDT). Hoàn phí mới sẽ bù phần âm trước.",
+        "noWallet": "Thêm và xác thực ví BEP-20 để rút tiền.",
+        "unlinked": "Chưa liên kết đại lý và chưa có ví nhận.",
+        "settingsLink": "Mở Cài đặt",
+        "linkAgent": "Nhập mã đại lý"
+      }
+    },
+    "history": {
+      "ariaLabel": "Lịch sử rút tiền",
+      "title": "Lịch sử rút tiền",
+      "filterLabel": "Lọc",
+      "filters": {
+        "all": "Tất cả",
+        "running": "Đang chạy",
+        "failed": "Thất bại"
+      },
+      "columns": {
+        "code": "Mã",
+        "time": "Thời gian",
+        "amount": "Số tiền",
+        "received": "Thực nhận",
+        "status": "Trạng thái",
+        "tx": "Giao dịch"
+      },
+      "status": {
+        "confirming": "Đang xác nhận · {done}/{required}",
+        "success": "Thành công",
+        "failedRefunded": "Thất bại · đã hoàn",
+        "failedBeforeSend": "Lỗi trước khi gửi · đã hoàn"
+      },
+      "viewTx": "Xem giao dịch {hash} trên BscScan",
+      "empty": "Không có lệnh rút nào"
+    },
+    "negative": {
+      "title": "Số dư khả dụng đang âm {balance} USD",
+      "body": "<link>Lệnh #{ticket}</link> bị sàn thu hồi {amount} USD (<mono>{reference}</mono>). Hoàn phí mới sẽ bù {deficit} USD trước, sau đó mới rút được.",
+      "bodyGeneric": "Một khoản sàn thu hồi đã trừ vào số dư. Hoàn phí mới sẽ bù {deficit} USD trước, sau đó mới rút được.",
+      "pendingSafe": "Lệnh rút đang chạy (nếu có) không bị ảnh hưởng."
+    },
+    "idle": {
+      "title": "Không có lệnh rút nào đang chạy",
+      "description": "Khi bạn tạo lệnh rút, tiến trình xác nhận trên BNB Chain sẽ hiện ở đây."
+    }
+  }
+}

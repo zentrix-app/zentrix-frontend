@@ -1,0 +1,194 @@
+/* Zentrix portal design tokens (redesign). Light on :root, dark on .dark */
+:root {
+  --z-bg: #f3f6f8;
+  --z-side: #ffffff;
+  --z-sunken: #f6f9fa;
+  --z-surface: #ffffff;
+  --z-surface2: #eef3f6;
+  --z-hover: #f2f6f8;
+  --z-line-soft: #e5ebef;
+  --z-line: #e1e8ec;
+  --z-line2: #ccd7de;
+  --z-card-line: #e4eaee;
+  --z-fg: #0f1b23;
+  --z-muted: #5a6b77;
+  --z-text2: #33434e;
+  --z-ph: #7d8b96;
+  --z-primary: oklch(0.53 0.115 168);
+  --z-primary-text: oklch(0.47 0.105 168);
+  --z-on-primary: #ffffff;
+  --z-primary-soft: oklch(0.53 0.115 168 / 0.1);
+  --z-primary-softer: oklch(0.53 0.115 168 / 0.05);
+  --z-primary-line: oklch(0.53 0.115 168 / 0.3);
+  --z-up: #0e8a5d;
+  --z-up-text: #0b7450;
+  --z-up-soft: rgb(14 138 93 / 0.1);
+  --z-down: #d3294e;
+  --z-down-text: #b81d41;
+  --z-down-soft: rgb(211 41 78 / 0.09);
+  --z-warn: #c27a00;
+  --z-warn-text: #8a5100;
+  --z-warn-soft: rgb(214 140 0 / 0.12);
+  --z-info: #1f66d6;
+  --z-info-text: #1a54b5;
+  --z-info-soft: rgb(31 102 214 / 0.09);
+  --z-neutral-soft: rgb(15 27 35 / 0.05);
+  --z-badge: #d0183f;
+  --z-elev: 0 1px 2px rgb(15 30 40 / 0.05), 0 10px 28px -18px rgb(15 30 40 / 0.22);
+  --z-pop: 0 18px 40px -14px rgb(15 30 40 / 0.28);
+  --z-av1-bg: oklch(0.62 0.12 170 / 0.13);
+  --z-av1: oklch(0.43 0.12 170);
+  --z-av2-bg: oklch(0.62 0.12 250 / 0.13);
+  --z-av2: oklch(0.43 0.12 250);
+  --z-av3-bg: oklch(0.62 0.12 300 / 0.13);
+  --z-av3: oklch(0.43 0.12 300);
+  --z-av4-bg: oklch(0.62 0.12 70 / 0.13);
+  --z-av4: oklch(0.43 0.12 70);
+  --z-av5-bg: oklch(0.62 0.12 15 / 0.13);
+  --z-av5: oklch(0.43 0.12 15);
+  --z-exchange: #ffcf00;
+  --z-on-exchange: #141414;
+
+  /* shadcn tokens follow the portal palette so dialogs and menus match */
+  --background: var(--z-bg);
+  --foreground: var(--z-fg);
+  --card: var(--z-surface);
+  --card-foreground: var(--z-fg);
+  --popover: var(--z-surface);
+  --popover-foreground: var(--z-fg);
+  --muted: var(--z-surface2);
+  --muted-foreground: var(--z-muted);
+  --border: var(--z-line);
+  --input: var(--z-line2);
+  /* Hover/focus surface of menus, selects and ghost buttons */
+  --accent: var(--z-hover);
+  --accent-foreground: var(--z-fg);
+}
+
+.dark {
+  --z-bg: #0a1117;
+  --z-side: #0c151c;
+  --z-sunken: #0e1820;
+  --z-surface: #111c24;
+  --z-surface2: #182631;
+  --z-hover: #15212b;
+  --z-line-soft: #17252f;
+  --z-line: #1e2f3a;
+  --z-line2: #2a3e4b;
+  --z-card-line: #1b2b36;
+  --z-fg: #eef5f8;
+  --z-muted: #90a3b0;
+  --z-text2: #c3d1da;
+  --z-ph: #6f8492;
+  --z-primary: oklch(0.79 0.165 167);
+  --z-primary-text: oklch(0.82 0.15 167);
+  --z-on-primary: oklch(0.23 0.05 170);
+  --z-primary-soft: oklch(0.79 0.165 167 / 0.14);
+  --z-primary-softer: oklch(0.79 0.165 167 / 0.07);
+  --z-primary-line: oklch(0.79 0.165 167 / 0.35);
+  --z-up: #2ee6a0;
+  --z-up-text: #7ef7c8;
+  --z-up-soft: rgb(46 230 160 / 0.13);
+  --z-down: #ff6b8b;
+  --z-down-text: #ffadbd;
+  --z-down-soft: rgb(255 107 139 / 0.13);
+  --z-warn: #ffc53d;
+  --z-warn-text: #ffd970;
+  --z-warn-soft: rgb(255 197 61 / 0.13);
+  --z-info: #5cb2ff;
+  --z-info-text: #a3d3ff;
+  --z-info-soft: rgb(92 178 255 / 0.13);
+  --z-neutral-soft: rgb(255 255 255 / 0.06);
+  --z-badge: #e0294f;
+  --z-elev: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -18px rgb(0 0 0 / 0.7);
+  --z-pop: 0 16px 40px -12px rgb(0 0 0 / 0.7);
+  --z-av1-bg: oklch(0.75 0.12 170 / 0.16);
+  --z-av1: oklch(0.84 0.1 170);
+  --z-av2-bg: oklch(0.75 0.12 250 / 0.16);
+  --z-av2: oklch(0.84 0.1 250);
+  --z-av3-bg: oklch(0.75 0.12 300 / 0.16);
+  --z-av3: oklch(0.84 0.1 300);
+  --z-av4-bg: oklch(0.75 0.12 70 / 0.16);
+  --z-av4: oklch(0.84 0.1 70);
+  --z-av5-bg: oklch(0.75 0.12 15 / 0.16);
+  --z-av5: oklch(0.84 0.1 15);
+}
+
+@theme inline {
+  --color-z-bg: var(--z-bg);
+  --color-z-side: var(--z-side);
+  --color-z-sunken: var(--z-sunken);
+  --color-z-surface: var(--z-surface);
+  --color-z-surface2: var(--z-surface2);
+  --color-z-hover: var(--z-hover);
+  --color-z-line-soft: var(--z-line-soft);
+  --color-z-line: var(--z-line);
+  --color-z-line2: var(--z-line2);
+  --color-z-card-line: var(--z-card-line);
+  --color-z-fg: var(--z-fg);
+  --color-z-muted: var(--z-muted);
+  --color-z-text2: var(--z-text2);
+  --color-z-ph: var(--z-ph);
+  --color-z-primary: var(--z-primary);
+  --color-z-primary-text: var(--z-primary-text);
+  --color-z-on-primary: var(--z-on-primary);
+  --color-z-primary-soft: var(--z-primary-soft);
+  --color-z-primary-softer: var(--z-primary-softer);
+  --color-z-primary-line: var(--z-primary-line);
+  --color-z-up: var(--z-up);
+  --color-z-up-text: var(--z-up-text);
+  --color-z-up-soft: var(--z-up-soft);
+  --color-z-down: var(--z-down);
+  --color-z-down-text: var(--z-down-text);
+  --color-z-down-soft: var(--z-down-soft);
+  --color-z-warn: var(--z-warn);
+  --color-z-warn-text: var(--z-warn-text);
+  --color-z-warn-soft: var(--z-warn-soft);
+  --color-z-info: var(--z-info);
+  --color-z-info-text: var(--z-info-text);
+  --color-z-info-soft: var(--z-info-soft);
+  --color-z-neutral-soft: var(--z-neutral-soft);
+  --color-z-badge: var(--z-badge);
+  --color-z-av1: var(--z-av1);
+  --color-z-av1-bg: var(--z-av1-bg);
+  --color-z-av2: var(--z-av2);
+  --color-z-av2-bg: var(--z-av2-bg);
+  --color-z-av3: var(--z-av3);
+  --color-z-av3-bg: var(--z-av3-bg);
+  --color-z-av4: var(--z-av4);
+  --color-z-av4-bg: var(--z-av4-bg);
+  --color-z-av5: var(--z-av5);
+  --color-z-av5-bg: var(--z-av5-bg);
+  --color-z-exchange: var(--z-exchange);
+  --color-z-on-exchange: var(--z-on-exchange);
+  --shadow-z-elev: var(--z-elev);
+  --shadow-z-pop: var(--z-pop);
+}
+
+@layer base {
+  body {
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@utility num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Page entrance: hide the page until GSAP takes over; fallback reveals it if JS never runs */
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion-main]:not([data-motion-ready]) {
+    opacity: 0;
+    animation: z-motion-fallback 0s 1.2s forwards;
+  }
+}
+
+@keyframes z-motion-fallback {
+  to {
+    opacity: 1;
+  }
+}
+
+[data-motion-bar] {
+  transform-origin: left center;
+}

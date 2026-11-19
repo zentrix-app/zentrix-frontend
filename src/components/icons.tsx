@@ -109,6 +109,7 @@ import {
   IconWifiOff,
   IconX
 } from '@tabler/icons-react';
+import { DesignIcons } from './design-icons';
 
 export type Icon = React.ComponentType<IconProps>;
 
@@ -262,5 +263,8 @@ export const Icons = {
   focus: IconFocus2,
   maximize: IconMaximize,
   minimize: IconMinimize,
-  userCheck: IconUserCheck
+  userCheck: IconUserCheck,
+
+  // Portal redesign
+  ...DesignIcons
 };

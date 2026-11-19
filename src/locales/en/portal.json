@@ -1,0 +1,58 @@
+{
+  "portal": {
+    "brandName": "Zentrix",
+    "brandTagline": "IB Partner Portal",
+    "sidebarLabel": "Navigation",
+    "navMain": "Main",
+    "navOther": "Other",
+    "nav": {
+      "overview": "Overview",
+      "network": "Agent network",
+      "trades": "Trades & commission",
+      "wallet": "Wallet & withdrawals",
+      "notifications": "Notifications",
+      "settings": "Settings",
+      "branch": "My branch",
+      "myTrades": "My trades"
+    },
+    "tierRole": {
+      "F0": "Master IB · F0",
+      "F1": "Sub-IB · F1",
+      "F2": "Trader · F2"
+    },
+    "switchExchange": "Switch exchange",
+    "referral": {
+      "title": "Your referral code",
+      "copy": "Copy",
+      "copyAria": "Copy code",
+      "copied": "Referral code copied",
+      "hintF1": "Send it to F1 agents so they join your tree.",
+      "hintF2": "Send it to F2 traders so they join your branch."
+    },
+    "search": {
+      "aria": "Search",
+      "placeholder": "Search traders, tickets, wallets…",
+      "shortcut": "Ctrl K"
+    },
+    "notificationsAria": "Notifications, {count} unread",
+    "logout": "Sign out",
+    "breadcrumbAria": "Breadcrumb",
+    "agent": {
+      "linkedTitle": "Your agent",
+      "linkedSince": "Linked since {since}",
+      "unlinkedTitle": "No agent linked",
+      "unlinkedHint": "Enter your F1 agent’s code to start earning rebates.",
+      "unlinkedCta": "Enter code"
+    },
+    "persona": {
+      "menuLabel": "Preview as role",
+      "menuHint": "sample data",
+      "f0": "Master IB · F0",
+      "f1": "Sub-IB · F1",
+      "f2": "Trader · F2",
+      "f2-unlinked": "Trader · F2 not linked",
+      "switched": "Viewing as {role}"
+    },
+    "themeToggle": "Toggle light / dark"
+  }
+}

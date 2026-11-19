@@ -39,6 +39,7 @@
     "cf-typegen": "wrangler types --include-runtime false --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
+    "@gsap/react": "^2.1.2",
     "@opennextjs/cloudflare": "^1.20.16",
     "@radix-ui/react-accordion": "^1.2.12",
     "@radix-ui/react-alert-dialog": "^1.1.15",
@@ -79,6 +80,7 @@
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
     "date-fns": "^4.1.0",
+    "gsap": "^3.15.1",
     "input-otp": "^1.4.2",
     "kbar": "^0.1.0-beta.48",
     "match-sorter": "^8.2.0",

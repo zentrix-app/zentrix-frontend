@@ -1,0 +1,44 @@
+{
+  "notificationsCenter": {
+    "meta": "Notifications",
+    "eyebrow": "{exchange} · {count, plural, =0 {all caught up} other {# unread}}",
+    "title": "Notifications",
+    "markAll": "Mark all as read",
+    "markedAll": "All notifications marked as read",
+    "listAria": "Notification list",
+    "filterAria": "Filter notifications",
+    "filter": {
+      "all": "All",
+      "unread": "Unread",
+      "money": "Commission",
+      "withdrawal": "Withdrawals",
+      "network": "Network",
+      "system": "System"
+    },
+    "unreadDot": "Unread",
+    "markRead": "Mark as read",
+    "empty": "Nothing here yet",
+    "emptyUnread": "You're all caught up",
+    "group": {
+      "today": "Today",
+      "yesterday": "Yesterday"
+    },
+    "time": {
+      "justNow": "Just now",
+      "minutes": "{n} min",
+      "hours": "{n} h"
+    },
+    "viewAll": "View all",
+    "channels": {
+      "title": "Deliver notifications via",
+      "web": "In app",
+      "webHint": "Always on",
+      "email": "Email",
+      "emailHint": "Commission, clawbacks and withdrawals",
+      "telegram": "Telegram",
+      "telegramHint": "Not connected",
+      "saved": "Notification settings saved"
+    },
+    "tip": "Notifications are kept for 90 days. Click one to see details."
+  }
+}

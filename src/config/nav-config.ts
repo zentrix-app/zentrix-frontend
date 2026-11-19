@@ -1,4 +1,5 @@
 import { Icons } from '@/components/icons';
+import type { PersonaTier } from '@/lib/view-persona';
 import { ROUTES } from './routes';
 
 export interface PermissionCheck {
@@ -21,40 +22,68 @@ export interface NavItem {
   isActive?: boolean;
   items?: NavItem[];
   access?: PermissionCheck;
+  // Shows the unread notification badge
+  kind?: 'link' | 'notifications';
+  // Roles that see this item; all when omitted
+  tiers?: PersonaTier[];
+  // Role-specific label keys
+  titleKeyByTier?: Partial<Record<PersonaTier, string>>;
 }
 
 export interface NavGroup {
   label: string;
+  labelKey?: string;
+  hideOnMobile?: boolean;
   items: NavItem[];
 }
 
+// titleKey/labelKey resolve in the `portal` namespace
 export const navGroups: NavGroup[] = [
   {
-    label: 'Overview',
+    label: 'Main',
+    labelKey: 'navMain',
     items: [
       {
-        title: 'Dashboard',
-        titleKey: 'dashboard',
+        title: 'Overview',
+        titleKey: 'nav.overview',
         url: ROUTES.DASHBOARD.OVERVIEW,
-        icon: 'dashboard',
-        isActive: false,
-        items: []
+        icon: 'zOverview'
       },
       {
-        title: 'Exchange Manager',
-        titleKey: 'exchangeManager',
-        url: ROUTES.DASHBOARD.EXCHANGE_MANAGER,
-        icon: 'layoutGrid',
-        isActive: false,
-        items: []
+        title: 'Agent network',
+        titleKey: 'nav.network',
+        titleKeyByTier: { F1: 'nav.branch' },
+        url: ROUTES.DASHBOARD.NETWORK,
+        icon: 'zNetwork',
+        tiers: ['F0', 'F1']
+      },
+      {
+        title: 'Trades',
+        titleKey: 'nav.trades',
+        titleKeyByTier: { F2: 'nav.myTrades' },
+        url: ROUTES.DASHBOARD.TRADES,
+        icon: 'zTrades'
+      },
+      { title: 'Wallet', titleKey: 'nav.wallet', url: ROUTES.DASHBOARD.WALLET, icon: 'zWallet' }
+    ]
+  },
+  {
+    label: 'Other',
+    labelKey: 'navOther',
+    hideOnMobile: true,
+    items: [
+      {
+        title: 'Notifications',
+        titleKey: 'nav.notifications',
+        url: ROUTES.DASHBOARD.NOTIFICATIONS,
+        icon: 'zBell',
+        kind: 'notifications'
       },
       {
         title: 'Settings',
-        titleKey: 'setting',
+        titleKey: 'nav.settings',
         url: ROUTES.DASHBOARD.SETTING,
-        icon: 'settings',
-        isActive: false,
-        items: []
+        icon: 'zSettings'
       }
     ]
   }

@@ -9,7 +9,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
-import { Button } from '@/components/ui/button';
 import { COOKIE_NAME, localeLabels, locales, Locale } from '@/i18n/config';
 import { Icons } from '@/components/icons';
 
@@ -34,16 +33,15 @@ export function LanguageSwitcher() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          variant='ghost'
-          size='sm'
-          className='h-9 gap-1.5 px-2 text-xs font-medium'
+        <button
+          type='button'
+          aria-label={activeLabel.label}
           disabled={isPending}
+          className='border-z-line bg-z-surface text-z-text2 hover:bg-z-hover hover:text-z-fg inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 text-[13px] font-medium disabled:opacity-60'
         >
-          <span className='text-base'>{activeLabel.flag}</span>
-          <span className='hidden sm:inline-block'>{activeLabel.label}</span>
-          <Icons.chevronDown className='h-3.5 w-3.5 opacity-60' />
-        </Button>
+          <Icons.zGlobe size={16} />
+          {currentLocale.toUpperCase()}
+        </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align='end' className='w-36'>
         {locales.map((loc) => {
