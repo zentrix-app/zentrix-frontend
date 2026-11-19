@@ -2,7 +2,7 @@ import { LoginFormSkeleton } from '@/features/auth/components/login-form-skeleto
 
 export default function SignInLoading() {
   return (
-    <div className='flex min-h-screen items-center justify-center p-4 bg-background'>
+    <div className='flex min-h-dvh w-full items-center justify-center p-4 bg-background'>
       <LoginFormSkeleton />
     </div>
   );

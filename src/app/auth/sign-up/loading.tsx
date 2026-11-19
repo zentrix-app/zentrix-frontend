@@ -2,7 +2,7 @@ import { RegisterFormSkeleton } from '@/features/auth/components/register-form-s
 
 export default function SignUpLoading() {
   return (
-    <div className='flex min-h-screen items-center justify-center p-4 bg-background'>
+    <div className='flex min-h-dvh w-full items-center justify-center p-4 bg-background'>
       <RegisterFormSkeleton />
     </div>
   );

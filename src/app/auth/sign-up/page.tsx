@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function SignUpPage() {
   return (
-    <div className='flex min-h-screen items-center justify-center p-4 bg-background'>
+    <div className='flex min-h-dvh w-full items-center justify-center p-4 bg-background'>
       <Suspense fallback={<RegisterFormSkeleton />}>
         <RegisterForm />
       </Suspense>

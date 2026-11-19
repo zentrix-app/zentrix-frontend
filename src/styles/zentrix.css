@@ -117,8 +117,10 @@
 }
 
 @layer base {
+  html,
   body {
     -webkit-font-smoothing: antialiased;
+    background-color: var(--z-bg);
   }
 }
 
