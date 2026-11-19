@@ -4,15 +4,19 @@ import Header from '@/components/layout/header';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
+import { getTranslations } from 'next-intl/server';
 
-export const metadata: Metadata = {
-  title: 'Dashboard',
-  description: 'Analyze your rebate and affiliate performance',
-  robots: {
-    index: false,
-    follow: false
-  }
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('overview');
+  return {
+    title: 'Dashboard',
+    description: t('pageDescription'),
+    robots: {
+      index: false,
+      follow: false
+    }
+  };
+}
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   // Persisting the sidebar state in the cookie.

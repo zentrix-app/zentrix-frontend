@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useState, useCallback } fr
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { AuthUser, LoginRequestPayload, RegisterRequestPayload } from './types';
+import { sanitizeRedirectUrl } from './redirect';
 import { ROUTES } from '@/config/routes';
 
 export interface AuthContextType {
@@ -95,12 +96,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         typeof window !== 'undefined'
           ? new URLSearchParams(window.location.search).get('redirect_url')
           : null;
-      const isValidRedirect =
-        rawRedirectUrl &&
-        rawRedirectUrl.startsWith('/') &&
-        !rawRedirectUrl.startsWith('//') &&
-        !rawRedirectUrl.includes('\\');
-      const targetUrl = isValidRedirect ? rawRedirectUrl : ROUTES.DASHBOARD.OVERVIEW;
+      const targetUrl = sanitizeRedirectUrl(rawRedirectUrl, ROUTES.DASHBOARD.OVERVIEW);
       router.push(targetUrl);
       router.refresh();
       if (typeof window !== 'undefined') {

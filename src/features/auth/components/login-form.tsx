@@ -1,41 +1,18 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import React from 'react';
 import { useTranslations } from 'next-intl';
-import { useAppAuth } from '@/lib/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Icons } from '@/components/icons';
 import Link from 'next/link';
 import { ROUTES } from '@/config/routes';
+import { useLoginForm } from '../hooks/use-login-form';
 
 export function LoginForm() {
   const t = useTranslations('auth.login');
-  const router = useRouter();
-  const { login, isAuthenticated } = useAppAuth();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (isAuthenticated) {
-      router.push(ROUTES.DASHBOARD.OVERVIEW);
-    }
-  }, [isAuthenticated, router]);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (!email || !password || loading) return;
-    setLoading(true);
-    try {
-      await login({ email, password });
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { email, setEmail, password, setPassword, loading, handleSubmit } = useLoginForm();
 
   return (
     <div className='grid gap-6 w-full max-w-sm'>
@@ -86,5 +63,3 @@ export function LoginForm() {
     </div>
   );
 }
-
-export default LoginForm;
