@@ -3,8 +3,12 @@ import ReactDOMServer from 'react-dom/server';
 import { describe, expect, it, mock } from 'bun:test';
 import { LoginForm } from '@/features/auth/components/login-form';
 import { RegisterForm } from '@/features/auth/components/register-form';
+import { LoginFormSkeleton } from '@/features/auth/components/login-form-skeleton';
+import { RegisterFormSkeleton } from '@/features/auth/components/register-form-skeleton';
 import SignInPage, { generateMetadata as generateSignInMetadata } from '@/app/auth/sign-in/page';
 import SignUpPage, { generateMetadata as generateSignUpMetadata } from '@/app/auth/sign-up/page';
+import SignInLoading from '@/app/auth/sign-in/loading';
+import SignUpLoading from '@/app/auth/sign-up/loading';
 import { AuthProvider } from '@/lib/auth';
 
 let currentSearchParamKey: string | null = 'ref';
@@ -136,6 +140,36 @@ describe('Auth UI Components & Pages', () => {
       expect(signUpMetadata.title).toContain('Đăng Ký');
       const html = renderWithAuth(<SignUpPage />);
       expect(html).toContain('Đăng Ký Tài Khoản');
+    });
+  });
+
+  describe('Auth Skeletons & Loading Routes', () => {
+    it('renders LoginFormSkeleton with accessible role and data-slot attributes', () => {
+      const html = ReactDOMServer.renderToString(<LoginFormSkeleton />);
+      expect(html).toContain('role="status"');
+      expect(html).toContain('aria-label="Loading login form"');
+      expect(html).toContain('data-slot="skeleton"');
+      expect(html).toContain('max-w-sm');
+    });
+
+    it('renders RegisterFormSkeleton with accessible role and referral space', () => {
+      const html = ReactDOMServer.renderToString(<RegisterFormSkeleton />);
+      expect(html).toContain('role="status"');
+      expect(html).toContain('aria-label="Loading registration form"');
+      expect(html).toContain('data-slot="skeleton"');
+      expect(html).toContain('max-w-sm');
+    });
+
+    it('renders SignInLoading page component properly', () => {
+      const html = ReactDOMServer.renderToString(<SignInLoading />);
+      expect(html).toContain('role="status"');
+      expect(html).toContain('aria-label="Loading login form"');
+    });
+
+    it('renders SignUpLoading page component properly', () => {
+      const html = ReactDOMServer.renderToString(<SignUpLoading />);
+      expect(html).toContain('role="status"');
+      expect(html).toContain('aria-label="Loading registration form"');
     });
   });
 });
