@@ -322,7 +322,9 @@
     "payoutConfirmed": "Disbursed successfully (On-Chain)",
     "payoutStatusUpdated": "Withdrawal status updated",
     "checkTxHash": "Check TxHash",
-    "systemNotification": "System notification"
+    "systemNotification": "System notification",
+    "triggerAria": "Notifications, {count} unread",
+    "viewAll": "View all"
   },
   "offline": {
     "title": "Network Offline",

@@ -9,7 +9,11 @@ export const ROUTES = {
     ROOT: '/dashboard',
     OVERVIEW: '/dashboard/overview',
     EXCHANGE_MANAGER: '/dashboard/exchange-manager',
-    SETTING: '/dashboard/setting'
+    SETTING: '/dashboard/setting',
+    NETWORK: '/dashboard/network',
+    TRADES: '/dashboard/trades',
+    WALLET: '/dashboard/wallet',
+    NOTIFICATIONS: '/dashboard/notifications'
   }
 } as const;
 

@@ -1,0 +1,123 @@
+{
+  "trade": {
+    "meta": {
+      "title": "Trade details #{ticket}",
+      "description": "Commission flow and broker clawback for trade #{ticket}"
+    },
+    "you": "You",
+    "breadcrumb": {
+      "ariaLabel": "Breadcrumb",
+      "trades": "Trades",
+      "ticket": "#{ticket}",
+      "myTrades": "My trades"
+    },
+    "header": {
+      "title": "{symbol} · {volume} lot",
+      "description": "Ticket <mono>#{ticket}</mono> · MT5 {account} · closed {closedAt}"
+    },
+    "status": {
+      "settled": "Fully paid",
+      "partialClawback": "Partially clawed back",
+      "fullClawback": "Fully clawed back"
+    },
+    "actions": {
+      "copyLink": "Copy link",
+      "copied": "Link copied",
+      "copyFailed": "Couldn't copy the link",
+      "openOnBroker": "Open on {broker}"
+    },
+    "summary": {
+      "ariaLabel": "Trade summary",
+      "commission": "Broker commission",
+      "clawback": "Broker clawback",
+      "net": "Net shared",
+      "youKeep": "You keep in the end",
+      "branchReceived": "Branch receives",
+      "rebate": "Rebate",
+      "youReceive": "You receive in the end"
+    },
+    "flow": {
+      "title": "Money flow for this trade",
+      "subtitle": "Each band is sized by amount · red figures are after the broker clawback",
+      "viewMode": "View mode",
+      "viewDiagram": "Diagram",
+      "viewTable": "Table"
+    },
+    "diagram": {
+      "source": "{broker} pays",
+      "sourceAmount": "{amount} {currency}",
+      "selfNode": "You · {level} · {percent}",
+      "branchNode": "{name}'s branch · {percent}",
+      "memberNode": "{name} · {level}",
+      "ariaLabel": "Trade {ticket}: the broker paid {total} {currency}, you received {self}, {branch}'s branch {branchAmount}, of which {members}. The broker clawed back {rate}%: deducting {deductions}.",
+      "ariaLabelNoClawback": "Trade {ticket}: the broker paid {total} {currency}, you received {self}, {branch}'s branch {branchAmount}, of which {members}.",
+      "ariaAgent": "{name} keeps {amount}",
+      "ariaTrader": "trader {name} gets {amount}",
+      "tipShare": "Effective share",
+      "tipOriginal": "Original",
+      "tipClawback": "Clawback",
+      "tipFinal": "Final",
+      "branchSource": "Branch receives",
+      "ariaLabelBranch": "Trade {ticket}: your branch received {total} {currency}, you keep {self}, {members}. The broker clawed back {rate}%: deducting {deductions}.",
+      "ariaLabelBranchNoClawback": "Trade {ticket}: your branch received {total} {currency}, you keep {self}, {members}.",
+      "tipBranchShare": "Share of branch"
+    },
+    "table": {
+      "recipient": "Recipient",
+      "effectiveRate": "Effective rate",
+      "original": "Original",
+      "clawback": "Clawback",
+      "final": "Final ({currency})",
+      "total": "Total",
+      "branchRate": "Share of branch"
+    },
+    "timeline": {
+      "title": "Timeline",
+      "closedTitle": "Trade closed on MT5",
+      "closedDetail": "{time} · {symbol} {volume} lot · account {account}",
+      "statementTitle": "Commission recorded in statement",
+      "statementDetail": "{time} · {amount} {currency}, split by R1 {r1} · R2 {r2}",
+      "clawbackTitle": "Broker clawed back {rate}%",
+      "clawbackDetail": "{time} · {amount} {currency} · reason: {reason}",
+      "notifiedTitle": "Notified {count, plural, one {# person} other {# people}}",
+      "notifiedDetail": "{names} received an in-app notification and an email",
+      "statementDetailBranch": "{time} · branch received {amount} {currency}, trader share R2 {r2}",
+      "statementDetailOwn": "{time} · rebate of {amount} {currency} to you",
+      "clawbackDetailBranch": "{time} · branch deducted {amount} {currency} · reason: {reason}",
+      "clawbackDetailOwn": "{time} · you were deducted {amount} {currency} · reason: {reason}",
+      "notifiedTitleOwn": "You were notified"
+    },
+    "reasons": {
+      "scalping": "scalping (held under 1 minute)"
+    },
+    "explainer": {
+      "ariaLabel": "Why was it clawed back",
+      "title": "Why was it clawed back?",
+      "body": "{broker} pays no commission on trades held for less than 1 minute. The clawed-back amount is deducted in proportion to what each person received, so nobody covers for anyone else.",
+      "rulesLink": "Read the clawback rules",
+      "bodyOwn": "{broker} pays no commission on trades held under 1 minute, so this rebate was cut by {amount} {currency}.",
+      "negativeBalance": "Your available balance is now <strong>{balance} {currency}</strong>. New rebates cover it before you can withdraw.",
+      "walletLink": "View wallet"
+    },
+    "rebate": {
+      "title": "Rebate for this trade",
+      "intro": "Rebate based on {volume} lot, added to your balance after the {broker} statement.",
+      "symbol": "Symbol",
+      "volume": "Volume",
+      "volumeValue": "{volume} lot",
+      "account": "MT5 account",
+      "closedAt": "Closed",
+      "before": "Original rebate",
+      "clawback": "Broker clawback",
+      "clawbackRate": "{rate}%",
+      "after": "You receive in the end",
+      "note": "Amounts are in USD and withdrawn as USDT at 1:1."
+    },
+    "empty": {
+      "title": "My trades",
+      "heading": "No rebated trades yet",
+      "body": "Trades earn rebates only after you link an F1 agent.",
+      "cta": "Enter agent code"
+    }
+  }
+}

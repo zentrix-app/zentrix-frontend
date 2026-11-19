@@ -1,0 +1,58 @@
+{
+  "portal": {
+    "brandName": "Zentrix",
+    "brandTagline": "IB Partner Portal",
+    "sidebarLabel": "Điều hướng",
+    "navMain": "Chính",
+    "navOther": "Khác",
+    "nav": {
+      "overview": "Tổng quan",
+      "network": "Mạng lưới đại lý",
+      "trades": "Giao dịch & hoa hồng",
+      "wallet": "Ví & rút tiền",
+      "notifications": "Thông báo",
+      "settings": "Cài đặt",
+      "branch": "Nhánh của tôi",
+      "myTrades": "Giao dịch của tôi"
+    },
+    "tierRole": {
+      "F0": "Tổng đại lý · F0",
+      "F1": "Đại lý · F1",
+      "F2": "Trader · F2"
+    },
+    "switchExchange": "Đổi sàn",
+    "referral": {
+      "title": "Mã giới thiệu của bạn",
+      "copy": "Sao chép",
+      "copyAria": "Sao chép mã",
+      "copied": "Đã sao chép mã giới thiệu",
+      "hintF1": "Gửi cho đại lý F1 để họ vào cây của bạn.",
+      "hintF2": "Gửi cho trader F2 để họ vào nhánh của bạn."
+    },
+    "search": {
+      "aria": "Tìm kiếm",
+      "placeholder": "Tìm trader, mã lệnh, ví…",
+      "shortcut": "Ctrl K"
+    },
+    "notificationsAria": "Thông báo, {count} chưa đọc",
+    "logout": "Đăng xuất",
+    "breadcrumbAria": "Đường dẫn",
+    "agent": {
+      "linkedTitle": "Đại lý của bạn",
+      "linkedSince": "Liên kết từ {since}",
+      "unlinkedTitle": "Chưa liên kết đại lý",
+      "unlinkedHint": "Nhập mã của đại lý F1 để bắt đầu nhận hoàn phí.",
+      "unlinkedCta": "Nhập mã"
+    },
+    "persona": {
+      "menuLabel": "Xem thử với vai trò",
+      "menuHint": "dữ liệu mẫu",
+      "f0": "Tổng đại lý · F0",
+      "f1": "Đại lý · F1",
+      "f2": "Trader · F2",
+      "f2-unlinked": "Trader · F2 chưa liên kết",
+      "switched": "Đang xem với vai trò {role}"
+    },
+    "themeToggle": "Chuyển sáng / tối"
+  }
+}

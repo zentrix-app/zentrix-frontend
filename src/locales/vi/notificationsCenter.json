@@ -1,0 +1,44 @@
+{
+  "notificationsCenter": {
+    "meta": "Thông báo",
+    "eyebrow": "{exchange} · {count, plural, =0 {đã đọc hết} other {# chưa đọc}}",
+    "title": "Thông báo",
+    "markAll": "Đánh dấu tất cả đã đọc",
+    "markedAll": "Đã đánh dấu tất cả là đã đọc",
+    "listAria": "Danh sách thông báo",
+    "filterAria": "Lọc thông báo",
+    "filter": {
+      "all": "Tất cả",
+      "unread": "Chưa đọc",
+      "money": "Hoa hồng",
+      "withdrawal": "Rút tiền",
+      "network": "Mạng lưới",
+      "system": "Hệ thống"
+    },
+    "unreadDot": "Chưa đọc",
+    "markRead": "Đánh dấu đã đọc",
+    "empty": "Không có thông báo nào ở mục này",
+    "emptyUnread": "Bạn đã đọc hết thông báo",
+    "group": {
+      "today": "Hôm nay",
+      "yesterday": "Hôm qua"
+    },
+    "time": {
+      "justNow": "Vừa xong",
+      "minutes": "{n} phút",
+      "hours": "{n} giờ"
+    },
+    "viewAll": "Xem tất cả",
+    "channels": {
+      "title": "Nhận thông báo qua",
+      "web": "Trên web",
+      "webHint": "Luôn bật",
+      "email": "Email",
+      "emailHint": "Hoa hồng, thu hồi và rút tiền",
+      "telegram": "Telegram",
+      "telegramHint": "Chưa kết nối",
+      "saved": "Đã lưu cài đặt thông báo"
+    },
+    "tip": "Thông báo được lưu 90 ngày. Bấm vào để xem chi tiết."
+  }
+}

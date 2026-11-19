@@ -1,0 +1,222 @@
+{
+  "home": {
+    "meta": {
+      "title": "Tổng quan",
+      "description": "Hoa hồng, ví và mạng lưới đại lý của bạn trong tháng."
+    },
+    "greeting": "Chào buổi sáng, {name} · {weekday} {date}",
+    "title": "Tổng quan tháng {month}",
+    "weekdays": {
+      "mon": "Thứ Hai",
+      "tue": "Thứ Ba",
+      "wed": "Thứ Tư",
+      "thu": "Thứ Năm",
+      "fri": "Thứ Sáu",
+      "sat": "Thứ Bảy",
+      "sun": "Chủ Nhật"
+    },
+    "vsMonth": "so với T{month}",
+    "period": {
+      "aria": "Khoảng thời gian",
+      "week": "7 ngày",
+      "month": "Tháng này",
+      "year": "Năm nay"
+    },
+    "exportReport": "Xuất báo cáo",
+    "commission": {
+      "title": "Hoa hồng bạn nhận",
+      "todayLine": "Hôm nay <b>{today}</b> · trung bình <n>{avg}</n>/ngày",
+      "legendCurrent": "Tháng {month}",
+      "legendPrevious": "Cùng kỳ T{month}",
+      "chartAria": "Hoa hồng theo ngày từ {from} đến hôm nay, cao nhất {peak} {currency} ngày {peakDate}",
+      "tooltipDate": "{weekday}, {date}",
+      "tooltipDelta": "{delta} so với {date}",
+      "today": "Hôm nay",
+      "chartHint": "Biểu đồ hoa hồng theo ngày. Rê chuột hoặc dùng phím mũi tên để xem từng ngày"
+    },
+    "wallet": {
+      "title": "Ví của bạn",
+      "available": "Số dư khả dụng",
+      "pending": "Đang rút {amount} {asset}",
+      "blocks": "{done}/{total} block",
+      "eta": "{id} · dự kiến xong trong ~{seconds} giây",
+      "processing": "Đang xử lý",
+      "withdrawnTotal": "Đã rút từ trước",
+      "withdraw": "Rút tiền",
+      "historyAria": "Lịch sử rút tiền"
+    },
+    "stats": {
+      "volume": "Khối lượng cả cây",
+      "paid": "Tổng sàn trả cả cây",
+      "members": "Thành viên",
+      "lot": "lot",
+      "membersBreakdown": "{f1} F1 · {f2} F2",
+      "peopleDelta": "+{count} người"
+    },
+    "split": {
+      "title": "Tiền sàn trả được chia thế nào",
+      "sampleTrade": "Xem một lệnh mẫu",
+      "barAria": "Bạn {you}, đại lý F1 {f1}, trader F2 {f2}",
+      "you": "Bạn giữ · {pct}",
+      "f1": "{count} đại lý F1 · {pct}",
+      "f2": "{count} trader F2 · {pct}",
+      "note": "Tổng sàn trả <b>{total} {currency}</b>. Phần của bạn phụ thuộc vào tỷ lệ R1 bạn đặt cho từng F1 — chỉnh ở trang Mạng lưới đại lý."
+    },
+    "actions": {
+      "title": "Cần xử lý",
+      "unlinkedTitle": "{count} trader chưa liên kết",
+      "unlinkedDesc": "Bạn đang giữ {pct} của họ",
+      "clawbackTitle": "Sàn thu hồi {amount} {currency}",
+      "clawbackDesc": "#{ticket} · {reason}",
+      "withdrawalTitle": "Rút {amount} {asset} đang chạy",
+      "withdrawalDesc": "{done}/{total} block xác nhận",
+      "view": "Xem",
+      "details": "Chi tiết",
+      "track": "Theo dõi",
+      "idleTitle": "{count} trader chưa có lệnh",
+      "idleDesc": "Nhắc họ giao dịch để nhánh có hoa hồng",
+      "inviteTitle": "Mời thêm trader bằng mã {code}",
+      "inviteDesc": "+{count} trader liên kết tháng này"
+    },
+    "reasons": {
+      "scalping": "scalping"
+    },
+    "topAgents": {
+      "title": "Đại lý F1 nổi bật",
+      "openNetwork": "Mở mạng lưới",
+      "colAgent": "Đại lý",
+      "colR1": "R1",
+      "colLot": "Lot",
+      "colContribution": "Đóng góp",
+      "colKeep": "Bạn giữ (USD)"
+    },
+    "activity": {
+      "title": "Hoạt động gần đây",
+      "all": "Tất cả",
+      "commissionTitle": "Hoa hồng {amount} {currency}",
+      "commissionDesc": "Lệnh #{ticket} · {name}",
+      "linkedTitle": "Trader mới liên kết",
+      "linkedDesc": "{trader} vào nhánh {agent}",
+      "clawbackTitle": "Sàn thu hồi {amount} {currency}",
+      "clawbackDesc": "Lệnh #{ticket} · {reason}",
+      "withdrawalTitle": "Rút {amount} {asset} thành công",
+      "withdrawalDesc": "{id} · đủ {count} block",
+      "r1Title": "Đã lưu giao kèo R1",
+      "r1Desc": "{name} · {rate} từ {date}",
+      "minutesAgo": "{count} phút",
+      "hoursAgo": "{count} giờ",
+      "joinedBranchDesc": "{trader} vừa vào nhánh của bạn",
+      "r2Title": "Đã lưu mức chia cho trader",
+      "r2Desc": "R2 {rate} · áp dụng từ {date}",
+      "emptyTitle": "Chưa có hoạt động"
+    },
+    "f1": {
+      "stats": {
+        "volume": "Khối lượng nhánh",
+        "branch": "Nhánh nhận",
+        "traders": "Trader",
+        "tradersActive": "· {count} có lệnh",
+        "linkedThisMonth": "liên kết tháng này"
+      },
+      "split": {
+        "title": "Nhánh nhận được chia thế nào",
+        "sampleTrade": "Xem một lệnh mẫu",
+        "barAria": "Bạn giữ {you}, trader nhận {traders}",
+        "you": "Bạn giữ · {pct}",
+        "traders": "{count} trader · {pct}",
+        "note": "Nhánh nhận <b>{total} {currency}</b>. Trader đang nhận R2 <b>{r2}</b> — chỉnh ở <link>Nhánh của tôi</link>."
+      },
+      "topTraders": {
+        "title": "Trader nổi bật",
+        "openBranch": "Mở nhánh",
+        "colTrader": "Trader",
+        "colLot": "Lot",
+        "colTraderReceives": "Trader nhận (USD)",
+        "colKeep": "Bạn giữ (USD)",
+        "new": "Mới"
+      }
+    },
+    "f2": {
+      "alert": {
+        "title": "Số dư âm {amount} {currency}",
+        "body": "Sàn thu hồi lệnh #{ticket} (<mono>{id}</mono>). Hoàn phí mới sẽ bù phần âm trước, sau đó mới rút được.",
+        "cta": "Xem lệnh"
+      },
+      "rebate": {
+        "title": "Hoàn phí bạn nhận",
+        "subline": "Đã nhận <b>{received}</b> · sàn thu hồi <n>{clawback}</n>",
+        "chartAria": "Hoàn phí cộng dồn từ {from} đến hôm nay, cao nhất {peak} {currency} ngày {peakDate}",
+        "chartHint": "Biểu đồ hoàn phí cộng dồn theo ngày. Rê chuột hoặc dùng phím mũi tên để xem từng ngày"
+      },
+      "wallet": {
+        "blocked": "Số dư âm nên chưa rút được."
+      },
+      "stats": {
+        "volume": "Khối lượng",
+        "withdrawn": "Đã rút",
+        "withdrawnHint": "Tổng từ trước tới nay",
+        "accounts": "Tài khoản giao dịch",
+        "accountsUnit": "tài khoản",
+        "accountsBreakdown": "{active} hoạt động · {archived} lưu trữ"
+      },
+      "agent": {
+        "title": "Đại lý của bạn",
+        "linked": "Đã liên kết",
+        "code": "Mã giới thiệu",
+        "since": "Liên kết từ",
+        "locked": "Không đổi được đại lý trên sàn này."
+      },
+      "accounts": {
+        "title": "Tài khoản giao dịch",
+        "count": "{count} tài khoản",
+        "active": "Hoạt động",
+        "archived": "Lưu trữ"
+      },
+      "trades": {
+        "title": "Giao dịch gần đây",
+        "hint": "Hoàn phí chốt theo giờ đóng lệnh",
+        "colTicket": "Ticket",
+        "colAccount": "Tài khoản",
+        "colSymbol": "Symbol",
+        "colLot": "Lot",
+        "colClosed": "Đóng lệnh",
+        "colRebate": "Hoàn phí (USD)",
+        "colStatus": "Trạng thái",
+        "clawbackSymbol": "Thu hồi",
+        "detailAria": "Xem chi tiết {ticket}",
+        "status": {
+          "received": "Đã nhận",
+          "clawback": "Sàn thu hồi",
+          "partialClawback": "Thu hồi một phần"
+        }
+      }
+    },
+    "link": {
+      "title": "Liên kết với đại lý",
+      "description": "Nhập mã đại lý để nhận hoàn phí cho lệnh đóng từ nay.",
+      "status": "Chưa liên kết",
+      "label": "Mã giới thiệu",
+      "placeholder": "Nhập mã của đại lý",
+      "hint": "Hỏi đại lý cấp 1 (F1) của bạn để lấy mã.",
+      "submit": "Liên kết",
+      "errorEmpty": "Hãy nhập mã giới thiệu.",
+      "errorMaster": "Đây là mã tổng đại lý. Hãy nhập mã đại lý cấp 1 (F1).",
+      "errorNotFound": "Không tìm thấy mã này.",
+      "success": "Đã liên kết với đại lý {code}",
+      "successDesc": "Lệnh đóng từ bây giờ sẽ được chia hoàn phí.",
+      "rulesAria": "Lưu ý khi liên kết",
+      "rule1": "Không đổi được đại lý sau khi liên kết trên sàn này.",
+      "rule2": "Chỉ lệnh đóng sau lúc liên kết mới được chia hoàn phí.",
+      "rule3": "Sàn thu hồi thì trừ lại phần hoàn phí của lệnh đó."
+    },
+    "unlinked": {
+      "volume": "Khối lượng",
+      "volumeHint": "Lệnh đóng trong tháng {month}",
+      "rebate": "Hoàn phí bạn nhận",
+      "rebateHint": "Chưa liên kết nên chưa có hoàn phí",
+      "available": "Số dư khả dụng",
+      "availableHint": "Đã rút {amount} {currency}",
+      "activityEmpty": "Liên kết đại lý để nhận hoàn phí cho mỗi lệnh."
+    }
+  }
+}
