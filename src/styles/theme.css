@@ -1,8 +1,3 @@
-/* Import individual theme files */
-@import './themes/whatsapp.css';
-@import './themes/binance.css';
-@import './themes/okx.css';
-
 body {
   @apply overscroll-none;
 }
@@ -10,7 +5,7 @@ body {
 :root {
   --header-height: calc(var(--spacing, 0.25rem) * 12 + 1px);
 
-  /* Baseline Light Theme (WhatsApp/Emerald Green) */
+  /* Baseline Light Theme */
   --background: oklch(0.9605 0.0046 258.3248);
   --foreground: oklch(0.2153 0.0187 235.1251);
   --card: oklch(1 0 0);
@@ -49,7 +44,7 @@ body {
 }
 
 .dark {
-  /* Baseline Dark Theme (WhatsApp/Emerald Green) */
+  /* Baseline Dark Theme */
   --background: oklch(0.1854 0.0182 238.2143);
   --foreground: oklch(0.9436 0.0051 228.8204);
   --card: oklch(0.2848 0.023 235.6578);
@@ -121,11 +116,4 @@ body {
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-}
-
-[data-theme] body {
-  --font-sans: initial;
-  --font-mono: initial;
-  --font-serif: initial;
-  font-family: var(--font-sans);
 }
