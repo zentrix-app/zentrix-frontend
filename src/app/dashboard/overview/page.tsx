@@ -1,15 +1,24 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { OverviewStatsCards } from '@/features/overview/components/overview-stats-cards';
+
+import { HomeView } from '@/features/home/components/home-view';
+import { HomeViewF1 } from '@/features/home/components/home-view-f1';
+import { HomeViewF2 } from '@/features/home/components/home-view-f2';
+import { HomeViewF2Unlinked } from '@/features/home/components/home-view-f2-unlinked';
+import { getViewPersona } from '@/lib/view-persona.server';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('overview');
+  const t = await getTranslations('home.meta');
   return {
     title: t('title'),
-    description: t('pageDescription')
+    description: t('description')
   };
 }
 
-export default function OverviewPage() {
-  return <OverviewStatsCards />;
+export default async function OverviewPage() {
+  const persona = await getViewPersona();
+  if (persona === 'f1') return <HomeViewF1 />;
+  if (persona === 'f2') return <HomeViewF2 />;
+  if (persona === 'f2-unlinked') return <HomeViewF2Unlinked />;
+  return <HomeView />;
 }

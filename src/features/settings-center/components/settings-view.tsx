@@ -1,0 +1,77 @@
+import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
+
+import { Icons } from '@/components/icons';
+import PageContainer from '@/components/layout/page-container';
+import { SHELL_EXCHANGE, SHELL_PERSONAS } from '@/components/layout/portal-shell-mock';
+import { ZCard, ZGrid, ZIconTile, ZNote, zText } from '@/components/zentrix/primitives';
+import { ROUTES } from '@/config/routes';
+import { cn } from '@/lib/utils';
+import type { ViewPersona } from '@/lib/view-persona';
+
+import { getSettingsMock } from '../data/mock';
+import { maskEmail } from '../utils/format';
+import { AccountCard } from './account-card';
+import { AppearanceCard } from './appearance-card';
+import { BalanceLedger } from './balance-ledger';
+import { PayoutWalletCard } from './payout-wallet-card';
+
+interface SettingsViewProps {
+  persona: ViewPersona;
+}
+
+export async function SettingsView({ persona }: SettingsViewProps) {
+  const t = await getTranslations('settingsCenter.page');
+  const tPersona = await getTranslations('portal.persona');
+  const me = SHELL_PERSONAS[persona];
+  const { incomeKind, ledger, payoutWallet } = getSettingsMock(persona);
+  const roleLabel = tPersona(persona);
+
+  return (
+    <PageContainer
+      pageEyebrow={t('eyebrow', { exchange: SHELL_EXCHANGE.name, role: roleLabel })}
+      pageTitle={t('title')}
+    >
+      <ZGrid>
+        <BalanceLedger entries={ledger} incomeKind={incomeKind} />
+        <div className='col-span-12 flex min-w-0 flex-col gap-5 min-[1181px]:col-span-4'>
+          <PayoutWalletCard wallet={payoutWallet} maskedEmail={maskEmail(me.email)} />
+          <AccountCard persona={me} roleLabel={roleLabel} exchange={SHELL_EXCHANGE} />
+          <AppearanceCard />
+          <ZCard>
+            <Link
+              href={ROUTES.DASHBOARD.NOTIFICATIONS}
+              className='group hover:bg-z-hover focus-visible:outline-z-primary flex items-center gap-3 rounded-[20px] px-5 py-4 focus-visible:outline-2'
+            >
+              <ZIconTile tone='pri' size='sm'>
+                <Icons.zBell size={16} />
+              </ZIconTile>
+              <span className='min-w-0 flex-1'>
+                <span className='block text-[13px] font-semibold'>{t('notifications.title')}</span>
+                <span className='text-z-muted block text-[11px]'>
+                  {t('notifications.description')}
+                </span>
+              </span>
+              <Icons.zChevronRight
+                size={16}
+                className='text-z-muted group-hover:text-z-fg shrink-0'
+              />
+            </Link>
+          </ZCard>
+          <ZNote>
+            <Icons.zInfo size={16} className='text-z-muted mt-0.5 shrink-0' />
+            <span className='text-z-text2'>
+              {t.rich('walletNote', {
+                link: (chunks) => (
+                  <Link href={ROUTES.DASHBOARD.WALLET} className={cn(zText.link, 'font-semibold')}>
+                    {chunks}
+                  </Link>
+                )
+              })}
+            </span>
+          </ZNote>
+        </div>
+      </ZGrid>
+    </PageContainer>
+  );
+}

@@ -1,0 +1,183 @@
+import * as React from 'react';
+import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
+
+import { Icons } from '@/components/icons';
+import {
+  ZCard,
+  ZCardBody,
+  ZCardHeader,
+  ZIconTile,
+  type ZTone
+} from '@/components/zentrix/primitives';
+import { ROUTES } from '@/config/routes';
+import { formatAmount, formatPercent, formatSigned } from '@/lib/format-number';
+import type { ActivityItem } from '../api/types';
+
+interface ActivityFeedProps {
+  items: ActivityItem[];
+  // Shown when there is nothing yet
+  emptyHint?: string;
+}
+
+interface ActivityRow {
+  id: string;
+  tone: ZTone;
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+  href: string;
+}
+
+export async function ActivityFeed({ items, emptyHint }: ActivityFeedProps) {
+  const t = await getTranslations('home');
+
+  const toRow = (item: ActivityItem): ActivityRow => {
+    switch (item.kind) {
+      case 'commission':
+        return {
+          id: item.id,
+          tone: 'up',
+          icon: <Icons.zCoins size={16} />,
+          title: t('activity.commissionTitle', {
+            amount: formatSigned(item.amount),
+            currency: item.currency
+          }),
+          description: t('activity.commissionDesc', { ticket: item.ticket, name: item.trader }),
+          // Only the sample ticket has mock detail; the trades index redirects to it
+          href: ROUTES.DASHBOARD.TRADES
+        };
+      case 'linked':
+        return {
+          id: item.id,
+          tone: 'info',
+          icon: <Icons.zUserPlus size={16} />,
+          title: t('activity.linkedTitle'),
+          description: t('activity.linkedDesc', { trader: item.trader, agent: item.agent }),
+          href: ROUTES.DASHBOARD.NETWORK
+        };
+      case 'joinedBranch':
+        return {
+          id: item.id,
+          tone: 'info',
+          icon: <Icons.zUserPlus size={16} />,
+          title: t('activity.linkedTitle'),
+          description: t('activity.joinedBranchDesc', { trader: item.trader }),
+          href: ROUTES.DASHBOARD.NETWORK
+        };
+      case 'clawback':
+        return {
+          id: item.id,
+          tone: 'down',
+          icon: <Icons.zUndo size={16} />,
+          title: t('activity.clawbackTitle', {
+            amount: formatSigned(item.amount),
+            currency: item.currency
+          }),
+          description: t('activity.clawbackDesc', {
+            ticket: item.ticket,
+            reason: t(`reasons.${item.reason}`)
+          }),
+          href: `${ROUTES.DASHBOARD.TRADES}/${item.ticket}`
+        };
+      case 'withdrawal':
+        return {
+          id: item.id,
+          tone: 'neu',
+          icon: <Icons.zCheck size={16} />,
+          title: t('activity.withdrawalTitle', {
+            amount: formatAmount(item.amount),
+            asset: item.asset
+          }),
+          description: t('activity.withdrawalDesc', {
+            id: item.withdrawalId,
+            count: item.confirmations
+          }),
+          href: ROUTES.DASHBOARD.WALLET
+        };
+      case 'r1Saved':
+        return {
+          id: item.id,
+          tone: 'neu',
+          icon: <Icons.zLayers size={16} />,
+          title: t('activity.r1Title'),
+          description: t('activity.r1Desc', {
+            name: item.agent,
+            rate: formatPercent(item.rate),
+            date: item.effectiveDate
+          }),
+          href: ROUTES.DASHBOARD.NETWORK
+        };
+      case 'r2Saved':
+        return {
+          id: item.id,
+          tone: 'neu',
+          icon: <Icons.zLayers size={16} />,
+          title: t('activity.r2Title'),
+          description: t('activity.r2Desc', {
+            rate: formatPercent(item.rate),
+            date: item.effectiveDate
+          }),
+          href: ROUTES.DASHBOARD.NETWORK
+        };
+    }
+  };
+
+  const timeLabel = (time: ActivityItem['time']): string => {
+    if (time.type === 'minutes') return t('activity.minutesAgo', { count: time.value });
+    if (time.type === 'hours') return t('activity.hoursAgo', { count: time.value });
+    return time.value;
+  };
+
+  return (
+    <ZCard span={4} aria-label={t('activity.title')}>
+      <ZCardHeader
+        title={t('activity.title')}
+        action={
+          items.length > 0 && (
+            <Link
+              href={ROUTES.DASHBOARD.OVERVIEW}
+              className='text-z-primary-text hover:text-z-fg text-[12px] font-semibold'
+            >
+              {t('activity.all')}
+            </Link>
+          )
+        }
+      />
+      <ZCardBody className='pt-2'>
+        {items.length === 0 && (
+          <div className='flex flex-1 flex-col items-center justify-center gap-2.5 py-8 text-center'>
+            <ZIconTile tone='neu'>
+              <Icons.zClock size={18} />
+            </ZIconTile>
+            <span className='text-[13px] font-semibold'>{t('activity.emptyTitle')}</span>
+            {emptyHint && (
+              <span className='text-z-muted max-w-[260px] text-[12px]'>{emptyHint}</span>
+            )}
+          </div>
+        )}
+        {items.map((item) => {
+          const row = toRow(item);
+          return (
+            <Link
+              key={row.id}
+              href={row.href}
+              className='border-z-line-soft text-z-fg flex gap-3 border-t py-3 first:border-t-0'
+            >
+              <ZIconTile tone={row.tone} size='sm'>
+                {row.icon}
+              </ZIconTile>
+              <span className='min-w-0 flex-1'>
+                <span className='block text-[13px] font-semibold'>{row.title}</span>
+                <span className='text-z-muted text-[11px]'>{row.description}</span>
+              </span>
+              <span className='text-z-muted text-[11px] whitespace-nowrap'>
+                {timeLabel(item.time)}
+              </span>
+            </Link>
+          );
+        })}
+      </ZCardBody>
+    </ZCard>
+  );
+}
