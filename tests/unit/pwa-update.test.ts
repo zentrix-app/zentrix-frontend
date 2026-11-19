@@ -133,16 +133,16 @@ describe('PWA Auto-Update & Shortcut System', () => {
   });
 
   it('manages service worker registration state correctly', () => {
-    let currentState: PwaUpdateState | null = null;
+    let currentState!: PwaUpdateState;
     const unsubscribe = subscribePwaUpdate((state) => {
       currentState = state;
     });
 
-    expect(currentState?.registration).toBeNull();
-    expect(currentState?.status).toBe('idle');
+    expect(currentState.registration).toBeNull();
+    expect(currentState.status).toBe('idle');
 
     setServiceWorkerRegistration(mockRegistration as ServiceWorkerRegistration);
-    expect(currentState?.registration).toBe(mockRegistration as ServiceWorkerRegistration);
+    expect(currentState.registration).toBe(mockRegistration as ServiceWorkerRegistration);
 
     unsubscribe();
   });
