@@ -9,8 +9,30 @@
   * {
     @apply border-border outline-ring/50;
   }
+
+  html {
+    @apply bg-background text-foreground;
+    background-color: #0a1117;
+    color-scheme: dark;
+    height: 100%;
+  }
+
   body {
     @apply bg-background text-foreground;
+    background-color: #0a1117;
+    min-height: 100dvh;
+    height: 100%;
+  }
+
+  /* Prevent browser autofill white streak/background flash on inputs in dark theme */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px #111c24 inset !important;
+    -webkit-text-fill-color: #eef5f8 !important;
+    caret-color: #eef5f8 !important;
+    transition: background-color 5000s ease-in-out 0s;
   }
 
   /* Global scrollbar styling to match ScrollArea */

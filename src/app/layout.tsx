@@ -35,7 +35,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0a1117'
+  themeColor: '#0a1117',
+  viewportFit: 'cover'
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -47,7 +48,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const messages = await getMessages();
 
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html
+      lang={locale}
+      className='bg-background text-foreground'
+      style={{ backgroundColor: '#0a1117', colorScheme: 'dark' }}
+      suppressHydrationWarning
+    >
       <head>
         {currentTenant.theme?.primaryColor && (
           <style
@@ -72,7 +78,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body
         className={cn(
-          'bg-background overflow-x-hidden overscroll-none font-sans antialiased',
+          'bg-background min-h-dvh overflow-x-hidden overscroll-none font-sans antialiased',
           fontVariables
         )}
       >
