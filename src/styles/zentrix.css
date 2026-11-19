@@ -112,6 +112,21 @@
   --z-av4: oklch(0.84 0.1 70);
   --z-av5-bg: oklch(0.75 0.12 15 / 0.16);
   --z-av5: oklch(0.84 0.1 15);
+
+  /* shadcn tokens follow the portal palette in dark mode */
+  --background: var(--z-bg);
+  --foreground: var(--z-fg);
+  --card: var(--z-surface);
+  --card-foreground: var(--z-fg);
+  --popover: var(--z-surface);
+  --popover-foreground: var(--z-fg);
+  --muted: var(--z-surface2);
+  --muted-foreground: var(--z-muted);
+  --border: var(--z-line);
+  --input: var(--z-line2);
+  /* Hover/focus surface of menus, selects and ghost buttons */
+  --accent: var(--z-hover);
+  --accent-foreground: var(--z-fg);
 }
 
 @theme inline {

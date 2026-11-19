@@ -16,7 +16,7 @@ import '../styles/globals.css';
 
 const META_THEME_COLORS = {
   light: '#ffffff',
-  dark: '#09090b'
+  dark: '#0a1117'
 };
 
 export const metadata: Metadata = {
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: META_THEME_COLORS.light
+  themeColor: META_THEME_COLORS.dark
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -53,17 +53,18 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const messages = await getMessages();
 
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html lang={locale} className='dark' suppressHydrationWarning>
       <head>
         {currentTenant.theme?.primaryColor && (
           <style
             dangerouslySetInnerHTML={{
               __html: `
-                :root {
+                :root, .dark {
                   --primary: ${currentTenant.theme.primaryColor};
                   --ring: ${currentTenant.theme.primaryColor};
                   --sidebar-primary: ${currentTenant.theme.primaryColor};
                   --sidebar-ring: ${currentTenant.theme.primaryColor};
+                  --z-primary: ${currentTenant.theme.primaryColor};
                   ${
                     currentTenant.theme.primaryForeground
                       ? `--primary-foreground: ${currentTenant.theme.primaryForeground}; --sidebar-primary-foreground: ${currentTenant.theme.primaryForeground};`
@@ -78,9 +79,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           dangerouslySetInnerHTML={{
             __html: `
               try {
-                // Set meta theme color
-                if (localStorage.theme === 'dark' || ((!('theme' in localStorage) || localStorage.theme === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '${META_THEME_COLORS.dark}')
+                var d = document.documentElement;
+                var t = localStorage.getItem('theme');
+                var isDark = t === 'dark' || (!t && true) || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                if (isDark) {
+                  d.classList.add('dark');
+                  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '${META_THEME_COLORS.dark}');
+                } else {
+                  d.classList.remove('dark');
+                  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '${META_THEME_COLORS.light}');
                 }
               } catch (_) {}
             `
