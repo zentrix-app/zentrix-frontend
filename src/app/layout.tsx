@@ -47,13 +47,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const messages = await getMessages();
 
   return (
-    <html lang={locale} className='dark' suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <head>
         {currentTenant.theme?.primaryColor && (
           <style
             dangerouslySetInnerHTML={{
               __html: `
-                :root, .dark {
+                :root {
                   --primary: ${currentTenant.theme.primaryColor};
                   --ring: ${currentTenant.theme.primaryColor};
                   --sidebar-primary: ${currentTenant.theme.primaryColor};
@@ -69,11 +69,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             }}
           />
         )}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{localStorage.removeItem('theme')}catch(_){}`
-          }}
-        />
       </head>
       <body
         className={cn(
