@@ -158,7 +158,7 @@ export function AccountCard({ persona, roleLabel, exchange }: AccountCardProps) 
                 Ctrl+Shift+U
               </span>
             </div>
-            <PwaUpdateButton size='sm' variant='ghost' />
+            <PwaUpdateButton size='sm' variant='ghost' alwaysShow />
           </div>
         )}
         <ZButton className='w-full' onClick={() => void signOut()}>

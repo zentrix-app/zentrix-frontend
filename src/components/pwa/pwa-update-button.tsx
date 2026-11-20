@@ -11,15 +11,27 @@ interface PwaUpdateButtonProps {
   variant?: 'default' | 'outline' | 'ghost' | 'secondary';
   size?: 'default' | 'sm' | 'lg' | 'icon';
   showLabel?: boolean;
+  /**
+   * When true, shows a manual check button even when no update is waiting.
+   * When false (default), returns null if no update is available so it stays hidden.
+   */
+  alwaysShow?: boolean;
+  /**
+   * Optional override for PWA mode detection (useful for testing or custom environments).
+   */
+  isPwaMode?: boolean;
 }
 
 export function PwaUpdateButton({
   className,
   variant = 'outline',
   size = 'sm',
-  showLabel = true
+  showLabel = true,
+  alwaysShow = false,
+  isPwaMode: propIsPwa
 }: PwaUpdateButtonProps) {
-  const isPwaMode = useIsPwa();
+  const detectedPwa = useIsPwa();
+  const isPwaMode = propIsPwa ?? detectedPwa;
   const { isUpdateAvailable, isChecking, checkUpdate, applyUpdate } = usePwaUpdate();
 
   // ONLY render when running as an installed PWA (Standalone mode)
@@ -48,6 +60,11 @@ export function PwaUpdateButton({
         {showLabel && <span>Cập nhật ngay</span>}
       </Button>
     );
+  }
+
+  // If no update is available and not forced to show -> disappear completely (keeps Header clean)
+  if (!alwaysShow) {
+    return null;
   }
 
   return (

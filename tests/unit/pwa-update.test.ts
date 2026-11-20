@@ -1,3 +1,5 @@
+import React from 'react';
+import ReactDOMServer from 'react-dom/server';
 import { describe, expect, it, mock, beforeEach, afterEach } from 'bun:test';
 import {
   setServiceWorkerRegistration,
@@ -9,6 +11,7 @@ import {
   isPwa,
   type PwaUpdateState
 } from '@/lib/pwa-update';
+import { PwaUpdateButton } from '@/components/pwa/pwa-update-button';
 
 describe('PWA Auto-Update & Shortcut System', () => {
   let mockPostMessage: ReturnType<typeof mock>;
@@ -281,5 +284,56 @@ describe('PWA Auto-Update & Shortcut System', () => {
       shiftKey: true
     });
     expect(triggered).toBe(true);
+  });
+
+  it('PwaUpdateButton: renders null in web browser mode', () => {
+    isStandaloneMode = false;
+    const html = ReactDOMServer.renderToString(
+      React.createElement(PwaUpdateButton, { alwaysShow: true, isPwaMode: false })
+    );
+    expect(html).toBe('');
+  });
+
+  it('PwaUpdateButton: renders null when up-to-date and alwaysShow is false (Header behavior)', () => {
+    isStandaloneMode = true;
+    setServiceWorkerRegistration({
+      ...(mockRegistration as Record<string, unknown>),
+      waiting: null
+    } as unknown as ServiceWorkerRegistration);
+
+    const html = ReactDOMServer.renderToString(
+      React.createElement(PwaUpdateButton, { alwaysShow: false, isPwaMode: true })
+    );
+    expect(html).toBe('');
+  });
+
+  it('PwaUpdateButton: renders update alert button when update is available', () => {
+    isStandaloneMode = true;
+    setServiceWorkerRegistration({
+      ...(mockRegistration as Record<string, unknown>),
+      waiting: {
+        state: 'installed',
+        postMessage: mockPostMessage
+      }
+    } as unknown as ServiceWorkerRegistration);
+
+    const html = ReactDOMServer.renderToString(
+      React.createElement(PwaUpdateButton, { alwaysShow: false, isPwaMode: true })
+    );
+    expect(html).toContain('Cập nhật ngay');
+  });
+
+  it('PwaUpdateButton: renders manual check button when alwaysShow is true (Settings behavior)', () => {
+    isStandaloneMode = true;
+    setServiceWorkerRegistration({
+      ...(mockRegistration as Record<string, unknown>),
+      waiting: null
+    } as unknown as ServiceWorkerRegistration);
+
+    const html = ReactDOMServer.renderToString(
+      React.createElement(PwaUpdateButton, { alwaysShow: true, isPwaMode: true })
+    );
+    expect(html).toContain('Cập nhật');
+    expect(html).not.toContain('Cập nhật ngay');
   });
 });
