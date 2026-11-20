@@ -1,54 +1,66 @@
-import type { BranchOverview, BranchTrader } from '../api/types';
+import type { BranchOverview, BranchTrader, NetworkTrader } from '../api/types';
+import { lanAgent, PAID_PER_LOT } from './mock';
 
-function trader(
-  id: string,
-  name: string,
-  initials: string,
-  tone: BranchTrader['tone'],
-  lots: number,
-  branchReceived: number,
-  traderReceived: number,
-  youKeep: number,
-  extra: Partial<Pick<BranchTrader, 'isNew' | 'tradeId'>> = {}
-): BranchTrader {
+// Only this trader has a mock trade detail page
+const TRADE_LINKED_ID = 't-hung';
+
+function toCents(value: number): number {
+  return Math.round(value * 100);
+}
+
+// Same people and numbers the F0 sees under Lan, seen from Lan's side
+function toBranchTrader(trader: NetworkTrader, r1: number): BranchTrader {
+  const branchReceived = toCents((trader.lots * PAID_PER_LOT * r1) / 100);
+  const traderReceived = toCents(trader.received);
   return {
-    id,
-    name,
-    initials,
-    tone,
-    lots,
-    branchReceived,
-    traderReceived,
-    youKeep,
-    hasTrades: lots > 0,
-    isNew: extra.isNew ?? false,
-    tradeId: extra.tradeId ?? null
+    id: trader.id,
+    name: trader.name,
+    initials: trader.initials,
+    tone: trader.tone,
+    lots: trader.lots,
+    branchReceived: branchReceived / 100,
+    traderReceived: traderReceived / 100,
+    youKeep: (branchReceived - traderReceived) / 100,
+    hasTrades: trader.lots > 0,
+    isNew: trader.isNew,
+    tradeId: trader.id === TRADE_LINKED_ID ? trader.tradeId : null,
+    email: trader.email,
+    account: trader.account
   };
 }
+
+function sum(traders: BranchTrader[], pick: (trader: BranchTrader) => number): number {
+  return traders.reduce((total, trader) => total + toCents(pick(trader)), 0) / 100;
+}
+
+const traders = lanAgent.traders.map((trader) => toBranchTrader(trader, lanAgent.r1 ?? 0));
+const monthLots = sum(traders, (trader) => trader.lots);
+const branchReceived = sum(traders, (trader) => trader.branchReceived);
+const youKeep = sum(traders, (trader) => trader.youKeep);
 
 // F1 Trần Thị Lan on Exness, November
 export const branchMock: BranchOverview = {
   stats: {
-    traders: 42,
-    activeTraders: 39,
-    monthLots: 612.4,
-    branchReceived: 3429.44,
-    youKeep: 2057.66
+    traders: traders.length,
+    activeTraders: traders.filter((trader) => trader.hasTrades).length,
+    monthLots,
+    branchReceived,
+    youKeep
   },
-  traders: [
-    trader('t-hung', 'Lê Văn Hùng', 'VH', 3, 138, 772.8, 309.12, 463.68, { tradeId: '88812345' }),
-    trader('t-ha', 'Đặng Thu Hà', 'TH', 4, 64.2, 359.52, 143.81, 215.71),
-    trader('t-phuc', 'Trương Văn Phúc', 'VP', 5, 48, 268.8, 107.52, 161.28),
-    trader('t-ngoc', 'Tôn Nữ Hoàng Bảo Ngọc', 'BN', 1, 22.8, 127.68, 51.07, 76.61),
-    trader('t-trang', 'Lý Thị Thu Trang', 'TT', 2, 12.3, 68.88, 27.55, 41.33),
-    trader('t-duyen', 'Phan Thị Mỹ Duyên', 'MD', 4, 0, 0, 0, 0, { isNew: true })
-  ],
-  r2: 40,
+  root: {
+    initials: lanAgent.initials,
+    code: lanAgent.code,
+    lots: monthLots,
+    branchReceived,
+    youKeep
+  },
+  traders,
+  r2: lanAgent.r2,
   draftR2: 45,
   r2Presets: [35, 40, 45, 50],
   history: [{ rate: 40, from: '2026-10-03', to: null }],
   referral: {
-    code: 'LAN2025',
+    code: lanAgent.code,
     linkedThisMonth: 3
   }
 };

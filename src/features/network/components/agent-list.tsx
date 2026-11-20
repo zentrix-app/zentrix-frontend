@@ -7,12 +7,11 @@ import { formatR1 } from '../lib/format';
 
 interface AgentListProps {
   agents: F1Agent[];
-  hiddenCount: number;
   selectedId: string;
   onSelect: (id: string) => void;
 }
 
-export function AgentList({ agents, hiddenCount, selectedId, onSelect }: AgentListProps) {
+export function AgentList({ agents, selectedId, onSelect }: AgentListProps) {
   const t = useTranslations('network.list');
 
   return (
@@ -58,11 +57,6 @@ export function AgentList({ agents, hiddenCount, selectedId, onSelect }: AgentLi
           })}
         </tbody>
       </ZTable>
-      {hiddenCount > 0 && (
-        <div className='border-z-line-soft text-z-muted border-t px-6 pt-3 text-[12px]'>
-          {t('more', { count: hiddenCount })}
-        </div>
-      )}
     </div>
   );
 }

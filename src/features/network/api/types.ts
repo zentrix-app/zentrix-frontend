@@ -23,6 +23,22 @@ export interface NetworkTrader {
   received: number;
   isNew: boolean;
   tradeId: string;
+  email: string;
+  // Exchange trading account number
+  account: string;
+}
+
+// Trader under the F0's exchange account without an F1 code; the F0 keeps 100%
+export interface UnlinkedTrader {
+  id: string;
+  name: string;
+  initials: string;
+  tone: NetworkAvatarTone;
+  lots: number;
+  youKeep: number;
+  isNew: boolean;
+  email: string;
+  account: string;
 }
 
 export interface R1HistoryEntry {
@@ -39,6 +55,7 @@ export interface F1Agent {
   initials: string;
   tone: NetworkAvatarTone;
   code: string;
+  email: string;
   joinedAt: string;
   lots: number;
   // Active R1 share in percent; null when no deal is set yet
@@ -58,7 +75,7 @@ export interface NetworkOverview {
   stats: NetworkStats;
   root: NetworkRoot;
   agents: F1Agent[];
-  hiddenAgentCount: number;
+  unlinked: UnlinkedTrader[];
   r1Presets: number[];
   defaultAgentId: string;
 }
@@ -86,6 +103,17 @@ export interface BranchTrader {
   isNew: boolean;
   // Trade detail link target; null when there is no trade to open
   tradeId: string | null;
+  email: string;
+  account: string;
+}
+
+// Tree root of the F1 view: the F1 themself
+export interface BranchRoot {
+  initials: string;
+  code: string;
+  lots: number;
+  branchReceived: number;
+  youKeep: number;
 }
 
 export type R2HistoryEntry = R1HistoryEntry;
@@ -97,6 +125,7 @@ export interface BranchReferral {
 
 export interface BranchOverview {
   stats: BranchStats;
+  root: BranchRoot;
   traders: BranchTrader[];
   // Active R2 share in percent, common to every F2
   r2: number;
