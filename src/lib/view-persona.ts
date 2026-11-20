@@ -1,10 +1,29 @@
 // Which role the portal UI renders as; UI-only until views are wired to the real tier
-export type ViewPersona = 'f0' | 'f1' | 'f2' | 'f2-unlinked';
-export type PersonaTier = 'F0' | 'F1' | 'F2';
+export enum ViewPersonaEnum {
+  F0 = 'f0',
+  F1 = 'f1',
+  F2 = 'f2',
+  F2_UNLINKED = 'f2-unlinked'
+}
+export type ViewPersona = ViewPersonaEnum | 'f0' | 'f1' | 'f2' | 'f2-unlinked';
+export const ViewPersona = ViewPersonaEnum;
+
+export enum PersonaTierEnum {
+  F0 = 'F0',
+  F1 = 'F1',
+  F2 = 'F2'
+}
+export type PersonaTier = PersonaTierEnum | 'F0' | 'F1' | 'F2';
+export const PersonaTier = PersonaTierEnum;
 
 export const VIEW_PERSONA_COOKIE = 'zentrix_view_persona';
-export const VIEW_PERSONAS: ViewPersona[] = ['f0', 'f1', 'f2', 'f2-unlinked'];
-export const DEFAULT_VIEW_PERSONA: ViewPersona = 'f0';
+export const VIEW_PERSONAS: ViewPersona[] = [
+  ViewPersona.F0,
+  ViewPersona.F1,
+  ViewPersona.F2,
+  ViewPersona.F2_UNLINKED
+];
+export const DEFAULT_VIEW_PERSONA: ViewPersona = ViewPersona.F0;
 
 // Role preview switcher is hidden in production builds unless explicitly enabled
 export const ROLE_PREVIEW_ENABLED =

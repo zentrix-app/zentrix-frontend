@@ -93,7 +93,8 @@ export default function AppSidebar({ persona }: AppSidebarProps) {
 
   const renderItem = (item: NavItem) => {
     const Icon = item.icon ? Icons[item.icon] : Icons.zOverview;
-    const title = label(item.titleKeyByTier?.[tier] ?? item.titleKey, item.title);
+    const tierKey = (item.titleKeyByTier as Record<string, string | undefined> | undefined)?.[tier];
+    const title = label(tierKey ?? item.titleKey, item.title);
 
     const active = isActivePath(pathname, item.url);
     return (

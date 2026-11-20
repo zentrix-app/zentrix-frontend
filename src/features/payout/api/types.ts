@@ -1,4 +1,11 @@
-export type PayoutStatus = 'REQUESTED' | 'BROADCAST' | 'CONFIRMED' | 'FAILED';
+export enum PayoutStatusEnum {
+  REQUESTED = 'REQUESTED',
+  BROADCAST = 'BROADCAST',
+  CONFIRMED = 'CONFIRMED',
+  FAILED = 'FAILED'
+}
+export type PayoutStatus = PayoutStatusEnum | 'REQUESTED' | 'BROADCAST' | 'CONFIRMED' | 'FAILED';
+export const PayoutStatus = PayoutStatusEnum;
 
 export interface PayoutDetailDto {
   withdrawalId: string;

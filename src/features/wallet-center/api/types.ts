@@ -14,9 +14,27 @@ export interface PayoutWallet {
   verified: boolean;
 }
 
-export type WithdrawalStepKey = 'created' | 'broadcast' | 'confirming' | 'completed';
+export enum WithdrawalStepKeyEnum {
+  CREATED = 'created',
+  BROADCAST = 'broadcast',
+  CONFIRMING = 'confirming',
+  COMPLETED = 'completed'
+}
+export type WithdrawalStepKey =
+  | WithdrawalStepKeyEnum
+  | 'created'
+  | 'broadcast'
+  | 'confirming'
+  | 'completed';
+export const WithdrawalStepKey = WithdrawalStepKeyEnum;
 
-export type WithdrawalStepState = 'done' | 'active' | 'pending';
+export enum WithdrawalStepStateEnum {
+  DONE = 'done',
+  ACTIVE = 'active',
+  PENDING = 'pending'
+}
+export type WithdrawalStepState = WithdrawalStepStateEnum | 'done' | 'active' | 'pending';
+export const WithdrawalStepState = WithdrawalStepStateEnum;
 
 export interface WithdrawalStep {
   key: WithdrawalStepKey;
@@ -39,7 +57,19 @@ export interface RunningWithdrawal {
   steps: WithdrawalStep[];
 }
 
-export type WithdrawalStatus = 'confirming' | 'success' | 'failedRefunded' | 'failedBeforeSend';
+export enum WithdrawalStatusEnum {
+  CONFIRMING = 'confirming',
+  SUCCESS = 'success',
+  FAILED_REFUNDED = 'failedRefunded',
+  FAILED_BEFORE_SEND = 'failedBeforeSend'
+}
+export type WithdrawalStatus =
+  | WithdrawalStatusEnum
+  | 'confirming'
+  | 'success'
+  | 'failedRefunded'
+  | 'failedBeforeSend';
+export const WithdrawalStatus = WithdrawalStatusEnum;
 
 export interface WithdrawalRecord {
   code: string;
@@ -61,7 +91,13 @@ export interface WalletClawback {
 }
 
 // Why the form cannot create a withdrawal right now
-export type WithdrawLock = 'negative' | 'noWallet' | 'unlinked';
+export enum WithdrawLockEnum {
+  NEGATIVE = 'negative',
+  NO_WALLET = 'noWallet',
+  UNLINKED = 'unlinked'
+}
+export type WithdrawLock = WithdrawLockEnum | 'negative' | 'noWallet' | 'unlinked';
+export const WithdrawLock = WithdrawLockEnum;
 
 export interface WalletCenterData {
   balances: WalletBalances;
@@ -106,7 +142,19 @@ export interface CreatePayoutWalletPayload {
   isDefault?: boolean;
 }
 
-export type WithdrawalDtoStatus = 'REQUESTED' | 'BROADCAST' | 'CONFIRMED' | 'FAILED';
+export enum WithdrawalDtoStatusEnum {
+  REQUESTED = 'REQUESTED',
+  BROADCAST = 'BROADCAST',
+  CONFIRMED = 'CONFIRMED',
+  FAILED = 'FAILED'
+}
+export type WithdrawalDtoStatus =
+  | WithdrawalDtoStatusEnum
+  | 'REQUESTED'
+  | 'BROADCAST'
+  | 'CONFIRMED'
+  | 'FAILED';
+export const WithdrawalDtoStatus = WithdrawalDtoStatusEnum;
 
 export interface WithdrawalRecordDto {
   id: string;

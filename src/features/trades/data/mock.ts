@@ -122,7 +122,7 @@ export function getMockTrade(ticket: string, persona: ViewPersona = 'f0'): Trade
   const trade = MOCK_TRADES[ticket];
   if (!trade) return null;
   if (persona === 'f0') return trade;
-  const selfId = PERSONA_RECIPIENT[persona];
+  const selfId = (PERSONA_RECIPIENT as Record<string, string | undefined>)[persona];
   if (!selfId) return null;
   return persona === 'f1' ? toBranchView(trade, selfId) : toOwnView(trade, selfId);
 }

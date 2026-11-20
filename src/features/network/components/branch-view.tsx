@@ -32,7 +32,12 @@ export function BranchView({ data }: BranchViewProps) {
   const [history, setHistory] = React.useState(data.history);
   // Nothing is selected by default; ids outside this branch are ignored
   const [{ node }, setParams] = useNetworkParams('');
-  const selected = data.traders.find((tr) => tr.id === node);
+
+  const traderMap = React.useMemo(() => {
+    return new Map(data.traders.map((tr) => [tr.id, tr]));
+  }, [data.traders]);
+
+  const selected = traderMap.get(node);
 
   function handleSelect(id: string | null): void {
     void setParams({ node: id ?? '' });

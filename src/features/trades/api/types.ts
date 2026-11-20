@@ -1,14 +1,32 @@
-export type TradeStatus = 'settled' | 'partialClawback' | 'fullClawback';
+export enum TradeStatusEnum {
+  SETTLED = 'settled',
+  PARTIAL_CLAWBACK = 'partialClawback',
+  FULL_CLAWBACK = 'fullClawback'
+}
+export type TradeStatus = TradeStatusEnum | 'settled' | 'partialClawback' | 'fullClawback';
+export const TradeStatus = TradeStatusEnum;
 
 export type ClawbackReason = 'scalping';
 
 // self = the signed-in user; trader = the account that placed the trade
-export type RecipientRole = 'self' | 'agent' | 'trader';
+export enum RecipientRoleEnum {
+  SELF = 'self',
+  AGENT = 'agent',
+  TRADER = 'trader'
+}
+export type RecipientRole = RecipientRoleEnum | 'self' | 'agent' | 'trader';
+export const RecipientRole = RecipientRoleEnum;
 
 export type AvatarTone = 1 | 2 | 3 | 4 | 5;
 
 // Which slice of the trade the viewer may see: F0 whole payout, F1 own branch, F2 own rebate
-export type TradeScope = 'exchange' | 'branch' | 'own';
+export enum TradeScopeEnum {
+  EXCHANGE = 'exchange',
+  BRANCH = 'branch',
+  OWN = 'own'
+}
+export type TradeScope = TradeScopeEnum | 'exchange' | 'branch' | 'own';
+export const TradeScope = TradeScopeEnum;
 
 export interface TradeRecipient {
   id: string;

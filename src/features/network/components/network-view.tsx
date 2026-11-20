@@ -42,14 +42,6 @@ function applyR1(agent: F1Agent, rate: number): F1Agent {
   };
 }
 
-// The F1 behind a node: the agent itself, or the branch owner of an F2
-function agentOf(agents: F1Agent[], nodeId: string): F1Agent | undefined {
-  return (
-    agents.find((agent) => agent.id === nodeId) ??
-    agents.find((agent) => agent.traders.some((tr) => tr.id === nodeId))
-  );
-}
-
 export function NetworkView({ data }: NetworkViewProps) {
   const t = useTranslations('network.tree');
   const [agents, setAgents] = React.useState(data.agents);
@@ -60,8 +52,24 @@ export function NetworkView({ data }: NetworkViewProps) {
     [data.root, agents, data.unlinked]
   );
 
-  const selected = agentOf(agents, node);
-  const unlinkedTrader = data.unlinked.find((tr) => tr.id === node);
+  // Map index for O(1) lookup: agentId -> F1Agent, traderId -> owner F1Agent
+  const agentMap = React.useMemo(() => {
+    const map = new Map<string, F1Agent>();
+    for (const agent of agents) {
+      map.set(agent.id, agent);
+      for (const trader of agent.traders) {
+        map.set(trader.id, agent);
+      }
+    }
+    return map;
+  }, [agents]);
+
+  const unlinkedMap = React.useMemo(() => {
+    return new Map(data.unlinked.map((tr) => [tr.id, tr]));
+  }, [data.unlinked]);
+
+  const selected = agentMap.get(node);
+  const unlinkedTrader = unlinkedMap.get(node);
 
   function handleSelect(id: string | null): void {
     // Empty string keeps "nothing selected" distinct from the default F1
