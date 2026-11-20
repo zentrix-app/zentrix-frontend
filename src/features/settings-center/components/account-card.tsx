@@ -24,6 +24,7 @@ import { ROUTES } from '@/config/routes';
 import { useAppAuth } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 import { PwaUpdateButton } from '@/components/pwa/pwa-update-button';
+import { useIsPwa } from '@/lib/pwa-update';
 
 interface AccountCardProps {
   persona: ShellPersona;
@@ -35,6 +36,7 @@ export function AccountCard({ persona, roleLabel, exchange }: AccountCardProps) 
   const t = useTranslations('settingsCenter.account');
   const router = useRouter();
   const locale = useLocale() as Locale;
+  const isPwaMode = useIsPwa();
   const [isPending, startTransition] = React.useTransition();
   const { signOut } = useAppAuth();
   const { referral } = persona;
@@ -148,15 +150,17 @@ export function AccountCard({ persona, roleLabel, exchange }: AccountCardProps) 
             </div>
           )}
         </div>
-        <div className='border-z-line flex items-center justify-between border-t pt-2 text-[12px]'>
-          <div className='text-z-muted flex items-center gap-1.5'>
-            <span>v1.0.0</span>
-            <span className='bg-z-surface2 text-z-ph border-z-line rounded border px-1.5 py-0.5 text-[10px]'>
-              Ctrl+Shift+U
-            </span>
+        {isPwaMode && (
+          <div className='border-z-line flex items-center justify-between border-t pt-2 text-[12px]'>
+            <div className='text-z-muted flex items-center gap-1.5'>
+              <span>v1.0.0</span>
+              <span className='bg-z-surface2 text-z-ph border-z-line rounded border px-1.5 py-0.5 text-[10px]'>
+                Ctrl+Shift+U
+              </span>
+            </div>
+            <PwaUpdateButton size='sm' variant='ghost' />
           </div>
-          <PwaUpdateButton size='sm' variant='ghost' />
-        </div>
+        )}
         <ZButton className='w-full' onClick={() => void signOut()}>
           <Icons.logout size={16} /> {t('signOut')}
         </ZButton>

@@ -6,6 +6,7 @@ import {
   checkForAppUpdate,
   setupPwaUpdateListeners,
   subscribePwaUpdate,
+  isPwa,
   type PwaUpdateState
 } from '@/lib/pwa-update';
 
@@ -13,6 +14,7 @@ describe('PWA Auto-Update & Shortcut System', () => {
   let mockPostMessage: ReturnType<typeof mock>;
   let mockUpdate: ReturnType<typeof mock>;
   let mockRegistration: unknown;
+  let isStandaloneMode: boolean;
   let mockWindow: {
     addEventListener: ReturnType<typeof mock>;
     removeEventListener: ReturnType<typeof mock>;
@@ -23,9 +25,11 @@ describe('PWA Auto-Update & Shortcut System', () => {
       shiftKey?: boolean;
     }) => void;
     location: { reload: ReturnType<typeof mock> };
+    matchMedia: ReturnType<typeof mock>;
   };
   let mockDocument: {
     visibilityState: string;
+    referrer: string;
     addEventListener: ReturnType<typeof mock>;
     removeEventListener: ReturnType<typeof mock>;
   };
@@ -36,6 +40,7 @@ describe('PWA Auto-Update & Shortcut System', () => {
   beforeEach(() => {
     mockPostMessage = mock(() => {});
     mockUpdate = mock(async () => {});
+    isStandaloneMode = true;
 
     mockRegistration = {
       update: mockUpdate,
@@ -76,11 +81,18 @@ describe('PWA Auto-Update & Shortcut System', () => {
       },
       location: {
         reload: mock(() => {})
-      }
+      },
+      matchMedia: mock((query: string) => ({
+        matches: isStandaloneMode && query.includes('display-mode: standalone'),
+        media: query,
+        addEventListener: mock(() => {}),
+        removeEventListener: mock(() => {})
+      }))
     };
 
     mockDocument = {
       visibilityState: 'visible',
+      referrer: '',
       addEventListener: mock((_event: string, _cb: unknown) => {}),
       removeEventListener: mock((_event: string, _cb: unknown) => {})
     };
@@ -132,17 +144,25 @@ describe('PWA Auto-Update & Shortcut System', () => {
     }
   });
 
+  it('correctly detects PWA standalone mode vs normal web browser', () => {
+    isStandaloneMode = true;
+    expect(isPwa()).toBe(true);
+
+    isStandaloneMode = false;
+    expect(isPwa()).toBe(false);
+  });
+
   it('manages service worker registration state correctly', () => {
-    let currentState!: PwaUpdateState;
+    const captured: { state: PwaUpdateState | null } = { state: null };
     const unsubscribe = subscribePwaUpdate((state) => {
-      currentState = state;
+      captured.state = state;
     });
 
-    expect(currentState.registration).toBeNull();
-    expect(currentState.status).toBe('idle');
+    expect(captured.state?.registration).toBeNull();
+    expect(captured.state?.status).toBe('idle');
 
     setServiceWorkerRegistration(mockRegistration as ServiceWorkerRegistration);
-    expect(currentState.registration).toBe(mockRegistration as ServiceWorkerRegistration);
+    expect(captured.state?.registration).toBe(mockRegistration as ServiceWorkerRegistration);
 
     unsubscribe();
   });
@@ -178,7 +198,8 @@ describe('PWA Auto-Update & Shortcut System', () => {
     expect(mockPostMessage).toHaveBeenCalledWith({ type: 'SKIP_WAITING' });
   });
 
-  it('checkForAppUpdate triggers registration.update()', async () => {
+  it('checkForAppUpdate triggers registration.update() in PWA mode', async () => {
+    isStandaloneMode = true;
     const cleanReg = {
       ...(mockRegistration as Record<string, unknown>),
       waiting: null
@@ -190,7 +211,20 @@ describe('PWA Auto-Update & Shortcut System', () => {
     expect(result).toBe(false); // No update waiting
   });
 
-  it('checkForAppUpdate returns true if waiting worker exists', async () => {
+  it('checkForAppUpdate skips manual notification on normal web browser tab', async () => {
+    isStandaloneMode = false;
+    const cleanReg = {
+      ...(mockRegistration as Record<string, unknown>),
+      waiting: null
+    } as unknown as ServiceWorkerRegistration;
+    setServiceWorkerRegistration(cleanReg);
+
+    const result = await checkForAppUpdate({ showFeedbackIfLatest: true });
+    expect(result).toBe(false);
+  });
+
+  it('checkForAppUpdate returns true if waiting worker exists in PWA mode', async () => {
+    isStandaloneMode = true;
     const regWithWaiting = {
       ...(mockRegistration as Record<string, unknown>),
       waiting: {
@@ -212,11 +246,12 @@ describe('PWA Auto-Update & Shortcut System', () => {
     expect(mockWindow.removeEventListener).toHaveBeenCalled();
   });
 
-  it('responds to Ctrl+Shift+U keyboard shortcut', () => {
+  it('responds to Ctrl+Shift+U keyboard shortcut only in PWA mode', () => {
     let triggered = false;
     const handler = (e: unknown) => {
       const event = e as KeyboardEvent;
       if (
+        isPwa() &&
         (event.ctrlKey || event.metaKey) &&
         event.shiftKey &&
         (event.key === 'U' || event.key === 'u')
@@ -227,14 +262,24 @@ describe('PWA Auto-Update & Shortcut System', () => {
 
     mockWindow.addEventListener('keydown', handler as (event: unknown) => void);
 
-    // Simulate Ctrl+Shift+U
+    // 1. In regular web mode, shortcut should NOT trigger
+    isStandaloneMode = false;
     mockWindow.dispatchEvent({
       type: 'keydown',
       key: 'u',
       ctrlKey: true,
       shiftKey: true
     });
+    expect(triggered).toBe(false);
 
+    // 2. In PWA standalone mode, shortcut triggers
+    isStandaloneMode = true;
+    mockWindow.dispatchEvent({
+      type: 'keydown',
+      key: 'u',
+      ctrlKey: true,
+      shiftKey: true
+    });
     expect(triggered).toBe(true);
   });
 });

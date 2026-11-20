@@ -59,7 +59,36 @@ export function applyAppUpdate(): void {
   }
 }
 
+export function isPwa(): boolean {
+  if (typeof window === 'undefined') return false;
+  return (
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia('(display-mode: window-controls-overlay)').matches ||
+    window.matchMedia('(display-mode: minimal-ui)').matches ||
+    (navigator as unknown as { standalone?: boolean }).standalone === true ||
+    document.referrer.startsWith('android-app://')
+  );
+}
+
+export function useIsPwa(): boolean {
+  const [isClientPwa, setIsClientPwa] = React.useState(false);
+
+  React.useEffect(() => {
+    setIsClientPwa(isPwa());
+
+    const mql = window.matchMedia('(display-mode: standalone)');
+    const onChange = () => setIsClientPwa(isPwa());
+    mql.addEventListener('change', onChange);
+    return () => mql.removeEventListener('change', onChange);
+  }, []);
+
+  return isClientPwa;
+}
+
 export function showUpdatePrompt(): void {
+  // Only display PWA update prompt when running as an installed PWA
+  if (!isPwa()) return;
+
   toast.info('Đã có bản cập nhật mới!', {
     id: 'pwa-update-available',
     description: 'Nhấn "Cập nhật ngay" hoặc bấm Ctrl+Shift+U để tải phiên bản mới nhất.',
@@ -81,6 +110,12 @@ export async function checkForAppUpdate(options?: {
     if (showFeedbackIfLatest && !silent) {
       toast.info('Trình duyệt hiện tại không hỗ trợ Service Worker.');
     }
+    return false;
+  }
+
+  // PWA update mechanism is only applicable when running as an installed PWA
+  if (!isPwa() && showFeedbackIfLatest && !silent) {
+    toast.info('Tính năng kiểm tra cập nhật chỉ áp dụng khi sử dụng ứng dụng PWA đã cài đặt.');
     return false;
   }
 
@@ -191,36 +226,43 @@ export function setupPwaUpdateListeners(
   };
   navigator.serviceWorker?.addEventListener('controllerchange', onControllerChange);
 
-  // 2. Periodic update check (every 15 minutes)
+  // 2. Periodic update check (every 15 minutes) - Only in PWA mode
   const interval = setInterval(
     () => {
-      void checkForAppUpdate({ silent: true });
+      if (isPwa()) {
+        void checkForAppUpdate({ silent: true });
+      }
     },
     15 * 60 * 1000
   );
 
-  // 3. Check when returning to the tab / PWA (visibility change)
+  // 3. Check when returning to the tab / PWA (visibility change) - Only in PWA mode
   const onVisibilityChange = () => {
-    if (document.visibilityState === 'visible') {
+    if (document.visibilityState === 'visible' && isPwa()) {
       void checkForAppUpdate({ silent: true });
     }
   };
   document.addEventListener('visibilitychange', onVisibilityChange);
 
-  // 4. Check on window focus
+  // 4. Check on window focus - Only in PWA mode
   const onFocus = () => {
-    void checkForAppUpdate({ silent: true });
+    if (isPwa()) {
+      void checkForAppUpdate({ silent: true });
+    }
   };
   window.addEventListener('focus', onFocus);
 
-  // 5. Check when coming back online
+  // 5. Check when coming back online - Only in PWA mode
   const onOnline = () => {
-    void checkForAppUpdate({ silent: true });
+    if (isPwa()) {
+      void checkForAppUpdate({ silent: true });
+    }
   };
   window.addEventListener('online', onOnline);
 
-  // 6. Global keyboard shortcut: Ctrl+Shift+U (or Cmd+Shift+U on Mac)
+  // 6. Global keyboard shortcut: Ctrl+Shift+U (or Cmd+Shift+U on Mac) - Only in PWA mode
   const onKeyDown = (e: KeyboardEvent) => {
+    if (!isPwa()) return;
     if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'U' || e.key === 'u')) {
       e.preventDefault();
       void checkForAppUpdate({ showFeedbackIfLatest: true });

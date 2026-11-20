@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Icons } from '@/components/icons';
-import { usePwaUpdate } from '@/lib/pwa-update';
+import { useIsPwa, usePwaUpdate } from '@/lib/pwa-update';
 import { cn } from '@/lib/utils';
 
 interface PwaUpdateButtonProps {
@@ -19,7 +19,14 @@ export function PwaUpdateButton({
   size = 'sm',
   showLabel = true
 }: PwaUpdateButtonProps) {
+  const isPwaMode = useIsPwa();
   const { isUpdateAvailable, isChecking, checkUpdate, applyUpdate } = usePwaUpdate();
+
+  // ONLY render when running as an installed PWA (Standalone mode)
+  // On regular web browsers, users reload via browser and do not have/need PWA update buttons
+  if (!isPwaMode) {
+    return null;
+  }
 
   if (isUpdateAvailable) {
     return (
