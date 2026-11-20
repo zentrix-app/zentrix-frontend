@@ -12,6 +12,16 @@ interface TxHashLinkProps {
   className?: string;
 }
 
+const CHAIN_EXPLORER_MAP: Record<
+  'ethereum' | 'bsc' | 'arbitrum' | 'polygon',
+  (hash: string) => string
+> = {
+  ethereum: (txHash) => `https://etherscan.io/tx/${txHash}`,
+  arbitrum: (txHash) => `https://arbiscan.io/tx/${txHash}`,
+  polygon: (txHash) => `https://polygonscan.com/tx/${txHash}`,
+  bsc: (txHash) => `https://bscscan.com/tx/${txHash}`
+};
+
 export function TxHashLink({ hash, chain = 'bsc', className }: TxHashLinkProps) {
   const t = useTranslations('wallet.txHash');
 
@@ -20,20 +30,8 @@ export function TxHashLink({ hash, chain = 'bsc', className }: TxHashLinkProps) 
   }
 
   const truncated = `${hash.slice(0, 6)}...${hash.slice(-4)}`;
-
-  const getExplorerUrl = (txHash: string) => {
-    switch (chain) {
-      case 'ethereum':
-        return `https://etherscan.io/tx/${txHash}`;
-      case 'arbitrum':
-        return `https://arbiscan.io/tx/${txHash}`;
-      case 'polygon':
-        return `https://polygonscan.com/tx/${txHash}`;
-      case 'bsc':
-      default:
-        return `https://bscscan.com/tx/${txHash}`;
-    }
-  };
+  const getExplorerUrl = (txHash: string) =>
+    (CHAIN_EXPLORER_MAP[chain] ?? CHAIN_EXPLORER_MAP.bsc)(txHash);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(hash);

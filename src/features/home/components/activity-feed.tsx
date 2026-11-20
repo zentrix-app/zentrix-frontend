@@ -29,98 +29,107 @@ interface ActivityRow {
   href: string;
 }
 
+type TranslationFn = Awaited<ReturnType<typeof getTranslations>>;
+
+const ACTIVITY_ROW_BUILDERS = {
+  commission: (
+    item: Extract<ActivityItem, { kind: 'commission' }>,
+    t: TranslationFn
+  ): ActivityRow => ({
+    id: item.id,
+    tone: 'up',
+    icon: <Icons.zCoins size={16} />,
+    title: t('activity.commissionTitle', {
+      amount: formatSigned(item.amount),
+      currency: item.currency
+    }),
+    description: t('activity.commissionDesc', { ticket: item.ticket, name: item.trader }),
+    href: ROUTES.DASHBOARD.TRADES
+  }),
+  linked: (item: Extract<ActivityItem, { kind: 'linked' }>, t: TranslationFn): ActivityRow => ({
+    id: item.id,
+    tone: 'info',
+    icon: <Icons.zUserPlus size={16} />,
+    title: t('activity.linkedTitle'),
+    description: t('activity.linkedDesc', { trader: item.trader, agent: item.agent }),
+    href: ROUTES.DASHBOARD.NETWORK
+  }),
+  joinedBranch: (
+    item: Extract<ActivityItem, { kind: 'joinedBranch' }>,
+    t: TranslationFn
+  ): ActivityRow => ({
+    id: item.id,
+    tone: 'info',
+    icon: <Icons.zUserPlus size={16} />,
+    title: t('activity.linkedTitle'),
+    description: t('activity.joinedBranchDesc', { trader: item.trader }),
+    href: ROUTES.DASHBOARD.NETWORK
+  }),
+  clawback: (item: Extract<ActivityItem, { kind: 'clawback' }>, t: TranslationFn): ActivityRow => ({
+    id: item.id,
+    tone: 'down',
+    icon: <Icons.zUndo size={16} />,
+    title: t('activity.clawbackTitle', {
+      amount: formatSigned(item.amount),
+      currency: item.currency
+    }),
+    description: t('activity.clawbackDesc', {
+      ticket: item.ticket,
+      reason: t(`reasons.${item.reason}`)
+    }),
+    href: `${ROUTES.DASHBOARD.TRADES}/${item.ticket}`
+  }),
+  withdrawal: (
+    item: Extract<ActivityItem, { kind: 'withdrawal' }>,
+    t: TranslationFn
+  ): ActivityRow => ({
+    id: item.id,
+    tone: 'neu',
+    icon: <Icons.zCheck size={16} />,
+    title: t('activity.withdrawalTitle', {
+      amount: formatAmount(item.amount),
+      asset: item.asset
+    }),
+    description: t('activity.withdrawalDesc', {
+      id: item.withdrawalId,
+      count: item.confirmations
+    }),
+    href: ROUTES.DASHBOARD.WALLET
+  }),
+  r1Saved: (item: Extract<ActivityItem, { kind: 'r1Saved' }>, t: TranslationFn): ActivityRow => ({
+    id: item.id,
+    tone: 'neu',
+    icon: <Icons.zLayers size={16} />,
+    title: t('activity.r1Title'),
+    description: t('activity.r1Desc', {
+      name: item.agent,
+      rate: formatPercent(item.rate),
+      date: item.effectiveDate
+    }),
+    href: ROUTES.DASHBOARD.NETWORK
+  }),
+  r2Saved: (item: Extract<ActivityItem, { kind: 'r2Saved' }>, t: TranslationFn): ActivityRow => ({
+    id: item.id,
+    tone: 'neu',
+    icon: <Icons.zLayers size={16} />,
+    title: t('activity.r2Title'),
+    description: t('activity.r2Desc', {
+      rate: formatPercent(item.rate),
+      date: item.effectiveDate
+    }),
+    href: ROUTES.DASHBOARD.NETWORK
+  })
+} as const;
+
 export async function ActivityFeed({ items, emptyHint }: ActivityFeedProps) {
   const t = await getTranslations('home');
 
   const toRow = (item: ActivityItem): ActivityRow => {
-    switch (item.kind) {
-      case 'commission':
-        return {
-          id: item.id,
-          tone: 'up',
-          icon: <Icons.zCoins size={16} />,
-          title: t('activity.commissionTitle', {
-            amount: formatSigned(item.amount),
-            currency: item.currency
-          }),
-          description: t('activity.commissionDesc', { ticket: item.ticket, name: item.trader }),
-          // Only the sample ticket has mock detail; the trades index redirects to it
-          href: ROUTES.DASHBOARD.TRADES
-        };
-      case 'linked':
-        return {
-          id: item.id,
-          tone: 'info',
-          icon: <Icons.zUserPlus size={16} />,
-          title: t('activity.linkedTitle'),
-          description: t('activity.linkedDesc', { trader: item.trader, agent: item.agent }),
-          href: ROUTES.DASHBOARD.NETWORK
-        };
-      case 'joinedBranch':
-        return {
-          id: item.id,
-          tone: 'info',
-          icon: <Icons.zUserPlus size={16} />,
-          title: t('activity.linkedTitle'),
-          description: t('activity.joinedBranchDesc', { trader: item.trader }),
-          href: ROUTES.DASHBOARD.NETWORK
-        };
-      case 'clawback':
-        return {
-          id: item.id,
-          tone: 'down',
-          icon: <Icons.zUndo size={16} />,
-          title: t('activity.clawbackTitle', {
-            amount: formatSigned(item.amount),
-            currency: item.currency
-          }),
-          description: t('activity.clawbackDesc', {
-            ticket: item.ticket,
-            reason: t(`reasons.${item.reason}`)
-          }),
-          href: `${ROUTES.DASHBOARD.TRADES}/${item.ticket}`
-        };
-      case 'withdrawal':
-        return {
-          id: item.id,
-          tone: 'neu',
-          icon: <Icons.zCheck size={16} />,
-          title: t('activity.withdrawalTitle', {
-            amount: formatAmount(item.amount),
-            asset: item.asset
-          }),
-          description: t('activity.withdrawalDesc', {
-            id: item.withdrawalId,
-            count: item.confirmations
-          }),
-          href: ROUTES.DASHBOARD.WALLET
-        };
-      case 'r1Saved':
-        return {
-          id: item.id,
-          tone: 'neu',
-          icon: <Icons.zLayers size={16} />,
-          title: t('activity.r1Title'),
-          description: t('activity.r1Desc', {
-            name: item.agent,
-            rate: formatPercent(item.rate),
-            date: item.effectiveDate
-          }),
-          href: ROUTES.DASHBOARD.NETWORK
-        };
-      case 'r2Saved':
-        return {
-          id: item.id,
-          tone: 'neu',
-          icon: <Icons.zLayers size={16} />,
-          title: t('activity.r2Title'),
-          description: t('activity.r2Desc', {
-            rate: formatPercent(item.rate),
-            date: item.effectiveDate
-          }),
-          href: ROUTES.DASHBOARD.NETWORK
-        };
-    }
+    const builder = ACTIVITY_ROW_BUILDERS[item.kind] as (
+      item: ActivityItem,
+      t: TranslationFn
+    ) => ActivityRow;
+    return builder(item, t);
   };
 
   const timeLabel = (time: ActivityItem['time']): string => {

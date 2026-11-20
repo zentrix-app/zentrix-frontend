@@ -3,7 +3,17 @@ import { formatAmount, formatPercent, formatSigned } from '@/lib/format-number';
 import type { BranchTradeDetail, TradeDetail, TradeRecipient } from '../api/types';
 import { formatCompactAmount } from '../lib/format';
 import type { FlowTooltip, FlowTooltipLine } from './flow-hover';
-import { type FlowModel, type FlowNode, FlowSankey } from './flow-sankey';
+import { type FlowModel, type FlowNode } from './flow-sankey';
+import dynamic from 'next/dynamic';
+import { Icons } from '@/components/icons';
+
+const FlowSankey = dynamic(() => import('./flow-sankey').then((mod) => mod.FlowSankey), {
+  loading: () => (
+    <div className='flex h-64 w-full items-center justify-center'>
+      <Icons.spinner className='size-6 animate-spin text-muted-foreground' />
+    </div>
+  )
+});
 
 interface MoneyFlowDiagramProps {
   trade: TradeDetail | BranchTradeDetail;

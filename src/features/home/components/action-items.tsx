@@ -30,74 +30,80 @@ interface ActionRow {
   href: string;
 }
 
+type TranslationFn = Awaited<ReturnType<typeof getTranslations>>;
+
+const ACTION_ITEM_BUILDERS = {
+  unlinked: (item: Extract<ActionItem, { kind: 'unlinked' }>, t: TranslationFn): ActionRow => ({
+    id: item.id,
+    tone: 'warn',
+    icon: <Icons.zLink size={18} />,
+    title: t('actions.unlinkedTitle', { count: item.count }),
+    description: t('actions.unlinkedDesc', { pct: formatPercent(item.keepPct) }),
+    cta: t('actions.view'),
+    href: ROUTES.DASHBOARD.NETWORK
+  }),
+  idleTraders: (
+    item: Extract<ActionItem, { kind: 'idleTraders' }>,
+    t: TranslationFn
+  ): ActionRow => ({
+    id: item.id,
+    tone: 'warn',
+    icon: <Icons.zUsers size={18} />,
+    title: t('actions.idleTitle', { count: item.count }),
+    description: t('actions.idleDesc'),
+    cta: t('actions.view'),
+    href: ROUTES.DASHBOARD.NETWORK
+  }),
+  invite: (item: Extract<ActionItem, { kind: 'invite' }>, t: TranslationFn): ActionRow => ({
+    id: item.id,
+    tone: 'pri',
+    icon: <Icons.zUserPlus size={18} />,
+    title: t('actions.inviteTitle', { code: item.code }),
+    description: t('actions.inviteDesc', { count: item.linkedThisMonth }),
+    cta: t('actions.view'),
+    href: ROUTES.DASHBOARD.NETWORK
+  }),
+  clawback: (item: Extract<ActionItem, { kind: 'clawback' }>, t: TranslationFn): ActionRow => ({
+    id: item.id,
+    tone: 'down',
+    icon: <Icons.zUndo size={18} />,
+    title: t('actions.clawbackTitle', {
+      amount: formatSigned(item.amount),
+      currency: item.currency
+    }),
+    description: t('actions.clawbackDesc', {
+      ticket: item.ticket,
+      reason: t(`reasons.${item.reason}`)
+    }),
+    cta: t('actions.details'),
+    href: `${ROUTES.DASHBOARD.TRADES}/${item.ticket}`
+  }),
+  withdrawal: (item: Extract<ActionItem, { kind: 'withdrawal' }>, t: TranslationFn): ActionRow => ({
+    id: item.id,
+    tone: 'info',
+    icon: <Icons.zClock size={18} />,
+    title: t('actions.withdrawalTitle', {
+      amount: formatAmount(item.amount),
+      asset: item.asset
+    }),
+    description: t('actions.withdrawalDesc', {
+      done: item.confirmations,
+      total: item.requiredConfirmations
+    }),
+    cta: t('actions.track'),
+    href: ROUTES.DASHBOARD.WALLET
+  })
+} as const;
+
 export async function ActionItems({ items }: ActionItemsProps) {
   const t = await getTranslations('home');
 
   const rows = items.map((item): ActionRow => {
-    switch (item.kind) {
-      case 'unlinked':
-        return {
-          id: item.id,
-          tone: 'warn',
-          icon: <Icons.zLink size={18} />,
-          title: t('actions.unlinkedTitle', { count: item.count }),
-          description: t('actions.unlinkedDesc', { pct: formatPercent(item.keepPct) }),
-          cta: t('actions.view'),
-          href: ROUTES.DASHBOARD.NETWORK
-        };
-      case 'idleTraders':
-        return {
-          id: item.id,
-          tone: 'warn',
-          icon: <Icons.zUsers size={18} />,
-          title: t('actions.idleTitle', { count: item.count }),
-          description: t('actions.idleDesc'),
-          cta: t('actions.view'),
-          href: ROUTES.DASHBOARD.NETWORK
-        };
-      case 'invite':
-        return {
-          id: item.id,
-          tone: 'pri',
-          icon: <Icons.zUserPlus size={18} />,
-          title: t('actions.inviteTitle', { code: item.code }),
-          description: t('actions.inviteDesc', { count: item.linkedThisMonth }),
-          cta: t('actions.view'),
-          href: ROUTES.DASHBOARD.NETWORK
-        };
-      case 'clawback':
-        return {
-          id: item.id,
-          tone: 'down',
-          icon: <Icons.zUndo size={18} />,
-          title: t('actions.clawbackTitle', {
-            amount: formatSigned(item.amount),
-            currency: item.currency
-          }),
-          description: t('actions.clawbackDesc', {
-            ticket: item.ticket,
-            reason: t(`reasons.${item.reason}`)
-          }),
-          cta: t('actions.details'),
-          href: `${ROUTES.DASHBOARD.TRADES}/${item.ticket}`
-        };
-      case 'withdrawal':
-        return {
-          id: item.id,
-          tone: 'info',
-          icon: <Icons.zClock size={18} />,
-          title: t('actions.withdrawalTitle', {
-            amount: formatAmount(item.amount),
-            asset: item.asset
-          }),
-          description: t('actions.withdrawalDesc', {
-            done: item.confirmations,
-            total: item.requiredConfirmations
-          }),
-          cta: t('actions.track'),
-          href: ROUTES.DASHBOARD.WALLET
-        };
-    }
+    const builder = ACTION_ITEM_BUILDERS[item.kind] as (
+      item: ActionItem,
+      t: TranslationFn
+    ) => ActionRow;
+    return builder(item, t);
   });
 
   return (

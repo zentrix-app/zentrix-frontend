@@ -1,18 +1,28 @@
 'use client';
 
 import * as React from 'react';
+import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { ZCard, ZCardBody, ZCardHeader, ZGrid, ZSegmented } from '@/components/zentrix/primitives';
+import { Icons } from '@/components/icons';
 import type { F1Agent, NetworkOverview } from '../api/types';
 import { useNetworkParams } from '../hooks/use-network-params';
 import type { TreeData } from '../lib/tree';
 import { AgentDetailCard } from './agent-detail-card';
 import { AgentList } from './agent-list';
-import { NetworkTree } from './network-tree';
 import { SelectionHintCard } from './selection-hint-card';
 import { TraderPanel } from './trader-panel';
 import { UnlinkedBanner } from './unlinked-banner';
 import { MotionSwap } from '@/components/zentrix/motion';
+
+const NetworkTree = dynamic(() => import('./network-tree').then((mod) => mod.NetworkTree), {
+  loading: () => (
+    <div className='flex h-80 w-full items-center justify-center'>
+      <Icons.spinner className='size-8 animate-spin text-muted-foreground' />
+    </div>
+  ),
+  ssr: false
+});
 
 type TreeView = 'diagram' | 'list';
 
