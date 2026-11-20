@@ -22,5 +22,6 @@ updated: 2026-11-20
 - **Code Cleanliness:**
   - Keep files small and modular (< 150–200 lines); split into sub-components and hooks.
   - Extract magic numbers, strings, and config options into constants (`SCREAMING_SNAKE_CASE` or `as const`).
-  - Use object key-value lookup (`Record<Key, Value>` or lookup dictionary) over nested `if/else` or verbose `switch` statements.
+  - Prioritize `Map` or structured key-value dictionaries (`Record<Key, Value>`) whenever possible over linear searches (`Array.find()`), nested `if/else`, or verbose `switch` statements.
+  - Prioritize TypeScript `enum` over plain union/string types for fixed domain constants, statuses, event types, and categories.
   - Strict type safety — avoid `any`, prefer explicit TypeScript types.

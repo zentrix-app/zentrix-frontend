@@ -4,6 +4,7 @@
 - [project] Dedicated branch workflow for major code changes (feature/*, fix/*) → project-conventions.md
 - [project] Feature-based structure in src/features/ with Server Components by default → project-conventions.md
 - [project] Route protection & middleware logic exclusively in src/proxy.ts (no middleware.ts) → project-conventions.md
+- [project] Prioritize TypeScript enum over plain union types & prefer Map/lookup dictionaries → project-conventions.md
 - [project] 100% Tailwind CSS utilities without custom classes & cn() merging → project-conventions.md
 - [project] Centralized icons via Icons from @/components/icons (no direct imports) → project-conventions.md
 - [project] Forms use TanStack Form via useAppForm from @/components/ui/tanstack-form → project-conventions.md
