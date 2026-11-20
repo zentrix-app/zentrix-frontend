@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { walletService } from './service';
-import {
+import type {
   CreatePayoutWalletPayload,
   CreateWithdrawalPayload,
   PayoutWalletDto,

@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 
 import { Icons } from '@/components/icons';
 import { Card } from '@/components/ui/card';
-import { formatCurrency } from '@/lib/utils';
+import { cn, formatCurrency } from '@/lib/utils';
 import { useBrokerMetrics, useBrokerTree } from '../api/queries';
 import { NODE_USER_INFO } from '../constants/mock-users';
 
@@ -294,26 +294,31 @@ export const LeftMetrics = memo(function LeftMetrics({
                           : t('traderF2', { id: member.id.split('-')[1] || 'Local' })
                       );
                     }}
-                    className={`w-full text-left flex items-center justify-between p-2.5 rounded-xl border text-xs transition-all duration-200 cursor-pointer select-none ${
+                    className={cn(
+                      'w-full text-left flex items-center justify-between p-2.5 rounded-xl border text-xs transition-all duration-200 cursor-pointer select-none',
                       isSelected
                         ? 'bg-primary/10 border-primary/40 shadow-sm text-foreground ring-1 ring-primary/20'
                         : 'bg-muted/10 border-border/30 hover:bg-muted/20 hover:border-border/50 text-muted-foreground hover:text-foreground'
-                    }`}
+                    )}
                   >
                     {/* Left: Avatar & Info */}
                     <div className='flex items-center gap-2.5 min-w-0'>
                       <div
-                        className={`size-7.5 rounded-lg font-black text-[10px] flex items-center justify-center shrink-0 shadow-sm ${
+                        className={cn(
+                          'size-7.5 rounded-lg font-black text-[10px] flex items-center justify-center shrink-0 shadow-sm',
                           member.type === 'F1'
                             ? 'bg-indigo-500/15 text-indigo-400 border border-indigo-500/20'
                             : 'bg-primary/15 text-primary border border-primary/20'
-                        }`}
+                        )}
                       >
                         {info.name.charAt(0)}
                       </div>
                       <div className='flex flex-col min-w-0'>
                         <span
-                          className={`font-bold truncate text-[11px] leading-tight ${isSelected ? 'text-foreground font-black' : ''}`}
+                          className={cn(
+                            'font-bold truncate text-[11px] leading-tight',
+                            isSelected && 'text-foreground font-black'
+                          )}
                         >
                           {info.name}
                         </span>
@@ -326,11 +331,12 @@ export const LeftMetrics = memo(function LeftMetrics({
                     {/* Right: Badge & Volume */}
                     <div className='flex flex-col items-end shrink-0 pl-2'>
                       <span
-                        className={`px-1.5 py-0.5 rounded text-[8px] font-black tracking-wider uppercase leading-none ${
+                        className={cn(
+                          'px-1.5 py-0.5 rounded text-[8px] font-black tracking-wider uppercase leading-none',
                           member.type === 'F1'
                             ? 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/10'
                             : 'bg-primary/10 text-primary border border-primary/10'
-                        }`}
+                        )}
                       >
                         {member.type}
                       </span>

@@ -21,6 +21,8 @@ import {
 import { ROUTES } from '@/config/routes';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
+import { useStore } from '@tanstack/react-form';
+import { useAppForm } from '@/components/ui/tanstack-form';
 
 import type { PayoutWallet, WithdrawConfig, WithdrawLock } from '../api/types';
 import { truncateHex } from '../utils/format';
@@ -54,9 +56,26 @@ function formatBalance(value: number): string {
 
 export function WithdrawForm({ available, config, payoutWallet, lock }: WithdrawFormProps) {
   const t = useTranslations('walletCenter.form');
-  const [raw, setRaw] = React.useState(() => formatAmount(lock ? 0 : DEFAULT_AMOUNT));
   const locked = lock !== null;
 
+  const form = useAppForm({
+    defaultValues: {
+      raw: formatAmount(lock ? 0 : DEFAULT_AMOUNT)
+    },
+    onSubmit: async ({ value }) => {
+      const p = parseAmount(value.raw);
+      if (locked || Number.isNaN(p) || p < config.minAmount || p > available) return;
+      const receiveAmt = Math.max(0, p - config.networkFee);
+      toast.success(t('toastSuccess', { amount: formatAmount(p) }), {
+        description: t('toastDescription', {
+          receive: formatAmount(receiveAmt),
+          wallet: payoutWallet ? truncateHex(payoutWallet.address) : ''
+        })
+      });
+    }
+  });
+
+  const raw = useStore(form.store, (s) => s.values.raw);
   const parsed = parseAmount(raw);
   const amount = Number.isNaN(parsed) ? 0 : parsed;
   const receive = Math.max(0, amount - config.networkFee);
@@ -72,19 +91,22 @@ export function WithdrawForm({ available, config, payoutWallet, lock }: Withdraw
 
   const walletShort = payoutWallet ? truncateHex(payoutWallet.address) : '';
 
-  function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
-    setRaw(event.target.value.replace(/[^\d.,]/g, ''));
+  function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
+    form.setFieldValue('raw', e.target.value.replace(/[^\d.,]/g, ''));
   }
 
   function handleBlur() {
-    if (!Number.isNaN(parsed)) setRaw(formatAmount(parsed));
+    if (!Number.isNaN(parsed)) {
+      form.setFieldValue('raw', formatAmount(parsed));
+    }
   }
 
-  function handleSubmit() {
-    if (locked || error) return;
-    toast.success(t('toastSuccess', { amount: formatAmount(amount) }), {
-      description: t('toastDescription', { receive: formatAmount(receive), wallet: walletShort })
-    });
+  function handlePreset(percent: number) {
+    form.setFieldValue('raw', formatAmount(presetAmount(available, percent)));
+  }
+
+  function handleMax() {
+    form.setFieldValue('raw', formatAmount(available));
   }
 
   return (
@@ -135,7 +157,7 @@ export function WithdrawForm({ available, config, payoutWallet, lock }: Withdraw
                 size='sm'
                 className='flex-1'
                 disabled={locked}
-                onClick={() => setRaw(formatAmount(presetAmount(available, percent)))}
+                onClick={() => handlePreset(percent)}
               >
                 {percent}%
               </ZButton>
@@ -145,7 +167,7 @@ export function WithdrawForm({ available, config, payoutWallet, lock }: Withdraw
               variant='soft'
               className='flex-1'
               disabled={locked}
-              onClick={() => setRaw(formatAmount(available))}
+              onClick={handleMax}
             >
               {t('max')}
             </ZButton>
@@ -243,7 +265,7 @@ export function WithdrawForm({ available, config, payoutWallet, lock }: Withdraw
           className='w-full'
           disabled={locked || error !== null}
           aria-describedby={locked ? 'withdraw-lock' : undefined}
-          onClick={handleSubmit}
+          onClick={() => form.handleSubmit()}
         >
           {locked ? t('submitLocked') : t('submit', { amount: formatAmount(amount) })}
         </ZButton>

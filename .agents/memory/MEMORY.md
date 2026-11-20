@@ -1,6 +1,13 @@
 # Memory Index
 
 ## Project
-- [project] Always create a new dedicated branch for major code changes → project-conventions.md
-- [project] AG Kit only supports Gemini CLI and Google Antigravity (not other AI coding tools) → project-conventions.md
-- [project] Component metadata uses SemVer while toolkit releases use CalVer → tech-decisions.md
+- [project] Dedicated branch workflow for major code changes (feature/*, fix/*) → project-conventions.md
+- [project] Feature-based structure in src/features/ with Server Components by default → project-conventions.md
+- [project] Route protection & middleware logic exclusively in src/proxy.ts (no middleware.ts) → project-conventions.md
+- [project] 100% Tailwind CSS utilities without custom classes & cn() merging → project-conventions.md
+- [project] Centralized icons via Icons from @/components/icons (no direct imports) → project-conventions.md
+- [project] Forms use TanStack Form via useAppForm from @/components/ui/tanstack-form → project-conventions.md
+- [project] Service-layer data flow: types.ts → service.ts → queries.ts (TanStack Query) → project-conventions.md
+- [project] Maximize UI reuse in @/components/ui/ & PageContainer for headers → project-conventions.md
+- [project] Permanent dark mode design at :root without theme toggling or dark: variants → tech-decisions.md
+- [project] Core stack: Next.js 16, React 19, Bun, OpenNext Cloudflare & Oxlint → tech-decisions.md

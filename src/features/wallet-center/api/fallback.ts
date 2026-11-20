@@ -4,10 +4,9 @@
  * ----------------------------------------------------------------------------
  * This module provides development and offline fallbacks when zentrix-backend-go
  * is unreachable or endpoints are in transition.
- * It is deliberately kept in a separate file so it can be cleanly detached later.
  */
 
-import {
+import type {
   CreatePayoutWalletPayload,
   CreateWithdrawalPayload,
   CreateWithdrawalResponseDto,
@@ -101,7 +100,7 @@ export const walletFallbackAdapter = {
       userId: 'user-001',
       chainType: payload.chainType,
       address: payload.address,
-      isDefault: !!payload.isDefault,
+      isDefault: Boolean(payload.isDefault),
       createdAt: new Date().toISOString()
     };
     if (payload.isDefault) {
