@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { toast } from 'sonner';
 
-export type PwaUpdateStatus = 'idle' | 'checking' | 'available' | 'updating' | 'up-to-date';
+export type PwaUpdateStatus = 'idle' | 'checking' | 'available' | 'updating';
 
 export interface PwaUpdateState {
   status: PwaUpdateStatus;
@@ -75,11 +75,6 @@ export function useIsPwa(): boolean {
 
   React.useEffect(() => {
     setIsClientPwa(isPwa());
-
-    const mql = window.matchMedia('(display-mode: standalone)');
-    const onChange = () => setIsClientPwa(isPwa());
-    mql.addEventListener('change', onChange);
-    return () => mql.removeEventListener('change', onChange);
   }, []);
 
   return isClientPwa;
@@ -179,7 +174,7 @@ export async function checkForAppUpdate(options?: {
     }
 
     // No updates found - application is up-to-date
-    state.status = 'up-to-date';
+    state.status = 'idle';
     notify();
     if (showFeedbackIfLatest && !silent) {
       toast.success('Ứng dụng đang ở phiên bản mới nhất!', {
@@ -187,13 +182,6 @@ export async function checkForAppUpdate(options?: {
         duration: 4000
       });
     }
-
-    setTimeout(() => {
-      if (state.status === 'up-to-date') {
-        state.status = 'idle';
-        notify();
-      }
-    }, 5000);
 
     return false;
   } catch {
@@ -226,41 +214,20 @@ export function setupPwaUpdateListeners(
   };
   navigator.serviceWorker?.addEventListener('controllerchange', onControllerChange);
 
-  // 2. Periodic update check (every 15 minutes) - Only in PWA mode
-  const interval = setInterval(
-    () => {
-      if (isPwa()) {
-        void checkForAppUpdate({ silent: true });
-      }
-    },
-    15 * 60 * 1000
-  );
-
-  // 3. Check when returning to the tab / PWA (visibility change) - Only in PWA mode
+  // 2. Check update when returning to app (throttled to at most once per 15 mins)
+  let lastCheckTime = Date.now();
   const onVisibilityChange = () => {
     if (document.visibilityState === 'visible' && isPwa()) {
-      void checkForAppUpdate({ silent: true });
+      const now = Date.now();
+      if (now - lastCheckTime > 15 * 60 * 1000) {
+        lastCheckTime = now;
+        void checkForAppUpdate({ silent: true });
+      }
     }
   };
   document.addEventListener('visibilitychange', onVisibilityChange);
 
-  // 4. Check on window focus - Only in PWA mode
-  const onFocus = () => {
-    if (isPwa()) {
-      void checkForAppUpdate({ silent: true });
-    }
-  };
-  window.addEventListener('focus', onFocus);
-
-  // 5. Check when coming back online - Only in PWA mode
-  const onOnline = () => {
-    if (isPwa()) {
-      void checkForAppUpdate({ silent: true });
-    }
-  };
-  window.addEventListener('online', onOnline);
-
-  // 6. Global keyboard shortcut: Ctrl+Shift+U (or Cmd+Shift+U on Mac) - Only in PWA mode
+  // 3. Global keyboard shortcut: Ctrl+Shift+U (or Cmd+Shift+U on Mac) - Only in PWA mode
   const onKeyDown = (e: KeyboardEvent) => {
     if (!isPwa()) return;
     if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'U' || e.key === 'u')) {
@@ -272,10 +239,7 @@ export function setupPwaUpdateListeners(
 
   return () => {
     navigator.serviceWorker?.removeEventListener('controllerchange', onControllerChange);
-    clearInterval(interval);
     document.removeEventListener('visibilitychange', onVisibilityChange);
-    window.removeEventListener('focus', onFocus);
-    window.removeEventListener('online', onOnline);
     window.removeEventListener('keydown', onKeyDown);
   };
 }

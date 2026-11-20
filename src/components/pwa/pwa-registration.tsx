@@ -64,6 +64,7 @@ export function PwaRegistration() {
 
           installingWorker.addEventListener('statechange', () => {
             if (installingWorker.state === 'installed' && navigator.serviceWorker.controller) {
+              setServiceWorkerRegistration(registration);
               showUpdatePrompt();
             }
           });
