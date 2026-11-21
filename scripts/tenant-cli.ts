@@ -1,4 +1,9 @@
-import { getCurrentTenant, DEFAULT_TENANT_CONFIG, TENANT_REGISTRY } from '../src/config/current-tenant';
+import {
+  getCurrentTenant,
+  resolveTenantConfig,
+  DEFAULT_TENANT_CONFIG,
+  TENANT_REGISTRY
+} from '../src/config/current-tenant';
 import { isTenantConfig } from '../src/types/tenant';
 
 const command = process.argv[2];
@@ -75,12 +80,31 @@ function validateTenants() {
   }
 }
 
+function printEnvSnippet(tenantId?: string) {
+  const current = tenantId ? resolveTenantConfig(tenantId) : getCurrentTenant();
+  console.log(`\n📋 Environment variables snippet for "${current.id}" (${current.brand.name}):`);
+  console.log('---------------------------------------------------------');
+  console.log(`NEXT_PUBLIC_APP_TENANT="${current.id}"`);
+  console.log(`NEXT_PUBLIC_APP_NAME="${current.brand.name}"`);
+  console.log(`NEXT_PUBLIC_EXCHANGE_NAME="${current.exchange.name}"`);
+  if (current.theme?.primaryColor) {
+    console.log(`NEXT_PUBLIC_PRIMARY_COLOR="${current.theme.primaryColor}"`);
+  }
+  if (current.theme?.primaryForeground) {
+    console.log(`NEXT_PUBLIC_PRIMARY_FOREGROUND="${current.theme.primaryForeground}"`);
+  }
+  console.log('---------------------------------------------------------\n');
+}
+
 switch (command) {
   case 'list':
     listTenants();
     break;
   case 'create':
     showConfigHelp(argTenant);
+    break;
+  case 'env':
+    printEnvSnippet(argTenant);
     break;
   case 'validate':
     validateTenants();
@@ -90,6 +114,7 @@ switch (command) {
 Available commands:
   bun run tenant:list          - Show active tenant and dynamic exchange status
   bun run tenant:create <id>   - Show how to configure a new dynamic exchange
+  bun run tenant:env <id>      - Print copy-pasteable .env snippet for a tenant
   bun run tenant:validate      - Validate tenant schemas
 `);
 }

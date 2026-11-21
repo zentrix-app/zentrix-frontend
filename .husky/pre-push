@@ -1,1 +1,17 @@
 bun run build
+
+if [ "$SKIP_SCREENSHOTS" = "1" ]; then
+  echo "⏩ Skipping PWA screenshot capture (SKIP_SCREENSHOTS=1)"
+else
+  bun run screenshots:capture
+
+  if [ -n "$(git status --porcelain public/assets/screenshots src/app/manifest.ts)" ]; then
+    echo ""
+    echo "📸 [PWA Screenshots] Đã cập nhật ảnh màn hình mới và manifest.ts!"
+    git add public/assets/screenshots src/app/manifest.ts
+    git commit -m "chore(pwa): auto-update screenshots and manifest"
+    echo "✅ Đã tự động tạo commit cho ảnh chụp màn hình & manifest mới."
+    echo "👉 Vui lòng chạy lại 'git push' để hoàn tất đẩy cả commit mới lên remote."
+    exit 1
+  fi
+fi
