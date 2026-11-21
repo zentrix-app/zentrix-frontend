@@ -8,6 +8,7 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import { Icons } from '@/components/icons';
+import { Logo } from '@/components/layout/logo';
 import { usePop } from '@/components/zentrix/motion';
 import { ZAvatar, ZButton } from '@/components/zentrix/primitives';
 import {
@@ -125,14 +126,8 @@ export default function AppSidebar({ persona }: AppSidebarProps) {
       aria-label={t('sidebarLabel')}
       className='border-z-line-soft bg-z-side flex shrink-0 grow-0 basis-[252px] flex-col gap-[22px] border-r px-4 py-5 max-[900px]:basis-full max-[900px]:border-r-0 max-[900px]:border-b min-[901px]:sticky min-[901px]:top-0 min-[901px]:h-screen min-[901px]:overflow-y-auto'
     >
-      <div className='flex items-center gap-2.5 px-1.5'>
-        <span className='bg-z-primary text-z-on-primary inline-flex size-[34px] shrink-0 items-center justify-center rounded-[10px]'>
-          <Icons.zLogo size={20} />
-        </span>
-        <div className='leading-[1.2]'>
-          <div className='text-[16px] font-bold tracking-[-0.01em]'>{t('brandName')}</div>
-          <div className='text-z-muted text-[11px]'>{t('brandTagline')}</div>
-        </div>
+      <div className='flex items-center px-1.5'>
+        <Logo href={ROUTES.DASHBOARD.OVERVIEW} />
       </div>
 
       <DropdownMenu>
