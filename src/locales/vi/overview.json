@@ -1,0 +1,25 @@
+{
+  "overview": {
+    "title": "Tổng quan Hệ thống",
+    "welcome": "Chào mừng bạn quay trở lại",
+    "totalRevenue": "Tổng Doanh Thu",
+    "activeUsers": "Người dùng Hoạt động",
+    "totalTransactions": "Tổng Giao Dịch",
+    "conversionRate": "Tỷ lệ Chuyển đổi",
+    "pageTitle": "Thống Kê",
+    "pageDescription": "Tổng quan hiệu suất giao dịch và hoa hồng đối tác",
+    "totalVolume": "TỔNG VOLUME GIAO DỊCH",
+    "actualProfit": "LỢI NHUẬN SÀN THỰC TẾ",
+    "f0Commission": "HOA HỒNG F0 TÍCH LŨY",
+    "membersTitle": "ĐẠI LÝ VÀ TRADER (F1/F2)",
+    "vsLastMonth": "so với tháng trước",
+    "retainedIncome": "Thu nhập ròng giữ lại",
+    "members": "thành viên",
+    "profitChartTitle": "Thống Kê Lợi Nhuận % Sàn",
+    "profitChartDesc": "So sánh lợi nhuận thực tế giữa các sàn giao dịch liên kết",
+    "volumeChartTitle": "Phân Phối Volume Giao Dịch",
+    "volumeChartDesc": "Tỷ lệ đóng góp của từng sàn liên kết",
+    "profitPercent": "Lợi Nhuận %",
+    "total": "Tổng Cộng"
+  }
+}

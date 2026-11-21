@@ -4,7 +4,7 @@
       "title": "Mạng lưới đại lý",
       "description": "Cây đại lý F1, trader F2 và giao kèo R1 của bạn"
     },
-    "eyebrow": "Exness · bạn là tổng đại lý",
+    "eyebrow": "{exchange} · bạn là tổng đại lý",
     "title": "Mạng lưới đại lý",
     "actions": {
       "export": "Xuất danh sách",
@@ -71,7 +71,7 @@
     },
     "unlinked": {
       "title": "{count} trader chưa liên kết",
-      "description": "Họ đăng nhập bằng tài khoản Exness của bạn nhưng chưa nhập mã F1 nào. Bạn đang giữ 100%.",
+      "description": "Họ đăng nhập bằng tài khoản {exchange} của bạn nhưng chưa nhập mã F1 nào. Bạn đang giữ 100%.",
       "remind": "Gửi nhắc",
       "reminded": "Đã gửi nhắc tới {count} trader"
     },
@@ -119,7 +119,7 @@
         "title": "Nhánh của tôi",
         "description": "Trader F2 trong nhánh, mức chia R2 và mã giới thiệu của bạn"
       },
-      "eyebrow": "Exness · bạn là đại lý F1",
+      "eyebrow": "{exchange} · bạn là đại lý F1",
       "title": "Nhánh của tôi",
       "actions": {
         "export": "Xuất danh sách",

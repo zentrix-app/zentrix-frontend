@@ -1,0 +1,18 @@
+{
+  "notifications": {
+    "title": "Thông báo",
+    "empty": "Chưa có thông báo nào",
+    "new": "mới",
+    "markAllAsRead": "Đánh dấu tất cả đã đọc",
+    "newCommission": "Hoa hồng mới nhận được",
+    "viewCommission": "Xem hoa hồng",
+    "payoutPending": "Yêu cầu rút tiền đang chờ xử lý",
+    "viewPayoutHistory": "Xem lịch sử rút",
+    "payoutConfirmed": "Giải ngân thành công (On-Chain)",
+    "payoutStatusUpdated": "Cập nhật trạng thái rút tiền",
+    "checkTxHash": "Kiểm tra TxHash",
+    "systemNotification": "Thông báo hệ thống",
+    "triggerAria": "Thông báo, {count} chưa đọc",
+    "viewAll": "Xem tất cả"
+  }
+}

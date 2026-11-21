@@ -1,0 +1,7 @@
+{
+  "offline": {
+    "title": "Network Offline",
+    "description": "Unable to load content because your device is offline. Please check your internet or Wi-Fi connection.",
+    "retry": "Try Reconnecting"
+  }
+}

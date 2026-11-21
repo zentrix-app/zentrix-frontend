@@ -2,15 +2,21 @@ import { getRequestConfig } from 'next-intl/server';
 import { cookies } from 'next/headers';
 import { COOKIE_NAME, defaultLocale, Locale, locales } from './config';
 
-// Per-feature dictionaries in src/locales/<locale>/<name>.json, merged over the base file
-const FEATURE_MESSAGE_FILES = [
+export const DOMAIN_NAMESPACES = [
+  'common',
+  'auth',
   'portal',
+  'overview',
   'home',
   'network',
+  'exchange',
   'trade',
+  'wallet',
   'walletCenter',
+  'notifications',
   'notificationsCenter',
-  'settingsCenter'
+  'settingsCenter',
+  'offline'
 ] as const;
 
 export default getRequestConfig(async () => {
@@ -19,15 +25,14 @@ export default getRequestConfig(async () => {
 
   const locale = localeCookie && locales.includes(localeCookie) ? localeCookie : defaultLocale;
 
-  const base = (await import(`../locales/${locale}.json`)).default;
-  const features = await Promise.all(
-    FEATURE_MESSAGE_FILES.map(
+  const namespaceModules = await Promise.all(
+    DOMAIN_NAMESPACES.map(
       async (name) => (await import(`../locales/${locale}/${name}.json`)).default
     )
   );
 
   return {
     locale,
-    messages: Object.assign({}, base, ...features)
+    messages: Object.assign({}, ...namespaceModules)
   };
 });

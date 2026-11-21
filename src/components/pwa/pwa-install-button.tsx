@@ -1,9 +1,11 @@
 'use client';
 
 import React from 'react';
+import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Icons } from '@/components/icons';
 import { usePwaInstall } from '@/hooks/use-pwa-install';
+import { useCurrentTenant } from '@/hooks/use-current-tenant';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
@@ -18,6 +20,8 @@ export function PwaInstallButton({
   variant = 'outline',
   size = 'sm'
 }: PwaInstallButtonProps) {
+  const t = useTranslations('pwa');
+  const tenant = useCurrentTenant();
   const { isInstallable, isInstalled, promptInstall } = usePwaInstall();
 
   if (!isInstallable || isInstalled) {
@@ -27,7 +31,7 @@ export function PwaInstallButton({
   const handleInstall = async () => {
     const outcome = await promptInstall();
     if (outcome === 'accepted') {
-      toast.success('Cài đặt ứng dụng thành công!');
+      toast.success(t('installed'));
     }
   };
 
@@ -40,10 +44,10 @@ export function PwaInstallButton({
         'gap-1.5 font-semibold text-xs border-primary/30 text-primary hover:bg-primary/10 transition-colors',
         className
       )}
-      title='Cài đặt Zentrix Dashboard về máy'
+      title={t('installTitle', { brand: tenant.brand.name })}
     >
       <Icons.download className='size-3.5' />
-      <span className='hidden sm:inline'>Cài đặt App</span>
+      <span className='hidden sm:inline'>{t('installApp')}</span>
     </Button>
   );
 }
