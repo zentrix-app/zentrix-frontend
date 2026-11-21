@@ -13,7 +13,7 @@ import {
 } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
 import { formatAmount, formatPercent } from '@/lib/format-number';
-import type { TopAgent } from '../api/types';
+import type { TopAgent } from '../types';
 
 interface TopAgentsTableProps {
   agents: TopAgent[];

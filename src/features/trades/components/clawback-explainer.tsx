@@ -5,7 +5,7 @@ import { ZCard, ZCardBody, ZIconTile, ZNote, zText } from '@/components/zentrix/
 import { ROUTES } from '@/config/routes';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import type { TradeView } from '../api/types';
+import type { TradeView } from '../types';
 
 interface ClawbackExplainerProps {
   trade: TradeView;

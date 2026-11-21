@@ -1,2 +1,2 @@
-export * from '@/features/exchange-manager/api/service';
-export * from '@/features/exchange-manager/api/types';
+export * from '@/features/exchange-manager/service';
+export * from '@/features/exchange-manager/types';

@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { syncAppBadge } from '@/lib/pwa-badge';
-import { useNotificationStore } from '@/features/notifications/utils/store';
+import { useNotificationStore } from '@/features/notifications/store';
 
 export function PwaRegistration() {
   const t = useTranslations('pwa');
@@ -79,7 +79,7 @@ export function PwaRegistration() {
           console.error('[PWA] Service Worker registration failed:', error);
         }
       });
-  }, []);
+  }, [t]);
 
   return null;
 }

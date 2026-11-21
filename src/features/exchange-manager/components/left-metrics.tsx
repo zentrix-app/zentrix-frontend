@@ -7,8 +7,8 @@ import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { Card } from '@/components/ui/card';
 import { cn, formatCurrency } from '@/lib/utils';
-import { useBrokerMetrics, useBrokerTree } from '../api/queries';
-import { NODE_USER_INFO } from '../constants/mock-users';
+import { useBrokerMetrics, useBrokerTree } from '../queries';
+import { NODE_USER_INFO } from '../mock-users';
 
 interface LeftMetricsProps {
   tier: 'F0' | 'F1' | 'F2';

@@ -3,7 +3,7 @@ import {
   mapKafkaEventToNotification,
   useNotificationStore,
   KafkaNotificationPayload
-} from '@/features/notifications/utils/store';
+} from '@/features/notifications/store';
 
 describe('Kafka Notification Choreography Mappings', () => {
   it('maps broker.rebate-events to rebate notification with redirect action', () => {

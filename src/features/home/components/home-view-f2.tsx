@@ -4,7 +4,7 @@ import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { ZGrid } from '@/components/zentrix/primitives';
 import { formatAmount, formatPercent, formatSigned } from '@/lib/format-number';
-import { homeOverviewF2Mock } from '../data/mock-f2';
+import { homeOverviewF2Mock } from '../mock-f2';
 import { AgentCard } from './agent-card';
 import { CommissionCard } from './commission-card';
 import { NegativeBalanceAlert } from './negative-balance-alert';

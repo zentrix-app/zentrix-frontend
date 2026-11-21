@@ -4,7 +4,7 @@ import {
   usePayoutStatus,
   useHotWalletBalance,
   useRetryPayout
-} from '@/features/payout/api/queries';
+} from '@/features/payout/queries';
 
 describe('Payout React Query Keys and Hooks', () => {
   it('generates consistent payout query keys', () => {

@@ -10,8 +10,8 @@ import Link from 'next/link';
 import { ROUTES } from '@/config/routes';
 import { useAppForm } from '@/components/ui/tanstack-form';
 import { useAppAuth } from '@/lib/auth';
-import { useAuthRedirect } from '../hooks/use-auth-redirect';
-import { loginSchema } from '../schemas';
+import { useAuthRedirect } from '../hooks';
+import { loginSchema } from '../schema';
 
 export function LoginForm() {
   const t = useTranslations('auth.login');

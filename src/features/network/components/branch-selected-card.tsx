@@ -7,7 +7,7 @@ import { ZAvatar, ZCard, ZCardBody, ZPill, zText } from '@/components/zentrix/pr
 import { ROUTES } from '@/config/routes';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import type { BranchTrader } from '../api/types';
+import type { BranchTrader } from '../types';
 
 interface BranchSelectedCardProps {
   trader: BranchTrader;

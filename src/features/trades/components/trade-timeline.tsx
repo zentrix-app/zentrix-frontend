@@ -10,8 +10,8 @@ import {
 } from '@/components/zentrix/primitives';
 import { formatAmount, formatPercent, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import type { TradeView } from '../api/types';
-import { formatTradeDateTime } from '../lib/format';
+import type { TradeView } from '../types';
+import { formatTradeDateTime } from '../format';
 
 interface TradeTimelineProps {
   trade: TradeView;

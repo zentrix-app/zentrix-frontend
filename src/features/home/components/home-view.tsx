@@ -4,7 +4,7 @@ import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { ZButton, ZGrid } from '@/components/zentrix/primitives';
 import { formatAmount, formatPercent } from '@/lib/format-number';
-import { homeOverviewMock } from '../data/mock';
+import { homeOverviewMock } from '../mock';
 import { ActionItems } from './action-items';
 import { ActivityFeed } from './activity-feed';
 import { CommissionCard } from './commission-card';

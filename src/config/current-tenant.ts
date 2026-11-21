@@ -72,8 +72,14 @@ export function resolveTenantConfig(override?: string | Partial<TenantConfig>): 
     process.env.NEXT_PUBLIC_PRIMARY_FOREGROUND ||
     registeredTenant.theme?.primaryForeground;
 
+  const isDefault = normalizedId === 'default' || normalizedId === 'zentrix';
+
   return {
-    id: registeredTenant.id !== TenantId.DEFAULT ? registeredTenant.id : normalizedId,
+    id: isDefault
+      ? 'default'
+      : registeredTenant.id !== TenantId.DEFAULT
+        ? registeredTenant.id
+        : normalizedId,
     brand: {
       ...registeredTenant.brand,
       ...customObj.brand,

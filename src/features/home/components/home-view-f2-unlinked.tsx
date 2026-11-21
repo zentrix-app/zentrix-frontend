@@ -4,7 +4,7 @@ import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { ZGrid } from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
-import { homeOverviewF2UnlinkedMock } from '../data/mock-f2';
+import { homeOverviewF2UnlinkedMock } from '../mock-f2';
 import { ActivityFeed } from './activity-feed';
 import { LinkAgentCard } from './link-agent-card';
 import { PeriodSwitch } from './period-switch';

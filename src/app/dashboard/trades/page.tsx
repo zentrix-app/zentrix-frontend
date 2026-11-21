@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { ROUTES } from '@/config/routes';
-import { DEFAULT_TRADE_TICKET } from '@/features/trades/data/mock';
+import { DEFAULT_TRADE_TICKET } from '@/features/trades/mock';
 import { TradesEmptyView } from '@/features/trades/components/trades-empty-view';
 import { getViewPersona } from '@/lib/view-persona.server';
 

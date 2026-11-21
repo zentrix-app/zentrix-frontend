@@ -16,8 +16,8 @@ import {
   ZSegmented
 } from '@/components/zentrix/primitives';
 import type { PersonaTier } from '@/lib/view-persona';
-import { MOCK_NOW } from '../data/mock';
-import { useNotificationStore, type Notification, type NotificationKind } from '../utils/store';
+import { MOCK_NOW } from '../mock';
+import { useNotificationStore, type Notification, type NotificationKind } from '../store';
 import { NotificationChannelsCard } from './notification-channels-card';
 import { NotificationRow } from './notification-row';
 

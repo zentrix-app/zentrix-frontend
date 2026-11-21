@@ -14,7 +14,7 @@ import {
 } from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import type { UnlinkedTrader } from '../api/types';
+import type { UnlinkedTrader } from '../types';
 
 interface SelectionHintCardProps {
   // Selected unlinked trader, if any; otherwise nothing is selected

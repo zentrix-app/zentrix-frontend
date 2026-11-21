@@ -12,8 +12,8 @@ import {
   ChartTooltip,
   ChartTooltipContent
 } from '@/components/ui/chart';
-import { useExchangeProfitStats } from '../api/queries';
-import { overviewFallbackAdapter } from '../api/fallback';
+import { useExchangeProfitStats } from '../queries';
+import { overviewFallbackAdapter } from '../fallback';
 
 const FALLBACK_CHART_DATA = overviewFallbackAdapter.getProfitByExchange();
 

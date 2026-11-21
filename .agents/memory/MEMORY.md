@@ -12,3 +12,4 @@
 - [project] Maximize UI reuse in @/components/ui/ & PageContainer for headers → project-conventions.md
 - [project] Permanent dark mode design at :root without theme toggling or dark: variants → tech-decisions.md
 - [project] Core stack: Next.js 16, React 19, Bun, OpenNext Cloudflare & Oxlint → tech-decisions.md
+- [project] Architecture refactor: i18n Domain Namespaces, Centralized Tenant Registry, Pragmatic Flat Feature Structure → tech-decisions.md

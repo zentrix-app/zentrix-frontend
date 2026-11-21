@@ -2,8 +2,8 @@ import { useTranslations } from 'next-intl';
 import { ZAvatar, ZTable, ZTd, ZTh, zText } from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import type { F1Agent } from '../api/types';
-import { formatR1 } from '../lib/format';
+import type { F1Agent } from '../types';
+import { formatR1 } from '../format';
 
 interface AgentListProps {
   agents: F1Agent[];

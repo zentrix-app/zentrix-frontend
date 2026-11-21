@@ -14,7 +14,7 @@ import {
 } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
 import { formatAmount, formatPercent, formatSigned } from '@/lib/format-number';
-import type { ActionItem } from '../api/types';
+import type { ActionItem } from '../types';
 
 interface ActionItemsProps {
   items: ActionItem[];

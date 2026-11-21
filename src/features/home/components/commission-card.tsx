@@ -5,7 +5,7 @@ import { AutoCount } from '@/components/zentrix/motion';
 import { ZCard, ZCardBody, ZDot, ZPill, zText } from '@/components/zentrix/primitives';
 import { formatAmount, formatPercent, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import type { CommissionSummary } from '../api/types';
+import type { CommissionSummary } from '../types';
 import dynamic from 'next/dynamic';
 import { Icons } from '@/components/icons';
 import type { CommissionChartKind } from './commission-chart';

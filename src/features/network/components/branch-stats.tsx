@@ -2,7 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { ZCard, zText } from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import type { BranchStats as BranchStatsData } from '../api/types';
+import type { BranchStats as BranchStatsData } from '../types';
 import { AutoCount } from '@/components/zentrix/motion';
 
 interface BranchStatsProps {

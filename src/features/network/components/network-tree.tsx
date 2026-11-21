@@ -21,7 +21,7 @@ import {
   type Hierarchy,
   type TreeData,
   type TreeRow
-} from '../lib/tree';
+} from '../tree';
 import { NetworkTreeRow, type TreeTotals } from './network-tree-row';
 
 interface NetworkTreeProps {

@@ -10,8 +10,8 @@ import { ROUTES } from '@/config/routes';
 import { cn } from '@/lib/utils';
 import type { ViewPersona } from '@/lib/view-persona';
 
-import { getSettingsMock } from '../data/mock';
-import { maskEmail } from '../utils/format';
+import { getSettingsMock } from '../mock';
+import { maskEmail } from '../format';
 import { AccountCard } from './account-card';
 import { BalanceLedger } from './balance-ledger';
 import { PayoutWalletCard } from './payout-wallet-card';

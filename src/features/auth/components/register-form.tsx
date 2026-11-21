@@ -11,7 +11,7 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { ROUTES } from '@/config/routes';
 import { useAppForm } from '@/components/ui/tanstack-form';
-import { registerSchema } from '../schemas';
+import { registerSchema } from '../schema';
 
 export function RegisterForm() {
   const t = useTranslations('auth.register');

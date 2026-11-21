@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { type ChartPoint, smoothPath, toChartPoints } from '@/components/zentrix/chart-utils';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import type { CommissionPoint } from '../api/types';
+import type { CommissionPoint } from '../types';
 
 const W = 700;
 const H = 200;

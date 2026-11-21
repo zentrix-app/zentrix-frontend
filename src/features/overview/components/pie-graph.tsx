@@ -11,8 +11,8 @@ import {
   ChartTooltip,
   ChartTooltipContent
 } from '@/components/ui/chart';
-import { useExchangeVolumeStats } from '../api/queries';
-import { overviewFallbackAdapter } from '../api/fallback';
+import { useExchangeVolumeStats } from '../queries';
+import { overviewFallbackAdapter } from '../fallback';
 
 const FALLBACK_CHART_DATA = overviewFallbackAdapter.getVolumeByExchange();
 

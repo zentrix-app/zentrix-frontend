@@ -7,7 +7,7 @@ import {
   useCreatePayoutWallet,
   useSetDefaultPayoutWallet,
   useCreateWithdrawal
-} from '@/features/wallet-center/api/queries';
+} from '@/features/wallet-center/queries';
 
 describe('Wallet React Query Keys and Hooks', () => {
   it('generates consistent query keys', () => {

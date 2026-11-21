@@ -4,7 +4,7 @@ import React from 'react';
 import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { formatCurrency } from '@/lib/utils';
-import { useOverviewMetrics } from '../api/queries';
+import { useOverviewMetrics } from '../queries';
 import { OverviewMetricCard } from './overview-metric-card';
 
 export function OverviewStatsCards() {

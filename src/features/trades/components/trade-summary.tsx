@@ -2,7 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { ZCard, zText } from '@/components/zentrix/primitives';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import type { TradeView } from '../api/types';
+import type { TradeView } from '../types';
 import { AutoCount } from '@/components/zentrix/motion';
 
 interface TradeSummaryProps {

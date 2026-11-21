@@ -4,7 +4,7 @@ import * as React from 'react';
 import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
-import { PayoutStatus } from '../api/types';
+import { PayoutStatus } from '../types';
 
 interface PayoutStatusBadgeProps {
   status: PayoutStatus;

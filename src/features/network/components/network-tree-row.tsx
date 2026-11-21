@@ -6,8 +6,8 @@ import { Icons } from '@/components/icons';
 import { ZAvatar, ZPill } from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import { formatR1 } from '../lib/format';
-import { isPerson, matchRange, type HierarchyNode, type LineSpec, type TreeRow } from '../lib/tree';
+import { formatR1 } from '../format';
+import { isPerson, matchRange, type HierarchyNode, type LineSpec, type TreeRow } from '../tree';
 
 // Guide x for a level: indent per level (--ti) plus the chevron centre (18px), minus half the 2px line
 function guideLeft(level: number): string {

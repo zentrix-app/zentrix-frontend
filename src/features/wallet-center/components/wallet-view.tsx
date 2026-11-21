@@ -4,8 +4,8 @@ import PageContainer from '@/components/layout/page-container';
 import { ZGrid } from '@/components/zentrix/primitives';
 import type { ViewPersona } from '@/lib/view-persona';
 
-import type { WalletCenterData, WithdrawLock } from '../api/types';
-import { getWalletMock } from '../data/mock';
+import type { WalletCenterData, WithdrawLock } from '../types';
+import { getWalletMock } from '../mock';
 import { BalanceCard } from './balance-card';
 import { StatementButton } from './statement-button';
 import { WithdrawalHistory } from './withdrawal-history';

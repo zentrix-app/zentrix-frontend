@@ -4,8 +4,8 @@ import * as React from 'react';
 import { useTranslations } from 'next-intl';
 import { MotionSwap } from '@/components/zentrix/motion';
 import { ZCard, ZCardBody, ZCardHeader, ZSegmented } from '@/components/zentrix/primitives';
-import type { BranchRoot, BranchTrader } from '../api/types';
-import type { TreeData } from '../lib/tree';
+import type { BranchRoot, BranchTrader } from '../types';
+import type { TreeData } from '../tree';
 import { BranchTradersTable } from './branch-traders-table';
 import { NetworkTree } from './network-tree';
 

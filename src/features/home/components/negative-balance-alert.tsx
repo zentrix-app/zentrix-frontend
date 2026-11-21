@@ -6,7 +6,7 @@ import { ZButton, ZIconTile, zSpan } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
 import { formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import type { NegativeBalance } from '../api/types';
+import type { NegativeBalance } from '../types';
 
 interface NegativeBalanceAlertProps {
   data: NegativeBalance;

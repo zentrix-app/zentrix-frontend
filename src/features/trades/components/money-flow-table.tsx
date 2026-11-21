@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { ZAvatar, ZPill, ZTable, ZTd, ZTh } from '@/components/zentrix/primitives';
 import { formatAmount, formatPercent, formatSigned } from '@/lib/format-number';
-import type { BranchTradeDetail, TradeDetail } from '../api/types';
+import type { BranchTradeDetail, TradeDetail } from '../types';
 
 interface MoneyFlowTableProps {
   trade: TradeDetail | BranchTradeDetail;

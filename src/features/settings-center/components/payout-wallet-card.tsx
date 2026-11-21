@@ -14,7 +14,7 @@ import {
   ZPill
 } from '@/components/zentrix/primitives';
 
-import type { PayoutWallet } from '../api/types';
+import type { PayoutWallet } from '../types';
 import dynamic from 'next/dynamic';
 
 const ChangeWalletDialog = dynamic(

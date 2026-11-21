@@ -7,7 +7,7 @@ import { ROUTES } from '@/config/routes';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 
-import type { WalletClawback } from '../api/types';
+import type { WalletClawback } from '../types';
 
 interface NegativeBalanceAlertProps {
   balance: number;

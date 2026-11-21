@@ -10,7 +10,7 @@ import type {
   WalletBalances,
   WalletClawback,
   WithdrawConfig
-} from '../api/types';
+} from '../types';
 import { NegativeBalanceAlert } from './negative-balance-alert';
 import { NoRunningWithdrawal } from './no-running-withdrawal';
 import { RunningWithdrawal } from './running-withdrawal';

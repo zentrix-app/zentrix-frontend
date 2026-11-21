@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { DialogClose } from '@/components/ui/dialog';
 import { ZButton, zFieldClass, zText } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
-import { formatCountdown, truncateHex } from '../utils/format';
+import { formatCountdown, truncateHex } from '../format';
 
 interface ChangeWalletOtpStepProps {
   address: string;

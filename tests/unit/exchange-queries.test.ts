@@ -5,7 +5,7 @@ import {
   useBrokerMetrics,
   useBrokerTree,
   useBrokerTransactions
-} from '@/features/exchange-manager/api/queries';
+} from '@/features/exchange-manager/queries';
 
 describe('Exchange React Query Keys and Hooks', () => {
   it('generates consistent exchange query keys', () => {

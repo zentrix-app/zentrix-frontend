@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { TradeDetailView } from '@/features/trades/components/trade-detail-view';
-import { getMockTrade } from '@/features/trades/data/mock';
+import { getMockTrade } from '@/features/trades/mock';
 import { getViewPersona } from '@/lib/view-persona.server';
 
 interface TradeDetailPageProps {

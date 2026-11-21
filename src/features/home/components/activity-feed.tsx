@@ -12,7 +12,7 @@ import {
 } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
 import { formatAmount, formatPercent, formatSigned } from '@/lib/format-number';
-import type { ActivityItem } from '../api/types';
+import type { ActivityItem } from '../types';
 
 interface ActivityFeedProps {
   items: ActivityItem[];

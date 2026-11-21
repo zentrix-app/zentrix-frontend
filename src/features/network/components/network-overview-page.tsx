@@ -5,7 +5,7 @@ import { getCurrentTenant } from '@/config/current-tenant';
 import { ZButton } from '@/components/zentrix/primitives';
 import { NetworkStats } from './network-stats';
 import { NetworkView } from './network-view';
-import { networkService } from '../api/service';
+import { networkService } from '../service';
 
 export async function NetworkOverviewPage() {
   const [t, data] = await Promise.all([

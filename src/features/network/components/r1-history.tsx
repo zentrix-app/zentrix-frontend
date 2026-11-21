@@ -1,8 +1,8 @@
 import { useTranslations } from 'next-intl';
 import { ZDot, ZPill, zText } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
-import type { R1HistoryEntry } from '../api/types';
-import { formatDay, formatRate } from '../lib/format';
+import type { R1HistoryEntry } from '../types';
+import { formatDay, formatRate } from '../format';
 
 interface R1HistoryProps {
   entries: R1HistoryEntry[];

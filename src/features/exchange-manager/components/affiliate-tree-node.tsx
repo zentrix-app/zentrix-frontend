@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import type { TreeNode, Tier } from '../api/types';
+import type { TreeNode, Tier } from '../types';
 
 export interface AffiliateTreeNodeProps {
   node: TreeNode;

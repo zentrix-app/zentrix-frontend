@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { navGroups, type NavItem } from '@/config/nav-config';
 import { ROUTES } from '@/config/routes';
-import { useNotificationStore } from '@/features/notifications/utils/store';
+import { useNotificationStore } from '@/features/notifications/store';
 import { useFilteredNavGroups } from '@/hooks/use-nav';
 import { useAppAuth } from '@/lib/auth';
 import { cn } from '@/lib/utils';

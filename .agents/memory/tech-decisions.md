@@ -17,3 +17,8 @@ updated: 2026-11-20
 - **Deployment Platform:** Cloudflare Workers/Pages via `@opennextjs/cloudflare` and `wrangler`.
 - **Linter & Formatter:** Oxlint (`oxlint`) and Oxfmt (`oxfmt`) for ultra-fast linting and code formatting instead of ESLint/Prettier.
 - **Form & State Management:** TanStack Form (`@tanstack/react-form`), TanStack Table, TanStack Query, and Zustand for global client state.
+
+## Architecture Refactoring Decisions (2026-11-21)
+- **i18n Domain Namespaces (Option A):** Eliminate root `en.json`/`vi.json` duplication. Standardize strictly on domain namespaces in `src/locales/{locale}/<domain>.json` (`common`, `auth`, `portal`, `network`, `trade`, `walletCenter`, `notificationsCenter`, `settingsCenter`). Parameterize tenant/exchange branding (`{brandName}`, `{exchangeName}`) instead of hardcoding broker names in translations.
+- **Centralized Tenant & Exchange Registry (Option A):** Single source of truth for all supported tenants/exchanges in `src/config/tenants.config.ts` (defining metadata, logos, auth requirement, primary colors, and chart color palettes). Eliminate scattered hardcoded exchange colors and mock strings across charts and constants. Access via `useTenant()` hook and `getTenant()` helper.
+- **Pragmatic Flat Feature Structure (Option A):** Flatten deep nesting in `src/features/<feature>/` by eliminating single-file subfolders (`schemas/`, `utils/`, `constants/`, `store/`, `data/`). Consolidate to maximum 2 levels: `components/` (UI), `types.ts`, `service.ts`, `queries.ts`, `mock.ts`, `constants.ts`, and `index.ts`.

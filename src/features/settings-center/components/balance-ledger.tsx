@@ -15,7 +15,7 @@ import type {
   LedgerEntry,
   LedgerEntryType,
   LedgerFilter
-} from '../api/types';
+} from '../types';
 
 interface BalanceLedgerProps {
   entries: LedgerEntry[];

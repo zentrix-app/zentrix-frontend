@@ -5,10 +5,10 @@ import { useTranslations } from 'next-intl';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Icons } from '@/components/icons';
 import { cn, formatCurrency } from '@/lib/utils';
-import type { Transaction, Period } from '../api/types';
-import { useBrokerTransactions } from '../api/queries';
-import { useExchangeParams } from '../hooks/use-exchange-params';
-import { useExchangeRealtimeStore } from '../store/use-exchange-realtime-store';
+import type { Transaction, Period } from '../types';
+import { useBrokerTransactions } from '../queries';
+import { useExchangeParams } from '../hooks';
+import { useExchangeRealtimeStore } from '../store';
 
 interface TransactionTableProps {
   selectedExchangeId: string;

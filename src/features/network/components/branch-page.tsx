@@ -3,7 +3,7 @@ import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { getCurrentTenant } from '@/config/current-tenant';
 import { ZButton } from '@/components/zentrix/primitives';
-import { branchMock } from '../data/mock-f1';
+import { branchMock } from '../mock-f1';
 import { BranchInviteButton } from './branch-invite-button';
 import { BranchStats } from './branch-stats';
 import { BranchView } from './branch-view';

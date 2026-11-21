@@ -5,8 +5,8 @@ import { ZPill, zText } from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 
-import type { RunningWithdrawal as RunningWithdrawalData, WithdrawalStep } from '../api/types';
-import { bscTxUrl, truncateHex } from '../utils/format';
+import type { RunningWithdrawal as RunningWithdrawalData, WithdrawalStep } from '../types';
+import { bscTxUrl, truncateHex } from '../format';
 
 interface RunningWithdrawalProps {
   withdrawal: RunningWithdrawalData;

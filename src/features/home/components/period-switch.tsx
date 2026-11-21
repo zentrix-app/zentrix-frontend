@@ -4,7 +4,7 @@ import * as React from 'react';
 import { useTranslations } from 'next-intl';
 
 import { ZSegmented } from '@/components/zentrix/primitives';
-import type { HomePeriod } from '../api/types';
+import type { HomePeriod } from '../types';
 
 const PERIODS: HomePeriod[] = ['week', 'month', 'year'];
 

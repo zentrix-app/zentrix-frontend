@@ -24,8 +24,8 @@ import { cn } from '@/lib/utils';
 import { useStore } from '@tanstack/react-form';
 import { useAppForm } from '@/components/ui/tanstack-form';
 
-import type { PayoutWallet, WithdrawConfig, WithdrawLock } from '../api/types';
-import { truncateHex } from '../utils/format';
+import type { PayoutWallet, WithdrawConfig, WithdrawLock } from '../types';
+import { truncateHex } from '../format';
 
 interface WithdrawFormProps {
   available: number;
