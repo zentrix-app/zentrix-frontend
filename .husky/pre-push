@@ -1,3 +1,7 @@
+echo "🛡️ [Pre-Push Gate] Running verify suite (typecheck, lint, format, tests, i18n)..."
+bun run verify
+
+echo "📦 [Pre-Push Gate] Building project..."
 bun run build
 
 if [ "$SKIP_SCREENSHOTS" = "1" ]; then

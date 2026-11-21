@@ -18,7 +18,8 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "prebuild": "bun run i18n:check",
+    "build": "bun run prebuild && next build",
     "start": "next start",
     "test": "bun test",
     "typecheck": "tsc --noEmit",
@@ -137,7 +138,8 @@
   },
   "lint-staged": {
     "!(scripts)/**/*.{js,jsx,tsx,ts,css,less,scss,sass}": [
-      "oxfmt --write"
+      "oxfmt --write",
+      "oxlint --deny-warnings"
     ]
   }
 }
