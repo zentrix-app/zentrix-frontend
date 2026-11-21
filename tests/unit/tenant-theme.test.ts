@@ -9,8 +9,8 @@ import { resolveTenantConfig } from '@/config/current-tenant';
 
 describe('Theme Configuration & Primary Color Resolution', () => {
   it('provides default theme tokens', () => {
-    expect(DEFAULT_PRIMARY_COLOR).toBe('oklch(0.6509 0.1283 170.4258)');
-    expect(DEFAULT_PRIMARY_FOREGROUND).toBe('oklch(1 0 0)');
+    expect(DEFAULT_PRIMARY_COLOR).toBe('#00FF7F');
+    expect(DEFAULT_PRIMARY_FOREGROUND).toBe('#0a1117');
     expect(themeConfig.primaryColor).toBeDefined();
   });
 

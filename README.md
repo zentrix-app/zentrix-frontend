@@ -40,8 +40,8 @@ NEXT_PUBLIC_APP_TENANT="bybit"
 NEXT_PUBLIC_EXCHANGE_NAME="Bybit"
 NEXT_PUBLIC_APP_NAME="Zentrix Bybit"
 
-# Brand theme accent (OKLCH color format)
-NEXT_PUBLIC_PRIMARY_COLOR="oklch(0.6509 0.1283 170.4258)"
+# Brand theme accent (Hex or OKLCH format)
+NEXT_PUBLIC_PRIMARY_COLOR="#00FF7F"
 ```
 
 #### Core OKLCH Tokens (`theme` property)

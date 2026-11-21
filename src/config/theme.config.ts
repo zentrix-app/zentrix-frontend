@@ -4,8 +4,8 @@ export interface ThemeConfig {
   radius?: string;
 }
 
-export const DEFAULT_PRIMARY_COLOR = 'oklch(0.6509 0.1283 170.4258)';
-export const DEFAULT_PRIMARY_FOREGROUND = 'oklch(1 0 0)';
+export const DEFAULT_PRIMARY_COLOR = '#00FF7F';
+export const DEFAULT_PRIMARY_FOREGROUND = '#0a1117';
 export const DEFAULT_RADIUS = '1rem';
 
 export function getThemeConfig(): ThemeConfig {

@@ -28,7 +28,7 @@ export const EXCHANGE_METADATA_MAP: ReadonlyMap<string, ExchangeMeta> = new Map<
     {
       id: TenantId.ZENTRIX,
       name: 'Zentrix',
-      chartColor: '#0D9488',
+      chartColor: '#00FF7F',
       defaultCurrency: 'USDT'
     }
   ],
@@ -120,7 +120,7 @@ export const DEFAULT_TENANT_CONFIG: TenantConfig = {
     name: 'Zentrix',
     defaultCurrency: 'USDT',
     authRequirement: AuthRequirement.UID_ONLY,
-    chartColor: '#0D9488'
+    chartColor: '#00FF7F'
   },
   auth: {
     provider: AuthProvider.NATIVE
