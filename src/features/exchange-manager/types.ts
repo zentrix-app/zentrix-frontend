@@ -1,6 +1,31 @@
-import type { ExchangeCard, Period, Tier } from './constants';
+export enum TierEnum {
+  F0 = 'F0',
+  F1 = 'F1',
+  F2 = 'F2'
+}
+export type Tier = TierEnum | 'F0' | 'F1' | 'F2';
+export const Tier = TierEnum;
 
-export type { Period, Tier, ExchangeCard };
+export enum PeriodEnum {
+  DAY = 'day',
+  MONTH = 'month',
+  QUARTER = 'quarter',
+  YEAR = 'year'
+}
+export type Period = PeriodEnum | 'day' | 'month' | 'quarter' | 'year';
+export const Period = PeriodEnum;
+
+export interface ExchangeCard {
+  id: string;
+  name: string;
+  logo: string;
+  bgColor: string;
+  accentColor: string;
+  status: 'active' | 'pending' | 'rejected' | 'none';
+  accountsCount: number;
+  volumeWeekly: string;
+  commissionRate: string;
+}
 
 export interface BrokerWallet {
   walletId: string;
@@ -40,16 +65,23 @@ export interface BrokersResponse {
   exchangesCards: ExchangeCard[];
 }
 
-export interface TreeNode extends UserTreeNode {
-  tierLabel: Tier;
+export interface TreeNode {
+  id: string;
   type: Tier;
   label: string;
   volume: number;
   parentId?: string;
+  email?: string;
+  tier?: Tier;
+  tierLabel?: Tier;
+  rebateRate?: number;
+  walletAddress?: string | null;
 }
 
-export interface TreeEdge extends UserTreeEdge {
+export interface TreeEdge {
   id: string;
+  source: string;
+  target: string;
 }
 
 export interface TreeResponse {

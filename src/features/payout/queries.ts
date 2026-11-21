@@ -1,4 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { walletKeys } from '@/features/wallet-center/queries';
+import { PAYOUT_CONSTANTS } from './constants';
 import { payoutService } from './service';
 import { HotWalletBalanceDto, PayoutDetailDto, RetryPayoutResponseDto } from './types';
 
@@ -15,7 +17,9 @@ export function usePayoutStatus(withdrawalId: string, enabled: boolean = true) {
     enabled: enabled && !!withdrawalId,
     refetchInterval: (query) => {
       const status = query.state.data?.status;
-      return status === 'BROADCAST' || status === 'REQUESTED' ? 5000 : false;
+      return status === 'BROADCAST' || status === 'REQUESTED'
+        ? PAYOUT_CONSTANTS.REFETCH_INTERVAL_MS
+        : false;
     }
   });
 }
@@ -34,7 +38,7 @@ export function useRetryPayout() {
     mutationFn: (withdrawalId: string) => payoutService.retryPayout(withdrawalId),
     onSuccess: (_: RetryPayoutResponseDto, withdrawalId: string) => {
       queryClient.invalidateQueries({ queryKey: payoutKeys.detail(withdrawalId) });
-      queryClient.invalidateQueries({ queryKey: ['wallet'] });
+      queryClient.invalidateQueries({ queryKey: walletKeys.all });
     }
   });
 }

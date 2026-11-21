@@ -35,8 +35,13 @@ export function parseViewPersona(value?: string | null): ViewPersona {
     : DEFAULT_VIEW_PERSONA;
 }
 
+const PERSONA_TIER_MAP: Record<ViewPersona, PersonaTier> = {
+  [ViewPersonaEnum.F0]: PersonaTierEnum.F0,
+  [ViewPersonaEnum.F1]: PersonaTierEnum.F1,
+  [ViewPersonaEnum.F2]: PersonaTierEnum.F2,
+  [ViewPersonaEnum.F2_UNLINKED]: PersonaTierEnum.F2
+};
+
 export function tierOfPersona(persona: ViewPersona): PersonaTier {
-  if (persona === 'f0') return 'F0';
-  if (persona === 'f1') return 'F1';
-  return 'F2';
+  return PERSONA_TIER_MAP[persona] ?? PersonaTierEnum.F2;
 }

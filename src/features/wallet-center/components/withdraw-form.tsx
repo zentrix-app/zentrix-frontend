@@ -12,20 +12,21 @@ import {
   ZCardBody,
   ZCardHeader,
   ZIconTile,
-  ZKv,
   ZNote,
   ZPill,
   zFieldClass,
   zText
 } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
-import { formatAmount, formatSigned } from '@/lib/format-number';
+import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import { useStore } from '@tanstack/react-form';
 import { useAppForm } from '@/components/ui/tanstack-form';
 
 import type { PayoutWallet, WithdrawConfig, WithdrawLock } from '../types';
-import { truncateHex } from '../format';
+import { formatBalance, parseAmount, presetAmount, truncateHex } from '../format';
+import { DEFAULT_WITHDRAW_AMOUNT, WITHDRAW_FORM_PRESETS } from '../constants';
+import { WithdrawSummary } from './withdraw-summary';
 
 interface WithdrawFormProps {
   available: number;
@@ -35,32 +36,13 @@ interface WithdrawFormProps {
   lock: WithdrawLock | null;
 }
 
-const PRESETS = [25, 50, 75] as const;
-const DEFAULT_AMOUNT = 1000;
-
-// Accepts "1,000.00" style input; NaN when empty or malformed
-function parseAmount(raw: string): number {
-  const cleaned = raw.replace(/,/g, '').trim();
-  if (!cleaned || !/^\d*\.?\d*$/.test(cleaned) || cleaned === '.') return Number.NaN;
-  return Math.round(Number(cleaned) * 100) / 100;
-}
-
-// Percentage of balance, floored to whole cents
-function presetAmount(available: number, percent: number): number {
-  return Math.floor((Math.round(available * 100) * percent) / 100) / 100;
-}
-
-function formatBalance(value: number): string {
-  return value < 0 ? formatSigned(value) : formatAmount(value);
-}
-
 export function WithdrawForm({ available, config, payoutWallet, lock }: WithdrawFormProps) {
   const t = useTranslations('walletCenter.form');
   const locked = lock !== null;
 
   const form = useAppForm({
     defaultValues: {
-      raw: formatAmount(lock ? 0 : DEFAULT_AMOUNT)
+      raw: formatAmount(lock ? 0 : DEFAULT_WITHDRAW_AMOUNT)
     },
     onSubmit: async ({ value }) => {
       const p = parseAmount(value.raw);
@@ -151,7 +133,7 @@ export function WithdrawForm({ available, config, payoutWallet, lock }: Withdraw
             </span>
           </div>
           <div className='mt-2.5 flex gap-1.5'>
-            {PRESETS.map((percent) => (
+            {WITHDRAW_FORM_PRESETS.map((percent) => (
               <ZButton
                 key={percent}
                 size='sm'
@@ -206,20 +188,12 @@ export function WithdrawForm({ available, config, payoutWallet, lock }: Withdraw
             </Link>
           </div>
         </div>
-        <div className='border-z-line rounded-[14px] border px-3.5 py-1'>
-          <ZKv className='text-[12px]' label={t('summaryAmount')} value={formatAmount(amount)} />
-          <ZKv
-            className='text-[12px]'
-            label={t('summaryFee')}
-            value={formatSigned(-config.networkFee)}
-          />
-          <ZKv
-            className='[&>span:first-child]:text-z-fg [&>span:first-child]:font-semibold [&>span:last-child]:text-[18px] [&>span:last-child]:font-extrabold'
-            label={t('summaryReceive')}
-            value={t('summaryReceiveValue', { amount: formatAmount(receive) })}
-          />
-          <ZKv className='text-[12px]' label={t('summaryAfter')} value={formatBalance(after)} />
-        </div>
+        <WithdrawSummary
+          amount={amount}
+          networkFee={config.networkFee}
+          receive={receive}
+          after={after}
+        />
         {lock && (
           <ZNote
             id='withdraw-lock'

@@ -4,7 +4,21 @@ import { ROUTES } from '@/config/routes';
 import type { ViewPersona } from '@/lib/view-persona';
 import { PERSONA_NOTIFICATIONS } from './mock';
 
-export type NotificationKind = 'commission' | 'clawback' | 'withdrawal' | 'network' | 'system';
+export enum NotificationKindEnum {
+  COMMISSION = 'commission',
+  CLAWBACK = 'clawback',
+  WITHDRAWAL = 'withdrawal',
+  NETWORK = 'network',
+  SYSTEM = 'system'
+}
+export type NotificationKind =
+  | NotificationKindEnum
+  | 'commission'
+  | 'clawback'
+  | 'withdrawal'
+  | 'network'
+  | 'system';
+export const NotificationKind = NotificationKindEnum;
 
 export type Notification = {
   id: string;
@@ -16,13 +30,28 @@ export type Notification = {
   href?: string;
   actions?: NotificationAction[];
 };
+
+export enum KafkaNotificationTopicEnum {
+  BROKER_REBATE_EVENTS = 'broker.rebate-events',
+  WITHDRAWALS_REQUESTED = 'withdrawals-requested',
+  WITHDRAWALS_STATUS_UPDATED = 'withdrawals-status-updated',
+  NOTIFICATION_EVENTS = 'notification-events'
+}
 export type KafkaNotificationTopic =
+  | KafkaNotificationTopicEnum
   | 'broker.rebate-events'
   | 'withdrawals-requested'
   | 'withdrawals-status-updated'
   | 'notification-events';
+export const KafkaNotificationTopic = KafkaNotificationTopicEnum;
 
-export type NotificationChannel = 'email' | 'telegram' | 'push';
+export enum NotificationChannelEnum {
+  EMAIL = 'email',
+  TELEGRAM = 'telegram',
+  PUSH = 'push'
+}
+export type NotificationChannel = NotificationChannelEnum | 'email' | 'telegram' | 'push';
+export const NotificationChannel = NotificationChannelEnum;
 
 export type KafkaNotificationPayload = {
   topic: KafkaNotificationTopic;
@@ -35,81 +64,83 @@ export type KafkaNotificationPayload = {
   timestamp?: string;
 };
 
+type TopicHandler = (
+  event: KafkaNotificationPayload,
+  baseId: string,
+  createdAt: string
+) => Omit<Notification, 'status'>;
+
+const TOPIC_HANDLERS: Record<string, TopicHandler> = {
+  [KafkaNotificationTopicEnum.BROKER_REBATE_EVENTS]: (event, baseId, createdAt) => ({
+    id: baseId,
+    title: event.title || 'Hoa hồng mới nhận được',
+    body: event.message,
+    createdAt,
+    kind: NotificationKindEnum.COMMISSION,
+    href: ROUTES.DASHBOARD.TRADES,
+    actions: [
+      {
+        id: 'view-exchange',
+        label: 'Xem hoa hồng',
+        type: 'redirect',
+        style: 'primary'
+      }
+    ]
+  }),
+  [KafkaNotificationTopicEnum.WITHDRAWALS_REQUESTED]: (event, baseId, createdAt) => ({
+    id: baseId,
+    title: event.title || 'Yêu cầu rút tiền đang chờ xử lý',
+    body: event.message,
+    createdAt,
+    kind: NotificationKindEnum.WITHDRAWAL,
+    href: ROUTES.DASHBOARD.WALLET,
+    actions: [
+      {
+        id: 'view-settings',
+        label: 'Xem lịch sử rút',
+        type: 'redirect',
+        style: 'default'
+      }
+    ]
+  }),
+  [KafkaNotificationTopicEnum.WITHDRAWALS_STATUS_UPDATED]: (event, baseId, createdAt) => {
+    const isConfirmed = event.metadata?.status === 'CONFIRMED';
+    return {
+      id: baseId,
+      title:
+        event.title ||
+        (isConfirmed ? 'Giải ngân thành công (On-Chain)' : 'Cập nhật trạng thái rút tiền'),
+      body: event.message,
+      createdAt,
+      kind: NotificationKindEnum.WITHDRAWAL,
+      href: ROUTES.DASHBOARD.WALLET,
+      actions: [
+        {
+          id: 'view-settings',
+          label: 'Kiểm tra TxHash',
+          type: 'redirect',
+          style: 'primary'
+        }
+      ]
+    };
+  }
+};
+
+const DEFAULT_TOPIC_HANDLER: TopicHandler = (event, baseId, createdAt) => ({
+  id: baseId,
+  title: event.title || 'Thông báo hệ thống',
+  body: event.message,
+  createdAt,
+  kind: NotificationKindEnum.SYSTEM
+});
+
 export function mapKafkaEventToNotification(
   event: KafkaNotificationPayload
 ): Omit<Notification, 'status'> {
   const createdAt = event.timestamp || new Date().toISOString();
   const baseId = event.eventId || `kafka-${Date.now()}`;
-
-  switch (event.topic) {
-    case 'broker.rebate-events':
-      return {
-        id: baseId,
-        title: event.title || 'Hoa hồng mới nhận được',
-        body: event.message,
-        createdAt,
-        kind: 'commission',
-        href: ROUTES.DASHBOARD.TRADES,
-        actions: [
-          {
-            id: 'view-exchange',
-            label: 'Xem hoa hồng',
-            type: 'redirect',
-            style: 'primary'
-          }
-        ]
-      };
-
-    case 'withdrawals-requested':
-      return {
-        id: baseId,
-        title: event.title || 'Yêu cầu rút tiền đang chờ xử lý',
-        body: event.message,
-        createdAt,
-        kind: 'withdrawal',
-        href: ROUTES.DASHBOARD.WALLET,
-        actions: [
-          {
-            id: 'view-settings',
-            label: 'Xem lịch sử rút',
-            type: 'redirect',
-            style: 'default'
-          }
-        ]
-      };
-
-    case 'withdrawals-status-updated': {
-      const isConfirmed = event.metadata?.status === 'CONFIRMED';
-      return {
-        id: baseId,
-        title:
-          event.title ||
-          (isConfirmed ? 'Giải ngân thành công (On-Chain)' : 'Cập nhật trạng thái rút tiền'),
-        body: event.message,
-        createdAt,
-        kind: 'withdrawal',
-        href: ROUTES.DASHBOARD.WALLET,
-        actions: [
-          {
-            id: 'view-settings',
-            label: 'Kiểm tra TxHash',
-            type: 'redirect',
-            style: 'primary'
-          }
-        ]
-      };
-    }
-
-    case 'notification-events':
-    default:
-      return {
-        id: baseId,
-        title: event.title || 'Thông báo hệ thống',
-        body: event.message,
-        createdAt,
-        kind: 'system'
-      };
-  }
+  const handler = TOPIC_HANDLERS[event.topic] ?? DEFAULT_TOPIC_HANDLER;
+  return handler(event, baseId, createdAt);
 }
 
 type NotificationState = {

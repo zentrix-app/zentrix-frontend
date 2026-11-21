@@ -11,13 +11,24 @@ export const ROOT_ID = 'root';
 export const UNLINKED_ID = 'unlinked';
 
 // network = F0 sees F0 → F1 → F2; branch = an F1 sees only F1 → F2
-export type TreeMode = 'network' | 'branch';
+export enum TreeModeEnum {
+  NETWORK = 'network',
+  BRANCH = 'branch'
+}
+export type TreeMode = TreeModeEnum | 'network' | 'branch';
+export const TreeMode = TreeModeEnum;
 
 // F2 rows shown per parent before "show more", then the step size
 export const PAGE_FIRST: Record<TreeMode, number> = { network: 6, branch: 10 };
 export const PAGE_STEP = 10;
 
-export type TreeTier = 'F0' | 'F1' | 'F2';
+export enum TreeTierEnum {
+  F0 = 'F0',
+  F1 = 'F1',
+  F2 = 'F2'
+}
+export type TreeTier = TreeTierEnum | 'F0' | 'F1' | 'F2';
+export const TreeTier = TreeTierEnum;
 
 type NodeData =
   | { kind: 'root'; root: NetworkRoot }

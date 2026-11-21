@@ -20,8 +20,7 @@ export async function proxy(req: NextRequest) {
         // Attempt silent server-side token recovery via Go backend
         try {
           const authBase =
-            (SERVICE_CONFIGS.AUTH.baseUrl || 'http://localhost:8080') +
-            (SERVICE_CONFIGS.AUTH.prefix || '/api/v1/auth');
+            SERVICE_CONFIGS.AUTH.baseUrl + (SERVICE_CONFIGS.AUTH.prefix || '/api/v1/auth');
           const refreshRes = await fetch(`${authBase}/token/refresh`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },

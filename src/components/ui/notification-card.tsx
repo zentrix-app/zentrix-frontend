@@ -1,6 +1,6 @@
 'use client';
 
-import type { FC } from 'react';
+import type { FC, ReactNode } from 'react';
 import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
 
@@ -48,21 +48,16 @@ const formatDate = (date: string | Date): string => {
   });
 };
 
-const getActionIcon = (actionType: ActionType) => {
-  const iconProps = { size: 12, strokeWidth: 2.5 };
-  switch (actionType) {
-    case 'redirect':
-      return <Icons.externalLink {...iconProps} />;
-    case 'api_call':
-      return <Icons.check {...iconProps} />;
-    case 'workflow':
-      return <Icons.clock {...iconProps} />;
-    case 'modal':
-      return <Icons.alertCircle {...iconProps} />;
-    default:
-      return null;
-  }
+const ACTION_ICON_PROPS = { size: 12, strokeWidth: 2.5 } as const;
+
+const ACTION_ICON_MAP: Record<ActionType, ReactNode> = {
+  redirect: <Icons.externalLink {...ACTION_ICON_PROPS} />,
+  api_call: <Icons.check {...ACTION_ICON_PROPS} />,
+  workflow: <Icons.clock {...ACTION_ICON_PROPS} />,
+  modal: <Icons.alertCircle {...ACTION_ICON_PROPS} />
 };
+
+const getActionIcon = (actionType: ActionType): ReactNode => ACTION_ICON_MAP[actionType] ?? null;
 
 export const NotificationCard: FC<NotificationCardProps> = ({
   id,

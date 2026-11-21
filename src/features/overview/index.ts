@@ -2,8 +2,3 @@ export * from './types';
 export * from './service';
 export * from './queries';
 export * from './fallback';
-export * from './components/overview-stats-cards';
-export * from './components/bar-graph';
-export * from './components/pie-graph';
-export * from './components/bar-graph-skeleton';
-export * from './components/pie-graph-skeleton';

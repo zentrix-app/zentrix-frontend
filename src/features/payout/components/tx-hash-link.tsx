@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
+import { BLOCKCHAIN_EXPLORERS } from '@/config/constants';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
@@ -16,10 +17,10 @@ const CHAIN_EXPLORER_MAP: Record<
   'ethereum' | 'bsc' | 'arbitrum' | 'polygon',
   (hash: string) => string
 > = {
-  ethereum: (txHash) => `https://etherscan.io/tx/${txHash}`,
-  arbitrum: (txHash) => `https://arbiscan.io/tx/${txHash}`,
-  polygon: (txHash) => `https://polygonscan.com/tx/${txHash}`,
-  bsc: (txHash) => `https://bscscan.com/tx/${txHash}`
+  ethereum: BLOCKCHAIN_EXPLORERS.ETHEREUM,
+  arbitrum: BLOCKCHAIN_EXPLORERS.ARBITRUM,
+  polygon: BLOCKCHAIN_EXPLORERS.POLYGON,
+  bsc: BLOCKCHAIN_EXPLORERS.BSC
 };
 
 export function TxHashLink({ hash, chain = 'bsc', className }: TxHashLinkProps) {

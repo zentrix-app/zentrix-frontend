@@ -6,20 +6,22 @@ type Move = [at: string, type: LedgerEntryType, reference: string, amount: numbe
 
 const CLAWBACK_REF = 'CB-2026-11-07-88812345';
 
+// Multiplier map for Available and Processing balance changes
+const DELTA_MAP: Record<
+  LedgerEntryType,
+  [availableMultiplier: number, processingMultiplier: number]
+> = {
+  income: [1, 0],
+  clawback: [-1, 0],
+  withdrawHold: [-1, 1],
+  withdrawSuccess: [0, -1],
+  withdrawRefund: [1, -1]
+};
+
 // Signed effect of one move on Available and Processing
 function deltas(type: LedgerEntryType, amount: number): [number, number] {
-  switch (type) {
-    case 'income':
-      return [amount, 0];
-    case 'clawback':
-      return [-amount, 0];
-    case 'withdrawHold':
-      return [-amount, amount];
-    case 'withdrawSuccess':
-      return [0, -amount];
-    case 'withdrawRefund':
-      return [amount, -amount];
-  }
+  const [availMult, procMult] = DELTA_MAP[type];
+  return [availMult * amount, procMult * amount];
 }
 
 const cents = (value: number): number => Math.round(value * 100) / 100;

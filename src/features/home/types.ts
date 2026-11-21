@@ -1,6 +1,12 @@
 import type { ZAvatarTone } from '@/components/zentrix/primitives';
 
-export type HomePeriod = 'week' | 'month' | 'year';
+export enum HomePeriodEnum {
+  WEEK = 'week',
+  MONTH = 'month',
+  YEAR = 'year'
+}
+export type HomePeriod = HomePeriodEnum | 'week' | 'month' | 'year';
+export const HomePeriod = HomePeriodEnum;
 
 export type Weekday = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
 
@@ -211,7 +217,12 @@ export interface F1HomeOverview {
 
 /* ---------- F2 (trader) ---------- */
 
-export type TradingPlatform = 'MT4' | 'MT5';
+export enum TradingPlatformEnum {
+  MT4 = 'MT4',
+  MT5 = 'MT5'
+}
+export type TradingPlatform = TradingPlatformEnum | 'MT4' | 'MT5';
+export const TradingPlatform = TradingPlatformEnum;
 
 export interface TradingAccount {
   id: string;
@@ -222,7 +233,13 @@ export interface TradingAccount {
   status: 'active' | 'archived';
 }
 
-export type RecentTradeStatus = 'received' | 'clawback' | 'partialClawback';
+export enum RecentTradeStatusEnum {
+  RECEIVED = 'received',
+  CLAWBACK = 'clawback',
+  PARTIAL_CLAWBACK = 'partialClawback'
+}
+export type RecentTradeStatus = RecentTradeStatusEnum | 'received' | 'clawback' | 'partialClawback';
+export const RecentTradeStatus = RecentTradeStatusEnum;
 
 export interface RecentTrade {
   id: string;

@@ -5,8 +5,7 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { gsap, MOTION_OK, useGSAP } from '@/components/zentrix/motion';
-import { ZButton, ZPill, zFieldClass, type ZTone } from '@/components/zentrix/primitives';
-import { cn } from '@/lib/utils';
+import { ZButton } from '@/components/zentrix/primitives';
 import {
   buildHierarchy,
   buildNodes,
@@ -23,18 +22,13 @@ import {
   type TreeRow
 } from '../tree';
 import { NetworkTreeRow, type TreeTotals } from './network-tree-row';
+import { NetworkTreeHeader, type CountChip } from './network-tree-header';
 
 interface NetworkTreeProps {
   // Memoize it: a new object rebuilds the whole tree
   data: TreeData;
   selectedId: string;
   onSelect: (id: string | null) => void;
-}
-
-interface CountChip {
-  key: string;
-  tone: ZTone;
-  label: string;
 }
 
 // Opens the root plus the branch holding the selection, paged far enough to show it
@@ -258,35 +252,29 @@ export function NetworkTree({ data, selectedId, onSelect }: NetworkTreeProps) {
   function handleKeyDown(e: React.KeyboardEvent<HTMLDivElement>, row: TreeRow): void {
     const index = rows.findIndex((r) => r.id === row.id);
     const isOpenable = row.type === 'node' && row.expandable;
-    switch (e.key) {
-      case 'Enter':
-      case ' ':
-        activate(row);
-        break;
-      case 'ArrowDown':
-        focusRow(rows[index + 1]?.id);
-        break;
-      case 'ArrowUp':
-        focusRow(rows[index - 1]?.id);
-        break;
-      case 'Home':
-        focusRow(rows[0]?.id);
-        break;
-      case 'End':
-        focusRow(rows[rows.length - 1]?.id);
-        break;
-      case 'ArrowRight':
+
+    const keyActions: Record<string, () => void> = {
+      Enter: () => activate(row),
+      ' ': () => activate(row),
+      ArrowDown: () => focusRow(rows[index + 1]?.id),
+      ArrowUp: () => focusRow(rows[index - 1]?.id),
+      Home: () => focusRow(rows[0]?.id),
+      End: () => focusRow(rows[rows.length - 1]?.id),
+      ArrowRight: () => {
         if (isOpenable && !row.expanded) setOpen(row.id, true);
         else if (isOpenable) focusRow(rows[index + 1]?.id);
-        break;
-      case 'ArrowLeft':
+      },
+      ArrowLeft: () => {
         if (isOpenable && row.expanded) setOpen(row.id, false);
         else focusRow(row.parentId ?? undefined);
-        break;
-      default:
-        return;
+      }
+    };
+
+    const action = keyActions[e.key];
+    if (action) {
+      action();
+      e.preventDefault();
     }
-    e.preventDefault();
   }
 
   // Result count covers people only, not the root row or the unlinked group
@@ -300,67 +288,18 @@ export function NetworkTree({ data, selectedId, onSelect }: NetworkTreeProps) {
 
   return (
     <div className='@container'>
-      <div className='flex flex-wrap items-center gap-2.5'>
-        <div className='relative min-w-0 flex-[1_1_240px]'>
-          <span className='text-z-muted pointer-events-none absolute top-[11px] left-[13px]'>
-            <Icons.zSearch size={16} />
-          </span>
-          <input
-            id={searchId}
-            type='search'
-            value={query}
-            aria-label={t(`${copy}.searchAria`)}
-            placeholder={t(`${copy}.searchPlaceholder`)}
-            onChange={(e) => handleQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape' && query) {
-                e.preventDefault();
-                handleQuery('');
-              }
-            }}
-            className={cn(
-              zFieldClass,
-              'h-10 pl-10 text-sm [&::-webkit-search-cancel-button]:appearance-none',
-              query ? 'pr-[104px]' : 'pr-3.5'
-            )}
-          />
-          {query && (
-            <span className='absolute inset-y-0 right-1.5 flex items-center gap-1'>
-              <span aria-live='polite' className='num text-z-muted text-[11px] whitespace-nowrap'>
-                {t('tree.resultCount', { matched, total: people })}
-              </span>
-              <button
-                type='button'
-                aria-label={t('tree.clearSearch')}
-                onClick={() => handleQuery('')}
-                className='text-z-muted hover:bg-z-hover hover:text-z-fg focus-visible:outline-z-primary inline-flex size-7 cursor-pointer items-center justify-center rounded-lg focus-visible:outline-2'
-              >
-                <Icons.close size={14} />
-              </button>
-            </span>
-          )}
-        </div>
-        <div role='group' aria-label={t('tree.countsAria')} className='flex flex-wrap gap-1.5'>
-          {chips.map((chip) => (
-            <ZPill key={chip.key} tone={chip.tone} className='num'>
-              {chip.label}
-            </ZPill>
-          ))}
-        </div>
-        {/* A branch has a single level, so the root chevron covers it */}
-        {mode === 'network' && (
-          <ZButton size='sm' className='ml-auto' onClick={toggleAll}>
-            <Icons.chevronsDown
-              size={15}
-              className={cn(
-                'transition-transform duration-200 motion-reduce:transition-none',
-                allOpen && 'rotate-180'
-              )}
-            />
-            {allOpen ? t('tree.collapseAll') : t('tree.expandAll')}
-          </ZButton>
-        )}
-      </div>
+      <NetworkTreeHeader
+        searchId={searchId}
+        query={query}
+        onQueryChange={handleQuery}
+        copy={copy}
+        matched={matched}
+        people={people}
+        chips={chips}
+        mode={mode}
+        allOpen={allOpen}
+        onToggleAll={toggleAll}
+      />
 
       {rows.length === 0 ? (
         <div className='border-z-line2 mt-4 flex flex-col items-center gap-2 rounded-2xl border border-dashed px-4 py-10 text-center'>

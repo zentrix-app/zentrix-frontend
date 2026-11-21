@@ -218,21 +218,26 @@ export class BaseService {
  */
 export const defaultBaseService = new BaseService('/api');
 
+type MethodHandler = <T>(endpoint: string, options?: RequestOptions) => Promise<T>;
+
+const HTTP_METHOD_DISPATCHER: Record<string, MethodHandler> = {
+  POST: <T>(endpoint: string, options?: RequestOptions) =>
+    defaultBaseService.post<T>(endpoint, options?.body, options),
+  PUT: <T>(endpoint: string, options?: RequestOptions) =>
+    defaultBaseService.put<T>(endpoint, options?.body, options),
+  PATCH: <T>(endpoint: string, options?: RequestOptions) =>
+    defaultBaseService.patch<T>(endpoint, options?.body, options),
+  DELETE: <T>(endpoint: string, options?: RequestOptions) =>
+    defaultBaseService.delete<T>(endpoint, options),
+  GET: <T>(endpoint: string, options?: RequestOptions) =>
+    defaultBaseService.get<T>(endpoint, options)
+};
+
 /**
  * Quick fetch helper for one-off API calls routing through Next.js API Gateway (/api/*)
  */
 export async function apiClient<T>(endpoint: string, options?: RequestOptions): Promise<T> {
   const method = (options?.method || 'GET').toUpperCase();
-  switch (method) {
-    case 'POST':
-      return defaultBaseService.post<T>(endpoint, options?.body, options);
-    case 'PUT':
-      return defaultBaseService.put<T>(endpoint, options?.body, options);
-    case 'PATCH':
-      return defaultBaseService.patch<T>(endpoint, options?.body, options);
-    case 'DELETE':
-      return defaultBaseService.delete<T>(endpoint, options);
-    default:
-      return defaultBaseService.get<T>(endpoint, options);
-  }
+  const handler = HTTP_METHOD_DISPATCHER[method] || HTTP_METHOD_DISPATCHER.GET;
+  return handler(endpoint, options);
 }

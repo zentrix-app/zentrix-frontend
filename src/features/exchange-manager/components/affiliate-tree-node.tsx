@@ -217,7 +217,7 @@ export const AffiliateTreeNode = memo(function AffiliateTreeNode({
 
         {hasDistinctEmail && (
           <span className='text-[10px] text-muted-foreground truncate'>
-            <HighlightText text={node.email} query={searchQuery} />
+            <HighlightText text={node.email || ''} query={searchQuery} />
           </span>
         )}
       </div>

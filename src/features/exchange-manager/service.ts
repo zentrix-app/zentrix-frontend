@@ -7,7 +7,9 @@ import type {
   ExchangeCard,
   MetricsResponse,
   Period,
+  Tier,
   TransactionsResponse,
+  TreeNode,
   TreeResponse,
   UserTreeEdge,
   UserTreeNode
@@ -56,10 +58,10 @@ export class BrokerService extends BaseService {
         `/users/tree?${params.toString()}`
       );
 
-      const nodes = raw.nodes.map((n) => {
+      const nodes: TreeNode[] = raw.nodes.map((n) => {
         const edge = raw.edges.find((e) => e.target === n.id);
         const parent = edge ? edge.source : undefined;
-        const tierLabel = n.tier.toUpperCase() as TreeResponse['nodes'][number]['tierLabel'];
+        const tierLabel: Tier = (n.tier?.toUpperCase() as Tier) || 'F2';
 
         return {
           ...n,

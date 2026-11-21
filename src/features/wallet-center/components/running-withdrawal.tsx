@@ -35,28 +35,28 @@ export async function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) 
   const { confirmations } = withdrawal;
 
   function renderHint(step: WithdrawalStep) {
-    switch (step.key) {
-      case 'confirming':
-        return t('blocks', { done: confirmations.done, required: confirmations.required });
-      case 'completed':
-        return t('completedHint');
-      default:
-        if (!step.txHash) return step.time;
-        return (
-          <>
-            {step.time} ·{' '}
-            <a
-              href={bscTxUrl(step.txHash)}
-              target='_blank'
-              rel='noopener noreferrer'
-              aria-label={t('viewTx', { hash: truncateHex(step.txHash) })}
-              className={cn(zText.mono, zText.link)}
-            >
-              {truncateHex(step.txHash)}
-            </a>
-          </>
-        );
+    if (step.key === 'confirming') {
+      return t('blocks', { done: confirmations.done, required: confirmations.required });
     }
+    if (step.key === 'completed') {
+      return t('completedHint');
+    }
+    if (!step.txHash) return step.time;
+
+    return (
+      <>
+        {step.time} ·{' '}
+        <a
+          href={bscTxUrl(step.txHash)}
+          target='_blank'
+          rel='noopener noreferrer'
+          aria-label={t('viewTx', { hash: truncateHex(step.txHash) })}
+          className={cn(zText.mono, zText.link)}
+        >
+          {truncateHex(step.txHash)}
+        </a>
+      </>
+    );
   }
 
   return (
