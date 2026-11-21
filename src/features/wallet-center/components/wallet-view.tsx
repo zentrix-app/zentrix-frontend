@@ -1,11 +1,24 @@
-import { getTranslations } from 'next-intl/server';
+'use client';
+
+import * as React from 'react';
+import { useTranslations } from 'next-intl';
 
 import PageContainer from '@/components/layout/page-container';
 import { ZGrid } from '@/components/zentrix/primitives';
+import { SHELL_PERSONAS } from '@/components/layout/portal-shell-mock';
+import { useAppUser } from '@/lib/auth';
 import type { ViewPersona } from '@/lib/view-persona';
 
-import type { WalletCenterData, WithdrawLock } from '../api/types';
-import { getWalletMock } from '../data/mock';
+import type {
+  PayoutWallet,
+  RunningWithdrawal as RunningWithdrawalData,
+  WalletBalances,
+  WithdrawLock,
+  WithdrawalRecord,
+  WithdrawalStatus
+} from '../types';
+import { WITHDRAW_CONFIG } from '../constants';
+import { usePayoutWallets, useWalletBalances, useWithdrawalsHistory } from '../queries';
 import { BalanceCard } from './balance-card';
 import { StatementButton } from './statement-button';
 import { WithdrawalHistory } from './withdrawal-history';
@@ -15,21 +28,103 @@ interface WalletViewProps {
   persona: ViewPersona;
 }
 
-// Negative balance blocks withdrawals first, then a missing payout wallet
-function withdrawLock({
-  balances,
-  payoutWallet,
-  agentLinked
-}: WalletCenterData): WithdrawLock | null {
-  if (balances.available < 0) return 'negative';
-  if (!payoutWallet) return agentLinked ? 'noWallet' : 'unlinked';
-  return null;
-}
+export function WalletView({ persona }: WalletViewProps) {
+  const t = useTranslations('walletCenter.page');
+  const { user } = useAppUser();
+  const personaMeta = SHELL_PERSONAS[persona];
 
-export async function WalletView({ persona }: WalletViewProps) {
-  const t = await getTranslations('walletCenter.page');
-  const data = getWalletMock(persona);
-  const { balances, config, payoutWallet, running, lastClawback, history } = data;
+  const tenantId =
+    user?.tenantId || personaMeta?.tenantId || '00000000-0000-0000-0000-000000005101';
+  const tenantUserId =
+    user?.tenantUserId || personaMeta?.tenantUserId || '10000000-0000-0000-0000-000000000001';
+
+  const { data: balanceData } = useWalletBalances(tenantId, tenantUserId);
+  const { data: payoutWallets } = usePayoutWallets(tenantId, tenantUserId);
+  const { data: withdrawalHistory } = useWithdrawalsHistory(tenantId, tenantUserId);
+
+  const balances: WalletBalances = {
+    available: balanceData?.availableBalance ?? 0,
+    processing: balanceData?.pendingBalance ?? 0,
+    withdrawn: balanceData?.totalWithdrawn ?? 0
+  };
+
+  const defaultWallet = payoutWallets?.find((w) => w.isDefault) || payoutWallets?.[0];
+  const payoutWallet: PayoutWallet | null = defaultWallet
+    ? {
+        id: defaultWallet.id,
+        address: defaultWallet.address,
+        verified: defaultWallet.verified ?? true
+      }
+    : null;
+
+  const history: WithdrawalRecord[] = (withdrawalHistory || []).map((w) => {
+    let status: WithdrawalStatus = 'success';
+    if (w.status === 'CONFIRMED') status = 'success';
+    else if (w.status === 'FAILED') status = 'failedRefunded';
+    else status = 'confirming';
+
+    return {
+      code: `#WD-${w.id.slice(0, 8)}`,
+      createdAt: new Intl.DateTimeFormat('vi-VN', {
+        dateStyle: 'short',
+        timeStyle: 'short'
+      }).format(new Date(w.createdAt)),
+      amount: w.amount,
+      received: w.netAmount,
+      status,
+      txHash: w.txHash ?? null
+    };
+  });
+
+  const pendingItem = (withdrawalHistory || []).find(
+    (w) =>
+      w.status === 'REQUESTED' ||
+      w.status === 'BROADCAST' ||
+      (w.status as string) === 'PENDING' ||
+      (w.status as string) === 'NEEDS_REVIEW'
+  );
+
+  const running: RunningWithdrawalData | null = pendingItem
+    ? {
+        code: `#WD-${pendingItem.id.slice(0, 8)}`,
+        amount: pendingItem.amount,
+        received: pendingItem.netAmount,
+        confirmations: {
+          done: pendingItem.status === 'BROADCAST' ? 6 : 1,
+          required: 15
+        },
+        steps: [
+          {
+            key: 'created',
+            state: 'done',
+            time: new Intl.DateTimeFormat('vi-VN', { timeStyle: 'short' }).format(
+              new Date(pendingItem.createdAt)
+            )
+          },
+          {
+            key: 'broadcast',
+            state: pendingItem.status === 'BROADCAST' ? 'done' : 'active',
+            txHash: pendingItem.txHash
+          },
+          {
+            key: 'confirming',
+            state: pendingItem.status === 'BROADCAST' ? 'active' : 'pending'
+          },
+          {
+            key: 'completed',
+            state: 'pending'
+          }
+        ]
+      }
+    : null;
+
+  const isAgentLinked = persona !== 'f2-unlinked';
+  function computeWithdrawLock(): WithdrawLock | null {
+    if (balances.available < 0) return 'negative';
+    if (running !== null) return null; // already handled by running status
+    if (!payoutWallet) return isAgentLinked ? 'noWallet' : 'unlinked';
+    return null;
+  }
 
   return (
     <PageContainer
@@ -40,15 +135,17 @@ export async function WalletView({ persona }: WalletViewProps) {
       <ZGrid>
         <BalanceCard
           balances={balances}
-          config={config}
+          config={WITHDRAW_CONFIG}
           running={running}
-          lastClawback={lastClawback}
+          lastClawback={null}
         />
         <WithdrawForm
           available={balances.available}
-          config={config}
+          config={WITHDRAW_CONFIG}
           payoutWallet={payoutWallet}
-          lock={withdrawLock(data)}
+          tenantId={tenantId}
+          tenantUserId={tenantUserId}
+          lock={computeWithdrawLock()}
         />
         <WithdrawalHistory rows={history} />
       </ZGrid>

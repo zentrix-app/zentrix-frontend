@@ -1,11 +1,11 @@
 name: 'Setup Project with Bun & Cache'
-description: 'Installs Bun, configures dependency caching, installs dependencies, and optionally restores Next.js build cache.'
+description: 'Installs Bun, caches node_modules, dependencies store, and optionally restores Next.js and TypeScript build cache.'
 
 inputs:
   bun-version:
     description: 'Bun version to install'
     required: false
-    default: 'latest'
+    default: '1.4.0'
   install-deps:
     description: 'Whether to execute bun install'
     required: false
@@ -23,19 +23,40 @@ runs:
       with:
         bun-version: ${{ inputs.bun-version }}
 
-    - name: Cache Bun dependencies
+    # 1. Primary: Cache node_modules directly (skips bun install entirely when lockfile unchanged)
+    - name: Cache node_modules
+      id: node-modules-cache
+      uses: actions/cache@v4
+      with:
+        path: node_modules
+        key: ${{ runner.os }}-node-modules-${{ hashFiles('**/bun.lock') }}
+
+    # 2. Secondary: Cache Bun global store as fallback for fast install on lockfile changes
+    - name: Cache Bun store
+      if: steps.node-modules-cache.outputs.cache-hit != 'true'
       uses: actions/cache@v4
       with:
         path: ~/.bun/install/cache
-        key: ${{ runner.os }}-bun-${{ hashFiles('**/bun.lock') }}
+        key: ${{ runner.os }}-bun-store-${{ hashFiles('**/bun.lock') }}
         restore-keys: |
-          ${{ runner.os }}-bun-
+          ${{ runner.os }}-bun-store-
 
+    # 3. Install dependencies only if node_modules was not restored from cache
     - name: Install dependencies
-      if: inputs.install-deps == 'true'
+      if: inputs.install-deps == 'true' && steps.node-modules-cache.outputs.cache-hit != 'true'
       shell: bash
       run: bun install --frozen-lockfile
 
+    # 4. Cache TypeScript incremental build info for lightning-fast type checking
+    - name: Cache TypeScript build info
+      uses: actions/cache@v4
+      with:
+        path: tsconfig.tsbuildinfo
+        key: ${{ runner.os }}-tsbuildinfo-${{ github.sha }}
+        restore-keys: |
+          ${{ runner.os }}-tsbuildinfo-
+
+    # 5. Cache Next.js build cache (.next/cache)
     - name: Cache Next.js build cache
       if: inputs.cache-next == 'true'
       uses: actions/cache@v4

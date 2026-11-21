@@ -2,8 +2,8 @@ import { getTranslations } from 'next-intl/server';
 import { ZCard, ZCardBody, ZCardHeader, ZKv, ZPill, zText } from '@/components/zentrix/primitives';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import type { OwnTradeDetail } from '../api/types';
-import { formatTradeDateTime } from '../lib/format';
+import type { OwnTradeDetail } from '../types';
+import { formatTradeDateTime } from '../format';
 
 interface OwnRebateCardProps {
   trade: OwnTradeDetail;

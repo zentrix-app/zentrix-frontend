@@ -1,0 +1,7 @@
+{
+  "offline": {
+    "title": "Mất kết nối mạng",
+    "description": "Không thể tải nội dung do thiết bị của bạn đang ngoại tuyến. Vui lòng kiểm tra lại đường truyền internet hoặc Wi-Fi.",
+    "retry": "Thử kết nối lại"
+  }
+}

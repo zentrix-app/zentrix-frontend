@@ -1,5 +1,7 @@
+'use client';
+
 import Link from 'next/link';
-import { getTranslations } from 'next-intl/server';
+import { useTranslations } from 'next-intl';
 
 import { Icons } from '@/components/icons';
 import { ZIconTile, zText } from '@/components/zentrix/primitives';
@@ -7,7 +9,7 @@ import { ROUTES } from '@/config/routes';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 
-import type { WalletClawback } from '../api/types';
+import type { WalletClawback } from '../types';
 
 interface NegativeBalanceAlertProps {
   balance: number;
@@ -15,8 +17,8 @@ interface NegativeBalanceAlertProps {
 }
 
 // Clawback pushed Available below zero: withdrawals pause until new rebates cover it
-export async function NegativeBalanceAlert({ balance, clawback }: NegativeBalanceAlertProps) {
-  const t = await getTranslations('walletCenter.negative');
+export function NegativeBalanceAlert({ balance, clawback }: NegativeBalanceAlertProps) {
+  const t = useTranslations('walletCenter.negative');
   const deficit = formatAmount(Math.abs(balance));
 
   return (

@@ -4,7 +4,7 @@
       "title": "Agent network",
       "description": "Your F1 agent tree, F2 traders and R1 deals"
     },
-    "eyebrow": "Exness · you are the master agent",
+    "eyebrow": "{exchange} · you are the master agent",
     "title": "Agent network",
     "actions": {
       "export": "Export list",
@@ -71,7 +71,7 @@
     },
     "unlinked": {
       "title": "{count} unlinked traders",
-      "description": "They signed up under your Exness account but haven't entered an F1 code yet. You keep 100%.",
+      "description": "They signed up under your {exchange} account but haven't entered an F1 code yet. You keep 100%.",
       "remind": "Send reminder",
       "reminded": "Reminder sent to {count} traders"
     },
@@ -119,7 +119,7 @@
         "title": "My branch",
         "description": "Your F2 traders, R2 share and referral code"
       },
-      "eyebrow": "Exness · you are an F1 agent",
+      "eyebrow": "{exchange} · you are an F1 agent",
       "title": "My branch",
       "actions": {
         "export": "Export list",

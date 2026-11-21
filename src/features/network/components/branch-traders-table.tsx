@@ -17,8 +17,8 @@ import {
 import { ROUTES } from '@/config/routes';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import type { BranchTrader } from '../api/types';
-import { foldText } from '../lib/format';
+import type { BranchTrader } from '../types';
+import { foldText } from '../format';
 
 interface BranchTradersTableProps {
   traders: BranchTrader[];

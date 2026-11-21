@@ -1,16 +1,61 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { MotionMain } from '@/components/zentrix/motion';
+import { Skeleton } from '@/components/ui/skeleton';
 
 function PageSkeleton() {
   return (
-    <div className='flex flex-1 animate-pulse flex-col gap-5'>
-      <div>
-        <div className='bg-z-surface2 mb-2 h-4 w-40 rounded' />
-        <div className='bg-z-surface2 h-8 w-72 rounded' />
+    <div className='flex flex-1 flex-col gap-5'>
+      <div className='space-y-2'>
+        <Skeleton className='h-4 w-40' />
+        <Skeleton className='h-8 w-72' />
       </div>
-      <div className='bg-z-surface2 h-40 w-full rounded-[20px]' />
-      <div className='bg-z-surface2 h-40 w-full rounded-[20px]' />
+      <Skeleton className='h-52 w-full rounded-[20px]' />
+      <Skeleton className='h-52 w-full rounded-[20px]' />
+    </div>
+  );
+}
+
+export interface PageShellSkeletonProps {
+  children?: React.ReactNode;
+  hasEyebrow?: boolean;
+  hasBreadcrumb?: boolean;
+  hasDescription?: boolean;
+  hasActions?: boolean;
+  className?: string;
+}
+
+export function PageShellSkeleton({
+  children,
+  hasEyebrow = true,
+  hasBreadcrumb = false,
+  hasDescription = false,
+  hasActions = true,
+  className
+}: PageShellSkeletonProps) {
+  return (
+    <div
+      data-slot='page-shell-skeleton'
+      className={cn(
+        'flex w-full max-w-[1360px] flex-col gap-5 px-8 pt-7 pb-14 max-[700px]:px-4 max-[700px]:pt-5 max-[700px]:pb-10',
+        className
+      )}
+    >
+      <div className='flex flex-wrap items-end justify-between gap-4'>
+        <div className='space-y-1.5 min-w-0'>
+          {hasBreadcrumb && <Skeleton className='h-4 w-48' />}
+          {!hasBreadcrumb && hasEyebrow && <Skeleton className='h-4 w-36' />}
+          <Skeleton className='h-8 w-60' />
+          {hasDescription && <Skeleton className='h-3.5 w-80' />}
+        </div>
+        {hasActions && (
+          <div className='flex flex-wrap gap-2.5'>
+            <Skeleton className='h-9 w-28 rounded-xl' />
+            <Skeleton className='h-9 w-32 rounded-xl' />
+          </div>
+        )}
+      </div>
+      {children}
     </div>
   );
 }
@@ -18,6 +63,7 @@ function PageSkeleton() {
 export interface PageContainerProps {
   children: React.ReactNode;
   isLoading?: boolean;
+  customSkeleton?: React.ReactNode;
   access?: boolean;
   accessFallback?: React.ReactNode;
   pageTitle?: React.ReactNode;
@@ -33,6 +79,7 @@ export interface PageContainerProps {
 export default function PageContainer({
   children,
   isLoading = false,
+  customSkeleton,
   access = true,
   accessFallback,
   pageTitle,
@@ -87,7 +134,7 @@ export default function PageContainer({
           {pageHeaderAction && <div className='flex flex-wrap gap-2.5'>{pageHeaderAction}</div>}
         </div>
       )}
-      {isLoading ? <PageSkeleton /> : children}
+      {isLoading ? (customSkeleton ?? <PageSkeleton />) : children}
     </MotionMain>
   );
 }

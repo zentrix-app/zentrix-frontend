@@ -17,7 +17,7 @@ import {
 import { ROUTES } from '@/config/routes';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import type { WalletSummary } from '../api/types';
+import type { WalletSummary } from '../types';
 
 interface WalletCardProps {
   data: WalletSummary;

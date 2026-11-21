@@ -1,4 +1,6 @@
-import { getTranslations } from 'next-intl/server';
+'use client';
+
+import { useTranslations } from 'next-intl';
 import { AutoCount } from '@/components/zentrix/motion';
 
 import { ZCard, ZCardBody, ZDot, zText } from '@/components/zentrix/primitives';
@@ -10,7 +12,7 @@ import type {
   WalletBalances,
   WalletClawback,
   WithdrawConfig
-} from '../api/types';
+} from '../types';
 import { NegativeBalanceAlert } from './negative-balance-alert';
 import { NoRunningWithdrawal } from './no-running-withdrawal';
 import { RunningWithdrawal } from './running-withdrawal';
@@ -40,8 +42,8 @@ function BalanceStat({ label, value, dotClassName }: BalanceStatProps) {
   );
 }
 
-export async function BalanceCard({ balances, config, running, lastClawback }: BalanceCardProps) {
-  const t = await getTranslations('walletCenter.balance');
+export function BalanceCard({ balances, config, running, lastClawback }: BalanceCardProps) {
+  const t = useTranslations('walletCenter.balance');
   const negative = balances.available < 0;
 
   return (

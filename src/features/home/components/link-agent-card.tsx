@@ -15,6 +15,7 @@ import {
   zText
 } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
+import { useAppForm } from '@/components/ui/tanstack-form';
 
 // UI-only lookup until the link API exists: master IB code vs a valid F1 code
 const MASTER_CODES = new Set(['MINH888']);
@@ -39,21 +40,24 @@ function validate(code: string): LinkError | null {
 
 export function LinkAgentCard() {
   const t = useTranslations('home.link');
-  const [value, setValue] = React.useState('');
   const [error, setError] = React.useState<LinkError | null>(null);
   const inputId = React.useId();
   const hintId = `${inputId}-hint`;
   const errorId = `${inputId}-error`;
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const code = value.trim().toUpperCase();
-    const nextError = validate(code);
-    setError(nextError);
-    if (nextError) return;
-    toast.success(t('success', { code }), { description: t('successDesc') });
-    setValue('');
-  }
+  const form = useAppForm({
+    defaultValues: {
+      referralCode: ''
+    },
+    onSubmit: async ({ value }) => {
+      const code = value.referralCode.trim().toUpperCase();
+      const nextError = validate(code);
+      setError(nextError);
+      if (nextError) return;
+      toast.success(t('success', { code }), { description: t('successDesc') });
+      form.reset();
+    }
+  });
 
   return (
     <ZCard id='link-agent' span={8} tint aria-label={t('title')} className='scroll-mt-24'>
@@ -67,32 +71,44 @@ export function LinkAgentCard() {
       />
       <ZCardBody className='gap-5'>
         <p className='text-z-text2 m-0 text-[13px]'>{t('description')}</p>
-        <form noValidate onSubmit={handleSubmit}>
+        <form
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            form.handleSubmit();
+          }}
+        >
           <label htmlFor={inputId} className={zText.label}>
             {t('label')}
           </label>
           <div className='flex gap-2.5 max-[520px]:flex-col'>
-            <input
-              id={inputId}
-              name='referralCode'
-              value={value}
-              onChange={(e) => {
-                setValue(e.target.value);
-                if (error) setError(null);
-              }}
-              placeholder={t('placeholder')}
-              autoComplete='off'
-              autoCapitalize='characters'
-              spellCheck={false}
-              maxLength={32}
-              aria-invalid={error ? true : undefined}
-              aria-describedby={error ? `${errorId} ${hintId}` : hintId}
-              className={cn(
-                zFieldClass,
-                'h-12 flex-1 font-mono text-[16px] tracking-[0.06em] uppercase placeholder:tracking-normal placeholder:normal-case',
-                error && 'border-z-down'
+            <form.AppField name='referralCode'>
+              {(field) => (
+                <input
+                  id={inputId}
+                  name='referralCode'
+                  value={field.state.value}
+                  onChange={(e) => {
+                    field.handleChange(e.target.value);
+                    if (error) setError(null);
+                  }}
+                  onBlur={field.handleBlur}
+                  placeholder={t('placeholder')}
+                  autoComplete='off'
+                  autoCapitalize='characters'
+                  spellCheck={false}
+                  maxLength={32}
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={error ? `${errorId} ${hintId}` : hintId}
+                  className={cn(
+                    zFieldClass,
+                    'h-12 flex-1 font-mono text-[16px] tracking-[0.06em] uppercase placeholder:tracking-normal placeholder:normal-case',
+                    error && 'border-z-down'
+                  )}
+                />
               )}
-            />
+            </form.AppField>
             <ZButton type='submit' variant='primary' size='lg' className='px-6'>
               <Icons.zLink size={16} />
               {t('submit')}

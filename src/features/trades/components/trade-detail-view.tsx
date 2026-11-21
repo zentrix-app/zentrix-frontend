@@ -6,8 +6,8 @@ import { ZButton, ZGrid, ZPill, type ZTone, zSpan, zText } from '@/components/ze
 import { ROUTES } from '@/config/routes';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import type { TradeStatus, TradeView } from '../api/types';
-import { formatTradeDateTime } from '../lib/format';
+import type { TradeStatus, TradeView } from '../types';
+import { formatTradeDateTime } from '../format';
 import { ClawbackExplainer } from './clawback-explainer';
 import { CopyLinkButton } from './copy-link-button';
 import { MoneyFlowCard } from './money-flow-card';

@@ -5,7 +5,7 @@ import { Icons } from '@/components/icons';
 import { ZCard, ZCardBody, ZCardHeader, ZNote } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
 import { formatAmount, formatPercent } from '@/lib/format-number';
-import type { CommissionSplit } from '../api/types';
+import type { CommissionSplit } from '../types';
 import { SplitBreakdown, type SplitPart } from './split-breakdown';
 
 interface SplitCardProps {

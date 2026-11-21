@@ -7,7 +7,7 @@ import { Icons } from '@/components/icons';
 import { ZButton, zFieldClass, zText } from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import { formatRate, parseRate } from '../lib/format';
+import { formatRate, parseRate } from '../format';
 import { ShareRow } from './share-row';
 
 // Preview base: every 100 USD the branch receives

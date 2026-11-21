@@ -2,8 +2,8 @@ import { useTranslations } from 'next-intl';
 import { ZAvatar, ZCard, ZCardBody, zText } from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import type { F1Agent } from '../api/types';
-import { formatDay } from '../lib/format';
+import type { F1Agent } from '../types';
+import { formatDay } from '../format';
 import { R1DealPanel } from './r1-deal-panel';
 import { R1History } from './r1-history';
 

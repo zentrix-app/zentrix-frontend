@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils';
-import { formatShare, formatShareDelta } from '../lib/format';
+import { formatShare, formatShareDelta } from '../format';
 
 interface ShareRowProps {
   label: string;

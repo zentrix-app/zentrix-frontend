@@ -12,51 +12,81 @@ import {
   ZCardBody,
   ZCardHeader,
   ZIconTile,
-  ZKv,
   ZNote,
   ZPill,
   zFieldClass,
   zText
 } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
-import { formatAmount, formatSigned } from '@/lib/format-number';
+import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
+import { useStore } from '@tanstack/react-form';
+import { useAppForm } from '@/components/ui/tanstack-form';
 
-import type { PayoutWallet, WithdrawConfig, WithdrawLock } from '../api/types';
-import { truncateHex } from '../utils/format';
+import type { PayoutWallet, WithdrawConfig, WithdrawLock } from '../types';
+import { formatBalance, parseAmount, presetAmount, truncateHex } from '../format';
+import { DEFAULT_WITHDRAW_AMOUNT, WITHDRAW_FORM_PRESETS } from '../constants';
+import { useCreateWithdrawal } from '../queries';
+import { WithdrawSummary } from './withdraw-summary';
 
 interface WithdrawFormProps {
   available: number;
   config: WithdrawConfig;
   payoutWallet: PayoutWallet | null;
+  tenantId?: string;
+  tenantUserId?: string;
   // Set when withdrawing is not possible yet; the whole form is disabled
   lock: WithdrawLock | null;
 }
 
-const PRESETS = [25, 50, 75] as const;
-const DEFAULT_AMOUNT = 1000;
-
-// Accepts "1,000.00" style input; NaN when empty or malformed
-function parseAmount(raw: string): number {
-  const cleaned = raw.replace(/,/g, '').trim();
-  if (!cleaned || !/^\d*\.?\d*$/.test(cleaned) || cleaned === '.') return Number.NaN;
-  return Math.round(Number(cleaned) * 100) / 100;
-}
-
-// Percentage of balance, floored to whole cents
-function presetAmount(available: number, percent: number): number {
-  return Math.floor((Math.round(available * 100) * percent) / 100) / 100;
-}
-
-function formatBalance(value: number): string {
-  return value < 0 ? formatSigned(value) : formatAmount(value);
-}
-
-export function WithdrawForm({ available, config, payoutWallet, lock }: WithdrawFormProps) {
+export function WithdrawForm({
+  available,
+  config,
+  payoutWallet,
+  tenantId,
+  tenantUserId,
+  lock
+}: WithdrawFormProps) {
   const t = useTranslations('walletCenter.form');
-  const [raw, setRaw] = React.useState(() => formatAmount(lock ? 0 : DEFAULT_AMOUNT));
+  const createWithdrawal = useCreateWithdrawal();
   const locked = lock !== null;
 
+  const form = useAppForm({
+    defaultValues: {
+      raw: formatAmount(lock ? 0 : DEFAULT_WITHDRAW_AMOUNT)
+    },
+    onSubmit: async ({ value }) => {
+      const p = parseAmount(value.raw);
+      if (locked || Number.isNaN(p) || p < config.minAmount || p > available) return;
+      if (!payoutWallet?.address) {
+        toast.error('Vui lòng thiết lập ví nhận tiền trước khi rút');
+        return;
+      }
+      try {
+        await createWithdrawal.mutateAsync({
+          tenantId,
+          tenantUserId,
+          payoutWalletId: payoutWallet.id,
+          userWalletId: payoutWallet.id,
+          amount: p,
+          walletAddress: payoutWallet.address
+        });
+        const receiveAmt = Math.max(0, p - config.networkFee);
+        toast.success(t('toastSuccess', { amount: formatAmount(p) }), {
+          description: t('toastDescription', {
+            receive: formatAmount(receiveAmt),
+            wallet: payoutWallet ? truncateHex(payoutWallet.address) : ''
+          })
+        });
+        form.setFieldValue('raw', '0');
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : 'Lỗi khi tạo yêu cầu rút tiền';
+        toast.error(msg);
+      }
+    }
+  });
+
+  const raw = useStore(form.store, (s) => s.values.raw);
   const parsed = parseAmount(raw);
   const amount = Number.isNaN(parsed) ? 0 : parsed;
   const receive = Math.max(0, amount - config.networkFee);
@@ -72,19 +102,22 @@ export function WithdrawForm({ available, config, payoutWallet, lock }: Withdraw
 
   const walletShort = payoutWallet ? truncateHex(payoutWallet.address) : '';
 
-  function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
-    setRaw(event.target.value.replace(/[^\d.,]/g, ''));
+  function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
+    form.setFieldValue('raw', e.target.value.replace(/[^\d.,]/g, ''));
   }
 
   function handleBlur() {
-    if (!Number.isNaN(parsed)) setRaw(formatAmount(parsed));
+    if (!Number.isNaN(parsed)) {
+      form.setFieldValue('raw', formatAmount(parsed));
+    }
   }
 
-  function handleSubmit() {
-    if (locked || error) return;
-    toast.success(t('toastSuccess', { amount: formatAmount(amount) }), {
-      description: t('toastDescription', { receive: formatAmount(receive), wallet: walletShort })
-    });
+  function handlePreset(percent: number) {
+    form.setFieldValue('raw', formatAmount(presetAmount(available, percent)));
+  }
+
+  function handleMax() {
+    form.setFieldValue('raw', formatAmount(available));
   }
 
   return (
@@ -129,13 +162,13 @@ export function WithdrawForm({ available, config, payoutWallet, lock }: Withdraw
             </span>
           </div>
           <div className='mt-2.5 flex gap-1.5'>
-            {PRESETS.map((percent) => (
+            {WITHDRAW_FORM_PRESETS.map((percent) => (
               <ZButton
                 key={percent}
                 size='sm'
                 className='flex-1'
                 disabled={locked}
-                onClick={() => setRaw(formatAmount(presetAmount(available, percent)))}
+                onClick={() => handlePreset(percent)}
               >
                 {percent}%
               </ZButton>
@@ -145,7 +178,7 @@ export function WithdrawForm({ available, config, payoutWallet, lock }: Withdraw
               variant='soft'
               className='flex-1'
               disabled={locked}
-              onClick={() => setRaw(formatAmount(available))}
+              onClick={handleMax}
             >
               {t('max')}
             </ZButton>
@@ -184,20 +217,12 @@ export function WithdrawForm({ available, config, payoutWallet, lock }: Withdraw
             </Link>
           </div>
         </div>
-        <div className='border-z-line rounded-[14px] border px-3.5 py-1'>
-          <ZKv className='text-[12px]' label={t('summaryAmount')} value={formatAmount(amount)} />
-          <ZKv
-            className='text-[12px]'
-            label={t('summaryFee')}
-            value={formatSigned(-config.networkFee)}
-          />
-          <ZKv
-            className='[&>span:first-child]:text-z-fg [&>span:first-child]:font-semibold [&>span:last-child]:text-[18px] [&>span:last-child]:font-extrabold'
-            label={t('summaryReceive')}
-            value={t('summaryReceiveValue', { amount: formatAmount(receive) })}
-          />
-          <ZKv className='text-[12px]' label={t('summaryAfter')} value={formatBalance(after)} />
-        </div>
+        <WithdrawSummary
+          amount={amount}
+          networkFee={config.networkFee}
+          receive={receive}
+          after={after}
+        />
         {lock && (
           <ZNote
             id='withdraw-lock'
@@ -241,11 +266,15 @@ export function WithdrawForm({ available, config, payoutWallet, lock }: Withdraw
           variant='primary'
           size='lg'
           className='w-full'
-          disabled={locked || error !== null}
+          disabled={locked || error !== null || createWithdrawal.isPending}
           aria-describedby={locked ? 'withdraw-lock' : undefined}
-          onClick={handleSubmit}
+          onClick={() => form.handleSubmit()}
         >
-          {locked ? t('submitLocked') : t('submit', { amount: formatAmount(amount) })}
+          {createWithdrawal.isPending
+            ? 'Đang gửi yêu cầu...'
+            : locked
+              ? t('submitLocked')
+              : t('submit', { amount: formatAmount(amount) })}
         </ZButton>
         <div className='text-z-muted flex items-start gap-2 text-[11px]'>
           <Icons.zInfo size={14} className='shrink-0' />

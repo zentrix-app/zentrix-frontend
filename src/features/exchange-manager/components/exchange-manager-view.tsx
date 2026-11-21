@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import PageContainer from '@/components/layout/page-container';
 import { ExchangeDetailContent } from '@/features/exchange-manager/components/exchange-detail-content';
-import { useExchangeManager } from '../hooks/use-exchange-manager';
+import { useExchangeManager } from '../hooks';
 
 export function ExchangeManagerView() {
   const t = useTranslations('exchange');

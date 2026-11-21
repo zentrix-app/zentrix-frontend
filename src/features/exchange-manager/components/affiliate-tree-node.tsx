@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import type { TreeNode, Tier } from '../api/types';
+import type { TreeNode, Tier } from '../types';
 
 export interface AffiliateTreeNodeProps {
   node: TreeNode;
@@ -217,7 +217,7 @@ export const AffiliateTreeNode = memo(function AffiliateTreeNode({
 
         {hasDistinctEmail && (
           <span className='text-[10px] text-muted-foreground truncate'>
-            <HighlightText text={node.email} query={searchQuery} />
+            <HighlightText text={node.email || ''} query={searchQuery} />
           </span>
         )}
       </div>

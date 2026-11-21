@@ -14,8 +14,13 @@ import {
   ZPill
 } from '@/components/zentrix/primitives';
 
-import type { PayoutWallet } from '../api/types';
-import { ChangeWalletDialog } from './change-wallet-dialog';
+import type { PayoutWallet } from '../types';
+import dynamic from 'next/dynamic';
+
+const ChangeWalletDialog = dynamic(
+  () => import('./change-wallet-dialog').then((mod) => mod.ChangeWalletDialog),
+  { ssr: false }
+);
 
 interface PayoutWalletCardProps {
   wallet: PayoutWallet | null;

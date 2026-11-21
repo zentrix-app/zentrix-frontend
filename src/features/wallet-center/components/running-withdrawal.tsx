@@ -1,62 +1,64 @@
-import { getTranslations } from 'next-intl/server';
+'use client';
+
+import { useTranslations } from 'next-intl';
 
 import { Icons } from '@/components/icons';
 import { ZPill, zText } from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 
-import type { RunningWithdrawal as RunningWithdrawalData, WithdrawalStep } from '../api/types';
-import { bscTxUrl, truncateHex } from '../utils/format';
+import type { RunningWithdrawal as RunningWithdrawalData, WithdrawalStep } from '../types';
+import { bscTxUrl, truncateHex } from '../format';
 
 interface RunningWithdrawalProps {
   withdrawal: RunningWithdrawalData;
 }
 
+const STEP_MARKER_MAP: Record<WithdrawalStep['state'], React.ReactNode> = {
+  done: (
+    <span className='bg-z-up-soft text-z-up inline-flex size-7 shrink-0 items-center justify-center rounded-full'>
+      <Icons.zCheck size={14} strokeWidth={2.5} />
+    </span>
+  ),
+  active: (
+    <span className='border-z-info inline-flex size-7 shrink-0 items-center justify-center rounded-full border-2'>
+      <span className='bg-z-info size-2.5 rounded-full' />
+    </span>
+  ),
+  pending: <span className='border-z-line2 size-7 shrink-0 rounded-full border-2' />
+};
+
 function StepMarker({ state }: { state: WithdrawalStep['state'] }) {
-  if (state === 'done') {
-    return (
-      <span className='bg-z-up-soft text-z-up inline-flex size-7 shrink-0 items-center justify-center rounded-full'>
-        <Icons.zCheck size={14} strokeWidth={2.5} />
-      </span>
-    );
-  }
-  if (state === 'active') {
-    return (
-      <span className='border-z-info inline-flex size-7 shrink-0 items-center justify-center rounded-full border-2'>
-        <span className='bg-z-info size-2.5 rounded-full' />
-      </span>
-    );
-  }
-  return <span className='border-z-line2 size-7 shrink-0 rounded-full border-2' />;
+  return STEP_MARKER_MAP[state] ?? STEP_MARKER_MAP.pending;
 }
 
-export async function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
-  const t = await getTranslations('walletCenter.running');
+export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
+  const t = useTranslations('walletCenter.running');
   const { confirmations } = withdrawal;
 
   function renderHint(step: WithdrawalStep) {
-    switch (step.key) {
-      case 'confirming':
-        return t('blocks', { done: confirmations.done, required: confirmations.required });
-      case 'completed':
-        return t('completedHint');
-      default:
-        if (!step.txHash) return step.time;
-        return (
-          <>
-            {step.time} ·{' '}
-            <a
-              href={bscTxUrl(step.txHash)}
-              target='_blank'
-              rel='noopener noreferrer'
-              aria-label={t('viewTx', { hash: truncateHex(step.txHash) })}
-              className={cn(zText.mono, zText.link)}
-            >
-              {truncateHex(step.txHash)}
-            </a>
-          </>
-        );
+    if (step.key === 'confirming') {
+      return t('blocks', { done: confirmations.done, required: confirmations.required });
     }
+    if (step.key === 'completed') {
+      return t('completedHint');
+    }
+    if (!step.txHash) return step.time;
+
+    return (
+      <>
+        {step.time} ·{' '}
+        <a
+          href={bscTxUrl(step.txHash)}
+          target='_blank'
+          rel='noopener noreferrer'
+          aria-label={t('viewTx', { hash: truncateHex(step.txHash) })}
+          className={cn(zText.mono, zText.link)}
+        >
+          {truncateHex(step.txHash)}
+        </a>
+      </>
+    );
   }
 
   return (

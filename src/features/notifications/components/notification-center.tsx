@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ROUTES } from '@/config/routes';
-import { useNotificationStore } from '../utils/store';
+import { useNotificationStore } from '../store';
 import { NotificationRow } from './notification-row';
 
 const MAX_VISIBLE = 5;

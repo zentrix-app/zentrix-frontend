@@ -1,1 +1,13 @@
+bun run verify
 bun run build
+
+if [ "$SKIP_SCREENSHOTS" != "1" ]; then
+  bun run screenshots:capture
+
+  if [ -n "$(git status --porcelain public/assets/screenshots src/app/manifest.ts)" ]; then
+    git add public/assets/screenshots src/app/manifest.ts
+    git commit -m "chore(pwa): sync screenshots and manifest"
+    echo "📸 [pwa] Screenshots synced & committed. Please re-run 'git push'."
+    exit 1
+  fi
+fi

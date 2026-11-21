@@ -8,8 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
-import type { TreeNode, TreeEdge } from '../api/types';
-import { useBrokerTree } from '../api/queries';
+import type { TreeNode, TreeEdge } from '../types';
+import { useBrokerTree } from '../queries';
 import { AffiliateTreeNode } from './affiliate-tree-node';
 
 export interface HierarchyNode extends TreeNode {

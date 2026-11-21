@@ -4,7 +4,7 @@ import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { ZGrid } from '@/components/zentrix/primitives';
 import { formatAmount, formatPercent, formatSigned } from '@/lib/format-number';
-import { homeOverviewF2Mock } from '../data/mock-f2';
+import { homeService } from '../service';
 import { AgentCard } from './agent-card';
 import { CommissionCard } from './commission-card';
 import { NegativeBalanceAlert } from './negative-balance-alert';
@@ -17,7 +17,7 @@ import { WalletCard } from './wallet-card';
 // F2 sees no tree: only their own volume, rebate, accounts and trades
 export async function HomeViewF2() {
   const t = await getTranslations('home');
-  const data = homeOverviewF2Mock;
+  const data = await homeService.getOverviewF2();
   const { greeting, stats, rebate } = data;
   const activeAccounts = data.accounts.filter((a) => a.status === 'active').length;
 

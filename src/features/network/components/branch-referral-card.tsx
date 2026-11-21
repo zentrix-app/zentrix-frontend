@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { ZButton, ZCard, ZCardBody, ZKv, zText } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
-import type { BranchReferral } from '../api/types';
+import type { BranchReferral } from '../types';
 
 interface BranchReferralCardProps {
   referral: BranchReferral;

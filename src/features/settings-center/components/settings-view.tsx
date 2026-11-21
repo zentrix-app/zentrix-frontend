@@ -3,14 +3,15 @@ import { getTranslations } from 'next-intl/server';
 
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
-import { SHELL_EXCHANGE, SHELL_PERSONAS } from '@/components/layout/portal-shell-mock';
+import { SHELL_PERSONAS } from '@/components/layout/portal-shell-mock';
+import { getCurrentTenant } from '@/config/current-tenant';
 import { ZCard, ZGrid, ZIconTile, ZNote, zText } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
 import { cn } from '@/lib/utils';
 import type { ViewPersona } from '@/lib/view-persona';
 
-import { getSettingsMock } from '../data/mock';
-import { maskEmail } from '../utils/format';
+import { getSettingsMock } from '../mock';
+import { maskEmail } from '../format';
 import { AccountCard } from './account-card';
 import { BalanceLedger } from './balance-ledger';
 import { PayoutWalletCard } from './payout-wallet-card';
@@ -22,20 +23,25 @@ interface SettingsViewProps {
 export async function SettingsView({ persona }: SettingsViewProps) {
   const t = await getTranslations('settingsCenter.page');
   const tPersona = await getTranslations('portal.persona');
+  const tenant = getCurrentTenant();
+  const exchange = {
+    name: tenant.exchange.name,
+    initial: tenant.exchange.name.charAt(0).toLowerCase()
+  };
   const me = SHELL_PERSONAS[persona];
   const { incomeKind, ledger, payoutWallet } = getSettingsMock(persona);
   const roleLabel = tPersona(persona);
 
   return (
     <PageContainer
-      pageEyebrow={t('eyebrow', { exchange: SHELL_EXCHANGE.name, role: roleLabel })}
+      pageEyebrow={t('eyebrow', { exchange: exchange.name, role: roleLabel })}
       pageTitle={t('title')}
     >
       <ZGrid>
         <BalanceLedger entries={ledger} incomeKind={incomeKind} />
         <div className='col-span-12 flex min-w-0 flex-col gap-5 min-[1181px]:col-span-4'>
           <PayoutWalletCard wallet={payoutWallet} maskedEmail={maskEmail(me.email)} />
-          <AccountCard persona={me} roleLabel={roleLabel} exchange={SHELL_EXCHANGE} />
+          <AccountCard persona={me} roleLabel={roleLabel} exchange={exchange} />
           <ZCard>
             <Link
               href={ROUTES.DASHBOARD.NOTIFICATIONS}

@@ -4,7 +4,7 @@ import { ZAvatar, ZBar, ZPill, zText } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import type { F1Agent } from '../api/types';
+import type { F1Agent } from '../types';
 
 const ROW_COLS = 'grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_90px] gap-3';
 // Top traders shown in the list view; the tree pages through the rest

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { analyticsService, AnalyticsService } from '@/features/overview/api/service';
+import { analyticsService, AnalyticsService } from '@/features/overview/service';
 import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
 import { GET as analyticsGet } from '@/app/api/analytics/[...path]/route';
 

@@ -4,7 +4,7 @@ import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { ZGrid } from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
-import { homeOverviewF2UnlinkedMock } from '../data/mock-f2';
+import { homeService } from '../service';
 import { ActivityFeed } from './activity-feed';
 import { LinkAgentCard } from './link-agent-card';
 import { PeriodSwitch } from './period-switch';
@@ -13,7 +13,7 @@ import { StatCard } from './stat-card';
 // Unlinked F2: trades earn no rebate until an F1 code is entered
 export async function HomeViewF2Unlinked() {
   const t = await getTranslations('home');
-  const data = homeOverviewF2UnlinkedMock;
+  const data = await homeService.getOverviewF2Unlinked();
   const { greeting } = data;
 
   return (

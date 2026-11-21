@@ -10,8 +10,8 @@ import {
 } from '@/components/zentrix/primitives';
 import { formatAmount, formatPercent, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import type { TradeView } from '../api/types';
-import { formatTradeDateTime } from '../lib/format';
+import type { TradeView } from '../types';
+import { formatTradeDateTime } from '../format';
 
 interface TradeTimelineProps {
   trade: TradeView;
@@ -33,30 +33,29 @@ export async function TradeTimeline({ trade }: TradeTimelineProps) {
   const statementTime = formatTradeDateTime(trade.statementAt, false);
 
   // Each scope only mentions amounts and rates the viewer is allowed to see
-  function statementDetail(): string {
-    switch (trade.scope) {
-      case 'exchange':
-        return t('timeline.statementDetail', {
-          time: statementTime,
-          amount: formatSigned(trade.commission),
-          currency: trade.currency,
-          r1: formatPercent(trade.splitRates.r1),
-          r2: formatPercent(trade.splitRates.r2)
-        });
-      case 'branch':
-        return t('timeline.statementDetailBranch', {
-          time: statementTime,
-          amount: formatSigned(trade.branchAmount),
-          currency: trade.currency,
-          r2: formatPercent(trade.traderRate)
-        });
-      case 'own':
-        return t('timeline.statementDetailOwn', {
-          time: statementTime,
-          amount: formatSigned(trade.rebate),
-          currency: trade.currency
-        });
+  function getStatementDetail(tView: TradeView): string {
+    if (tView.scope === 'exchange') {
+      return t('timeline.statementDetail', {
+        time: statementTime,
+        amount: formatSigned(tView.commission),
+        currency: tView.currency,
+        r1: formatPercent(tView.splitRates.r1),
+        r2: formatPercent(tView.splitRates.r2)
+      });
     }
+    if (tView.scope === 'branch') {
+      return t('timeline.statementDetailBranch', {
+        time: statementTime,
+        amount: formatSigned(tView.branchAmount),
+        currency: tView.currency,
+        r2: formatPercent(tView.traderRate)
+      });
+    }
+    return t('timeline.statementDetailOwn', {
+      time: statementTime,
+      amount: formatSigned(tView.rebate),
+      currency: tView.currency
+    });
   }
 
   const clawbackDetailKey = {
@@ -87,7 +86,7 @@ export async function TradeTimeline({ trade }: TradeTimelineProps) {
       tone: 'pri',
       icon: <Icons.zLayers {...iconProps} />,
       title: t('timeline.statementTitle'),
-      detail: statementDetail()
+      detail: getStatementDetail(trade)
     }
   ];
 

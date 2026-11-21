@@ -1,13 +1,25 @@
 'use client';
 
 import React from 'react';
+import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Icons } from '@/components/icons';
-import { AffiliateTreeDirectory } from './affiliate-tree-directory';
 import { LeftMetrics } from './left-metrics';
 import { TransactionTable } from './transaction-table';
+
+const AffiliateTreeDirectory = dynamic(
+  () => import('./affiliate-tree-directory').then((mod) => mod.AffiliateTreeDirectory),
+  {
+    loading: () => (
+      <div className='flex h-full w-full items-center justify-center p-8'>
+        <Icons.spinner className='size-8 animate-spin text-muted-foreground' />
+      </div>
+    ),
+    ssr: false
+  }
+);
 interface TierParentViewProps {
   selectedExchangeId: string;
   selectedNodeId: string | undefined;

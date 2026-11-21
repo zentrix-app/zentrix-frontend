@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,11 +8,38 @@ import { Label } from '@/components/ui/label';
 import { Icons } from '@/components/icons';
 import Link from 'next/link';
 import { ROUTES } from '@/config/routes';
-import { useLoginForm } from '../hooks/use-login-form';
+import { useAppForm } from '@/components/ui/tanstack-form';
+import { useAppAuth } from '@/lib/auth';
+import { useAuthRedirect } from '../hooks';
+import { loginSchema } from '../schema';
 
 export function LoginForm() {
   const t = useTranslations('auth.login');
-  const { email, setEmail, password, setPassword, loading, handleSubmit } = useLoginForm();
+  const { login, isAuthenticated } = useAppAuth();
+  const { redirectToTarget } = useAuthRedirect();
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      redirectToTarget();
+    }
+  }, [isAuthenticated, redirectToTarget]);
+
+  const form = useAppForm({
+    defaultValues: {
+      email: '',
+      password: ''
+    },
+    onSubmit: async ({ value }) => {
+      if (loading) return;
+      setLoading(true);
+      try {
+        await login({ email: value.email, password: value.password });
+      } finally {
+        setLoading(false);
+      }
+    }
+  });
 
   return (
     <div className='grid gap-6 w-full max-w-sm'>
@@ -21,34 +48,81 @@ export function LoginForm() {
         <p className='text-sm text-muted-foreground'>{t('subtitle')}</p>
       </div>
 
-      <form onSubmit={handleSubmit} method='post' action='#' className='space-y-4'>
-        <div className='space-y-2'>
-          <Label htmlFor='email'>{t('emailLabel')}</Label>
-          <Input
-            id='email'
-            type='email'
-            placeholder={t('emailPlaceholder')}
-            required
-            disabled={loading}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-        </div>
-        <div className='space-y-2'>
-          <Label htmlFor='password'>{t('passwordLabel')}</Label>
-          <Input
-            id='password'
-            type='password'
-            required
-            disabled={loading}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </div>
-        <Button type='submit' className='w-full' disabled={loading}>
-          {loading && <Icons.spinner className='mr-2 h-4 w-4 animate-spin' />}
-          {loading ? t('submitting') : t('submit')}
-        </Button>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          form.handleSubmit();
+        }}
+        method='post'
+        action='#'
+        className='space-y-4'
+      >
+        <form.AppField
+          name='email'
+          validators={{
+            onChange: ({ value }) => {
+              const res = loginSchema.shape.email.safeParse(value);
+              return res.success ? undefined : res.error.issues[0]?.message;
+            }
+          }}
+        >
+          {(field) => (
+            <div className='space-y-2'>
+              <Label htmlFor='email'>{t('emailLabel')}</Label>
+              <Input
+                id='email'
+                type='email'
+                placeholder={t('emailPlaceholder')}
+                required
+                disabled={loading}
+                value={field.state.value}
+                onChange={(e) => field.handleChange(e.target.value)}
+                onBlur={field.handleBlur}
+              />
+              {field.state.meta.errors?.[0] && (
+                <p className='text-xs text-destructive'>{field.state.meta.errors[0]}</p>
+              )}
+            </div>
+          )}
+        </form.AppField>
+
+        <form.AppField
+          name='password'
+          validators={{
+            onChange: ({ value }) => {
+              const res = loginSchema.shape.password.safeParse(value);
+              return res.success ? undefined : res.error.issues[0]?.message;
+            }
+          }}
+        >
+          {(field) => (
+            <div className='space-y-2'>
+              <Label htmlFor='password'>{t('passwordLabel')}</Label>
+              <Input
+                id='password'
+                type='password'
+                required
+                disabled={loading}
+                value={field.state.value}
+                onChange={(e) => field.handleChange(e.target.value)}
+                onBlur={field.handleBlur}
+              />
+              {field.state.meta.errors?.[0] && (
+                <p className='text-xs text-destructive'>{field.state.meta.errors[0]}</p>
+              )}
+            </div>
+          )}
+        </form.AppField>
+
+        <form.Subscribe selector={(state) => [state.isSubmitting] as const}>
+          {([isSubmitting]) => (
+            <Button type='submit' className='w-full' disabled={loading || isSubmitting}>
+              {(loading || isSubmitting) && <Icons.spinner className='mr-2 h-4 w-4 animate-spin' />}
+              {loading || isSubmitting ? t('submitting') : t('submit')}
+            </Button>
+          )}
+        </form.Subscribe>
       </form>
 
       <div className='text-center text-sm text-muted-foreground'>

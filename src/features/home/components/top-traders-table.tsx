@@ -13,7 +13,7 @@ import {
 } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
 import { formatAmount } from '@/lib/format-number';
-import type { TopTrader } from '../api/types';
+import type { TopTrader } from '../types';
 
 interface TopTradersTableProps {
   traders: TopTrader[];

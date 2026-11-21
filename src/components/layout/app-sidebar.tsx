@@ -8,6 +8,7 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import { Icons } from '@/components/icons';
+import { Logo } from '@/components/layout/logo';
 import { usePop } from '@/components/zentrix/motion';
 import { ZAvatar, ZButton } from '@/components/zentrix/primitives';
 import {
@@ -19,7 +20,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { navGroups, type NavItem } from '@/config/nav-config';
 import { ROUTES } from '@/config/routes';
-import { useNotificationStore } from '@/features/notifications/utils/store';
+import { useNotificationStore } from '@/features/notifications/store';
 import { useFilteredNavGroups } from '@/hooks/use-nav';
 import { useAppAuth } from '@/lib/auth';
 import { cn } from '@/lib/utils';
@@ -29,7 +30,8 @@ import {
   VIEW_PERSONAS,
   type ViewPersona
 } from '@/lib/view-persona';
-import { SHELL_EXCHANGE, SHELL_PERSONAS } from './portal-shell-mock';
+import { useCurrentTenant } from '@/hooks/use-current-tenant';
+import { SHELL_PERSONAS } from './portal-shell-mock';
 
 const navLinkClass =
   'flex h-10 items-center gap-3 rounded-xl px-3 font-medium text-z-text2 hover:bg-z-hover hover:text-z-fg';
@@ -49,6 +51,7 @@ export default function AppSidebar({ persona }: AppSidebarProps) {
   const router = useRouter();
   const [isSwitching, startTransition] = useTransition();
   const t = useTranslations('portal');
+  const tenant = useCurrentTenant();
   const { signOut } = useAppAuth();
   const allGroups = useFilteredNavGroups(navGroups);
 
@@ -93,7 +96,8 @@ export default function AppSidebar({ persona }: AppSidebarProps) {
 
   const renderItem = (item: NavItem) => {
     const Icon = item.icon ? Icons[item.icon] : Icons.zOverview;
-    const title = label(item.titleKeyByTier?.[tier] ?? item.titleKey, item.title);
+    const tierKey = (item.titleKeyByTier as Record<string, string | undefined> | undefined)?.[tier];
+    const title = label(tierKey ?? item.titleKey, item.title);
 
     const active = isActivePath(pathname, item.url);
     return (
@@ -122,14 +126,8 @@ export default function AppSidebar({ persona }: AppSidebarProps) {
       aria-label={t('sidebarLabel')}
       className='border-z-line-soft bg-z-side flex shrink-0 grow-0 basis-[252px] flex-col gap-[22px] border-r px-4 py-5 max-[900px]:basis-full max-[900px]:border-r-0 max-[900px]:border-b min-[901px]:sticky min-[901px]:top-0 min-[901px]:h-screen min-[901px]:overflow-y-auto'
     >
-      <div className='flex items-center gap-2.5 px-1.5'>
-        <span className='bg-z-primary text-z-on-primary inline-flex size-[34px] shrink-0 items-center justify-center rounded-[10px]'>
-          <Icons.zLogo size={20} />
-        </span>
-        <div className='leading-[1.2]'>
-          <div className='text-[16px] font-bold tracking-[-0.01em]'>{t('brandName')}</div>
-          <div className='text-z-muted text-[11px]'>{t('brandTagline')}</div>
-        </div>
+      <div className='flex items-center px-1.5'>
+        <Logo href={ROUTES.DASHBOARD.OVERVIEW} />
       </div>
 
       <DropdownMenu>
@@ -141,10 +139,10 @@ export default function AppSidebar({ persona }: AppSidebarProps) {
             className='group border-z-line bg-z-sunken text-z-fg hover:border-z-line2 data-[state=open]:border-z-line2 flex w-full cursor-pointer items-center gap-2.5 rounded-[14px] border px-3 py-2.5 text-left text-[13px] disabled:cursor-default data-[state=open]:rounded-b-none'
           >
             <span className='bg-z-exchange text-z-on-exchange inline-flex size-7 shrink-0 items-center justify-center rounded-lg text-[13px] font-extrabold'>
-              {SHELL_EXCHANGE.initial}
+              {tenant.exchange.name.charAt(0).toLowerCase()}
             </span>
             <span className='min-w-0 flex-1'>
-              <span className='block font-semibold'>{SHELL_EXCHANGE.name}</span>
+              <span className='block font-semibold'>{tenant.exchange.name}</span>
               <span className='text-z-muted text-[11px]'>{t(`persona.${persona}`)}</span>
             </span>
             <span

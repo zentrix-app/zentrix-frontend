@@ -1,133 +1,113 @@
 import { TenantConfig } from '@/types/tenant';
-import { themeConfig } from './theme.config';
+import {
+  DEFAULT_TENANT_CONFIG,
+  TENANT_REGISTRY,
+  getExchangeMeta,
+  TenantId
+} from './tenants.config';
+
+export { DEFAULT_TENANT_CONFIG, TENANT_REGISTRY, getExchangeMeta, TenantId };
 
 /**
- * Default Zentrix platform configuration.
- * When unassigned to a specific exchange/partner, the system defaults 100% to Zentrix.
- */
-export const DEFAULT_TENANT_CONFIG: TenantConfig = {
-  id: 'default',
-  brand: {
-    name: 'Zentrix Admin',
-    tagline: 'Next-Gen Crypto Rebate Platform',
-    logo: {
-      light: '/assets/logo.svg',
-      dark: '/assets/logo.svg',
-      alt: 'Zentrix Logo',
-      width: 120,
-      height: 32
-    },
-    favicon: '/assets/icon.png',
-    meta: {
-      title: 'Zentrix Admin Portal',
-      description: 'Zentrix Crypto Broker and Rebate Management System'
-    }
-  },
-  exchange: {
-    id: 'zentrix',
-    name: 'Zentrix',
-    defaultCurrency: 'USDT',
-    authRequirement: 'uid_only'
-  },
-  auth: {
-    provider: 'native'
-  },
-  theme: {
-    primaryColor: themeConfig.primaryColor,
-    primaryForeground: themeConfig.primaryForeground
-  }
-};
-
-/**
- * Dynamically resolves tenant and exchange branding from a single dynamic source.
- * Supports environment variables, string exchange IDs, or runtime config overrides.
- * If unassigned, cleanly defaults to the Zentrix platform.
+ * Dynamically resolves tenant and exchange branding from the centralized registry
+ * or dynamic environment variables.
  */
 export function resolveTenantConfig(override?: string | Partial<TenantConfig>): TenantConfig {
-  const base = DEFAULT_TENANT_CONFIG;
-
   const explicitId = typeof override === 'string' ? override : override?.id;
   const envTenant = process.env.NEXT_PUBLIC_APP_TENANT || process.env.APP_TENANT;
-  const rawId = explicitId || envTenant || 'default';
+  const rawId = explicitId || envTenant || TenantId.DEFAULT;
   const normalizedId = rawId.toLowerCase().trim();
-  const isDefault = normalizedId === 'default' || normalizedId === 'zentrix';
+
+  // 1. Try to find pre-configured tenant in registry (O(1) Map lookup)
+  const registeredTenant = TENANT_REGISTRY.get(normalizedId) || DEFAULT_TENANT_CONFIG;
 
   const customObj: Partial<TenantConfig> =
     typeof override === 'object' && override !== null ? override : {};
 
-  // Formatted exchange name when dynamically derived from ID (e.g. 'okx' -> 'OKX', 'binance' -> 'Binance')
-  const defaultExchangeNameFromId = isDefault
-    ? base.exchange.name
-    : normalizedId === 'okx'
-      ? 'OKX'
-      : normalizedId.charAt(0).toUpperCase() + normalizedId.slice(1);
+  // Formatted exchange metadata from registry or dynamic fallback
+  const exchangeMeta = getExchangeMeta(customObj.exchange?.id || normalizedId);
 
   const exchangeId =
     customObj.exchange?.id ||
     process.env.NEXT_PUBLIC_EXCHANGE_ID ||
-    (!isDefault ? normalizedId : base.exchange.id);
+    (normalizedId !== TenantId.DEFAULT && normalizedId !== TenantId.ZENTRIX
+      ? normalizedId
+      : registeredTenant.exchange.id);
 
   const exchangeName =
     customObj.exchange?.name ||
     process.env.NEXT_PUBLIC_EXCHANGE_NAME ||
-    (!isDefault ? defaultExchangeNameFromId : base.exchange.name);
+    registeredTenant.exchange.name ||
+    exchangeMeta.name;
 
   const brandName =
     customObj.brand?.name ||
     process.env.NEXT_PUBLIC_APP_NAME ||
     process.env.NEXT_PUBLIC_BRAND_NAME ||
-    (!isDefault ? `Zentrix ${exchangeName}` : base.brand.name);
+    registeredTenant.brand.name;
 
   const tagline =
     customObj.brand?.tagline ||
     process.env.NEXT_PUBLIC_APP_TAGLINE ||
-    (!isDefault ? `Crypto Rebate & Affiliate Network on ${exchangeName}` : base.brand.tagline);
+    registeredTenant.brand.tagline ||
+    `Crypto Rebate & Affiliate Network on ${exchangeName}`;
 
   const logoLight =
-    customObj.brand?.logo?.light || process.env.NEXT_PUBLIC_APP_LOGO || base.brand.logo.light;
+    customObj.brand?.logo?.light ||
+    process.env.NEXT_PUBLIC_APP_LOGO ||
+    registeredTenant.brand.logo.light;
   const logoDark =
-    customObj.brand?.logo?.dark || process.env.NEXT_PUBLIC_APP_LOGO || base.brand.logo.dark;
+    customObj.brand?.logo?.dark ||
+    process.env.NEXT_PUBLIC_APP_LOGO ||
+    registeredTenant.brand.logo.dark;
   const logoAlt = customObj.brand?.logo?.alt || `${brandName} Logo`;
 
   const primaryColor =
     customObj.theme?.primaryColor ||
     process.env.NEXT_PUBLIC_PRIMARY_COLOR ||
-    base.theme?.primaryColor;
+    registeredTenant.theme?.primaryColor;
 
   const primaryForeground =
     customObj.theme?.primaryForeground ||
     process.env.NEXT_PUBLIC_PRIMARY_FOREGROUND ||
-    base.theme?.primaryForeground;
+    registeredTenant.theme?.primaryForeground;
+
+  const isDefault = normalizedId === 'default' || normalizedId === 'zentrix';
 
   return {
-    id: isDefault ? 'default' : normalizedId,
+    id: isDefault
+      ? 'default'
+      : registeredTenant.id !== TenantId.DEFAULT
+        ? registeredTenant.id
+        : normalizedId,
     brand: {
-      ...base.brand,
+      ...registeredTenant.brand,
       ...customObj.brand,
       name: brandName,
       tagline,
       logo: {
-        ...base.brand.logo,
+        ...registeredTenant.brand.logo,
         ...customObj.brand?.logo,
         light: logoLight,
         dark: logoDark,
         alt: logoAlt
       },
       meta: {
-        ...base.brand.meta,
+        ...registeredTenant.brand.meta,
         ...customObj.brand?.meta,
         title: brandName,
         description: `${exchangeName} Rebate & Commission System`
       }
     },
     exchange: {
-      ...base.exchange,
+      ...registeredTenant.exchange,
       ...customObj.exchange,
       id: exchangeId,
-      name: exchangeName
+      name: exchangeName,
+      chartColor: registeredTenant.exchange.chartColor || exchangeMeta.chartColor
     },
     auth: {
-      ...base.auth,
+      ...registeredTenant.auth,
       ...customObj.auth
     },
     theme: {

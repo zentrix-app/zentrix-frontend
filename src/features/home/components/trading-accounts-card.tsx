@@ -2,7 +2,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { ZCard, ZCardBody, ZCardHeader, ZPill } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
-import type { TradingAccount } from '../api/types';
+import type { TradingAccount } from '../types';
 
 interface TradingAccountsCardProps {
   accounts: TradingAccount[];

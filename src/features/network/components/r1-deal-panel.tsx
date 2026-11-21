@@ -7,8 +7,8 @@ import { Icons } from '@/components/icons';
 import { ZButton, zFieldClass, zText } from '@/components/zentrix/primitives';
 import { formatAmount, formatPercent } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import type { F1Agent } from '../api/types';
-import { parseRate } from '../lib/format';
+import type { F1Agent } from '../types';
+import { parseRate } from '../format';
 import { ShareRow } from './share-row';
 
 // Preview base: every 1,000 USD the exchange pays the branch

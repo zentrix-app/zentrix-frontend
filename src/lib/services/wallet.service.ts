@@ -1,1 +1,1 @@
-export * from '@/features/wallet/api/service';
+export * from '@/features/wallet-center/service';
