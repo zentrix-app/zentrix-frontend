@@ -7,3 +7,5 @@ import type { TenantConfig } from '@/types/tenant';
 export function useCurrentTenant(): TenantConfig {
   return useMemo(() => getCurrentTenant(), []);
 }
+
+export const useTenant = useCurrentTenant;

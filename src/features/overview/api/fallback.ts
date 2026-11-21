@@ -1,3 +1,4 @@
+import { getExchangeMeta, TenantId } from '@/config/tenants.config';
 import type {
   ExchangeProfitItem,
   ExchangeVolumeItem,
@@ -6,10 +7,10 @@ import type {
 } from './types';
 
 export const EXCHANGE_COLORS = {
-  BINANCE: '#F3BA2F',
-  BYBIT: '#FF9900',
-  OKX: '#3E4149',
-  BINGX: '#6366F1'
+  BINANCE: getExchangeMeta(TenantId.BINANCE).chartColor,
+  BYBIT: getExchangeMeta(TenantId.BYBIT).chartColor,
+  OKX: getExchangeMeta(TenantId.OKX).chartColor,
+  BINGX: getExchangeMeta(TenantId.BINGX).chartColor
 } as const;
 
 export const overviewFallbackAdapter = {
@@ -27,19 +28,43 @@ export const overviewFallbackAdapter = {
 
   getProfitByExchange(): ExchangeProfitItem[] {
     return [
-      { name: 'Binance', value: 100, fill: EXCHANGE_COLORS.BINANCE },
-      { name: 'Bybit', value: 55, fill: EXCHANGE_COLORS.BYBIT },
-      { name: 'OKX', value: 0, fill: EXCHANGE_COLORS.OKX },
-      { name: 'BingX', value: 25, fill: EXCHANGE_COLORS.BINGX }
+      {
+        name: getExchangeMeta(TenantId.BINANCE).name,
+        value: 100,
+        fill: getExchangeMeta(TenantId.BINANCE).chartColor
+      },
+      {
+        name: getExchangeMeta(TenantId.BYBIT).name,
+        value: 55,
+        fill: getExchangeMeta(TenantId.BYBIT).chartColor
+      },
+      {
+        name: getExchangeMeta(TenantId.OKX).name,
+        value: 0,
+        fill: getExchangeMeta(TenantId.OKX).chartColor
+      },
+      {
+        name: getExchangeMeta(TenantId.BINGX).name,
+        value: 25,
+        fill: getExchangeMeta(TenantId.BINGX).chartColor
+      }
     ];
   },
 
   getVolumeByExchange(): ExchangeVolumeItem[] {
     return [
-      { exchange: 'binance', volume: 1254300, fill: EXCHANGE_COLORS.BINANCE },
-      { exchange: 'bybit', volume: 845200, fill: EXCHANGE_COLORS.BYBIT },
-      { exchange: 'okx', volume: 620400, fill: EXCHANGE_COLORS.OKX },
-      { exchange: 'bingx', volume: 310500, fill: EXCHANGE_COLORS.BINGX }
+      {
+        exchange: TenantId.BINANCE,
+        volume: 1254300,
+        fill: getExchangeMeta(TenantId.BINANCE).chartColor
+      },
+      {
+        exchange: TenantId.BYBIT,
+        volume: 845200,
+        fill: getExchangeMeta(TenantId.BYBIT).chartColor
+      },
+      { exchange: TenantId.OKX, volume: 620400, fill: getExchangeMeta(TenantId.OKX).chartColor },
+      { exchange: TenantId.BINGX, volume: 310500, fill: getExchangeMeta(TenantId.BINGX).chartColor }
     ];
   },
 

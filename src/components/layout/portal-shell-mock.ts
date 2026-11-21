@@ -14,9 +14,6 @@ export interface ShellPersona {
   referral: ShellReferral;
 }
 
-// UI-only placeholders for shell data not yet exposed by the API
-export const SHELL_EXCHANGE = { name: 'Exness', initial: 'e' };
-
 export const SHELL_PERSONAS: Record<ViewPersona, ShellPersona> = {
   f0: {
     name: 'Nguyễn Văn Minh',

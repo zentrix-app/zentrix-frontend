@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
-import { SHELL_EXCHANGE } from '@/components/layout/portal-shell-mock';
+import { getCurrentTenant } from '@/config/current-tenant';
 import { NotificationsView } from '@/features/notifications/components/notifications-view';
 import { tierOfPersona } from '@/lib/view-persona';
 import { getViewPersona } from '@/lib/view-persona.server';
@@ -12,6 +12,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function NotificationsPage() {
-  const persona = await getViewPersona();
-  return <NotificationsView exchange={SHELL_EXCHANGE.name} tier={tierOfPersona(persona)} />;
+  const [persona, tenant] = await Promise.all([
+    getViewPersona(),
+    Promise.resolve(getCurrentTenant())
+  ]);
+  return <NotificationsView exchange={tenant.exchange.name} tier={tierOfPersona(persona)} />;
 }

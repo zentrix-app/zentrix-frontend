@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { Bar, BarChart, XAxis, Cell } from 'recharts';
 import { useTranslations } from 'next-intl';
 
+import { getExchangeMeta, TenantId } from '@/config/tenants.config';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   ChartConfig,
@@ -12,13 +13,9 @@ import {
   ChartTooltipContent
 } from '@/components/ui/chart';
 import { useExchangeProfitStats } from '../api/queries';
+import { overviewFallbackAdapter } from '../api/fallback';
 
-const FALLBACK_CHART_DATA = [
-  { name: 'Binance', value: 100, fill: '#F3BA2F' },
-  { name: 'Bybit', value: 55, fill: '#FF9900' },
-  { name: 'OKX', value: 0, fill: '#3E4149' },
-  { name: 'BingX', value: 25, fill: '#6366F1' }
-];
+const FALLBACK_CHART_DATA = overviewFallbackAdapter.getProfitByExchange();
 
 export function BarGraph() {
   const t = useTranslations('overview');
@@ -28,20 +25,20 @@ export function BarGraph() {
         label: t('profitPercent')
       },
       binance: {
-        label: 'Binance',
-        color: '#F3BA2F'
+        label: getExchangeMeta(TenantId.BINANCE).name,
+        color: getExchangeMeta(TenantId.BINANCE).chartColor
       },
       bybit: {
-        label: 'Bybit',
-        color: '#FF9900'
+        label: getExchangeMeta(TenantId.BYBIT).name,
+        color: getExchangeMeta(TenantId.BYBIT).chartColor
       },
       okx: {
-        label: 'OKX',
-        color: '#3E4149'
+        label: getExchangeMeta(TenantId.OKX).name,
+        color: getExchangeMeta(TenantId.OKX).chartColor
       },
       bingx: {
-        label: 'BingX',
-        color: '#6366F1'
+        label: getExchangeMeta(TenantId.BINGX).name,
+        color: getExchangeMeta(TenantId.BINGX).chartColor
       }
     }),
     [t]
