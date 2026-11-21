@@ -1,52 +1,94 @@
+import React from 'react';
+import { PageShellSkeleton } from '@/components/layout/page-container';
+import { ZCard, ZCardBody, ZCardHeader, ZGrid } from '@/components/zentrix/primitives';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
 export default function SettingLoading() {
   return (
-    <div className='flex flex-1 flex-col p-4 md:px-6 space-y-6'>
-      <div className='flex flex-col gap-1.5'>
-        <Skeleton className='h-8 w-40' />
-        <Skeleton className='h-4 w-72' />
-      </div>
-
-      <div className='grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch'>
-        {/* Left Column Skeleton */}
-        <div className='lg:col-span-5'>
-          <Card className='p-6 space-y-6'>
-            <CardHeader className='p-0 flex flex-row items-center gap-3'>
-              <Skeleton className='size-11 rounded-xl' />
-              <div className='space-y-1.5 flex-1'>
-                <Skeleton className='h-5 w-32' />
-                <Skeleton className='h-3.5 w-48' />
+    <PageShellSkeleton hasEyebrow hasActions={false}>
+      <ZGrid>
+        {/* Left Column: Balance Ledger (8-col) */}
+        <ZCard span={8} className='h-[540px]'>
+          <ZCardHeader
+            title={<Skeleton className='h-5 w-44' />}
+            action={<Skeleton className='h-7 w-28 rounded-md' />}
+          />
+          <ZCardBody className='space-y-4 p-5'>
+            <div className='flex items-center justify-between pb-3 border-b border-z-line-soft'>
+              <Skeleton className='h-4 w-32' />
+              <Skeleton className='h-4 w-24' />
+            </div>
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div
+                key={i}
+                className='flex items-center justify-between rounded-xl border border-z-line-soft bg-z-surface2/30 p-3.5'
+              >
+                <div className='space-y-1.5'>
+                  <Skeleton className='h-4 w-36' />
+                  <Skeleton className='h-3 w-28' />
+                </div>
+                <Skeleton className='h-6 w-20' />
               </div>
-            </CardHeader>
-            <CardContent className='p-0 space-y-6'>
-              <Skeleton className='h-24 w-full rounded-xl' />
-              <Skeleton className='h-36 w-full rounded-xl' />
-              <Skeleton className='h-28 w-full rounded-xl' />
-            </CardContent>
-          </Card>
-        </div>
+            ))}
+          </ZCardBody>
+        </ZCard>
 
-        {/* Right Column Skeleton */}
-        <div className='lg:col-span-7'>
-          <Card className='p-6 space-y-6'>
-            <CardHeader className='p-0 flex flex-row items-center justify-between'>
-              <div className='space-y-1.5'>
-                <Skeleton className='h-5 w-40' />
-                <Skeleton className='h-3.5 w-56' />
+        {/* Right Column: Payout Wallet + Account + Notification link (4-col) */}
+        <div className='col-span-12 flex min-w-0 flex-col gap-5 min-[1181px]:col-span-4'>
+          {/* Payout Wallet Card */}
+          <ZCard className='h-[210px]'>
+            <ZCardHeader
+              title={<Skeleton className='h-5 w-32' />}
+              action={<Skeleton className='h-6 w-20 rounded-full' />}
+            />
+            <ZCardBody className='space-y-4 p-5'>
+              <Skeleton className='h-12 w-full rounded-xl' />
+              <div className='flex justify-between items-center pt-2'>
+                <Skeleton className='h-3.5 w-24' />
+                <Skeleton className='h-8 w-24 rounded-lg' />
               </div>
-              <Skeleton className='h-8 w-24 rounded-lg' />
-            </CardHeader>
-            <CardContent className='p-0 space-y-3'>
-              <Skeleton className='h-12 w-full rounded-lg' />
-              <Skeleton className='h-12 w-full rounded-lg' />
-              <Skeleton className='h-12 w-full rounded-lg' />
-              <Skeleton className='h-12 w-full rounded-lg' />
-            </CardContent>
-          </Card>
+            </ZCardBody>
+          </ZCard>
+
+          {/* Account Profile Card */}
+          <ZCard className='h-[260px]'>
+            <ZCardHeader title={<Skeleton className='h-5 w-28' />} />
+            <ZCardBody className='space-y-3.5 p-5'>
+              <div className='flex items-center gap-3'>
+                <Skeleton className='size-11 rounded-xl' />
+                <div className='space-y-1.5 flex-1'>
+                  <Skeleton className='h-4 w-32' />
+                  <Skeleton className='h-3 w-44' />
+                </div>
+              </div>
+              <div className='space-y-2 pt-2 border-t border-z-line-soft'>
+                <div className='flex justify-between'>
+                  <Skeleton className='h-3.5 w-20' />
+                  <Skeleton className='h-3.5 w-24' />
+                </div>
+                <div className='flex justify-between'>
+                  <Skeleton className='h-3.5 w-24' />
+                  <Skeleton className='h-3.5 w-20' />
+                </div>
+              </div>
+            </ZCardBody>
+          </ZCard>
+
+          {/* Notifications Quick Link */}
+          <ZCard className='h-[68px]'>
+            <ZCardBody className='flex h-full items-center justify-between px-5 py-3'>
+              <div className='flex items-center gap-3'>
+                <Skeleton className='size-9 rounded-xl' />
+                <div className='space-y-1'>
+                  <Skeleton className='h-3.5 w-28' />
+                  <Skeleton className='h-3 w-40' />
+                </div>
+              </div>
+              <Skeleton className='size-5 rounded-md' />
+            </ZCardBody>
+          </ZCard>
         </div>
-      </div>
-    </div>
+      </ZGrid>
+    </PageShellSkeleton>
   );
 }

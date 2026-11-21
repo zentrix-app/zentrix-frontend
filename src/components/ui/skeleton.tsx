@@ -17,11 +17,7 @@ function Skeleton({ className, variant = 'line', ...props }: SkeletonProps) {
   return (
     <div
       data-slot='skeleton'
-      className={cn(
-        'bg-z-surface2/80 animate-pulse',
-        SKELETON_VARIANTS[variant],
-        className
-      )}
+      className={cn('bg-z-surface2/80 animate-pulse', SKELETON_VARIANTS[variant], className)}
       {...props}
     />
   );

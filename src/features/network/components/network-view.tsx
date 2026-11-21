@@ -59,14 +59,15 @@ export function NetworkView({ data: initialData, persona = 'f0' }: NetworkViewPr
     user?.tenantUserId || personaMeta?.tenantUserId || '10000000-0000-0000-0000-000000000001';
 
   const { data: remoteData } = useNetworkOverview(tenantId, tenantUserId);
-  const data = remoteData || initialData || {
-    stats: { members: 0, f1Agents: 0, f2Traders: 0, unlinked: 0, monthLots: 0 },
-    root: { initials: 'MN', lots: 0, kept: 0 },
-    agents: [],
-    unlinked: [],
-    r1Presets: [60, 65, 70, 75, 80],
-    defaultAgentId: ''
-  };
+  const data = remoteData ||
+    initialData || {
+      stats: { members: 0, f1Agents: 0, f2Traders: 0, unlinked: 0, monthLots: 0 },
+      root: { initials: 'MN', lots: 0, kept: 0 },
+      agents: [],
+      unlinked: [],
+      r1Presets: [60, 65, 70, 75, 80],
+      defaultAgentId: ''
+    };
 
   const [agents, setAgents] = React.useState<F1Agent[]>(data.agents);
   const [view, setView] = React.useState<TreeView>('diagram');

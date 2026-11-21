@@ -1,5 +1,11 @@
 import { BaseService } from '@/lib/services/base.service';
-import type { TradeView, TradeDetail, BranchTradeDetail, OwnTradeDetail, TradeRecipient } from './types';
+import type {
+  TradeView,
+  TradeDetail,
+  BranchTradeDetail,
+  OwnTradeDetail,
+  TradeRecipient
+} from './types';
 import { getMockTrade, DEFAULT_TRADE_TICKET } from './mock';
 import type { ViewPersona } from '@/lib/view-persona';
 import { SHELL_PERSONAS } from '@/components/layout/portal-shell-mock';
@@ -30,7 +36,8 @@ export class TradesService extends BaseService {
   }
 
   private transformTradeResponse(raw: any, persona: ViewPersona): TradeView {
-    const scope = raw.scope || (persona === 'f0' ? 'exchange' : persona === 'f1' ? 'branch' : 'own');
+    const scope =
+      raw.scope || (persona === 'f0' ? 'exchange' : persona === 'f1' ? 'branch' : 'own');
     const base = {
       ticket: raw.ticket,
       symbol: raw.symbol,

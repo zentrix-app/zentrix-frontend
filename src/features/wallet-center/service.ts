@@ -137,7 +137,7 @@ export class WalletService extends BaseService {
         payoutAddress: item.wallet_address || item.payoutAddress,
         amount: Number(item.amount || 0),
         fee: Number(item.fee || 0.2),
-        netAmount: Number(item.receive_amount ?? item.netAmount ?? (Number(item.amount || 0) - 0.2)),
+        netAmount: Number(item.receive_amount ?? item.netAmount ?? Number(item.amount || 0) - 0.2),
         currency: item.currency || 'USD',
         status: item.status as any,
         txHash: item.tx_hash || item.txHash,

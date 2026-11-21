@@ -12,7 +12,10 @@ export default function TradeDetailLoading() {
         <ZCard className='h-[108px]'>
           <ZCardBody className='flex h-full items-center justify-between p-5'>
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className='space-y-1.5 flex-1 pr-4 border-r border-z-line-soft last:border-0 last:pr-0'>
+              <div
+                key={i}
+                className='space-y-1.5 flex-1 pr-4 border-r border-z-line-soft last:border-0 last:pr-0'
+              >
                 <Skeleton className='h-3.5 w-20' />
                 <Skeleton className='h-7 w-32' />
               </div>

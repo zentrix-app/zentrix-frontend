@@ -16,26 +16,11 @@ describe('NetworkService & React Query Keys', () => {
 
   it('generates consistent network query keys', () => {
     expect(networkKeys.all).toEqual(['network']);
-    expect(networkKeys.overview('sim', 'f0-usr')).toEqual([
-      'network',
-      'overview',
-      'sim',
-      'f0-usr'
-    ]);
+    expect(networkKeys.overview('sim', 'f0-usr')).toEqual(['network', 'overview', 'sim', 'f0-usr']);
     expect(networkKeys.overview()).toEqual(['network', 'overview']);
-    expect(networkKeys.branch('sim', 'f1-usr')).toEqual([
-      'network',
-      'branch',
-      'sim',
-      'f1-usr'
-    ]);
+    expect(networkKeys.branch('sim', 'f1-usr')).toEqual(['network', 'branch', 'sim', 'f1-usr']);
     expect(networkKeys.branch()).toEqual(['network', 'branch']);
-    expect(networkKeys.history('sim', 'p-usr')).toEqual([
-      'network',
-      'history',
-      'sim',
-      'p-usr'
-    ]);
+    expect(networkKeys.history('sim', 'p-usr')).toEqual(['network', 'history', 'sim', 'p-usr']);
   });
 
   it('exports all network hooks as functions', () => {

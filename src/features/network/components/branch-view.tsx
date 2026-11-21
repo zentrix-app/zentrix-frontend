@@ -43,16 +43,17 @@ export function BranchView({ data: initialData, persona = 'f1' }: BranchViewProp
     user?.tenantUserId || personaMeta?.tenantUserId || '10000000-0000-0000-0000-000000000002';
 
   const { data: remoteData } = useBranchOverview(tenantId, tenantUserId);
-  const data = remoteData || initialData || {
-    stats: { traders: 0, activeTraders: 0, monthLots: 0, branchReceived: 0, youKeep: 0 },
-    root: { initials: 'TL', code: 'LAN2025', lots: 0, branchReceived: 0, youKeep: 0 },
-    traders: [],
-    r2: 40,
-    draftR2: 40,
-    r2Presets: [30, 35, 40, 45, 50],
-    history: [{ rate: 40, from: '2026-10-01', to: null }],
-    referral: { code: 'LAN2025', linkedThisMonth: 0 }
-  };
+  const data = remoteData ||
+    initialData || {
+      stats: { traders: 0, activeTraders: 0, monthLots: 0, branchReceived: 0, youKeep: 0 },
+      root: { initials: 'TL', code: 'LAN2025', lots: 0, branchReceived: 0, youKeep: 0 },
+      traders: [],
+      r2: 40,
+      draftR2: 40,
+      r2Presets: [30, 35, 40, 45, 50],
+      history: [{ rate: 40, from: '2026-10-01', to: null }],
+      referral: { code: 'LAN2025', linkedThisMonth: 0 }
+    };
 
   const [r2, setR2] = React.useState(data.r2);
   const [history, setHistory] = React.useState(data.history);

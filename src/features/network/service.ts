@@ -118,9 +118,7 @@ export class NetworkService extends BaseService {
 
       const agents: F1Agent[] = await Promise.all(
         f1Nodes.map(async (f1, idx) => {
-          const tradersUnderF1 = f2Nodes.filter(
-            (f2) => f2.parent_tenant_user_id === f1.id
-          );
+          const tradersUnderF1 = f2Nodes.filter((f2) => f2.parent_tenant_user_id === f1.id);
 
           let currentR1 = 70;
           try {

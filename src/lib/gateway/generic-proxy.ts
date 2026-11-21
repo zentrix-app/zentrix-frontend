@@ -13,7 +13,8 @@ async function getDevAdminToken(): Promise<string | null> {
     return cachedDevAdminToken.token;
   }
   try {
-    const authUrl = process.env.AUTH_SERVICE_URL ?? process.env.BACKEND_API_URL ?? 'http://localhost:8080';
+    const authUrl =
+      process.env.AUTH_SERVICE_URL ?? process.env.BACKEND_API_URL ?? 'http://localhost:8080';
     const res = await fetch(`${authUrl}/api/v1/auth/admin/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

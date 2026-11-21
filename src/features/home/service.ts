@@ -40,10 +40,20 @@ function mapActions(actions: any[]): ActionItem[] {
   if (!Array.isArray(actions)) return [];
   return actions.map((a: any) => {
     if (a.kind === 'unlinked') {
-      return { id: a.id, kind: 'unlinked', count: Number(a.count) || 0, keepPct: Number(a.keepPct) || 100 };
+      return {
+        id: a.id,
+        kind: 'unlinked',
+        count: Number(a.count) || 0,
+        keepPct: Number(a.keepPct) || 100
+      };
     }
     if (a.kind === 'invite') {
-      return { id: a.id, kind: 'invite', code: a.code || '', linkedThisMonth: Number(a.linkedThisMonth) || 0 };
+      return {
+        id: a.id,
+        kind: 'invite',
+        code: a.code || '',
+        linkedThisMonth: Number(a.linkedThisMonth) || 0
+      };
     }
     if (a.kind === 'clawback') {
       return {
@@ -113,9 +123,10 @@ export class HomeService extends BaseService {
             }
           : homeOverviewMock.split;
 
-        const actions = Array.isArray(res?.actions) && res.actions.length > 0
-          ? mapActions(res.actions)
-          : homeOverviewMock.actions;
+        const actions =
+          Array.isArray(res?.actions) && res.actions.length > 0
+            ? mapActions(res.actions)
+            : homeOverviewMock.actions;
 
         return {
           ...homeOverviewMock,
@@ -127,8 +138,14 @@ export class HomeService extends BaseService {
           stats: {
             ...homeOverviewMock.stats,
             volumeLots: Number(m.totalVolume) || homeOverviewMock.stats.volumeLots,
-            f1Count: typeof m.f1MembersCount === 'number' ? m.f1MembersCount : homeOverviewMock.stats.f1Count,
-            f2Count: typeof m.f2MembersCount === 'number' ? m.f2MembersCount : homeOverviewMock.stats.f2Count
+            f1Count:
+              typeof m.f1MembersCount === 'number'
+                ? m.f1MembersCount
+                : homeOverviewMock.stats.f1Count,
+            f2Count:
+              typeof m.f2MembersCount === 'number'
+                ? m.f2MembersCount
+                : homeOverviewMock.stats.f2Count
           },
           topAgents,
           split,
@@ -180,9 +197,10 @@ export class HomeService extends BaseService {
             }
           : homeOverviewF1Mock.split;
 
-        const actions = Array.isArray(res?.actions) && res.actions.length > 0
-          ? mapActions(res.actions)
-          : homeOverviewF1Mock.actions;
+        const actions =
+          Array.isArray(res?.actions) && res.actions.length > 0
+            ? mapActions(res.actions)
+            : homeOverviewF1Mock.actions;
 
         return {
           ...homeOverviewF1Mock,
@@ -194,7 +212,10 @@ export class HomeService extends BaseService {
           stats: {
             ...homeOverviewF1Mock.stats,
             volumeLots: Number(m.totalVolume) || homeOverviewF1Mock.stats.volumeLots,
-            traders: typeof m.f2MembersCount === 'number' ? m.f2MembersCount : homeOverviewF1Mock.stats.traders
+            traders:
+              typeof m.f2MembersCount === 'number'
+                ? m.f2MembersCount
+                : homeOverviewF1Mock.stats.traders
           },
           topTraders,
           split,

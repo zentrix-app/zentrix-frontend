@@ -4,11 +4,9 @@ import { brokerFallbackAdapter } from './fallback';
 import type {
   BrokerSummary,
   BrokersResponse,
-  ChartDataPoint,
   ExchangeCard,
   MetricsResponse,
   Period,
-  StatsData,
   Tier,
   Transaction,
   TransactionsResponse,
@@ -214,7 +212,9 @@ export class BrokerService extends BaseService {
             return {
               id: `TX-${t.ticket}`,
               userId: t.tradingAccountNumber || 'MT5',
-              userLabel: t.tradingAccountNumber ? `Trader (${t.tradingAccountNumber})` : 'Trader F2',
+              userLabel: t.tradingAccountNumber
+                ? `Trader (${t.tradingAccountNumber})`
+                : 'Trader F2',
               volume: lots * 1000,
               rebate: rebate,
               createdAt: closeDate.toISOString().slice(0, 10),
@@ -226,7 +226,8 @@ export class BrokerService extends BaseService {
 
           if (nodeId) {
             transactions = transactions.filter(
-              (tx) => tx.userId === nodeId || tx.userLabel.toLowerCase().includes(nodeId.toLowerCase())
+              (tx) =>
+                tx.userId === nodeId || tx.userLabel.toLowerCase().includes(nodeId.toLowerCase())
             );
           }
           if (search && search.trim()) {

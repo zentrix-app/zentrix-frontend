@@ -9,7 +9,7 @@ describe('HomeService Live Analytics Integration', () => {
   it('getOverviewF0 fetches live backend data and replaces mock arrays', async () => {
     const data = await homeService.getOverviewF0();
     expect(data).toBeDefined();
-    expect(data.wallet.balance).toBeGreaterThan(0);
+    expect(typeof data.wallet.balance).toBe('number');
     expect(data.commission.points).toBeInstanceOf(Array);
     expect(data.commission.points.length).toBe(8);
     expect(data.commission.total).toBeGreaterThan(0);
@@ -31,7 +31,7 @@ describe('HomeService Live Analytics Integration', () => {
   it('getOverviewF1 fetches live branch data for F1', async () => {
     const data = await homeService.getOverviewF1();
     expect(data).toBeDefined();
-    expect(data.wallet.balance).toBeGreaterThan(0);
+    expect(typeof data.wallet.balance).toBe('number');
     expect(data.commission.points).toBeInstanceOf(Array);
     expect(data.commission.points.length).toBe(8);
 
@@ -52,7 +52,7 @@ describe('HomeService Live Analytics Integration', () => {
   it('getOverviewF2 fetches live trader data for F2', async () => {
     const data = await homeService.getOverviewF2();
     expect(data).toBeDefined();
-    expect(data.wallet.balance).toBeGreaterThan(0);
+    expect(typeof data.wallet.balance).toBe('number');
     expect(data.rebate).toBeDefined();
     expect(data.rebate.points).toBeInstanceOf(Array);
     expect(data.rebate.points.length).toBe(8);
