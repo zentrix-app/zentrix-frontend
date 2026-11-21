@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { TradeDetailView } from '@/features/trades/components/trade-detail-view';
-import { getMockTrade } from '@/features/trades/mock';
+import { tradesService } from '@/features/trades/service';
 import { getViewPersona } from '@/lib/view-persona.server';
 
 interface TradeDetailPageProps {
@@ -20,8 +20,9 @@ export async function generateMetadata({ params }: TradeDetailPageProps): Promis
 
 export default async function TradeDetailPage({ params }: TradeDetailPageProps) {
   const { ticket } = await params;
-  // Each role only gets its own slice of the trade; null when the trade is outside it
-  const trade = getMockTrade(ticket, await getViewPersona());
+  // Each role only gets its own slice of the trade from live backend; null when outside scope
+  const persona = await getViewPersona();
+  const trade = await tradesService.getTrade(ticket, persona);
   if (!trade) notFound();
 
   return <TradeDetailView trade={trade} />;

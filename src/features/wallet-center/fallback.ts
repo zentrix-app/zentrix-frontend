@@ -124,11 +124,12 @@ export const walletFallbackAdapter = {
   },
 
   createWithdrawal(payload: CreateWithdrawalPayload): CreateWithdrawalResponseDto {
+    const pwId = payload.payoutWalletId || payload.userWalletId || 'pw-001';
     const newRecord: WithdrawalRecordDto = {
       id: `wd-${Date.now()}`,
-      tenantId: 'default',
-      userId: 'user-001',
-      payoutWalletId: payload.payoutWalletId,
+      tenantId: payload.tenantId || 'default',
+      userId: payload.tenantUserId || 'user-001',
+      payoutWalletId: pwId,
       amount: payload.amount,
       fee: 0,
       netAmount: payload.amount,
@@ -143,7 +144,7 @@ export const walletFallbackAdapter = {
       amount: newRecord.amount,
       fee: 0,
       netAmount: newRecord.netAmount,
-      payoutWalletId: newRecord.payoutWalletId,
+      payoutWalletId: pwId,
       createdAt: newRecord.createdAt
     };
   }

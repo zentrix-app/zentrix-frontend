@@ -12,28 +12,34 @@ export const walletKeys = {
   all: ['wallet'] as const,
   balances: (tenantId?: string, userId?: string) =>
     [...walletKeys.all, 'balances', tenantId ?? 'default', userId ?? 'me'] as const,
-  wallets: () => [...walletKeys.all, 'payout-wallets'] as const,
-  withdrawals: () => [...walletKeys.all, 'withdrawals'] as const
+  wallets: (tenantId?: string, userId?: string) =>
+    tenantId
+      ? ([...walletKeys.all, 'payout-wallets', tenantId, userId ?? 'me'] as const)
+      : ([...walletKeys.all, 'payout-wallets'] as const),
+  withdrawals: (tenantId?: string, userId?: string) =>
+    tenantId
+      ? ([...walletKeys.all, 'withdrawals', tenantId, userId ?? 'me'] as const)
+      : ([...walletKeys.all, 'withdrawals'] as const)
 };
 
-export function useWalletBalances(tenantId: string = 'default', userId: string = 'me') {
+export function useWalletBalances(tenantId?: string, userId?: string) {
   return useQuery<WalletBalanceDto>({
     queryKey: walletKeys.balances(tenantId, userId),
     queryFn: () => walletService.getBalances(tenantId, userId)
   });
 }
 
-export function usePayoutWallets() {
+export function usePayoutWallets(tenantId?: string, userId?: string) {
   return useQuery<PayoutWalletDto[]>({
-    queryKey: walletKeys.wallets(),
-    queryFn: () => walletService.getPayoutWallets()
+    queryKey: walletKeys.wallets(tenantId, userId),
+    queryFn: () => walletService.getPayoutWallets(tenantId, userId)
   });
 }
 
-export function useWithdrawalsHistory() {
+export function useWithdrawalsHistory(tenantId?: string, userId?: string) {
   return useQuery<WithdrawalRecordDto[]>({
-    queryKey: walletKeys.withdrawals(),
-    queryFn: () => walletService.getWithdrawals()
+    queryKey: walletKeys.withdrawals(tenantId, userId),
+    queryFn: () => walletService.getWithdrawals(tenantId, userId)
   });
 }
 

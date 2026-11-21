@@ -4,7 +4,7 @@ import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { ZButton, ZGrid } from '@/components/zentrix/primitives';
 import { formatAmount, formatPercent } from '@/lib/format-number';
-import { homeOverviewF1Mock } from '../mock-f1';
+import { homeService } from '../service';
 import { ActionItems } from './action-items';
 import { ActivityFeed } from './activity-feed';
 import { CommissionCard } from './commission-card';
@@ -17,7 +17,7 @@ import { WalletCard } from './wallet-card';
 // F1 sees only their own branch (F1 → F2); nothing about the master IB
 export async function HomeViewF1() {
   const t = await getTranslations('home');
-  const data = homeOverviewF1Mock;
+  const data = await homeService.getOverviewF1();
   const { greeting, stats } = data;
   const comparison = t('vsMonth', { month: greeting.previousMonth });
 

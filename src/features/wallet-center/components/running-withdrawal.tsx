@@ -1,4 +1,6 @@
-import { getTranslations } from 'next-intl/server';
+'use client';
+
+import { useTranslations } from 'next-intl';
 
 import { Icons } from '@/components/icons';
 import { ZPill, zText } from '@/components/zentrix/primitives';
@@ -30,8 +32,8 @@ function StepMarker({ state }: { state: WithdrawalStep['state'] }) {
   return STEP_MARKER_MAP[state] ?? STEP_MARKER_MAP.pending;
 }
 
-export async function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
-  const t = await getTranslations('walletCenter.running');
+export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
+  const t = useTranslations('walletCenter.running');
   const { confirmations } = withdrawal;
 
   function renderHint(step: WithdrawalStep) {

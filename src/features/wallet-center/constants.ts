@@ -6,7 +6,12 @@
 export const WITHDRAW_FORM_PRESETS = [25, 50, 75] as const;
 export const DEFAULT_WITHDRAW_AMOUNT = 1000;
 export const DEFAULT_MIN_WITHDRAW_AMOUNT = 10;
-export const DEFAULT_NETWORK_FEE = 0;
+export const DEFAULT_NETWORK_FEE = 0.2;
+
+export const WITHDRAW_CONFIG = {
+  minAmount: DEFAULT_MIN_WITHDRAW_AMOUNT,
+  networkFee: DEFAULT_NETWORK_FEE
+} as const;
 
 export const WALLET_STORAGE_KEYS = {
   LAST_AMOUNT: 'zentrix_last_withdraw_amount',

@@ -1,10 +1,12 @@
-import { getTranslations } from 'next-intl/server';
+'use client';
+
+import { useTranslations } from 'next-intl';
 
 import { Icons } from '@/components/icons';
 import { ZIconTile } from '@/components/zentrix/primitives';
 
-export async function NoRunningWithdrawal() {
-  const t = await getTranslations('walletCenter.idle');
+export function NoRunningWithdrawal() {
+  const t = useTranslations('walletCenter.idle');
 
   return (
     <div className='border-z-line flex items-center gap-3 rounded-2xl border border-dashed px-5 py-[18px]'>

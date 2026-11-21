@@ -10,6 +10,7 @@ export interface WithdrawConfig {
 }
 
 export interface PayoutWallet {
+  id?: string;
   address: string;
   verified: boolean;
 }
@@ -132,6 +133,7 @@ export interface PayoutWalletDto {
   chainType: ChainType;
   address: string;
   isDefault: boolean;
+  verified?: boolean;
   createdAt: string;
   updatedAt?: string;
 }
@@ -173,8 +175,13 @@ export interface WithdrawalRecordDto {
 }
 
 export interface CreateWithdrawalPayload {
+  tenantId?: string;
+  tenantUserId?: string;
   amount: number;
-  payoutWalletId: string;
+  userWalletId?: string;
+  payoutWalletId?: string;
+  walletAddress?: string;
+  idempotencyKey?: string;
 }
 
 export interface CreateWithdrawalResponseDto {

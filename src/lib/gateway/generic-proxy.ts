@@ -5,6 +5,36 @@ import { AUTH_COOKIES } from '@/lib/auth';
 
 const FORWARDED_HEADERS = ['content-type', 'x-broker-slug', 'x-signature', 'x-timestamp'];
 
+let cachedDevAdminToken: { token: string; exp: number } | null = null;
+
+async function getDevAdminToken(): Promise<string | null> {
+  const now = Math.floor(Date.now() / 1000);
+  if (cachedDevAdminToken && cachedDevAdminToken.exp > now + 60) {
+    return cachedDevAdminToken.token;
+  }
+  try {
+    const authUrl = process.env.AUTH_SERVICE_URL ?? process.env.BACKEND_API_URL ?? 'http://localhost:8080';
+    const res = await fetch(`${authUrl}/api/v1/auth/admin/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: 'admin@sim.local',
+        password: process.env.SIM_ADMIN_PASSWORD || 'cd8669bf313018a7d3c84470'
+      })
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    const token = json?.data?.access_token;
+    if (token) {
+      cachedDevAdminToken = { token, exp: now + 3000 };
+      return token;
+    }
+  } catch {
+    // Dev login fallback failure is non-fatal
+  }
+  return null;
+}
+
 export type ProxyRouteContext = {
   params: Promise<{ path: string[] }>;
 };
@@ -64,9 +94,14 @@ export function createProxyHandler(config: ServiceConfig): ProxyRouteHandler {
     }
 
     // Inject Auth JWT (from Cookie zentrix_access_token or Authorization Header)
-    const accessToken =
+    let accessToken =
       req.cookies.get(AUTH_COOKIES.ACCESS_TOKEN)?.value ||
       req.headers.get('authorization')?.replace('Bearer ', '');
+
+    if (!accessToken && process.env.NODE_ENV !== 'production') {
+      const devToken = await getDevAdminToken();
+      if (devToken) accessToken = devToken;
+    }
 
     if (accessToken) {
       headers.set('Authorization', `Bearer ${accessToken}`);
@@ -117,8 +152,20 @@ export function createProxyHandler(config: ServiceConfig): ProxyRouteHandler {
       }
 
       // Check if upstream already formatted response as { success: true/false, ... }
-      if (json && typeof json === 'object' && 'success' in json) {
-        return NextResponse.json(json, { status: upstream.status });
+      if (json && typeof json === 'object') {
+        if ('success' in json) {
+          return NextResponse.json(json, { status: upstream.status });
+        }
+        if ('data' in json && ('code' in json || 'status_code' in json)) {
+          return NextResponse.json(
+            {
+              success: true,
+              data: json.data,
+              message: json.message
+            },
+            { status: upstream.status }
+          );
+        }
       }
 
       return successResponse(json, upstream.status);

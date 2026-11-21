@@ -26,18 +26,29 @@ import { useAppForm } from '@/components/ui/tanstack-form';
 import type { PayoutWallet, WithdrawConfig, WithdrawLock } from '../types';
 import { formatBalance, parseAmount, presetAmount, truncateHex } from '../format';
 import { DEFAULT_WITHDRAW_AMOUNT, WITHDRAW_FORM_PRESETS } from '../constants';
+import { useCreateWithdrawal } from '../queries';
 import { WithdrawSummary } from './withdraw-summary';
 
 interface WithdrawFormProps {
   available: number;
   config: WithdrawConfig;
   payoutWallet: PayoutWallet | null;
+  tenantId?: string;
+  tenantUserId?: string;
   // Set when withdrawing is not possible yet; the whole form is disabled
   lock: WithdrawLock | null;
 }
 
-export function WithdrawForm({ available, config, payoutWallet, lock }: WithdrawFormProps) {
+export function WithdrawForm({
+  available,
+  config,
+  payoutWallet,
+  tenantId,
+  tenantUserId,
+  lock
+}: WithdrawFormProps) {
   const t = useTranslations('walletCenter.form');
+  const createWithdrawal = useCreateWithdrawal();
   const locked = lock !== null;
 
   const form = useAppForm({
@@ -47,13 +58,31 @@ export function WithdrawForm({ available, config, payoutWallet, lock }: Withdraw
     onSubmit: async ({ value }) => {
       const p = parseAmount(value.raw);
       if (locked || Number.isNaN(p) || p < config.minAmount || p > available) return;
-      const receiveAmt = Math.max(0, p - config.networkFee);
-      toast.success(t('toastSuccess', { amount: formatAmount(p) }), {
-        description: t('toastDescription', {
-          receive: formatAmount(receiveAmt),
-          wallet: payoutWallet ? truncateHex(payoutWallet.address) : ''
-        })
-      });
+      if (!payoutWallet?.address) {
+        toast.error('Vui lòng thiết lập ví nhận tiền trước khi rút');
+        return;
+      }
+      try {
+        await createWithdrawal.mutateAsync({
+          tenantId,
+          tenantUserId,
+          payoutWalletId: payoutWallet.id,
+          userWalletId: payoutWallet.id,
+          amount: p,
+          walletAddress: payoutWallet.address
+        });
+        const receiveAmt = Math.max(0, p - config.networkFee);
+        toast.success(t('toastSuccess', { amount: formatAmount(p) }), {
+          description: t('toastDescription', {
+            receive: formatAmount(receiveAmt),
+            wallet: payoutWallet ? truncateHex(payoutWallet.address) : ''
+          })
+        });
+        form.setFieldValue('raw', '0');
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : 'Lỗi khi tạo yêu cầu rút tiền';
+        toast.error(msg);
+      }
     }
   });
 
@@ -237,11 +266,15 @@ export function WithdrawForm({ available, config, payoutWallet, lock }: Withdraw
           variant='primary'
           size='lg'
           className='w-full'
-          disabled={locked || error !== null}
+          disabled={locked || error !== null || createWithdrawal.isPending}
           aria-describedby={locked ? 'withdraw-lock' : undefined}
           onClick={() => form.handleSubmit()}
         >
-          {locked ? t('submitLocked') : t('submit', { amount: formatAmount(amount) })}
+          {createWithdrawal.isPending
+            ? 'Đang gửi yêu cầu...'
+            : locked
+              ? t('submitLocked')
+              : t('submit', { amount: formatAmount(amount) })}
         </ZButton>
         <div className='text-z-muted flex items-start gap-2 text-[11px]'>
           <Icons.zInfo size={14} className='shrink-0' />

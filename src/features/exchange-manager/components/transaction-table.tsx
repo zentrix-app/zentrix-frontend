@@ -43,13 +43,18 @@ export function TransactionTable({ selectedExchangeId, selectedNodeId }: Transac
     const interval = setInterval(() => {
       const randomVol = Math.floor(Math.random() * 50000) + 1000;
       const randomRebate = Math.floor(randomVol * 0.01);
-      const mockUsers = ['Trader F2-A', 'Trader F2-B', 'Trader F2-C', 'Trader F2-D', 'Trader F2-E'];
-      const mockUser = mockUsers[Math.floor(Math.random() * mockUsers.length)];
+      const traderAccounts = [
+        'Trader Long (MT5-882190)',
+        'Trader Duyên (MT5-991204)',
+        'Trader Khoa (MT5-773412)',
+        'Trader Hùng (MT5-882190)'
+      ];
+      const activeTrader = traderAccounts[Math.floor(Math.random() * traderAccounts.length)];
 
       const newTx: Transaction = {
         id: `TX-LIVE-${Math.floor(Math.random() * 9000) + 1000}`,
         userId: selectedNodeId || 'F2-LIVE',
-        userLabel: mockUser,
+        userLabel: activeTrader,
         volume: randomVol,
         rebate: randomRebate,
         createdAt: new Date().toLocaleTimeString('vi-VN', {

@@ -122,8 +122,21 @@ export class BaseService {
     }
 
     // Unwrapping Next.js Gateway Response shape: { success: true, data: T }
-    if (json && typeof json === 'object' && json.success === true && 'data' in json) {
-      return json.data as T;
+    if (json && typeof json === 'object') {
+      if (json.success === true && 'data' in json) {
+        if (
+          json.data &&
+          typeof json.data === 'object' &&
+          'status_code' in json.data &&
+          'data' in json.data
+        ) {
+          return json.data.data as T;
+        }
+        return json.data as T;
+      }
+      if ('status_code' in json && 'data' in json) {
+        return json.data as T;
+      }
     }
 
     return json as T;
