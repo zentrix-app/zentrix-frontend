@@ -1,6 +1,6 @@
 import * as React from 'react';
 import Link from 'next/link';
-import { getTranslations } from 'next-intl/server';
+import { useTranslations } from 'next-intl';
 
 import { Icons } from '@/components/icons';
 import {
@@ -30,7 +30,7 @@ interface ActionRow {
   href: string;
 }
 
-type TranslationFn = Awaited<ReturnType<typeof getTranslations>>;
+type TranslationFn = ReturnType<typeof useTranslations>;
 
 const ACTION_ITEM_BUILDERS = {
   unlinked: (item: Extract<ActionItem, { kind: 'unlinked' }>, t: TranslationFn): ActionRow => ({
@@ -95,8 +95,8 @@ const ACTION_ITEM_BUILDERS = {
   })
 } as const;
 
-export async function ActionItems({ items }: ActionItemsProps) {
-  const t = await getTranslations('home');
+export function ActionItems({ items }: ActionItemsProps) {
+  const t = useTranslations('home');
 
   const rows = items.map((item): ActionRow => {
     const builder = ACTION_ITEM_BUILDERS[item.kind] as (

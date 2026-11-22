@@ -8,6 +8,7 @@ import { ZCard, ZCardBody, ZCardHeader, ZGrid, ZSegmented } from '@/components/z
 import { Icons } from '@/components/icons';
 import { useAppUser } from '@/lib/auth';
 import { SHELL_PERSONAS } from '@/components/layout/portal-shell-mock';
+import { ACTIVE_TENANT } from '@/config/tenant';
 import type { ViewPersona } from '@/lib/view-persona';
 import type { F1Agent, NetworkOverview } from '../types';
 import { useNetworkParams } from '../hooks';
@@ -53,8 +54,7 @@ export function NetworkView({ data: initialData, persona = 'f0' }: NetworkViewPr
   const { user } = useAppUser();
   const personaMeta = SHELL_PERSONAS[persona] || SHELL_PERSONAS.f0;
 
-  const tenantId =
-    user?.tenantId || personaMeta?.tenantId || '00000000-0000-0000-0000-000000005101';
+  const tenantId = user?.tenantId || personaMeta?.tenantId || ACTIVE_TENANT.id;
   const tenantUserId =
     user?.tenantUserId || personaMeta?.tenantUserId || '10000000-0000-0000-0000-000000000001';
 

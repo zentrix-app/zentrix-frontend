@@ -11,7 +11,6 @@
     "accountRole": "VAI TRÒ TÀI KHOẢN:",
     "accountRoleShort": "VAI TRÒ:",
     "uuid": "UUID:",
-    "copyRefCode": "Click để copy mã giới thiệu",
     "realtimeTransactions": "Giao Dịch Realtime",
     "detailsCommission": "Chi Tiết & Hoa Hồng",
     "transactionTable": {
@@ -53,8 +52,8 @@
     "leftMetrics": {
       "overviewFrontline": "TỔNG QUAN TUYẾN ĐẦU {tier}",
       "uuid": "UUID:",
-      "copyRefCodeSuccess": "Đã copy mã giới thiệu!",
-      "copyRefCodeTitle": "Click để copy mã giới thiệu",
+      "copyRefCodeSuccess": "Đã sao chép mã giới thiệu!",
+      "copyRefCodeTitle": "Sao chép mã giới thiệu",
       "tradeVolume": "DOANH SỐ GIAO DỊCH",
       "volumeSub": "(VOLUME)",
       "actualProfit": "LỢI NHUẬN THỰC TẾ",
@@ -71,13 +70,13 @@
     },
     "referralCard": {
       "title": "Mã Giới Thiệu Của Bạn",
-      "description": "Dùng mã này để giới thiệu {target} tham gia sàn",
+      "description": "Chia sẻ mã để liên kết {target} vào nhánh",
       "tierLabelF0": "Tổng Đại Lý",
       "tierLabelF1": "Đại Lý Cấp 1",
       "tierLabelF2": "Người Giao Dịch",
       "tierLevel": "Cấp bậc: {tier}",
-      "copySuccess": "Đã copy mã giới thiệu!",
-      "copyBtn": "Copy",
+      "copySuccess": "Đã sao chép mã giới thiệu!",
+      "copyBtn": "Sao chép",
       "shareBtn": "Chia sẻ"
     },
     "metadata": {

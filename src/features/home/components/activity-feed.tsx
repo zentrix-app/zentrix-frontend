@@ -1,6 +1,6 @@
 import * as React from 'react';
 import Link from 'next/link';
-import { getTranslations } from 'next-intl/server';
+import { useTranslations } from 'next-intl';
 
 import { Icons } from '@/components/icons';
 import {
@@ -29,7 +29,7 @@ interface ActivityRow {
   href: string;
 }
 
-type TranslationFn = Awaited<ReturnType<typeof getTranslations>>;
+type TranslationFn = ReturnType<typeof useTranslations>;
 
 const ACTIVITY_ROW_BUILDERS = {
   commission: (
@@ -121,8 +121,8 @@ const ACTIVITY_ROW_BUILDERS = {
   })
 } as const;
 
-export async function ActivityFeed({ items, emptyHint }: ActivityFeedProps) {
-  const t = await getTranslations('home');
+export function ActivityFeed({ items, emptyHint }: ActivityFeedProps) {
+  const t = useTranslations('home');
 
   const toRow = (item: ActivityItem): ActivityRow => {
     const builder = ACTIVITY_ROW_BUILDERS[item.kind] as (

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getTranslations } from 'next-intl/server';
+import { useTranslations } from 'next-intl';
 import { AutoCount } from '@/components/zentrix/motion';
 
 import { Icons } from '@/components/icons';
@@ -25,8 +25,8 @@ interface WalletCardProps {
   blockedReason?: string;
 }
 
-export async function WalletCard({ data, blockedReason }: WalletCardProps) {
-  const t = await getTranslations('home.wallet');
+export function WalletCard({ data, blockedReason }: WalletCardProps) {
+  const t = useTranslations('home.wallet');
   const { pending } = data;
   const negative = data.balance < 0;
 

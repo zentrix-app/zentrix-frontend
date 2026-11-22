@@ -1,10 +1,18 @@
-import { getTranslations } from 'next-intl/server';
+'use client';
+
+import * as React from 'react';
+import { useTranslations } from 'next-intl';
 
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { ZGrid } from '@/components/zentrix/primitives';
 import { formatAmount, formatPercent, formatSigned } from '@/lib/format-number';
-import { homeService } from '../service';
+import { useAppUser } from '@/lib/auth';
+import { SHELL_PERSONAS } from '@/components/layout/portal-shell-mock';
+import type { ViewPersona } from '@/lib/view-persona';
+import { ACTIVE_TENANT } from '@/config/tenant';
+import { useHomeOverviewF2 } from '../queries';
+import { homeOverviewF2Mock } from '../mock-f2';
 import { AgentCard } from './agent-card';
 import { CommissionCard } from './commission-card';
 import { NegativeBalanceAlert } from './negative-balance-alert';
@@ -14,24 +22,36 @@ import { StatCard } from './stat-card';
 import { TradingAccountsCard } from './trading-accounts-card';
 import { WalletCard } from './wallet-card';
 
+interface HomeViewF2Props {
+  persona?: ViewPersona;
+}
+
 // F2 sees no tree: only their own volume, rebate, accounts and trades
-export async function HomeViewF2() {
-  const t = await getTranslations('home');
-  const data = await homeService.getOverviewF2();
+export function HomeViewF2({ persona = 'f2' }: HomeViewF2Props) {
+  const t = useTranslations('home');
+  const { user } = useAppUser();
+  const personaMeta = SHELL_PERSONAS[persona] || SHELL_PERSONAS.f2;
+
+  const tenantId = user?.tenantId || personaMeta?.tenantId || ACTIVE_TENANT.id;
+  const tenantUserId =
+    user?.tenantUserId || personaMeta?.tenantUserId || '10000000-0000-0000-0000-000000000003';
+
+  const { data: remoteData, isLoading } = useHomeOverviewF2(tenantId, tenantUserId);
+  const data = remoteData || homeOverviewF2Mock;
   const { greeting, stats, rebate } = data;
   const activeAccounts = data.accounts.filter((a) => a.status === 'active').length;
 
   return (
     <PageContainer
       pageEyebrow={t('greeting', {
-        name: greeting.name,
+        name: user?.name || greeting.name,
         weekday: t(`weekdays.${greeting.weekday}`),
         date: greeting.date
       })}
       pageTitle={t('title', { month: greeting.month })}
       pageHeaderAction={<PeriodSwitch />}
     >
-      <ZGrid>
+      <ZGrid className={isLoading && !remoteData ? 'opacity-70 transition-opacity' : undefined}>
         {data.negativeBalance && <NegativeBalanceAlert data={data.negativeBalance} />}
         <CommissionCard
           data={rebate}

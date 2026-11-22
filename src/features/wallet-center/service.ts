@@ -1,4 +1,5 @@
 import { BaseService } from '@/lib/services/base.service';
+import { ACTIVE_TENANT } from '@/config/tenant';
 import type {
   CreatePayoutWalletPayload,
   CreateWithdrawalPayload,
@@ -18,7 +19,7 @@ export class WalletService extends BaseService {
    * Matches Go backend: GET /api/v1/wallet/balances/:tenantId/:tenantUserId
    */
   async getBalances(
-    tenantId: string = '00000000-0000-0000-0000-000000005101',
+    tenantId: string = ACTIVE_TENANT.id,
     tenantUserId: string = '10000000-0000-0000-0000-000000000001'
   ): Promise<WalletBalanceDto> {
     try {
@@ -50,7 +51,7 @@ export class WalletService extends BaseService {
    * Matches Go backend: GET /api/v1/wallet/payout-wallets/:tenantId/:tenantUserId
    */
   async getPayoutWallets(
-    tenantId: string = '00000000-0000-0000-0000-000000005101',
+    tenantId: string = ACTIVE_TENANT.id,
     tenantUserId: string = '10000000-0000-0000-0000-000000000001'
   ): Promise<PayoutWalletDto[]> {
     try {
@@ -109,7 +110,7 @@ export class WalletService extends BaseService {
    * Matches Go backend: GET /api/v1/wallet/withdrawals/:tenantId/:tenantUserId
    */
   async getWithdrawals(
-    tenantId: string = '00000000-0000-0000-0000-000000005101',
+    tenantId: string = ACTIVE_TENANT.id,
     tenantUserId: string = '10000000-0000-0000-0000-000000000001'
   ): Promise<WithdrawalRecordDto[]> {
     try {
@@ -146,7 +147,7 @@ export class WalletService extends BaseService {
    */
   async createWithdrawal(payload: CreateWithdrawalPayload): Promise<CreateWithdrawalResponseDto> {
     const body = {
-      tenant_id: payload.tenantId || '00000000-0000-0000-0000-000000005101',
+      tenant_id: payload.tenantId || ACTIVE_TENANT.id,
       tenant_user_id: payload.tenantUserId || '10000000-0000-0000-0000-000000000001',
       user_wallet_id: payload.userWalletId || payload.payoutWalletId,
       amount: String(payload.amount),

@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { getTranslations } from 'next-intl/server';
+import { useTranslations } from 'next-intl';
 import { AutoCount } from '@/components/zentrix/motion';
 
 import { ZCard, ZCardBody, ZDot, ZPill, zText } from '@/components/zentrix/primitives';
@@ -19,7 +19,7 @@ interface CommissionCardProps {
   chartCurve?: 'smooth' | 'linear';
 }
 
-export async function CommissionCard({
+export function CommissionCard({
   data,
   month,
   previousMonth,
@@ -28,7 +28,7 @@ export async function CommissionCard({
   chartKind,
   chartCurve
 }: CommissionCardProps) {
-  const t = await getTranslations('home');
+  const t = useTranslations('home');
   const heading = title ?? t('commission.title');
 
   return (

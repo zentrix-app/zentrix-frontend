@@ -1,4 +1,4 @@
-import { getTranslations } from 'next-intl/server';
+import { useTranslations } from 'next-intl';
 
 import { ZCard, ZCardBody, ZCardHeader, ZPill } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
@@ -8,8 +8,8 @@ interface TradingAccountsCardProps {
   accounts: TradingAccount[];
 }
 
-export async function TradingAccountsCard({ accounts }: TradingAccountsCardProps) {
-  const t = await getTranslations('home.f2.accounts');
+export function TradingAccountsCard({ accounts }: TradingAccountsCardProps) {
+  const t = useTranslations('home.f2.accounts');
 
   return (
     <ZCard span={4} aria-label={t('title')}>

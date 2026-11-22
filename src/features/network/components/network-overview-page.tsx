@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { getCurrentTenant } from '@/config/current-tenant';
+import { ACTIVE_TENANT } from '@/config/tenant';
 import { ZButton } from '@/components/zentrix/primitives';
 import { getServerAuthUser } from '@/lib/view-persona.server';
 import type { ViewPersona } from '@/lib/view-persona';
@@ -16,7 +17,7 @@ interface NetworkOverviewPageProps {
 
 export async function NetworkOverviewPage({ persona = 'f0' }: NetworkOverviewPageProps) {
   const user = await getServerAuthUser();
-  const tenantId = user?.tenantId || '00000000-0000-0000-0000-000000005101';
+  const tenantId = user?.tenantId || ACTIVE_TENANT.id;
   const tenantUserId = user?.tenantUserId || '10000000-0000-0000-0000-000000000001';
   const inviteCode = user?.referralCode || 'MINH888';
 

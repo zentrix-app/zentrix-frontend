@@ -1,4 +1,5 @@
 import { BaseService } from '@/lib/services/base.service';
+import { ACTIVE_TENANT } from '@/config/tenant';
 import { EXCHANGES_CARDS } from './constants';
 import type {
   BrokerSummary,
@@ -55,7 +56,7 @@ export class BrokerService extends BaseService {
   async getTree(brokerSlug: string | null, parentId?: string): Promise<TreeResponse> {
     try {
       const res = await fetch(
-        '/api/wallet/tree/00000000-0000-0000-0000-000000005101/10000000-0000-0000-0000-000000000001'
+        `/api/wallet/tree/${ACTIVE_TENANT.id}/10000000-0000-0000-0000-000000000001`
       );
       if (res.ok) {
         const body = await res.json();
@@ -152,7 +153,7 @@ export class BrokerService extends BaseService {
   ): Promise<MetricsResponse> {
     try {
       const res = await fetch(
-        '/api/wallet/analytics/overview/00000000-0000-0000-0000-000000005101/10000000-0000-0000-0000-000000000001'
+        `/api/wallet/analytics/overview/${ACTIVE_TENANT.id}/10000000-0000-0000-0000-000000000001`
       );
       if (res.ok) {
         const body = await res.json();
@@ -204,7 +205,7 @@ export class BrokerService extends BaseService {
   ): Promise<TransactionsResponse> {
     try {
       const res = await fetch(
-        '/api/wallet/trades/00000000-0000-0000-0000-000000005101/10000000-0000-0000-0000-000000000001'
+        `/api/wallet/trades/${ACTIVE_TENANT.id}/10000000-0000-0000-0000-000000000001`
       );
       if (res.ok) {
         const body = await res.json();

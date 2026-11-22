@@ -10,7 +10,7 @@ import type {
   TopTrader
 } from './types';
 import type { ZAvatarTone } from '@/components/zentrix/primitives';
-import { getServerAuthUser } from '@/lib/view-persona.server';
+import { ACTIVE_TENANT } from '@/config/tenant';
 import { homeOverviewMock } from './mock';
 import { homeOverviewF1Mock } from './mock-f1';
 import { homeOverviewF2Mock, homeOverviewF2UnlinkedMock } from './mock-f2';
@@ -55,11 +55,10 @@ export class HomeService extends BaseService {
     super('/api/wallet');
   }
 
-  async getOverviewF0(): Promise<HomeOverview> {
-    const user = await getServerAuthUser();
-    const tenantId = user?.tenantId || '00000000-0000-0000-0000-000000005101';
-    const tenantUserId = user?.tenantUserId || '10000000-0000-0000-0000-000000000001';
-
+  async getOverviewF0(
+    tenantId: string = ACTIVE_TENANT.id,
+    tenantUserId: string = '10000000-0000-0000-0000-000000000001'
+  ): Promise<HomeOverview> {
     try {
       const res = await this.get<any>(`/analytics/overview/${tenantId}/${tenantUserId}`);
       const m = res?.metrics || res;
@@ -87,7 +86,7 @@ export class HomeService extends BaseService {
           ...homeOverviewMock,
           greeting: {
             ...homeOverviewMock.greeting,
-            name: user?.name || homeOverviewMock.greeting.name
+            name: res?.userName || homeOverviewMock.greeting.name
           },
           commission: comm,
           wallet: {
@@ -113,7 +112,7 @@ export class HomeService extends BaseService {
       ...homeOverviewMock,
       greeting: {
         ...homeOverviewMock.greeting,
-        name: user?.name || 'Master IB'
+        name: 'Master IB'
       },
       wallet: {
         ...homeOverviewMock.wallet,
@@ -131,11 +130,10 @@ export class HomeService extends BaseService {
     };
   }
 
-  async getOverviewF1(): Promise<F1HomeOverview> {
-    const user = await getServerAuthUser();
-    const tenantId = user?.tenantId || '00000000-0000-0000-0000-000000005101';
-    const tenantUserId = user?.tenantUserId || '10000000-0000-0000-0000-000000000002';
-
+  async getOverviewF1(
+    tenantId: string = ACTIVE_TENANT.id,
+    tenantUserId: string = '10000000-0000-0000-0000-000000000002'
+  ): Promise<F1HomeOverview> {
     try {
       const res = await this.get<any>(`/analytics/overview/${tenantId}/${tenantUserId}`);
       const m = res?.metrics || res;
@@ -164,7 +162,7 @@ export class HomeService extends BaseService {
           ...homeOverviewF1Mock,
           greeting: {
             ...homeOverviewF1Mock.greeting,
-            name: user?.name || homeOverviewF1Mock.greeting.name
+            name: res?.userName || homeOverviewF1Mock.greeting.name
           },
           commission: comm,
           wallet: {
@@ -189,7 +187,7 @@ export class HomeService extends BaseService {
       ...homeOverviewF1Mock,
       greeting: {
         ...homeOverviewF1Mock.greeting,
-        name: user?.name || 'Sub IB'
+        name: 'Sub IB'
       },
       wallet: {
         ...homeOverviewF1Mock.wallet,
@@ -206,11 +204,10 @@ export class HomeService extends BaseService {
     };
   }
 
-  async getOverviewF2(): Promise<F2HomeOverview> {
-    const user = await getServerAuthUser();
-    const tenantId = user?.tenantId || '00000000-0000-0000-0000-000000005101';
-    const tenantUserId = user?.tenantUserId || '10000000-0000-0000-0000-000000000003';
-
+  async getOverviewF2(
+    tenantId: string = ACTIVE_TENANT.id,
+    tenantUserId: string = '10000000-0000-0000-0000-000000000003'
+  ): Promise<F2HomeOverview> {
     try {
       const res = await this.get<any>(`/analytics/overview/${tenantId}/${tenantUserId}`);
       const m = res?.metrics || res;
@@ -226,7 +223,7 @@ export class HomeService extends BaseService {
           ...homeOverviewF2Mock,
           greeting: {
             ...homeOverviewF2Mock.greeting,
-            name: user?.name || homeOverviewF2Mock.greeting.name
+            name: res?.userName || homeOverviewF2Mock.greeting.name
           },
           rebate,
           wallet: {
@@ -248,7 +245,7 @@ export class HomeService extends BaseService {
       ...homeOverviewF2Mock,
       greeting: {
         ...homeOverviewF2Mock.greeting,
-        name: user?.name || 'Trader'
+        name: 'Trader'
       },
       wallet: {
         ...homeOverviewF2Mock.wallet,
@@ -263,28 +260,28 @@ export class HomeService extends BaseService {
     };
   }
 
-  async getOverviewF2Unlinked(): Promise<F2UnlinkedHomeOverview> {
-    const user = await getServerAuthUser();
+  async getOverviewF2Unlinked(
+    tenantId: string = ACTIVE_TENANT.id,
+    tenantUserId: string = '10000000-0000-0000-0000-000000000004'
+  ): Promise<F2UnlinkedHomeOverview> {
     let balance = 0;
     let withdrawn = 0;
 
-    if (user?.tenantId && user?.tenantUserId) {
-      try {
-        const res = await this.get<any>(`/balances/${user.tenantId}/${user.tenantUserId}`);
-        if (res) {
-          balance = Number(res.available_balance || 0);
-          withdrawn = Number(res.total_withdrawn || 0);
-        }
-      } catch {
-        // Non-fatal
+    try {
+      const res = await this.get<any>(`/balances/${tenantId}/${tenantUserId}`);
+      if (res) {
+        balance = Number(res.available_balance || 0);
+        withdrawn = Number(res.total_withdrawn || 0);
       }
+    } catch {
+      // Non-fatal
     }
 
     return {
       ...homeOverviewF2UnlinkedMock,
       greeting: {
         ...homeOverviewF2UnlinkedMock.greeting,
-        name: user?.name || 'Trader'
+        name: 'Trader'
       },
       available: balance,
       withdrawnTotal: withdrawn,

@@ -1,4 +1,5 @@
 import type { PersonaTier, ViewPersona } from '@/lib/view-persona';
+import { ACTIVE_TENANT } from '@/config/tenant';
 
 export type ShellReferral =
   | { kind: 'own'; code: string; audience: 'f1' | 'f2' }
@@ -24,7 +25,7 @@ export const SHELL_PERSONAS: Record<ViewPersona, ShellPersona> = {
     avatarTone: 1,
     tier: 'F0',
     referral: { kind: 'own', code: 'MINH888', audience: 'f1' },
-    tenantId: '00000000-0000-0000-0000-000000005101',
+    tenantId: ACTIVE_TENANT.id,
     tenantUserId: '10000000-0000-0000-0000-000000000001'
   },
   f1: {
@@ -34,7 +35,7 @@ export const SHELL_PERSONAS: Record<ViewPersona, ShellPersona> = {
     avatarTone: 2,
     tier: 'F1',
     referral: { kind: 'own', code: 'LAN2025', audience: 'f2' },
-    tenantId: '00000000-0000-0000-0000-000000005101',
+    tenantId: ACTIVE_TENANT.id,
     tenantUserId: '10000000-0000-0000-0000-000000000002'
   },
   f2: {
@@ -44,7 +45,7 @@ export const SHELL_PERSONAS: Record<ViewPersona, ShellPersona> = {
     avatarTone: 3,
     tier: 'F2',
     referral: { kind: 'linked', code: 'LAN2025', since: '05/10/2026 10:00' },
-    tenantId: '00000000-0000-0000-0000-000000005101',
+    tenantId: ACTIVE_TENANT.id,
     tenantUserId: '10000000-0000-0000-0000-000000000003'
   },
   'f2-unlinked': {
@@ -54,7 +55,7 @@ export const SHELL_PERSONAS: Record<ViewPersona, ShellPersona> = {
     avatarTone: 4,
     tier: 'F2',
     referral: { kind: 'unlinked' },
-    tenantId: '00000000-0000-0000-0000-000000005101',
+    tenantId: ACTIVE_TENANT.id,
     tenantUserId: '10000000-0000-0000-0000-000000000004'
   }
 };

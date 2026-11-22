@@ -1,4 +1,5 @@
 import { BaseService } from '@/lib/services/base.service';
+import { ACTIVE_TENANT } from '@/config/tenant';
 import type {
   BranchOverview,
   BranchStats,
@@ -94,7 +95,7 @@ export class NetworkService extends BaseService {
   }
 
   async getNetworkOverview(
-    tenantId: string = '00000000-0000-0000-0000-000000005101',
+    tenantId: string = ACTIVE_TENANT.id,
     f0TenantUserId: string = '10000000-0000-0000-0000-000000000001'
   ): Promise<NetworkOverview> {
     try {
@@ -246,7 +247,7 @@ export class NetworkService extends BaseService {
   }
 
   async getBranchOverview(
-    tenantId: string = '00000000-0000-0000-0000-000000005101',
+    tenantId: string = ACTIVE_TENANT.id,
     f1TenantUserId: string = '10000000-0000-0000-0000-000000000002'
   ): Promise<BranchOverview> {
     try {

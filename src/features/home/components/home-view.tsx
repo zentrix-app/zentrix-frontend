@@ -1,10 +1,18 @@
-import { getTranslations } from 'next-intl/server';
+'use client';
+
+import * as React from 'react';
+import { useTranslations } from 'next-intl';
 
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { ZButton, ZGrid } from '@/components/zentrix/primitives';
 import { formatAmount, formatPercent } from '@/lib/format-number';
-import { homeService } from '../service';
+import { useAppUser } from '@/lib/auth';
+import { SHELL_PERSONAS } from '@/components/layout/portal-shell-mock';
+import type { ViewPersona } from '@/lib/view-persona';
+import { ACTIVE_TENANT } from '@/config/tenant';
+import { useHomeOverviewF0 } from '../queries';
+import { homeOverviewMock } from '../mock';
 import { ActionItems } from './action-items';
 import { ActivityFeed } from './activity-feed';
 import { CommissionCard } from './commission-card';
@@ -14,16 +22,28 @@ import { StatCard } from './stat-card';
 import { TopAgentsTable } from './top-agents-table';
 import { WalletCard } from './wallet-card';
 
-export async function HomeView() {
-  const t = await getTranslations('home');
-  const data = await homeService.getOverviewF0();
+interface HomeViewProps {
+  persona?: ViewPersona;
+}
+
+export function HomeView({ persona = 'f0' }: HomeViewProps) {
+  const t = useTranslations('home');
+  const { user } = useAppUser();
+  const personaMeta = SHELL_PERSONAS[persona] || SHELL_PERSONAS.f0;
+
+  const tenantId = user?.tenantId || personaMeta?.tenantId || ACTIVE_TENANT.id;
+  const tenantUserId =
+    user?.tenantUserId || personaMeta?.tenantUserId || '10000000-0000-0000-0000-000000000001';
+
+  const { data: remoteData, isLoading } = useHomeOverviewF0(tenantId, tenantUserId);
+  const data = remoteData || homeOverviewMock;
   const { greeting, stats } = data;
   const comparison = t('vsMonth', { month: greeting.previousMonth });
 
   return (
     <PageContainer
       pageEyebrow={t('greeting', {
-        name: greeting.name,
+        name: user?.name || greeting.name,
         weekday: t(`weekdays.${greeting.weekday}`),
         date: greeting.date
       })}
@@ -38,7 +58,7 @@ export async function HomeView() {
         </>
       }
     >
-      <ZGrid>
+      <ZGrid className={isLoading && !remoteData ? 'opacity-70 transition-opacity' : undefined}>
         <CommissionCard
           data={data.commission}
           month={greeting.month}

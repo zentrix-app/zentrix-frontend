@@ -7,10 +7,10 @@ import { getTranslations } from 'next-intl/server';
 import { getViewPersona } from '@/lib/view-persona.server';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('overview');
+  const t = await getTranslations('common');
   return {
     title: 'Dashboard',
-    description: t('pageDescription'),
+    description: t('dashboardDescription'),
     robots: {
       index: false,
       follow: false
