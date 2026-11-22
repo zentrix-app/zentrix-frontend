@@ -3,7 +3,6 @@ import { getTranslations } from 'next-intl/server';
 
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
-import { SHELL_PERSONAS } from '@/components/layout/portal-shell-mock';
 import { getCurrentTenant } from '@/config/current-tenant';
 import { ZCard, ZGrid, ZIconTile, ZNote, zText } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
@@ -30,14 +29,33 @@ export async function SettingsView({ persona }: SettingsViewProps) {
     initial: tenant.exchange.name.charAt(0).toLowerCase()
   };
   const user = await getServerAuthUser();
-  const me = SHELL_PERSONAS[persona];
   const settingsData = await settingsCenterService.getSettings(persona);
 
+  const userName = user?.name || user?.email?.split('@')[0] || 'User';
+  const userEmail = user?.email || 'user@zentrix.io';
+  const userTier = (user?.tier as any) || (persona.toUpperCase() as string) || 'F0';
+  const initials = userName.slice(0, 2).toUpperCase();
+
+  const referral =
+    user?.tier === 'F0'
+      ? { kind: 'own' as const, code: user.referralCode || 'ZENTRIX', audience: 'f1' as const }
+      : user?.tier === 'F1'
+        ? { kind: 'own' as const, code: user.referralCode || 'AGENT', audience: 'f2' as const }
+        : user?.referralCode && user?.referralStatus === 'linked'
+          ? {
+              kind: 'linked' as const,
+              code: user.referralCode,
+              since: user.createdAt?.slice(0, 10) || 'Active'
+            }
+          : { kind: 'unlinked' as const };
+
   const displayPersona = {
-    ...me,
-    name: user?.name || me.name,
-    email: user?.email || me.email,
-    tier: (user?.tier as any) || me.tier
+    name: userName,
+    email: userEmail,
+    initials,
+    avatarTone: 1 as const,
+    tier: userTier,
+    referral
   };
 
   const roleLabel = user?.tier ? `Role: ${user.tier}` : tPersona(persona);

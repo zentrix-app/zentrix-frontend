@@ -8,11 +8,10 @@ import PageContainer from '@/components/layout/page-container';
 import { ZButton, ZGrid } from '@/components/zentrix/primitives';
 import { formatAmount, formatPercent } from '@/lib/format-number';
 import { useAppUser } from '@/lib/auth';
-import { SHELL_PERSONAS } from '@/components/layout/portal-shell-mock';
 import type { ViewPersona } from '@/lib/view-persona';
 import { ACTIVE_TENANT } from '@/config/tenant';
 import { useHomeOverviewF0 } from '../queries';
-import { homeOverviewMock } from '../mock';
+import { createEmptyHomeOverview } from '../defaults';
 import { ActionItems } from './action-items';
 import { ActivityFeed } from './activity-feed';
 import { CommissionCard } from './commission-card';
@@ -26,17 +25,15 @@ interface HomeViewProps {
   persona?: ViewPersona;
 }
 
-export function HomeView({ persona = 'f0' }: HomeViewProps) {
+export function HomeView({ persona: _persona = 'f0' }: HomeViewProps) {
   const t = useTranslations('home');
   const { user } = useAppUser();
-  const personaMeta = SHELL_PERSONAS[persona] || SHELL_PERSONAS.f0;
 
-  const tenantId = user?.tenantId || personaMeta?.tenantId || ACTIVE_TENANT.id;
-  const tenantUserId =
-    user?.tenantUserId || personaMeta?.tenantUserId || '10000000-0000-0000-0000-000000000001';
+  const tenantId = user?.tenantId || ACTIVE_TENANT.id;
+  const tenantUserId = user?.tenantUserId || '';
 
   const { data: remoteData } = useHomeOverviewF0(tenantId, tenantUserId);
-  const data = remoteData || homeOverviewMock;
+  const data = remoteData || createEmptyHomeOverview(user?.name);
   const { greeting, stats } = data;
   const comparison = t('vsMonth', { month: greeting.previousMonth });
 

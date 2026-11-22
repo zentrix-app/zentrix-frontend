@@ -7,8 +7,14 @@ import type {
   TradeRecipient
 } from './types';
 import type { ViewPersona } from '@/lib/view-persona';
-import { SHELL_PERSONAS } from '@/components/layout/portal-shell-mock';
 import { ACTIVE_TENANT } from '@/config/tenant';
+
+const DEFAULT_USER_IDS: Record<ViewPersona, string> = {
+  f0: '10000000-0000-0000-0000-000000000001',
+  f1: '10000000-0000-0000-0000-000000000002',
+  f2: '10000000-0000-0000-0000-000000000003',
+  'f2-unlinked': '10000000-0000-0000-0000-000000000004'
+};
 
 export class TradesService extends BaseService {
   constructor() {
@@ -18,15 +24,13 @@ export class TradesService extends BaseService {
   async getTrade(
     ticket: string,
     persona: ViewPersona = 'f0',
+    tenantId: string = ACTIVE_TENANT.id,
+    tenantUserId?: string,
     options?: RequestOptions
   ): Promise<TradeView | null> {
-    const shell = SHELL_PERSONAS[persona];
-    const path = shell
-      ? `/trades/${shell.tenantId}/${shell.tenantUserId}/${ticket}`
-      : `/trades/${ticket}`;
-
+    const userId = tenantUserId || DEFAULT_USER_IDS[persona];
     try {
-      const data = await this.get<any>(path, options);
+      const data = await this.get<any>(`/trades/${tenantId}/${userId}/${ticket}`, options);
       if (!data) return null;
       return this.transformTradeResponse(data, persona);
     } catch {

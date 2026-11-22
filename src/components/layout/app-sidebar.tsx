@@ -24,7 +24,11 @@ import { useFilteredNavGroups } from '@/hooks/use-nav';
 import { useAppAuth } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 import { type PersonaTier, type ViewPersona } from '@/lib/view-persona';
-import { SHELL_PERSONAS, type ShellReferral } from './portal-shell-mock';
+
+export type ShellReferral =
+  | { kind: 'own'; code: string; audience: 'f1' | 'f2' }
+  | { kind: 'linked'; code: string; since: string }
+  | { kind: 'unlinked' };
 
 const navLinkClass =
   'flex h-10 items-center gap-3 rounded-xl px-3 font-medium text-z-text2 hover:bg-z-hover hover:text-z-fg';
@@ -52,31 +56,27 @@ export default function AppSidebar({ persona }: AppSidebarProps) {
   const { user, signOut } = useAppAuth();
   const allGroups = useFilteredNavGroups(navGroups);
 
-  const me = SHELL_PERSONAS[persona];
-  const tier = (user?.tier as PersonaTier) || me.tier;
-  const name = user?.name || me.name;
-  const email = user?.email || me.email;
-  const initials = user?.name ? getInitials(user.name) : me.initials;
+  const tier = (user?.tier as PersonaTier) || (persona.toUpperCase() as PersonaTier) || 'F0';
+  const name = user?.name || user?.email?.split('@')[0] || 'User';
+  const email = user?.email || 'user@zentrix.io';
+  const initials = getInitials(name);
 
   const referral: ShellReferral = React.useMemo(() => {
-    if (user) {
-      if (user.tier === 'F0') {
-        return { kind: 'own', code: user.referralCode || 'MINH888', audience: 'f1' };
-      }
-      if (user.tier === 'F1') {
-        return { kind: 'own', code: user.referralCode || 'LAN2025', audience: 'f2' };
-      }
-      if (user.referralCode && user.referralStatus === 'linked') {
-        return {
-          kind: 'linked',
-          code: user.referralCode,
-          since: user.createdAt?.slice(0, 10) || 'Active'
-        };
-      }
-      return { kind: 'unlinked' };
+    if (user?.tier === 'F0') {
+      return { kind: 'own', code: user.referralCode || 'ZENTRIX', audience: 'f1' };
     }
-    return me.referral;
-  }, [user, me.referral]);
+    if (user?.tier === 'F1') {
+      return { kind: 'own', code: user.referralCode || 'AGENT', audience: 'f2' };
+    }
+    if (user?.referralCode && user?.referralStatus === 'linked') {
+      return {
+        kind: 'linked',
+        code: user.referralCode,
+        since: user.createdAt?.slice(0, 10) || 'Active'
+      };
+    }
+    return { kind: 'unlinked' };
+  }, [user]);
 
   const unreadCount = useNotificationStore(
     (s) => s.notifications.filter((n) => n.status === 'unread').length
@@ -233,7 +233,7 @@ export default function AppSidebar({ persona }: AppSidebarProps) {
             type='button'
             className='border-z-line-soft flex cursor-pointer items-center gap-2.5 border-t px-1.5 pt-2.5 text-left max-[900px]:hidden'
           >
-            <ZAvatar initials={initials} tone={me.avatarTone} size='sm' />
+            <ZAvatar initials={initials} tone={1} size='sm' />
             <div className='min-w-0 flex-1 leading-[1.3]'>
               <div className='truncate text-[13px] font-semibold'>{name}</div>
               <div className='text-z-muted truncate text-[11px]'>{email}</div>

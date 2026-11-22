@@ -3,7 +3,6 @@
  * Conforms to AGENTS.md Rules 10 (Constant Extraction) & 15 (Enum Priority)
  */
 
-export * from './mock';
 export type { ExchangeCard, Period, Tier } from './types';
 
 export const EXCHANGE_CONSTANTS = {

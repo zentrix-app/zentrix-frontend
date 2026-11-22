@@ -16,7 +16,6 @@ import {
   ZSegmented
 } from '@/components/zentrix/primitives';
 import type { PersonaTier } from '@/lib/view-persona';
-import { MOCK_NOW } from '../mock';
 import { useNotificationStore } from '../store';
 import type { Notification, NotificationKind } from '../types';
 import { useNotificationsQuery } from '../queries';
@@ -69,8 +68,9 @@ export function NotificationsView({ exchange, tier }: NotificationsViewProps) {
       ? ['all', 'unread', 'money', 'withdrawal', 'system']
       : ['all', 'unread', 'money', 'withdrawal', 'network', 'system'];
 
-  const today = dayKey.format(new Date(MOCK_NOW));
-  const yesterday = dayKey.format(new Date(MOCK_NOW - 86_400_000));
+  const now = new Date();
+  const today = dayKey.format(now);
+  const yesterday = dayKey.format(new Date(now.getTime() - 86_400_000));
   const groups = visible.reduce<{ key: string; items: Notification[] }[]>((acc, n) => {
     const key = dayKey.format(new Date(n.createdAt));
     const last = acc[acc.length - 1];

@@ -1,7 +1,9 @@
 import { BaseService, type RequestOptions } from '@/lib/services/base.service';
 import type {
   ActionItem,
+  CommissionSplit,
   CommissionSummary,
+  F1BranchSplit,
   F1HomeOverview,
   F2HomeOverview,
   F2UnlinkedHomeOverview,
@@ -11,9 +13,12 @@ import type {
 } from './types';
 import type { ZAvatarTone } from '@/components/zentrix/primitives';
 import { ACTIVE_TENANT } from '@/config/tenant';
-import { homeOverviewMock } from './mock';
-import { homeOverviewF1Mock } from './mock-f1';
-import { homeOverviewF2Mock, homeOverviewF2UnlinkedMock } from './mock-f2';
+import {
+  createEmptyHomeOverview,
+  createEmptyF1Overview,
+  createEmptyF2Overview,
+  createEmptyF2UnlinkedOverview
+} from './defaults';
 
 function mapCommission(comm: any): CommissionSummary | undefined {
   if (!comm) return undefined;
@@ -60,12 +65,14 @@ export class HomeService extends BaseService {
     tenantUserId: string = '10000000-0000-0000-0000-000000000001',
     options?: RequestOptions
   ): Promise<HomeOverview> {
+    const empty = createEmptyHomeOverview('Master IB');
+
     try {
       const res = await this.get<any>(`/analytics/overview/${tenantId}/${tenantUserId}`, options);
       const m = res?.metrics || res;
       if (m && typeof m === 'object') {
         const comm = mapCommission(res?.commission) || {
-          ...homeOverviewMock.commission,
+          ...empty.commission,
           total: Number(m.actualProfit || 0)
         };
 
@@ -83,27 +90,52 @@ export class HomeService extends BaseService {
 
         const actions = Array.isArray(res?.actions) ? mapActions(res.actions) : [];
 
+        const totalProfit = Number(m.actualProfit || comm.total || 0);
+        const split: CommissionSplit =
+          res?.split ||
+          (totalProfit > 0
+            ? {
+                total: totalProfit,
+                currency: comm.currency || 'USD',
+                sampleTicket: res?.sampleTicket || '88812345',
+                you: {
+                  amount: Math.round(totalProfit * 0.3 * 100) / 100,
+                  pct: 30
+                },
+                f1: {
+                  count: typeof m.f1MembersCount === 'number' ? m.f1MembersCount : 0,
+                  amount: Math.round(totalProfit * 0.4 * 100) / 100,
+                  pct: 40
+                },
+                f2: {
+                  count: typeof m.f2MembersCount === 'number' ? m.f2MembersCount : 0,
+                  amount: Math.round(totalProfit * 0.3 * 100) / 100,
+                  pct: 30
+                }
+              }
+            : empty.split);
+
         return {
-          ...homeOverviewMock,
+          ...empty,
           greeting: {
-            ...homeOverviewMock.greeting,
-            name: res?.userName || homeOverviewMock.greeting.name
+            ...empty.greeting,
+            name: res?.userName || empty.greeting.name
           },
           commission: comm,
           wallet: {
-            ...homeOverviewMock.wallet,
+            ...empty.wallet,
             balance: Number(m.availableBalance ?? 0),
             withdrawnTotal: Number(m.totalWithdrawn ?? 0)
           },
           stats: {
-            ...homeOverviewMock.stats,
+            ...empty.stats,
             volumeLots: Number(m.totalVolume ?? 0),
-            volumeChangePct: Number(m.volumeChangePct ?? homeOverviewMock.stats.volumeChangePct),
-            paidChangePct: Number(m.paidChangePct ?? homeOverviewMock.stats.paidChangePct),
+            volumeChangePct: Number(m.volumeChangePct ?? 0),
+            paidChangePct: Number(m.paidChangePct ?? 0),
             f1Count: typeof m.f1MembersCount === 'number' ? m.f1MembersCount : 0,
             f2Count: typeof m.f2MembersCount === 'number' ? m.f2MembersCount : 0
           },
-          split: res?.split || homeOverviewMock.split,
+          split,
           topAgents,
           actions
         };
@@ -112,26 +144,7 @@ export class HomeService extends BaseService {
       // Non-fatal error
     }
 
-    return {
-      ...homeOverviewMock,
-      greeting: {
-        ...homeOverviewMock.greeting,
-        name: 'Master IB'
-      },
-      wallet: {
-        ...homeOverviewMock.wallet,
-        balance: 0,
-        withdrawnTotal: 0
-      },
-      stats: {
-        ...homeOverviewMock.stats,
-        volumeLots: 0,
-        f1Count: 0,
-        f2Count: 0
-      },
-      topAgents: [],
-      actions: []
-    };
+    return empty;
   }
 
   async getOverviewF1(
@@ -139,12 +152,14 @@ export class HomeService extends BaseService {
     tenantUserId: string = '10000000-0000-0000-0000-000000000002',
     options?: RequestOptions
   ): Promise<F1HomeOverview> {
+    const empty = createEmptyF1Overview('Sub IB');
+
     try {
       const res = await this.get<any>(`/analytics/overview/${tenantId}/${tenantUserId}`, options);
       const m = res?.metrics || res;
       if (m && typeof m === 'object') {
         const comm = mapCommission(res?.commission) || {
-          ...homeOverviewF1Mock.commission,
+          ...empty.commission,
           total: Number(m.actualProfit || 0)
         };
 
@@ -163,23 +178,50 @@ export class HomeService extends BaseService {
 
         const actions = Array.isArray(res?.actions) ? mapActions(res.actions) : [];
 
+        const totalProfit = Number(m.actualProfit || comm.total || 0);
+        const r2Rate = Number(res?.split?.r2Rate ?? 40);
+        const tradersPct = r2Rate;
+        const youPct = 100 - tradersPct;
+        const branchTotal =
+          totalProfit > 0 ? Math.round((totalProfit / (youPct / 100)) * 100) / 100 : 0;
+        const split: F1BranchSplit =
+          res?.split ||
+          (totalProfit > 0
+            ? {
+                total: branchTotal || totalProfit,
+                currency: comm.currency || 'USD',
+                sampleTicket: res?.sampleTicket || '88812345',
+                r2Rate,
+                you: {
+                  amount: totalProfit,
+                  pct: youPct
+                },
+                traders: {
+                  count: typeof m.f2MembersCount === 'number' ? m.f2MembersCount : 0,
+                  amount: Math.round((branchTotal - totalProfit) * 100) / 100,
+                  pct: tradersPct
+                }
+              }
+            : empty.split);
+
         return {
-          ...homeOverviewF1Mock,
+          ...empty,
           greeting: {
-            ...homeOverviewF1Mock.greeting,
-            name: res?.userName || homeOverviewF1Mock.greeting.name
+            ...empty.greeting,
+            name: res?.userName || empty.greeting.name
           },
           commission: comm,
           wallet: {
-            ...homeOverviewF1Mock.wallet,
+            ...empty.wallet,
             balance: Number(m.availableBalance ?? 0),
             withdrawnTotal: Number(m.totalWithdrawn ?? 0)
           },
           stats: {
-            ...homeOverviewF1Mock.stats,
+            ...empty.stats,
             volumeLots: Number(m.totalVolume ?? 0),
             traders: typeof m.f2MembersCount === 'number' ? m.f2MembersCount : 0
           },
+          split,
           topTraders,
           actions
         };
@@ -188,25 +230,7 @@ export class HomeService extends BaseService {
       // Non-fatal error
     }
 
-    return {
-      ...homeOverviewF1Mock,
-      greeting: {
-        ...homeOverviewF1Mock.greeting,
-        name: 'Sub IB'
-      },
-      wallet: {
-        ...homeOverviewF1Mock.wallet,
-        balance: 0,
-        withdrawnTotal: 0
-      },
-      stats: {
-        ...homeOverviewF1Mock.stats,
-        volumeLots: 0,
-        traders: 0
-      },
-      topTraders: [],
-      actions: []
-    };
+    return empty;
   }
 
   async getOverviewF2(
@@ -214,11 +238,13 @@ export class HomeService extends BaseService {
     tenantUserId: string = '10000000-0000-0000-0000-000000000003',
     options?: RequestOptions
   ): Promise<F2HomeOverview> {
+    const empty = createEmptyF2Overview('Trader');
+
     try {
       const res = await this.get<any>(`/analytics/overview/${tenantId}/${tenantUserId}`, options);
       const m = res?.metrics || res;
       if (m && typeof m === 'object') {
-        const comm = mapCommission(res?.commission) || homeOverviewF2Mock.rebate;
+        const comm = mapCommission(res?.commission) || empty.rebate;
         const rebate = {
           ...comm,
           received: comm.total,
@@ -226,19 +252,19 @@ export class HomeService extends BaseService {
         };
 
         return {
-          ...homeOverviewF2Mock,
+          ...empty,
           greeting: {
-            ...homeOverviewF2Mock.greeting,
-            name: res?.userName || homeOverviewF2Mock.greeting.name
+            ...empty.greeting,
+            name: res?.userName || empty.greeting.name
           },
           rebate,
           wallet: {
-            ...homeOverviewF2Mock.wallet,
+            ...empty.wallet,
             balance: Number(m.availableBalance ?? 0),
             withdrawnTotal: Number(m.totalWithdrawn ?? 0)
           },
           stats: {
-            ...homeOverviewF2Mock.stats,
+            ...empty.stats,
             volumeLots: Number(m.totalVolume ?? 0)
           }
         };
@@ -247,23 +273,7 @@ export class HomeService extends BaseService {
       // Non-fatal error
     }
 
-    return {
-      ...homeOverviewF2Mock,
-      greeting: {
-        ...homeOverviewF2Mock.greeting,
-        name: 'Trader'
-      },
-      wallet: {
-        ...homeOverviewF2Mock.wallet,
-        balance: 0,
-        withdrawnTotal: 0
-      },
-      stats: {
-        ...homeOverviewF2Mock.stats,
-        volumeLots: 0
-      },
-      trades: []
-    };
+    return empty;
   }
 
   async getOverviewF2Unlinked(
@@ -271,6 +281,7 @@ export class HomeService extends BaseService {
     tenantUserId: string = '10000000-0000-0000-0000-000000000004',
     options?: RequestOptions
   ): Promise<F2UnlinkedHomeOverview> {
+    const empty = createEmptyF2UnlinkedOverview('Trader');
     let balance = 0;
     let withdrawn = 0;
 
@@ -285,11 +296,7 @@ export class HomeService extends BaseService {
     }
 
     return {
-      ...homeOverviewF2UnlinkedMock,
-      greeting: {
-        ...homeOverviewF2UnlinkedMock.greeting,
-        name: 'Trader'
-      },
+      ...empty,
       available: balance,
       withdrawnTotal: withdrawn,
       volumeLots: 0
