@@ -1,56 +1,66 @@
 import { NextResponse, NextRequest } from 'next/server';
 import { COOKIE_NAME, defaultLocale, locales, Locale } from '@/i18n/config';
 import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
-import { AUTH_COOKIES, AUTH_EXPIRY } from '@/lib/auth';
+import { AUTH_COOKIES, AUTH_EXPIRY, isValidToken } from '@/lib/auth';
 import { ROUTES } from '@/config/routes';
 
 export const ACCESS_TOKEN_COOKIE = AUTH_COOKIES.ACCESS_TOKEN;
 export const REFRESH_TOKEN_COOKIE = AUTH_COOKIES.REFRESH_TOKEN;
 
+async function attemptSilentTokenRefresh(
+  refreshToken: string
+): Promise<{ access_token: string; refresh_token: string } | null> {
+  try {
+    const authBase = SERVICE_CONFIGS.AUTH.baseUrl + (SERVICE_CONFIGS.AUTH.prefix || '/api/v1/auth');
+    const refreshRes = await fetch(`${authBase}/token/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: refreshToken })
+    });
+
+    if (refreshRes.ok) {
+      const json = await refreshRes.json().catch(() => null);
+      const newTokens = json?.data;
+      if (newTokens?.access_token && newTokens?.refresh_token) {
+        return newTokens;
+      }
+    }
+  } catch {
+    // Silent token refresh fallback
+  }
+  return null;
+}
+
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  const accessToken = req.cookies.get(ACCESS_TOKEN_COOKIE)?.value;
+  const refreshToken = req.cookies.get(REFRESH_TOKEN_COOKIE)?.value;
+
+  const isAccessValid = isValidToken(accessToken);
 
   // 1. Protect dashboard routes
   if (pathname.startsWith(ROUTES.DASHBOARD.ROOT)) {
-    const accessToken = req.cookies.get(ACCESS_TOKEN_COOKIE)?.value;
-    const refreshToken = req.cookies.get(REFRESH_TOKEN_COOKIE)?.value;
-
-    if (!accessToken) {
+    if (!isAccessValid) {
       if (refreshToken) {
         // Attempt silent server-side token recovery via Go backend
-        try {
-          const authBase =
-            SERVICE_CONFIGS.AUTH.baseUrl + (SERVICE_CONFIGS.AUTH.prefix || '/api/v1/auth');
-          const refreshRes = await fetch(`${authBase}/token/refresh`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ refresh_token: refreshToken })
+        const newTokens = await attemptSilentTokenRefresh(refreshToken);
+        if (newTokens) {
+          const res = NextResponse.next();
+          const base = {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax' as const,
+            path: '/'
+          };
+          res.cookies.set(ACCESS_TOKEN_COOKIE, newTokens.access_token, {
+            ...base,
+            maxAge: AUTH_EXPIRY.ACCESS_TOKEN_MAX_AGE
           });
-
-          if (refreshRes.ok) {
-            const json = await refreshRes.json().catch(() => null);
-            const newTokens = json?.data;
-            if (newTokens?.access_token && newTokens?.refresh_token) {
-              const res = NextResponse.next();
-              const base = {
-                httpOnly: true,
-                secure: process.env.NODE_ENV === 'production',
-                sameSite: 'lax' as const,
-                path: '/'
-              };
-              res.cookies.set(ACCESS_TOKEN_COOKIE, newTokens.access_token, {
-                ...base,
-                maxAge: AUTH_EXPIRY.ACCESS_TOKEN_MAX_AGE
-              });
-              res.cookies.set(REFRESH_TOKEN_COOKIE, newTokens.refresh_token, {
-                ...base,
-                maxAge: AUTH_EXPIRY.REFRESH_TOKEN_MAX_AGE
-              });
-              return res;
-            }
-          }
-        } catch {
-          // Fall through to redirect
+          res.cookies.set(REFRESH_TOKEN_COOKIE, newTokens.refresh_token, {
+            ...base,
+            maxAge: AUTH_EXPIRY.REFRESH_TOKEN_MAX_AGE
+          });
+          return res;
         }
       }
 
@@ -65,19 +75,59 @@ export async function proxy(req: NextRequest) {
 
   // 2. Redirect authenticated users away from /auth routes to dashboard
   if (pathname.startsWith(ROUTES.AUTH.ROOT)) {
-    const accessToken = req.cookies.get(ACCESS_TOKEN_COOKIE)?.value;
-    const refreshToken = req.cookies.get(REFRESH_TOKEN_COOKIE)?.value;
-    if (accessToken || refreshToken) {
+    if (isAccessValid) {
       return NextResponse.redirect(new URL(ROUTES.DASHBOARD.OVERVIEW, req.url));
+    }
+    if (refreshToken) {
+      const newTokens = await attemptSilentTokenRefresh(refreshToken);
+      if (newTokens) {
+        const res = NextResponse.redirect(new URL(ROUTES.DASHBOARD.OVERVIEW, req.url));
+        const base = {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === 'production',
+          sameSite: 'lax' as const,
+          path: '/'
+        };
+        res.cookies.set(ACCESS_TOKEN_COOKIE, newTokens.access_token, {
+          ...base,
+          maxAge: AUTH_EXPIRY.ACCESS_TOKEN_MAX_AGE
+        });
+        res.cookies.set(REFRESH_TOKEN_COOKIE, newTokens.refresh_token, {
+          ...base,
+          maxAge: AUTH_EXPIRY.REFRESH_TOKEN_MAX_AGE
+        });
+        return res;
+      }
     }
   }
 
   // 3. Redirect root to /dashboard/overview or /auth/sign-in
   if (pathname === ROUTES.HOME) {
-    const accessToken = req.cookies.get(ACCESS_TOKEN_COOKIE)?.value;
-    const refreshToken = req.cookies.get(REFRESH_TOKEN_COOKIE)?.value;
-    const dest = accessToken || refreshToken ? ROUTES.DASHBOARD.OVERVIEW : ROUTES.AUTH.SIGN_IN;
-    return NextResponse.redirect(new URL(dest, req.url));
+    if (isAccessValid) {
+      return NextResponse.redirect(new URL(ROUTES.DASHBOARD.OVERVIEW, req.url));
+    }
+    if (refreshToken) {
+      const newTokens = await attemptSilentTokenRefresh(refreshToken);
+      if (newTokens) {
+        const res = NextResponse.redirect(new URL(ROUTES.DASHBOARD.OVERVIEW, req.url));
+        const base = {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === 'production',
+          sameSite: 'lax' as const,
+          path: '/'
+        };
+        res.cookies.set(ACCESS_TOKEN_COOKIE, newTokens.access_token, {
+          ...base,
+          maxAge: AUTH_EXPIRY.ACCESS_TOKEN_MAX_AGE
+        });
+        res.cookies.set(REFRESH_TOKEN_COOKIE, newTokens.refresh_token, {
+          ...base,
+          maxAge: AUTH_EXPIRY.REFRESH_TOKEN_MAX_AGE
+        });
+        return res;
+      }
+    }
+    return NextResponse.redirect(new URL(ROUTES.AUTH.SIGN_IN, req.url));
   }
 
   // 3. Locale cookie resolution

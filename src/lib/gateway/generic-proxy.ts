@@ -12,6 +12,10 @@ async function getDevAdminToken(): Promise<string | null> {
   if (cachedDevAdminToken && cachedDevAdminToken.exp > now + 60) {
     return cachedDevAdminToken.token;
   }
+  const password = process.env.SIM_ADMIN_PASSWORD;
+  if (!password) {
+    return null;
+  }
   try {
     const authUrl =
       process.env.AUTH_SERVICE_URL ?? process.env.BACKEND_API_URL ?? 'http://localhost:8080';
@@ -20,7 +24,7 @@ async function getDevAdminToken(): Promise<string | null> {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         email: 'admin@sim.local',
-        password: process.env.SIM_ADMIN_PASSWORD || 'cd8669bf313018a7d3c84470'
+        password
       })
     });
     if (!res.ok) return null;
@@ -99,7 +103,11 @@ export function createProxyHandler(config: ServiceConfig): ProxyRouteHandler {
       req.cookies.get(AUTH_COOKIES.ACCESS_TOKEN)?.value ||
       req.headers.get('authorization')?.replace('Bearer ', '');
 
-    if (!accessToken && process.env.NODE_ENV !== 'production') {
+    if (
+      !accessToken &&
+      process.env.NODE_ENV !== 'production' &&
+      process.env.ENABLE_DEV_AUTO_AUTH === 'true'
+    ) {
       const devToken = await getDevAdminToken();
       if (devToken) accessToken = devToken;
     }

@@ -18,7 +18,21 @@ export function decodeTokenClaims(token: string | undefined | null): ZentrixToke
   const payload = token?.split('.')[1];
   if (!payload) return null;
   try {
-    const claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    let jsonStr: string;
+    if (typeof Buffer !== 'undefined') {
+      jsonStr = Buffer.from(payload, 'base64url').toString('utf8');
+    } else if (typeof atob === 'function') {
+      const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+      jsonStr = decodeURIComponent(
+        atob(base64)
+          .split('')
+          .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+          .join('')
+      );
+    } else {
+      return null;
+    }
+    const claims = JSON.parse(jsonStr);
     return claims && typeof claims === 'object' ? claims : null;
   } catch {
     return null;
@@ -27,6 +41,13 @@ export function decodeTokenClaims(token: string | undefined | null): ZentrixToke
 export function isTokenExpired(claims: ZentrixTokenClaims | null): boolean {
   if (!claims?.exp) return true;
   return claims.exp <= Math.floor(Date.now() / 1000);
+}
+
+export function isValidToken(token: string | undefined | null): boolean {
+  if (!token) return false;
+  const claims = decodeTokenClaims(token);
+  if (!claims) return false;
+  return !isTokenExpired(claims);
 }
 
 export function isAdminToken(claims: ZentrixTokenClaims | null): boolean {

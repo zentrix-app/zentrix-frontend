@@ -5,6 +5,14 @@ import { COOKIE_NAME, defaultLocale } from '@/i18n/config';
 import { createProxyHandler, createRouteHandlers } from '@/lib/gateway/generic-proxy';
 import { ServiceConfig } from '@/lib/gateway/constants';
 
+function createMockJwt(expOffset = 3600) {
+  const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
+  const payload = Buffer.from(
+    JSON.stringify({ sub: 'user_1', role: 'F1', exp: Math.floor(Date.now() / 1000) + expOffset })
+  ).toString('base64url');
+  return `${header}.${payload}.mock-signature`;
+}
+
 describe('Proxy Middleware (src/proxy.ts)', () => {
   describe('Dashboard Route Protection', () => {
     it('redirects to sign-in with redirect_url when unauthenticated on /dashboard', async () => {
@@ -27,10 +35,11 @@ describe('Proxy Middleware (src/proxy.ts)', () => {
       );
     });
 
-    it('allows access to /dashboard when zentrix_access_token cookie is present', async () => {
+    it('allows access to /dashboard when valid zentrix_access_token cookie is present', async () => {
+      const validJwt = createMockJwt();
       const req = new NextRequest('http://localhost:3000/dashboard', {
         headers: {
-          cookie: `${ACCESS_TOKEN_COOKIE}=mock-valid-jwt-token; ${COOKIE_NAME}=en`
+          cookie: `${ACCESS_TOKEN_COOKIE}=${validJwt}; ${COOKIE_NAME}=en`
         }
       });
       const res = await proxy(req);
@@ -38,6 +47,20 @@ describe('Proxy Middleware (src/proxy.ts)', () => {
       // Should not redirect
       expect(res.status).toBe(200);
       expect(res.headers.get('location')).toBeNull();
+    });
+
+    it('rejects dummy/dev token like "token=dev" and redirects to sign-in on /dashboard', async () => {
+      const req = new NextRequest('http://localhost:3000/dashboard', {
+        headers: {
+          cookie: `${ACCESS_TOKEN_COOKIE}=dev; ${COOKIE_NAME}=en`
+        }
+      });
+      const res = await proxy(req);
+
+      expect(res.status).toBe(307);
+      expect(res.headers.get('location')).toBe(
+        'http://localhost:3000/auth/sign-in?redirect_url=%2Fdashboard'
+      );
     });
 
     it('silently refreshes and allows access to /dashboard when access token is missing but refresh token is present', async () => {
@@ -73,9 +96,10 @@ describe('Proxy Middleware (src/proxy.ts)', () => {
     });
 
     it('sets default NEXT_LOCALE cookie when authenticated user visits /dashboard without locale cookie', async () => {
+      const validJwt = createMockJwt();
       const req = new NextRequest('http://localhost:3000/dashboard', {
         headers: {
-          cookie: `${ACCESS_TOKEN_COOKIE}=mock-valid-jwt-token`
+          cookie: `${ACCESS_TOKEN_COOKIE}=${validJwt}`
         }
       });
       const res = await proxy(req);
@@ -96,9 +120,10 @@ describe('Proxy Middleware (src/proxy.ts)', () => {
     });
 
     it('redirects / to /dashboard/overview when authenticated', async () => {
+      const validJwt = createMockJwt();
       const req = new NextRequest('http://localhost:3000/', {
         headers: {
-          cookie: `${ACCESS_TOKEN_COOKIE}=mock-jwt-token`
+          cookie: `${ACCESS_TOKEN_COOKIE}=${validJwt}`
         }
       });
       const res = await proxy(req);
@@ -106,19 +131,44 @@ describe('Proxy Middleware (src/proxy.ts)', () => {
       expect(res.status).toBe(307);
       expect(res.headers.get('location')).toBe('http://localhost:3000/dashboard/overview');
     });
+
+    it('redirects / to /auth/sign-in when token is dummy "dev"', async () => {
+      const req = new NextRequest('http://localhost:3000/', {
+        headers: {
+          cookie: `${ACCESS_TOKEN_COOKIE}=dev`
+        }
+      });
+      const res = await proxy(req);
+
+      expect(res.status).toBe(307);
+      expect(res.headers.get('location')).toBe('http://localhost:3000/auth/sign-in');
+    });
   });
 
   describe('Auth Route Redirection for Authenticated Users', () => {
     it('redirects /auth/sign-in to /dashboard/overview when user is already authenticated', async () => {
+      const validJwt = createMockJwt();
       const req = new NextRequest('http://localhost:3000/auth/sign-in', {
         headers: {
-          cookie: `${ACCESS_TOKEN_COOKIE}=mock-valid-jwt-token`
+          cookie: `${ACCESS_TOKEN_COOKIE}=${validJwt}`
         }
       });
       const res = await proxy(req);
 
       expect(res.status).toBe(307);
       expect(res.headers.get('location')).toBe('http://localhost:3000/dashboard/overview');
+    });
+
+    it('does not redirect away from /auth/sign-in when token is dummy "dev"', async () => {
+      const req = new NextRequest('http://localhost:3000/auth/sign-in', {
+        headers: {
+          cookie: `${ACCESS_TOKEN_COOKIE}=dev`
+        }
+      });
+      const res = await proxy(req);
+
+      expect(res.status).toBe(200);
+      expect(res.headers.get('location')).toBeNull();
     });
   });
 
