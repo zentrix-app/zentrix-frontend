@@ -15,6 +15,10 @@
     "noData": "Không có dữ liệu",
     "copy": "Sao chép",
     "copied": "Đã sao chép!",
+    "copiedCode": "Đã sao chép mã {code}",
+    "copyFailed": "Không sao chép được, hãy thử lại",
+    "copyRefCode": "Sao chép mã giới thiệu",
+    "dashboardDescription": "Tổng quan hiệu suất giao dịch và hoa hồng đối tác",
     "error": "Lỗi",
     "success": "Thành công",
     "all": "Tất cả",
@@ -25,7 +29,9 @@
     "clearSearch": "Xóa tìm kiếm",
     "details": "Chi tiết",
     "confirm": "Xác nhận",
-    "close": "Đóng"
+    "close": "Đóng",
+    "retry": "Thử lại",
+    "backToHome": "Về trang chủ"
   },
   "nav": {
     "overview": "Tổng quan",

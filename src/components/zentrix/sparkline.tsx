@@ -1,6 +1,6 @@
 import { smoothPath, toChartPoints } from './chart-utils';
 
-export type SparklineTrend = 'up' | 'down' | 'flat';
+type SparklineTrend = 'up' | 'down' | 'flat';
 
 export interface ZSparklineProps {
   values: number[];
@@ -15,7 +15,7 @@ const VB_H = 32;
 // Net move (last - first) as a share of the range needed to count as a clear trend
 const TREND_THRESHOLD = 0.5;
 
-export function sparklineTrend(values: number[]): SparklineTrend {
+function sparklineTrend(values: number[]): SparklineTrend {
   if (values.length < 2) return 'flat';
   const range = Math.max(...values) - Math.min(...values);
   if (range === 0) return 'flat';

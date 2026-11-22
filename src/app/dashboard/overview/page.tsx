@@ -17,8 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function OverviewPage() {
   const persona = await getViewPersona();
-  if (persona === 'f1') return <HomeViewF1 />;
-  if (persona === 'f2') return <HomeViewF2 />;
-  if (persona === 'f2-unlinked') return <HomeViewF2Unlinked />;
-  return <HomeView />;
+  if (persona === 'f1') return <HomeViewF1 persona={persona} />;
+  if (persona === 'f2') return <HomeViewF2 persona={persona} />;
+  if (persona === 'f2-unlinked') return <HomeViewF2Unlinked persona={persona} />;
+  return <HomeView persona={persona} />;
 }

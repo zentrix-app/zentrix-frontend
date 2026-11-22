@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getTranslations } from 'next-intl/server';
+import { useTranslations } from 'next-intl';
 
 import { Icons } from '@/components/icons';
 import { ZCard, ZCardBody, ZCardHeader, ZNote } from '@/components/zentrix/primitives';
@@ -12,8 +12,8 @@ interface SplitCardProps {
   data: CommissionSplit;
 }
 
-export async function SplitCard({ data }: SplitCardProps) {
-  const t = await getTranslations('home.split');
+export function SplitCard({ data }: SplitCardProps) {
+  const t = useTranslations('home.split');
   const { you, f1, f2 } = data;
   const parts: SplitPart[] = [
     {
@@ -37,7 +37,7 @@ export async function SplitCard({ data }: SplitCardProps) {
   ];
 
   return (
-    <ZCard span={8} aria-label={t('title')}>
+    <ZCard span={8} aria-label={t('title')} className='min-h-[340px]'>
       <ZCardHeader
         title={t('title')}
         action={

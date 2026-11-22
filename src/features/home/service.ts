@@ -1,4 +1,4 @@
-import { BaseService } from '@/lib/services/base.service';
+import { BaseService, type RequestOptions } from '@/lib/services/base.service';
 import type {
   ActionItem,
   CommissionSummary,
@@ -7,104 +7,15 @@ import type {
   F2UnlinkedHomeOverview,
   HomeOverview,
   TopAgent,
-  TopTrader,
-  Weekday
+  TopTrader
 } from './types';
 import type { ZAvatarTone } from '@/components/zentrix/primitives';
+import { ACTIVE_TENANT } from '@/config/tenant';
 import { homeOverviewMock } from './mock';
 import { homeOverviewF1Mock } from './mock-f1';
 import { homeOverviewF2Mock, homeOverviewF2UnlinkedMock } from './mock-f2';
 
-type NumLike = number | string;
-
-// Loose shape of the analytics overview payload; numbers may arrive as strings
-interface RawCommissionPoint {
-  date: string;
-  weekday: Weekday;
-  value?: NumLike;
-  previousDate: string;
-  previousValue?: NumLike;
-  isToday?: boolean;
-}
-
-interface RawCommission {
-  total?: NumLike;
-  currency?: string;
-  changePct?: NumLike;
-  today?: NumLike;
-  avgPerDay?: NumLike;
-  chartMax?: NumLike;
-  points?: RawCommissionPoint[];
-}
-
-interface RawAction {
-  id: string;
-  kind?: string;
-  count?: NumLike;
-  keepPct?: NumLike;
-  code?: string;
-  linkedThisMonth?: NumLike;
-  amount?: NumLike;
-  currency?: string;
-  ticket?: string;
-  reason?: string;
-  asset?: string;
-  confirmations?: NumLike;
-  requiredConfirmations?: NumLike;
-}
-
-interface RawPerson {
-  id: string;
-  name: string;
-  initials: string;
-  tone?: number;
-  lots?: NumLike;
-  keepAmount?: NumLike;
-}
-
-interface RawTopAgent extends RawPerson {
-  r1Rate?: NumLike;
-}
-
-interface RawTopTrader extends RawPerson {
-  traderAmount?: NumLike;
-  isNew?: boolean;
-}
-
-interface RawSplitPart {
-  count?: number;
-  amount?: NumLike;
-  pct?: NumLike;
-}
-
-interface RawSplit {
-  total?: NumLike;
-  currency?: string;
-  sampleTicket?: string;
-  r2Rate?: NumLike;
-  you?: RawSplitPart;
-  f1?: RawSplitPart;
-  f2?: RawSplitPart;
-  traders?: RawSplitPart;
-}
-
-interface RawOverviewMetrics {
-  availableBalance?: NumLike;
-  totalVolume?: NumLike;
-  f1MembersCount?: unknown;
-  f2MembersCount?: unknown;
-}
-
-interface RawHomeOverview extends RawOverviewMetrics {
-  metrics?: RawOverviewMetrics;
-  commission?: RawCommission;
-  topAgents?: RawTopAgent[];
-  topTraders?: RawTopTrader[];
-  split?: RawSplit;
-  actions?: RawAction[];
-}
-
-function mapCommission(comm: RawCommission | undefined): CommissionSummary | undefined {
+function mapCommission(comm: any): CommissionSummary | undefined {
   if (!comm) return undefined;
   return {
     total: Number(comm.total) || 0,
@@ -114,7 +25,7 @@ function mapCommission(comm: RawCommission | undefined): CommissionSummary | und
     avgPerDay: Number(comm.avgPerDay) || 0,
     chartMax: comm.chartMax ? Number(comm.chartMax) : undefined,
     points: Array.isArray(comm.points)
-      ? comm.points.map((p) => ({
+      ? comm.points.map((p: any) => ({
           date: p.date,
           weekday: p.weekday,
           value: Number(p.value) || 0,
@@ -126,44 +37,17 @@ function mapCommission(comm: RawCommission | undefined): CommissionSummary | und
   };
 }
 
-function mapActions(actions: RawAction[]): ActionItem[] {
+function mapActions(actions: any[]): ActionItem[] {
   if (!Array.isArray(actions)) return [];
-  return actions.map((a) => {
-    if (a.kind === 'unlinked') {
-      return {
-        id: a.id,
-        kind: 'unlinked',
-        count: Number(a.count) || 0,
-        keepPct: Number(a.keepPct) || 100
-      };
-    }
-    if (a.kind === 'invite') {
-      return {
-        id: a.id,
-        kind: 'invite',
-        code: a.code || '',
-        linkedThisMonth: Number(a.linkedThisMonth) || 0
-      };
-    }
-    if (a.kind === 'clawback') {
-      return {
-        id: a.id,
-        kind: 'clawback',
-        amount: Number(a.amount) || 0,
-        currency: a.currency || 'USD',
-        ticket: a.ticket || '',
-        reason: (a.reason || 'scalping') as 'scalping'
-      };
-    }
-    return {
-      id: a.id,
-      kind: 'withdrawal',
-      amount: Number(a.amount) || 0,
-      asset: a.asset || 'USDT',
-      confirmations: Number(a.confirmations) || 0,
-      requiredConfirmations: Number(a.requiredConfirmations) || 15
-    };
-  });
+  return actions.filter((a: any) => {
+    return (
+      a.kind === 'unlinked' ||
+      a.kind === 'idleTraders' ||
+      a.kind === 'invite' ||
+      a.kind === 'clawback' ||
+      a.kind === 'withdrawal'
+    );
+  }) as ActionItem[];
 }
 
 export class HomeService extends BaseService {
@@ -171,16 +55,22 @@ export class HomeService extends BaseService {
     super('/api/wallet');
   }
 
-  async getOverviewF0(): Promise<HomeOverview> {
+  async getOverviewF0(
+    tenantId: string = ACTIVE_TENANT.id,
+    tenantUserId: string = '10000000-0000-0000-0000-000000000001',
+    options?: RequestOptions
+  ): Promise<HomeOverview> {
     try {
-      const res = await this.get<RawHomeOverview>(
-        '/analytics/overview/00000000-0000-0000-0000-000000005101/10000000-0000-0000-0000-000000000001'
-      );
+      const res = await this.get<any>(`/analytics/overview/${tenantId}/${tenantUserId}`, options);
       const m = res?.metrics || res;
-      if (m) {
-        const comm = mapCommission(res?.commission) || homeOverviewMock.commission;
+      if (m && typeof m === 'object') {
+        const comm = mapCommission(res?.commission) || {
+          ...homeOverviewMock.commission,
+          total: Number(m.actualProfit || 0)
+        };
+
         const topAgents: TopAgent[] = Array.isArray(res?.topAgents)
-          ? res.topAgents.map((a) => ({
+          ? res.topAgents.map((a: any) => ({
               id: a.id,
               name: a.name,
               initials: a.initials,
@@ -189,75 +79,77 @@ export class HomeService extends BaseService {
               lots: Number(a.lots) || 0,
               keepAmount: Number(a.keepAmount) || 0
             }))
-          : homeOverviewMock.topAgents;
+          : [];
 
-        const split = res?.split
-          ? {
-              total: Number(res.split.total) || homeOverviewMock.split.total,
-              currency: res.split.currency || 'USD',
-              sampleTicket: res.split.sampleTicket || '88812345',
-              you: {
-                amount: Number(res.split.you?.amount) || 0,
-                pct: Number(res.split.you?.pct) || 0
-              },
-              f1: {
-                count: res.split.f1?.count ?? 0,
-                amount: Number(res.split.f1?.amount) || 0,
-                pct: Number(res.split.f1?.pct) || 0
-              },
-              f2: {
-                count: res.split.f2?.count ?? 0,
-                amount: Number(res.split.f2?.amount) || 0,
-                pct: Number(res.split.f2?.pct) || 0
-              }
-            }
-          : homeOverviewMock.split;
-
-        const actions =
-          Array.isArray(res?.actions) && res.actions.length > 0
-            ? mapActions(res.actions)
-            : homeOverviewMock.actions;
+        const actions = Array.isArray(res?.actions) ? mapActions(res.actions) : [];
 
         return {
           ...homeOverviewMock,
+          greeting: {
+            ...homeOverviewMock.greeting,
+            name: res?.userName || homeOverviewMock.greeting.name
+          },
           commission: comm,
           wallet: {
             ...homeOverviewMock.wallet,
-            balance: Number(m.availableBalance) || homeOverviewMock.wallet.balance
+            balance: Number(m.availableBalance ?? 0),
+            withdrawnTotal: Number(m.totalWithdrawn ?? 0)
           },
           stats: {
             ...homeOverviewMock.stats,
-            volumeLots: Number(m.totalVolume) || homeOverviewMock.stats.volumeLots,
-            f1Count:
-              typeof m.f1MembersCount === 'number'
-                ? m.f1MembersCount
-                : homeOverviewMock.stats.f1Count,
-            f2Count:
-              typeof m.f2MembersCount === 'number'
-                ? m.f2MembersCount
-                : homeOverviewMock.stats.f2Count
+            volumeLots: Number(m.totalVolume ?? 0),
+            volumeChangePct: Number(m.volumeChangePct ?? homeOverviewMock.stats.volumeChangePct),
+            paidChangePct: Number(m.paidChangePct ?? homeOverviewMock.stats.paidChangePct),
+            f1Count: typeof m.f1MembersCount === 'number' ? m.f1MembersCount : 0,
+            f2Count: typeof m.f2MembersCount === 'number' ? m.f2MembersCount : 0
           },
+          split: res?.split || homeOverviewMock.split,
           topAgents,
-          split,
           actions
         };
       }
     } catch {
-      // Non-fatal fallback
+      // Non-fatal error
     }
-    return homeOverviewMock;
+
+    return {
+      ...homeOverviewMock,
+      greeting: {
+        ...homeOverviewMock.greeting,
+        name: 'Master IB'
+      },
+      wallet: {
+        ...homeOverviewMock.wallet,
+        balance: 0,
+        withdrawnTotal: 0
+      },
+      stats: {
+        ...homeOverviewMock.stats,
+        volumeLots: 0,
+        f1Count: 0,
+        f2Count: 0
+      },
+      topAgents: [],
+      actions: []
+    };
   }
 
-  async getOverviewF1(): Promise<F1HomeOverview> {
+  async getOverviewF1(
+    tenantId: string = ACTIVE_TENANT.id,
+    tenantUserId: string = '10000000-0000-0000-0000-000000000002',
+    options?: RequestOptions
+  ): Promise<F1HomeOverview> {
     try {
-      const res = await this.get<RawHomeOverview>(
-        '/analytics/overview/00000000-0000-0000-0000-000000005101/10000000-0000-0000-0000-000000000002'
-      );
+      const res = await this.get<any>(`/analytics/overview/${tenantId}/${tenantUserId}`, options);
       const m = res?.metrics || res;
-      if (m) {
-        const comm = mapCommission(res?.commission) || homeOverviewF1Mock.commission;
+      if (m && typeof m === 'object') {
+        const comm = mapCommission(res?.commission) || {
+          ...homeOverviewF1Mock.commission,
+          total: Number(m.actualProfit || 0)
+        };
+
         const topTraders: TopTrader[] = Array.isArray(res?.topTraders)
-          ? res.topTraders.map((t) => ({
+          ? res.topTraders.map((t: any) => ({
               id: t.id,
               name: t.name,
               initials: t.initials,
@@ -267,91 +159,141 @@ export class HomeService extends BaseService {
               keepAmount: Number(t.keepAmount) || 0,
               isNew: Boolean(t.isNew)
             }))
-          : homeOverviewF1Mock.topTraders;
+          : [];
 
-        const split = res?.split
-          ? {
-              total: Number(res.split.total) || homeOverviewF1Mock.split.total,
-              currency: res.split.currency || 'USD',
-              sampleTicket: res.split.sampleTicket || '88812345',
-              r2Rate: Number(res.split.r2Rate) || 40,
-              you: {
-                amount: Number(res.split.you?.amount) || 0,
-                pct: Number(res.split.you?.pct) || 0
-              },
-              traders: {
-                count: res.split.traders?.count ?? 0,
-                amount: Number(res.split.traders?.amount) || 0,
-                pct: Number(res.split.traders?.pct) || 0
-              }
-            }
-          : homeOverviewF1Mock.split;
-
-        const actions =
-          Array.isArray(res?.actions) && res.actions.length > 0
-            ? mapActions(res.actions)
-            : homeOverviewF1Mock.actions;
+        const actions = Array.isArray(res?.actions) ? mapActions(res.actions) : [];
 
         return {
           ...homeOverviewF1Mock,
+          greeting: {
+            ...homeOverviewF1Mock.greeting,
+            name: res?.userName || homeOverviewF1Mock.greeting.name
+          },
           commission: comm,
           wallet: {
             ...homeOverviewF1Mock.wallet,
-            balance: Number(m.availableBalance) || homeOverviewF1Mock.wallet.balance
+            balance: Number(m.availableBalance ?? 0),
+            withdrawnTotal: Number(m.totalWithdrawn ?? 0)
           },
           stats: {
             ...homeOverviewF1Mock.stats,
-            volumeLots: Number(m.totalVolume) || homeOverviewF1Mock.stats.volumeLots,
-            traders:
-              typeof m.f2MembersCount === 'number'
-                ? m.f2MembersCount
-                : homeOverviewF1Mock.stats.traders
+            volumeLots: Number(m.totalVolume ?? 0),
+            traders: typeof m.f2MembersCount === 'number' ? m.f2MembersCount : 0
           },
           topTraders,
-          split,
           actions
         };
       }
     } catch {
-      // Non-fatal fallback
+      // Non-fatal error
     }
-    return homeOverviewF1Mock;
+
+    return {
+      ...homeOverviewF1Mock,
+      greeting: {
+        ...homeOverviewF1Mock.greeting,
+        name: 'Sub IB'
+      },
+      wallet: {
+        ...homeOverviewF1Mock.wallet,
+        balance: 0,
+        withdrawnTotal: 0
+      },
+      stats: {
+        ...homeOverviewF1Mock.stats,
+        volumeLots: 0,
+        traders: 0
+      },
+      topTraders: [],
+      actions: []
+    };
   }
 
-  async getOverviewF2(): Promise<F2HomeOverview> {
+  async getOverviewF2(
+    tenantId: string = ACTIVE_TENANT.id,
+    tenantUserId: string = '10000000-0000-0000-0000-000000000003',
+    options?: RequestOptions
+  ): Promise<F2HomeOverview> {
     try {
-      const res = await this.get<RawHomeOverview>(
-        '/analytics/overview/00000000-0000-0000-0000-000000005101/10000000-0000-0000-0000-000000000003'
-      );
+      const res = await this.get<any>(`/analytics/overview/${tenantId}/${tenantUserId}`, options);
       const m = res?.metrics || res;
-      if (m) {
-        const comm = mapCommission(res?.commission);
-        const rebate = comm
-          ? {
-              ...homeOverviewF2Mock.rebate,
-              ...comm,
-              received: comm.total,
-              clawedBack: homeOverviewF2Mock.rebate.clawedBack
-            }
-          : homeOverviewF2Mock.rebate;
+      if (m && typeof m === 'object') {
+        const comm = mapCommission(res?.commission) || homeOverviewF2Mock.rebate;
+        const rebate = {
+          ...comm,
+          received: comm.total,
+          clawedBack: 0
+        };
 
         return {
           ...homeOverviewF2Mock,
+          greeting: {
+            ...homeOverviewF2Mock.greeting,
+            name: res?.userName || homeOverviewF2Mock.greeting.name
+          },
           rebate,
           wallet: {
             ...homeOverviewF2Mock.wallet,
-            balance: Number(m.availableBalance) || homeOverviewF2Mock.wallet.balance
+            balance: Number(m.availableBalance ?? 0),
+            withdrawnTotal: Number(m.totalWithdrawn ?? 0)
+          },
+          stats: {
+            ...homeOverviewF2Mock.stats,
+            volumeLots: Number(m.totalVolume ?? 0)
           }
         };
       }
     } catch {
-      // Non-fatal fallback
+      // Non-fatal error
     }
-    return homeOverviewF2Mock;
+
+    return {
+      ...homeOverviewF2Mock,
+      greeting: {
+        ...homeOverviewF2Mock.greeting,
+        name: 'Trader'
+      },
+      wallet: {
+        ...homeOverviewF2Mock.wallet,
+        balance: 0,
+        withdrawnTotal: 0
+      },
+      stats: {
+        ...homeOverviewF2Mock.stats,
+        volumeLots: 0
+      },
+      trades: []
+    };
   }
 
-  async getOverviewF2Unlinked(): Promise<F2UnlinkedHomeOverview> {
-    return homeOverviewF2UnlinkedMock;
+  async getOverviewF2Unlinked(
+    tenantId: string = ACTIVE_TENANT.id,
+    tenantUserId: string = '10000000-0000-0000-0000-000000000004',
+    options?: RequestOptions
+  ): Promise<F2UnlinkedHomeOverview> {
+    let balance = 0;
+    let withdrawn = 0;
+
+    try {
+      const res = await this.get<any>(`/balances/${tenantId}/${tenantUserId}`, options);
+      if (res) {
+        balance = Number(res.available_balance || 0);
+        withdrawn = Number(res.total_withdrawn || 0);
+      }
+    } catch {
+      // Non-fatal
+    }
+
+    return {
+      ...homeOverviewF2UnlinkedMock,
+      greeting: {
+        ...homeOverviewF2UnlinkedMock.greeting,
+        name: 'Trader'
+      },
+      available: balance,
+      withdrawnTotal: withdrawn,
+      volumeLots: 0
+    };
   }
 }
 

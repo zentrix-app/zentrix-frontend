@@ -1,15 +1,16 @@
 ---
 type: project
 created: 2026-07-18
-updated: 2026-11-20
+updated: 2026-11-22
 ---
 
 # Technical Decisions
 
-## Permanent Dark Mode Architecture
-- **Theme Baseline:** Removed `next-themes` and theme switching toggle components. Dark mode design tokens are promoted directly to `:root`.
-- **Native Dark Baseline:** `:root` serves as the native dark baseline with `color-scheme: dark;` on `<html>` without requiring any theme class.
-- **Tailwind Selectors:** Eliminated `.dark` class selector and `dark:` Tailwind variants across the codebase.
+## Dark & Light Theme Architecture with Circular Ripple (Updated 2026-11-22)
+- **Baseline Architecture:** Dark mode remains the native `:root` baseline. Light mode tokens are scoped to `[data-theme='light']` in `src/styles/theme.css` and `src/styles/zentrix.css`.
+- **Zero-FOUC Guarantee:** Pre-paint inline script in `src/app/layout.tsx` reads `localStorage.getItem('zentrix-theme')` to set `data-theme` and `color-scheme` before the browser paints.
+- **Circular Ripple Transition:** Driven by W3C View Transitions API (`document.startViewTransition`) with dynamic radial `clip-path: circle(...)` expanding from click `(x, y)` coordinates at 450ms cubic-bezier.
+- **Accessibility & Fallback:** Respects `prefers-reduced-motion` and unsupported browsers with instant theme switching.
 
 ## Runtime, Tooling & Infrastructure Stack
 - **Package Manager:** Bun (`bun@1.4.4`). All scripts and package management run via `bun run` / `bun test`.

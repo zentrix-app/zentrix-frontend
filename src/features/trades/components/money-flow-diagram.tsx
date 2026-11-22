@@ -3,7 +3,7 @@ import { formatAmount, formatPercent, formatSigned } from '@/lib/format-number';
 import type { BranchTradeDetail, TradeDetail, TradeRecipient } from '../types';
 import { formatCompactAmount } from '../format';
 import type { FlowTooltip, FlowTooltipLine } from './flow-hover';
-import { type FlowModel, type FlowNode, FlowSankey } from './flow-sankey';
+import { FlowSankey, type FlowModel, type FlowNode } from './flow-sankey';
 
 interface MoneyFlowDiagramProps {
   trade: TradeDetail | BranchTradeDetail;

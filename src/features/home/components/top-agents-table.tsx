@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getTranslations } from 'next-intl/server';
+import { useTranslations } from 'next-intl';
 
 import { Icons } from '@/components/icons';
 import {
@@ -19,12 +19,12 @@ interface TopAgentsTableProps {
   agents: TopAgent[];
 }
 
-export async function TopAgentsTable({ agents }: TopAgentsTableProps) {
-  const t = await getTranslations('home.topAgents');
+export function TopAgentsTable({ agents }: TopAgentsTableProps) {
+  const t = useTranslations('home.topAgents');
   const maxKeep = Math.max(...agents.map((a) => a.keepAmount), 1);
 
   return (
-    <ZCard span={8} aria-label={t('title')}>
+    <ZCard span={8} aria-label={t('title')} className='min-h-[360px]'>
       <ZCardHeader
         title={t('title')}
         action={

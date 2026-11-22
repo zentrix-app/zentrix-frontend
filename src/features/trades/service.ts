@@ -1,68 +1,14 @@
-import { BaseService } from '@/lib/services/base.service';
+import { BaseService, type RequestOptions } from '@/lib/services/base.service';
 import type {
-  AvatarTone,
-  BranchTradeDetail,
-  ClawbackReason,
-  OwnTradeDetail,
-  RecipientRole,
+  TradeView,
   TradeDetail,
-  TradeRecipient,
-  TradeScope,
-  TradeStatus,
-  TradeView
+  BranchTradeDetail,
+  OwnTradeDetail,
+  TradeRecipient
 } from './types';
-import { getMockTrade, DEFAULT_TRADE_TICKET } from './mock';
 import type { ViewPersona } from '@/lib/view-persona';
 import { SHELL_PERSONAS } from '@/components/layout/portal-shell-mock';
-
-type NumLike = number | string;
-type TradeBase = Omit<
-  OwnTradeDetail,
-  'scope' | 'rebate' | 'rebateClawback' | 'balanceAfterClawback'
->;
-
-// Trade detail payload; numbers may arrive as strings
-interface RawRecipient {
-  id: string;
-  name: string;
-  shortName: string;
-  initials: string;
-  avatarTone: AvatarTone;
-  level: string;
-  role: RecipientRole;
-  sharePercent?: NumLike;
-  original?: NumLike;
-  clawback?: NumLike;
-}
-
-interface RawTrade {
-  scope?: TradeScope;
-  ticket: string;
-  symbol: string;
-  volume?: NumLike;
-  mt5Account?: string;
-  broker?: string;
-  brokerUrl?: string;
-  currency?: string;
-  status?: TradeStatus;
-  closedAt: string;
-  statementAt: string;
-  clawback?: {
-    ratePercent?: NumLike;
-    amount?: NumLike;
-    reason?: ClawbackReason;
-    reference: string;
-    at: string;
-  } | null;
-  recipients?: RawRecipient[];
-  commission?: NumLike;
-  splitRates?: { r1?: NumLike; r2?: NumLike };
-  branchAmount?: NumLike;
-  traderRate?: NumLike;
-  rebate?: NumLike;
-  rebateClawback?: NumLike;
-  balanceAfterClawback?: NumLike;
-}
+import { ACTIVE_TENANT } from '@/config/tenant';
 
 export class TradesService extends BaseService {
   constructor() {
@@ -70,8 +16,9 @@ export class TradesService extends BaseService {
   }
 
   async getTrade(
-    ticket: string = DEFAULT_TRADE_TICKET,
-    persona: ViewPersona = 'f0'
+    ticket: string,
+    persona: ViewPersona = 'f0',
+    options?: RequestOptions
   ): Promise<TradeView | null> {
     const shell = SHELL_PERSONAS[persona];
     const path = shell
@@ -79,26 +26,24 @@ export class TradesService extends BaseService {
       : `/trades/${ticket}`;
 
     try {
-      const data = await this.get<RawTrade | null>(path);
-      if (!data) {
-        return getMockTrade(ticket, persona);
-      }
+      const data = await this.get<any>(path, options);
+      if (!data) return null;
       return this.transformTradeResponse(data, persona);
     } catch {
-      return getMockTrade(ticket, persona);
+      return null;
     }
   }
 
-  private transformTradeResponse(raw: RawTrade, persona: ViewPersona): TradeView {
+  private transformTradeResponse(raw: any, persona: ViewPersona): TradeView {
     const scope =
       raw.scope || (persona === 'f0' ? 'exchange' : persona === 'f1' ? 'branch' : 'own');
-    const base: TradeBase = {
+    const base = {
       ticket: raw.ticket,
       symbol: raw.symbol,
       volume: Number(raw.volume) || 0,
       mt5Account: raw.mt5Account || 'MT5-882190',
-      broker: raw.broker || 'Exness',
-      brokerUrl: raw.brokerUrl || 'https://www.exness.com',
+      broker: raw.broker || ACTIVE_TENANT.name,
+      brokerUrl: raw.brokerUrl || '',
       currency: raw.currency || 'USD',
       status: raw.status || 'settled',
       closedAt: raw.closedAt,
@@ -115,7 +60,7 @@ export class TradesService extends BaseService {
     };
 
     if (scope === 'exchange') {
-      const recipients: TradeRecipient[] = (raw.recipients || []).map((r) => ({
+      const recipients: TradeRecipient[] = (raw.recipients || []).map((r: any) => ({
         id: r.id,
         name: r.name,
         shortName: r.shortName,
@@ -142,7 +87,7 @@ export class TradesService extends BaseService {
     }
 
     if (scope === 'branch') {
-      const recipients: TradeRecipient[] = (raw.recipients || []).map((r) => ({
+      const recipients: TradeRecipient[] = (raw.recipients || []).map((r: any) => ({
         id: r.id,
         name: r.name,
         shortName: r.shortName,

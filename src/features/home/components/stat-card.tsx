@@ -18,8 +18,8 @@ interface StatCardProps {
 
 export function StatCard({ label, icon, value, unit, change, comparison, series }: StatCardProps) {
   return (
-    <ZCard span={4} aria-label={label}>
-      <ZCardBody className='gap-3 px-6 py-5'>
+    <ZCard span={4} aria-label={label} className='min-h-[164px]'>
+      <ZCardBody className='h-full justify-between gap-3 px-6 py-5'>
         <div className='flex items-center justify-between'>
           <span className={zText.eyebrow}>{label}</span>
           <ZIconTile tone='neu' size='sm'>
@@ -27,25 +27,29 @@ export function StatCard({ label, icon, value, unit, change, comparison, series 
           </ZIconTile>
         </div>
         <div className='flex items-end justify-between gap-3'>
-          <div className='min-w-0'>
-            <div className={zText.mid}>
-              <AutoCount text={value} />{' '}
-              <span className={cn(zText.unit, 'text-[13px]')}>{unit}</span>
+          <div className='min-w-0 flex-1'>
+            <div className='flex flex-wrap items-baseline gap-1.5'>
+              <span className='num text-[23px] font-bold tracking-[-0.02em] leading-tight min-[1300px]:text-[25px]'>
+                <AutoCount text={value} />
+              </span>{' '}
+              <span className={cn(zText.unit, 'text-[13px] whitespace-nowrap')}>{unit}</span>
             </div>
             {(change || comparison) && (
-              <div className={cn('mt-1 text-[12px]', !change && 'flex min-h-[22px] items-center')}>
+              <div className='mt-1.5 flex min-h-[22px] flex-wrap items-center gap-1.5 text-[12px]'>
                 {change && (
-                  <>
-                    <ZPill tone='up' className='h-[22px]'>
-                      ▲ {change}
-                    </ZPill>{' '}
-                  </>
+                  <ZPill tone='up' className='h-[22px]'>
+                    ▲ {change}
+                  </ZPill>
                 )}
-                <span className='text-z-muted'>{comparison}</span>
+                {comparison && <span className='text-z-muted whitespace-nowrap'>{comparison}</span>}
               </div>
             )}
           </div>
-          {series && <ZSparkline values={series} />}
+          {series && (
+            <div className='shrink-0'>
+              <ZSparkline values={series} width={84} />
+            </div>
+          )}
         </div>
       </ZCardBody>
     </ZCard>

@@ -1,5 +1,4 @@
-import { BaseService } from '@/lib/services/base.service';
-import { overviewFallbackAdapter } from './fallback';
+import { BaseService, type RequestOptions } from '@/lib/services/base.service';
 import type {
   ExchangeProfitItem,
   ExchangeVolumeItem,
@@ -16,69 +15,81 @@ export class AnalyticsService extends BaseService {
    * Fetch complete dashboard overview analytics summary
    * Matches Go backend: GET /api/v1/analytics/overview
    */
-  async getOverviewAnalytics(): Promise<OverviewAnalyticsResponse> {
+  async getOverviewAnalytics(options?: RequestOptions): Promise<OverviewAnalyticsResponse> {
     try {
-      const res = await this.get<OverviewAnalyticsResponse>('/overview');
+      const res = await this.get<any>('/overview', options);
       if (res && res.metrics) {
-        // Backend may also send availableBalance and send numbers as strings
-        const raw: OverviewMetricData & { availableBalance?: number } = res.metrics;
-        const metrics: OverviewMetricData & { availableBalance: number } = {
-          ...raw,
-          totalVolume: Number(raw.totalVolume) || 0,
-          totalVolumeChangePercent: Number(raw.totalVolumeChangePercent) || 0,
-          actualProfit: Number(raw.actualProfit) || 0,
-          actualProfitChangePercent: Number(raw.actualProfitChangePercent) || 0,
-          accumulatedCommissionF0: Number(raw.accumulatedCommissionF0) || 0,
-          f1MembersCount: Number(raw.f1MembersCount) || 0,
-          f2MembersCount: Number(raw.f2MembersCount) || 0,
-          availableBalance: Number(raw.availableBalance) || 0
+        return {
+          ...res,
+          metrics: {
+            ...res.metrics,
+            totalVolume: Number(res.metrics.totalVolume) || 0,
+            totalVolumeChangePercent: Number(res.metrics.totalVolumeChangePercent) || 0,
+            actualProfit: Number(res.metrics.actualProfit) || 0,
+            actualProfitChangePercent: Number(res.metrics.actualProfitChangePercent) || 0,
+            accumulatedCommissionF0: Number(res.metrics.accumulatedCommissionF0) || 0,
+            f1MembersCount: Number(res.metrics.f1MembersCount) || 0,
+            f2MembersCount: Number(res.metrics.f2MembersCount) || 0,
+            availableBalance: Number(res.metrics.availableBalance) || 0
+          }
         };
-        return { ...res, metrics };
       }
       return res;
-    } catch (err) {
-      if (process.env.NODE_ENV !== 'production') {
-        return overviewFallbackAdapter.getOverviewAnalytics();
-      }
-      throw err;
+    } catch {
+      return {
+        metrics: {
+          totalVolume: 0,
+          totalVolumeChangePercent: 0,
+          actualProfit: 0,
+          actualProfitChangePercent: 0,
+          accumulatedCommissionF0: 0,
+          f1MembersCount: 0,
+          f2MembersCount: 0
+        },
+        profitByExchange: [],
+        volumeByExchange: []
+      };
     }
   }
 
   /**
    * Fetch overview metric cards summary
    */
-  async getOverviewMetrics(): Promise<OverviewMetricData> {
-    if (process.env.NODE_ENV !== 'production') {
-      return overviewFallbackAdapter.getOverviewMetrics();
+  async getOverviewMetrics(options?: RequestOptions): Promise<OverviewMetricData> {
+    try {
+      return await this.get<OverviewMetricData>('/metrics', options);
+    } catch {
+      return {
+        totalVolume: 0,
+        totalVolumeChangePercent: 0,
+        actualProfit: 0,
+        actualProfitChangePercent: 0,
+        accumulatedCommissionF0: 0,
+        f1MembersCount: 0,
+        f2MembersCount: 0
+      };
     }
-    return await this.get<OverviewMetricData>('/metrics');
   }
 
   /**
    * Fetch profit percentage statistics by exchange
    */
-  async getProfitByExchange(): Promise<ExchangeProfitItem[]> {
+  async getProfitByExchange(options?: RequestOptions): Promise<ExchangeProfitItem[]> {
     try {
-      return await this.get<ExchangeProfitItem[]>('/exchanges/profit');
-    } catch (err) {
-      if (process.env.NODE_ENV !== 'production') {
-        return overviewFallbackAdapter.getProfitByExchange();
-      }
-      throw err;
+      return await this.get<ExchangeProfitItem[]>('/exchanges/profit', options);
+    } catch {
+      return [];
     }
   }
 
   /**
    * Fetch trade volume distribution by exchange
    */
-  async getVolumeByExchange(): Promise<ExchangeVolumeItem[]> {
+  async getVolumeByExchange(options?: RequestOptions): Promise<ExchangeVolumeItem[]> {
     try {
-      return await this.get<ExchangeVolumeItem[]>('/exchanges/volume');
-    } catch (err) {
-      if (process.env.NODE_ENV !== 'production') {
-        return overviewFallbackAdapter.getVolumeByExchange();
-      }
-      throw err;
+      return await this.get<ExchangeVolumeItem[]>('/exchanges/volume', options);
+    } catch {
+      return [];
     }
   }
 }

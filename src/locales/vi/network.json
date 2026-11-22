@@ -200,7 +200,7 @@
         "copy": "Sao chép",
         "copied": "Đã sao chép mã {code}",
         "copyFailed": "Không sao chép được, hãy thử lại",
-        "description": "Trader nhập mã này để vào nhánh. Đã liên kết thì không đổi được.",
+        "description": "Trader nhập mã này để vào nhánh của bạn.",
         "linkedThisMonth": "Liên kết tháng này",
         "linkedCount": "+{count}"
       }

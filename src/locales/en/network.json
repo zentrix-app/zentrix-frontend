@@ -200,7 +200,7 @@
         "copy": "Copy",
         "copied": "Code {code} copied",
         "copyFailed": "Couldn't copy, please try again",
-        "description": "Traders enter this code to join your branch. Links are permanent.",
+        "description": "Traders enter this code to join your branch.",
         "linkedThisMonth": "Linked this month",
         "linkedCount": "+{count}"
       }

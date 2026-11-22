@@ -50,5 +50,12 @@ export const SERVICE_CONFIGS: Record<string, ServiceConfig> = {
     prefix: '/api/v1/stream',
     apiKeyHeader: 'X-Stream-API-Key',
     apiKey: process.env.STREAM_SERVICE_API_KEY
+  },
+  NOTIFICATION: {
+    name: 'Notification Service',
+    baseUrl: process.env.NOTIFICATION_SERVICE_URL ?? DEFAULT_BACKEND_URL,
+    prefix: '/api/v1/notifications',
+    apiKeyHeader: 'X-Notification-API-Key',
+    apiKey: process.env.NOTIFICATION_SERVICE_API_KEY
   }
 };

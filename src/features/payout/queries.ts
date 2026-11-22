@@ -13,7 +13,7 @@ export const payoutKeys = {
 export function usePayoutStatus(withdrawalId: string, enabled: boolean = true) {
   return useQuery<PayoutDetailDto>({
     queryKey: payoutKeys.detail(withdrawalId),
-    queryFn: () => payoutService.getPayoutStatus(withdrawalId),
+    queryFn: ({ signal }) => payoutService.getPayoutStatus(withdrawalId, { signal }),
     enabled: enabled && !!withdrawalId,
     refetchInterval: (query) => {
       const status = query.state.data?.status;
@@ -27,7 +27,7 @@ export function usePayoutStatus(withdrawalId: string, enabled: boolean = true) {
 export function useHotWalletBalance(enabled: boolean = true) {
   return useQuery<HotWalletBalanceDto>({
     queryKey: payoutKeys.hotWallet(),
-    queryFn: () => payoutService.getHotWalletBalance(),
+    queryFn: ({ signal }) => payoutService.getHotWalletBalance({ signal }),
     enabled
   });
 }

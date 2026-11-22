@@ -209,6 +209,7 @@ export function FlowSankey({ model }: FlowSankeyProps) {
     <FlowHover tooltips={model.tooltips}>
       <svg
         data-motion-wipe=''
+        suppressHydrationWarning
         viewBox={`0 0 ${WIDTH} ${f(height)}`}
         className='block h-auto w-full'
         role='img'

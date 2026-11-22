@@ -17,7 +17,9 @@ import {
 } from '@/components/zentrix/primitives';
 import type { PersonaTier } from '@/lib/view-persona';
 import { MOCK_NOW } from '../mock';
-import { useNotificationStore, type Notification, type NotificationKind } from '../store';
+import { useNotificationStore } from '../store';
+import type { Notification, NotificationKind } from '../types';
+import { useNotificationsQuery } from '../queries';
 import { NotificationChannelsCard } from './notification-channels-card';
 import { NotificationRow } from './notification-row';
 
@@ -51,6 +53,8 @@ export interface NotificationsViewProps {
 
 export function NotificationsView({ exchange, tier }: NotificationsViewProps) {
   const t = useTranslations('notificationsCenter');
+  const persona = (tier.toLowerCase() || 'f0') as 'f0' | 'f1' | 'f2';
+  useNotificationsQuery(persona);
   const notifications = useNotificationStore((s) => s.notifications);
   const markAsRead = useNotificationStore((s) => s.markAsRead);
   const markAllAsRead = useNotificationStore((s) => s.markAllAsRead);

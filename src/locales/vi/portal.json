@@ -45,13 +45,15 @@
       "unlinkedCta": "Nhập mã"
     },
     "persona": {
-      "menuLabel": "Xem thử với vai trò",
-      "menuHint": "dữ liệu mẫu",
       "f0": "Tổng đại lý · F0",
       "f1": "Đại lý · F1",
       "f2": "Trader · F2",
-      "f2-unlinked": "Trader · F2 chưa liên kết",
-      "switched": "Đang xem với vai trò {role}"
+      "f2-unlinked": "Trader · F2 chưa liên kết"
+    },
+    "theme": {
+      "toggleAria": "Chuyển đổi giao diện",
+      "switchToLight": "Chuyển sang giao diện sáng",
+      "switchToDark": "Chuyển sang giao diện tối"
     }
   }
 }

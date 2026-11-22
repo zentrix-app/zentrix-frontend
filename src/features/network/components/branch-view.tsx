@@ -7,6 +7,7 @@ import { MotionSwap } from '@/components/zentrix/motion';
 import { ZCard, ZCardBody, ZGrid, zSpan } from '@/components/zentrix/primitives';
 import { useAppUser } from '@/lib/auth';
 import { SHELL_PERSONAS } from '@/components/layout/portal-shell-mock';
+import { ACTIVE_TENANT } from '@/config/tenant';
 import type { ViewPersona } from '@/lib/view-persona';
 import { cn } from '@/lib/utils';
 import type { BranchOverview, R2HistoryEntry } from '../types';
@@ -37,8 +38,7 @@ export function BranchView({ data: initialData, persona = 'f1' }: BranchViewProp
   const { user } = useAppUser();
   const personaMeta = SHELL_PERSONAS[persona] || SHELL_PERSONAS.f1;
 
-  const tenantId =
-    user?.tenantId || personaMeta?.tenantId || '00000000-0000-0000-0000-000000005101';
+  const tenantId = user?.tenantId || personaMeta?.tenantId || ACTIVE_TENANT.id;
   const tenantUserId =
     user?.tenantUserId || personaMeta?.tenantUserId || '10000000-0000-0000-0000-000000000002';
 

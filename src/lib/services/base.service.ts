@@ -33,7 +33,7 @@ export interface ServiceInterceptors {
  */
 function buildUrl(baseUrl: string, endpoint: string, params?: Record<string, unknown>): string {
   const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
-  let fullUrl = `${baseUrl}${cleanEndpoint}`;
+  let fullUrl = cleanEndpoint.startsWith('/api/') ? cleanEndpoint : `${baseUrl}${cleanEndpoint}`;
 
   if (typeof window === 'undefined' && fullUrl.startsWith('/')) {
     const host = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';

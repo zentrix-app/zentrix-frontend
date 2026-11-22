@@ -7,7 +7,7 @@ import { Icons } from '@/components/icons';
 import { ZIconTile, type ZTone } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
 import { MOCK_NOW } from '../mock';
-import type { Notification, NotificationKind } from '../store';
+import type { Notification, NotificationKind } from '../types';
 
 const KIND_STYLE: Record<NotificationKind, { tone: ZTone; icon: keyof typeof Icons }> = {
   commission: { tone: 'up', icon: 'zCoins' },

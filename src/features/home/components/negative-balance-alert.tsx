@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getTranslations } from 'next-intl/server';
+import { useTranslations } from 'next-intl';
 
 import { Icons } from '@/components/icons';
 import { ZButton, ZIconTile, zSpan } from '@/components/zentrix/primitives';
@@ -12,8 +12,8 @@ interface NegativeBalanceAlertProps {
   data: NegativeBalance;
 }
 
-export async function NegativeBalanceAlert({ data }: NegativeBalanceAlertProps) {
-  const t = await getTranslations('home.f2.alert');
+export function NegativeBalanceAlert({ data }: NegativeBalanceAlertProps) {
+  const t = useTranslations('home.f2.alert');
 
   return (
     <div

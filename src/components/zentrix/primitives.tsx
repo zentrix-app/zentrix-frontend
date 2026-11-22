@@ -276,6 +276,7 @@ export function ZBar({ value, color, className, ...props }: ZBarProps) {
     <div className={cn('bg-z-surface2 h-1.5 overflow-hidden rounded-full', className)} {...props}>
       <span
         data-motion-bar=''
+        suppressHydrationWarning
         className='bg-z-primary block h-full rounded-full'
         style={{ width: `${Math.max(0, Math.min(100, value))}%`, background: color }}
       />

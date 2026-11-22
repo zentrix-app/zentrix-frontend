@@ -1,4 +1,4 @@
-import { getTranslations } from 'next-intl/server';
+import { useTranslations } from 'next-intl';
 
 import { Icons } from '@/components/icons';
 import {
@@ -17,8 +17,8 @@ interface AgentCardProps {
 }
 
 // The trader's own F1 link; only the code is shown (upline stays hidden)
-export async function AgentCard({ code, since }: AgentCardProps) {
-  const t = await getTranslations('home.f2.agent');
+export function AgentCard({ code, since }: AgentCardProps) {
+  const t = useTranslations('home.f2.agent');
 
   return (
     <ZCard span={4} aria-label={t('title')}>

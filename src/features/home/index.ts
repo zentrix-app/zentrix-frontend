@@ -1,5 +1,6 @@
 export * from './types';
 export * from './service';
+export * from './queries';
 export * from './mock';
 export * from './mock-f1';
 export * from './mock-f2';

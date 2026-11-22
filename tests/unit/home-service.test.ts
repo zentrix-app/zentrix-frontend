@@ -1,7 +1,79 @@
-import { describe, expect, it } from 'bun:test';
+import { describe, expect, it, mock, beforeEach, afterEach } from 'bun:test';
 import { homeService, HomeService } from '@/features/home/service';
 
 describe('HomeService Live Analytics Integration', () => {
+  const origFetch = globalThis.fetch;
+
+  beforeEach(() => {
+    globalThis.fetch = mock(async (url: string | URL | Request) => {
+      const urlStr = url.toString();
+      if (urlStr.includes('/analytics/overview/')) {
+        return new Response(
+          JSON.stringify({
+            metrics: {
+              totalVolume: 3030400,
+              actualProfit: 141316,
+              availableBalance: 15240,
+              totalWithdrawn: 8500,
+              f1MembersCount: 11,
+              f2MembersCount: 39
+            },
+            commission: {
+              total: 141316,
+              currency: 'USD',
+              changePct: 12.5,
+              today: 5200,
+              avgPerDay: 4700,
+              points: [
+                { date: '1', weekday: 'T2', value: 1000 },
+                { date: '2', weekday: 'T3', value: 1200 },
+                { date: '3', weekday: 'T4', value: 1500 },
+                { date: '4', weekday: 'T5', value: 1800 },
+                { date: '5', weekday: 'T6', value: 2000 },
+                { date: '6', weekday: 'T7', value: 2200 },
+                { date: '7', weekday: 'CN', value: 2500 },
+                { date: '8', weekday: 'T2', value: 3000 }
+              ]
+            },
+            topAgents: [
+              {
+                id: '1',
+                name: 'Lan Tran',
+                initials: 'LT',
+                tone: 1,
+                r1Rate: 70,
+                lots: 120,
+                keepAmount: 8400
+              }
+            ],
+            topTraders: [
+              {
+                id: '1',
+                name: 'Hùng Lê',
+                initials: 'HL',
+                tone: 2,
+                lots: 50,
+                traderAmount: 1200,
+                keepAmount: 800,
+                isNew: false
+              }
+            ],
+            actions: []
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      return new Response(JSON.stringify({}), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }) as any;
+  });
+
+  afterEach(() => {
+    globalThis.fetch = origFetch;
+  });
+
   it('homeService instance is initialized correctly', () => {
     expect(homeService).toBeInstanceOf(HomeService);
   });

@@ -18,27 +18,27 @@ export const analyticsKeys = {
 export function useOverviewAnalytics() {
   return useQuery<OverviewAnalyticsResponse>({
     queryKey: analyticsKeys.overview(),
-    queryFn: () => analyticsService.getOverviewAnalytics()
+    queryFn: ({ signal }) => analyticsService.getOverviewAnalytics({ signal })
   });
 }
 
 export function useOverviewMetrics() {
   return useQuery<OverviewMetricData>({
     queryKey: analyticsKeys.metrics(),
-    queryFn: () => analyticsService.getOverviewMetrics()
+    queryFn: ({ signal }) => analyticsService.getOverviewMetrics({ signal })
   });
 }
 
 export function useExchangeProfitStats() {
   return useQuery<ExchangeProfitItem[]>({
     queryKey: analyticsKeys.profitByExchange(),
-    queryFn: () => analyticsService.getProfitByExchange()
+    queryFn: ({ signal }) => analyticsService.getProfitByExchange({ signal })
   });
 }
 
 export function useExchangeVolumeStats() {
   return useQuery<ExchangeVolumeItem[]>({
     queryKey: analyticsKeys.volumeByExchange(),
-    queryFn: () => analyticsService.getVolumeByExchange()
+    queryFn: ({ signal }) => analyticsService.getVolumeByExchange({ signal })
   });
 }

@@ -30,8 +30,11 @@ export function parseRate(input: string): number | null {
 }
 
 // Deal rate with up to two decimals: 40% / 72.5% / 33.25%
-export function formatRate(value: number): string {
-  return `${Number(value.toFixed(2))}%`;
+export function formatRate(value: number | string | null | undefined): string {
+  if (value === null || value === undefined || value === '') return '0%';
+  const num = typeof value === 'number' ? value : Number(value);
+  if (!Number.isFinite(num)) return '0%';
+  return `${Number(num.toFixed(2))}%`;
 }
 
 // Lowercase without Vietnamese diacritics, for name search

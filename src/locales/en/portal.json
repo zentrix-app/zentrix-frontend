@@ -45,13 +45,15 @@
       "unlinkedCta": "Enter code"
     },
     "persona": {
-      "menuLabel": "Preview as role",
-      "menuHint": "sample data",
       "f0": "Master IB · F0",
       "f1": "Sub-IB · F1",
       "f2": "Trader · F2",
-      "f2-unlinked": "Trader · F2 not linked",
-      "switched": "Viewing as {role}"
+      "f2-unlinked": "Trader · F2 not linked"
+    },
+    "theme": {
+      "toggleAria": "Toggle theme",
+      "switchToLight": "Switch to light theme",
+      "switchToDark": "Switch to dark theme"
     }
   }
 }
