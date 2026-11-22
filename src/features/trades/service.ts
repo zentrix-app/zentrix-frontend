@@ -1,14 +1,68 @@
 import { BaseService } from '@/lib/services/base.service';
 import type {
-  TradeView,
-  TradeDetail,
+  AvatarTone,
   BranchTradeDetail,
+  ClawbackReason,
   OwnTradeDetail,
-  TradeRecipient
+  RecipientRole,
+  TradeDetail,
+  TradeRecipient,
+  TradeScope,
+  TradeStatus,
+  TradeView
 } from './types';
 import { getMockTrade, DEFAULT_TRADE_TICKET } from './mock';
 import type { ViewPersona } from '@/lib/view-persona';
 import { SHELL_PERSONAS } from '@/components/layout/portal-shell-mock';
+
+type NumLike = number | string;
+type TradeBase = Omit<
+  OwnTradeDetail,
+  'scope' | 'rebate' | 'rebateClawback' | 'balanceAfterClawback'
+>;
+
+// Trade detail payload; numbers may arrive as strings
+interface RawRecipient {
+  id: string;
+  name: string;
+  shortName: string;
+  initials: string;
+  avatarTone: AvatarTone;
+  level: string;
+  role: RecipientRole;
+  sharePercent?: NumLike;
+  original?: NumLike;
+  clawback?: NumLike;
+}
+
+interface RawTrade {
+  scope?: TradeScope;
+  ticket: string;
+  symbol: string;
+  volume?: NumLike;
+  mt5Account?: string;
+  broker?: string;
+  brokerUrl?: string;
+  currency?: string;
+  status?: TradeStatus;
+  closedAt: string;
+  statementAt: string;
+  clawback?: {
+    ratePercent?: NumLike;
+    amount?: NumLike;
+    reason?: ClawbackReason;
+    reference: string;
+    at: string;
+  } | null;
+  recipients?: RawRecipient[];
+  commission?: NumLike;
+  splitRates?: { r1?: NumLike; r2?: NumLike };
+  branchAmount?: NumLike;
+  traderRate?: NumLike;
+  rebate?: NumLike;
+  rebateClawback?: NumLike;
+  balanceAfterClawback?: NumLike;
+}
 
 export class TradesService extends BaseService {
   constructor() {
@@ -25,7 +79,7 @@ export class TradesService extends BaseService {
       : `/trades/${ticket}`;
 
     try {
-      const data = await this.get<any>(path);
+      const data = await this.get<RawTrade | null>(path);
       if (!data) {
         return getMockTrade(ticket, persona);
       }
@@ -35,10 +89,10 @@ export class TradesService extends BaseService {
     }
   }
 
-  private transformTradeResponse(raw: any, persona: ViewPersona): TradeView {
+  private transformTradeResponse(raw: RawTrade, persona: ViewPersona): TradeView {
     const scope =
       raw.scope || (persona === 'f0' ? 'exchange' : persona === 'f1' ? 'branch' : 'own');
-    const base = {
+    const base: TradeBase = {
       ticket: raw.ticket,
       symbol: raw.symbol,
       volume: Number(raw.volume) || 0,
@@ -61,7 +115,7 @@ export class TradesService extends BaseService {
     };
 
     if (scope === 'exchange') {
-      const recipients: TradeRecipient[] = (raw.recipients || []).map((r: any) => ({
+      const recipients: TradeRecipient[] = (raw.recipients || []).map((r) => ({
         id: r.id,
         name: r.name,
         shortName: r.shortName,
@@ -88,7 +142,7 @@ export class TradesService extends BaseService {
     }
 
     if (scope === 'branch') {
-      const recipients: TradeRecipient[] = (raw.recipients || []).map((r: any) => ({
+      const recipients: TradeRecipient[] = (raw.recipients || []).map((r) => ({
         id: r.id,
         name: r.name,
         shortName: r.shortName,

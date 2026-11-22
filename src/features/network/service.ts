@@ -34,6 +34,36 @@ export interface LinkReferralPayload {
   referralCode: string;
 }
 
+// Loose shapes of the wallet tree / agreement payloads
+interface RawTreeNode {
+  id: string;
+  role?: string;
+  parent_tenant_user_id?: string;
+  user_name?: string;
+  user_email?: string;
+  account_number?: string;
+  user_id?: number | string;
+  referral_code?: string;
+  created_at?: string;
+}
+
+interface RawDownlineTree {
+  viewer?: RawTreeNode;
+  downlines?: RawTreeNode[];
+  unlinked?: RawTreeNode[];
+}
+
+interface RawAgreement {
+  rate?: number | string;
+}
+
+interface RawAgreementHistory extends RawAgreement {
+  child_tenant_user_id?: string;
+  effective_from?: string;
+  effective_to?: string | null;
+  created_at?: string;
+}
+
 function getInitials(name: string): string {
   if (!name) return 'ZX';
   const parts = name.trim().split(/\s+/);
@@ -53,25 +83,23 @@ export class NetworkService extends BaseService {
   }
 
   async getDownlineTree(tenantId: string, tenantUserId: string) {
-    return this.get<{ viewer: any; downlines: any[]; unlinked?: any[] }>(
-      `/tree/${tenantId}/${tenantUserId}`
-    );
+    return this.get<RawDownlineTree>(`/tree/${tenantId}/${tenantUserId}`);
   }
 
   async getCurrentR1(tenantId: string, f0Id: string, f1Id: string) {
-    return this.get<any>(`/agreements/r1/${tenantId}/${f0Id}/${f1Id}`);
+    return this.get<RawAgreement>(`/agreements/r1/${tenantId}/${f0Id}/${f1Id}`);
   }
 
   async getCurrentR2(tenantId: string, f1Id: string) {
-    return this.get<any>(`/agreements/r2/${tenantId}/${f1Id}`);
+    return this.get<RawAgreement>(`/agreements/r2/${tenantId}/${f1Id}`);
   }
 
   async getAgreementHistory(tenantId: string, parentTenantUserId: string) {
-    return this.get<any[]>(`/agreements/history/${tenantId}/${parentTenantUserId}`);
+    return this.get<RawAgreementHistory[]>(`/agreements/history/${tenantId}/${parentTenantUserId}`);
   }
 
-  async setR1(payload: SetR1Payload): Promise<any> {
-    return this.post<any>('/agreements/r1', {
+  async setR1(payload: SetR1Payload): Promise<unknown> {
+    return this.post<unknown>('/agreements/r1', {
       tenant_id: payload.tenantId,
       f0_tenant_user_id: payload.f0TenantUserId,
       f1_tenant_user_id: payload.f1TenantUserId,
@@ -79,16 +107,16 @@ export class NetworkService extends BaseService {
     });
   }
 
-  async setR2(payload: SetR2Payload): Promise<any> {
-    return this.post<any>('/agreements/r2', {
+  async setR2(payload: SetR2Payload): Promise<unknown> {
+    return this.post<unknown>('/agreements/r2', {
       tenant_id: payload.tenantId,
       f1_tenant_user_id: payload.f1TenantUserId,
       rate: String(payload.rate)
     });
   }
 
-  async linkReferral(payload: LinkReferralPayload): Promise<any> {
-    return this.post<any>('/tree/link', {
+  async linkReferral(payload: LinkReferralPayload): Promise<unknown> {
+    return this.post<unknown>('/tree/link', {
       tenant_id: payload.tenantId,
       tenant_user_id: payload.tenantUserId,
       referral_code: payload.referralCode
@@ -105,7 +133,7 @@ export class NetworkService extends BaseService {
       const downlines = treeRes.downlines || [];
       const unlinkedRaw = treeRes.unlinked || [];
 
-      let historyList: any[] = [];
+      let historyList: RawAgreementHistory[] = [];
       try {
         historyList = await this.getAgreementHistory(tenantId, f0TenantUserId);
         if (!Array.isArray(historyList)) historyList = [];
@@ -269,7 +297,7 @@ export class NetworkService extends BaseService {
         // default
       }
 
-      let historyList: any[] = [];
+      let historyList: RawAgreementHistory[] = [];
       try {
         historyList = await this.getAgreementHistory(tenantId, f1TenantUserId);
         if (!Array.isArray(historyList)) historyList = [];

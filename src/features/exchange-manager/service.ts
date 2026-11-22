@@ -17,6 +17,15 @@ import type {
   UserTreeNode
 } from './types';
 
+// Loose shape of a wallet trade row; numbers may arrive as strings
+interface RawWalletTrade {
+  ticket?: string | number;
+  closeTime?: string;
+  rebateUsd?: number | string;
+  lots?: number | string;
+  tradingAccountNumber?: string;
+}
+
 export class BrokerService extends BaseService {
   constructor() {
     super('/api/broker');
@@ -163,7 +172,7 @@ export class BrokerService extends BaseService {
             label: 'Total Volume & Commission'
           };
           const chart = Array.isArray(comm?.points)
-            ? comm.points.map((p: any) => ({
+            ? comm.points.map((p: { date: string; value?: number | string }) => ({
                 name: p.date,
                 volume: Number(p.value) * 10,
                 profit: Number(p.value)
@@ -205,7 +214,7 @@ export class BrokerService extends BaseService {
         const body = await res.json();
         const trades = body?.data;
         if (Array.isArray(trades) && trades.length > 0) {
-          let transactions: Transaction[] = trades.map((t: any) => {
+          let transactions: Transaction[] = trades.map((t: RawWalletTrade) => {
             const closeDate = t.closeTime ? new Date(t.closeTime) : new Date();
             const rebate = Number(t.rebateUsd) || 0;
             const lots = Number(t.lots) || 0;

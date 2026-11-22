@@ -18,22 +18,22 @@ export class AnalyticsService extends BaseService {
    */
   async getOverviewAnalytics(): Promise<OverviewAnalyticsResponse> {
     try {
-      const res = await this.get<any>('/overview');
+      const res = await this.get<OverviewAnalyticsResponse>('/overview');
       if (res && res.metrics) {
-        return {
-          ...res,
-          metrics: {
-            ...res.metrics,
-            totalVolume: Number(res.metrics.totalVolume) || 0,
-            totalVolumeChangePercent: Number(res.metrics.totalVolumeChangePercent) || 0,
-            actualProfit: Number(res.metrics.actualProfit) || 0,
-            actualProfitChangePercent: Number(res.metrics.actualProfitChangePercent) || 0,
-            accumulatedCommissionF0: Number(res.metrics.accumulatedCommissionF0) || 0,
-            f1MembersCount: Number(res.metrics.f1MembersCount) || 0,
-            f2MembersCount: Number(res.metrics.f2MembersCount) || 0,
-            availableBalance: Number(res.metrics.availableBalance) || 0
-          }
+        // Backend may also send availableBalance and send numbers as strings
+        const raw: OverviewMetricData & { availableBalance?: number } = res.metrics;
+        const metrics: OverviewMetricData & { availableBalance: number } = {
+          ...raw,
+          totalVolume: Number(raw.totalVolume) || 0,
+          totalVolumeChangePercent: Number(raw.totalVolumeChangePercent) || 0,
+          actualProfit: Number(raw.actualProfit) || 0,
+          actualProfitChangePercent: Number(raw.actualProfitChangePercent) || 0,
+          accumulatedCommissionF0: Number(raw.accumulatedCommissionF0) || 0,
+          f1MembersCount: Number(raw.f1MembersCount) || 0,
+          f2MembersCount: Number(raw.f2MembersCount) || 0,
+          availableBalance: Number(raw.availableBalance) || 0
         };
+        return { ...res, metrics };
       }
       return res;
     } catch (err) {

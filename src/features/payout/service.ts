@@ -2,6 +2,16 @@ import { BaseService } from '@/lib/services/base.service';
 import { payoutFallbackAdapter } from './fallback';
 import type { HotWalletBalanceDto, PayoutDetailDto, RetryPayoutResponseDto } from './types';
 
+// Hot-wallet payload, either bare or wrapped in { data }
+interface RawHotWalletBalance {
+  data?: RawHotWalletBalance;
+  address?: string;
+  balance?: number | string;
+  token_usdt?: number | string;
+  currency?: string;
+  updated_at?: string;
+}
+
 export class PayoutService extends BaseService {
   constructor() {
     super('/api/payout');
@@ -28,7 +38,7 @@ export class PayoutService extends BaseService {
    */
   async getHotWalletBalance(): Promise<HotWalletBalanceDto> {
     try {
-      const res = await this.get<any>('/hot-wallet/balance');
+      const res = await this.get<RawHotWalletBalance>('/hot-wallet/balance');
       const data = res?.data ?? res;
       const addr =
         typeof data.address === 'string' && data.address.startsWith('0x')

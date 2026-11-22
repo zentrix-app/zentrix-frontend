@@ -15,7 +15,8 @@ export class SettingsCenterService {
         const body = await res.json();
         const wallets = body?.data;
         if (Array.isArray(wallets) && wallets.length > 0) {
-          const defaultWallet = wallets.find((w: any) => w.is_default) || wallets[0];
+          const defaultWallet =
+            wallets.find((w: { is_default?: boolean }) => w.is_default) || wallets[0];
           const payoutWallet: PayoutWallet = {
             address: defaultWallet.wallet_address,
             verified: defaultWallet.status === 'ACTIVE'

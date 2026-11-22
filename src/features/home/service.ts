@@ -7,14 +7,104 @@ import type {
   F2UnlinkedHomeOverview,
   HomeOverview,
   TopAgent,
-  TopTrader
+  TopTrader,
+  Weekday
 } from './types';
 import type { ZAvatarTone } from '@/components/zentrix/primitives';
 import { homeOverviewMock } from './mock';
 import { homeOverviewF1Mock } from './mock-f1';
 import { homeOverviewF2Mock, homeOverviewF2UnlinkedMock } from './mock-f2';
 
-function mapCommission(comm: any): CommissionSummary | undefined {
+type NumLike = number | string;
+
+// Loose shape of the analytics overview payload; numbers may arrive as strings
+interface RawCommissionPoint {
+  date: string;
+  weekday: Weekday;
+  value?: NumLike;
+  previousDate: string;
+  previousValue?: NumLike;
+  isToday?: boolean;
+}
+
+interface RawCommission {
+  total?: NumLike;
+  currency?: string;
+  changePct?: NumLike;
+  today?: NumLike;
+  avgPerDay?: NumLike;
+  chartMax?: NumLike;
+  points?: RawCommissionPoint[];
+}
+
+interface RawAction {
+  id: string;
+  kind?: string;
+  count?: NumLike;
+  keepPct?: NumLike;
+  code?: string;
+  linkedThisMonth?: NumLike;
+  amount?: NumLike;
+  currency?: string;
+  ticket?: string;
+  reason?: string;
+  asset?: string;
+  confirmations?: NumLike;
+  requiredConfirmations?: NumLike;
+}
+
+interface RawPerson {
+  id: string;
+  name: string;
+  initials: string;
+  tone?: number;
+  lots?: NumLike;
+  keepAmount?: NumLike;
+}
+
+interface RawTopAgent extends RawPerson {
+  r1Rate?: NumLike;
+}
+
+interface RawTopTrader extends RawPerson {
+  traderAmount?: NumLike;
+  isNew?: boolean;
+}
+
+interface RawSplitPart {
+  count?: number;
+  amount?: NumLike;
+  pct?: NumLike;
+}
+
+interface RawSplit {
+  total?: NumLike;
+  currency?: string;
+  sampleTicket?: string;
+  r2Rate?: NumLike;
+  you?: RawSplitPart;
+  f1?: RawSplitPart;
+  f2?: RawSplitPart;
+  traders?: RawSplitPart;
+}
+
+interface RawOverviewMetrics {
+  availableBalance?: NumLike;
+  totalVolume?: NumLike;
+  f1MembersCount?: unknown;
+  f2MembersCount?: unknown;
+}
+
+interface RawHomeOverview extends RawOverviewMetrics {
+  metrics?: RawOverviewMetrics;
+  commission?: RawCommission;
+  topAgents?: RawTopAgent[];
+  topTraders?: RawTopTrader[];
+  split?: RawSplit;
+  actions?: RawAction[];
+}
+
+function mapCommission(comm: RawCommission | undefined): CommissionSummary | undefined {
   if (!comm) return undefined;
   return {
     total: Number(comm.total) || 0,
@@ -24,7 +114,7 @@ function mapCommission(comm: any): CommissionSummary | undefined {
     avgPerDay: Number(comm.avgPerDay) || 0,
     chartMax: comm.chartMax ? Number(comm.chartMax) : undefined,
     points: Array.isArray(comm.points)
-      ? comm.points.map((p: any) => ({
+      ? comm.points.map((p) => ({
           date: p.date,
           weekday: p.weekday,
           value: Number(p.value) || 0,
@@ -36,9 +126,9 @@ function mapCommission(comm: any): CommissionSummary | undefined {
   };
 }
 
-function mapActions(actions: any[]): ActionItem[] {
+function mapActions(actions: RawAction[]): ActionItem[] {
   if (!Array.isArray(actions)) return [];
-  return actions.map((a: any) => {
+  return actions.map((a) => {
     if (a.kind === 'unlinked') {
       return {
         id: a.id,
@@ -83,14 +173,14 @@ export class HomeService extends BaseService {
 
   async getOverviewF0(): Promise<HomeOverview> {
     try {
-      const res = await this.get<any>(
+      const res = await this.get<RawHomeOverview>(
         '/analytics/overview/00000000-0000-0000-0000-000000005101/10000000-0000-0000-0000-000000000001'
       );
       const m = res?.metrics || res;
       if (m) {
         const comm = mapCommission(res?.commission) || homeOverviewMock.commission;
         const topAgents: TopAgent[] = Array.isArray(res?.topAgents)
-          ? res.topAgents.map((a: any) => ({
+          ? res.topAgents.map((a) => ({
               id: a.id,
               name: a.name,
               initials: a.initials,
@@ -160,14 +250,14 @@ export class HomeService extends BaseService {
 
   async getOverviewF1(): Promise<F1HomeOverview> {
     try {
-      const res = await this.get<any>(
+      const res = await this.get<RawHomeOverview>(
         '/analytics/overview/00000000-0000-0000-0000-000000005101/10000000-0000-0000-0000-000000000002'
       );
       const m = res?.metrics || res;
       if (m) {
         const comm = mapCommission(res?.commission) || homeOverviewF1Mock.commission;
         const topTraders: TopTrader[] = Array.isArray(res?.topTraders)
-          ? res.topTraders.map((t: any) => ({
+          ? res.topTraders.map((t) => ({
               id: t.id,
               name: t.name,
               initials: t.initials,
@@ -230,7 +320,7 @@ export class HomeService extends BaseService {
 
   async getOverviewF2(): Promise<F2HomeOverview> {
     try {
-      const res = await this.get<any>(
+      const res = await this.get<RawHomeOverview>(
         '/analytics/overview/00000000-0000-0000-0000-000000005101/10000000-0000-0000-0000-000000000003'
       );
       const m = res?.metrics || res;
