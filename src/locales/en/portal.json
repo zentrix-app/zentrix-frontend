@@ -52,6 +52,11 @@
       "f2": "Trader · F2",
       "f2-unlinked": "Trader · F2 not linked",
       "switched": "Viewing as {role}"
+    },
+    "theme": {
+      "toggleAria": "Toggle theme",
+      "switchToLight": "Switch to light theme",
+      "switchToDark": "Switch to dark theme"
     }
   }
 }

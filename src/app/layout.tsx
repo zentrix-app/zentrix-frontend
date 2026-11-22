@@ -35,39 +35,62 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0a1117',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f8fafc' },
+    { media: '(prefers-color-scheme: dark)', color: '#0a1117' }
+  ],
   viewportFit: 'cover'
 };
+
+const SAFE_COLOR_REGEX =
+  /^(?:#(?:[0-9a-fA-F]{3,4}){1,2}|(?:rgb|hsl)a?\(\s*[\d.%\s,/+-]+\s*\)|var\(--[\w-]+\))$/;
+
+function sanitizeCssColor(color: string | undefined | null): string | null {
+  if (!color || typeof color !== 'string') return null;
+  const trimmed = color.trim();
+  return SAFE_COLOR_REGEX.test(trimmed) ? trimmed : null;
+}
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const cookieStore = await cookies();
   const currentTenant = getCurrentTenant();
+  const primaryColor = sanitizeCssColor(currentTenant.theme?.primaryColor);
+  const primaryForeground = sanitizeCssColor(currentTenant.theme?.primaryForeground);
 
   const localeCookie = cookieStore.get(COOKIE_NAME)?.value as Locale | undefined;
   const locale = localeCookie && locales.includes(localeCookie) ? localeCookie : defaultLocale;
   const messages = await getMessages();
 
   return (
-    <html
-      lang={locale}
-      className='bg-background text-foreground'
-      style={{ backgroundColor: '#0a1117', colorScheme: 'dark' }}
-      suppressHydrationWarning
-    >
+    <html lang={locale} className='bg-background text-foreground' suppressHydrationWarning>
       <head>
-        {currentTenant.theme?.primaryColor && (
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              try {
+                var theme = localStorage.getItem('zentrix-theme');
+                var isLight = theme === 'light';
+                document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
+                document.documentElement.style.colorScheme = isLight ? 'light' : 'dark';
+                var meta = document.querySelector('meta[name="theme-color"]:not([media])') || document.querySelector('meta[name="theme-color"]');
+                if (meta) meta.setAttribute('content', isLight ? '#f8fafc' : '#0a1117');
+              } catch (e) {}
+            `
+          }}
+        />
+        {primaryColor && (
           <style
             dangerouslySetInnerHTML={{
               __html: `
                 :root {
-                  --primary: ${currentTenant.theme.primaryColor};
-                  --ring: ${currentTenant.theme.primaryColor};
-                  --sidebar-primary: ${currentTenant.theme.primaryColor};
-                  --sidebar-ring: ${currentTenant.theme.primaryColor};
-                  --z-primary: ${currentTenant.theme.primaryColor};
+                  --primary: ${primaryColor};
+                  --ring: ${primaryColor};
+                  --sidebar-primary: ${primaryColor};
+                  --sidebar-ring: ${primaryColor};
+                  --z-primary: ${primaryColor};
                   ${
-                    currentTenant.theme.primaryForeground
-                      ? `--primary-foreground: ${currentTenant.theme.primaryForeground}; --sidebar-primary-foreground: ${currentTenant.theme.primaryForeground};`
+                    primaryForeground
+                      ? `--primary-foreground: ${primaryForeground}; --sidebar-primary-foreground: ${primaryForeground};`
                       : ''
                   }
                 }

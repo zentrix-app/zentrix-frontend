@@ -46,6 +46,25 @@ body {
   --spacing: 0.25rem;
 }
 
+[data-theme='light'] {
+  color-scheme: light;
+
+  --sidebar: oklch(0.99 0.002 247.8);
+  --sidebar-foreground: oklch(0.145 0.01 247.8);
+  --sidebar-primary: #00a854;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: oklch(0.96 0.005 247.8);
+  --sidebar-accent-foreground: #00a854;
+  --sidebar-border: oklch(0.92 0.005 247.8);
+  --sidebar-ring: #00a854;
+
+  --chart-1: #00a854;
+  --chart-2: oklch(0.58 0.16 150);
+  --chart-3: oklch(0.48 0.1 182);
+  --chart-4: oklch(0.52 0.13 232);
+  --chart-5: oklch(0.38 0.08 182);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

@@ -52,6 +52,11 @@
       "f2": "Trader · F2",
       "f2-unlinked": "Trader · F2 chưa liên kết",
       "switched": "Đang xem với vai trò {role}"
+    },
+    "theme": {
+      "toggleAria": "Chuyển đổi giao diện",
+      "switchToLight": "Chuyển sang giao diện sáng",
+      "switchToDark": "Chuyển sang giao diện tối"
     }
   }
 }

@@ -10,7 +10,7 @@
 - [project] Forms use TanStack Form via useAppForm from @/components/ui/tanstack-form → project-conventions.md
 - [project] Service-layer data flow: types.ts → service.ts → queries.ts (TanStack Query) → project-conventions.md
 - [project] Maximize UI reuse in @/components/ui/ & PageContainer for headers → project-conventions.md
-- [project] Permanent dark mode design at :root without theme toggling or dark: variants → tech-decisions.md
+- [project] Dual Dark/Light theme with native View Transitions circular ripple & anti-FOUC → tech-decisions.md
 - [project] Core stack: Next.js 16, React 19, Bun, OpenNext Cloudflare & Oxlint → tech-decisions.md
 - [project] Architecture refactor: i18n Domain Namespaces, Centralized Tenant Registry, Pragmatic Flat Feature Structure → tech-decisions.md
 - [project] Developer scripts toolkit: bun run verify, i18n:check, tenant:env, tenant-aware icons:generate → tech-decisions.md
