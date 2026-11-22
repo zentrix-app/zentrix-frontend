@@ -182,6 +182,29 @@ export async function POST(
           return errorResponse('redirect_uri is required', 400, 'BAD_REQUEST');
         }
 
+        const isRelative =
+          redirectURI.startsWith('/') &&
+          !redirectURI.startsWith('//') &&
+          !redirectURI.includes('\\');
+        let isValidAbsolute = false;
+        try {
+          const parsed = new URL(redirectURI);
+          isValidAbsolute =
+            parsed.origin === req.nextUrl.origin ||
+            parsed.hostname === 'localhost' ||
+            parsed.hostname === '127.0.0.1';
+        } catch {
+          // not a valid URL
+        }
+
+        if (!isRelative && !isValidAbsolute) {
+          return errorResponse(
+            'Invalid redirect_uri: open redirect or untrusted domain detected',
+            400,
+            'BAD_REQUEST'
+          );
+        }
+
         const { res: upstreamRes, json } = await postJson(`${BACKEND_AUTH_BASE}/sso/authorize`, {
           tenant_code: tenantCode,
           redirect_uri: redirectURI

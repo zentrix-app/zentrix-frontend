@@ -23,7 +23,6 @@ import { useFilteredNavGroups } from '@/hooks/use-nav';
 import { useAppAuth } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 import { type PersonaTier, type ViewPersona } from '@/lib/view-persona';
-import { useCurrentTenant } from '@/hooks/use-current-tenant';
 import { SHELL_PERSONAS, type ShellReferral } from './portal-shell-mock';
 
 const navLinkClass =
@@ -49,7 +48,6 @@ export interface AppSidebarProps {
 export default function AppSidebar({ persona }: AppSidebarProps) {
   const pathname = usePathname();
   const t = useTranslations('portal');
-  const tenant = useCurrentTenant();
   const { user, signOut } = useAppAuth();
   const allGroups = useFilteredNavGroups(navGroups);
 
@@ -145,11 +143,7 @@ export default function AppSidebar({ persona }: AppSidebarProps) {
       </div>
 
       <div className='border-z-line bg-z-sunken text-z-fg flex w-full items-center gap-2.5 rounded-[14px] border px-3 py-2.5 text-left text-[13px]'>
-        <span className='bg-z-exchange text-z-on-exchange inline-flex size-7 shrink-0 items-center justify-center rounded-lg text-[13px] font-extrabold'>
-          {tenant.exchange.name.charAt(0).toLowerCase()}
-        </span>
         <span className='min-w-0 flex-1'>
-          <span className='block font-semibold'>{tenant.exchange.name}</span>
           <span className='text-z-muted text-[11px] font-medium'>
             Role: <span className='text-z-primary-text font-bold'>{tier}</span>
           </span>

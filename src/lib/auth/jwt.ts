@@ -12,17 +12,13 @@ export interface ZentrixTokenClaims {
   exp?: number;
 }
 
-// Reads the payload without verifying the signature: tokens only come from auth-svc
-// or our httpOnly cookies, and backends verify them on every call.
-export function decodeTokenClaims(token: string | undefined | null): ZentrixTokenClaims | null {
-  const payload = token?.split('.')[1];
-  if (!payload) return null;
+function parseBase64Json(segment: string): Record<string, unknown> | null {
   try {
     let jsonStr: string;
     if (typeof Buffer !== 'undefined') {
-      jsonStr = Buffer.from(payload, 'base64url').toString('utf8');
+      jsonStr = Buffer.from(segment, 'base64url').toString('utf8');
     } else if (typeof atob === 'function') {
-      const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+      const base64 = segment.replace(/-/g, '+').replace(/_/g, '/');
       jsonStr = decodeURIComponent(
         atob(base64)
           .split('')
@@ -32,12 +28,38 @@ export function decodeTokenClaims(token: string | undefined | null): ZentrixToke
     } else {
       return null;
     }
-    const claims = JSON.parse(jsonStr);
-    return claims && typeof claims === 'object' ? claims : null;
+    const parsed = JSON.parse(jsonStr);
+    return parsed && typeof parsed === 'object' ? parsed : null;
   } catch {
     return null;
   }
 }
+
+/**
+ * Validates basic JWT structure (3 dot-separated non-empty segments, valid algorithm header).
+ * Explicitly rejects tokens with alg 'none' or missing headers.
+ */
+export function isValidJwtStructure(token: string): boolean {
+  const parts = token.split('.');
+  if (parts.length !== 3) return false;
+  if (!parts[0] || !parts[1] || !parts[2]) return false;
+
+  const header = parseBase64Json(parts[0]);
+  if (!header || typeof header !== 'object') return false;
+  const alg = typeof header.alg === 'string' ? header.alg.toUpperCase() : '';
+  if (!alg || alg === 'NONE') return false;
+
+  return true;
+}
+
+// Reads the payload without verifying the cryptographic signature: backends verify signature on every call.
+export function decodeTokenClaims(token: string | undefined | null): ZentrixTokenClaims | null {
+  if (!token) return null;
+  const parts = token.split('.');
+  if (parts.length !== 3 || !parts[1]) return null;
+  return parseBase64Json(parts[1]) as ZentrixTokenClaims | null;
+}
+
 export function isTokenExpired(claims: ZentrixTokenClaims | null): boolean {
   if (!claims?.exp) return true;
   return claims.exp <= Math.floor(Date.now() / 1000);
@@ -45,8 +67,10 @@ export function isTokenExpired(claims: ZentrixTokenClaims | null): boolean {
 
 export function isValidToken(token: string | undefined | null): boolean {
   if (!token) return false;
+  if (!isValidJwtStructure(token)) return false;
   const claims = decodeTokenClaims(token);
   if (!claims) return false;
+  if (!claims.sub && claims.user_id == null && !claims.admin_id) return false;
   return !isTokenExpired(claims);
 }
 
