@@ -1,3 +1,4 @@
+import { ACTIVE_TENANT } from '@/config/tenant';
 import type {
   ChartDataPoint,
   ExchangeCard,
@@ -11,48 +12,15 @@ import type {
 
 export const EXCHANGES_CARDS: ExchangeCard[] = [
   {
-    id: 'exness',
-    name: 'Exness',
-    logo: 'E',
-    bgColor: 'from-amber-500/10 to-amber-600/5',
-    accentColor: 'text-amber-500 border-amber-500/30 shadow-amber-500/10',
-    status: 'active',
-    accountsCount: 3,
-    volumeWeekly: '$1,245,600',
-    commissionRate: '45%'
-  },
-  {
-    id: 'hfm',
-    name: 'HFM',
-    logo: 'H',
-    bgColor: 'from-red-500/10 to-red-600/5',
-    accentColor: 'text-red-500 border-red-500/30 shadow-red-500/10',
+    id: ACTIVE_TENANT.code,
+    name: ACTIVE_TENANT.name,
+    logo: ACTIVE_TENANT.name.charAt(0).toUpperCase(),
+    bgColor: 'from-primary/10 to-primary/5',
+    accentColor: 'text-primary border-primary/30 shadow-primary/10',
     status: 'active',
     accountsCount: 1,
-    volumeWeekly: '$420,000',
-    commissionRate: '40%'
-  },
-  {
-    id: 'vantage',
-    name: 'Vantage',
-    logo: 'V',
-    bgColor: 'from-blue-500/10 to-blue-600/5',
-    accentColor: 'text-blue-500 border-blue-500/30 shadow-blue-500/10',
-    status: 'pending',
-    accountsCount: 0,
-    volumeWeekly: '$0',
-    commissionRate: '35%'
-  },
-  {
-    id: 'xm',
-    name: 'XM Global',
-    logo: 'X',
-    bgColor: 'from-emerald-500/10 to-emerald-600/5',
-    accentColor: 'text-emerald-500 border-emerald-500/30 shadow-emerald-500/10',
-    status: 'none',
-    accountsCount: 0,
-    volumeWeekly: '$0',
-    commissionRate: '42%'
+    volumeWeekly: '$1,245,600',
+    commissionRate: '45%'
   }
 ];
 

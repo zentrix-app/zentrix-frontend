@@ -1,68 +1,27 @@
 import { create } from 'zustand';
-import type { NotificationStatus, NotificationAction } from '@/components/ui/notification-card';
+import { persist } from 'zustand/middleware';
 import { ROUTES } from '@/config/routes';
 import type { ViewPersona } from '@/lib/view-persona';
 import { PERSONA_NOTIFICATIONS } from './mock';
+import {
+  type Notification,
+  type NotificationKind,
+  NotificationKindEnum,
+  type KafkaNotificationPayload,
+  type KafkaNotificationTopic,
+  KafkaNotificationTopicEnum,
+  type NotificationChannel,
+  NotificationChannelEnum
+} from './types';
 
-export enum NotificationKindEnum {
-  COMMISSION = 'commission',
-  CLAWBACK = 'clawback',
-  WITHDRAWAL = 'withdrawal',
-  NETWORK = 'network',
-  SYSTEM = 'system'
-}
-export type NotificationKind =
-  | NotificationKindEnum
-  | 'commission'
-  | 'clawback'
-  | 'withdrawal'
-  | 'network'
-  | 'system';
-export const NotificationKind = NotificationKindEnum;
-
-export type Notification = {
-  id: string;
-  title: string;
-  body: string;
-  status: NotificationStatus;
-  createdAt: string;
-  kind?: NotificationKind;
-  href?: string;
-  actions?: NotificationAction[];
+export type {
+  Notification,
+  NotificationKind,
+  KafkaNotificationPayload,
+  KafkaNotificationTopic,
+  NotificationChannel
 };
-
-export enum KafkaNotificationTopicEnum {
-  BROKER_REBATE_EVENTS = 'broker.rebate-events',
-  WITHDRAWALS_REQUESTED = 'withdrawals-requested',
-  WITHDRAWALS_STATUS_UPDATED = 'withdrawals-status-updated',
-  NOTIFICATION_EVENTS = 'notification-events'
-}
-export type KafkaNotificationTopic =
-  | KafkaNotificationTopicEnum
-  | 'broker.rebate-events'
-  | 'withdrawals-requested'
-  | 'withdrawals-status-updated'
-  | 'notification-events';
-export const KafkaNotificationTopic = KafkaNotificationTopicEnum;
-
-export enum NotificationChannelEnum {
-  EMAIL = 'email',
-  TELEGRAM = 'telegram',
-  PUSH = 'push'
-}
-export type NotificationChannel = NotificationChannelEnum | 'email' | 'telegram' | 'push';
-export const NotificationChannel = NotificationChannelEnum;
-
-export type KafkaNotificationPayload = {
-  topic: KafkaNotificationTopic;
-  eventId: string;
-  recipientId: string;
-  title: string;
-  message: string;
-  channel?: NotificationChannel;
-  metadata?: Record<string, unknown>;
-  timestamp?: string;
-};
+export { NotificationKindEnum, KafkaNotificationTopicEnum, NotificationChannelEnum };
 
 type TopicHandler = (
   event: KafkaNotificationPayload,
@@ -146,6 +105,9 @@ export function mapKafkaEventToNotification(
 type NotificationState = {
   notifications: Notification[];
   persona: ViewPersona;
+  readIds: string[];
+  // Syncs remote notifications while preserving persisted read states
+  syncWithRemote: (items: Notification[]) => void;
   // Swaps in the mock feed of the previewed role (UI-only)
   seedPersona: (persona: ViewPersona) => void;
   markAsRead: (id: string) => void;
@@ -157,49 +119,81 @@ type NotificationState = {
 };
 
 export const useNotificationStore = create<NotificationState>()(
-  // To enable persistence across refreshes, uncomment the persist wrapper below:
-  // persist(
-  (set, get) => ({
-    notifications: PERSONA_NOTIFICATIONS.f0,
-    persona: 'f0',
+  persist(
+    (set, get) => ({
+      notifications: PERSONA_NOTIFICATIONS.f0,
+      persona: 'f0',
+      readIds: [],
 
-    seedPersona: (persona) => {
-      if (get().persona === persona) return;
-      set({ persona, notifications: PERSONA_NOTIFICATIONS[persona] });
-    },
-
-    markAsRead: (id) =>
-      set((state) => ({
-        notifications: state.notifications.map((n) =>
-          n.id === id ? { ...n, status: 'read' as const } : n
-        )
-      })),
-
-    markAllAsRead: () =>
-      set((state) => ({
-        notifications: state.notifications.map((n) => ({
+      syncWithRemote: (items) => {
+        const { readIds } = get();
+        const mapped: Notification[] = items.map((n) => ({
           ...n,
-          status: 'read' as const
-        }))
-      })),
+          status: readIds.includes(n.id) ? ('read' as const) : n.status
+        }));
+        set({ notifications: mapped });
+      },
 
-    removeNotification: (id) =>
-      set((state) => ({
-        notifications: state.notifications.filter((n) => n.id !== id)
-      })),
+      seedPersona: (persona) => {
+        if (get().persona === persona && get().notifications.length > 0) return;
+        const { readIds } = get();
+        const fallback = PERSONA_NOTIFICATIONS[persona] || PERSONA_NOTIFICATIONS.f0;
+        const mapped = fallback.map((n) => ({
+          ...n,
+          status: readIds.includes(n.id) ? ('read' as const) : n.status
+        }));
+        set({ persona, notifications: mapped });
+      },
 
-    addNotification: (notification) =>
-      set((state) => ({
-        notifications: [{ ...notification, status: 'unread' as const }, ...state.notifications]
-      })),
+      markAsRead: (id) =>
+        set((state) => {
+          const newReadIds = state.readIds.includes(id) ? state.readIds : [...state.readIds, id];
+          return {
+            readIds: newReadIds,
+            notifications: state.notifications.map((n) =>
+              n.id === id ? { ...n, status: 'read' as const } : n
+            )
+          };
+        }),
 
-    unreadCount: () => get().notifications.filter((n) => n.status === 'unread').length,
-    receiveKafkaEvent: (event) => {
-      const notification = mapKafkaEventToNotification(event);
-      get().addNotification(notification);
+      markAllAsRead: () =>
+        set((state) => {
+          const allIds = state.notifications.map((n) => n.id);
+          const newReadIds = Array.from(new Set([...state.readIds, ...allIds]));
+          return {
+            readIds: newReadIds,
+            notifications: state.notifications.map((n) => ({
+              ...n,
+              status: 'read' as const
+            }))
+          };
+        }),
+
+      removeNotification: (id) =>
+        set((state) => ({
+          notifications: state.notifications.filter((n) => n.id !== id)
+        })),
+
+      addNotification: (notification) =>
+        set((state) => {
+          const { readIds } = get();
+          const status = readIds.includes(notification.id)
+            ? ('read' as const)
+            : ('unread' as const);
+          return {
+            notifications: [{ ...notification, status }, ...state.notifications]
+          };
+        }),
+
+      unreadCount: () => get().notifications.filter((n) => n.status === 'unread').length,
+      receiveKafkaEvent: (event) => {
+        const notification = mapKafkaEventToNotification(event);
+        get().addNotification(notification);
+      }
+    }),
+    {
+      name: 'zentrix-notifications-storage',
+      partialize: (state) => ({ readIds: state.readIds })
     }
-  })
-  //   ,
-  //   { name: 'notifications' }
-  // )
+  )
 );

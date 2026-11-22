@@ -19,6 +19,7 @@ import {
 import { navGroups, type NavItem } from '@/config/nav-config';
 import { ROUTES } from '@/config/routes';
 import { useNotificationStore } from '@/features/notifications/store';
+import { useNotificationsQuery } from '@/features/notifications/queries';
 import { useFilteredNavGroups } from '@/hooks/use-nav';
 import { useAppAuth } from '@/lib/auth';
 import { cn } from '@/lib/utils';
@@ -80,6 +81,7 @@ export default function AppSidebar({ persona }: AppSidebarProps) {
   const unreadCount = useNotificationStore(
     (s) => s.notifications.filter((n) => n.status === 'unread').length
   );
+  useNotificationsQuery(persona);
   const seedPersona = useNotificationStore((s) => s.seedPersona);
   const badgeRef = usePop<HTMLSpanElement>(unreadCount);
   React.useEffect(() => {
@@ -136,17 +138,12 @@ export default function AppSidebar({ persona }: AppSidebarProps) {
   return (
     <aside
       aria-label={t('sidebarLabel')}
-      className='border-z-line-soft bg-z-side flex shrink-0 grow-0 basis-[252px] flex-col gap-[22px] border-r px-4 py-5 max-[900px]:basis-full max-[900px]:border-r-0 max-[900px]:border-b min-[901px]:sticky min-[901px]:top-0 min-[901px]:h-screen min-[901px]:overflow-y-auto'
+      className='border-z-line-soft bg-z-side flex shrink-0 grow-0 basis-[252px] flex-col gap-4 border-r px-4 py-5 max-[900px]:basis-full max-[900px]:border-r-0 max-[900px]:border-b min-[901px]:sticky min-[901px]:top-0 min-[901px]:h-screen min-[901px]:overflow-y-auto'
     >
-      <div className='flex items-center px-1.5'>
+      <div className='flex items-center justify-between px-1.5'>
         <Logo href={ROUTES.DASHBOARD.OVERVIEW} />
-      </div>
-
-      <div className='border-z-line bg-z-sunken text-z-fg flex w-full items-center gap-2.5 rounded-[14px] border px-3 py-2.5 text-left text-[13px]'>
-        <span className='min-w-0 flex-1'>
-          <span className='text-z-muted text-[11px] font-medium'>
-            Role: <span className='text-z-primary-text font-bold'>{tier}</span>
-          </span>
+        <span className='border-z-primary-line bg-z-primary-soft text-z-primary-text inline-flex items-center rounded-lg border px-2 py-0.5 font-mono text-[11px] font-bold tracking-wider'>
+          {tier}
         </span>
       </div>
 
@@ -169,55 +166,62 @@ export default function AppSidebar({ persona }: AppSidebarProps) {
       <span className='flex-1' />
 
       {referral.kind === 'own' && (
-        <div className='border-z-primary-line bg-z-primary-softer rounded-2xl border border-dashed p-3.5 max-[900px]:hidden'>
-          <div className='text-z-muted text-[11px] font-semibold tracking-[0.04em] uppercase'>
-            {t('referral.title')}
-          </div>
-          <div className='mt-1.5 flex items-center justify-between gap-2'>
-            <span className='font-mono text-[16px] font-bold tracking-[0.04em]'>
-              {referral.code}
-            </span>
+        <div className='border-z-primary-line bg-z-primary-softer rounded-xl border border-dashed p-2.5 max-[900px]:hidden'>
+          <div className='flex items-center justify-between gap-2'>
+            <div className='min-w-0'>
+              <div className='text-z-muted text-[10px] font-semibold tracking-[0.04em] uppercase'>
+                {t('referral.title')}
+              </div>
+              <div className='font-mono text-[14px] font-bold tracking-[0.04em] text-z-fg'>
+                {referral.code}
+              </div>
+            </div>
             <ZButton
               variant='soft'
               size='sm'
+              className='h-7 px-2.5 text-xs'
               aria-label={t('referral.copyAria')}
               onClick={copyReferral}
             >
-              <Icons.zCopy size={14} /> {t('referral.copy')}
+              <Icons.zCopy size={13} /> {t('referral.copy')}
             </ZButton>
           </div>
-          <div className='text-z-muted mt-1.5 text-[11px]'>
+          <div className='text-z-muted mt-1 truncate text-[10.5px]'>
             {referral.audience === 'f1' ? t('referral.hintF1') : t('referral.hintF2')}
           </div>
         </div>
       )}
 
       {referral.kind === 'linked' && (
-        <div className='border-z-line bg-z-sunken rounded-2xl border p-3.5 max-[900px]:hidden'>
-          <div className='text-z-muted text-[11px] font-semibold tracking-[0.04em] uppercase'>
-            {t('agent.linkedTitle')}
+        <div className='border-z-line bg-z-sunken rounded-xl border p-2.5 max-[900px]:hidden'>
+          <div className='flex items-center justify-between gap-2'>
+            <div className='min-w-0'>
+              <div className='text-z-muted text-[10px] font-semibold tracking-[0.04em] uppercase'>
+                {t('agent.linkedTitle')}
+              </div>
+              <div className='font-mono text-[14px] font-bold tracking-[0.04em] text-z-fg'>
+                {referral.code}
+              </div>
+            </div>
+            <Icons.zShieldCheck size={18} className='text-z-up shrink-0' />
           </div>
-          <div className='mt-1.5 flex items-center justify-between gap-2'>
-            <span className='font-mono text-[16px] font-bold tracking-[0.04em]'>
-              {referral.code}
-            </span>
-            <Icons.zShieldCheck size={16} className='text-z-up' />
-          </div>
-          <div className='text-z-muted mt-1.5 text-[11px]'>
+          <div className='text-z-muted mt-1 text-[10.5px]'>
             {t('agent.linkedSince', { since: referral.since })}
           </div>
         </div>
       )}
 
       {referral.kind === 'unlinked' && (
-        <div className='border-z-warn bg-z-warn-soft rounded-2xl border border-dashed p-3.5 max-[900px]:hidden'>
-          <div className='text-z-warn-text text-[11px] font-semibold tracking-[0.04em] uppercase'>
-            {t('agent.unlinkedTitle')}
+        <div className='border-z-warn bg-z-warn-soft rounded-xl border border-dashed p-2.5 max-[900px]:hidden'>
+          <div className='flex items-center justify-between gap-2'>
+            <div className='text-z-warn-text text-[10px] font-semibold tracking-[0.04em] uppercase'>
+              {t('agent.unlinkedTitle')}
+            </div>
           </div>
-          <div className='text-z-text2 mt-1.5 text-[11px]'>{t('agent.unlinkedHint')}</div>
-          <ZButton asChild variant='soft' size='sm' className='mt-2.5 w-full'>
+          <div className='text-z-text2 mt-1 text-[10.5px]'>{t('agent.unlinkedHint')}</div>
+          <ZButton asChild variant='soft' size='sm' className='mt-2 h-7 w-full text-xs'>
             <Link href={`${ROUTES.DASHBOARD.OVERVIEW}#link-agent`}>
-              <Icons.zLink size={14} /> {t('agent.unlinkedCta')}
+              <Icons.zLink size={13} /> {t('agent.unlinkedCta')}
             </Link>
           </ZButton>
         </div>

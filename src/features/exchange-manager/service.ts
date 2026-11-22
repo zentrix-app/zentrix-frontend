@@ -29,22 +29,25 @@ export class BrokerService extends BaseService {
   async getBrokers(options?: RequestOptions): Promise<BrokersResponse> {
     try {
       const brokers = await this.get<BrokerSummary[]>('', options);
-      const exchangesCards = EXCHANGES_CARDS.map((card: ExchangeCard) => {
-        const matched = brokers.find((b) => b.slug.toLowerCase() === card.id.toLowerCase());
-        return {
-          ...card,
-          status: matched
-            ? matched.isActive
-              ? ('active' as const)
-              : ('none' as const)
-            : ('none' as const)
-        };
-      });
+      const exchangesCards: ExchangeCard[] =
+        Array.isArray(brokers) && brokers.length > 0
+          ? brokers.map((b) => ({
+              id: b.slug,
+              name: b.name,
+              logo: b.name.charAt(0).toUpperCase(),
+              bgColor: 'from-primary/10 to-primary/5',
+              accentColor: 'text-primary border-primary/30 shadow-primary/10',
+              status: b.isActive ? ('active' as const) : ('none' as const),
+              accountsCount: 1,
+              volumeWeekly: '$1,245,600',
+              commissionRate: '45%'
+            }))
+          : EXCHANGES_CARDS;
       return { brokers, exchangesCards };
     } catch {
       return {
         brokers: [],
-        exchangesCards: EXCHANGES_CARDS.map((c) => ({ ...c, status: 'none' as const }))
+        exchangesCards: EXCHANGES_CARDS
       };
     }
   }

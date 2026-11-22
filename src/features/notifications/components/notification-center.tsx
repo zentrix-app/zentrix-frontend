@@ -8,6 +8,7 @@ import { Icons } from '@/components/icons';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ROUTES } from '@/config/routes';
 import { useNotificationStore } from '../store';
+import { useNotificationsQuery } from '../queries';
 import { NotificationRow } from './notification-row';
 
 const MAX_VISIBLE = 5;
@@ -25,6 +26,7 @@ export function NotificationCenter({
   align = 'end'
 }: NotificationCenterProps = {}) {
   const t = useTranslations('notifications');
+  useNotificationsQuery();
   const { notifications, markAsRead, markAllAsRead, unreadCount } = useNotificationStore();
   const [open, setOpen] = React.useState(false);
   const count = unreadCount();

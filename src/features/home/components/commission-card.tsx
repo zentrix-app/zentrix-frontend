@@ -32,7 +32,7 @@ export function CommissionCard({
   const heading = title ?? t('commission.title');
 
   return (
-    <ZCard span={8} tint aria-label={heading} className='min-h-[394px]'>
+    <ZCard span={8} tint aria-label={heading} className='min-h-[394px] overflow-hidden'>
       <ZCardBody className='p-6'>
         <div className='flex flex-wrap items-start justify-between gap-4'>
           <div>

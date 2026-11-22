@@ -1,0 +1,39 @@
+{
+  "$schema": "https://unpkg.com/knip@5/overview/schema.json",
+  "next": {
+    "entry": [
+      "next.config.ts",
+      "open-next.config.ts",
+      "src/app/**/{page,layout,loading,error,not-found,global-error,route,default}.{ts,tsx}",
+      "src/proxy.ts",
+      "src/i18n/request.ts"
+    ]
+  },
+  "project": [
+    "src/**/*.{ts,tsx}",
+    "scripts/**/*.ts",
+    "tests/**/*.{ts,tsx}"
+  ],
+  "entry": [
+    "scripts/**/*.ts",
+    "tests/**/*.{ts,tsx}",
+    "src/features/*/index.ts",
+    "src/features/*/constants.ts"
+  ],
+  "ignoreDependencies": [
+    "tailwindcss",
+    "tw-animate-css"
+  ],
+  "rules": {
+    "files": "error",
+    "dependencies": "error",
+    "devDependencies": "error",
+    "unlisted": "error",
+    "exports": "off",
+    "types": "off",
+    "nsExports": "off",
+    "nsTypes": "off",
+    "duplicates": "off",
+    "enumMembers": "off"
+  }
+}

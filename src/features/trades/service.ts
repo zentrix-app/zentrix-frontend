@@ -8,6 +8,7 @@ import type {
 } from './types';
 import type { ViewPersona } from '@/lib/view-persona';
 import { SHELL_PERSONAS } from '@/components/layout/portal-shell-mock';
+import { ACTIVE_TENANT } from '@/config/tenant';
 
 export class TradesService extends BaseService {
   constructor() {
@@ -41,8 +42,8 @@ export class TradesService extends BaseService {
       symbol: raw.symbol,
       volume: Number(raw.volume) || 0,
       mt5Account: raw.mt5Account || 'MT5-882190',
-      broker: raw.broker || 'Exness',
-      brokerUrl: raw.brokerUrl || 'https://www.exness.com',
+      broker: raw.broker || ACTIVE_TENANT.name,
+      brokerUrl: raw.brokerUrl || '',
       currency: raw.currency || 'USD',
       status: raw.status || 'settled',
       closedAt: raw.closedAt,

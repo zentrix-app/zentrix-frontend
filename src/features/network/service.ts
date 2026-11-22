@@ -159,8 +159,8 @@ export class NetworkService extends BaseService {
             name: f2.user_name || `Trader ${tIdx + 1}`,
             initials: getInitials(f2.user_name || 'TR'),
             tone: (((tIdx + 2) % 5) + 1) as NetworkAvatarTone,
-            lots: 0,
-            received: 0,
+            lots: Number(f2.total_lots) || 0,
+            received: Number(f2.total_commission) || 0,
             isNew: false,
             tradeId: `tr-${f2.id.slice(0, 6)}`,
             email: f2.user_email || `${f2.id.slice(0, 8)}@trader.local`,
@@ -168,6 +168,8 @@ export class NetworkService extends BaseService {
           }));
 
           const name = f1.user_name || `Agent F1 (${idx + 1})`;
+          const f1Lots = Number(f1.total_lots) || traders.reduce((acc, t) => acc + t.lots, 0);
+          const f1Received = Number(f1.total_commission) || 0;
           return {
             id: f1.id,
             name,
@@ -177,11 +179,11 @@ export class NetworkService extends BaseService {
             code: f1.referral_code || `REF-${f1.id.slice(0, 6).toUpperCase()}`,
             email: f1.user_email || `${f1.id.slice(0, 8)}@agent.local`,
             joinedAt: (f1.created_at || new Date().toISOString()).slice(0, 10),
-            lots: 0,
+            lots: f1Lots,
             r1: currentR1,
             draftR1: currentR1,
-            branchPaid: 0,
-            agentReceived: 0,
+            branchPaid: f1Received,
+            agentReceived: f1Received,
             youKeep: 0,
             r2: currentR2,
             traderCount: traders.length,
