@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { notificationService } from './service';
 import { useNotificationStore } from './store';
 import type { NotificationsResponse } from './types';
@@ -33,5 +33,35 @@ export function useNotificationsQuery(persona: ViewPersona = 'f0') {
     },
     staleTime: 30_000,
     refetchOnWindowFocus: true
+  });
+}
+
+export function useMarkAsReadMutation() {
+  const queryClient = useQueryClient();
+  const markAsRead = useNotificationStore((s) => s.markAsRead);
+
+  return useMutation({
+    mutationFn: async (id: string) => {
+      markAsRead(id);
+      return notificationService.markAsRead(id);
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: notificationKeys.all });
+    }
+  });
+}
+
+export function useMarkAllAsReadMutation() {
+  const queryClient = useQueryClient();
+  const markAllAsRead = useNotificationStore((s) => s.markAllAsRead);
+
+  return useMutation({
+    mutationFn: async () => {
+      markAllAsRead();
+      return notificationService.markAllAsRead();
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: notificationKeys.all });
+    }
   });
 }

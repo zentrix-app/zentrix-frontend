@@ -73,6 +73,7 @@ export type WithdrawalStatus =
 export const WithdrawalStatus = WithdrawalStatusEnum;
 
 export interface WithdrawalRecord {
+  id: string;
   code: string;
   createdAt: string;
   amount: number;

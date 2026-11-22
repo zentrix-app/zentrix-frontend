@@ -26,3 +26,17 @@ export function presetAmount(available: number, percent: number): number {
 export function formatBalance(value: number): string {
   return value < 0 ? formatSigned(value) : formatAmount(value);
 }
+
+/**
+ * Format withdrawal code with unique identification.
+ * Handles UUIDs (takes distinguishing suffix) or arbitrary ID strings.
+ */
+export function formatWithdrawalCode(id: string): string {
+  if (!id) return '#WD-00000000';
+  const parts = id.split('-');
+  if (parts.length > 1) {
+    const last = parts[parts.length - 1];
+    return `#WD-${last.slice(-8).toUpperCase()}`;
+  }
+  return `#WD-${id.slice(-8).toUpperCase()}`;
+}

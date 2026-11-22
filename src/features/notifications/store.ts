@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware';
 import { ROUTES } from '@/config/routes';
 import type { ViewPersona } from '@/lib/view-persona';
 import { PERSONA_NOTIFICATIONS } from './mock';
+import { notificationService } from './service';
 import {
   type Notification,
   type NotificationKind,
@@ -145,7 +146,7 @@ export const useNotificationStore = create<NotificationState>()(
         set({ persona, notifications: mapped });
       },
 
-      markAsRead: (id) =>
+      markAsRead: (id) => {
         set((state) => {
           const newReadIds = state.readIds.includes(id) ? state.readIds : [...state.readIds, id];
           return {
@@ -154,9 +155,11 @@ export const useNotificationStore = create<NotificationState>()(
               n.id === id ? { ...n, status: 'read' as const } : n
             )
           };
-        }),
+        });
+        void notificationService.markAsRead(id);
+      },
 
-      markAllAsRead: () =>
+      markAllAsRead: () => {
         set((state) => {
           const allIds = state.notifications.map((n) => n.id);
           const newReadIds = Array.from(new Set([...state.readIds, ...allIds]));
@@ -167,7 +170,9 @@ export const useNotificationStore = create<NotificationState>()(
               status: 'read' as const
             }))
           };
-        }),
+        });
+        void notificationService.markAllAsRead();
+      },
 
       removeNotification: (id) =>
         set((state) => ({

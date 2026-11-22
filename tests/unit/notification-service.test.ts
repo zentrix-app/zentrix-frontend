@@ -4,18 +4,31 @@ import { useNotificationStore } from '@/features/notifications/store';
 
 describe('Notification Service & Store Integration', () => {
   const origFetch = globalThis.fetch;
+  let fetchCalls: { url: string; method: string }[] = [];
 
   beforeEach(() => {
-    (globalThis as any).fetch = mock(async (url: string | URL | Request) => {
+    fetchCalls = [];
+    (globalThis as any).fetch = mock(async (url: string | URL | Request, init?: RequestInit) => {
       const urlStr = url.toString();
+      const method = init?.method || 'GET';
+      fetchCalls.push({ url: urlStr, method });
       if (urlStr.includes('/api/notifications')) {
+        if (method === 'PATCH' || method === 'POST') {
+          return new Response(
+            JSON.stringify({
+              success: true,
+              data: { status: 'READ' }
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          );
+        }
         return new Response(
           JSON.stringify({
             success: true,
             data: {
               notifications: [
                 {
-                  id: 'test-n-1',
+                  id: '00000000-0000-0000-0000-000000000001',
                   title: 'Hoa hồng mới nhận được',
                   body: 'Bạn vừa nhận được $100.00',
                   status: 'unread',
@@ -30,7 +43,7 @@ describe('Notification Service & Store Integration', () => {
           { status: 200, headers: { 'Content-Type': 'application/json' } }
         );
       }
-      return origFetch(url);
+      return origFetch(url, init);
     });
   });
 
@@ -43,6 +56,29 @@ describe('Notification Service & Store Integration', () => {
     expect(res.notifications).toBeDefined();
     expect(res.notifications.length).toBe(1);
     expect(res.notifications[0].title).toBe('Hoa hồng mới nhận được');
+  });
+
+  it('dispatches markAsRead to backend for valid UUIDs', async () => {
+    const success = await notificationService.markAsRead('00000000-0000-0000-0000-000000000001');
+    expect(success).toBe(true);
+    const patchCall = fetchCalls.find((c) => c.method === 'PATCH');
+    expect(patchCall).toBeDefined();
+    expect(patchCall?.url).toContain('/00000000-0000-0000-0000-000000000001/read');
+  });
+
+  it('handles non-UUID notification ids gracefully without network call', async () => {
+    const success = await notificationService.markAsRead('wd-12345');
+    expect(success).toBe(true);
+    const patchCall = fetchCalls.find((c) => c.method === 'PATCH');
+    expect(patchCall).toBeUndefined();
+  });
+
+  it('dispatches markAllAsRead to backend', async () => {
+    const success = await notificationService.markAllAsRead();
+    expect(success).toBe(true);
+    const postCall = fetchCalls.find((c) => c.method === 'POST');
+    expect(postCall).toBeDefined();
+    expect(postCall?.url).toContain('/read-all');
   });
 
   it('synchronizes remote notifications and remembers read state', () => {

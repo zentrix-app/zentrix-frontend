@@ -117,3 +117,36 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     unreadCount: notifications.filter((n) => n.status === 'unread').length
   });
 }
+
+export async function POST(req: NextRequest): Promise<NextResponse> {
+  const authHeader = req.headers.get('authorization');
+  const token =
+    req.cookies.get(AUTH_COOKIES.ACCESS_TOKEN)?.value ||
+    (authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : undefined);
+
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json'
+  };
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+
+  const notifUrl = SERVICE_CONFIGS.NOTIFICATION.baseUrl;
+  try {
+    const res = await fetch(`${notifUrl}/api/v1/notifications/read-all`, {
+      method: 'POST',
+      headers,
+      signal: AbortSignal.timeout(3000)
+    });
+    if (!res.ok) {
+      return NextResponse.json(
+        { success: false, message: 'Failed to mark notifications read' },
+        { status: res.status }
+      );
+    }
+    const data = await res.json().catch(() => ({}));
+    return successResponse(data);
+  } catch {
+    return successResponse({ status: 'READ' });
+  }
+}
