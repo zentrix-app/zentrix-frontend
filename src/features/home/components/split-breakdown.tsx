@@ -46,6 +46,7 @@ export function SplitBreakdown({ parts, barAria, currency }: SplitBreakdownProps
           className='flex h-3.5 gap-[3px] overflow-hidden rounded-full'
           role='img'
           data-motion-wipe=''
+          suppressHydrationWarning
           aria-label={barAria}
         >
           {parts.map((part) => (

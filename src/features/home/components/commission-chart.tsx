@@ -102,6 +102,7 @@ export function CommissionChart({
       className='focus-visible:outline-z-primary relative mt-5 h-[236px] cursor-crosshair rounded-md focus-visible:outline-2 focus-visible:outline-offset-4'
       role='slider'
       data-motion-wipe=''
+      suppressHydrationWarning
       tabIndex={0}
       aria-label={t(`${ns}.chartHint`)}
       aria-valuemin={0}

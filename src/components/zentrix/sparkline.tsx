@@ -11,6 +11,7 @@ export function ZSparkline({ values, width = 96, height = 32 }: ZSparklineProps)
   return (
     <svg
       data-motion-wipe=''
+      suppressHydrationWarning
       viewBox='0 0 100 32'
       preserveAspectRatio='none'
       width={width}
