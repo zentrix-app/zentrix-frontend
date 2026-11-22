@@ -16,65 +16,46 @@ Zentrix is engineered as a **White-Label, Multi-Tenant Platform** where each bro
 
 ---
 
-## 🛠️ Multi-Tenant CLI & Configuration Guide
+## 🛠️ Dynamic White-Label & Multi-Tenant Architecture
 
-Each exchange/tenant is defined in `src/tenants/<tenant_id>/`:
+The system operates from a **single dynamic source of truth**:
+- **Default (Unassigned):** Completely defaults to **Zentrix** brand, logo, and theme tokens.
+- **Dynamic Exchange Mode:** Can dynamically follow any trading partner/exchange by supplying environment variables during build or deployment, with zero static record mapping required.
 
-```text
-src/tenants/
-├── default/                 # Fallback / default tenant
-│   ├── config.ts            # Brand, exchange, metadata config
-│   ├── theme.css            # OKLCH color variables
-│   └── assets/              # Logos and icons
-├── binance/                 # Binance partner config
-│   ├── config.ts
-│   ├── theme.css
-│   └── assets/
-└── okx/                     # OKX partner config
-    ├── config.ts
-    ├── theme.css
-    └── assets/
-```
+### 1. View Active Dynamic Configuration
 
-### 1. View Configured Tenants
-
-To list all active tenants and their configuration status:
+To inspect the current active tenant and exchange status:
 
 ```bash
 bun run tenant:list
 ```
 
-### 2. Create a New Tenant
+### 2. Configure an Exchange Instance
 
-To scaffold a new tenant template (e.g., `bybit`):
+To configure the portal for an exchange (e.g. `bybit`, `binance`, `okx`), configure the environment variables in `.env.local` or your deployment platform:
 
-```bash
-bun run tenant:create bybit
+```env
+# Exchange identifier & names
+NEXT_PUBLIC_APP_TENANT="bybit"
+NEXT_PUBLIC_EXCHANGE_NAME="Bybit"
+NEXT_PUBLIC_APP_NAME="Zentrix Bybit"
+
+# Brand theme accent (Hex or OKLCH format)
+NEXT_PUBLIC_PRIMARY_COLOR="#00FF7F"
 ```
 
-This automatically generates:
+#### Core OKLCH Tokens (`theme` property)
 
-- `src/tenants/bybit/config.ts` (Typed schema)
-- `src/tenants/bybit/theme.css` (Color variables)
-- `src/tenants/bybit/assets/` (Asset directory)
+The theme accent dynamically injects into the root CSS variables:
 
-#### Core OKLCH Tokens (`theme.css`)
-
-Every tenant defines design tokens in `theme.css` using the `oklch(L C H)` color format for both light (`:root`) and dark (`.dark`) modes:
-
-| CSS Variable                   | Role / Usage                                                                  |
-| :----------------------------- | :---------------------------------------------------------------------------- |
-| `--primary`                    | Main brand accent color for primary buttons, active tabs, highlighted borders |
-| `--primary-foreground`         | High-contrast text/icon color layered over `--primary`                        |
-| `--ring`                       | Focus ring color for inputs, dropdowns, and interactive elements              |
-| `--sidebar-primary`            | Accent color for active navigation items in the sidebar                       |
-| `--sidebar-primary-foreground` | Text and icon color for active sidebar items                                  |
-
-After creating, register the tenant in `src/config/current-tenant.ts` under `TENANTS_MAP`.
+| Token Property      | Role / Usage                                                                  |
+| :------------------ | :---------------------------------------------------------------------------- |
+| `primaryColor`      | Main brand accent color for primary buttons, active tabs, highlighted borders |
+| `primaryForeground` | High-contrast text/icon color layered over `--primary`                        |
 
 ### 3. Validate Tenant Configurations
 
-To verify that all tenant configurations satisfy the TypeScript schema:
+To verify that the default and resolved configurations satisfy the TypeScript schema:
 
 ```bash
 bun run tenant:validate
@@ -145,9 +126,9 @@ The application uses an **Auth Abstraction Layer** at `src/lib/auth/`:
 | `APP_TENANT=<id> bun run dev`   | Start dev server for a specific tenant                   |
 | `bun run build`                 | Build Next.js production bundle                          |
 | `APP_TENANT=<id> bun run build` | Build standalone production bundle for a specific tenant |
-| `bun run tenant:list`           | List all registered tenants                              |
-| `bun run tenant:create <id>`    | Scaffold a new tenant folder with template files         |
-| `bun run tenant:validate`       | Validate all tenant schemas                              |
+| `bun run tenant:list`           | Show active dynamic tenant and exchange status           |
+| `bun run tenant:create <id>`    | Show configuration help for an exchange                  |
+| `bun run tenant:validate`       | Validate tenant schema configurations                    |
 | `bun test`                      | Run unit tests suite (124+ unit tests)                   |
 | `bun run typecheck`             | Run TypeScript compiler type checking                    |
 | `bun run lint`                  | Run oxlint code linter                                   |

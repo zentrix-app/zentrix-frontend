@@ -1,11 +1,18 @@
 import type { NextConfig } from 'next';
-import { withSentryConfig } from '@sentry/nextjs';
 import createNextIntlPlugin from 'next-intl/plugin';
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
+const defaultDevOrigins = ['localhost', '127.0.0.1'];
+const envDevOrigins = process.env.ALLOWED_DEV_ORIGINS
+  ? process.env.ALLOWED_DEV_ORIGINS.split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+  : [];
+const allowedDevOrigins = Array.from(new Set([...defaultDevOrigins, ...envDevOrigins]));
+
 const baseConfig: NextConfig = {
-  allowedDevOrigins: ['100.74.26.81', '163.61.182.41', 'localhost', '127.0.0.1'],
+  allowedDevOrigins,
   output: process.env.BUILD_STANDALONE === 'true' ? 'standalone' : undefined,
   images: {
     remotePatterns: [
@@ -20,7 +27,23 @@ const baseConfig: NextConfig = {
     removeConsole: process.env.NODE_ENV === 'production'
   },
   async headers() {
+    const contentSecurityPolicy = [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob: https://api.slingacademy.com",
+      "font-src 'self' data:",
+      "connect-src 'self' ws: wss: http: https:",
+      "frame-ancestors 'none'",
+      "base-uri 'self'",
+      "form-action 'self'"
+    ].join('; ');
+
     const securityHeaders = [
+      {
+        key: 'Content-Security-Policy',
+        value: contentSecurityPolicy
+      },
       {
         key: 'X-Frame-Options',
         value: 'DENY'
@@ -36,6 +59,18 @@ const baseConfig: NextConfig = {
       {
         key: 'Permissions-Policy',
         value: 'camera=(), microphone=(), geolocation=()'
+      },
+      {
+        key: 'Cross-Origin-Opener-Policy',
+        value: 'same-origin'
+      },
+      {
+        key: 'Cross-Origin-Resource-Policy',
+        value: 'same-origin'
+      },
+      {
+        key: 'X-DNS-Prefetch-Control',
+        value: 'on'
       }
     ];
 
@@ -77,31 +112,7 @@ const baseConfig: NextConfig = {
   }
 };
 
-let configWithPlugins = baseConfig;
-
-if (!process.env.NEXT_PUBLIC_SENTRY_DISABLED) {
-  configWithPlugins = withSentryConfig(configWithPlugins, {
-    org: process.env.NEXT_PUBLIC_SENTRY_ORG,
-    project: process.env.NEXT_PUBLIC_SENTRY_PROJECT,
-    silent: !process.env.CI,
-    widenClientFileUpload: true,
-    tunnelRoute: '/monitoring',
-    telemetry: false,
-    webpack: {
-      reactComponentAnnotation: {
-        enabled: true
-      },
-      treeshake: {
-        removeDebugLogging: true
-      }
-    },
-    sourcemaps: {
-      disable: !process.env.NEXT_PUBLIC_SENTRY_ORG || !process.env.NEXT_PUBLIC_SENTRY_PROJECT
-    }
-  });
-}
-
-const nextConfig = withNextIntl(configWithPlugins);
+const nextConfig = withNextIntl(baseConfig);
 export default nextConfig;
 
 import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';

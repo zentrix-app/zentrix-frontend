@@ -125,7 +125,7 @@ function FieldError({ className, ...props }: React.ComponentProps<'p'>) {
     <DefaultFieldError
       data-slot='form-message'
       id={formMessageId}
-      className={cn('text-destructive text-sm', className)}
+      className={cn('text-destructive mt-1.5 text-sm', className)}
       {...props}
       errors={errors}
     />
@@ -156,7 +156,7 @@ function FormErrors({ className, ...props }: React.ComponentProps<'div'>) {
           <div
             role='alert'
             className={cn(
-              'bg-destructive/10 text-destructive rounded-md border p-3 text-sm',
+              'bg-destructive/10 text-destructive mb-4 rounded-md border p-3 text-sm',
               className
             )}
             {...props}

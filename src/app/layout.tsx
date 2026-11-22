@@ -1,8 +1,7 @@
 import Providers from '@/components/layout/providers';
 import { Toaster } from '@/components/ui/sonner';
 import { fontVariables } from '@/components/themes/font.config';
-import { DEFAULT_THEME, THEMES } from '@/components/themes/theme.config';
-import ThemeProvider from '@/components/themes/theme-provider';
+import { getCurrentTenant } from '@/config/current-tenant';
 import { PwaRegistration } from '@/components/pwa/pwa-registration';
 import { cn } from '@/lib/utils';
 import type { Metadata, Viewport } from 'next';
@@ -13,11 +12,6 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import { COOKIE_NAME, defaultLocale, Locale, locales } from '@/i18n/config';
 import '../styles/globals.css';
-
-const META_THEME_COLORS = {
-  light: '#ffffff',
-  dark: '#09090b'
-};
 
 export const metadata: Metadata = {
   title: {
@@ -41,57 +35,84 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: META_THEME_COLORS.light
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f8fafc' },
+    { media: '(prefers-color-scheme: dark)', color: '#0a1117' }
+  ],
+  viewportFit: 'cover'
 };
+
+const SAFE_COLOR_REGEX =
+  /^(?:#(?:[0-9a-fA-F]{3,4}){1,2}|(?:rgb|hsl)a?\(\s*[\d.%\s,/+-]+\s*\)|var\(--[\w-]+\))$/;
+
+function sanitizeCssColor(color: string | undefined | null): string | null {
+  if (!color || typeof color !== 'string') return null;
+  const trimmed = color.trim();
+  return SAFE_COLOR_REGEX.test(trimmed) ? trimmed : null;
+}
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const cookieStore = await cookies();
-  const activeThemeValue = cookieStore.get('active_theme')?.value;
-  const isValidTheme = THEMES.some((t) => t.value === activeThemeValue);
-  const themeToApply = isValidTheme ? activeThemeValue! : DEFAULT_THEME;
+  const currentTenant = getCurrentTenant();
+  const primaryColor = sanitizeCssColor(currentTenant.theme?.primaryColor);
+  const primaryForeground = sanitizeCssColor(currentTenant.theme?.primaryForeground);
 
   const localeCookie = cookieStore.get(COOKIE_NAME)?.value as Locale | undefined;
   const locale = localeCookie && locales.includes(localeCookie) ? localeCookie : defaultLocale;
   const messages = await getMessages();
 
   return (
-    <html lang={locale} suppressHydrationWarning data-theme={themeToApply}>
+    <html lang={locale} className='bg-background text-foreground' suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
             __html: `
               try {
-                // Set meta theme color
-                if (localStorage.theme === 'dark' || ((!('theme' in localStorage) || localStorage.theme === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '${META_THEME_COLORS.dark}')
-                }
-              } catch (_) {}
+                var theme = localStorage.getItem('zentrix-theme');
+                var isLight = theme === 'light';
+                document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
+                document.documentElement.style.colorScheme = isLight ? 'light' : 'dark';
+                var meta = document.querySelector('meta[name="theme-color"]:not([media])') || document.querySelector('meta[name="theme-color"]');
+                if (meta) meta.setAttribute('content', isLight ? '#f8fafc' : '#0a1117');
+              } catch (e) {}
             `
           }}
         />
+        {primaryColor && (
+          <style
+            dangerouslySetInnerHTML={{
+              __html: `
+                :root {
+                  --primary: ${primaryColor};
+                  --ring: ${primaryColor};
+                  --sidebar-primary: ${primaryColor};
+                  --sidebar-ring: ${primaryColor};
+                  --z-primary: ${primaryColor};
+                  ${
+                    primaryForeground
+                      ? `--primary-foreground: ${primaryForeground}; --sidebar-primary-foreground: ${primaryForeground};`
+                      : ''
+                  }
+                }
+              `
+            }}
+          />
+        )}
       </head>
       <body
         className={cn(
-          'bg-background overflow-x-hidden overscroll-none font-sans antialiased',
+          'bg-background min-h-dvh overflow-x-hidden overscroll-none font-sans antialiased',
           fontVariables
         )}
       >
         <NextTopLoader color='var(--primary)' showSpinner={false} />
         <NextIntlClientProvider locale={locale} messages={messages}>
           <NuqsAdapter>
-            <ThemeProvider
-              attribute='class'
-              defaultTheme='dark'
-              enableSystem
-              disableTransitionOnChange
-              enableColorScheme
-            >
-              <Providers activeThemeValue={themeToApply}>
-                <PwaRegistration />
-                <Toaster />
-                {children}
-              </Providers>
-            </ThemeProvider>
+            <Providers>
+              <PwaRegistration />
+              <Toaster />
+              {children}
+            </Providers>
           </NuqsAdapter>
         </NextIntlClientProvider>
       </body>

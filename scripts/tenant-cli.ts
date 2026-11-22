@@ -1,114 +1,75 @@
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { resolve, join } from 'node:path';
-import { TENANTS_MAP } from '../src/config/current-tenant';
+import {
+  getCurrentTenant,
+  resolveTenantConfig,
+  DEFAULT_TENANT_CONFIG,
+  TENANT_REGISTRY
+} from '../src/config/current-tenant';
 import { isTenantConfig } from '../src/types/tenant';
 
 const command = process.argv[2];
 const argTenant = process.argv[3];
 
-const ROOT_DIR = resolve(__dirname, '..');
-const TENANTS_DIR = join(ROOT_DIR, 'src', 'tenants');
-
 function listTenants() {
-  console.log('\n📦 Registered Tenants:');
+  const current = getCurrentTenant();
+  console.log('\n📦 Dynamic Active Tenant Status:');
   console.log('---------------------------------------------------------');
-  console.log('| ID         | Name                 | Exchange  | Provider |');
+  console.log('| Mode       | Brand Name           | Exchange  | Primary Color |');
+  console.log('---------------------------------------------------------');
+  console.log(
+    `| ${current.id.padEnd(10)} | ${current.brand.name.padEnd(20)} | ${current.exchange.name.padEnd(9)} | ${(current.theme?.primaryColor || 'default').padEnd(13)} |`
+  );
   console.log('---------------------------------------------------------');
 
-  for (const [id, config] of Object.entries(TENANTS_MAP)) {
+  console.log('\n📚 Pre-configured Tenants in Registry:');
+  console.log('--------------------------------------------------------------------------');
+  console.log('| ID         | Brand Name           | Exchange  | Currency | Chart Color |');
+  console.log('--------------------------------------------------------------------------');
+  for (const [id, config] of TENANT_REGISTRY.entries()) {
     console.log(
-      `| ${id.padEnd(10)} | ${config.brand.name.padEnd(20)} | ${config.exchange.name.padEnd(9)} | ${config.auth.provider.padEnd(8)} |`
+      `| ${id.padEnd(10)} | ${config.brand.name.padEnd(20)} | ${config.exchange.name.padEnd(9)} | ${config.exchange.defaultCurrency.padEnd(8)} | ${(config.exchange.chartColor || '-').padEnd(11)} |`
     );
   }
+  console.log('--------------------------------------------------------------------------');
+  console.log('💡 Note: Set NEXT_PUBLIC_APP_TENANT=<id> to activate any registered tenant.\n');
+}
+
+function showConfigHelp(tenantId?: string) {
+  const id = (tenantId || 'bybit').toLowerCase().trim();
+  console.log(`\n✨ How to configure a dynamic exchange (${id}):`);
+  console.log('---------------------------------------------------------');
+  console.log('In your .env.local or deployment environment:');
+  console.log(`  NEXT_PUBLIC_APP_TENANT="${id}"`);
+  console.log(`  NEXT_PUBLIC_EXCHANGE_NAME="${id.charAt(0).toUpperCase() + id.slice(1)}"`);
+  console.log(`  NEXT_PUBLIC_PRIMARY_COLOR="oklch(0.65 0.15 150)"`);
   console.log('---------------------------------------------------------\n');
 }
 
-function createTenant(tenantId: string) {
-  if (!tenantId) {
-    console.error('❌ Please provide a tenant ID. Example: bun run tenant:create bybit');
-    process.exit(1);
-  }
-
-  const id = tenantId.toLowerCase().trim();
-  const targetDir = join(TENANTS_DIR, id);
-
-  if (existsSync(targetDir)) {
-    console.error(`❌ Tenant "${id}" already exists at ${targetDir}`);
-    process.exit(1);
-  }
-
-  mkdirSync(join(targetDir, 'assets'), { recursive: true });
-
-  // 1. Create config.ts
-  const configTemplate = `import { TenantConfig } from '@/types/tenant';
-
-export const ${id}Config: TenantConfig = {
-  id: '${id}',
-  brand: {
-    name: 'Zentrix ${id.toUpperCase()}',
-    tagline: '${id.toUpperCase()} Rebate & Commission System',
-    logo: {
-      light: '/tenants/${id}/logo.svg',
-      dark: '/tenants/${id}/logo-dark.svg',
-      alt: '${id.toUpperCase()} Logo',
-      width: 120,
-      height: 32
-    },
-    favicon: '/tenants/${id}/favicon.ico',
-    meta: {
-      title: 'Zentrix | ${id.toUpperCase()} Portal',
-      description: 'Official ${id.toUpperCase()} Partner Portal'
-    }
-  },
-  exchange: {
-    id: '${id}',
-    name: '${id.toUpperCase()}',
-    defaultCurrency: 'USDT',
-    authRequirement: 'uid_only'
-  },
-  auth: {
-    provider: 'clerk'
-  }
-};
-`;
-  writeFileSync(join(targetDir, 'config.ts'), configTemplate, 'utf-8');
-
-  // 2. Create theme.css
-  const themeTemplate = `/* src/tenants/${id}/theme.css */
-:root {
-  --primary: oklch(0.623 0.214 259.815);
-  --primary-foreground: oklch(0.985 0 0);
-  --ring: oklch(0.623 0.214 259.815);
-  --sidebar-primary: oklch(0.623 0.214 259.815);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-}
-
-.dark {
-  --primary: oklch(0.623 0.214 259.815);
-  --primary-foreground: oklch(0.985 0 0);
-  --ring: oklch(0.623 0.214 259.815);
-  --sidebar-primary: oklch(0.623 0.214 259.815);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-}
-`;
-  writeFileSync(join(targetDir, 'theme.css'), themeTemplate, 'utf-8');
-
-  console.log(`\n✅ Successfully created tenant template for "${id}"!`);
-  console.log(`📁 Files generated at: src/tenants/${id}/`);
-  console.log(`👉 Add "${id}" to TENANTS_MAP in src/config/current-tenant.ts\n`);
-}
-
 function validateTenants() {
-  console.log('\n🔍 Validating tenant configurations...');
+  console.log('\n🔍 Validating dynamic tenant configurations...');
   let errors = 0;
 
-  for (const [id, config] of Object.entries(TENANTS_MAP)) {
+  if (!isTenantConfig(DEFAULT_TENANT_CONFIG)) {
+    console.error('❌ DEFAULT_TENANT_CONFIG has an invalid configuration schema.');
+    errors++;
+  } else {
+    console.log('✓ DEFAULT_TENANT_CONFIG is valid.');
+  }
+
+  for (const [id, config] of TENANT_REGISTRY.entries()) {
     if (!isTenantConfig(config)) {
-      console.error(`❌ Tenant "${id}" has an invalid configuration schema.`);
+      console.error(`❌ Tenant in registry (${id}) has an invalid configuration schema.`);
       errors++;
     } else {
-      console.log(`✓ Tenant "${id}" is valid.`);
+      console.log(`✓ Registry tenant (${id}) is valid.`);
     }
+  }
+
+  const current = getCurrentTenant();
+  if (!isTenantConfig(current)) {
+    console.error('❌ Current resolved tenant has an invalid configuration schema.');
+    errors++;
+  } else {
+    console.log(`✓ Active resolved tenant (${current.id}) is valid.`);
   }
 
   if (errors > 0) {
@@ -119,12 +80,31 @@ function validateTenants() {
   }
 }
 
+function printEnvSnippet(tenantId?: string) {
+  const current = tenantId ? resolveTenantConfig(tenantId) : getCurrentTenant();
+  console.log(`\n📋 Environment variables snippet for "${current.id}" (${current.brand.name}):`);
+  console.log('---------------------------------------------------------');
+  console.log(`NEXT_PUBLIC_APP_TENANT="${current.id}"`);
+  console.log(`NEXT_PUBLIC_APP_NAME="${current.brand.name}"`);
+  console.log(`NEXT_PUBLIC_EXCHANGE_NAME="${current.exchange.name}"`);
+  if (current.theme?.primaryColor) {
+    console.log(`NEXT_PUBLIC_PRIMARY_COLOR="${current.theme.primaryColor}"`);
+  }
+  if (current.theme?.primaryForeground) {
+    console.log(`NEXT_PUBLIC_PRIMARY_FOREGROUND="${current.theme.primaryForeground}"`);
+  }
+  console.log('---------------------------------------------------------\n');
+}
+
 switch (command) {
   case 'list':
     listTenants();
     break;
   case 'create':
-    createTenant(argTenant);
+    showConfigHelp(argTenant);
+    break;
+  case 'env':
+    printEnvSnippet(argTenant);
     break;
   case 'validate':
     validateTenants();
@@ -132,8 +112,9 @@ switch (command) {
   default:
     console.log(`
 Available commands:
-  bun run tenant:list          - List all configured tenants
-  bun run tenant:create <id>   - Create a new tenant configuration folder
-  bun run tenant:validate      - Validate all tenant schemas
+  bun run tenant:list          - Show active tenant and dynamic exchange status
+  bun run tenant:create <id>   - Show how to configure a new dynamic exchange
+  bun run tenant:env <id>      - Print copy-pasteable .env snippet for a tenant
+  bun run tenant:validate      - Validate tenant schemas
 `);
 }

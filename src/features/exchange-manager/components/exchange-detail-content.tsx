@@ -18,29 +18,25 @@ export function ExchangeDetailContent({
   onSelectNode,
   selectedNodeLabel
 }: ExchangeDetailContentProps) {
-  switch (tier) {
-    case 'F0':
-    case 'F1':
-      return (
-        <TierParentView
-          selectedExchangeId={selectedExchangeId}
-          selectedNodeId={selectedNodeId}
-          selectedNodeLabel={selectedNodeLabel}
-          onSelectNode={onSelectNode}
-          referralCode={referralCode}
-          tier={tier}
-        />
-      );
-    case 'F2':
-      return (
-        <TierChildrenView
-          selectedExchangeId={selectedExchangeId}
-          referralCode={referralCode}
-          selectedNodeId={selectedNodeId}
-          selectedNodeLabel={selectedNodeLabel}
-        />
-      );
-    default:
-      return null;
+  if (tier === 'F2') {
+    return (
+      <TierChildrenView
+        selectedExchangeId={selectedExchangeId}
+        referralCode={referralCode}
+        selectedNodeId={selectedNodeId}
+        selectedNodeLabel={selectedNodeLabel}
+      />
+    );
   }
+
+  return (
+    <TierParentView
+      selectedExchangeId={selectedExchangeId}
+      selectedNodeId={selectedNodeId}
+      selectedNodeLabel={selectedNodeLabel}
+      onSelectNode={onSelectNode}
+      referralCode={referralCode}
+      tier={tier}
+    />
+  );
 }

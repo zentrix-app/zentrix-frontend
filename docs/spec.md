@@ -160,7 +160,6 @@ Quản lý thông tin bảo mật, liên kết ví nhận lợi nhuận và lu�
   - Base Service `BaseService` (`src/lib/services/base.service.ts`) xử lý HTTP requests với cơ chế **Smart Mock Fallbacks** khi Backend API offline.
   - Feature Services: `authService`, `brokerService`, `overviewService`, `walletService`, `payoutService`.
   - API Gateway Proxy (`src/lib/gateway/generic-proxy.ts` & `src/app/api/`) hỗ trợ BFF pattern.
-- **Monitoring:** `@sentry/nextjs` v10 cho giám sát lỗi production.
 
 ---
 

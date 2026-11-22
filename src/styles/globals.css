@@ -2,16 +2,47 @@
 
 @import 'tw-animate-css';
 
-@custom-variant dark (&:is(.dark *));
-
 @import './theme.css';
+@import './zentrix.css';
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+
+  html {
+    @apply bg-background text-foreground;
+    background-color: var(--background);
+    color-scheme: dark light;
+    height: 100%;
+  }
+
   body {
     @apply bg-background text-foreground;
+    background-color: var(--background);
+    min-height: 100dvh;
+    height: 100%;
+  }
+
+  /* Prevent browser autofill white streak/background flash on inputs in dark theme */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px #111c24 inset !important;
+    -webkit-text-fill-color: #eef5f8 !important;
+    caret-color: #eef5f8 !important;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+
+  [data-theme='light'] input:-webkit-autofill,
+  [data-theme='light'] input:-webkit-autofill:hover,
+  [data-theme='light'] input:-webkit-autofill:focus,
+  [data-theme='light'] input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+    -webkit-text-fill-color: #0f172a !important;
+    caret-color: #0f172a !important;
+    transition: background-color 5000s ease-in-out 0s;
   }
 
   /* Global scrollbar styling to match ScrollArea */
@@ -41,7 +72,7 @@
   }
 }
 
-/* View Transition Wave Effect */
+/* Circular View Transition Ripple */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -49,29 +80,9 @@
 }
 
 ::view-transition-old(root) {
-  /* Ensure the outgoing view (old theme) is beneath */
-  z-index: 0;
-}
-
-::view-transition-new(root) {
-  /* Ensure the incoming view (new theme) is always on top */
   z-index: 1;
 }
 
-@keyframes reveal {
-  from {
-    /* Use CSS variables for the origin, defaulting to center if not set */
-    clip-path: circle(0% at var(--x, 50%) var(--y, 50%));
-    opacity: 0.7;
-  }
-  to {
-    /* Use CSS variables for the origin, defaulting to center if not set */
-    clip-path: circle(150% at var(--x, 50%) var(--y, 50%));
-    opacity: 1;
-  }
-}
-
 ::view-transition-new(root) {
-  /* Apply the reveal animation */
-  animation: reveal 0.4s ease-in-out forwards;
+  z-index: 9999;
 }

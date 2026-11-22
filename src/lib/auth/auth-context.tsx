@@ -2,8 +2,10 @@
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { AuthUser, LoginRequestPayload, RegisterRequestPayload } from './types';
+import { sanitizeRedirectUrl } from './redirect';
 import { ROUTES } from '@/config/routes';
 
 export interface AuthContextType {
@@ -22,6 +24,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
+  const t = useTranslations('auth.notifications');
 
   const refreshUser = useCallback(async () => {
     try {
@@ -85,22 +88,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data || data.success === false) {
-        const errorMsg = data?.error?.message || data?.message || 'Đăng nhập không thành công';
+        const errorMsg = data?.error?.message || data?.message || t('loginFailed');
         toast.error(errorMsg);
         return false;
       }
       setUser(data.data.user);
-      toast.success('Đăng nhập thành công!');
+      toast.success(t('loginSuccess'));
       const rawRedirectUrl =
         typeof window !== 'undefined'
           ? new URLSearchParams(window.location.search).get('redirect_url')
           : null;
-      const isValidRedirect =
-        rawRedirectUrl &&
-        rawRedirectUrl.startsWith('/') &&
-        !rawRedirectUrl.startsWith('//') &&
-        !rawRedirectUrl.includes('\\');
-      const targetUrl = isValidRedirect ? rawRedirectUrl : ROUTES.DASHBOARD.OVERVIEW;
+      const targetUrl = sanitizeRedirectUrl(rawRedirectUrl, ROUTES.DASHBOARD.OVERVIEW);
       router.push(targetUrl);
       router.refresh();
       if (typeof window !== 'undefined') {
@@ -118,7 +116,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       return true;
     } catch {
-      toast.error('Lỗi kết nối máy chủ xác thực');
+      toast.error(t('authConnError'));
       return false;
     } finally {
       setIsLoading(false);
@@ -135,16 +133,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data || data.success === false) {
-        const errorMsg = data?.error?.message || data?.message || 'Đăng ký không thành công';
+        const errorMsg = data?.error?.message || data?.message || t('registerFailed');
         toast.error(errorMsg);
         return false;
       }
       setUser(data.data.user);
-      toast.success('Đăng ký tài khoản thành công!');
+      toast.success(t('registerSuccess'));
       router.push(ROUTES.DASHBOARD.OVERVIEW);
       return true;
     } catch {
-      toast.error('Lỗi kết nối máy chủ');
+      toast.error(t('serverConnError'));
       return false;
     } finally {
       setIsLoading(false);
@@ -160,7 +158,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setUser(null);
       setIsLoading(false);
-      toast.success('Đã đăng xuất');
+      toast.success(t('logoutSuccess'));
       router.push(ROUTES.AUTH.SIGN_IN);
     }
   };

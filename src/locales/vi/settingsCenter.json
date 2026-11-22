@@ -1,0 +1,117 @@
+{
+  "settingsCenter": {
+    "metadata": {
+      "title": "Cài đặt",
+      "description": "Biến động số dư, ví nhận tiền BEP-20, tài khoản và ngôn ngữ hiển thị."
+    },
+    "page": {
+      "eyebrow": "{exchange} · {role}",
+      "title": "Cài đặt",
+      "notifications": {
+        "title": "Kênh nhận thông báo",
+        "description": "Bật hoặc tắt email, Telegram trong trang Thông báo"
+      },
+      "walletNote": "Rút tiền và lịch sử rút nằm ở trang <link>Ví & rút tiền</link>."
+    },
+    "ledger": {
+      "title": "Biến động số dư",
+      "filterLabel": "Lọc biến động",
+      "filters": {
+        "all": "Tất cả",
+        "payout": "Rút & thu hồi"
+      },
+      "income": {
+        "commission": "Hoa hồng",
+        "rebate": "Hoàn phí"
+      },
+      "types": {
+        "clawback": "Sàn thu hồi",
+        "withdrawHold": "Giữ tiền rút",
+        "withdrawSuccess": "Rút thành công · tiền đã ra ví",
+        "withdrawRefund": "Hoàn tiền rút"
+      },
+      "columns": {
+        "time": "Thời gian",
+        "type": "Loại",
+        "change": "Thay đổi khả dụng",
+        "availableAfter": "Khả dụng sau",
+        "processingAfter": "Đang xử lý sau"
+      },
+      "processingNote": "Đang xử lý {amount}",
+      "gap": {
+        "label": "{label} ẩn · {amount}",
+        "show": "Hiện",
+        "hide": "Ẩn",
+        "showAria": "Hiện {count} dòng {label} đang ẩn",
+        "hideAria": "Ẩn lại {count} dòng {label}"
+      },
+      "note": "Các dòng cộng trừ nối tiếp nhau. Lệnh rút giữ tiền ở Đang xử lý; sàn thu hồi trừ thẳng vào Khả dụng.",
+      "empty": {
+        "title": "Chưa có biến động số dư",
+        "commission": "Hoa hồng, lệnh rút và các khoản sàn thu hồi sẽ hiện ở đây.",
+        "rebate": "Liên kết đại lý để bắt đầu nhận hoàn phí. Biến động sẽ hiện ở đây."
+      }
+    },
+    "wallet": {
+      "title": "Ví nhận tiền",
+      "verified": "Đã xác thực",
+      "network": "BNB Smart Chain · BEP-20",
+      "otpEmail": "Email nhận OTP",
+      "change": "Đổi ví",
+      "add": "Thêm ví",
+      "emptyTitle": "Chưa có ví nhận tiền",
+      "emptyDescription": "Thêm ví USDT BEP-20 và xác thực qua email để rút tiền."
+    },
+    "walletDialog": {
+      "changeTitle": "Đổi ví nhận tiền",
+      "addTitle": "Thêm ví nhận tiền",
+      "description": "Mã xác thực sẽ gửi tới {email}",
+      "close": "Đóng",
+      "current": "Ví hiện tại",
+      "addressLabel": "Địa chỉ ví mới",
+      "addressHint": "Ví EVM bắt đầu bằng 0x, gồm 42 ký tự, trên BNB Smart Chain (BEP-20).",
+      "caution": "Kiểm tra kỹ địa chỉ. USDT gửi tới sai địa chỉ hoặc sai mạng không thể lấy lại.",
+      "errors": {
+        "required": "Nhập địa chỉ ví",
+        "format": "Địa chỉ không hợp lệ · cần 0x và 40 ký tự hex",
+        "same": "Đây là ví bạn đang dùng"
+      },
+      "cancel": "Huỷ",
+      "sendCode": "Gửi mã",
+      "otp": {
+        "title": "Xác thực ví mới",
+        "description": "Mã 6 số đã gửi tới {email}",
+        "editAddress": "Sửa địa chỉ",
+        "legend": "Mã xác thực",
+        "digit": "Số {index}",
+        "wrong": "Mã không đúng · còn {count} lần thử",
+        "locked": "Sai {max} lần, mã đã bị huỷ. Bấm Gửi lại mã để nhận mã mới.",
+        "expired": "Mã đã hết hạn, bấm Gửi lại mã để nhận mã mới.",
+        "expiresIn": "Hết hạn sau",
+        "expiredShort": "Mã đã hết hạn",
+        "resend": "Gửi lại mã",
+        "resendIn": "Gửi lại mã sau {seconds} giây",
+        "resent": "Đã gửi mã mới tới {email}",
+        "devHint": "Mã thử: {code}",
+        "verify": "Xác thực",
+        "success": "Đã xác thực ví mới",
+        "successDescription": "Lệnh rút tiếp theo sẽ gửi về {address}."
+      }
+    },
+    "account": {
+      "title": "Tài khoản",
+      "role": "Vai trò",
+      "exchange": "Sàn",
+      "referralCode": "Mã giới thiệu",
+      "copy": "Sao chép mã {code}",
+      "copied": "Đã sao chép mã {code}",
+      "copyFailed": "Không sao chép được, hãy thử lại",
+      "agent": "Đại lý",
+      "unlinked": "Chưa liên kết",
+      "linkAgent": "Nhập mã",
+      "language": "Ngôn ngữ",
+      "languageSwitching": "Đang đổi ngôn ngữ…",
+      "signOut": "Đăng xuất"
+    }
+  }
+}

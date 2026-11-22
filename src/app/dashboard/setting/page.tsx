@@ -1,11 +1,17 @@
-import { SettingClient } from './setting-client';
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
-export const metadata: Metadata = {
-  title: 'Cài Đặt',
-  description: 'Thiết lập tài khoản và tài chính'
-};
+import { SettingsView } from '@/features/settings-center/components/settings-view';
+import { getViewPersona } from '@/lib/view-persona.server';
 
-export default function SettingsPage() {
-  return <SettingClient />;
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('settingsCenter.metadata');
+  return {
+    title: t('title'),
+    description: t('description')
+  };
+}
+
+export default async function SettingsPage() {
+  return <SettingsView persona={await getViewPersona()} />;
 }

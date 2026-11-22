@@ -1,0 +1,50 @@
+{
+  "common": {
+    "dashboard": "Tổng quan",
+    "search": "Tìm kiếm...",
+    "notifications": "Thông báo",
+    "language": "Ngôn ngữ",
+    "settings": "Cài đặt",
+    "profile": "Tài khoản",
+    "logout": "Đăng xuất",
+    "save": "Lưu",
+    "saving": "Đang lưu...",
+    "cancel": "Hủy",
+    "actions": "Hành động",
+    "loading": "Đang tải...",
+    "noData": "Không có dữ liệu",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép!",
+    "copiedCode": "Đã sao chép mã {code}",
+    "copyFailed": "Không sao chép được, hãy thử lại",
+    "copyRefCode": "Sao chép mã giới thiệu",
+    "dashboardDescription": "Tổng quan hiệu suất giao dịch và hoa hồng đối tác",
+    "error": "Lỗi",
+    "success": "Thành công",
+    "all": "Tất cả",
+    "today": "Hôm nay",
+    "thisMonth": "Tháng này",
+    "thisQuarter": "Quý này",
+    "thisYear": "Năm nay",
+    "clearSearch": "Xóa tìm kiếm",
+    "details": "Chi tiết",
+    "confirm": "Xác nhận",
+    "close": "Đóng",
+    "retry": "Thử lại",
+    "backToHome": "Về trang chủ"
+  },
+  "nav": {
+    "overview": "Tổng quan",
+    "dashboard": "Bảng điều khiển",
+    "exchangeManager": "Quản lí Sàn",
+    "setting": "Cài đặt"
+  },
+  "pwa": {
+    "updateTitle": "Bản cập nhật mới đã sẵn sàng!",
+    "updateDesc": "Nhấn tải lại để áp dụng các cải tiến mới nhất.",
+    "reload": "Tải lại",
+    "installed": "Cài đặt ứng dụng thành công!",
+    "installTitle": "Cài đặt {brand} về máy",
+    "installApp": "Cài đặt App"
+  }
+}

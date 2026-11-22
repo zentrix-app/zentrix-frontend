@@ -14,10 +14,12 @@ export default function manifest(): MetadataRoute.Manifest {
     description,
     start_url: ROUTES.DASHBOARD.OVERVIEW,
     display: 'standalone',
-    background_color: '#09090b',
-    theme_color: '#09090b',
+    display_override: ['window-controls-overlay', 'standalone', 'minimal-ui'],
+    background_color: '#0a1117',
+    theme_color: '#0a1117',
     orientation: 'any',
     scope: '/',
+    categories: ['finance', 'business', 'utilities'],
     icons: [
       {
         src: '/assets/icons/icon-192x192.png',
@@ -34,6 +36,22 @@ export default function manifest(): MetadataRoute.Manifest {
         sizes: '512x512',
         type: 'image/png',
         purpose: 'maskable'
+      }
+    ],
+    screenshots: [
+      {
+        src: '/assets/screenshots/dashboard-desktop.png',
+        sizes: '1280x720',
+        type: 'image/png',
+        form_factor: 'wide',
+        label: `${brandName} Desktop Analytics Dashboard`
+      },
+      {
+        src: '/assets/screenshots/dashboard-mobile.png',
+        sizes: '750x1334',
+        type: 'image/png',
+        form_factor: 'narrow',
+        label: `${brandName} Mobile Overview & Rebates`
       }
     ],
     shortcuts: [

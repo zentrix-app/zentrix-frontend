@@ -1,160 +1,252 @@
 'use client';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger
-} from '@/components/ui/dropdown-menu';
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
-  SidebarRail
-} from '@/components/ui/sidebar';
-import { UserAvatarProfile } from './user-avatar-profile';
-import { navGroups } from '@/config/nav-config';
-import { useAppUser, useAppAuth } from '@/lib/auth';
-import { useFilteredNavGroups } from '@/hooks/use-nav';
+
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
-import { Icons } from '../icons';
-import { Logo } from './logo';
+import { toast } from 'sonner';
 
-export default function AppSidebar() {
+import { Icons } from '@/components/icons';
+import { Logo } from '@/components/layout/logo';
+import { usePop } from '@/components/zentrix/motion';
+import { ZAvatar, ZButton } from '@/components/zentrix/primitives';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu';
+import { navGroups, type NavItem } from '@/config/nav-config';
+import { ROUTES } from '@/config/routes';
+import { useNotificationStore } from '@/features/notifications/store';
+import { useNotificationsQuery } from '@/features/notifications/queries';
+import { useFilteredNavGroups } from '@/hooks/use-nav';
+import { useAppAuth } from '@/lib/auth';
+import { cn } from '@/lib/utils';
+import { type PersonaTier, type ViewPersona } from '@/lib/view-persona';
+import { SHELL_PERSONAS, type ShellReferral } from './portal-shell-mock';
+
+const navLinkClass =
+  'flex h-10 items-center gap-3 rounded-xl px-3 font-medium text-z-text2 hover:bg-z-hover hover:text-z-fg';
+const navActiveClass =
+  'bg-z-primary-soft font-semibold text-z-primary-text hover:bg-z-primary-soft hover:text-z-primary-text';
+
+function isActivePath(pathname: string, url: string): boolean {
+  return pathname === url || pathname.startsWith(`${url}/`);
+}
+
+function getInitials(name?: string): string {
+  if (!name) return 'ZX';
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+export interface AppSidebarProps {
+  persona: ViewPersona;
+}
+
+export default function AppSidebar({ persona }: AppSidebarProps) {
   const pathname = usePathname();
-  const { user } = useAppUser();
-  const { signOut } = useAppAuth();
-  const filteredGroups = useFilteredNavGroups(navGroups);
-  const tNav = useTranslations('nav');
-  const tCommon = useTranslations('common');
+  const t = useTranslations('portal');
+  const { user, signOut } = useAppAuth();
+  const allGroups = useFilteredNavGroups(navGroups);
 
-  const getTitle = (item: { title: string; titleKey?: string }) => {
-    if (item.titleKey) {
-      try {
-        return tNav(item.titleKey as unknown as Parameters<typeof tNav>[0]);
-      } catch {
-        return item.title;
+  const me = SHELL_PERSONAS[persona];
+  const tier = (user?.tier as PersonaTier) || me.tier;
+  const name = user?.name || me.name;
+  const email = user?.email || me.email;
+  const initials = user?.name ? getInitials(user.name) : me.initials;
+
+  const referral: ShellReferral = React.useMemo(() => {
+    if (user) {
+      if (user.tier === 'F0') {
+        return { kind: 'own', code: user.referralCode || 'MINH888', audience: 'f1' };
       }
+      if (user.tier === 'F1') {
+        return { kind: 'own', code: user.referralCode || 'LAN2025', audience: 'f2' };
+      }
+      if (user.referralCode && user.referralStatus === 'linked') {
+        return {
+          kind: 'linked',
+          code: user.referralCode,
+          since: user.createdAt?.slice(0, 10) || 'Active'
+        };
+      }
+      return { kind: 'unlinked' };
     }
-    return item.title;
+    return me.referral;
+  }, [user, me.referral]);
+
+  const unreadCount = useNotificationStore(
+    (s) => s.notifications.filter((n) => n.status === 'unread').length
+  );
+  useNotificationsQuery(persona);
+  const seedPersona = useNotificationStore((s) => s.seedPersona);
+  const badgeRef = usePop<HTMLSpanElement>(unreadCount);
+  React.useEffect(() => {
+    seedPersona(persona);
+  }, [persona, seedPersona]);
+
+  const groups = allGroups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => !item.tiers || item.tiers.includes(tier))
+    }))
+    .filter((group) => group.items.length > 0);
+
+  const label = (key?: string, fallback = ''): string =>
+    key ? t(key as Parameters<typeof t>[0]) : fallback;
+
+  const copyReferral = async (): Promise<void> => {
+    if (referral.kind !== 'own') return;
+    try {
+      await navigator.clipboard.writeText(referral.code);
+      toast.success(t('referral.copied'));
+    } catch {
+      // Clipboard can be blocked; nothing else to do
+    }
+  };
+
+  const renderItem = (item: NavItem) => {
+    const Icon = item.icon ? Icons[item.icon] : Icons.zOverview;
+    const tierKey = (item.titleKeyByTier as Record<string, string | undefined> | undefined)?.[tier];
+    const title = label(tierKey ?? item.titleKey, item.title);
+
+    const active = isActivePath(pathname, item.url);
+    return (
+      <Link
+        key={item.title}
+        href={item.url}
+        aria-current={active ? 'page' : undefined}
+        className={cn(navLinkClass, active && navActiveClass)}
+      >
+        <Icon size={18} />
+        <span>{title}</span>
+        {item.kind === 'notifications' && unreadCount > 0 && (
+          <span
+            ref={badgeRef}
+            className='bg-z-badge ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold text-white'
+          >
+            {unreadCount > 9 ? '9+' : unreadCount}
+          </span>
+        )}
+      </Link>
+    );
   };
 
   return (
-    <Sidebar collapsible='icon'>
-      <SidebarHeader className='group-data-[collapsible=icon]:pt-4'>
-        <div className='flex w-full items-center px-2 py-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-0'>
-          <Logo />
-        </div>
-      </SidebarHeader>
-      <SidebarContent className='overflow-x-hidden'>
-        {filteredGroups.map((group, index) => (
-          <SidebarGroup key={`${group.label}-${index}`} className='py-2'>
-            {/* {group.label && <SidebarGroupLabel>{group.label}</SidebarGroupLabel>} */}
-            <SidebarMenu>
-              {group.items.map((item) => {
-                const Icon = item.icon ? Icons[item.icon] : Icons.logo;
-                const title = getTitle(item);
+    <aside
+      aria-label={t('sidebarLabel')}
+      className='border-z-line-soft bg-z-side flex shrink-0 grow-0 basis-[252px] flex-col gap-4 border-r px-4 py-5 max-[900px]:basis-full max-[900px]:border-r-0 max-[900px]:border-b min-[901px]:sticky min-[901px]:top-0 min-[901px]:h-screen min-[901px]:overflow-y-auto'
+    >
+      <div className='flex items-center justify-between px-1.5'>
+        <Logo href={ROUTES.DASHBOARD.OVERVIEW} />
+        <span className='border-z-primary-line bg-z-primary-soft text-z-primary-text inline-flex items-center rounded-lg border px-2 py-0.5 font-mono text-[11px] font-bold tracking-wider'>
+          {tier}
+        </span>
+      </div>
 
-                return item?.items && item?.items?.length > 0 ? (
-                  <Collapsible
-                    key={item.title}
-                    asChild
-                    defaultOpen={true}
-                    className='group/collapsible'
-                  >
-                    <SidebarMenuItem>
-                      <CollapsibleTrigger asChild>
-                        <SidebarMenuButton tooltip={title} isActive={pathname === item.url}>
-                          {item.icon && <Icon />}
-                          <span>{title}</span>
-                          <Icons.chevronRight className='ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90' />
-                        </SidebarMenuButton>
-                      </CollapsibleTrigger>
-                      <CollapsibleContent>
-                        <SidebarMenuSub>
-                          {item.items?.map((subItem) => {
-                            const subTitle = getTitle(subItem);
-                            return (
-                              <SidebarMenuSubItem key={subItem.title}>
-                                <SidebarMenuSubButton asChild isActive={pathname === subItem.url}>
-                                  <Link href={subItem.url}>
-                                    <span>{subTitle}</span>
-                                  </Link>
-                                </SidebarMenuSubButton>
-                              </SidebarMenuSubItem>
-                            );
-                          })}
-                        </SidebarMenuSub>
-                      </CollapsibleContent>
-                    </SidebarMenuItem>
-                  </Collapsible>
-                ) : (
-                  <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton asChild tooltip={title} isActive={pathname === item.url}>
-                      <Link href={item.url}>
-                        <Icon />
-                        <span>{title}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                );
-              })}
-            </SidebarMenu>
-          </SidebarGroup>
-        ))}
-      </SidebarContent>
-      <SidebarFooter>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <SidebarMenuButton
-                  size='lg'
-                  className='data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground'
-                >
-                  {user && (
-                    <UserAvatarProfile className='h-8 w-8 rounded-lg' showInfo user={user} />
-                  )}
-                  <Icons.chevronsDown className='ml-auto size-4' />
-                </SidebarMenuButton>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                className='w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg'
-                side='bottom'
-                align='end'
-                sideOffset={4}
-              >
-                <DropdownMenuLabel className='p-0 font-normal'>
-                  <div className='px-1 py-1.5'>
-                    {user && (
-                      <UserAvatarProfile className='h-8 w-8 rounded-lg' showInfo user={user} />
-                    )}
-                  </div>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => signOut()} className='cursor-pointer'>
-                  <Icons.logout className='mr-2 h-4 w-4' />
-                  <span>{tCommon('logout')}</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarFooter>
-      <SidebarRail />
-    </Sidebar>
+      {groups.map((group) => {
+        const groupLabel = label(group.labelKey, group.label);
+        return (
+          <nav
+            key={group.label}
+            aria-label={groupLabel}
+            className={cn('flex flex-col gap-0.5', group.hideOnMobile && 'max-[900px]:hidden')}
+          >
+            <div className='text-z-muted px-3 pb-1.5 text-[11px] font-semibold tracking-[0.06em] uppercase'>
+              {groupLabel}
+            </div>
+            {group.items.map(renderItem)}
+          </nav>
+        );
+      })}
+
+      <span className='flex-1' />
+
+      {referral.kind === 'own' && (
+        <div className='border-z-primary-line bg-z-primary-softer rounded-xl border border-dashed p-2.5 max-[900px]:hidden'>
+          <div className='flex items-center justify-between gap-2'>
+            <div className='min-w-0'>
+              <div className='text-z-muted text-[10px] font-semibold tracking-[0.04em] uppercase'>
+                {t('referral.title')}
+              </div>
+              <div className='font-mono text-[14px] font-bold tracking-[0.04em] text-z-fg'>
+                {referral.code}
+              </div>
+            </div>
+            <ZButton
+              variant='soft'
+              size='sm'
+              className='h-7 px-2.5 text-xs'
+              aria-label={t('referral.copyAria')}
+              onClick={copyReferral}
+            >
+              <Icons.zCopy size={13} /> {t('referral.copy')}
+            </ZButton>
+          </div>
+          <div className='text-z-muted mt-1 truncate text-[10.5px]'>
+            {referral.audience === 'f1' ? t('referral.hintF1') : t('referral.hintF2')}
+          </div>
+        </div>
+      )}
+
+      {referral.kind === 'linked' && (
+        <div className='border-z-line bg-z-sunken rounded-xl border p-2.5 max-[900px]:hidden'>
+          <div className='flex items-center justify-between gap-2'>
+            <div className='min-w-0'>
+              <div className='text-z-muted text-[10px] font-semibold tracking-[0.04em] uppercase'>
+                {t('agent.linkedTitle')}
+              </div>
+              <div className='font-mono text-[14px] font-bold tracking-[0.04em] text-z-fg'>
+                {referral.code}
+              </div>
+            </div>
+            <Icons.zShieldCheck size={18} className='text-z-up shrink-0' />
+          </div>
+          <div className='text-z-muted mt-1 text-[10.5px]'>
+            {t('agent.linkedSince', { since: referral.since })}
+          </div>
+        </div>
+      )}
+
+      {referral.kind === 'unlinked' && (
+        <div className='border-z-warn bg-z-warn-soft rounded-xl border border-dashed p-2.5 max-[900px]:hidden'>
+          <div className='flex items-center justify-between gap-2'>
+            <div className='text-z-warn-text text-[10px] font-semibold tracking-[0.04em] uppercase'>
+              {t('agent.unlinkedTitle')}
+            </div>
+          </div>
+          <div className='text-z-text2 mt-1 text-[10.5px]'>{t('agent.unlinkedHint')}</div>
+          <ZButton asChild variant='soft' size='sm' className='mt-2 h-7 w-full text-xs'>
+            <Link href={`${ROUTES.DASHBOARD.OVERVIEW}#link-agent`}>
+              <Icons.zLink size={13} /> {t('agent.unlinkedCta')}
+            </Link>
+          </ZButton>
+        </div>
+      )}
+
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button
+            type='button'
+            className='border-z-line-soft flex cursor-pointer items-center gap-2.5 border-t px-1.5 pt-2.5 text-left max-[900px]:hidden'
+          >
+            <ZAvatar initials={initials} tone={me.avatarTone} size='sm' />
+            <div className='min-w-0 flex-1 leading-[1.3]'>
+              <div className='truncate text-[13px] font-semibold'>{name}</div>
+              <div className='text-z-muted truncate text-[11px]'>{email}</div>
+            </div>
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent side='top' align='start' className='w-56'>
+          <DropdownMenuItem onClick={() => signOut()} className='cursor-pointer'>
+            <Icons.logout className='mr-2 size-4' />
+            <span>{t('logout')}</span>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </aside>
   );
 }

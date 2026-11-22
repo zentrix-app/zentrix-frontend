@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { payoutWalletSchema, withdrawalSchema } from '@/features/wallet/schemas';
+import { payoutWalletSchema, withdrawalSchema } from '@/features/wallet-center/schema';
 
 describe('Wallet Schemas Validation', () => {
   describe('payoutWalletSchema', () => {

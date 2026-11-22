@@ -1,0 +1,18 @@
+{
+  "notifications": {
+    "title": "Notifications",
+    "empty": "No notifications yet",
+    "new": "new",
+    "markAllAsRead": "Mark all as read",
+    "newCommission": "New rebate commission received",
+    "viewCommission": "View rebate",
+    "payoutPending": "Withdrawal request pending",
+    "viewPayoutHistory": "View withdrawal history",
+    "payoutConfirmed": "Disbursed successfully (On-Chain)",
+    "payoutStatusUpdated": "Withdrawal status updated",
+    "checkTxHash": "Check TxHash",
+    "systemNotification": "System notification",
+    "triggerAria": "Notifications, {count} unread",
+    "viewAll": "View all"
+  }
+}

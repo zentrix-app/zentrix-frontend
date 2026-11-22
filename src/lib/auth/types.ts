@@ -1,6 +1,24 @@
-export type UserTier = 'F0' | 'F1' | 'F2';
-export type UserStatus = 'active' | 'banned';
-export type ReferralStatus = 'linked' | 'unlinked';
+export enum UserTierEnum {
+  F0 = 'F0',
+  F1 = 'F1',
+  F2 = 'F2'
+}
+export type UserTier = UserTierEnum | 'F0' | 'F1' | 'F2';
+export const UserTier = UserTierEnum;
+
+export enum UserStatusEnum {
+  ACTIVE = 'active',
+  BANNED = 'banned'
+}
+export type UserStatus = UserStatusEnum | 'active' | 'banned';
+export const UserStatus = UserStatusEnum;
+
+export enum ReferralStatusEnum {
+  LINKED = 'linked',
+  UNLINKED = 'unlinked'
+}
+export type ReferralStatus = ReferralStatusEnum | 'linked' | 'unlinked';
+export const ReferralStatus = ReferralStatusEnum;
 
 export interface AuthUser {
   id: string;

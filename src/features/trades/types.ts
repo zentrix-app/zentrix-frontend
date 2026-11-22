@@ -1,0 +1,96 @@
+export enum TradeStatusEnum {
+  SETTLED = 'settled',
+  PARTIAL_CLAWBACK = 'partialClawback',
+  FULL_CLAWBACK = 'fullClawback'
+}
+export type TradeStatus = TradeStatusEnum | 'settled' | 'partialClawback' | 'fullClawback';
+export const TradeStatus = TradeStatusEnum;
+
+export type ClawbackReason = 'scalping';
+
+// self = the signed-in user; trader = the account that placed the trade
+export enum RecipientRoleEnum {
+  SELF = 'self',
+  AGENT = 'agent',
+  TRADER = 'trader'
+}
+export type RecipientRole = RecipientRoleEnum | 'self' | 'agent' | 'trader';
+export const RecipientRole = RecipientRoleEnum;
+
+export type AvatarTone = 1 | 2 | 3 | 4 | 5;
+
+// Which slice of the trade the viewer may see: F0 whole payout, F1 own branch, F2 own rebate
+export enum TradeScopeEnum {
+  EXCHANGE = 'exchange',
+  BRANCH = 'branch',
+  OWN = 'own'
+}
+export type TradeScope = TradeScopeEnum | 'exchange' | 'branch' | 'own';
+export const TradeScope = TradeScopeEnum;
+
+export interface TradeRecipient {
+  id: string;
+  name: string;
+  shortName: string;
+  initials: string;
+  avatarTone: AvatarTone;
+  level: string;
+  role: RecipientRole;
+  // Share of the amount the viewer sees (whole payout for F0, branch for F1), in percent
+  sharePercent: number;
+  original: number;
+  clawback: number;
+}
+
+export interface TradeClawback {
+  ratePercent: number;
+  // Only the part inside the viewer's scope
+  amount: number;
+  reason: ClawbackReason;
+  reference: string;
+  at: string;
+}
+
+interface TradeBase {
+  ticket: string;
+  symbol: string;
+  volume: number;
+  mt5Account: string;
+  broker: string;
+  brokerUrl: string;
+  currency: string;
+  status: TradeStatus;
+  closedAt: string;
+  statementAt: string;
+  clawback: TradeClawback | null;
+}
+
+export interface TradeDetail extends TradeBase {
+  scope: 'exchange';
+  commission: number;
+  // Split rates applied by the statement: R1 = branch share, R2 = trader share within branch
+  splitRates: { r1: number; r2: number };
+  // Ordered F0 → F1 → ...; index 0 is the signed-in agent, the rest form the downline branch
+  recipients: TradeRecipient[];
+}
+
+// F1 view: starts at the branch amount, nothing about the upline
+export interface BranchTradeDetail extends TradeBase {
+  scope: 'branch';
+  branchAmount: number;
+  // R2: trader share of the branch, set by the F1
+  traderRate: number;
+  // Index 0 is the signed-in F1, then the trader
+  recipients: TradeRecipient[];
+}
+
+// F2 view: only the trader's own rebate
+export interface OwnTradeDetail extends TradeBase {
+  scope: 'own';
+  rebate: number;
+  rebateClawback: number;
+  // Available balance right after the clawback hit
+  balanceAfterClawback: number;
+}
+
+export type TradeView = TradeDetail | BranchTradeDetail | OwnTradeDetail;

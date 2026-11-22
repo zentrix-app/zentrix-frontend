@@ -1,0 +1,50 @@
+{
+  "common": {
+    "dashboard": "Overview",
+    "search": "Search...",
+    "notifications": "Notifications",
+    "language": "Language",
+    "settings": "Settings",
+    "profile": "Profile",
+    "logout": "Logout",
+    "save": "Save",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "actions": "Actions",
+    "loading": "Loading...",
+    "noData": "No data",
+    "copy": "Copy",
+    "copied": "Copied!",
+    "copiedCode": "Copied code {code}",
+    "copyFailed": "Failed to copy, please try again",
+    "copyRefCode": "Copy referral code",
+    "dashboardDescription": "Overview of trading performance and affiliate rebates",
+    "error": "Error",
+    "success": "Success",
+    "all": "All",
+    "today": "Today",
+    "thisMonth": "This Month",
+    "thisQuarter": "This Quarter",
+    "thisYear": "This Year",
+    "clearSearch": "Clear search",
+    "details": "Details",
+    "confirm": "Confirm",
+    "close": "Close",
+    "retry": "Try again",
+    "backToHome": "Back to Home"
+  },
+  "nav": {
+    "overview": "Overview",
+    "dashboard": "Dashboard",
+    "exchangeManager": "Exchange Manager",
+    "setting": "Settings"
+  },
+  "pwa": {
+    "updateTitle": "New update available!",
+    "updateDesc": "Click reload to apply the latest improvements.",
+    "reload": "Reload",
+    "installed": "Application installed successfully!",
+    "installTitle": "Install {brand} to device",
+    "installApp": "Install App"
+  }
+}

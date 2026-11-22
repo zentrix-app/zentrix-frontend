@@ -1,0 +1,121 @@
+import { describe, expect, it, mock, beforeEach, afterEach } from 'bun:test';
+import { notificationService } from '@/features/notifications/service';
+import { useNotificationStore } from '@/features/notifications/store';
+
+describe('Notification Service & Store Integration', () => {
+  const origFetch = globalThis.fetch;
+  let fetchCalls: { url: string; method: string }[] = [];
+
+  beforeEach(() => {
+    fetchCalls = [];
+    (globalThis as any).fetch = mock(async (url: string | URL | Request, init?: RequestInit) => {
+      const urlStr = url.toString();
+      const method = init?.method || 'GET';
+      fetchCalls.push({ url: urlStr, method });
+      if (urlStr.includes('/api/notifications')) {
+        if (method === 'PATCH' || method === 'POST') {
+          return new Response(
+            JSON.stringify({
+              success: true,
+              data: { status: 'READ' }
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          );
+        }
+        return new Response(
+          JSON.stringify({
+            success: true,
+            data: {
+              notifications: [
+                {
+                  id: '00000000-0000-0000-0000-000000000001',
+                  title: 'Hoa hồng mới nhận được',
+                  body: 'Bạn vừa nhận được $100.00',
+                  status: 'unread',
+                  createdAt: '2026-11-22T10:00:00.000Z',
+                  kind: 'commission'
+                }
+              ],
+              total: 1,
+              unreadCount: 1
+            }
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      return origFetch(url, init);
+    });
+  });
+
+  afterEach(() => {
+    (globalThis as any).fetch = origFetch;
+  });
+
+  it('fetches notifications from BFF gateway', async () => {
+    const res = await notificationService.getNotifications();
+    expect(res.notifications).toBeDefined();
+    expect(res.notifications.length).toBe(1);
+    expect(res.notifications[0].title).toBe('Hoa hồng mới nhận được');
+  });
+
+  it('dispatches markAsRead to backend for valid UUIDs', async () => {
+    const success = await notificationService.markAsRead('00000000-0000-0000-0000-000000000001');
+    expect(success).toBe(true);
+    const patchCall = fetchCalls.find((c) => c.method === 'PATCH');
+    expect(patchCall).toBeDefined();
+    expect(patchCall?.url).toContain('/00000000-0000-0000-0000-000000000001/read');
+  });
+
+  it('handles non-UUID notification ids gracefully without network call', async () => {
+    const success = await notificationService.markAsRead('wd-12345');
+    expect(success).toBe(true);
+    const patchCall = fetchCalls.find((c) => c.method === 'PATCH');
+    expect(patchCall).toBeUndefined();
+  });
+
+  it('dispatches markAllAsRead to backend', async () => {
+    const success = await notificationService.markAllAsRead();
+    expect(success).toBe(true);
+    const postCall = fetchCalls.find((c) => c.method === 'POST');
+    expect(postCall).toBeDefined();
+    expect(postCall?.url).toContain('/read-all');
+  });
+
+  it('synchronizes remote notifications and remembers read state', () => {
+    const store = useNotificationStore.getState();
+
+    // Mark one as read
+    store.markAsRead('test-n-1');
+    expect(useNotificationStore.getState().readIds).toContain('test-n-1');
+
+    // Sync remote data which comes back as 'unread'
+    store.syncWithRemote([
+      {
+        id: 'test-n-1',
+        title: 'Hoa hồng mới nhận được',
+        body: 'Bạn vừa nhận được $100.00',
+        status: 'unread',
+        createdAt: '2026-11-22T10:00:00.000Z',
+        kind: 'commission'
+      },
+      {
+        id: 'test-n-2',
+        title: 'Yêu cầu rút tiền thành công',
+        body: 'Số tiền: 50.00 USD',
+        status: 'unread',
+        createdAt: '2026-11-22T10:05:00.000Z',
+        kind: 'withdrawal'
+      }
+    ]);
+
+    const updated = useNotificationStore.getState().notifications;
+    const test1 = updated.find((n) => n.id === 'test-n-1');
+    const test2 = updated.find((n) => n.id === 'test-n-2');
+
+    // test-n-1 must remain read because user marked it as read
+    expect(test1?.status).toBe('read');
+    // test-n-2 remains unread
+    expect(test2?.status).toBe('unread');
+    expect(useNotificationStore.getState().unreadCount()).toBe(1);
+  });
+});

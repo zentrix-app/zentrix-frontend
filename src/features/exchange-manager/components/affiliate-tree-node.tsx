@@ -1,10 +1,11 @@
 'use client';
 
 import React, { memo } from 'react';
+import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import type { TreeNode, Tier } from '../api/types';
+import type { TreeNode, Tier } from '../types';
 
 export interface AffiliateTreeNodeProps {
   node: TreeNode;
@@ -23,7 +24,6 @@ export interface AffiliateTreeNodeProps {
 const tierConfig: Record<
   Tier,
   {
-    badgeLabel: string;
     badgeClass: string;
     borderClass: string;
     bgHoverClass: string;
@@ -33,16 +33,14 @@ const tierConfig: Record<
   }
 > = {
   F0: {
-    badgeLabel: 'F0 - Tổng Đại Lý',
-    badgeClass: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30',
+    badgeClass: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
     borderClass: 'border-amber-500/30 hover:border-amber-500/60',
     bgHoverClass: 'hover:bg-amber-500/5',
-    textClass: 'text-amber-500 dark:text-amber-400',
+    textClass: 'text-amber-400',
     dotClass: 'bg-amber-500',
     accentGlow: 'shadow-amber-500/10'
   },
   F1: {
-    badgeLabel: 'F1 - Đại Lý',
     badgeClass: 'bg-primary/15 text-primary border-primary/30',
     borderClass: 'border-primary/30 hover:border-primary/60',
     bgHoverClass: 'hover:bg-primary/5',
@@ -51,11 +49,10 @@ const tierConfig: Record<
     accentGlow: 'shadow-primary/10'
   },
   F2: {
-    badgeLabel: 'F2 - Trader',
-    badgeClass: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
+    badgeClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
     borderClass: 'border-emerald-500/30 hover:border-emerald-500/60',
     bgHoverClass: 'hover:bg-emerald-500/5',
-    textClass: 'text-emerald-500 dark:text-emerald-400',
+    textClass: 'text-emerald-400',
     dotClass: 'bg-emerald-500',
     accentGlow: 'shadow-emerald-500/10'
   }
@@ -97,6 +94,7 @@ export const AffiliateTreeNode = memo(function AffiliateTreeNode({
   onSelect,
   className
 }: AffiliateTreeNodeProps) {
+  const t = useTranslations('exchange.affiliateTree');
   const tier = (node.tier || node.type || node.tierLabel || 'F1') as Tier;
   const config = tierConfig[tier] || tierConfig.F1;
 
@@ -162,7 +160,7 @@ export const AffiliateTreeNode = memo(function AffiliateTreeNode({
               'flex items-center justify-center size-5 rounded-md hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-transform duration-200 cursor-pointer',
               isExpanded && 'text-foreground'
             )}
-            aria-label={isExpanded ? 'Thu gọn nhánh' : 'Mở rộng nhánh'}
+            aria-label={isExpanded ? t('collapseBranch') : t('expandBranch')}
           >
             {isExpanded ? (
               <Icons.chevronDown className='size-3.5' />
@@ -219,7 +217,7 @@ export const AffiliateTreeNode = memo(function AffiliateTreeNode({
 
         {hasDistinctEmail && (
           <span className='text-[10px] text-muted-foreground truncate'>
-            <HighlightText text={node.email} query={searchQuery} />
+            <HighlightText text={node.email || ''} query={searchQuery} />
           </span>
         )}
       </div>

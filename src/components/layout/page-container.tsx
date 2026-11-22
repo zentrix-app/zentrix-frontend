@@ -1,43 +1,99 @@
 import React from 'react';
-import { Heading } from '../ui/heading';
+import { cn } from '@/lib/utils';
+import { MotionMain } from '@/components/zentrix/motion';
+import { Skeleton } from '@/components/ui/skeleton';
 
 function PageSkeleton() {
   return (
-    <div className='flex flex-1 animate-pulse flex-col gap-4 p-4 md:px-6'>
-      <div className='flex items-center justify-between'>
-        <div>
-          <div className='bg-muted mb-2 h-8 w-48 rounded' />
-          <div className='bg-muted h-4 w-96 rounded' />
-        </div>
+    <div className='flex flex-1 flex-col gap-5'>
+      <div className='space-y-2'>
+        <Skeleton className='h-4 w-40' />
+        <Skeleton className='h-8 w-72' />
       </div>
-      <div className='bg-muted mt-6 h-40 w-full rounded-lg' />
-      <div className='bg-muted h-40 w-full rounded-lg' />
+      <Skeleton className='h-52 w-full rounded-[20px]' />
+      <Skeleton className='h-52 w-full rounded-[20px]' />
     </div>
   );
+}
+
+export interface PageShellSkeletonProps {
+  children?: React.ReactNode;
+  hasEyebrow?: boolean;
+  hasBreadcrumb?: boolean;
+  hasDescription?: boolean;
+  hasActions?: boolean;
+  className?: string;
+}
+
+export function PageShellSkeleton({
+  children,
+  hasEyebrow = true,
+  hasBreadcrumb = false,
+  hasDescription = false,
+  hasActions = true,
+  className
+}: PageShellSkeletonProps) {
+  return (
+    <div
+      data-slot='page-shell-skeleton'
+      className={cn(
+        'flex w-full max-w-[1360px] flex-col gap-5 px-8 pt-7 pb-14 max-[700px]:px-4 max-[700px]:pt-5 max-[700px]:pb-10',
+        className
+      )}
+    >
+      <div className='flex flex-wrap items-end justify-between gap-4'>
+        <div className='space-y-1.5 min-w-0'>
+          {hasBreadcrumb && <Skeleton className='h-4 w-48' />}
+          {!hasBreadcrumb && hasEyebrow && <Skeleton className='h-4 w-36' />}
+          <Skeleton className='h-8 w-60' />
+          {hasDescription && <Skeleton className='h-3.5 w-80' />}
+        </div>
+        {hasActions && (
+          <div className='flex flex-wrap gap-2.5'>
+            <Skeleton className='h-9 w-28 rounded-xl' />
+            <Skeleton className='h-9 w-32 rounded-xl' />
+          </div>
+        )}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+export interface PageContainerProps {
+  children: React.ReactNode;
+  isLoading?: boolean;
+  customSkeleton?: React.ReactNode;
+  access?: boolean;
+  accessFallback?: React.ReactNode;
+  pageTitle?: React.ReactNode;
+  // Small muted line above the title
+  pageEyebrow?: React.ReactNode;
+  // Rendered above the title instead of the eyebrow
+  pageBreadcrumb?: React.ReactNode;
+  pageDescription?: React.ReactNode;
+  pageHeaderAction?: React.ReactNode;
+  className?: string;
 }
 
 export default function PageContainer({
   children,
   isLoading = false,
+  customSkeleton,
   access = true,
   accessFallback,
   pageTitle,
+  pageEyebrow,
+  pageBreadcrumb,
   pageDescription,
-  pageHeaderAction
-}: {
-  children: React.ReactNode;
-  isLoading?: boolean;
-  access?: boolean;
-  accessFallback?: React.ReactNode;
-  pageTitle?: React.ReactNode;
-  pageDescription?: string;
-  pageHeaderAction?: React.ReactNode;
-}) {
+  pageHeaderAction,
+  className
+}: PageContainerProps) {
   if (!access) {
     return (
       <div className='flex flex-1 items-center justify-center p-4 md:px-6'>
         {accessFallback ?? (
-          <div className='text-muted-foreground text-center text-lg'>
+          <div className='text-z-muted text-center text-lg'>
             You do not have access to this page.
           </div>
         )}
@@ -45,19 +101,40 @@ export default function PageContainer({
     );
   }
 
-  const content = isLoading ? <PageSkeleton /> : children;
-
   const hasHeader = pageTitle || pageHeaderAction;
 
   return (
-    <div className='flex flex-1 flex-col px-4 pt-2 pb-4 md:px-6 md:pt-4'>
+    <MotionMain
+      className={cn(
+        'flex w-full max-w-[1360px] flex-col gap-5 px-8 pt-7 pb-14 max-[700px]:px-4 max-[700px]:pt-5 max-[700px]:pb-10',
+        className
+      )}
+    >
       {hasHeader && (
-        <div className='mb-4 flex items-start justify-between gap-4'>
-          <Heading title={pageTitle ?? ''} description={pageDescription ?? ''} />
-          {pageHeaderAction && <div className='shrink-0'>{pageHeaderAction}</div>}
+        <div className='flex flex-wrap items-end justify-between gap-4'>
+          <div className='min-w-0'>
+            {pageBreadcrumb}
+            {!pageBreadcrumb && pageEyebrow && (
+              <div className='text-z-muted text-[13px] font-medium'>{pageEyebrow}</div>
+            )}
+            {pageTitle && (
+              <h1
+                className={cn(
+                  'm-0 text-[28px] leading-[1.2] font-bold tracking-[-0.02em]',
+                  !pageBreadcrumb && pageEyebrow && 'mt-1'
+                )}
+              >
+                {pageTitle}
+              </h1>
+            )}
+            {pageDescription && (
+              <div className='text-z-muted mt-1.5 text-[12px]'>{pageDescription}</div>
+            )}
+          </div>
+          {pageHeaderAction && <div className='flex flex-wrap gap-2.5'>{pageHeaderAction}</div>}
         </div>
       )}
-      {content}
-    </div>
+      {isLoading ? (customSkeleton ?? <PageSkeleton />) : children}
+    </MotionMain>
   );
 }

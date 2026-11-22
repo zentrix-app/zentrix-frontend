@@ -1,14 +1,15 @@
 'use client';
 
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
-import type { TreeNode, TreeEdge } from '../api/types';
-import { useBrokerTree } from '../api/queries';
+import type { TreeNode, TreeEdge } from '../types';
+import { useBrokerTree } from '../queries';
 import { AffiliateTreeNode } from './affiliate-tree-node';
 
 export interface HierarchyNode extends TreeNode {
@@ -38,9 +39,11 @@ export function AffiliateTreeDirectory({
   onSelectNode,
   className,
   isLoading: isLoadingProp = false,
-  title = 'Cây Phân Cấp Đại Lý',
+  title,
   defaultExpanded = true
 }: AffiliateTreeDirectoryProps) {
+  const t = useTranslations('exchange.affiliateTree');
+  const displayTitle = title ?? t('title');
   const brokerSlug = selectedExchangeId || null;
   const shouldFetchTree = !nodesProp || nodesProp.length === 0;
   const { isLoading: isQueryLoading, data: treeData } = useBrokerTree(brokerSlug, shouldFetchTree);
@@ -290,7 +293,7 @@ export function AffiliateTreeDirectory({
         <div className='flex items-center justify-between gap-2'>
           <div className='flex items-center gap-2 min-w-0'>
             <span className='text-xs font-bold tracking-tight text-foreground truncate'>
-              {title}
+              {displayTitle}
             </span>
             <Badge
               variant='secondary'
@@ -308,7 +311,7 @@ export function AffiliateTreeDirectory({
             type='text'
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder='Tìm kiếm thành viên, email, tier...'
+            placeholder={t('searchPlaceholder')}
             className='h-8 pl-8 pr-7 text-xs bg-background/50 focus-visible:bg-background border-border/60 rounded-lg placeholder:text-muted-foreground/70'
           />
           {searchQuery && (
@@ -316,7 +319,7 @@ export function AffiliateTreeDirectory({
               type='button'
               onClick={handleClearSearch}
               className='absolute right-2 p-0.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer'
-              aria-label='Xóa tìm kiếm'
+              aria-label={t('clearSearch')}
             >
               <Icons.close className='size-3.5' />
             </button>
@@ -328,7 +331,7 @@ export function AffiliateTreeDirectory({
           {tierCounts.F0 > 0 && (
             <Badge
               variant='outline'
-              className='text-[10px] px-1.5 py-0 h-4 bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30'
+              className='text-[10px] px-1.5 py-0 h-4 bg-amber-500/10 text-amber-400 border-amber-500/30'
             >
               F0: {tierCounts.F0}
             </Badge>
@@ -344,7 +347,7 @@ export function AffiliateTreeDirectory({
           {tierCounts.F2 > 0 && (
             <Badge
               variant='outline'
-              className='text-[10px] px-1.5 py-0 h-4 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+              className='text-[10px] px-1.5 py-0 h-4 bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
             >
               F2: {tierCounts.F2}
             </Badge>
@@ -357,22 +360,20 @@ export function AffiliateTreeDirectory({
         {isLoading ? (
           <div className='flex flex-col items-center justify-center py-12 px-4 text-center space-y-2.5 text-muted-foreground'>
             <Icons.spinner className='size-6 animate-spin text-primary' />
-            <p className='text-xs'>Đang tải cấu trúc cây đại lý...</p>
+            <p className='text-xs'>{t('loading')}</p>
           </div>
         ) : normalizedNodes.length === 0 ? (
           <div className='flex flex-col items-center justify-center py-12 px-4 text-center space-y-2 text-muted-foreground'>
             <Icons.userX className='size-8 stroke-1 text-muted-foreground/60' />
-            <p className='text-xs font-medium'>Chưa có dữ liệu thành viên</p>
-            <p className='text-[11px] text-muted-foreground/70'>
-              Cây đại lý chưa có nút thành viên nào.
-            </p>
+            <p className='text-xs font-medium'>{t('empty')}</p>
+            <p className='text-[11px] text-muted-foreground/70'>{t('emptyDesc')}</p>
           </div>
         ) : filteredRoots.length === 0 ? (
           <div className='flex flex-col items-center justify-center py-10 px-4 text-center space-y-2 text-muted-foreground'>
             <Icons.search className='size-7 stroke-1 text-muted-foreground/60' />
-            <p className='text-xs font-medium'>Không tìm thấy thành viên</p>
+            <p className='text-xs font-medium'>{t('notFound')}</p>
             <p className='text-[11px] text-muted-foreground/70'>
-              Không có kết quả nào khớp với từ khóa &ldquo;{searchQuery}&rdquo;.
+              {t('notFoundDesc', { query: searchQuery })}
             </p>
             <Button
               type='button'
@@ -382,7 +383,7 @@ export function AffiliateTreeDirectory({
               className='mt-2 text-xs gap-1 h-7 px-2.5 rounded-lg'
             >
               <Icons.close className='size-3' />
-              Xóa bộ lọc
+              {t('resetSearch')}
             </Button>
           </div>
         ) : (

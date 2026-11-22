@@ -1,3 +1,14 @@
+export enum AuthRequirement {
+  UID_ONLY = 'uid_only',
+  API_KEY = 'api_key',
+  OAUTH = 'oauth'
+}
+
+export enum AuthProvider {
+  NATIVE = 'native',
+  KEYCLOAK = 'keycloak'
+}
+
 export interface TenantBrandConfig {
   name: string;
   tagline?: string;
@@ -20,12 +31,14 @@ export interface TenantExchangeConfig {
   id: string;
   name: string;
   defaultCurrency: string;
-  authRequirement: 'uid_only' | 'api_key' | 'oauth';
+  authRequirement: AuthRequirement | 'uid_only' | 'api_key' | 'oauth';
   supportUrl?: string;
+  brokerUrl?: string;
+  chartColor?: string;
 }
 
 export interface TenantAuthConfig {
-  provider: 'native' | 'keycloak';
+  provider: AuthProvider | 'native' | 'keycloak';
   keycloak?: {
     realm: string;
     clientId: string;
@@ -33,11 +46,18 @@ export interface TenantAuthConfig {
   };
 }
 
+export interface TenantThemeConfig {
+  themeName?: string;
+  primaryColor?: string;
+  primaryForeground?: string;
+}
+
 export interface TenantConfig {
   id: string;
   brand: TenantBrandConfig;
   exchange: TenantExchangeConfig;
   auth: TenantAuthConfig;
+  theme?: TenantThemeConfig;
   customNavigation?: Array<{
     title: string;
     url: string;

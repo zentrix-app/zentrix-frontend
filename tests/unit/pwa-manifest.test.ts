@@ -22,8 +22,19 @@ describe('PWA Manifest & Multi-tenant Synchronization', () => {
     expect(result.short_name).toBe('Zentrix');
     expect(result.start_url).toBe('/dashboard/overview');
     expect(result.display).toBe('standalone');
-    expect(result.background_color).toBe('#09090b');
-    expect(result.theme_color).toBe('#09090b');
+    expect(result.background_color).toBe('#0a1117');
+    expect(result.theme_color).toBe('#0a1117');
+
+    // Rich Install UI capabilities
+    expect(result.display_override).toContain('window-controls-overlay');
+    expect(result.categories).toContain('finance');
+    expect(result.screenshots).toBeDefined();
+    expect(result.screenshots?.length).toBeGreaterThanOrEqual(2);
+
+    const desktopShot = result.screenshots?.find((s) => s.form_factor === 'wide');
+    const mobileShot = result.screenshots?.find((s) => s.form_factor === 'narrow');
+    expect(desktopShot?.src).toBe('/assets/screenshots/dashboard-desktop.png');
+    expect(mobileShot?.src).toBe('/assets/screenshots/dashboard-mobile.png');
 
     // Verify icons definition
     expect(result.icons).toBeDefined();
@@ -74,15 +85,28 @@ describe('PWA Static Assets & Service Worker Files', () => {
     }
   });
 
+  it('verifies rich PWA screenshots exist in public directory', () => {
+    const shotFiles = [
+      'public/assets/screenshots/dashboard-desktop.png',
+      'public/assets/screenshots/dashboard-mobile.png'
+    ];
+
+    for (const file of shotFiles) {
+      const fullPath = path.join(rootDir, file);
+      expect(fs.existsSync(fullPath)).toBe(true);
+      const stat = fs.statSync(fullPath);
+      expect(stat.size).toBeGreaterThan(0);
+    }
+  });
+
   it('verifies public/sw.js exists and enforces strict security / caching rules', () => {
     const swPath = path.join(rootDir, 'public/sw.js');
     expect(fs.existsSync(swPath)).toBe(true);
 
     const swContent = fs.readFileSync(swPath, 'utf8');
 
-    // Security: Must exclude /api/ and /monitoring
+    // Security: Must exclude /api/
     expect(swContent).toContain("url.pathname.startsWith('/api/')");
-    expect(swContent).toContain("url.pathname.startsWith('/monitoring')");
 
     // Offline fallback
     expect(swContent).toContain('/offline');

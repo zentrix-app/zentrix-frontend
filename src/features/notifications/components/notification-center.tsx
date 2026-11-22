@@ -1,96 +1,108 @@
 'use client';
 
+import * as React from 'react';
+import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+
 import { Icons } from '@/components/icons';
-import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Separator } from '@/components/ui/separator';
-import { NotificationCard } from '@/components/ui/notification-card';
-import { useNotificationStore } from '../utils/store';
-import { useRouter } from 'next/navigation';
 import { ROUTES } from '@/config/routes';
+import { useNotificationStore } from '../store';
+import { useNotificationsQuery } from '../queries';
+import { NotificationRow } from './notification-row';
 
 const MAX_VISIBLE = 5;
 
-const actionRoutes: Record<string, string> = {
-  'view-exchange': ROUTES.DASHBOARD.EXCHANGE_MANAGER,
-  'view-settings': ROUTES.DASHBOARD.SETTING
-};
+export interface NotificationCenterProps {
+  // Custom trigger; receives the unread count
+  renderTrigger?: (count: number) => React.ReactNode;
+  side?: 'top' | 'right' | 'bottom' | 'left';
+  align?: 'start' | 'center' | 'end';
+}
 
-export function NotificationCenter() {
+export function NotificationCenter({
+  renderTrigger,
+  side = 'bottom',
+  align = 'end'
+}: NotificationCenterProps = {}) {
+  const t = useTranslations('notifications');
+  useNotificationsQuery();
   const { notifications, markAsRead, markAllAsRead, unreadCount } = useNotificationStore();
-  const router = useRouter();
+  const [open, setOpen] = React.useState(false);
   const count = unreadCount();
   const visibleNotifications = notifications.slice(0, MAX_VISIBLE);
 
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant='ghost' size='icon' className='relative h-8 w-8'>
-          <Icons.notification className='h-4 w-4' />
+        {renderTrigger ? (
+          renderTrigger(count)
+        ) : (
+          <button
+            type='button'
+            aria-label={t('triggerAria', { count })}
+            className='border-z-line bg-z-surface text-z-text2 hover:bg-z-hover hover:text-z-fg relative inline-flex size-10 cursor-pointer items-center justify-center rounded-xl border'
+          >
+            <Icons.zBell size={18} />
+            {count > 0 && (
+              <span className='bg-z-badge absolute top-[9px] right-[10px] size-2 rounded-full shadow-[0_0_0_2px_var(--z-surface)]' />
+            )}
+          </button>
+        )}
+      </PopoverTrigger>
+      <PopoverContent
+        side={side}
+        align={align}
+        className='border-z-line2 bg-z-surface shadow-z-pop w-[calc(100vw-2rem)] overflow-hidden rounded-2xl p-0 sm:w-[400px]'
+        sideOffset={8}
+      >
+        <div className='border-z-line flex items-center gap-2 border-b px-4 py-3'>
+          <h2 className='m-0 text-[15px] font-semibold'>{t('title')}</h2>
           {count > 0 && (
-            <span className='bg-destructive text-destructive-foreground absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-medium'>
-              {count > 9 ? '9+' : count}
+            <span className='text-z-primary-text text-[12px] font-semibold'>
+              {count} {t('new')}
             </span>
           )}
-          <span className='sr-only'>Notifications</span>
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent align='end' className='w-[calc(100vw-2rem)] p-0 sm:w-[380px]' sideOffset={8}>
-        <div className='flex items-center justify-between px-4 py-3'>
-          <div className='flex items-center gap-1.5'>
-            <Icons.notification className='text-muted-foreground h-4 w-4' />
-            <h4 className='text-sm font-semibold'>Thông Báo</h4>
-          </div>
-          <div className='flex items-center gap-2'>
-            {count > 0 && (
-              <span className='bg-muted text-muted-foreground rounded-full px-2 py-0.5 text-xs'>
-                {count} new
-              </span>
-            )}
-            {count > 0 && (
-              <Button
-                variant='ghost'
-                size='sm'
-                className='text-muted-foreground h-auto px-2 py-1 text-xs'
-                onClick={markAllAsRead}
-              >
-                Mark all as read
-              </Button>
-            )}
-          </div>
+          <span className='flex-1' />
+          {count > 0 && (
+            <button
+              type='button'
+              onClick={markAllAsRead}
+              className='text-z-muted hover:bg-z-hover hover:text-z-fg h-8 cursor-pointer rounded-lg px-2 text-[13px]'
+            >
+              {t('markAllAsRead')}
+            </button>
+          )}
         </div>
-        <Separator />
-        <ScrollArea className='h-[400px]'>
+        <div className='flex max-h-[400px] flex-col gap-1 overflow-y-auto p-2'>
           {notifications.length === 0 ? (
-            <div className='flex flex-col items-center justify-center py-12'>
-              <Icons.notification className='text-muted-foreground/40 mb-2 h-8 w-8' />
-              <p className='text-muted-foreground text-sm'>No notifications yet</p>
+            <div className='text-z-muted flex flex-col items-center gap-2 py-12 text-[13px]'>
+              <Icons.zBell size={28} className='opacity-50' />
+              {t('empty')}
             </div>
           ) : (
-            <div className='flex flex-col gap-1 p-2'>
-              {visibleNotifications.map((notification) => (
-                <NotificationCard
-                  key={notification.id}
-                  id={notification.id}
-                  title={notification.title}
-                  body={notification.body}
-                  status={notification.status}
-                  createdAt={notification.createdAt}
-                  actions={notification.actions}
-                  onMarkAsRead={markAsRead}
-                  onAction={(notifId, actionId) => {
-                    const route = actionRoutes[actionId];
-                    if (route) {
-                      markAsRead(notifId);
-                      router.push(route);
-                    }
-                  }}
-                />
-              ))}
-            </div>
+            visibleNotifications.map((n) => (
+              <NotificationRow
+                key={n.id}
+                notification={n}
+                dense
+                onOpen={(id) => {
+                  markAsRead(id);
+                  setOpen(false);
+                }}
+              />
+            ))
           )}
-        </ScrollArea>
+        </div>
+        <div className='border-z-line border-t p-2'>
+          <Link
+            href={ROUTES.DASHBOARD.NOTIFICATIONS}
+            onClick={() => setOpen(false)}
+            className='text-z-primary-text hover:bg-z-hover hover:text-z-primary-text flex h-10 items-center justify-center rounded-[10px] text-[13px] font-semibold'
+          >
+            {t('viewAll')}
+          </Link>
+        </div>
       </PopoverContent>
     </Popover>
   );

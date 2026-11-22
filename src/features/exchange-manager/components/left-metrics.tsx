@@ -1,13 +1,14 @@
 'use client';
 
 import { memo, useMemo, useState, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import { Icons } from '@/components/icons';
 import { Card } from '@/components/ui/card';
-import { formatCurrency } from '@/lib/utils';
-import { useBrokerMetrics, useBrokerTree } from '../api/queries';
-import { NODE_USER_INFO } from '../constants/mock-users';
+import { cn, formatCurrency } from '@/lib/utils';
+import { useBrokerMetrics, useBrokerTree } from '../queries';
+import { NODE_USER_INFO } from '../mock-users';
 
 interface LeftMetricsProps {
   tier: 'F0' | 'F1' | 'F2';
@@ -26,6 +27,7 @@ export const LeftMetrics = memo(function LeftMetrics({
   onSelectNode,
   referralCode
 }: LeftMetricsProps) {
+  const t = useTranslations('exchange.leftMetrics');
   const brokerSlug = selectedExchangeId || null;
   const { data, isLoading } = useBrokerMetrics(brokerSlug, selectedNodeId, 'day');
   const { data: treeData } = useBrokerTree(brokerSlug);
@@ -52,7 +54,7 @@ export const LeftMetrics = memo(function LeftMetrics({
     const defaultInfo = NODE_USER_INFO[activeNodeId] || {
       name:
         selectedNodeLabel ||
-        (tier === 'F0' ? 'Tổng Đại Lý F0' : tier === 'F1' ? 'Đại Lý F1' : 'Cá nhân F2'),
+        (tier === 'F0' ? t('defaultF0') : tier === 'F1' ? t('defaultF1') : t('defaultF2')),
       email: tier === 'F1' ? 'user1234@gmail.com' : 'partner@zentrix.com',
       tier: tier,
       referralCode: 'ZENTRIX88'
@@ -62,7 +64,7 @@ export const LeftMetrics = memo(function LeftMetrics({
       return { ...defaultInfo, referralCode };
     }
     return defaultInfo;
-  }, [activeNodeId, selectedNodeLabel, tier, referralCode, selectedNodeId]);
+  }, [activeNodeId, selectedNodeLabel, tier, referralCode, selectedNodeId, t]);
 
   const descendantMembers = useMemo(() => {
     if (!treeData?.nodes) return [];
@@ -134,7 +136,7 @@ export const LeftMetrics = memo(function LeftMetrics({
         <div className='space-y-1.5 select-text relative z-10 flex items-start justify-between'>
           <div className='space-y-1 min-w-0 flex-1 pr-4'>
             <span className='text-[10px] text-muted-foreground/60 uppercase font-black tracking-widest block'>
-              TỔNG QUAN TUYẾN ĐẦU {userInfo.tier}
+              {t('overviewFrontline', { tier: userInfo.tier })}
             </span>
             <h2 className='text-xl sm:text-2xl font-black text-foreground tracking-tight truncate'>
               {userInfo.name} ({userInfo.tier})
@@ -148,15 +150,15 @@ export const LeftMetrics = memo(function LeftMetrics({
         {/* Referral Code Badge with Copy button */}
         {userInfo.referralCode && (
           <div className='flex items-center justify-between shrink-0'>
-            <span>UUID:</span>
+            <span>{t('uuid')}</span>
             <button
               type='button'
               onClick={() => {
                 navigator.clipboard.writeText(userInfo.referralCode);
-                toast.success('Đã copy mã giới thiệu!');
+                toast.success(t('copyRefCodeSuccess'));
               }}
               className='flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-primary/5 hover:bg-primary/10 border border-primary/20 text-primary cursor-pointer active:scale-95 transition-all shadow-sm'
-              title='Click để copy mã giới thiệu'
+              title={t('copyRefCodeTitle')}
             >
               <span className='font-mono font-black text-xs uppercase tracking-wider leading-none'>
                 {userInfo.referralCode}
@@ -171,10 +173,10 @@ export const LeftMetrics = memo(function LeftMetrics({
           {/* Volume Column */}
           <div className='space-y-1'>
             <span className='text-[10px] text-muted-foreground/70 uppercase font-black tracking-wider block leading-tight'>
-              DOANH SỐ GIAO DỊCH
+              {t('tradeVolume')}
             </span>
             <span className='text-[9px] text-muted-foreground/45 uppercase font-bold tracking-widest block leading-none'>
-              (VOLUME)
+              {t('volumeSub')}
             </span>
             <h3 className='text-xl sm:text-2xl font-black font-mono text-foreground mt-2 tracking-tight'>
               {formatCurrency(stats?.volume)}
@@ -184,7 +186,7 @@ export const LeftMetrics = memo(function LeftMetrics({
           {/* Profit Column */}
           <div className='space-y-1'>
             <span className='text-[10px] text-muted-foreground/70 uppercase font-black tracking-wider block leading-tight'>
-              LỢI NHUẬN THỰC TẾ
+              {t('actualProfit')}
             </span>
             {/* Spacer to perfectly align values vertically */}
             <div className='h-[10px]' />
@@ -198,11 +200,11 @@ export const LeftMetrics = memo(function LeftMetrics({
         {tier === 'F0' && activeNodeId.startsWith('F1') && (
           <div className='mt-5 pt-4 border-t border-border/10 space-y-2 relative z-10 animate-in fade-in slide-in-from-top-1 duration-200'>
             <span className='text-[10px] text-muted-foreground/60 uppercase font-black tracking-wider block'>
-              Thiết lập Tỷ lệ Chiết khấu (F1)
+              {t('f1ShareConfig')}
             </span>
             <div className='flex items-center justify-between p-2 rounded-xl bg-muted/10 border border-border/30 hover:bg-muted/15 transition-all duration-200'>
               <span className='text-xs font-bold text-foreground font-sans'>
-                Lợi nhuận chia sẻ:
+                {t('profitShareLabel')}
               </span>
 
               <div className='flex items-center gap-2'>
@@ -237,7 +239,7 @@ export const LeftMetrics = memo(function LeftMetrics({
                     setTimeout(() => {
                       setIsSavingShare(false);
                       toast.success(
-                        `Đã cập nhật tỷ lệ chiết khấu của ${userInfo.name} thành ${profitShare}%!`
+                        t('shareUpdatedToast', { name: userInfo.name, share: profitShare })
                       );
                     }, 800);
                   }}
@@ -249,7 +251,7 @@ export const LeftMetrics = memo(function LeftMetrics({
                   ) : (
                     <Icons.check className='size-3' />
                   )}
-                  Lưu
+                  {t('saveBtn')}
                 </button>
               </div>
             </div>
@@ -261,7 +263,7 @@ export const LeftMetrics = memo(function LeftMetrics({
           <div className='mt-6 space-y-3 relative z-10 animate-in fade-in slide-in-from-top-1.5 duration-200'>
             <div className='flex items-center justify-between px-0.5'>
               <span className='text-[10px] text-muted-foreground/60 uppercase font-black tracking-wider block'>
-                Số thành viên nhánh dưới:
+                {t('descendantMembersLabel')}
               </span>
               <span className='text-[13px] text-primary font-black font-sans bg-primary/10 px-2 py-0.5 rounded border border-primary/25 shadow-sm leading-none shrink-0'>
                 {memberCount.f1 > 0 && `${memberCount.f1} F1`}
@@ -288,30 +290,35 @@ export const LeftMetrics = memo(function LeftMetrics({
                       onSelectNode?.(
                         member.id,
                         member.id.startsWith('F1')
-                          ? `Đại lý F1-${member.id.split('-')[1] || 'Cục bộ'}`
-                          : `Trader F2-${member.id.split('-')[1] || 'Cục bộ'}`
+                          ? t('agentF1', { id: member.id.split('-')[1] || 'Local' })
+                          : t('traderF2', { id: member.id.split('-')[1] || 'Local' })
                       );
                     }}
-                    className={`w-full text-left flex items-center justify-between p-2.5 rounded-xl border text-xs transition-all duration-200 cursor-pointer select-none ${
+                    className={cn(
+                      'w-full text-left flex items-center justify-between p-2.5 rounded-xl border text-xs transition-all duration-200 cursor-pointer select-none',
                       isSelected
                         ? 'bg-primary/10 border-primary/40 shadow-sm text-foreground ring-1 ring-primary/20'
                         : 'bg-muted/10 border-border/30 hover:bg-muted/20 hover:border-border/50 text-muted-foreground hover:text-foreground'
-                    }`}
+                    )}
                   >
                     {/* Left: Avatar & Info */}
                     <div className='flex items-center gap-2.5 min-w-0'>
                       <div
-                        className={`size-7.5 rounded-lg font-black text-[10px] flex items-center justify-center shrink-0 shadow-sm ${
+                        className={cn(
+                          'size-7.5 rounded-lg font-black text-[10px] flex items-center justify-center shrink-0 shadow-sm',
                           member.type === 'F1'
                             ? 'bg-indigo-500/15 text-indigo-400 border border-indigo-500/20'
-                            : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
-                        }`}
+                            : 'bg-primary/15 text-primary border border-primary/20'
+                        )}
                       >
                         {info.name.charAt(0)}
                       </div>
                       <div className='flex flex-col min-w-0'>
                         <span
-                          className={`font-bold truncate text-[11px] leading-tight ${isSelected ? 'text-foreground font-black' : ''}`}
+                          className={cn(
+                            'font-bold truncate text-[11px] leading-tight',
+                            isSelected && 'text-foreground font-black'
+                          )}
                         >
                           {info.name}
                         </span>
@@ -324,11 +331,12 @@ export const LeftMetrics = memo(function LeftMetrics({
                     {/* Right: Badge & Volume */}
                     <div className='flex flex-col items-end shrink-0 pl-2'>
                       <span
-                        className={`px-1.5 py-0.5 rounded text-[8px] font-black tracking-wider uppercase leading-none ${
+                        className={cn(
+                          'px-1.5 py-0.5 rounded text-[8px] font-black tracking-wider uppercase leading-none',
                           member.type === 'F1'
                             ? 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/10'
-                            : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/10'
-                        }`}
+                            : 'bg-primary/10 text-primary border border-primary/10'
+                        )}
                       >
                         {member.type}
                       </span>

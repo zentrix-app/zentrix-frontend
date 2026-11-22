@@ -5,7 +5,7 @@ import {
   useOverviewMetrics,
   useExchangeProfitStats,
   useExchangeVolumeStats
-} from '@/features/overview/api/queries';
+} from '@/features/overview/queries';
 
 describe('Analytics React Query Keys and Hooks', () => {
   it('generates consistent analytics query keys', () => {

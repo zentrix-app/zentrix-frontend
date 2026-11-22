@@ -1,0 +1,105 @@
+{
+  "walletCenter": {
+    "metadata": {
+      "title": "Wallet & withdrawals",
+      "description": "USDT balance, withdrawals to your BEP-20 wallet and withdrawal history."
+    },
+    "page": {
+      "eyebrow": "USDT on BNB Smart Chain (BEP-20)",
+      "title": "Wallet & withdrawals",
+      "statement": "Balance statement",
+      "statementToast": "Preparing your balance statement…"
+    },
+    "balance": {
+      "ariaLabel": "Balance",
+      "available": "Available balance",
+      "unit": "USD",
+      "rules": "Minimum withdrawal {min} USDT · flat network fee {fee}",
+      "processing": "Processing",
+      "withdrawn": "Withdrawn"
+    },
+    "running": {
+      "status": "Running",
+      "amount": "{amount} USDT",
+      "receive": "→ receive {amount}",
+      "viewTx": "View transaction {hash} on BscScan",
+      "steps": {
+        "created": "Order created, funds held",
+        "broadcast": "Sent to BNB Chain",
+        "confirming": "Confirming",
+        "completed": "Completed"
+      },
+      "blocks": "{done}/{required} blocks",
+      "completedHint": "funds arrive in your wallet"
+    },
+    "form": {
+      "ariaLabel": "Withdraw USDT",
+      "title": "Withdraw USDT",
+      "verified": "Verified wallet",
+      "amount": "Amount",
+      "unit": "USDT",
+      "max": "Max",
+      "payoutWallet": "Receiving wallet",
+      "network": "BNB Smart Chain · BEP-20",
+      "change": "Change",
+      "summaryAmount": "Withdrawal amount",
+      "summaryFee": "Network fee",
+      "summaryReceive": "You receive",
+      "summaryReceiveValue": "{amount} USDT",
+      "summaryAfter": "Available after withdrawal",
+      "submit": "Withdraw {amount} USDT",
+      "note": "Usually done in 1–3 minutes. If the chain reports an error, the funds return to Available automatically.",
+      "errorEmpty": "Enter an amount to withdraw",
+      "errorMin": "Minimum is {min} USDT",
+      "errorMax": "Exceeds your available balance ({available} USDT)",
+      "toastSuccess": "Withdrawal of {amount} USDT created",
+      "toastDescription": "You will receive {receive} USDT at {wallet}.",
+      "noWallet": "No receiving wallet yet",
+      "addWallet": "Add wallet",
+      "submitLocked": "Withdrawals unavailable",
+      "lock": {
+        "negative": "Balance is negative ({balance} USDT). New rebates cover it first.",
+        "noWallet": "Add and verify a BEP-20 wallet to withdraw.",
+        "unlinked": "No agent linked and no receiving wallet yet.",
+        "settingsLink": "Open Settings",
+        "linkAgent": "Enter agent code"
+      }
+    },
+    "history": {
+      "ariaLabel": "Withdrawal history",
+      "title": "Withdrawal history",
+      "filterLabel": "Filter",
+      "filters": {
+        "all": "All",
+        "running": "Running",
+        "failed": "Failed"
+      },
+      "columns": {
+        "code": "ID",
+        "time": "Time",
+        "amount": "Amount",
+        "received": "Received",
+        "status": "Status",
+        "tx": "Transaction"
+      },
+      "status": {
+        "confirming": "Confirming · {done}/{required}",
+        "success": "Completed",
+        "failedRefunded": "Failed · refunded",
+        "failedBeforeSend": "Error before sending · refunded"
+      },
+      "viewTx": "View transaction {hash} on BscScan",
+      "empty": "No withdrawals"
+    },
+    "negative": {
+      "title": "Available balance is negative: {balance} USD",
+      "body": "<link>Trade #{ticket}</link> was clawed back {amount} USD (<mono>{reference}</mono>). New rebates cover the {deficit} USD first, then you can withdraw.",
+      "bodyGeneric": "A broker clawback was deducted from your balance. New rebates cover the {deficit} USD first, then you can withdraw.",
+      "pendingSafe": "Withdrawals already in progress are not affected."
+    },
+    "idle": {
+      "title": "No withdrawal in progress",
+      "description": "When you create a withdrawal, its confirmation progress on BNB Chain shows up here."
+    }
+  }
+}

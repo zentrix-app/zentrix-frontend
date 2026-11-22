@@ -1,0 +1,209 @@
+{
+  "network": {
+    "metadata": {
+      "title": "Mạng lưới đại lý",
+      "description": "Cây đại lý F1, trader F2 và giao kèo R1 của bạn"
+    },
+    "eyebrow": "{exchange} · bạn là tổng đại lý",
+    "title": "Mạng lưới đại lý",
+    "actions": {
+      "export": "Xuất danh sách",
+      "invite": "Mời đại lý F1"
+    },
+    "stats": {
+      "ariaLabel": "Số liệu mạng lưới",
+      "members": "Thành viên",
+      "f1Agents": "Đại lý F1",
+      "f2Traders": "Trader F2",
+      "unlinked": "Chưa liên kết",
+      "monthLots": "Lot tháng này"
+    },
+    "tree": {
+      "ariaLabel": "Cây đại lý",
+      "title": "Cây đại lý",
+      "viewAria": "Kiểu xem",
+      "diagram": "Sơ đồ",
+      "list": "Danh sách",
+      "rootLabel": "Bạn · F0",
+      "rootMeta": "{lots} lot · giữ {kept}",
+      "treeAria": "Đại lý F1 và trader",
+      "searchPlaceholder": "Tìm tên, email, mã, số tài khoản",
+      "searchAria": "Tìm trong cây đại lý",
+      "clearSearch": "Xoá tìm kiếm",
+      "resultCount": "{matched}/{total} kết quả",
+      "countsAria": "Số lượng theo tầng",
+      "countF1": "F1 {count}",
+      "countF2": "F2 {count}",
+      "countUnlinked": "Chưa liên kết {count}",
+      "expandAll": "Mở hết",
+      "collapseAll": "Thu gọn",
+      "rootSummary": "{agents} F1 · {traders} trader",
+      "lot": "lot",
+      "r1": "R1",
+      "traders": "trader",
+      "traderReceives": "trader nhận",
+      "youKeep": "bạn giữ",
+      "new": "Mới",
+      "groupLabel": "Chưa liên kết",
+      "groupTitle": "Chưa liên kết · {count}",
+      "groupMeta": "Chưa nhập mã F1 · bạn giữ 100%",
+      "more": "Xem thêm {count} trader",
+      "moreMeta": "{shown}/{total}",
+      "remind": "Gửi nhắc cả {count} trader",
+      "emptyTitle": "Không tìm thấy ai",
+      "emptyDescription": "Không có đại lý hay trader nào khớp “{query}”."
+    },
+    "list": {
+      "agent": "Đại lý",
+      "code": "Mã",
+      "traders": "Trader",
+      "lots": "Lot",
+      "r1": "R1"
+    },
+    "traders": {
+      "title": "{count} trader của {name}",
+      "meta": "R2 chung {rate}% · sắp theo lot",
+      "trader": "Trader",
+      "lot": "Lot",
+      "received": "Trader nhận",
+      "new": "Mới",
+      "viewAll": "Xem cả {count} trader"
+    },
+    "unlinked": {
+      "title": "{count} trader chưa liên kết",
+      "description": "Họ đăng nhập bằng tài khoản {exchange} của bạn nhưng chưa nhập mã F1 nào. Bạn đang giữ 100%.",
+      "remind": "Gửi nhắc",
+      "reminded": "Đã gửi nhắc tới {count} trader"
+    },
+    "detail": {
+      "ariaLabel": "Chi tiết {name}",
+      "meta": "F1 · mã <mono>{code}</mono> · vào cây {date}",
+      "monthLots": "Lot tháng này",
+      "branchPaid": "Sàn trả nhánh",
+      "agentReceives": "{name} nhận",
+      "youKeep": "Bạn giữ"
+    },
+    "selection": {
+      "ariaLabel": "Chi tiết lựa chọn",
+      "emptyTitle": "Chưa chọn đại lý",
+      "emptyDescription": "Chọn một đại lý F1 trong cây để xem số liệu và giao kèo R1.",
+      "unlinkedPill": "Chưa liên kết",
+      "monthLots": "Lot tháng này",
+      "youKeep": "Bạn giữ 100%",
+      "unlinkedDescription": "{name} chưa nhập mã F1 nào, nên bạn giữ toàn bộ hoa hồng sàn trả. Nhắc trader nhập mã để chia cho đại lý.",
+      "remind": "Gửi nhắc",
+      "reminded": "Đã gửi nhắc tới {name}"
+    },
+    "r1": {
+      "label": "Giao kèo R1",
+      "current": "đang áp dụng {rate}",
+      "none": "chưa có giao kèo",
+      "previewTitle": "Mỗi {base} USD sàn trả cho nhánh {name}",
+      "youKeep": "Bạn giữ",
+      "agentReceives": "{name} nhận",
+      "note": "Chỉ áp dụng cho lệnh đóng sau lúc lưu. {name} nhận thông báo ngay.",
+      "cancel": "Huỷ",
+      "save": "Lưu giao kèo {rate}",
+      "saveNoRate": "Lưu giao kèo",
+      "saved": "Đã lưu giao kèo R1 {rate} cho {name}"
+    },
+    "history": {
+      "title": "Lịch sử R1",
+      "since": "từ {date}",
+      "range": "{from} – {to}",
+      "active": "Đang áp dụng",
+      "empty": "Chưa có giao kèo nào"
+    },
+    "branch": {
+      "metadata": {
+        "title": "Nhánh của tôi",
+        "description": "Trader F2 trong nhánh, mức chia R2 và mã giới thiệu của bạn"
+      },
+      "eyebrow": "{exchange} · bạn là đại lý F1",
+      "title": "Nhánh của tôi",
+      "actions": {
+        "export": "Xuất danh sách",
+        "invite": "Mời trader",
+        "invited": "Đã sao chép link mời trader (mã {code})",
+        "copyFailed": "Không sao chép được, hãy thử lại"
+      },
+      "stats": {
+        "ariaLabel": "Số liệu nhánh",
+        "traders": "Trader",
+        "activeTraders": "Có lệnh",
+        "monthLots": "Lot tháng này",
+        "branchReceived": "Nhánh nhận",
+        "youKeep": "Bạn giữ"
+      },
+      "traders": {
+        "title": "Trader trong nhánh",
+        "searchPlaceholder": "Tìm trader",
+        "searchAria": "Tìm trader theo tên",
+        "trader": "Trader",
+        "lot": "Lot",
+        "branchReceived": "Nhánh nhận",
+        "traderReceived": "Trader nhận",
+        "youKeep": "Bạn giữ",
+        "status": "Trạng thái",
+        "active": "Có lệnh",
+        "idle": "Chưa có lệnh",
+        "new": "Mới",
+        "empty": "Không có trader nào khớp “{query}”",
+        "meta": "Đơn vị USD · sắp theo lot",
+        "viewAll": "Xem cả {count} trader",
+        "viewAria": "Kiểu xem",
+        "diagram": "Sơ đồ",
+        "list": "Danh sách"
+      },
+      "tree": {
+        "rootLabel": "Bạn · F1",
+        "rootMeta": "{lots} lot · nhánh nhận {received} · bạn giữ {kept}",
+        "rootSummary": "{count} trader",
+        "searchPlaceholder": "Tìm tên, email, số tài khoản",
+        "searchAria": "Tìm trader trong nhánh",
+        "treeAria": "Trader trong nhánh của bạn",
+        "emptyDescription": "Không có trader nào khớp “{query}”.",
+        "countActive": "Có lệnh {count}",
+        "countNew": "Mới {count}"
+      },
+      "selected": {
+        "ariaLabel": "Trader đang chọn: {name}",
+        "title": "Trader đang chọn",
+        "close": "Bỏ chọn",
+        "new": "Mới",
+        "account": "Tài khoản <mono>{account}</mono>",
+        "lots": "Lot tháng này",
+        "branchReceived": "Nhánh nhận",
+        "traderReceived": "Trader nhận",
+        "youKeep": "Bạn giữ",
+        "active": "Có lệnh",
+        "idle": "Chưa có lệnh",
+        "viewTrades": "Xem giao dịch"
+      },
+      "r2": {
+        "label": "Mức chia cho trader (R2)",
+        "current": "đang áp dụng {rate}",
+        "previewTitle": "Mỗi {base} USD nhánh nhận",
+        "traderReceives": "Trader nhận",
+        "youKeep": "Bạn giữ",
+        "note": "Áp dụng cho cả {count} trader, với lệnh đóng sau lúc lưu.",
+        "cancel": "Huỷ",
+        "save": "Lưu mức chia {rate}",
+        "saveNoRate": "Lưu mức chia",
+        "saved": "Đã lưu mức chia {rate} cho cả {count} trader"
+      },
+      "history": {
+        "title": "Lịch sử R2"
+      },
+      "referral": {
+        "title": "Mã giới thiệu",
+        "copy": "Sao chép",
+        "copied": "Đã sao chép mã {code}",
+        "copyFailed": "Không sao chép được, hãy thử lại",
+        "description": "Trader nhập mã này để vào nhánh của bạn.",
+        "linkedThisMonth": "Liên kết tháng này",
+        "linkedCount": "+{count}"
+      }
+    }
+  }
+}

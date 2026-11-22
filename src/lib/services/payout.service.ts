@@ -1,1 +1,1 @@
-export * from '@/features/payout/api/service';
+export * from '@/features/payout/service';

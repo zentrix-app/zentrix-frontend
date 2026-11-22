@@ -49,6 +49,22 @@ mock.module('sonner', () => ({
   }
 }));
 
+// Mock next-intl
+mock.module('next-intl', () => ({
+  useTranslations: () => (key: string) => {
+    const map: Record<string, string> = {
+      loginSuccess: 'Đăng nhập thành công!',
+      loginFailed: 'Đăng nhập không thành công',
+      authConnError: 'Lỗi kết nối máy chủ xác thực',
+      registerSuccess: 'Đăng ký tài khoản thành công!',
+      registerFailed: 'Đăng ký không thành công',
+      serverConnError: 'Lỗi kết nối máy chủ',
+      logoutSuccess: 'Đã đăng xuất'
+    };
+    return map[key] || key;
+  }
+}));
+
 describe('Auth Context & Hooks', () => {
   const originalFetch = globalThis.fetch;
 
