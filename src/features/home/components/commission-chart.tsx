@@ -105,6 +105,7 @@ export function CommissionChart({
 
   // Hovered day; falls back to the peak like the static design
   const [hoverIndex, setHoverIndex] = React.useState<number | null>(null);
+  const [isMounted, setIsMounted] = React.useState(false);
   const isHovering = hoverIndex !== null;
   const activeIndex = hoverIndex ?? peakIndex;
   const active = points[activeIndex] ?? peak;
@@ -150,7 +151,9 @@ export function CommissionChart({
   };
 
   React.useEffect(() => {
+    const timer = setTimeout(() => setIsMounted(true), 300);
     return () => {
+      clearTimeout(timer);
       if (rafRef.current !== null) {
         cancelAnimationFrame(rafRef.current);
       }
@@ -163,7 +166,6 @@ export function CommissionChart({
     <div
       className='focus-visible:outline-z-primary relative mt-5 h-[236px] cursor-crosshair rounded-md focus-visible:outline-2 focus-visible:outline-offset-4'
       role='slider'
-      data-motion-wipe=''
       suppressHydrationWarning
       tabIndex={0}
       aria-label={t(`${ns}.chartHint`)}
@@ -219,36 +221,41 @@ export function CommissionChart({
           strokeLinejoin='round'
         />
       </svg>
-      {/* Vertical crosshair line: zero transition latency while hovering, smooth glide when returning */}
+      {/* Vertical crosshair line: zero transition latency while hovering and on initial mount */}
       <div
         className={cn(
           'border-z-primary-line pointer-events-none absolute top-0 bottom-9 border-l will-change-[left]',
-          isHovering ? 'transition-none' : 'transition-[left] duration-200 ease-out'
+          !isMounted || isHovering ? 'transition-none' : 'transition-[left] duration-200 ease-out'
         )}
         style={{ left: activeLeft }}
         aria-hidden='true'
       />
-      {/* Active Dot: instantaneous tracking during hover */}
+      {/* Active Dot: instantaneous tracking during hover & initial load without flying */}
       <span
         className={cn(
           'bg-z-primary pointer-events-none absolute -mt-1.5 -ml-1.5 size-3 rounded-full shadow-[0_0_0_4px_var(--z-primary-soft),inset_0_0_0_2px_var(--z-surface)] will-change-[left,top]',
-          isHovering ? 'transition-none' : 'transition-[left,top] duration-200 ease-out'
+          !isMounted || isHovering
+            ? 'transition-none'
+            : 'transition-[left,top] duration-200 ease-out'
         )}
         style={{ left: activeLeft, top: `${Math.max(4, Math.min(196, activeTop))}px` }}
         aria-hidden='true'
       />
-      {/* Tooltip Card: instant 60/120fps tracking with zero rubber-banding */}
+      {/* Tooltip Card: GPU translate3d with zero jitter and no layout reflow */}
       <div
         role='status'
         aria-live='polite'
         className={cn(
-          'bg-z-surface border-z-line shadow-z-pop pointer-events-none absolute rounded-xl border px-3 py-2 whitespace-nowrap will-change-[left,top,right]',
-          isHovering ? 'transition-none' : 'transition-[left,top,right] duration-200 ease-out'
+          'bg-z-surface border-z-line shadow-z-pop pointer-events-none absolute top-0 left-0 rounded-xl border px-3 py-2 whitespace-nowrap will-change-transform',
+          !isMounted || isHovering
+            ? 'transition-none'
+            : 'transition-transform duration-200 ease-out'
         )}
         style={{
-          left: flip ? undefined : `calc(${activeLeft} + 14px)`,
-          right: flip ? `calc(100% - ${activeLeft} + 14px)` : undefined,
-          top: `${Math.max(0, activeTop - 10).toFixed(1)}px`
+          transform: flip
+            ? `translate3d(calc(-100% - 14px), ${Math.max(0, activeTop - 10).toFixed(1)}px, 0)`
+            : `translate3d(14px, ${Math.max(0, activeTop - 10).toFixed(1)}px, 0)`,
+          left: activeLeft
         }}
       >
         <div className='text-z-muted text-[11px]'>

@@ -35,7 +35,7 @@ export function HomeView({ persona = 'f0' }: HomeViewProps) {
   const tenantUserId =
     user?.tenantUserId || personaMeta?.tenantUserId || '10000000-0000-0000-0000-000000000001';
 
-  const { data: remoteData, isLoading } = useHomeOverviewF0(tenantId, tenantUserId);
+  const { data: remoteData } = useHomeOverviewF0(tenantId, tenantUserId);
   const data = remoteData || homeOverviewMock;
   const { greeting, stats } = data;
   const comparison = t('vsMonth', { month: greeting.previousMonth });
@@ -58,7 +58,7 @@ export function HomeView({ persona = 'f0' }: HomeViewProps) {
         </>
       }
     >
-      <ZGrid className={isLoading && !remoteData ? 'opacity-70 transition-opacity' : undefined}>
+      <ZGrid>
         <CommissionCard
           data={data.commission}
           month={greeting.month}
