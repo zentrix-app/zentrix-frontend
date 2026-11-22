@@ -6,20 +6,7 @@ import { ZCard, ZCardBody, ZDot, ZPill, zText } from '@/components/zentrix/primi
 import { formatAmount, formatPercent, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import type { CommissionSummary } from '../types';
-import dynamic from 'next/dynamic';
-import { Icons } from '@/components/icons';
-import type { CommissionChartKind } from './commission-chart';
-
-const CommissionChart = dynamic(
-  () => import('./commission-chart').then((mod) => mod.CommissionChart),
-  {
-    loading: () => (
-      <div className='bg-z-surface2/50 flex h-48 w-full animate-pulse items-center justify-center rounded-xl'>
-        <Icons.spinner className='size-6 animate-spin text-muted-foreground' />
-      </div>
-    )
-  }
-);
+import { CommissionChart, type CommissionChartKind } from './commission-chart';
 
 interface CommissionCardProps {
   data: CommissionSummary;

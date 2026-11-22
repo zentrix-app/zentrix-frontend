@@ -47,37 +47,8 @@ export function MotionMain({ className, children, ...props }: MotionMainProps) {
           { autoAlpha: 0, y: 14 },
           { autoAlpha: 1, y: 0, duration: 0.55, stagger: 0.05, clearProps: 'transform' }
         );
-        const wipes = root.querySelectorAll('[data-motion-wipe]');
-        if (wipes.length) {
-          tl.fromTo(
-            wipes,
-            { clipPath: 'inset(0 100% 0 0)' },
-            {
-              clipPath: 'inset(0 0% 0 0)',
-              duration: 1.1,
-              ease: 'power2.inOut',
-              stagger: 0.08,
-              clearProps: 'clipPath'
-            },
-            0.2
-          );
-        }
-        const bars = root.querySelectorAll('[data-motion-bar]');
-        if (bars.length) {
-          tl.fromTo(
-            bars,
-            { scaleX: 0 },
-            {
-              scaleX: 1,
-              duration: 0.9,
-              ease: 'power2.out',
-              stagger: 0.03,
-              clearProps: 'transform'
-            },
-            0.3
-          );
-        }
       });
+      // [data-motion-wipe]/[data-motion-bar] animate in CSS off data-motion-ready (zentrix.css)
       root.setAttribute('data-motion-ready', '');
       return () => mm.revert();
     },

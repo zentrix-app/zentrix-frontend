@@ -49,12 +49,12 @@ const tierConfig: Record<
     accentGlow: 'shadow-primary/10'
   },
   F2: {
-    badgeClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-    borderClass: 'border-emerald-500/30 hover:border-emerald-500/60',
-    bgHoverClass: 'hover:bg-emerald-500/5',
-    textClass: 'text-emerald-400',
-    dotClass: 'bg-emerald-500',
-    accentGlow: 'shadow-emerald-500/10'
+    badgeClass: 'bg-z-primary/15 text-z-primary border-z-primary/30',
+    borderClass: 'border-z-primary/30 hover:border-z-primary/60',
+    bgHoverClass: 'hover:bg-z-primary/5',
+    textClass: 'text-z-primary',
+    dotClass: 'bg-z-primary',
+    accentGlow: 'shadow-z-primary/10'
   }
 };
 

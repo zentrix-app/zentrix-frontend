@@ -10,7 +10,7 @@ import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { Logo } from '@/components/layout/logo';
 import { usePop } from '@/components/zentrix/motion';
-import { ZAvatar, ZButton } from '@/components/zentrix/primitives';
+import { ZAvatar, ZButton, zCountBadge } from '@/components/zentrix/primitives';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -110,10 +110,7 @@ export default function AppSidebar({ persona }: AppSidebarProps) {
         <Icon size={18} />
         <span>{title}</span>
         {item.kind === 'notifications' && unreadCount > 0 && (
-          <span
-            ref={badgeRef}
-            className='bg-z-badge ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold text-white'
-          >
+          <span ref={badgeRef} className={cn(zCountBadge, 'ml-auto')}>
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}

@@ -20,22 +20,22 @@ interface StatusConfig {
 
 const STATUS_CONFIG_MAP: Record<PayoutStatus, StatusConfig> = {
   CONFIRMED: {
-    style: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400',
+    style: 'bg-z-primary/10 border-z-primary/20 text-z-primary',
     icon: Icons.shieldCheck,
     labelKey: 'success'
   },
   BROADCAST: {
-    style: 'bg-blue-500/10 border-blue-500/20 text-blue-400 animate-pulse',
+    style: 'bg-z-info-soft border-z-info/25 text-z-info-text animate-pulse',
     icon: Icons.clock,
     labelKey: 'confirming'
   },
   FAILED: {
-    style: 'bg-destructive/10 border-destructive/20 text-destructive',
+    style: 'bg-z-down-soft border-z-down/25 text-z-down-text',
     icon: Icons.alertCircle,
     labelKey: 'failed'
   },
   REQUESTED: {
-    style: 'bg-amber-500/10 border-amber-500/20 text-amber-400',
+    style: 'bg-z-warn-soft border-z-warn/25 text-z-warn-text',
     icon: Icons.spinner,
     labelKey: 'pending'
   }
