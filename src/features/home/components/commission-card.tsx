@@ -32,7 +32,7 @@ export async function CommissionCard({
   const heading = title ?? t('commission.title');
 
   return (
-    <ZCard span={8} tint aria-label={heading}>
+    <ZCard span={8} tint aria-label={heading} className='min-h-[394px]'>
       <ZCardBody className='p-6'>
         <div className='flex flex-wrap items-start justify-between gap-4'>
           <div>

@@ -9,8 +9,9 @@ import { ZCard, ZGrid, ZIconTile, ZNote, zText } from '@/components/zentrix/prim
 import { ROUTES } from '@/config/routes';
 import { cn } from '@/lib/utils';
 import type { ViewPersona } from '@/lib/view-persona';
+import { getServerAuthUser } from '@/lib/view-persona.server';
 
-import { getSettingsMock } from '../mock';
+import { settingsCenterService } from '../service';
 import { maskEmail } from '../format';
 import { AccountCard } from './account-card';
 import { BalanceLedger } from './balance-ledger';
@@ -28,9 +29,18 @@ export async function SettingsView({ persona }: SettingsViewProps) {
     name: tenant.exchange.name,
     initial: tenant.exchange.name.charAt(0).toLowerCase()
   };
+  const user = await getServerAuthUser();
   const me = SHELL_PERSONAS[persona];
-  const { incomeKind, ledger, payoutWallet } = getSettingsMock(persona);
-  const roleLabel = tPersona(persona);
+  const settingsData = await settingsCenterService.getSettings(persona);
+
+  const displayPersona = {
+    ...me,
+    name: user?.name || me.name,
+    email: user?.email || me.email,
+    tier: (user?.tier as any) || me.tier
+  };
+
+  const roleLabel = user?.tier ? `Role: ${user.tier}` : tPersona(persona);
 
   return (
     <PageContainer
@@ -38,10 +48,13 @@ export async function SettingsView({ persona }: SettingsViewProps) {
       pageTitle={t('title')}
     >
       <ZGrid>
-        <BalanceLedger entries={ledger} incomeKind={incomeKind} />
+        <BalanceLedger entries={settingsData.ledger} incomeKind={settingsData.incomeKind} />
         <div className='col-span-12 flex min-w-0 flex-col gap-5 min-[1181px]:col-span-4'>
-          <PayoutWalletCard wallet={payoutWallet} maskedEmail={maskEmail(me.email)} />
-          <AccountCard persona={me} roleLabel={roleLabel} exchange={exchange} />
+          <PayoutWalletCard
+            wallet={settingsData.payoutWallet}
+            maskedEmail={maskEmail(displayPersona.email)}
+          />
+          <AccountCard persona={displayPersona} roleLabel={roleLabel} exchange={exchange} />
           <ZCard>
             <Link
               href={ROUTES.DASHBOARD.NOTIFICATIONS}

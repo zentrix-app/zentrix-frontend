@@ -1,6 +1,5 @@
 import { BaseService } from '@/lib/services/base.service';
 import { EXCHANGES_CARDS } from './constants';
-import { brokerFallbackAdapter } from './fallback';
 import type {
   BrokerSummary,
   BrokersResponse,
@@ -42,7 +41,10 @@ export class BrokerService extends BaseService {
       });
       return { brokers, exchangesCards };
     } catch {
-      return brokerFallbackAdapter.getBrokers();
+      return {
+        brokers: [],
+        exchangesCards: EXCHANGES_CARDS.map((c) => ({ ...c, status: 'none' as const }))
+      };
     }
   }
 
@@ -136,7 +138,7 @@ export class BrokerService extends BaseService {
 
       return { nodes, edges };
     } catch {
-      return brokerFallbackAdapter.getTree(parentId);
+      return { nodes: [], edges: [] };
     }
   }
 
@@ -182,7 +184,10 @@ export class BrokerService extends BaseService {
       if (nodeId) params.set('nodeId', nodeId);
       return await this.get<MetricsResponse>(`/users/metrics?${params}`);
     } catch {
-      return brokerFallbackAdapter.getMetrics(nodeId, period);
+      return {
+        stats: { volume: 0, rebate: 0, label: 'No Data' },
+        chart: []
+      };
     }
   }
 
@@ -272,7 +277,7 @@ export class BrokerService extends BaseService {
 
       return await this.get<TransactionsResponse>(`/rebates?${params.toString()}`);
     } catch {
-      return brokerFallbackAdapter.getTransactions(nodeId, period, search);
+      return { transactions: [], chart: [] };
     }
   }
 }

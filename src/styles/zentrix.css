@@ -195,18 +195,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Page entrance: hide the page until GSAP takes over; fallback reveals it if JS never runs */
-@media (prefers-reduced-motion: no-preference) {
-  [data-motion-main]:not([data-motion-ready]) {
-    opacity: 0;
-    animation: z-motion-fallback 0s 1.2s forwards;
-  }
-}
-
-@keyframes z-motion-fallback {
-  to {
-    opacity: 1;
-  }
+/* Page entrance: smooth render without blank blackout flash */
+[data-motion-main] {
+  opacity: 1;
 }
 
 [data-motion-bar] {

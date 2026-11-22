@@ -6,7 +6,6 @@ import type {
   OwnTradeDetail,
   TradeRecipient
 } from './types';
-import { getMockTrade, DEFAULT_TRADE_TICKET } from './mock';
 import type { ViewPersona } from '@/lib/view-persona';
 import { SHELL_PERSONAS } from '@/components/layout/portal-shell-mock';
 
@@ -15,10 +14,7 @@ export class TradesService extends BaseService {
     super('/api/wallet');
   }
 
-  async getTrade(
-    ticket: string = DEFAULT_TRADE_TICKET,
-    persona: ViewPersona = 'f0'
-  ): Promise<TradeView | null> {
+  async getTrade(ticket: string, persona: ViewPersona = 'f0'): Promise<TradeView | null> {
     const shell = SHELL_PERSONAS[persona];
     const path = shell
       ? `/trades/${shell.tenantId}/${shell.tenantUserId}/${ticket}`
@@ -26,12 +22,10 @@ export class TradesService extends BaseService {
 
     try {
       const data = await this.get<any>(path);
-      if (!data) {
-        return getMockTrade(ticket, persona);
-      }
+      if (!data) return null;
       return this.transformTradeResponse(data, persona);
     } catch {
-      return getMockTrade(ticket, persona);
+      return null;
     }
   }
 

@@ -18,7 +18,7 @@ interface StatCardProps {
 
 export function StatCard({ label, icon, value, unit, change, comparison, series }: StatCardProps) {
   return (
-    <ZCard span={4} aria-label={label}>
+    <ZCard span={4} aria-label={label} className='min-h-[148px]'>
       <ZCardBody className='gap-3 px-6 py-5'>
         <div className='flex items-center justify-between'>
           <span className={zText.eyebrow}>{label}</span>

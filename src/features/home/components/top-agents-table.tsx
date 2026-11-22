@@ -24,7 +24,7 @@ export async function TopAgentsTable({ agents }: TopAgentsTableProps) {
   const maxKeep = Math.max(...agents.map((a) => a.keepAmount), 1);
 
   return (
-    <ZCard span={8} aria-label={t('title')}>
+    <ZCard span={8} aria-label={t('title')} className='min-h-[360px]'>
       <ZCardHeader
         title={t('title')}
         action={

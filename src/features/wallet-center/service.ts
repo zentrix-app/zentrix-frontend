@@ -1,5 +1,4 @@
 import { BaseService } from '@/lib/services/base.service';
-import { walletFallbackAdapter } from './fallback';
 import type {
   CreatePayoutWalletPayload,
   CreateWithdrawalPayload,
@@ -33,11 +32,16 @@ export class WalletService extends BaseService {
         totalWithdrawn: Number(raw.total_withdrawn ?? raw.totalWithdrawn ?? 0),
         updatedAt: raw.updated_at || raw.updatedAt || new Date().toISOString()
       };
-    } catch (err) {
-      if (process.env.NODE_ENV !== 'production') {
-        return walletFallbackAdapter.getBalances(tenantId, tenantUserId);
-      }
-      throw err;
+    } catch {
+      return {
+        tenantId,
+        userId: tenantUserId,
+        currency: 'USD',
+        availableBalance: 0,
+        pendingBalance: 0,
+        totalWithdrawn: 0,
+        updatedAt: new Date().toISOString()
+      };
     }
   }
 
@@ -55,9 +59,6 @@ export class WalletService extends BaseService {
         raw = raw.data;
       }
       if (!Array.isArray(raw)) {
-        if (process.env.NODE_ENV !== 'production') {
-          return walletFallbackAdapter.getPayoutWallets();
-        }
         return [];
       }
       return raw.map((w) => ({
@@ -69,11 +70,8 @@ export class WalletService extends BaseService {
         verified: w.status === 'ACTIVE' || w.status === 'verified',
         createdAt: w.created_at || w.createdAt
       }));
-    } catch (err) {
-      if (process.env.NODE_ENV !== 'production') {
-        return walletFallbackAdapter.getPayoutWallets();
-      }
-      throw err;
+    } catch {
+      return [];
     }
   }
 
@@ -82,14 +80,17 @@ export class WalletService extends BaseService {
    * Matches Go backend: POST /api/v1/wallet/payout-wallets
    */
   async createPayoutWallet(payload: CreatePayoutWalletPayload): Promise<PayoutWalletDto> {
-    try {
-      return await this.post<PayoutWalletDto>('/payout-wallets', payload);
-    } catch (err) {
-      if (process.env.NODE_ENV !== 'production') {
-        return walletFallbackAdapter.createPayoutWallet(payload);
-      }
-      throw err;
-    }
+    const raw = await this.post<any>('/payout-wallets', payload);
+    const data = raw?.data ?? raw;
+    return {
+      id: data.id || 'pw-created',
+      userId: data.tenant_user_id || data.userId || '',
+      chainType: (data.chainType as 'EVM') || 'EVM',
+      address: data.address || data.wallet_address || payload.address,
+      isDefault: Boolean(data.is_default ?? data.isDefault ?? payload.isDefault),
+      verified: data.status === 'ACTIVE' || data.verified || false,
+      createdAt: data.created_at || data.createdAt || new Date().toISOString()
+    };
   }
 
   /**
@@ -98,16 +99,9 @@ export class WalletService extends BaseService {
   async setDefaultPayoutWallet(
     walletId: string
   ): Promise<{ success: boolean; defaultWalletId: string }> {
-    try {
-      return await this.put<{ success: boolean; defaultWalletId: string }>(
-        `/payout-wallets/${walletId}/default`
-      );
-    } catch (err) {
-      if (process.env.NODE_ENV !== 'production') {
-        return walletFallbackAdapter.setDefaultPayoutWallet(walletId);
-      }
-      throw err;
-    }
+    return await this.put<{ success: boolean; defaultWalletId: string }>(
+      `/payout-wallets/${walletId}/default`
+    );
   }
 
   /**
@@ -124,9 +118,6 @@ export class WalletService extends BaseService {
         raw = raw.data;
       }
       if (!Array.isArray(raw)) {
-        if (process.env.NODE_ENV !== 'production') {
-          return walletFallbackAdapter.getWithdrawals();
-        }
         return [];
       }
       return raw.map((item) => ({
@@ -144,11 +135,8 @@ export class WalletService extends BaseService {
         createdAt: item.requested_at || item.created_at || item.createdAt,
         updatedAt: item.updated_at || item.updatedAt
       }));
-    } catch (err) {
-      if (process.env.NODE_ENV !== 'production') {
-        return walletFallbackAdapter.getWithdrawals();
-      }
-      throw err;
+    } catch {
+      return [];
     }
   }
 
@@ -157,32 +145,25 @@ export class WalletService extends BaseService {
    * Matches Go backend: POST /api/v1/wallet/withdrawals/request
    */
   async createWithdrawal(payload: CreateWithdrawalPayload): Promise<CreateWithdrawalResponseDto> {
-    try {
-      const body = {
-        tenant_id: payload.tenantId || '00000000-0000-0000-0000-000000005101',
-        tenant_user_id: payload.tenantUserId || '10000000-0000-0000-0000-000000000001',
-        user_wallet_id: payload.userWalletId || payload.payoutWalletId,
-        amount: String(payload.amount),
-        idempotency_key:
-          payload.idempotencyKey || `wd-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        wallet_address: payload.walletAddress || ''
-      };
-      const res = await this.post<any>('/withdrawals/request', body);
-      return {
-        id: res.id,
-        status: res.status,
-        amount: Number(res.amount),
-        fee: Number(res.fee),
-        netAmount: Number(res.receive_amount ?? res.netAmount),
-        payoutWalletId: res.user_wallet_id || payload.payoutWalletId || '',
-        createdAt: res.requested_at || res.created_at || new Date().toISOString()
-      };
-    } catch (err) {
-      if (process.env.NODE_ENV !== 'production') {
-        return walletFallbackAdapter.createWithdrawal(payload);
-      }
-      throw err;
-    }
+    const body = {
+      tenant_id: payload.tenantId || '00000000-0000-0000-0000-000000005101',
+      tenant_user_id: payload.tenantUserId || '10000000-0000-0000-0000-000000000001',
+      user_wallet_id: payload.userWalletId || payload.payoutWalletId,
+      amount: String(payload.amount),
+      idempotency_key:
+        payload.idempotencyKey || `wd-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      wallet_address: payload.walletAddress || ''
+    };
+    const res = await this.post<any>('/withdrawals/request', body);
+    return {
+      id: res.id,
+      status: res.status,
+      amount: Number(res.amount),
+      fee: Number(res.fee),
+      netAmount: Number(res.receive_amount ?? res.netAmount),
+      payoutWalletId: res.user_wallet_id || payload.payoutWalletId || '',
+      createdAt: res.requested_at || res.created_at || new Date().toISOString()
+    };
   }
 }
 

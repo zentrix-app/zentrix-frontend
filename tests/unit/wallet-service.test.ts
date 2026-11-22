@@ -1,9 +1,106 @@
-import { describe, expect, it } from 'bun:test';
+import { describe, expect, it, mock, beforeEach, afterEach } from 'bun:test';
 import { walletService, WalletService } from '@/lib/services/wallet.service';
 import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
 import { GET as walletGet } from '@/app/api/wallet/[...path]/route';
 
 describe('WalletService & BFF Gateway', () => {
+  const origFetch = globalThis.fetch;
+
+  beforeEach(() => {
+    globalThis.fetch = mock(async (url: string | URL | Request, init?: RequestInit) => {
+      const urlStr = url.toString();
+      const method = (init?.method || 'GET').toUpperCase();
+      if (urlStr.includes('/balances/')) {
+        return new Response(
+          JSON.stringify({
+            tenant_id: 'default',
+            tenant_user_id: 'test-user',
+            currency: 'USD',
+            available_balance: 15240.5,
+            pending_balance: 0,
+            total_withdrawn: 8500
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (urlStr.includes('/payout-wallets/') && urlStr.includes('/default')) {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            defaultWalletId: 'pw-001'
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (urlStr.includes('/payout-wallets')) {
+        if (method === 'POST') {
+          return new Response(
+            JSON.stringify({
+              id: 'pw-001',
+              address: '0x1234567890123456789012345678901234567890',
+              wallet_address: '0x1234567890123456789012345678901234567890',
+              chainType: 'EVM',
+              is_default: false,
+              status: 'ACTIVE'
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          );
+        }
+        return new Response(
+          JSON.stringify({
+            data: [
+              {
+                id: 'pw-001',
+                wallet_address: '0x1234567890123456789012345678901234567890',
+                is_default: true,
+                status: 'ACTIVE'
+              }
+            ]
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (urlStr.includes('/withdrawals/request')) {
+        return new Response(
+          JSON.stringify({
+            id: 'wd-001',
+            status: 'REQUESTED',
+            amount: 500,
+            receive_amount: 499.8,
+            fee: 0.2,
+            user_wallet_id: 'pw-001'
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (urlStr.includes('/withdrawals')) {
+        return new Response(
+          JSON.stringify({
+            data: [
+              {
+                id: 'wd-001',
+                amount: 500,
+                fee: 0.2,
+                receive_amount: 499.8,
+                status: 'CONFIRMED',
+                tx_hash: '0x123'
+              }
+            ]
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      return new Response(JSON.stringify({ data: {} }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }) as any;
+  });
+
+  afterEach(() => {
+    globalThis.fetch = origFetch;
+  });
+
   it('correctly configures WALLET service gateway constant', () => {
     expect(SERVICE_CONFIGS.WALLET).toBeDefined();
     expect(SERVICE_CONFIGS.WALLET.name).toBe('Wallet & Payout-Wallet Service');

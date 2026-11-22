@@ -139,7 +139,7 @@ export async function ActivityFeed({ items, emptyHint }: ActivityFeedProps) {
   };
 
   return (
-    <ZCard span={4} aria-label={t('activity.title')}>
+    <ZCard span={4} aria-label={t('activity.title')} className='min-h-[360px]'>
       <ZCardHeader
         title={t('activity.title')}
         action={

@@ -1,9 +1,86 @@
-import { describe, expect, it } from 'bun:test';
+import { describe, expect, it, mock, beforeEach, afterEach } from 'bun:test';
 import { analyticsService, AnalyticsService } from '@/features/overview/service';
 import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
 import { GET as analyticsGet } from '@/app/api/analytics/[...path]/route';
 
 describe('AnalyticsService & BFF Gateway', () => {
+  const origFetch = globalThis.fetch;
+
+  beforeEach(() => {
+    globalThis.fetch = mock(async (url: string | URL | Request) => {
+      const urlStr = url.toString();
+      if (urlStr.includes('/overview')) {
+        return new Response(
+          JSON.stringify({
+            metrics: {
+              totalVolume: 3030400,
+              totalVolumeChangePercent: 12.5,
+              actualProfit: 141316,
+              actualProfitChangePercent: 8.3,
+              accumulatedCommissionF0: 250000,
+              f1MembersCount: 11,
+              f2MembersCount: 39,
+              availableBalance: 15240
+            },
+            profitByExchange: [
+              { name: 'Binance', profit: 55400, percentage: 39.2 },
+              { name: 'Exness', profit: 42100, percentage: 29.8 },
+              { name: 'OKX', profit: 28500, percentage: 20.2 },
+              { name: 'Bybit', profit: 15316, percentage: 10.8 }
+            ],
+            volumeByExchange: [
+              { exchange: 'binance', volume: 1200000, percent: 40 },
+              { exchange: 'exness', volume: 900000, percent: 30 },
+              { exchange: 'okx', volume: 600000, percent: 20 },
+              { exchange: 'bybit', volume: 330400, percent: 10 }
+            ]
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (urlStr.includes('/metrics')) {
+        return new Response(
+          JSON.stringify({
+            totalVolume: 3030400,
+            totalVolumeChangePercent: 12.5,
+            actualProfit: 141316,
+            actualProfitChangePercent: 8.3,
+            accumulatedCommissionF0: 250000,
+            f1MembersCount: 11,
+            f2MembersCount: 39
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (urlStr.includes('/exchanges/profit')) {
+        return new Response(
+          JSON.stringify([
+            { name: 'Binance', profit: 55400, percentage: 39.2 },
+            { name: 'Exness', profit: 42100, percentage: 29.8 }
+          ]),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      if (urlStr.includes('/exchanges/volume')) {
+        return new Response(
+          JSON.stringify([
+            { exchange: 'binance', volume: 1200000, percent: 40 },
+            { exchange: 'exness', volume: 900000, percent: 30 }
+          ]),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      return new Response(JSON.stringify({}), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }) as any;
+  });
+
+  afterEach(() => {
+    globalThis.fetch = origFetch;
+  });
+
   it('correctly configures ANALYTICS service gateway constant', () => {
     expect(SERVICE_CONFIGS.ANALYTICS).toBeDefined();
     expect(SERVICE_CONFIGS.ANALYTICS.name).toBe('Analytics & Reporting Service');

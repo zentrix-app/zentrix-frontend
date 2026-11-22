@@ -37,7 +37,7 @@ export async function SplitCard({ data }: SplitCardProps) {
   ];
 
   return (
-    <ZCard span={8} aria-label={t('title')}>
+    <ZCard span={8} aria-label={t('title')} className='min-h-[340px]'>
       <ZCardHeader
         title={t('title')}
         action={

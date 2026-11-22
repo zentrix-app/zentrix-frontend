@@ -1,7 +1,13 @@
 import { NextResponse, NextRequest } from 'next/server';
 import { COOKIE_NAME, defaultLocale, locales, Locale } from '@/i18n/config';
 import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
-import { AUTH_COOKIES, AUTH_EXPIRY, isValidToken } from '@/lib/auth';
+import {
+  AUTH_COOKIES,
+  AUTH_EXPIRY,
+  isValidToken,
+  decodeTokenClaims,
+  tierFromClaims
+} from '@/lib/auth';
 import { ROUTES } from '@/config/routes';
 
 export const ACCESS_TOKEN_COOKIE = AUTH_COOKIES.ACCESS_TOKEN;
@@ -70,6 +76,13 @@ export async function proxy(req: NextRequest) {
       res.cookies.set(ACCESS_TOKEN_COOKIE, '', { path: '/', maxAge: 0 });
       res.cookies.set(REFRESH_TOKEN_COOKIE, '', { path: '/', maxAge: 0 });
       return res;
+    }
+
+    // Role-based route guard: F2 traders cannot access the affiliate network / tree page
+    const claims = decodeTokenClaims(accessToken);
+    const tier = tierFromClaims(claims);
+    if (pathname.startsWith(ROUTES.DASHBOARD.NETWORK) && tier === 'F2') {
+      return NextResponse.redirect(new URL(ROUTES.DASHBOARD.OVERVIEW, req.url));
     }
   }
 

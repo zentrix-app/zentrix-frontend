@@ -41,11 +41,11 @@ export function MotionMain({ className, children, ...props }: MotionMainProps) {
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
         const items = revealTargets(root);
-        const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+        const tl = gsap.timeline({ defaults: { ease: 'power2.out' } });
         tl.fromTo(
           items,
-          { autoAlpha: 0, y: 14 },
-          { autoAlpha: 1, y: 0, duration: 0.55, stagger: 0.05, clearProps: 'transform' }
+          { autoAlpha: 0.7 },
+          { autoAlpha: 1, duration: 0.25, stagger: 0.02, clearProps: 'opacity,visibility' }
         );
         const wipes = root.querySelectorAll('[data-motion-wipe]');
         if (wipes.length) {

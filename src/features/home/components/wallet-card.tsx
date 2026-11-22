@@ -31,7 +31,7 @@ export async function WalletCard({ data, blockedReason }: WalletCardProps) {
   const negative = data.balance < 0;
 
   return (
-    <ZCard span={4} aria-label={t('title')}>
+    <ZCard span={4} aria-label={t('title')} className='min-h-[394px]'>
       <ZCardHeader title={t('title')} action={<ZPill tone='neu'>{data.network}</ZPill>} />
       <ZCardBody className='gap-[18px]'>
         <div>

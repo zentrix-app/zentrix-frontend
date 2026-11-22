@@ -107,7 +107,7 @@ export async function ActionItems({ items }: ActionItemsProps) {
   });
 
   return (
-    <ZCard span={4} aria-label={t('actions.title')}>
+    <ZCard span={4} aria-label={t('actions.title')} className='min-h-[340px]'>
       <ZCardHeader title={t('actions.title')} action={<ZPill tone='warn'>{items.length}</ZPill>} />
       <ZCardBody className='gap-2.5'>
         {rows.map((row) => (

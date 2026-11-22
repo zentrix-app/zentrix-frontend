@@ -1,5 +1,4 @@
 import { BaseService } from '@/lib/services/base.service';
-import { overviewFallbackAdapter } from './fallback';
 import type {
   ExchangeProfitItem,
   ExchangeVolumeItem,
@@ -36,11 +35,20 @@ export class AnalyticsService extends BaseService {
         };
       }
       return res;
-    } catch (err) {
-      if (process.env.NODE_ENV !== 'production') {
-        return overviewFallbackAdapter.getOverviewAnalytics();
-      }
-      throw err;
+    } catch {
+      return {
+        metrics: {
+          totalVolume: 0,
+          totalVolumeChangePercent: 0,
+          actualProfit: 0,
+          actualProfitChangePercent: 0,
+          accumulatedCommissionF0: 0,
+          f1MembersCount: 0,
+          f2MembersCount: 0
+        },
+        profitByExchange: [],
+        volumeByExchange: []
+      };
     }
   }
 
@@ -48,10 +56,19 @@ export class AnalyticsService extends BaseService {
    * Fetch overview metric cards summary
    */
   async getOverviewMetrics(): Promise<OverviewMetricData> {
-    if (process.env.NODE_ENV !== 'production') {
-      return overviewFallbackAdapter.getOverviewMetrics();
+    try {
+      return await this.get<OverviewMetricData>('/metrics');
+    } catch {
+      return {
+        totalVolume: 0,
+        totalVolumeChangePercent: 0,
+        actualProfit: 0,
+        actualProfitChangePercent: 0,
+        accumulatedCommissionF0: 0,
+        f1MembersCount: 0,
+        f2MembersCount: 0
+      };
     }
-    return await this.get<OverviewMetricData>('/metrics');
   }
 
   /**
@@ -60,11 +77,8 @@ export class AnalyticsService extends BaseService {
   async getProfitByExchange(): Promise<ExchangeProfitItem[]> {
     try {
       return await this.get<ExchangeProfitItem[]>('/exchanges/profit');
-    } catch (err) {
-      if (process.env.NODE_ENV !== 'production') {
-        return overviewFallbackAdapter.getProfitByExchange();
-      }
-      throw err;
+    } catch {
+      return [];
     }
   }
 
@@ -74,11 +88,8 @@ export class AnalyticsService extends BaseService {
   async getVolumeByExchange(): Promise<ExchangeVolumeItem[]> {
     try {
       return await this.get<ExchangeVolumeItem[]>('/exchanges/volume');
-    } catch (err) {
-      if (process.env.NODE_ENV !== 'production') {
-        return overviewFallbackAdapter.getVolumeByExchange();
-      }
-      throw err;
+    } catch {
+      return [];
     }
   }
 }

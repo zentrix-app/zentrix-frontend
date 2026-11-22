@@ -170,6 +170,79 @@ export async function POST(
       return res;
     }
 
+    if (action === 'sso') {
+      const subAction = path?.[1] || '';
+      if (subAction === 'authorize') {
+        const body = await req.json().catch(() => ({}));
+        const tenantCode = String(
+          body?.tenant_code || process.env.NEXT_PUBLIC_APP_TENANT || 'sim'
+        ).trim();
+        const redirectURI = String(body?.redirect_uri || '').trim();
+        if (!redirectURI) {
+          return errorResponse('redirect_uri is required', 400, 'BAD_REQUEST');
+        }
+
+        const { res: upstreamRes, json } = await postJson(`${BACKEND_AUTH_BASE}/sso/authorize`, {
+          tenant_code: tenantCode,
+          redirect_uri: redirectURI
+        });
+
+        if (!upstreamRes.ok) {
+          const msg = json?.message || 'SSO authorization request failed';
+          return errorResponse(msg, upstreamRes.status, 'SSO_FAILED');
+        }
+
+        return successResponse(json?.data ?? json);
+      }
+
+      if (subAction === 'callback') {
+        const body = await req.json().catch(() => ({}));
+        const tenantCode = String(
+          body?.tenant_code || process.env.NEXT_PUBLIC_APP_TENANT || 'sim'
+        ).trim();
+        const code = String(body?.code || '').trim();
+        const state = String(body?.state || '').trim();
+        const loginTicket = String(body?.login_ticket || '').trim();
+
+        if (!code || !state || !loginTicket) {
+          return errorResponse('code, state and login_ticket are required', 400, 'BAD_REQUEST');
+        }
+
+        const { res: upstreamRes, json } = await postJson(`${BACKEND_AUTH_BASE}/sso/callback`, {
+          tenant_code: tenantCode,
+          code,
+          state,
+          login_ticket: loginTicket
+        });
+
+        if (!upstreamRes.ok) {
+          const msg = json?.message || 'SSO token exchange failed';
+          return errorResponse(msg, upstreamRes.status, 'SSO_FAILED');
+        }
+
+        const data = json?.data ?? json;
+        const tokens: AuthTokenBackendResponse = {
+          status: true,
+          access_token: data.access_token,
+          refresh_token: data.refresh_token
+        };
+
+        if (!tokens.access_token || !tokens.refresh_token) {
+          return errorResponse('Invalid SSO tokens received from backend', 502, 'AUTH_FAILED');
+        }
+
+        const claims = decodeTokenClaims(tokens.access_token);
+        const backendProfile = await fetchUserProfile(tokens.access_token);
+        const userProfile = buildProfile(claims, data.email || '', backendProfile);
+
+        const res = successResponse({ user: userProfile });
+        setSessionCookies(res, tokens, userProfile);
+        return res;
+      }
+
+      return errorResponse(`Endpoint not found: /api/auth/sso/${subAction}`, 404, 'NOT_FOUND');
+    }
+
     if (action === 'register') {
       // auth-svc has no password sign-up: users join via broker SSO.
       return errorResponse(

@@ -12,8 +12,6 @@ import type {
   R2HistoryEntry,
   UnlinkedTrader
 } from './types';
-import { networkMock } from './mock';
-import { branchMock } from './mock-f1';
 
 export interface SetR1Payload {
   tenantId: string;
@@ -225,11 +223,25 @@ export class NetworkService extends BaseService {
         r1Presets: [60, 65, 70, 75, 80],
         defaultAgentId: agents[0]?.id || ''
       };
-    } catch (err) {
-      if (process.env.NODE_ENV !== 'production') {
-        return networkMock;
-      }
-      throw err;
+    } catch {
+      return {
+        stats: {
+          members: 1,
+          f1Agents: 0,
+          f2Traders: 0,
+          unlinked: 0,
+          monthLots: 0
+        },
+        root: {
+          initials: 'MN',
+          lots: 0,
+          kept: 0
+        },
+        agents: [],
+        unlinked: [],
+        r1Presets: [60, 65, 70, 75, 80],
+        defaultAgentId: ''
+      };
     }
   }
 
@@ -320,11 +332,32 @@ export class NetworkService extends BaseService {
           linkedThisMonth: traders.length
         }
       };
-    } catch (err) {
-      if (process.env.NODE_ENV !== 'production') {
-        return branchMock;
-      }
-      throw err;
+    } catch {
+      return {
+        stats: {
+          traders: 0,
+          activeTraders: 0,
+          monthLots: 0,
+          branchReceived: 0,
+          youKeep: 0
+        },
+        root: {
+          initials: 'TL',
+          code: '',
+          lots: 0,
+          branchReceived: 0,
+          youKeep: 0
+        },
+        traders: [],
+        r2: 40,
+        draftR2: 40,
+        r2Presets: [30, 35, 40, 45, 50],
+        history: [],
+        referral: {
+          code: '',
+          linkedThisMonth: 0
+        }
+      };
     }
   }
 }
