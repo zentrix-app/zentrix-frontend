@@ -1,4 +1,4 @@
-import { BaseService } from '@/lib/services/base.service';
+import { BaseService, type RequestOptions } from '@/lib/services/base.service';
 import type {
   ExchangeProfitItem,
   ExchangeVolumeItem,
@@ -15,9 +15,9 @@ export class AnalyticsService extends BaseService {
    * Fetch complete dashboard overview analytics summary
    * Matches Go backend: GET /api/v1/analytics/overview
    */
-  async getOverviewAnalytics(): Promise<OverviewAnalyticsResponse> {
+  async getOverviewAnalytics(options?: RequestOptions): Promise<OverviewAnalyticsResponse> {
     try {
-      const res = await this.get<any>('/overview');
+      const res = await this.get<any>('/overview', options);
       if (res && res.metrics) {
         return {
           ...res,
@@ -55,9 +55,9 @@ export class AnalyticsService extends BaseService {
   /**
    * Fetch overview metric cards summary
    */
-  async getOverviewMetrics(): Promise<OverviewMetricData> {
+  async getOverviewMetrics(options?: RequestOptions): Promise<OverviewMetricData> {
     try {
-      return await this.get<OverviewMetricData>('/metrics');
+      return await this.get<OverviewMetricData>('/metrics', options);
     } catch {
       return {
         totalVolume: 0,
@@ -74,9 +74,9 @@ export class AnalyticsService extends BaseService {
   /**
    * Fetch profit percentage statistics by exchange
    */
-  async getProfitByExchange(): Promise<ExchangeProfitItem[]> {
+  async getProfitByExchange(options?: RequestOptions): Promise<ExchangeProfitItem[]> {
     try {
-      return await this.get<ExchangeProfitItem[]>('/exchanges/profit');
+      return await this.get<ExchangeProfitItem[]>('/exchanges/profit', options);
     } catch {
       return [];
     }
@@ -85,9 +85,9 @@ export class AnalyticsService extends BaseService {
   /**
    * Fetch trade volume distribution by exchange
    */
-  async getVolumeByExchange(): Promise<ExchangeVolumeItem[]> {
+  async getVolumeByExchange(options?: RequestOptions): Promise<ExchangeVolumeItem[]> {
     try {
-      return await this.get<ExchangeVolumeItem[]>('/exchanges/volume');
+      return await this.get<ExchangeVolumeItem[]>('/exchanges/volume', options);
     } catch {
       return [];
     }

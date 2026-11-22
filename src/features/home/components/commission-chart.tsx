@@ -31,11 +31,18 @@ interface CommissionChartProps {
 }
 
 function linearPath(points: ChartPoint[]): string {
-  return points.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+  return points
+    .map(([x, y], i) => {
+      const xVal = Number.isFinite(x) ? x.toFixed(1) : '0.0';
+      const yVal = Number.isFinite(y) ? y.toFixed(1) : '0.0';
+      return `${i ? 'L' : 'M'}${xVal} ${yVal}`;
+    })
+    .join(' ');
 }
 
 function xPercent(index: number, count: number): string {
-  return `${((index / Math.max(1, count - 1)) * 100).toFixed(2)}%`;
+  const val = (index / Math.max(1, count - 1)) * 100;
+  return `${(Number.isFinite(val) ? val : 0).toFixed(2)}%`;
 }
 
 function labelTransform(index: number, count: number): string {
@@ -79,7 +86,10 @@ export function CommissionChart({
   const activeIndex = hoverIndex ?? peakIndex;
   const active = points[activeIndex];
   const activeLeft = xPercent(activeIndex, points.length);
-  const activeTop = Number(current[activeIndex][1].toFixed(1));
+  const activeTop =
+    current[activeIndex] && Number.isFinite(current[activeIndex][1])
+      ? Number(current[activeIndex][1].toFixed(1))
+      : 0;
   const delta = active.value - active.previousValue;
   // Keep the tooltip inside the card on the right half
   const flip = activeIndex / Math.max(1, points.length - 1) > 0.6;

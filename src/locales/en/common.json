@@ -29,7 +29,9 @@
     "clearSearch": "Clear search",
     "details": "Details",
     "confirm": "Confirm",
-    "close": "Close"
+    "close": "Close",
+    "retry": "Try again",
+    "backToHome": "Back to Home"
   },
   "nav": {
     "overview": "Overview",

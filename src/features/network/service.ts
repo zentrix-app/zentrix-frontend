@@ -1,4 +1,4 @@
-import { BaseService } from '@/lib/services/base.service';
+import { BaseService, type RequestOptions } from '@/lib/services/base.service';
 import { ACTIVE_TENANT } from '@/config/tenant';
 import type {
   BranchOverview,
@@ -51,9 +51,10 @@ export class NetworkService extends BaseService {
     super('/api/wallet');
   }
 
-  async getDownlineTree(tenantId: string, tenantUserId: string) {
+  async getDownlineTree(tenantId: string, tenantUserId: string, options?: RequestOptions) {
     return this.get<{ viewer: any; downlines: any[]; unlinked?: any[] }>(
-      `/tree/${tenantId}/${tenantUserId}`
+      `/tree/${tenantId}/${tenantUserId}`,
+      options
     );
   }
 
@@ -96,10 +97,11 @@ export class NetworkService extends BaseService {
 
   async getNetworkOverview(
     tenantId: string = ACTIVE_TENANT.id,
-    f0TenantUserId: string = '10000000-0000-0000-0000-000000000001'
+    f0TenantUserId: string = '10000000-0000-0000-0000-000000000001',
+    options?: RequestOptions
   ): Promise<NetworkOverview> {
     try {
-      const treeRes = await this.getDownlineTree(tenantId, f0TenantUserId);
+      const treeRes = await this.getDownlineTree(tenantId, f0TenantUserId, options);
       const viewer = treeRes.viewer;
       const downlines = treeRes.downlines || [];
       const unlinkedRaw = treeRes.unlinked || [];
@@ -248,10 +250,11 @@ export class NetworkService extends BaseService {
 
   async getBranchOverview(
     tenantId: string = ACTIVE_TENANT.id,
-    f1TenantUserId: string = '10000000-0000-0000-0000-000000000002'
+    f1TenantUserId: string = '10000000-0000-0000-0000-000000000002',
+    options?: RequestOptions
   ): Promise<BranchOverview> {
     try {
-      const treeRes = await this.getDownlineTree(tenantId, f1TenantUserId);
+      const treeRes = await this.getDownlineTree(tenantId, f1TenantUserId, options);
       const viewer = treeRes.viewer;
       const downlines = treeRes.downlines || [];
 

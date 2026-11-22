@@ -29,7 +29,9 @@
     "clearSearch": "Xóa tìm kiếm",
     "details": "Chi tiết",
     "confirm": "Xác nhận",
-    "close": "Đóng"
+    "close": "Đóng",
+    "retry": "Thử lại",
+    "backToHome": "Về trang chủ"
   },
   "nav": {
     "overview": "Tổng quan",

@@ -1,4 +1,4 @@
-import { BaseService } from '@/lib/services/base.service';
+import { BaseService, type RequestOptions } from '@/lib/services/base.service';
 import type {
   ActionItem,
   CommissionSummary,
@@ -57,10 +57,11 @@ export class HomeService extends BaseService {
 
   async getOverviewF0(
     tenantId: string = ACTIVE_TENANT.id,
-    tenantUserId: string = '10000000-0000-0000-0000-000000000001'
+    tenantUserId: string = '10000000-0000-0000-0000-000000000001',
+    options?: RequestOptions
   ): Promise<HomeOverview> {
     try {
-      const res = await this.get<any>(`/analytics/overview/${tenantId}/${tenantUserId}`);
+      const res = await this.get<any>(`/analytics/overview/${tenantId}/${tenantUserId}`, options);
       const m = res?.metrics || res;
       if (m && typeof m === 'object') {
         const comm = mapCommission(res?.commission) || {
@@ -97,9 +98,12 @@ export class HomeService extends BaseService {
           stats: {
             ...homeOverviewMock.stats,
             volumeLots: Number(m.totalVolume ?? 0),
+            volumeChangePct: Number(m.volumeChangePct ?? homeOverviewMock.stats.volumeChangePct),
+            paidChangePct: Number(m.paidChangePct ?? homeOverviewMock.stats.paidChangePct),
             f1Count: typeof m.f1MembersCount === 'number' ? m.f1MembersCount : 0,
             f2Count: typeof m.f2MembersCount === 'number' ? m.f2MembersCount : 0
           },
+          split: res?.split || homeOverviewMock.split,
           topAgents,
           actions
         };
@@ -132,10 +136,11 @@ export class HomeService extends BaseService {
 
   async getOverviewF1(
     tenantId: string = ACTIVE_TENANT.id,
-    tenantUserId: string = '10000000-0000-0000-0000-000000000002'
+    tenantUserId: string = '10000000-0000-0000-0000-000000000002',
+    options?: RequestOptions
   ): Promise<F1HomeOverview> {
     try {
-      const res = await this.get<any>(`/analytics/overview/${tenantId}/${tenantUserId}`);
+      const res = await this.get<any>(`/analytics/overview/${tenantId}/${tenantUserId}`, options);
       const m = res?.metrics || res;
       if (m && typeof m === 'object') {
         const comm = mapCommission(res?.commission) || {
@@ -206,10 +211,11 @@ export class HomeService extends BaseService {
 
   async getOverviewF2(
     tenantId: string = ACTIVE_TENANT.id,
-    tenantUserId: string = '10000000-0000-0000-0000-000000000003'
+    tenantUserId: string = '10000000-0000-0000-0000-000000000003',
+    options?: RequestOptions
   ): Promise<F2HomeOverview> {
     try {
-      const res = await this.get<any>(`/analytics/overview/${tenantId}/${tenantUserId}`);
+      const res = await this.get<any>(`/analytics/overview/${tenantId}/${tenantUserId}`, options);
       const m = res?.metrics || res;
       if (m && typeof m === 'object') {
         const comm = mapCommission(res?.commission) || homeOverviewF2Mock.rebate;
@@ -262,13 +268,14 @@ export class HomeService extends BaseService {
 
   async getOverviewF2Unlinked(
     tenantId: string = ACTIVE_TENANT.id,
-    tenantUserId: string = '10000000-0000-0000-0000-000000000004'
+    tenantUserId: string = '10000000-0000-0000-0000-000000000004',
+    options?: RequestOptions
   ): Promise<F2UnlinkedHomeOverview> {
     let balance = 0;
     let withdrawn = 0;
 
     try {
-      const res = await this.get<any>(`/balances/${tenantId}/${tenantUserId}`);
+      const res = await this.get<any>(`/balances/${tenantId}/${tenantUserId}`, options);
       if (res) {
         balance = Number(res.available_balance || 0);
         withdrawn = Number(res.total_withdrawn || 0);

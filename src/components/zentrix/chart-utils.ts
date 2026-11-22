@@ -1,7 +1,8 @@
 export type ChartPoint = [number, number];
 
-function f(n: number): string {
-  return n.toFixed(1);
+function f(n: number | string | null | undefined): string {
+  const num = typeof n === 'number' ? n : Number(n);
+  return Number.isFinite(num) ? num.toFixed(1) : '0.0';
 }
 
 // Catmull-Rom spline as cubic Béziers (tension 1/6), matching the design's curves

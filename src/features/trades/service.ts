@@ -1,4 +1,4 @@
-import { BaseService } from '@/lib/services/base.service';
+import { BaseService, type RequestOptions } from '@/lib/services/base.service';
 import type {
   TradeView,
   TradeDetail,
@@ -14,14 +14,18 @@ export class TradesService extends BaseService {
     super('/api/wallet');
   }
 
-  async getTrade(ticket: string, persona: ViewPersona = 'f0'): Promise<TradeView | null> {
+  async getTrade(
+    ticket: string,
+    persona: ViewPersona = 'f0',
+    options?: RequestOptions
+  ): Promise<TradeView | null> {
     const shell = SHELL_PERSONAS[persona];
     const path = shell
       ? `/trades/${shell.tenantId}/${shell.tenantUserId}/${ticket}`
       : `/trades/${ticket}`;
 
     try {
-      const data = await this.get<any>(path);
+      const data = await this.get<any>(path, options);
       if (!data) return null;
       return this.transformTradeResponse(data, persona);
     } catch {

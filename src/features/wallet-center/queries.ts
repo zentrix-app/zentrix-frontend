@@ -25,21 +25,21 @@ export const walletKeys = {
 export function useWalletBalances(tenantId?: string, userId?: string) {
   return useQuery<WalletBalanceDto>({
     queryKey: walletKeys.balances(tenantId, userId),
-    queryFn: () => walletService.getBalances(tenantId, userId)
+    queryFn: ({ signal }) => walletService.getBalances(tenantId, userId, { signal })
   });
 }
 
 export function usePayoutWallets(tenantId?: string, userId?: string) {
   return useQuery<PayoutWalletDto[]>({
     queryKey: walletKeys.wallets(tenantId, userId),
-    queryFn: () => walletService.getPayoutWallets(tenantId, userId)
+    queryFn: ({ signal }) => walletService.getPayoutWallets(tenantId, userId, { signal })
   });
 }
 
 export function useWithdrawalsHistory(tenantId?: string, userId?: string) {
   return useQuery<WithdrawalRecordDto[]>({
     queryKey: walletKeys.withdrawals(tenantId, userId),
-    queryFn: () => walletService.getWithdrawals(tenantId, userId)
+    queryFn: ({ signal }) => walletService.getWithdrawals(tenantId, userId, { signal })
   });
 }
 

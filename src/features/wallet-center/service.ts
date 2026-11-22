@@ -1,4 +1,4 @@
-import { BaseService } from '@/lib/services/base.service';
+import { BaseService, type RequestOptions } from '@/lib/services/base.service';
 import { ACTIVE_TENANT } from '@/config/tenant';
 import type {
   CreatePayoutWalletPayload,
@@ -20,10 +20,11 @@ export class WalletService extends BaseService {
    */
   async getBalances(
     tenantId: string = ACTIVE_TENANT.id,
-    tenantUserId: string = '10000000-0000-0000-0000-000000000001'
+    tenantUserId: string = '10000000-0000-0000-0000-000000000001',
+    options?: RequestOptions
   ): Promise<WalletBalanceDto> {
     try {
-      const raw = await this.get<any>(`/balances/${tenantId}/${tenantUserId}`);
+      const raw = await this.get<any>(`/balances/${tenantId}/${tenantUserId}`, options);
       return {
         tenantId: raw.tenant_id || raw.tenantId || tenantId,
         userId: raw.tenant_user_id || raw.userId || tenantUserId,
@@ -52,10 +53,11 @@ export class WalletService extends BaseService {
    */
   async getPayoutWallets(
     tenantId: string = ACTIVE_TENANT.id,
-    tenantUserId: string = '10000000-0000-0000-0000-000000000001'
+    tenantUserId: string = '10000000-0000-0000-0000-000000000001',
+    options?: RequestOptions
   ): Promise<PayoutWalletDto[]> {
     try {
-      let raw = await this.get<any>(`/payout-wallets/${tenantId}/${tenantUserId}`);
+      let raw = await this.get<any>(`/payout-wallets/${tenantId}/${tenantUserId}`, options);
       if (raw && typeof raw === 'object' && 'data' in raw && Array.isArray(raw.data)) {
         raw = raw.data;
       }
@@ -80,8 +82,11 @@ export class WalletService extends BaseService {
    * Add a new payout wallet
    * Matches Go backend: POST /api/v1/wallet/payout-wallets
    */
-  async createPayoutWallet(payload: CreatePayoutWalletPayload): Promise<PayoutWalletDto> {
-    const raw = await this.post<any>('/payout-wallets', payload);
+  async createPayoutWallet(
+    payload: CreatePayoutWalletPayload,
+    options?: RequestOptions
+  ): Promise<PayoutWalletDto> {
+    const raw = await this.post<any>('/payout-wallets', payload, options);
     const data = raw?.data ?? raw;
     return {
       id: data.id || 'pw-created',
@@ -98,10 +103,13 @@ export class WalletService extends BaseService {
    * Set single default payout wallet
    */
   async setDefaultPayoutWallet(
-    walletId: string
+    walletId: string,
+    options?: RequestOptions
   ): Promise<{ success: boolean; defaultWalletId: string }> {
     return await this.put<{ success: boolean; defaultWalletId: string }>(
-      `/payout-wallets/${walletId}/default`
+      `/payout-wallets/${walletId}/default`,
+      undefined,
+      options
     );
   }
 
@@ -111,10 +119,11 @@ export class WalletService extends BaseService {
    */
   async getWithdrawals(
     tenantId: string = ACTIVE_TENANT.id,
-    tenantUserId: string = '10000000-0000-0000-0000-000000000001'
+    tenantUserId: string = '10000000-0000-0000-0000-000000000001',
+    options?: RequestOptions
   ): Promise<WithdrawalRecordDto[]> {
     try {
-      let raw = await this.get<any>(`/withdrawals/${tenantId}/${tenantUserId}`);
+      let raw = await this.get<any>(`/withdrawals/${tenantId}/${tenantUserId}`, options);
       if (raw && typeof raw === 'object' && 'data' in raw && Array.isArray(raw.data)) {
         raw = raw.data;
       }
@@ -145,7 +154,10 @@ export class WalletService extends BaseService {
    * Submit a new withdrawal request
    * Matches Go backend: POST /api/v1/wallet/withdrawals/request
    */
-  async createWithdrawal(payload: CreateWithdrawalPayload): Promise<CreateWithdrawalResponseDto> {
+  async createWithdrawal(
+    payload: CreateWithdrawalPayload,
+    options?: RequestOptions
+  ): Promise<CreateWithdrawalResponseDto> {
     const body = {
       tenant_id: payload.tenantId || ACTIVE_TENANT.id,
       tenant_user_id: payload.tenantUserId || '10000000-0000-0000-0000-000000000001',
@@ -155,7 +167,7 @@ export class WalletService extends BaseService {
         payload.idempotencyKey || `wd-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       wallet_address: payload.walletAddress || ''
     };
-    const res = await this.post<any>('/withdrawals/request', body);
+    const res = await this.post<any>('/withdrawals/request', body, options);
     return {
       id: res.id,
       status: res.status,
