@@ -61,7 +61,8 @@ export function createProxyHandler(config: ServiceConfig): ProxyRouteHandler {
       return errorResponse(`Service ${config.name} is not configured`, 503, 'SERVICE_UNAVAILABLE');
     }
 
-    const { path } = await context.params;
+    const params = context?.params ? await context.params : undefined;
+    const path = params?.path;
     if (
       path &&
       path.some((seg) => {

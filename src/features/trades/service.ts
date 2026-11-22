@@ -1,4 +1,4 @@
-import { BaseService } from '@/lib/services/base.service';
+import { BaseService, type RequestOptions } from '@/lib/services/base.service';
 import type {
   TradeView,
   TradeDetail,
@@ -6,9 +6,9 @@ import type {
   OwnTradeDetail,
   TradeRecipient
 } from './types';
-import { getMockTrade, DEFAULT_TRADE_TICKET } from './mock';
 import type { ViewPersona } from '@/lib/view-persona';
 import { SHELL_PERSONAS } from '@/components/layout/portal-shell-mock';
+import { ACTIVE_TENANT } from '@/config/tenant';
 
 export class TradesService extends BaseService {
   constructor() {
@@ -16,8 +16,9 @@ export class TradesService extends BaseService {
   }
 
   async getTrade(
-    ticket: string = DEFAULT_TRADE_TICKET,
-    persona: ViewPersona = 'f0'
+    ticket: string,
+    persona: ViewPersona = 'f0',
+    options?: RequestOptions
   ): Promise<TradeView | null> {
     const shell = SHELL_PERSONAS[persona];
     const path = shell
@@ -25,13 +26,11 @@ export class TradesService extends BaseService {
       : `/trades/${ticket}`;
 
     try {
-      const data = await this.get<any>(path);
-      if (!data) {
-        return getMockTrade(ticket, persona);
-      }
+      const data = await this.get<any>(path, options);
+      if (!data) return null;
       return this.transformTradeResponse(data, persona);
     } catch {
-      return getMockTrade(ticket, persona);
+      return null;
     }
   }
 
@@ -43,8 +42,8 @@ export class TradesService extends BaseService {
       symbol: raw.symbol,
       volume: Number(raw.volume) || 0,
       mt5Account: raw.mt5Account || 'MT5-882190',
-      broker: raw.broker || 'Exness',
-      brokerUrl: raw.brokerUrl || 'https://www.exness.com',
+      broker: raw.broker || ACTIVE_TENANT.name,
+      brokerUrl: raw.brokerUrl || '',
       currency: raw.currency || 'USD',
       status: raw.status || 'settled',
       closedAt: raw.closedAt,

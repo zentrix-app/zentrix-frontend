@@ -41,25 +41,26 @@ export function MotionMain({ className, children, ...props }: MotionMainProps) {
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
         const items = revealTargets(root);
-        const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+        const tl = gsap.timeline({ defaults: { ease: 'power2.out' } });
         tl.fromTo(
           items,
-          { autoAlpha: 0, y: 14 },
-          { autoAlpha: 1, y: 0, duration: 0.55, stagger: 0.05, clearProps: 'transform' }
+          { autoAlpha: 0.7 },
+          { autoAlpha: 1, duration: 0.25, stagger: 0.02, clearProps: 'opacity,visibility' }
         );
         const wipes = root.querySelectorAll('[data-motion-wipe]');
         if (wipes.length) {
           tl.fromTo(
             wipes,
-            { clipPath: 'inset(0 100% 0 0)' },
+            { autoAlpha: 0, scale: 0.98 },
             {
-              clipPath: 'inset(0 0% 0 0)',
-              duration: 1.1,
-              ease: 'power2.inOut',
-              stagger: 0.08,
-              clearProps: 'clipPath'
+              autoAlpha: 1,
+              scale: 1,
+              duration: 0.45,
+              ease: 'power2.out',
+              stagger: 0.05,
+              clearProps: 'opacity,visibility,transform'
             },
-            0.2
+            0.15
           );
         }
         const bars = root.querySelectorAll('[data-motion-bar]');

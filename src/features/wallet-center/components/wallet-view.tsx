@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import PageContainer from '@/components/layout/page-container';
 import { ZGrid } from '@/components/zentrix/primitives';
 import { SHELL_PERSONAS } from '@/components/layout/portal-shell-mock';
+import { ACTIVE_TENANT } from '@/config/tenant';
 import { useAppUser } from '@/lib/auth';
 import type { ViewPersona } from '@/lib/view-persona';
 
@@ -17,6 +18,7 @@ import type {
   WithdrawalRecord,
   WithdrawalStatus
 } from '../types';
+import { formatWithdrawalCode } from '../format';
 import { WITHDRAW_CONFIG } from '../constants';
 import { usePayoutWallets, useWalletBalances, useWithdrawalsHistory } from '../queries';
 import { BalanceCard } from './balance-card';
@@ -33,8 +35,7 @@ export function WalletView({ persona }: WalletViewProps) {
   const { user } = useAppUser();
   const personaMeta = SHELL_PERSONAS[persona];
 
-  const tenantId =
-    user?.tenantId || personaMeta?.tenantId || '00000000-0000-0000-0000-000000005101';
+  const tenantId = user?.tenantId || personaMeta?.tenantId || ACTIVE_TENANT.id;
   const tenantUserId =
     user?.tenantUserId || personaMeta?.tenantUserId || '10000000-0000-0000-0000-000000000001';
 
@@ -57,14 +58,16 @@ export function WalletView({ persona }: WalletViewProps) {
       }
     : null;
 
-  const history: WithdrawalRecord[] = (withdrawalHistory || []).map((w) => {
+  const history: WithdrawalRecord[] = (withdrawalHistory || []).map((w, index) => {
     let status: WithdrawalStatus = 'success';
     if (w.status === 'CONFIRMED') status = 'success';
     else if (w.status === 'FAILED') status = 'failedRefunded';
     else status = 'confirming';
 
+    const id = w.id || `wd-${index}`;
     return {
-      code: `#WD-${w.id.slice(0, 8)}`,
+      id,
+      code: formatWithdrawalCode(id),
       createdAt: new Intl.DateTimeFormat('vi-VN', {
         dateStyle: 'short',
         timeStyle: 'short'
@@ -86,7 +89,7 @@ export function WalletView({ persona }: WalletViewProps) {
 
   const running: RunningWithdrawalData | null = pendingItem
     ? {
-        code: `#WD-${pendingItem.id.slice(0, 8)}`,
+        code: formatWithdrawalCode(pendingItem.id),
         amount: pendingItem.amount,
         received: pendingItem.netAmount,
         confirmations: {

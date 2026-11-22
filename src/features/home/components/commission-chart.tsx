@@ -31,11 +31,18 @@ interface CommissionChartProps {
 }
 
 function linearPath(points: ChartPoint[]): string {
-  return points.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+  return points
+    .map(([x, y], i) => {
+      const xVal = Number.isFinite(x) ? x.toFixed(1) : '0.0';
+      const yVal = Number.isFinite(y) ? y.toFixed(1) : '0.0';
+      return `${i ? 'L' : 'M'}${xVal} ${yVal}`;
+    })
+    .join(' ');
 }
 
 function xPercent(index: number, count: number): string {
-  return `${((index / Math.max(1, count - 1)) * 100).toFixed(2)}%`;
+  const val = (index / Math.max(1, count - 1)) * 100;
+  return `${(Number.isFinite(val) ? val : 0).toFixed(2)}%`;
 }
 
 function labelTransform(index: number, count: number): string {
@@ -47,48 +54,94 @@ function labelTransform(index: number, count: number): string {
 export function CommissionChart({
   points,
   currency,
-  max = DEFAULT_MAX,
+  max,
   kind = 'commission',
   curve = 'smooth'
 }: CommissionChartProps) {
   const t = useTranslations('home');
   const gradientId = React.useId();
-  const domain = { min: 0, max, padTop: 0, padBottom: 0 };
+  const rafRef = React.useRef<number | null>(null);
+
+  // Memoize heavy chart ceiling and Bézier path generation
+  const { current, line, previousLine, area, peakIndex, peak } = React.useMemo(() => {
+    const dataMax = Math.max(
+      ...points.map((p) => p.value || 0),
+      ...points.map((p) => p.previousValue || 0),
+      0
+    );
+    const chartCeiling = Math.max(max ?? DEFAULT_MAX, Math.ceil(dataMax * 1.15));
+    const domain = { min: 0, max: chartCeiling, padTop: 10, padBottom: 6 };
+
+    const currentPts = toChartPoints(
+      points.map((p) => p.value),
+      W,
+      H,
+      domain
+    );
+    const prevPts = toChartPoints(
+      points.map((p) => p.previousValue),
+      W,
+      H,
+      domain
+    );
+    const toPath = curve === 'linear' ? linearPath : smoothPath;
+    const linePath = toPath(currentPts);
+    const prevLinePath = toPath(prevPts);
+    const areaPath = `${linePath} L${W.toFixed(1)} ${H} L0 ${H} Z`;
+
+    const bestIndex = points.reduce((best, p, i) => (p.value > points[best].value ? i : best), 0);
+    return {
+      current: currentPts,
+      previous: prevPts,
+      line: linePath,
+      previousLine: prevLinePath,
+      area: areaPath,
+      peakIndex: bestIndex,
+      peak: points[bestIndex]
+    };
+  }, [points, max, curve]);
+
   const ns = LABELS[kind];
 
-  const current = toChartPoints(
-    points.map((p) => p.value),
-    W,
-    H,
-    domain
-  );
-  const previous = toChartPoints(
-    points.map((p) => p.previousValue),
-    W,
-    H,
-    domain
-  );
-  const toPath = curve === 'linear' ? linearPath : smoothPath;
-  const line = toPath(current);
-  const area = `${line} L${W.toFixed(1)} ${H} L0 ${H} Z`;
-
-  const peakIndex = points.reduce((best, p, i) => (p.value > points[best].value ? i : best), 0);
-  const peak = points[peakIndex];
   // Hovered day; falls back to the peak like the static design
   const [hoverIndex, setHoverIndex] = React.useState<number | null>(null);
+  const [isMounted, setIsMounted] = React.useState(false);
+  const isHovering = hoverIndex !== null;
   const activeIndex = hoverIndex ?? peakIndex;
-  const active = points[activeIndex];
+  const active = points[activeIndex] ?? peak;
   const activeLeft = xPercent(activeIndex, points.length);
-  const activeTop = Number(current[activeIndex][1].toFixed(1));
-  const delta = active.value - active.previousValue;
+  const activeTop =
+    current[activeIndex] && Number.isFinite(current[activeIndex][1])
+      ? Number(current[activeIndex][1].toFixed(1))
+      : 0;
+  const delta = (active?.value ?? 0) - (active?.previousValue ?? 0);
   // Keep the tooltip inside the card on the right half
   const flip = activeIndex / Math.max(1, points.length - 1) > 0.6;
 
-  const indexFromPointer = (e: React.PointerEvent<HTMLDivElement>): number => {
-    const box = e.currentTarget.getBoundingClientRect();
-    const ratio = Math.min(1, Math.max(0, (e.clientX - box.left) / box.width));
-    return Math.round(ratio * (points.length - 1));
-  };
+  // Optimized pointer tracking with requestAnimationFrame to eliminate lag and frame drops
+  const onPointerMove = React.useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const box = e.currentTarget.getBoundingClientRect();
+      const clientX = e.clientX;
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+      }
+      rafRef.current = requestAnimationFrame(() => {
+        const ratio = Math.min(1, Math.max(0, (clientX - box.left) / box.width));
+        const nextIndex = Math.round(ratio * (points.length - 1));
+        setHoverIndex((prev) => (prev === nextIndex ? prev : nextIndex));
+      });
+    },
+    [points.length]
+  );
+
+  const onPointerLeave = React.useCallback(() => {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    setHoverIndex(null);
+  }, []);
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>): void => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
@@ -97,11 +150,22 @@ export function CommissionChart({
     setHoverIndex(Math.min(points.length - 1, Math.max(0, activeIndex + step)));
   };
 
+  React.useEffect(() => {
+    const timer = setTimeout(() => setIsMounted(true), 300);
+    return () => {
+      clearTimeout(timer);
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+      }
+    };
+  }, []);
+
+  if (!active) return null;
+
   return (
     <div
       className='focus-visible:outline-z-primary relative mt-5 h-[236px] cursor-crosshair rounded-md focus-visible:outline-2 focus-visible:outline-offset-4'
       role='slider'
-      data-motion-wipe=''
       suppressHydrationWarning
       tabIndex={0}
       aria-label={t(`${ns}.chartHint`)}
@@ -109,9 +173,9 @@ export function CommissionChart({
       aria-valuemax={points.length - 1}
       aria-valuenow={activeIndex}
       aria-valuetext={`${active.date}: ${formatAmount(active.value)} ${currency}`}
-      onPointerMove={(e) => setHoverIndex(indexFromPointer(e))}
-      onPointerLeave={() => setHoverIndex(null)}
-      onBlur={() => setHoverIndex(null)}
+      onPointerMove={onPointerMove}
+      onPointerLeave={onPointerLeave}
+      onBlur={onPointerLeave}
       onKeyDown={onKeyDown}
     >
       <div className='absolute inset-[0_0_36px_0] flex flex-col justify-between' aria-hidden='true'>
@@ -140,7 +204,7 @@ export function CommissionChart({
         </defs>
         <path d={area} fill={`url(#${gradientId})`} />
         <path
-          d={toPath(previous)}
+          d={previousLine}
           fill='none'
           style={{ stroke: 'var(--z-muted)' }}
           strokeWidth={1.5}
@@ -157,24 +221,41 @@ export function CommissionChart({
           strokeLinejoin='round'
         />
       </svg>
+      {/* Vertical crosshair line: zero transition latency while hovering and on initial mount */}
       <div
-        className='border-z-primary-line pointer-events-none absolute top-0 bottom-9 border-l transition-[left] duration-150 ease-out'
+        className={cn(
+          'border-z-primary-line pointer-events-none absolute top-0 bottom-9 border-l will-change-[left]',
+          !isMounted || isHovering ? 'transition-none' : 'transition-[left] duration-200 ease-out'
+        )}
         style={{ left: activeLeft }}
         aria-hidden='true'
       />
+      {/* Active Dot: instantaneous tracking during hover & initial load without flying */}
       <span
-        className='bg-z-primary pointer-events-none absolute -mt-1.5 -ml-1.5 size-3 rounded-full shadow-[0_0_0_4px_var(--z-primary-soft),inset_0_0_0_2px_var(--z-surface)] transition-[left,top] duration-150 ease-out'
-        style={{ left: activeLeft, top: `${activeTop}px` }}
+        className={cn(
+          'bg-z-primary pointer-events-none absolute -mt-1.5 -ml-1.5 size-3 rounded-full shadow-[0_0_0_4px_var(--z-primary-soft),inset_0_0_0_2px_var(--z-surface)] will-change-[left,top]',
+          !isMounted || isHovering
+            ? 'transition-none'
+            : 'transition-[left,top] duration-200 ease-out'
+        )}
+        style={{ left: activeLeft, top: `${Math.max(4, Math.min(196, activeTop))}px` }}
         aria-hidden='true'
       />
+      {/* Tooltip Card: GPU translate3d with zero jitter and no layout reflow */}
       <div
         role='status'
         aria-live='polite'
-        className='bg-z-surface border-z-line shadow-z-pop pointer-events-none absolute rounded-xl border px-3 py-2 whitespace-nowrap transition-[left,top] duration-150 ease-out'
+        className={cn(
+          'bg-z-surface border-z-line shadow-z-pop pointer-events-none absolute top-0 left-0 rounded-xl border px-3 py-2 whitespace-nowrap will-change-transform',
+          !isMounted || isHovering
+            ? 'transition-none'
+            : 'transition-transform duration-200 ease-out'
+        )}
         style={{
-          left: flip ? undefined : `calc(${activeLeft} + 14px)`,
-          right: flip ? `calc(100% - ${activeLeft} + 14px)` : undefined,
-          top: `${Math.max(0, activeTop - 10).toFixed(1)}px`
+          transform: flip
+            ? `translate3d(calc(-100% - 14px), ${Math.max(0, activeTop - 10).toFixed(1)}px, 0)`
+            : `translate3d(14px, ${Math.max(0, activeTop - 10).toFixed(1)}px, 0)`,
+          left: activeLeft
         }}
       >
         <div className='text-z-muted text-[11px]'>

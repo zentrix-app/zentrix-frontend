@@ -388,6 +388,39 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
       expect(res.cookies.get(REFRESH_COOKIE)?.maxAge).toBe(0);
     });
 
+    it('POST sso authorize rejects open redirect or untrusted redirect_uri', async () => {
+      const evilReq = new NextRequest('http://localhost:3000/api/auth/sso/authorize', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          redirect_uri: 'https://evil.com/phishing'
+        })
+      });
+      const res = await POST(evilReq, { params: Promise.resolve({ path: ['sso', 'authorize'] }) });
+      expect(res.status).toBe(400);
+      const json = await res.json();
+      expect(json.error.message).toContain('open redirect');
+    });
+
+    it('POST sso authorize accepts safe relative redirect_uri', async () => {
+      setFetch(
+        async () =>
+          new Response(JSON.stringify({ data: { redirect_url: 'https://broker.com/oauth' } }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' }
+          })
+      );
+      const validReq = new NextRequest('http://localhost:3000/api/auth/sso/authorize', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          redirect_uri: '/auth/sso/callback'
+        })
+      });
+      const res = await POST(validReq, { params: Promise.resolve({ path: ['sso', 'authorize'] }) });
+      expect(res.status).toBe(200);
+    });
+
     it('POST unknown endpoint returns 404', async () => {
       const req = new NextRequest('http://localhost:3000/api/auth/invalid-action', {
         method: 'POST'

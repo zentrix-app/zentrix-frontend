@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getTranslations } from 'next-intl/server';
+import { useTranslations } from 'next-intl';
 
 import {
   ZCard,
@@ -26,8 +26,8 @@ const statusTone: Record<RecentTradeStatus, ZTone> = {
   partialClawback: 'warn'
 };
 
-export async function RecentTradesTable({ trades, className }: RecentTradesTableProps) {
-  const t = await getTranslations('home.f2.trades');
+export function RecentTradesTable({ trades, className }: RecentTradesTableProps) {
+  const t = useTranslations('home.f2.trades');
 
   return (
     <ZCard span={8} aria-label={t('title')} className={className}>

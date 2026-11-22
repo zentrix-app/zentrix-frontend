@@ -1,4 +1,5 @@
-import { BaseService } from '@/lib/services/base.service';
+import { BaseService, type RequestOptions } from '@/lib/services/base.service';
+import { ACTIVE_TENANT } from '@/config/tenant';
 import type {
   BranchOverview,
   BranchStats,
@@ -12,8 +13,6 @@ import type {
   R2HistoryEntry,
   UnlinkedTrader
 } from './types';
-import { networkMock } from './mock';
-import { branchMock } from './mock-f1';
 
 export interface SetR1Payload {
   tenantId: string;
@@ -52,9 +51,10 @@ export class NetworkService extends BaseService {
     super('/api/wallet');
   }
 
-  async getDownlineTree(tenantId: string, tenantUserId: string) {
+  async getDownlineTree(tenantId: string, tenantUserId: string, options?: RequestOptions) {
     return this.get<{ viewer: any; downlines: any[]; unlinked?: any[] }>(
-      `/tree/${tenantId}/${tenantUserId}`
+      `/tree/${tenantId}/${tenantUserId}`,
+      options
     );
   }
 
@@ -96,11 +96,12 @@ export class NetworkService extends BaseService {
   }
 
   async getNetworkOverview(
-    tenantId: string = '00000000-0000-0000-0000-000000005101',
-    f0TenantUserId: string = '10000000-0000-0000-0000-000000000001'
+    tenantId: string = ACTIVE_TENANT.id,
+    f0TenantUserId: string = '10000000-0000-0000-0000-000000000001',
+    options?: RequestOptions
   ): Promise<NetworkOverview> {
     try {
-      const treeRes = await this.getDownlineTree(tenantId, f0TenantUserId);
+      const treeRes = await this.getDownlineTree(tenantId, f0TenantUserId, options);
       const viewer = treeRes.viewer;
       const downlines = treeRes.downlines || [];
       const unlinkedRaw = treeRes.unlinked || [];
@@ -158,8 +159,8 @@ export class NetworkService extends BaseService {
             name: f2.user_name || `Trader ${tIdx + 1}`,
             initials: getInitials(f2.user_name || 'TR'),
             tone: (((tIdx + 2) % 5) + 1) as NetworkAvatarTone,
-            lots: 0,
-            received: 0,
+            lots: Number(f2.total_lots) || 0,
+            received: Number(f2.total_commission) || 0,
             isNew: false,
             tradeId: `tr-${f2.id.slice(0, 6)}`,
             email: f2.user_email || `${f2.id.slice(0, 8)}@trader.local`,
@@ -167,6 +168,8 @@ export class NetworkService extends BaseService {
           }));
 
           const name = f1.user_name || `Agent F1 (${idx + 1})`;
+          const f1Lots = Number(f1.total_lots) || traders.reduce((acc, t) => acc + t.lots, 0);
+          const f1Received = Number(f1.total_commission) || 0;
           return {
             id: f1.id,
             name,
@@ -176,11 +179,11 @@ export class NetworkService extends BaseService {
             code: f1.referral_code || `REF-${f1.id.slice(0, 6).toUpperCase()}`,
             email: f1.user_email || `${f1.id.slice(0, 8)}@agent.local`,
             joinedAt: (f1.created_at || new Date().toISOString()).slice(0, 10),
-            lots: 0,
+            lots: f1Lots,
             r1: currentR1,
             draftR1: currentR1,
-            branchPaid: 0,
-            agentReceived: 0,
+            branchPaid: f1Received,
+            agentReceived: f1Received,
             youKeep: 0,
             r2: currentR2,
             traderCount: traders.length,
@@ -225,20 +228,35 @@ export class NetworkService extends BaseService {
         r1Presets: [60, 65, 70, 75, 80],
         defaultAgentId: agents[0]?.id || ''
       };
-    } catch (err) {
-      if (process.env.NODE_ENV !== 'production') {
-        return networkMock;
-      }
-      throw err;
+    } catch {
+      return {
+        stats: {
+          members: 1,
+          f1Agents: 0,
+          f2Traders: 0,
+          unlinked: 0,
+          monthLots: 0
+        },
+        root: {
+          initials: 'MN',
+          lots: 0,
+          kept: 0
+        },
+        agents: [],
+        unlinked: [],
+        r1Presets: [60, 65, 70, 75, 80],
+        defaultAgentId: ''
+      };
     }
   }
 
   async getBranchOverview(
-    tenantId: string = '00000000-0000-0000-0000-000000005101',
-    f1TenantUserId: string = '10000000-0000-0000-0000-000000000002'
+    tenantId: string = ACTIVE_TENANT.id,
+    f1TenantUserId: string = '10000000-0000-0000-0000-000000000002',
+    options?: RequestOptions
   ): Promise<BranchOverview> {
     try {
-      const treeRes = await this.getDownlineTree(tenantId, f1TenantUserId);
+      const treeRes = await this.getDownlineTree(tenantId, f1TenantUserId, options);
       const viewer = treeRes.viewer;
       const downlines = treeRes.downlines || [];
 
@@ -320,11 +338,32 @@ export class NetworkService extends BaseService {
           linkedThisMonth: traders.length
         }
       };
-    } catch (err) {
-      if (process.env.NODE_ENV !== 'production') {
-        return branchMock;
-      }
-      throw err;
+    } catch {
+      return {
+        stats: {
+          traders: 0,
+          activeTraders: 0,
+          monthLots: 0,
+          branchReceived: 0,
+          youKeep: 0
+        },
+        root: {
+          initials: 'TL',
+          code: '',
+          lots: 0,
+          branchReceived: 0,
+          youKeep: 0
+        },
+        traders: [],
+        r2: 40,
+        draftR2: 40,
+        r2Presets: [30, 35, 40, 45, 50],
+        history: [],
+        referral: {
+          code: '',
+          linkedThisMonth: 0
+        }
+      };
     }
   }
 }

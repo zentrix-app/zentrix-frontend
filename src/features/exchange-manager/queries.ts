@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useAppUser } from '@/lib/auth';
 import { brokerService } from './service';
 import type {
   BrokersResponse,
@@ -33,7 +34,7 @@ export const exchangeKeys = {
 export function useBrokers() {
   return useQuery<BrokersResponse>({
     queryKey: exchangeKeys.list(),
-    queryFn: () => brokerService.getBrokers()
+    queryFn: ({ signal }) => brokerService.getBrokers({ signal })
   });
 }
 
@@ -41,19 +42,51 @@ export function useBrokerMetrics(
   brokerSlug: string | null,
   nodeId?: string,
   period: Period = 'day',
-  enabled: boolean = true
+  enabled: boolean = true,
+  tenantId?: string,
+  tenantUserId?: string
 ) {
+  const { user } = useAppUser();
+  const effectiveTenantId = tenantId || user?.tenantId;
+  const effectiveUserId = tenantUserId || user?.tenantUserId;
+
   return useQuery<MetricsResponse>({
-    queryKey: exchangeKeys.metrics(brokerSlug, nodeId, period),
-    queryFn: () => brokerService.getMetrics(brokerSlug, nodeId, period),
+    queryKey: [
+      ...exchangeKeys.metrics(brokerSlug, nodeId, period),
+      effectiveTenantId ?? 'default',
+      effectiveUserId ?? 'me'
+    ],
+    queryFn: ({ signal }) =>
+      brokerService.getMetrics(
+        brokerSlug,
+        nodeId,
+        period,
+        { signal },
+        effectiveTenantId,
+        effectiveUserId
+      ),
     enabled: !!brokerSlug && enabled
   });
 }
 
-export function useBrokerTree(brokerSlug: string | null, enabled: boolean = true) {
+export function useBrokerTree(
+  brokerSlug: string | null,
+  enabled: boolean = true,
+  tenantId?: string,
+  tenantUserId?: string
+) {
+  const { user } = useAppUser();
+  const effectiveTenantId = tenantId || user?.tenantId;
+  const effectiveUserId = tenantUserId || user?.tenantUserId;
+
   return useQuery<TreeResponse>({
-    queryKey: exchangeKeys.tree(brokerSlug),
-    queryFn: () => brokerService.getTree(brokerSlug),
+    queryKey: [
+      ...exchangeKeys.tree(brokerSlug),
+      effectiveTenantId ?? 'default',
+      effectiveUserId ?? 'me'
+    ],
+    queryFn: ({ signal }) =>
+      brokerService.getTree(brokerSlug, undefined, { signal }, effectiveTenantId, effectiveUserId),
     enabled: !!brokerSlug && enabled
   });
 }
@@ -63,11 +96,32 @@ export function useBrokerTransactions(
   nodeId?: string,
   period: Period = 'day',
   search: string = '',
-  enabled: boolean = true
+  enabled: boolean = true,
+  tenantId?: string,
+  tenantUserId?: string
 ) {
+  const { user } = useAppUser();
+  const effectiveTenantId = tenantId || user?.tenantId;
+  const effectiveUserId = tenantUserId || user?.tenantUserId;
+
   return useQuery<TransactionsResponse>({
-    queryKey: exchangeKeys.transactions(brokerSlug, nodeId, period, search),
-    queryFn: () => brokerService.getTransactions(brokerSlug, nodeId, period, search),
+    queryKey: [
+      ...exchangeKeys.transactions(brokerSlug, nodeId, period, search),
+      effectiveTenantId ?? 'default',
+      effectiveUserId ?? 'me'
+    ],
+    queryFn: ({ signal }) =>
+      brokerService.getTransactions(
+        brokerSlug,
+        nodeId,
+        period,
+        search,
+        1,
+        20,
+        { signal },
+        effectiveTenantId,
+        effectiveUserId
+      ),
     enabled: !!brokerSlug && enabled
   });
 }

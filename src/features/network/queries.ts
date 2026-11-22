@@ -26,14 +26,14 @@ export const networkKeys = {
 export function useNetworkOverview(tenantId?: string, f0Id?: string) {
   return useQuery<NetworkOverview>({
     queryKey: networkKeys.overview(tenantId, f0Id),
-    queryFn: () => networkService.getNetworkOverview(tenantId, f0Id)
+    queryFn: ({ signal }) => networkService.getNetworkOverview(tenantId, f0Id, { signal })
   });
 }
 
 export function useBranchOverview(tenantId?: string, f1Id?: string) {
   return useQuery<BranchOverview>({
     queryKey: networkKeys.branch(tenantId, f1Id),
-    queryFn: () => networkService.getBranchOverview(tenantId, f1Id)
+    queryFn: ({ signal }) => networkService.getBranchOverview(tenantId, f1Id, { signal })
   });
 }
 

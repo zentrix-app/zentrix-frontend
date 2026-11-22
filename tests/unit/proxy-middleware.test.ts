@@ -215,6 +215,44 @@ describe('Proxy Middleware (src/proxy.ts)', () => {
       expect(config.matcher.length).toBeGreaterThan(0);
     });
   });
+
+  describe('Private BFF API Endpoint Protection', () => {
+    it('returns 401 when accessing /api/wallet without token', async () => {
+      const req = new NextRequest('http://localhost:3000/api/wallet/balances');
+      const res = await proxy(req);
+      expect(res.status).toBe(401);
+      const json = await res.json();
+      expect(json.error.code).toBe('UNAUTHORIZED');
+    });
+
+    it('returns 401 when accessing /api/payout without token', async () => {
+      const req = new NextRequest('http://localhost:3000/api/payout/history');
+      const res = await proxy(req);
+      expect(res.status).toBe(401);
+    });
+
+    it('allows access to protected API when valid token is in cookie', async () => {
+      const validJwt = createMockJwt();
+      const req = new NextRequest('http://localhost:3000/api/wallet/balances', {
+        headers: {
+          cookie: `${ACCESS_TOKEN_COOKIE}=${validJwt}`
+        }
+      });
+      const res = await proxy(req);
+      expect(res.status).toBe(200);
+    });
+
+    it('allows access to protected API when valid token is in Authorization header', async () => {
+      const validJwt = createMockJwt();
+      const req = new NextRequest('http://localhost:3000/api/wallet/balances', {
+        headers: {
+          authorization: `Bearer ${validJwt}`
+        }
+      });
+      const res = await proxy(req);
+      expect(res.status).toBe(200);
+    });
+  });
 });
 
 describe('Generic Proxy Gateway (src/lib/gateway/generic-proxy.ts)', () => {

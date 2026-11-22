@@ -1,6 +1,6 @@
 import { ROUTES } from '@/config/routes';
 import type { ViewPersona } from '@/lib/view-persona';
-import type { Notification } from './store';
+import type { Notification } from './types';
 
 // Fixed "now" for mock data so server and client render the same relative times
 export const MOCK_NOW = Date.parse('2026-11-08T10:15:00+07:00');
@@ -169,7 +169,7 @@ export const PERSONA_NOTIFICATIONS: Record<ViewPersona, Notification[]> = {
       id: 'f2u-2',
       kind: 'system',
       title: 'Chào mừng đến Zentrix',
-      body: 'Tài khoản Exness của bạn đã được nhận diện',
+      body: 'Tài khoản giao dịch của bạn đã được nhận diện',
       status: 'read',
       createdAt: ago(2 * DAY),
       href: ROUTES.DASHBOARD.OVERVIEW

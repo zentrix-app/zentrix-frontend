@@ -2,8 +2,9 @@ import { getTranslations } from 'next-intl/server';
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { getCurrentTenant } from '@/config/current-tenant';
+import { ACTIVE_TENANT } from '@/config/tenant';
 import { ZButton } from '@/components/zentrix/primitives';
-import { SHELL_PERSONAS } from '@/components/layout/portal-shell-mock';
+import { getServerAuthUser } from '@/lib/view-persona.server';
 import type { ViewPersona } from '@/lib/view-persona';
 import { BranchInviteButton } from './branch-invite-button';
 import { NetworkStats } from './network-stats';
@@ -15,13 +16,16 @@ interface NetworkOverviewPageProps {
 }
 
 export async function NetworkOverviewPage({ persona = 'f0' }: NetworkOverviewPageProps) {
-  const personaMeta = SHELL_PERSONAS[persona] || SHELL_PERSONAS.f0;
+  const user = await getServerAuthUser();
+  const tenantId = user?.tenantId || ACTIVE_TENANT.id;
+  const tenantUserId = user?.tenantUserId || '10000000-0000-0000-0000-000000000001';
+  const inviteCode = user?.referralCode || 'MINH888';
+
   const [t, data] = await Promise.all([
     getTranslations('network'),
-    networkService.getNetworkOverview(personaMeta.tenantId, personaMeta.tenantUserId)
+    networkService.getNetworkOverview(tenantId, tenantUserId)
   ]);
   const tenant = getCurrentTenant();
-  const inviteCode = personaMeta.referral.kind === 'own' ? personaMeta.referral.code : 'MINH888';
 
   return (
     <PageContainer

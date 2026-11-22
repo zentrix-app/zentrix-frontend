@@ -12,12 +12,15 @@ import { useAppForm } from '@/components/ui/tanstack-form';
 import { useAppAuth } from '@/lib/auth';
 import { useAuthRedirect } from '../hooks';
 import { loginSchema } from '../schema';
+import { startSSOLogin } from '../services/sso.service';
+import { toast } from 'sonner';
 
 export function LoginForm() {
   const t = useTranslations('auth.login');
   const { login, isAuthenticated } = useAppAuth();
   const { redirectToTarget } = useAuthRedirect();
   const [loading, setLoading] = useState(false);
+  const [isSSOLoading, setIsSSOLoading] = useState(false);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -46,6 +49,41 @@ export function LoginForm() {
       <div className='flex flex-col space-y-2 text-center'>
         <h1 className='text-2xl font-bold tracking-tight'>{t('title')}</h1>
         <p className='text-sm text-muted-foreground'>{t('subtitle')}</p>
+      </div>
+
+      {/* Primary Broker SSO Login for End-Users (F0, F1, F2) */}
+      <Button
+        type='button'
+        variant='default'
+        size='lg'
+        className='w-full font-semibold shadow-sm'
+        disabled={loading || isSSOLoading}
+        onClick={async () => {
+          setIsSSOLoading(true);
+          try {
+            await startSSOLogin();
+          } catch (err) {
+            setIsSSOLoading(false);
+            const msg = err instanceof Error ? err.message : t('ssoFailed');
+            toast.error(msg);
+          }
+        }}
+      >
+        {isSSOLoading ? (
+          <Icons.spinner className='mr-2 size-4 animate-spin' />
+        ) : (
+          <Icons.zShieldCheck className='mr-2 size-4' />
+        )}
+        {isSSOLoading ? t('ssoRedirecting') : t('ssoSubmit')}
+      </Button>
+
+      <div className='relative my-1'>
+        <div className='absolute inset-0 flex items-center'>
+          <span className='w-full border-t border-border' />
+        </div>
+        <div className='relative flex justify-center text-xs uppercase'>
+          <span className='bg-background text-muted-foreground px-2'>{t('orAdminLogin')}</span>
+        </div>
       </div>
 
       <form
@@ -81,7 +119,7 @@ export function LoginForm() {
                 onBlur={field.handleBlur}
               />
               {field.state.meta.errors?.[0] && (
-                <p className='text-xs text-destructive'>{field.state.meta.errors[0]}</p>
+                <p className='text-xs text-destructive mt-1.5'>{field.state.meta.errors[0]}</p>
               )}
             </div>
           )}
@@ -109,7 +147,7 @@ export function LoginForm() {
                 onBlur={field.handleBlur}
               />
               {field.state.meta.errors?.[0] && (
-                <p className='text-xs text-destructive'>{field.state.meta.errors[0]}</p>
+                <p className='text-xs text-destructive mt-1.5'>{field.state.meta.errors[0]}</p>
               )}
             </div>
           )}

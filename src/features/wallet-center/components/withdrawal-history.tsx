@@ -74,8 +74,8 @@ export function WithdrawalHistory({ rows }: WithdrawalHistoryProps) {
             </tr>
           </thead>
           <tbody>
-            {visible.map((row) => (
-              <tr key={row.code}>
+            {visible.map((row, idx) => (
+              <tr key={row.id ? `${row.id}-${row.status}` : `${row.code}-${idx}`}>
                 <ZTd className={cn(zText.mono, 'font-bold')}>{row.code}</ZTd>
                 <ZTd className='num text-z-muted'>{row.createdAt}</ZTd>
                 <ZTd align='right' className='font-bold'>

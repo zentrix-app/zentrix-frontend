@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getTranslations } from 'next-intl/server';
+import { useTranslations } from 'next-intl';
 
 import { Icons } from '@/components/icons';
 import { ZCard, ZCardBody, ZCardHeader, ZNote, zText } from '@/components/zentrix/primitives';
@@ -12,8 +12,8 @@ interface F1SplitCardProps {
   data: F1BranchSplit;
 }
 
-export async function F1SplitCard({ data }: F1SplitCardProps) {
-  const t = await getTranslations('home.f1.split');
+export function F1SplitCard({ data }: F1SplitCardProps) {
+  const t = useTranslations('home.f1.split');
   const { you, traders } = data;
   const parts: SplitPart[] = [
     {

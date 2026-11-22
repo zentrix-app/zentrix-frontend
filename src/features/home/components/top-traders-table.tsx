@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getTranslations } from 'next-intl/server';
+import { useTranslations } from 'next-intl';
 
 import { Icons } from '@/components/icons';
 import {
@@ -19,8 +19,8 @@ interface TopTradersTableProps {
   traders: TopTrader[];
 }
 
-export async function TopTradersTable({ traders }: TopTradersTableProps) {
-  const t = await getTranslations('home.f1.topTraders');
+export function TopTradersTable({ traders }: TopTradersTableProps) {
+  const t = useTranslations('home.f1.topTraders');
 
   return (
     <ZCard span={8} aria-label={t('title')}>

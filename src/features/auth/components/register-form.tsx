@@ -91,7 +91,7 @@ export function RegisterForm() {
                 onBlur={field.handleBlur}
               />
               {field.state.meta.errors?.[0] && (
-                <p className='text-xs text-destructive'>{field.state.meta.errors[0]}</p>
+                <p className='text-xs text-destructive mt-1.5'>{field.state.meta.errors[0]}</p>
               )}
             </div>
           )}
@@ -120,7 +120,7 @@ export function RegisterForm() {
                 onBlur={field.handleBlur}
               />
               {field.state.meta.errors?.[0] && (
-                <p className='text-xs text-destructive'>{field.state.meta.errors[0]}</p>
+                <p className='text-xs text-destructive mt-1.5'>{field.state.meta.errors[0]}</p>
               )}
             </div>
           )}
@@ -149,7 +149,7 @@ export function RegisterForm() {
                 onBlur={field.handleBlur}
               />
               {field.state.meta.errors?.[0] && (
-                <p className='text-xs text-destructive'>{field.state.meta.errors[0]}</p>
+                <p className='text-xs text-destructive mt-1.5'>{field.state.meta.errors[0]}</p>
               )}
             </div>
           )}

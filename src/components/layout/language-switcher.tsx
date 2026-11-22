@@ -43,7 +43,7 @@ export function LanguageSwitcher() {
           {currentLocale.toUpperCase()}
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align='end' className='w-36'>
+      <DropdownMenuContent align='end' className='w-44 min-w-[176px]'>
         {locales.map((loc) => {
           const item = localeLabels[loc];
           const isSelected = loc === currentLocale;
@@ -51,13 +51,13 @@ export function LanguageSwitcher() {
             <DropdownMenuItem
               key={loc}
               onClick={() => handleSelectLocale(loc)}
-              className='flex cursor-pointer items-center justify-between'
+              className='flex cursor-pointer items-center justify-between gap-3'
             >
-              <span className='flex items-center gap-2'>
+              <span className='flex items-center gap-2.5 whitespace-nowrap'>
                 <span className='text-base'>{item.flag}</span>
-                <span>{item.label}</span>
+                <span className='text-sm font-medium'>{item.label}</span>
               </span>
-              {isSelected && <Icons.check className='text-primary h-4 w-4' />}
+              {isSelected && <Icons.check className='text-primary h-4 w-4 shrink-0' />}
             </DropdownMenuItem>
           );
         })}

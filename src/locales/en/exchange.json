@@ -11,7 +11,6 @@
     "accountRole": "ACCOUNT ROLE:",
     "accountRoleShort": "ROLE:",
     "uuid": "UUID:",
-    "copyRefCode": "Click to copy referral code",
     "realtimeTransactions": "Realtime Transactions",
     "detailsCommission": "Details & Commission",
     "transactionTable": {
@@ -54,7 +53,7 @@
       "overviewFrontline": "FRONTLINE OVERVIEW {tier}",
       "uuid": "UUID:",
       "copyRefCodeSuccess": "Referral code copied!",
-      "copyRefCodeTitle": "Click to copy referral code",
+      "copyRefCodeTitle": "Copy referral code",
       "tradeVolume": "TRADING VOLUME",
       "volumeSub": "(VOLUME)",
       "actualProfit": "ACTUAL PROFIT",
@@ -71,7 +70,7 @@
     },
     "referralCard": {
       "title": "Your Referral Code",
-      "description": "Use this code to refer {target} to join exchange",
+      "description": "Share code to link {target} to your branch",
       "tierLabelF0": "Master IB",
       "tierLabelF1": "Level 1 Agent",
       "tierLabelF2": "Trader",
