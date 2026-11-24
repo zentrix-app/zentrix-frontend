@@ -100,6 +100,7 @@ describe('Auth UI Components & Pages', () => {
       const html = renderWithAuth(<LoginForm />);
       expect(html).toContain('Đăng Nhập');
       expect(html).toContain('Đăng nhập với Zentrix');
+      expect(html).not.toContain('Zentrix Admin');
       expect(html).toContain('/auth/sign-up');
       expect(html).toContain('Tìm hiểu quyền lợi hoàn phí');
     });

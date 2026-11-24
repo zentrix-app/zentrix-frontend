@@ -100,7 +100,7 @@ export function getExchangeMeta(exchangeId: string): ExchangeMeta {
 export const DEFAULT_TENANT_CONFIG: TenantConfig = {
   id: TenantId.DEFAULT,
   brand: {
-    name: 'Zentrix Admin',
+    name: 'Zentrix',
     tagline: 'Next-Gen Crypto Rebate Platform',
     logo: {
       light: '/assets/logo.svg',
@@ -111,8 +111,8 @@ export const DEFAULT_TENANT_CONFIG: TenantConfig = {
     },
     favicon: '/assets/icon.png',
     meta: {
-      title: 'Zentrix Admin Portal',
-      description: 'Zentrix Crypto Broker and Rebate Management System'
+      title: 'Zentrix Portal',
+      description: 'Zentrix Crypto Rebate Platform'
     }
   },
   exchange: {
