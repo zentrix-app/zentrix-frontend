@@ -41,7 +41,7 @@ export function PwaInstallButton({
       size={size}
       onClick={handleInstall}
       className={cn(
-        'gap-1.5 font-semibold text-xs border-primary/30 text-primary hover:bg-primary/10 transition-colors',
+        'gap-1.5 font-semibold text-xs border-z-line2 bg-z-surface2 text-z-fg hover:bg-z-surface2 hover:border-z-primary-line hover:text-z-primary-text transition-colors',
         className
       )}
       title={t('installTitle', { brand: tenant.brand.name })}

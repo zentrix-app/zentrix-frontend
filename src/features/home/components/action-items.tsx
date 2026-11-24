@@ -9,7 +9,7 @@ import {
   ZCardBody,
   ZCardHeader,
   ZIconTile,
-  ZPill,
+  zCountBadge,
   type ZTone
 } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
@@ -108,7 +108,10 @@ export function ActionItems({ items }: ActionItemsProps) {
 
   return (
     <ZCard span={4} aria-label={t('actions.title')} className='min-h-[340px]'>
-      <ZCardHeader title={t('actions.title')} action={<ZPill tone='warn'>{items.length}</ZPill>} />
+      <ZCardHeader
+        title={t('actions.title')}
+        action={<span className={zCountBadge}>{items.length}</span>}
+      />
       <ZCardBody className='gap-2.5'>
         {rows.length === 0 ? (
           <div className='flex h-[200px] items-center justify-center text-center'>

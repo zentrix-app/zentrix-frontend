@@ -24,7 +24,7 @@ interface SplitBreakdownProps {
 const SEGMENT: Record<SplitKey, { className: string; opacity: number }> = {
   you: { className: 'bg-z-primary', opacity: 1 },
   f1: { className: 'bg-z-primary', opacity: 0.5 },
-  f2: { className: 'bg-z-info', opacity: 0.75 }
+  f2: { className: 'bg-z-info', opacity: 1 }
 };
 
 export function SplitBreakdown({ parts, barAria, currency }: SplitBreakdownProps) {

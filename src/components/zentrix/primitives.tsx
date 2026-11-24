@@ -131,6 +131,12 @@ export function ZDot({ className, ...props }: React.HTMLAttributes<HTMLSpanEleme
   );
 }
 
+/* ---------- Count badge ---------- */
+
+// One style for every unread/pending count (sidebar, card headers)
+export const zCountBadge =
+  'bg-z-badge inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold text-white';
+
 /* ---------- Button ---------- */
 
 export const zButtonVariants = cva(
@@ -141,7 +147,8 @@ export const zButtonVariants = cva(
         default: 'border-z-line2 bg-z-surface text-z-fg hover:bg-z-hover hover:text-z-fg',
         primary:
           'border-transparent bg-z-primary text-z-on-primary hover:text-z-on-primary hover:opacity-90',
-        soft: 'border-transparent bg-z-primary-soft text-z-primary-text hover:text-z-primary-text hover:opacity-85'
+        // Secondary action: neutral at rest so green stays reserved for CTAs and data
+        soft: 'border-z-line2 bg-z-surface2 text-z-fg hover:border-z-primary-line hover:text-z-primary-text'
       },
       size: {
         sm: 'h-8 rounded-[10px] px-3 text-[13px]',
