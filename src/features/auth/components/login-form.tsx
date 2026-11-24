@@ -3,26 +3,21 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Icons } from '@/components/icons';
 import Link from 'next/link';
 import { ROUTES } from '@/config/routes';
-import { useAppForm } from '@/components/ui/tanstack-form';
 import { useAppAuth } from '@/lib/auth';
 import { useTenant } from '@/hooks/use-current-tenant';
 import { useAuthRedirect, useReferralCapture } from '../hooks';
-import { loginSchema } from '../schema';
 import { startSSOLogin } from '../services/sso.service';
 import { toast } from 'sonner';
 
 export function LoginForm() {
   const t = useTranslations('auth.login');
   const tenant = useTenant();
-  const { login, isAuthenticated } = useAppAuth();
+  const { isAuthenticated } = useAppAuth();
   const { redirectToTarget } = useAuthRedirect();
   const referralCode = useReferralCapture();
-  const [loading, setLoading] = useState(false);
   const [isSSOLoading, setIsSSOLoading] = useState(false);
 
   useEffect(() => {
@@ -30,22 +25,6 @@ export function LoginForm() {
       redirectToTarget();
     }
   }, [isAuthenticated, redirectToTarget]);
-
-  const form = useAppForm({
-    defaultValues: {
-      email: '',
-      password: ''
-    },
-    onSubmit: async ({ value }) => {
-      if (loading) return;
-      setLoading(true);
-      try {
-        await login({ email: value.email, password: value.password });
-      } finally {
-        setLoading(false);
-      }
-    }
-  });
 
   const handleSSO = async () => {
     if (isSSOLoading) return;
@@ -59,7 +38,15 @@ export function LoginForm() {
     }
   };
 
-  const brandName = tenant?.brand?.name || 'Broker';
+  const hasBrokerTenant = Boolean(tenant?.id && tenant.id !== 'default' && tenant.brand?.name);
+  const buttonLabel =
+    hasBrokerTenant && tenant?.brand?.name
+      ? t('ssoSubmit', { brand: tenant.brand.name })
+      : t('ssoDefaultSubmit');
+  const redirectLabel =
+    hasBrokerTenant && tenant?.brand?.name
+      ? t('ssoRedirecting', { brand: tenant.brand.name })
+      : t('ssoDefaultRedirecting');
 
   return (
     <div className='grid gap-6 w-full max-w-sm'>
@@ -78,111 +65,30 @@ export function LoginForm() {
         </div>
       )}
 
-      {/* Main End-User Login Form (Email + Password) */}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          form.handleSubmit();
-        }}
-        method='post'
-        action='#'
-        className='space-y-4'
-      >
-        <form.AppField
-          name='email'
-          validators={{
-            onChange: ({ value }) => {
-              const res = loginSchema.shape.email.safeParse(value);
-              return res.success ? undefined : res.error.issues[0]?.message;
-            }
-          }}
+      {/* 100% Broker SSO for End-Users (F0, F1, F2) */}
+      <div className='space-y-4'>
+        <Button
+          type='button'
+          size='lg'
+          className='w-full font-medium shadow-sm h-11 text-sm'
+          disabled={isSSOLoading}
+          onClick={handleSSO}
         >
-          {(field) => (
-            <div className='space-y-2'>
-              <Label htmlFor='email'>{t('emailLabel')}</Label>
-              <Input
-                id='email'
-                type='email'
-                placeholder={t('emailPlaceholder')}
-                required
-                disabled={loading}
-                value={field.state.value}
-                onChange={(e) => field.handleChange(e.target.value)}
-                onBlur={field.handleBlur}
-              />
-              {field.state.meta.errors?.[0] && (
-                <p className='text-xs text-destructive mt-1.5'>{field.state.meta.errors[0]}</p>
-              )}
-            </div>
+          {isSSOLoading ? (
+            <Icons.spinner className='mr-2 size-4 animate-spin' />
+          ) : (
+            <Icons.zShieldCheck className='mr-2 size-4' />
           )}
-        </form.AppField>
+          {isSSOLoading ? redirectLabel : buttonLabel}
+        </Button>
 
-        <form.AppField
-          name='password'
-          validators={{
-            onChange: ({ value }) => {
-              const res = loginSchema.shape.password.safeParse(value);
-              return res.success ? undefined : res.error.issues[0]?.message;
-            }
-          }}
-        >
-          {(field) => (
-            <div className='space-y-2'>
-              <Label htmlFor='password'>{t('passwordLabel')}</Label>
-              <Input
-                id='password'
-                type='password'
-                required
-                disabled={loading}
-                value={field.state.value}
-                onChange={(e) => field.handleChange(e.target.value)}
-                onBlur={field.handleBlur}
-              />
-              {field.state.meta.errors?.[0] && (
-                <p className='text-xs text-destructive mt-1.5'>{field.state.meta.errors[0]}</p>
-              )}
-            </div>
-          )}
-        </form.AppField>
-
-        <form.Subscribe selector={(state) => [state.isSubmitting] as const}>
-          {([isSubmitting]) => (
-            <Button type='submit' className='w-full' disabled={loading || isSubmitting}>
-              {(loading || isSubmitting) && <Icons.spinner className='mr-2 h-4 w-4 animate-spin' />}
-              {loading || isSubmitting ? t('submitting') : t('submit')}
-            </Button>
-          )}
-        </form.Subscribe>
-      </form>
-
-      {/* Alternative: Broker SSO connection */}
-      <div className='relative my-1'>
-        <div className='absolute inset-0 flex items-center'>
-          <span className='w-full border-t border-border' />
-        </div>
-        <div className='relative flex justify-center text-xs uppercase'>
-          <span className='bg-background text-muted-foreground px-2'>{t('orBrokerLogin')}</span>
+        <div className='rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground flex items-start gap-2.5 leading-relaxed'>
+          <Icons.zTrades className='size-4 text-z-primary shrink-0 mt-0.5' />
+          <span>{t('ssoHint')}</span>
         </div>
       </div>
 
-      <Button
-        type='button'
-        variant='outline'
-        size='default'
-        className='w-full font-medium shadow-sm text-sm border-border'
-        disabled={loading || isSSOLoading}
-        onClick={handleSSO}
-      >
-        {isSSOLoading ? (
-          <Icons.spinner className='mr-2 size-4 animate-spin' />
-        ) : (
-          <Icons.zShieldCheck className='mr-2 size-4 text-z-primary' />
-        )}
-        {isSSOLoading ? t('ssoRedirecting', { brand: brandName }) : t('ssoDefaultSubmit')}
-      </Button>
-
-      <div className='text-center text-sm text-muted-foreground pt-1'>
+      <div className='text-center text-sm text-muted-foreground pt-2 border-t border-border'>
         {t('newTraderPrompt')}{' '}
         <Link
           href={ROUTES.AUTH.SIGN_UP}
