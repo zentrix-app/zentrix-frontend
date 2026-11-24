@@ -35,7 +35,13 @@ mock.module('next-intl', () => ({
     const translations: Record<string, Record<string, string>> = {
       'auth.login': {
         title: 'Đăng Nhập',
-        subtitle: 'Đăng nhập an toàn qua tài khoản sàn đối tác để truy cập Zentrix',
+        subtitle: 'Nhập email và mật khẩu của bạn để truy cập hệ thống',
+        emailLabel: 'Email',
+        emailPlaceholder: 'name@example.com',
+        passwordLabel: 'Mật Khẩu',
+        submit: 'Đăng Nhập',
+        submitting: 'Đang đăng nhập...',
+        orBrokerLogin: 'hoặc kết nối qua Sàn giao dịch',
         ssoSubmit: 'Đăng nhập với {brand}',
         ssoDefaultSubmit: 'Đăng nhập qua Sàn giao dịch (SSO)',
         ssoRedirecting: 'Đang chuyển hướng tới {brand}...',
@@ -94,12 +100,15 @@ function renderWithAuth(ui: React.ReactElement): string {
 
 describe('Auth UI Components & Pages', () => {
   describe('LoginForm', () => {
-    it('renders login form properly for End-User 100% SSO', () => {
+    it('renders login form properly with email and password fields', () => {
       currentSearchParamKey = null;
       currentSearchParamValue = null;
       const html = renderWithAuth(<LoginForm />);
       expect(html).toContain('Đăng Nhập');
-      expect(html).toContain('Đăng nhập với Zentrix');
+      expect(html).toContain('type="email"');
+      expect(html).toContain('type="password"');
+      expect(html).toContain('name@example.com');
+      expect(html).toContain('Đăng nhập qua Sàn giao dịch (SSO)');
       expect(html).not.toContain('Zentrix Admin');
       expect(html).toContain('/auth/sign-up');
       expect(html).toContain('Tìm hiểu quyền lợi hoàn phí');
