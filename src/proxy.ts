@@ -18,7 +18,8 @@ const PROTECTED_API_PREFIXES = [
   '/api/payout',
   '/api/broker',
   '/api/analytics',
-  '/api/stream'
+  '/api/stream',
+  '/api/notifications'
 ] as const;
 
 async function attemptSilentTokenRefresh(

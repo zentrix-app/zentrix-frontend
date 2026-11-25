@@ -32,7 +32,7 @@ export interface ServiceInterceptors {
  * Utility helper to build a full URL with serialized query parameters
  */
 function buildUrl(baseUrl: string, endpoint: string, params?: Record<string, unknown>): string {
-  const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  const cleanEndpoint = endpoint ? (endpoint.startsWith('/') ? endpoint : `/${endpoint}`) : '';
   let fullUrl = cleanEndpoint.startsWith('/api/') ? cleanEndpoint : `${baseUrl}${cleanEndpoint}`;
 
   if (typeof window === 'undefined' && fullUrl.startsWith('/')) {

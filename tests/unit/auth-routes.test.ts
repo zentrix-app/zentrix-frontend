@@ -98,13 +98,16 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
       expect(profile?.httpOnly).toBe(true);
     });
 
-    it('clearAuthCookies sets cookies maxAge to 0', () => {
+    it('clearAuthCookies sets cookies maxAge to 0 and httpOnly', () => {
       const res = NextResponse.json({ ok: true });
       clearAuthCookies(res);
 
       expect(res.cookies.get(ACCESS_COOKIE)?.maxAge).toBe(0);
+      expect(res.cookies.get(ACCESS_COOKIE)?.httpOnly).toBe(true);
       expect(res.cookies.get(REFRESH_COOKIE)?.maxAge).toBe(0);
+      expect(res.cookies.get(REFRESH_COOKIE)?.httpOnly).toBe(true);
       expect(res.cookies.get(PROFILE_COOKIE)?.maxAge).toBe(0);
+      expect(res.cookies.get(PROFILE_COOKIE)?.httpOnly).toBe(true);
     });
   });
 

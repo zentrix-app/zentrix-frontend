@@ -32,7 +32,9 @@
     "search": {
       "aria": "Search",
       "placeholder": "Search traders, tickets, wallets…",
-      "shortcut": "Ctrl K"
+      "shortcut": "Ctrl K",
+      "goTo": "Go to {name}",
+      "noResults": "No results found"
     },
     "notificationsAria": "Notifications, {count} unread",
     "logout": "Sign out",

@@ -50,9 +50,15 @@ export function setAuthCookies(
 }
 
 export function clearAuthCookies(res: NextResponse) {
-  res.cookies.set(ACCESS_COOKIE, '', { path: '/', maxAge: 0 });
-  res.cookies.set(REFRESH_COOKIE, '', { path: '/', maxAge: 0 });
-  res.cookies.set(PROFILE_COOKIE, '', { path: '/', maxAge: 0 });
+  const base = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax' as const,
+    path: '/'
+  };
+  res.cookies.set(ACCESS_COOKIE, '', { ...base, maxAge: 0 });
+  res.cookies.set(REFRESH_COOKIE, '', { ...base, maxAge: 0 });
+  res.cookies.set(PROFILE_COOKIE, '', { ...base, maxAge: 0 });
 }
 
 async function postJson(url: string, payload: unknown) {
