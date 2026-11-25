@@ -292,71 +292,17 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
       expect(res.cookies.get(REFRESH_COOKIE)?.value).toBe(userRefresh);
     });
 
-    it('POST login (user) loads name and email from auth-svc /me', async () => {
-      const calls: string[] = [];
-      setFetch(async (url: string | URL | Request, init?: RequestInit) => {
-        calls.push(url.toString());
-        if (url.toString().endsWith('/me')) {
-          expect(new Headers(init?.headers).get('authorization')).toBe(`Bearer ${userAccess}`);
-          return new Response(
-            JSON.stringify({ data: { id: 42, email: 'trader@zentrix.io', name: 'Trader' } }),
-            { status: 200, headers: { 'Content-Type': 'application/json' } }
-          );
-        }
-        return tokenResponse(userAccess, 'user_refresh');
-      });
-
+    it('POST login is not supported and returns 501 NOT_SUPPORTED', async () => {
+      const fetchMock = setFetch(async () => new Response('{}'));
       const res = await POST(loginRequest('trader@zentrix.io', 'pw'), {
         params: Promise.resolve({ path: ['login'] })
       });
       const body = await res.json();
 
-      expect(calls).toEqual([`${BACKEND_AUTH_BASE}/login`, `${BACKEND_AUTH_BASE}/me`]);
-      expect(res.status).toBe(200);
-      expect(body.success).toBe(true);
-      expect(body.data.user).toMatchObject({
-        id: '42',
-        email: 'trader@zentrix.io',
-        name: 'Trader',
-        tier: 'F1'
-      });
-    });
-
-    it('POST login returns a generic message on upstream 401', async () => {
-      setFetch(
-        async () =>
-          new Response(JSON.stringify({ status_code: 401, message: 'Invalid credentials' }), {
-            status: 401,
-            headers: { 'Content-Type': 'application/json' }
-          })
-      );
-
-      const res = await POST(loginRequest('bad@zentrix.io', 'wrong'), {
-        params: Promise.resolve({ path: ['login'] })
-      });
-      const body = await res.json();
-
-      expect(res.status).toBe(401);
-      expect(body.success).toBe(false);
-      expect(body.error.message).toBe('Email hoặc mật khẩu không đúng');
-    });
-
-    it('POST login returns 502 when a 200 response carries no tokens', async () => {
-      setFetch(
-        async () =>
-          new Response(JSON.stringify({ status_code: 200, data: {} }), {
-            status: 200,
-            headers: { 'Content-Type': 'application/json' }
-          })
-      );
-
-      const res = await POST(loginRequest('a@zentrix.io', 'pw'), {
-        params: Promise.resolve({ path: ['login'] })
-      });
-      const body = await res.json();
-
-      expect(res.status).toBe(502);
-      expect(body.error.code).toBe('AUTH_FAILED');
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(res.status).toBe(501);
+      expect(body.error.code).toBe('NOT_SUPPORTED');
+      expect(body.error.message).toContain('không được hỗ trợ');
     });
 
     it('POST register is not supported and never calls the backend', async () => {

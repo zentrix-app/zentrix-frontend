@@ -56,10 +56,7 @@ export async function proxy(req: NextRequest) {
 
   // 1. Protect private BFF API endpoints against unauthenticated access
   if (PROTECTED_API_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
-    const isDevAutoAuth =
-      process.env.NODE_ENV !== 'production' && process.env.ENABLE_DEV_AUTO_AUTH === 'true';
-
-    if (!isAccessValid && !isDevAutoAuth) {
+    if (!isAccessValid) {
       if (refreshToken) {
         const newTokens = await attemptSilentTokenRefresh(refreshToken);
         if (newTokens) {

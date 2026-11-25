@@ -135,35 +135,12 @@ export async function POST(
 
   try {
     if (action === 'login') {
-      const body = await req.json().catch(() => ({}));
-      const email = String(body?.email ?? '')
-        .trim()
-        .toLowerCase();
-      const { res: upstreamRes, json } = await postJson(`${BACKEND_AUTH_BASE}/login`, {
-        email,
-        password: body?.password
-      });
-
-      if (!upstreamRes.ok) {
-        const msg =
-          upstreamRes.status === 401
-            ? 'Email hoặc mật khẩu không đúng'
-            : json?.message || 'Đăng nhập không thành công';
-        return errorResponse(msg, upstreamRes.status, 'AUTH_FAILED');
-      }
-
-      const tokens = readTokens(json);
-      if (!tokens) {
-        return errorResponse('Phản hồi đăng nhập không hợp lệ', 502, 'AUTH_FAILED');
-      }
-
-      const claims = decodeTokenClaims(tokens.access_token);
-      const backendProfile = await fetchUserProfile(tokens.access_token);
-      const userProfile = buildProfile(claims, email, backendProfile);
-
-      const res = successResponse({ user: userProfile });
-      setSessionCookies(res, tokens, userProfile);
-      return res;
+      // Password login is not supported: users authenticate exclusively via broker SSO.
+      return errorResponse(
+        'Đăng nhập bằng mật khẩu không được hỗ trợ. Vui lòng đăng nhập qua sàn (SSO).',
+        501,
+        'NOT_SUPPORTED'
+      );
     }
 
     if (action === 'sso') {
