@@ -1,13 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { notificationKeys } from '@/lib/query-keys';
 import { notificationService } from './service';
 import { useNotificationStore } from './store';
 import type { NotificationsResponse } from './types';
 import type { ViewPersona } from '@/lib/view-persona';
 
-export const notificationKeys = {
-  all: ['notifications'] as const,
-  list: (_persona?: string) => [...notificationKeys.all, 'list'] as const
-};
+export { notificationKeys };
 
 export function useNotificationsQuery(_persona?: ViewPersona) {
   const syncWithRemote = useNotificationStore((s) => s.syncWithRemote);
