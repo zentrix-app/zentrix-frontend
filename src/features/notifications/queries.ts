@@ -6,14 +6,14 @@ import type { ViewPersona } from '@/lib/view-persona';
 
 export const notificationKeys = {
   all: ['notifications'] as const,
-  list: (persona?: string) => [...notificationKeys.all, 'list', persona ?? 'default'] as const
+  list: (_persona?: string) => [...notificationKeys.all, 'list'] as const
 };
 
-export function useNotificationsQuery(persona: ViewPersona = 'f0') {
+export function useNotificationsQuery(_persona?: ViewPersona) {
   const syncWithRemote = useNotificationStore((s) => s.syncWithRemote);
 
   return useQuery<NotificationsResponse>({
-    queryKey: notificationKeys.list(persona),
+    queryKey: notificationKeys.list(),
     queryFn: async ({ signal }) => {
       const data = await notificationService.getNotifications({ signal });
       syncWithRemote(data?.notifications || []);

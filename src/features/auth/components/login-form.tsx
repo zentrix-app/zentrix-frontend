@@ -33,6 +33,7 @@ export function LoginForm() {
       await startSSOLogin(undefined, referralCode ?? undefined);
     } catch (err) {
       setIsSSOLoading(false);
+      void fetch('/api/auth/logout', { method: 'POST' }).catch(() => null);
       const msg = err instanceof Error ? err.message : t('ssoFailed');
       toast.error(msg);
     }

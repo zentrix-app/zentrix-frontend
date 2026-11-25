@@ -1,10 +1,12 @@
 import * as React from 'react';
+import { redirect } from 'next/navigation';
 import KBar from '@/components/kbar';
 import AppSidebar from '@/components/layout/app-sidebar';
 import Header from '@/components/layout/header';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { getViewPersona } from '@/lib/view-persona.server';
+import { getServerAuthUser, getViewPersona } from '@/lib/view-persona.server';
+import { ROUTES } from '@/config/routes';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('common');
@@ -19,6 +21,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const user = await getServerAuthUser();
+  if (!user) {
+    redirect(ROUTES.AUTH.SIGN_IN);
+  }
+
   const persona = await getViewPersona();
   return (
     <KBar>

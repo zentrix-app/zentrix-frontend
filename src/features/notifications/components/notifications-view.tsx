@@ -52,15 +52,21 @@ export interface NotificationsViewProps {
 
 export function NotificationsView({ exchange, tier }: NotificationsViewProps) {
   const t = useTranslations('notificationsCenter');
-  const persona = (tier.toLowerCase() || 'f0') as 'f0' | 'f1' | 'f2';
-  useNotificationsQuery(persona);
-  const notifications = useNotificationStore((s) => s.notifications);
+  const query = useNotificationsQuery();
+  const storeNotifications = useNotificationStore((s) => s.notifications);
+  const notifications = React.useMemo(() => {
+    return storeNotifications.length > 0 ? storeNotifications : (query.data?.notifications ?? []);
+  }, [storeNotifications, query.data?.notifications]);
   const markAsRead = useNotificationStore((s) => s.markAsRead);
   const markAllAsRead = useNotificationStore((s) => s.markAllAsRead);
   const [filter, setFilter] = React.useState<Filter>('all');
 
   const unread = notifications.filter((n) => n.status === 'unread').length;
-  const visible = notifications.filter((n) => matches(n, filter));
+  const visible = React.useMemo(() => {
+    return notifications
+      .filter((n) => matches(n, filter))
+      .toSorted((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }, [notifications, filter]);
 
   // Network events don't exist for traders
   const filters: Filter[] =
@@ -127,27 +133,34 @@ export function NotificationsView({ exchange, tier }: NotificationsViewProps) {
           </div>
           <ZCardBody className='pt-4'>
             <MotionSwap swapKey={filter} className='flex flex-col gap-5'>
-              {groups.length === 0 && (
+              {query.isLoading && notifications.length === 0 ? (
+                <div className='flex flex-col gap-2 p-2'>
+                  <div className='bg-z-surface-sub border-z-line flex h-16 animate-pulse items-center rounded-xl border' />
+                  <div className='bg-z-surface-sub border-z-line flex h-16 animate-pulse items-center rounded-xl border' />
+                  <div className='bg-z-surface-sub border-z-line flex h-16 animate-pulse items-center rounded-xl border' />
+                </div>
+              ) : groups.length === 0 ? (
                 <div className='text-z-muted flex flex-col items-center gap-2 py-14 text-[13px]'>
                   <Icons.zBell size={28} className='opacity-50' />
                   {filter === 'unread' ? t('emptyUnread') : t('empty')}
                 </div>
+              ) : (
+                groups.map((group) => (
+                  <section
+                    key={group.key}
+                    aria-label={groupTitle(group.key, group.items[0].createdAt)}
+                  >
+                    <div className='text-z-muted mb-1.5 px-3 text-[11px] font-semibold tracking-[0.06em] uppercase'>
+                      {groupTitle(group.key, group.items[0].createdAt)}
+                    </div>
+                    <div className='flex flex-col gap-1'>
+                      {group.items.map((n) => (
+                        <NotificationRow key={n.id} notification={n} onOpen={markAsRead} />
+                      ))}
+                    </div>
+                  </section>
+                ))
               )}
-              {groups.map((group) => (
-                <section
-                  key={group.key}
-                  aria-label={groupTitle(group.key, group.items[0].createdAt)}
-                >
-                  <div className='text-z-muted mb-1.5 px-3 text-[11px] font-semibold tracking-[0.06em] uppercase'>
-                    {groupTitle(group.key, group.items[0].createdAt)}
-                  </div>
-                  <div className='flex flex-col gap-1'>
-                    {group.items.map((n) => (
-                      <NotificationRow key={n.id} notification={n} onOpen={markAsRead} />
-                    ))}
-                  </div>
-                </section>
-              ))}
             </MotionSwap>
           </ZCardBody>
         </ZCard>

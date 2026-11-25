@@ -81,7 +81,7 @@ export default function AppSidebar({ persona }: AppSidebarProps) {
   const unreadCount = useNotificationStore(
     (s) => s.notifications.filter((n) => n.status === 'unread').length
   );
-  useNotificationsQuery(persona);
+  useNotificationsQuery();
   const seedPersona = useNotificationStore((s) => s.seedPersona);
   const badgeRef = usePop<HTMLSpanElement>(unreadCount);
   React.useEffect(() => {

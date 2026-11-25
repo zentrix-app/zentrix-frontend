@@ -15,7 +15,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
 
   const claims = token ? decodeTokenClaims(token) : null;
   const tenantId = claims?.tenant_id || ACTIVE_TENANT.id;
-  const userId = claims?.sub || '10000000-0000-0000-0000-000000000001';
+  const userId = claims?.tenant_user_id || claims?.sub || '10000000-0000-0000-0000-000000000001';
 
   const notifications: InAppNotification[] = [];
 

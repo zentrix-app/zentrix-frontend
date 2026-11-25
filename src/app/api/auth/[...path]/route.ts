@@ -142,11 +142,13 @@ export async function POST(
   try {
     if (action === 'login') {
       // Password login is not supported: users authenticate exclusively via broker SSO.
-      return errorResponse(
+      const res = errorResponse(
         'Đăng nhập bằng mật khẩu không được hỗ trợ. Vui lòng đăng nhập qua sàn (SSO).',
         501,
         'NOT_SUPPORTED'
       );
+      clearAuthCookies(res);
+      return res;
     }
 
     if (action === 'sso') {
@@ -224,7 +226,9 @@ export async function POST(
 
         if (!upstreamRes.ok) {
           const msg = json?.message || 'SSO token exchange failed';
-          return errorResponse(msg, upstreamRes.status, 'SSO_FAILED');
+          const res = errorResponse(msg, upstreamRes.status, 'SSO_FAILED');
+          clearAuthCookies(res);
+          return res;
         }
 
         const data = json?.data ?? json;
@@ -235,7 +239,9 @@ export async function POST(
         };
 
         if (!tokens.access_token || !tokens.refresh_token) {
-          return errorResponse('Invalid SSO tokens received from backend', 502, 'AUTH_FAILED');
+          const res = errorResponse('Invalid SSO tokens received from backend', 502, 'AUTH_FAILED');
+          clearAuthCookies(res);
+          return res;
         }
 
         const claims = decodeTokenClaims(tokens.access_token);

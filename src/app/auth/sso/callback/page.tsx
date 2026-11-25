@@ -23,11 +23,13 @@ function SSOCallbackHandler() {
     const errorDescription = searchParams.get('error_description');
 
     if (error) {
+      void fetch('/api/auth/logout', { method: 'POST' }).catch(() => null);
       setErrorMsg(errorDescription || error || t('login.ssoFailed'));
       return;
     }
 
     if (!code || !state) {
+      void fetch('/api/auth/logout', { method: 'POST' }).catch(() => null);
       setErrorMsg(t('login.ssoFailed'));
       return;
     }
@@ -43,6 +45,7 @@ function SSOCallbackHandler() {
         window.location.href = ROUTES.DASHBOARD.OVERVIEW;
       } catch (err) {
         if (!isMounted) return;
+        void fetch('/api/auth/logout', { method: 'POST' }).catch(() => null);
         const msg = err instanceof Error ? err.message : t('login.ssoFailed');
         setErrorMsg(msg);
         toast.error(msg);
