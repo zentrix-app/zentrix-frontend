@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { networkKeys } from '@/lib/query-keys';
 import {
   networkService,
   type LinkReferralPayload,
@@ -7,21 +8,7 @@ import {
 } from './service';
 import type { BranchOverview, NetworkOverview } from './types';
 
-export const networkKeys = {
-  all: ['network'] as const,
-  overview: (tenantId?: string, userId?: string) =>
-    tenantId
-      ? ([...networkKeys.all, 'overview', tenantId, userId ?? 'me'] as const)
-      : ([...networkKeys.all, 'overview'] as const),
-  branch: (tenantId?: string, userId?: string) =>
-    tenantId
-      ? ([...networkKeys.all, 'branch', tenantId, userId ?? 'me'] as const)
-      : ([...networkKeys.all, 'branch'] as const),
-  history: (tenantId?: string, parentId?: string) =>
-    tenantId
-      ? ([...networkKeys.all, 'history', tenantId, parentId ?? 'me'] as const)
-      : ([...networkKeys.all, 'history'] as const)
-};
+export { networkKeys };
 
 export function useNetworkOverview(tenantId?: string, f0Id?: string) {
   return useQuery<NetworkOverview>({
