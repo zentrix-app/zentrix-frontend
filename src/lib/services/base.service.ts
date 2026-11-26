@@ -1,20 +1,48 @@
+export interface FieldError {
+  field: string;
+  message: string;
+}
+
 export interface ApiErrorResponse {
   message: string;
   statusCode: number;
-  error?: string | { message?: string; code?: string; status?: number };
+  error?: string | { message?: string; code?: string; status?: number; errors?: FieldError[] };
+  errors?: FieldError[];
 }
 
 export class ApiError extends Error {
   statusCode: number;
   error?: string;
+  errors?: FieldError[];
 
   constructor(response: ApiErrorResponse) {
     const errorMsg = typeof response.error === 'object' ? response.error?.message : response.error;
     super(response.message || errorMsg || 'An unknown error occurred');
     this.statusCode = response.statusCode;
     this.error = errorMsg;
+    this.errors =
+      response.errors || (typeof response.error === 'object' ? response.error?.errors : undefined);
     this.name = 'ApiError';
   }
+
+  getFieldError(field: string): string | undefined {
+    return this.errors?.find((e) => e.field === field)?.message;
+  }
+}
+
+export interface PaginationMeta {
+  page: number;
+  page_size: number;
+  total_items: number;
+  total_pages: number;
+  limit?: number;
+  offset?: number;
+  total?: number;
+}
+
+export interface PaginatedResult<T> {
+  data: T[];
+  pagination: PaginationMeta;
 }
 
 export interface RequestOptions extends RequestInit {
@@ -93,7 +121,7 @@ export class BaseService {
     this.interceptors = interceptors;
   }
 
-  protected async handleResponse<T>(res: Response): Promise<T> {
+  protected async handleResponse<T>(res: Response, isPaginated: boolean = false): Promise<T> {
     const json = await res.json().catch(() => ({}));
     if (!res.ok || json.success === false) {
       const errorObj = json.error;
@@ -102,12 +130,17 @@ export class BaseService {
           ? errorObj.message
           : (json.message ?? `Request failed with status ${res.status}`);
       const statusCode =
-        typeof errorObj === 'object' ? errorObj.status : (json.statusCode ?? res.status);
+        typeof errorObj === 'object'
+          ? errorObj.status
+          : (json.statusCode ?? json.status_code ?? res.status);
+      const fieldErrors =
+        json.errors || (typeof errorObj === 'object' ? errorObj.errors : undefined);
 
       const apiError = new ApiError({
         message,
         statusCode,
-        error: errorObj
+        error: errorObj,
+        errors: fieldErrors
       });
 
       // Interceptor status code triggers
@@ -123,20 +156,41 @@ export class BaseService {
 
     // Unwrapping Next.js Gateway Response shape: { success: true, data: T }
     if (json && typeof json === 'object') {
+      let payload = json;
       if (json.success === true && 'data' in json) {
-        if (
-          json.data &&
-          typeof json.data === 'object' &&
-          'status_code' in json.data &&
-          'data' in json.data
-        ) {
-          return json.data.data as T;
+        payload = json.data;
+      } else if ('status_code' in json && 'data' in json) {
+        payload = json.data;
+      }
+
+      // Check for nested { status_code, data } legacy wrapping
+      if (payload && typeof payload === 'object' && 'status_code' in payload && 'data' in payload) {
+        payload = payload.data;
+      }
+
+      // If paginated response is explicitly requested:
+      if (isPaginated && json.pagination) {
+        return {
+          data: payload,
+          pagination: json.pagination
+        } as T;
+      }
+
+      // Attach pagination non-enumerable to array if present so callers can access it if needed
+      if (json.pagination && payload && typeof payload === 'object') {
+        try {
+          Object.defineProperty(payload, 'pagination', {
+            value: json.pagination,
+            writable: true,
+            enumerable: false,
+            configurable: true
+          });
+        } catch {
+          // ignore
         }
-        return json.data as T;
       }
-      if ('status_code' in json && 'data' in json) {
-        return json.data as T;
-      }
+
+      return payload as T;
     }
 
     return json as T;
@@ -145,7 +199,8 @@ export class BaseService {
   protected async request<T>(
     endpoint: string,
     options?: RequestOptions,
-    isRetry: boolean = false
+    isRetry: boolean = false,
+    isPaginated: boolean = false
   ): Promise<T> {
     const url = buildUrl(this.baseURL, endpoint, options?.params);
 
@@ -166,11 +221,11 @@ export class BaseService {
     ) {
       const refreshed = await executeSingleFlightRefresh();
       if (refreshed) {
-        return this.request<T>(endpoint, options, true);
+        return this.request<T>(endpoint, options, true, isPaginated);
       }
     }
 
-    return this.handleResponse<T>(res);
+    return this.handleResponse<T>(res, isPaginated);
   }
 
   public async get<T>(
@@ -195,6 +250,35 @@ export class BaseService {
       params: actualParams,
       ...actualOptions
     });
+  }
+
+  public async getPaginated<T>(
+    endpoint: string,
+    paramsOrOptions?: Record<string, unknown> | RequestOptions,
+    options?: RequestOptions
+  ): Promise<PaginatedResult<T>> {
+    const isOptionsObject =
+      paramsOrOptions &&
+      typeof paramsOrOptions === 'object' &&
+      ('headers' in paramsOrOptions ||
+        'signal' in paramsOrOptions ||
+        'method' in paramsOrOptions ||
+        'next' in paramsOrOptions ||
+        'cache' in paramsOrOptions);
+
+    const actualParams = isOptionsObject ? undefined : (paramsOrOptions as Record<string, unknown>);
+    const actualOptions = isOptionsObject ? (paramsOrOptions as RequestOptions) : options;
+
+    return this.request<PaginatedResult<T>>(
+      endpoint,
+      {
+        method: 'GET',
+        params: actualParams,
+        ...actualOptions
+      },
+      false,
+      true
+    );
   }
 
   public async post<T>(endpoint: string, body?: unknown, options?: RequestOptions): Promise<T> {

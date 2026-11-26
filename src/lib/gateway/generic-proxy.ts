@@ -112,9 +112,12 @@ export function createProxyHandler(config: ServiceConfig): ProxyRouteHandler {
       const json = await upstream.json().catch(() => null);
 
       if (!upstream.ok) {
+        if (json && typeof json === 'object' && 'success' in json) {
+          return NextResponse.json(json, { status: upstream.status });
+        }
         const message =
           json?.message || json?.error || `Upstream service returned status ${upstream.status}`;
-        return errorResponse(message, upstream.status, json?.code);
+        return errorResponse(message, upstream.status, json?.code, json?.errors);
       }
 
       // Check if upstream already formatted response as { success: true/false, ... }
@@ -127,7 +130,8 @@ export function createProxyHandler(config: ServiceConfig): ProxyRouteHandler {
             {
               success: true,
               data: json.data,
-              message: json.message
+              message: json.message,
+              ...(json.pagination !== undefined ? { pagination: json.pagination } : {})
             },
             { status: upstream.status }
           );
