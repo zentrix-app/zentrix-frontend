@@ -2,7 +2,6 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { ROUTES } from '@/config/routes';
 import type { ViewPersona } from '@/lib/view-persona';
-import { PERSONA_NOTIFICATIONS } from './mock';
 import { notificationService } from './service';
 import {
   type Notification,
@@ -122,7 +121,7 @@ type NotificationState = {
 export const useNotificationStore = create<NotificationState>()(
   persist(
     (set, get) => ({
-      notifications: PERSONA_NOTIFICATIONS.f0,
+      notifications: [],
       persona: 'f0',
       readIds: [],
 
@@ -136,14 +135,7 @@ export const useNotificationStore = create<NotificationState>()(
       },
 
       seedPersona: (persona) => {
-        if (get().persona === persona && get().notifications.length > 0) return;
-        const { readIds } = get();
-        const fallback = PERSONA_NOTIFICATIONS[persona] || PERSONA_NOTIFICATIONS.f0;
-        const mapped = fallback.map((n) => ({
-          ...n,
-          status: readIds.includes(n.id) ? ('read' as const) : n.status
-        }));
-        set({ persona, notifications: mapped });
+        set({ persona });
       },
 
       markAsRead: (id) => {

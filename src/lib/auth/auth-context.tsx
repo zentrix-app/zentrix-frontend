@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { AuthUser, LoginRequestPayload, RegisterRequestPayload } from './types';
 import { sanitizeRedirectUrl } from './redirect';
 import { ROUTES } from '@/config/routes';
+import { getQueryClient } from '@/lib/query-client';
 
 export interface AuthContextType {
   user: AuthUser | null;
@@ -156,10 +157,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Ignore logout network failure to clear client state
     } finally {
+      try {
+        getQueryClient().clear();
+      } catch {
+        // Safe fallback in test or non-browser environments
+      }
       setUser(null);
       setIsLoading(false);
       toast.success(t('logoutSuccess'));
       router.push(ROUTES.AUTH.SIGN_IN);
+      if (typeof window !== 'undefined') {
+        setTimeout(() => {
+          try {
+            if (typeof window.location.replace === 'function') {
+              window.location.replace(ROUTES.AUTH.SIGN_IN);
+            } else {
+              window.location.href = ROUTES.AUTH.SIGN_IN;
+            }
+          } catch {
+            // Ignore in non-browser testing environments
+          }
+        }, 150);
+      }
     }
   };
 

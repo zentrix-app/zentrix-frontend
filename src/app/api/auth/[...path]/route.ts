@@ -1,11 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
 import { errorResponse, successResponse } from '@/lib/gateway/response';
-import { AuthTokenBackendResponse, AuthUser, BackendProfileDto } from '@/lib/auth/types';
+import {
+  AuthTokenBackendResponse,
+  AuthUser,
+  BackendProfileDto,
+  normalizeTier,
+  ReferralStatus
+} from '@/lib/auth/types';
 import { AUTH_COOKIES, AUTH_EXPIRY } from '@/lib/auth';
 import {
   decodeTokenClaims,
-  isAdminToken,
   isTokenExpired,
   secondsUntilExpiry,
   subjectFromClaims,
@@ -51,9 +56,15 @@ export function setAuthCookies(
 }
 
 export function clearAuthCookies(res: NextResponse) {
-  res.cookies.set(ACCESS_COOKIE, '', { path: '/', maxAge: 0 });
-  res.cookies.set(REFRESH_COOKIE, '', { path: '/', maxAge: 0 });
-  res.cookies.set(PROFILE_COOKIE, '', { path: '/', maxAge: 0 });
+  const base = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax' as const,
+    path: '/'
+  };
+  res.cookies.set(ACCESS_COOKIE, '', { ...base, maxAge: 0 });
+  res.cookies.set(REFRESH_COOKIE, '', { ...base, maxAge: 0 });
+  res.cookies.set(PROFILE_COOKIE, '', { ...base, maxAge: 0 });
 }
 
 async function postJson(url: string, payload: unknown) {
@@ -77,7 +88,6 @@ function readTokens(json: unknown): AuthTokenBackendResponse | null {
   return data as AuthTokenBackendResponse;
 }
 
-// Admin tokens are rejected by auth-svc /me, so only users get a backend profile.
 async function fetchUserProfile(accessToken: string): Promise<BackendProfileDto | null> {
   try {
     const headers = new Headers({ Authorization: `Bearer ${accessToken}` });
@@ -102,14 +112,25 @@ function buildProfile(
   backendProfile?: BackendProfileDto | null
 ): AuthUser {
   const email = backendProfile?.email || fallbackEmail;
+  const tier = backendProfile?.role ? normalizeTier(backendProfile.role) : tierFromClaims(claims);
+  const isLinked = backendProfile?.is_linked ?? tier === 'F0';
+  const referralStatus: ReferralStatus = isLinked ? 'linked' : 'unlinked';
+  const referralCode =
+    tier === 'F2'
+      ? backendProfile?.parent_referral_code || undefined
+      : backendProfile?.referral_code || undefined;
+
   return {
     id: subjectFromClaims(claims),
     email,
-    name: backendProfile?.name || email.split('@')[0] || (isAdminToken(claims) ? 'Admin' : 'User'),
-    tier: tierFromClaims(claims),
+    name: backendProfile?.name || email.split('@')[0] || 'User',
+    tier,
     status: 'active',
-    tenantId: claims?.tenant_id,
-    tenantUserId: claims?.tenant_user_id
+    tenantId: backendProfile?.tenant_id || claims?.tenant_id,
+    tenantUserId: backendProfile?.tenant_user_id || claims?.tenant_user_id,
+    referralCode,
+    referralStatus,
+    createdAt: backendProfile?.linked_at || undefined
   };
 }
 
@@ -137,36 +158,13 @@ export async function POST(
 
   try {
     if (action === 'login') {
-      const body = await req.json().catch(() => ({}));
-      const email = String(body?.email ?? '')
-        .trim()
-        .toLowerCase();
-      const { res: upstreamRes, json } = await postJson(`${BACKEND_AUTH_BASE}/login`, {
-        email,
-        password: body?.password
-      });
-
-      if (!upstreamRes.ok) {
-        const msg =
-          upstreamRes.status === 401
-            ? 'Email hoặc mật khẩu không đúng'
-            : json?.message || 'Đăng nhập không thành công';
-        return errorResponse(msg, upstreamRes.status, 'AUTH_FAILED');
-      }
-
-      const tokens = readTokens(json);
-      if (!tokens) {
-        return errorResponse('Phản hồi đăng nhập không hợp lệ', 502, 'AUTH_FAILED');
-      }
-
-      const claims = decodeTokenClaims(tokens.access_token);
-      const backendProfile = isAdminToken(claims)
-        ? null
-        : await fetchUserProfile(tokens.access_token);
-      const userProfile = buildProfile(claims, email, backendProfile);
-
-      const res = successResponse({ user: userProfile });
-      setSessionCookies(res, tokens, userProfile);
+      // Password login is not supported: users authenticate exclusively via broker SSO.
+      const res = errorResponse(
+        'Đăng nhập bằng mật khẩu không được hỗ trợ. Vui lòng đăng nhập qua sàn (SSO).',
+        501,
+        'NOT_SUPPORTED'
+      );
+      clearAuthCookies(res);
       return res;
     }
 
@@ -178,6 +176,8 @@ export async function POST(
           body?.tenant_code || process.env.NEXT_PUBLIC_APP_TENANT || 'sim'
         ).trim();
         const redirectURI = String(body?.redirect_uri || '').trim();
+        const referralCode = body?.referral_code ? String(body.referral_code).trim() : undefined;
+
         if (!redirectURI) {
           return errorResponse('redirect_uri is required', 400, 'BAD_REQUEST');
         }
@@ -207,7 +207,8 @@ export async function POST(
 
         const { res: upstreamRes, json } = await postJson(`${BACKEND_AUTH_BASE}/sso/authorize`, {
           tenant_code: tenantCode,
-          redirect_uri: redirectURI
+          redirect_uri: redirectURI,
+          referral_code: referralCode
         });
 
         if (!upstreamRes.ok) {
@@ -226,6 +227,7 @@ export async function POST(
         const code = String(body?.code || '').trim();
         const state = String(body?.state || '').trim();
         const loginTicket = String(body?.login_ticket || '').trim();
+        const referralCode = body?.referral_code ? String(body.referral_code).trim() : undefined;
 
         if (!code || !state || !loginTicket) {
           return errorResponse('code, state and login_ticket are required', 400, 'BAD_REQUEST');
@@ -235,12 +237,15 @@ export async function POST(
           tenant_code: tenantCode,
           code,
           state,
-          login_ticket: loginTicket
+          login_ticket: loginTicket,
+          referral_code: referralCode
         });
 
         if (!upstreamRes.ok) {
           const msg = json?.message || 'SSO token exchange failed';
-          return errorResponse(msg, upstreamRes.status, 'SSO_FAILED');
+          const res = errorResponse(msg, upstreamRes.status, 'SSO_FAILED');
+          clearAuthCookies(res);
+          return res;
         }
 
         const data = json?.data ?? json;
@@ -251,7 +256,9 @@ export async function POST(
         };
 
         if (!tokens.access_token || !tokens.refresh_token) {
-          return errorResponse('Invalid SSO tokens received from backend', 502, 'AUTH_FAILED');
+          const res = errorResponse('Invalid SSO tokens received from backend', 502, 'AUTH_FAILED');
+          clearAuthCookies(res);
+          return res;
         }
 
         const claims = decodeTokenClaims(tokens.access_token);
@@ -283,7 +290,7 @@ export async function POST(
           refresh_token: refreshToken
         }).catch(() => null);
       }
-      const res = successResponse({ message: 'Logged out successfully' });
+      const res = successResponse({ message: 'Đăng xuất thành công' });
       clearAuthCookies(res);
       return res;
     }
@@ -291,29 +298,41 @@ export async function POST(
     if (action === 'refresh') {
       const refreshToken = req.cookies.get(REFRESH_COOKIE)?.value;
       if (!refreshToken) {
-        return errorResponse('Missing refresh token', 401, 'UNAUTHORIZED');
+        return errorResponse('Phiên đăng nhập đã hết hạn', 401, 'UNAUTHORIZED');
       }
 
       const { res: upstreamRes, json } = await postJson(`${BACKEND_AUTH_BASE}/token/refresh`, {
         refresh_token: refreshToken
       });
 
-      const tokens = upstreamRes.ok ? readTokens(json) : null;
-      if (!tokens) {
-        const res = errorResponse('Session expired, please login again', 401, 'SESSION_EXPIRED');
+      if (!upstreamRes.ok) {
+        const res = errorResponse('Không thể làm mới phiên đăng nhập', 401, 'SESSION_EXPIRED');
         clearAuthCookies(res);
         return res;
       }
 
-      const res = successResponse({ success: true });
-      setSessionCookies(res, tokens);
+      const tokens = readTokens(json);
+      if (!tokens) {
+        const res = errorResponse('Phản hồi token không hợp lệ', 502, 'AUTH_FAILED');
+        clearAuthCookies(res);
+        return res;
+      }
+
+      const res = successResponse({ message: 'Token refreshed' });
+      setAuthCookies(
+        res,
+        tokens.access_token,
+        tokens.refresh_token,
+        secondsUntilExpiry(decodeTokenClaims(tokens.access_token), DEFAULT_ACCESS_MAX_AGE),
+        undefined,
+        secondsUntilExpiry(decodeTokenClaims(tokens.refresh_token), DEFAULT_REFRESH_MAX_AGE)
+      );
       return res;
     }
 
     return errorResponse(`Endpoint not found: /api/auth/${action}`, 404, 'NOT_FOUND');
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : 'Internal auth server error';
-    return errorResponse(msg, 500, 'INTERNAL_ERROR');
+  } catch {
+    return errorResponse('Lỗi máy chủ nội bộ', 500, 'INTERNAL_SERVER_ERROR');
   }
 }
 
@@ -325,51 +344,85 @@ export async function GET(
   const action = path?.[0] || '';
 
   if (action === 'me') {
-    let rawAccess = req.cookies.get(ACCESS_COOKIE)?.value;
-    let claims = decodeTokenClaims(rawAccess);
-    let newTokens: AuthTokenBackendResponse | null = null;
+    const accessToken = req.cookies.get(ACCESS_COOKIE)?.value;
+    const refreshToken = req.cookies.get(REFRESH_COOKIE)?.value;
 
-    if (!claims || isTokenExpired(claims)) {
-      // Access token missing or expired: attempt recovery using refresh token
-      const refreshToken = req.cookies.get(REFRESH_COOKIE)?.value;
-      if (refreshToken) {
-        try {
-          const { res: upstreamRes, json } = await postJson(`${BACKEND_AUTH_BASE}/token/refresh`, {
-            refresh_token: refreshToken
-          });
-          if (upstreamRes.ok) {
-            newTokens = readTokens(json);
-            if (newTokens) {
-              rawAccess = newTokens.access_token;
-              claims = decodeTokenClaims(rawAccess);
-            }
-          }
-        } catch {
-          // Fall through to 401
+    if (!accessToken && !refreshToken) {
+      return errorResponse('Chưa đăng nhập', 401, 'UNAUTHORIZED');
+    }
+
+    const claims = decodeTokenClaims(accessToken);
+    const expired = !claims || isTokenExpired(claims);
+
+    if (expired) {
+      if (!refreshToken) {
+        const res = errorResponse('Phiên đăng nhập đã hết hạn', 401, 'UNAUTHORIZED');
+        clearAuthCookies(res);
+        return res;
+      }
+
+      const { res: upstreamRes, json } = await postJson(`${BACKEND_AUTH_BASE}/token/refresh`, {
+        refresh_token: refreshToken
+      });
+
+      if (!upstreamRes.ok) {
+        const res = errorResponse('Phiên đăng nhập đã hết hạn', 401, 'UNAUTHORIZED');
+        clearAuthCookies(res);
+        return res;
+      }
+
+      const tokens = readTokens(json);
+      if (!tokens) {
+        const res = errorResponse('Phản hồi token không hợp lệ', 502, 'AUTH_FAILED');
+        clearAuthCookies(res);
+        return res;
+      }
+
+      const newClaims = decodeTokenClaims(tokens.access_token);
+      const backendProfile = await fetchUserProfile(tokens.access_token);
+      const userProfile = buildProfile(newClaims, backendProfile?.email || '', backendProfile);
+
+      const res = successResponse({ user: userProfile });
+      setSessionCookies(res, tokens, userProfile);
+      return res;
+    }
+
+    const profileCookie = req.cookies.get(PROFILE_COOKIE)?.value;
+    if (profileCookie) {
+      try {
+        const cached = JSON.parse(profileCookie) as AuthUser;
+        const trustedId = subjectFromClaims(claims);
+        const trustedTier = tierFromClaims(claims);
+        if (
+          cached &&
+          cached.id === trustedId &&
+          cached.tier === trustedTier &&
+          cached.referralStatus &&
+          (trustedTier !== 'F2' ||
+            (cached.referralStatus === 'linked' && Boolean(cached.referralCode)))
+        ) {
+          return successResponse({ user: cached });
         }
+      } catch {
+        // Cached profile corrupted, re-fetch
       }
     }
 
-    if (!claims || isTokenExpired(claims)) {
-      return errorResponse('Unauthenticated', 401, 'UNAUTHORIZED');
-    }
+    const backendProfile = await fetchUserProfile(accessToken!);
+    const userProfile = buildProfile(claims, backendProfile?.email || '', backendProfile);
 
-    let stored: Partial<AuthUser> = {};
-    try {
-      stored = JSON.parse(req.cookies.get(PROFILE_COOKIE)?.value || '{}');
-    } catch {
-      // Ignore a malformed profile cookie
-    }
-
-    // Identity and tier always come from the token, not the profile cookie.
-    const user: AuthUser = {
-      ...buildProfile(claims, stored.email || ''),
-      ...(stored.name ? { name: stored.name } : {})
-    };
-    const res = successResponse({ user });
-    if (newTokens) {
-      setSessionCookies(res, newTokens, user);
-    }
+    const res = successResponse({ user: userProfile });
+    const accessRemaining = secondsUntilExpiry(claims, DEFAULT_ACCESS_MAX_AGE);
+    const refreshClaims = decodeTokenClaims(refreshToken);
+    const refreshRemaining = secondsUntilExpiry(refreshClaims, DEFAULT_REFRESH_MAX_AGE);
+    setAuthCookies(
+      res,
+      accessToken!,
+      refreshToken || '',
+      accessRemaining,
+      userProfile,
+      refreshRemaining
+    );
     return res;
   }
 

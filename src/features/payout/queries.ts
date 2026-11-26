@@ -1,14 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { walletKeys } from '@/features/wallet-center/queries';
+import { payoutKeys, walletKeys } from '@/lib/query-keys';
 import { PAYOUT_CONSTANTS } from './constants';
 import { payoutService } from './service';
 import { HotWalletBalanceDto, PayoutDetailDto, RetryPayoutResponseDto } from './types';
 
-export const payoutKeys = {
-  all: ['payout'] as const,
-  detail: (withdrawalId: string) => [...payoutKeys.all, 'detail', withdrawalId] as const,
-  hotWallet: () => [...payoutKeys.all, 'hot-wallet'] as const
-};
+export { payoutKeys };
 
 export function usePayoutStatus(withdrawalId: string, enabled: boolean = true) {
   return useQuery<PayoutDetailDto>({

@@ -111,7 +111,12 @@ export default function PageContainer({
       )}
     >
       {hasHeader && (
-        <div className='flex flex-wrap items-end justify-between gap-4'>
+        <div
+          className={cn(
+            'flex flex-wrap justify-between gap-4',
+            pageTitle ? 'items-end' : 'items-center'
+          )}
+        >
           <div className='min-w-0'>
             {pageBreadcrumb}
             {!pageBreadcrumb && pageEyebrow && (

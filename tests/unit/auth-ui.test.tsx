@@ -31,38 +31,46 @@ mock.module('next/navigation', () => ({
 
 // Mock next-intl
 mock.module('next-intl', () => ({
-  useTranslations: (namespace?: string) => (key: string) => {
+  useTranslations: (namespace?: string) => (key: string, params?: Record<string, string>) => {
     const translations: Record<string, Record<string, string>> = {
       'auth.login': {
         title: 'Đăng Nhập',
-        subtitle: 'Nhập email và mật khẩu của bạn để truy cập hệ thống',
-        emailLabel: 'Email',
-        emailPlaceholder: 'name@example.com',
-        passwordLabel: 'Mật Khẩu',
-        submit: 'Đăng Nhập',
-        submitting: 'Đang đăng nhập...',
-        noAccount: 'Chưa có tài khoản?',
-        registerNow: 'Đăng ký ngay'
+        subtitle: 'Đăng nhập an toàn qua tài khoản Sàn giao dịch để truy cập Zentrix',
+        ssoSubmit: 'Đăng nhập với {brand}',
+        ssoDefaultSubmit: 'Đăng nhập qua Sàn giao dịch (SSO)',
+        ssoRedirecting: 'Đang chuyển hướng tới {brand}...',
+        ssoDefaultRedirecting: 'Đang chuyển hướng tới sàn giao dịch...',
+        ssoAuthenticating: 'Đang xác thực thông tin tài khoản...',
+        ssoFailed: 'Xác thực SSO thất bại',
+        ssoRetry: 'Quay lại trang Đăng nhập',
+        ssoHint: 'Khối lượng giao dịch và hoa hồng rebate sẽ được đồng bộ trực tiếp',
+        referredBy: 'Được giới thiệu bởi đối tác: {code}',
+        newTraderPrompt: 'Bạn là trader hoặc đối tác mới?',
+        exploreBenefits: 'Tìm hiểu quyền lợi hoàn phí'
       },
       'auth.register': {
-        title: 'Đăng Ký Tài Khoản',
-        subtitle: 'Tạo tài khoản mới trên nền tảng Zentrix',
-        nameLabel: 'Họ và Tên',
-        namePlaceholder: 'Nguyen Van A',
-        emailLabel: 'Email',
-        emailPlaceholder: 'name@example.com',
-        passwordLabel: 'Mật Khẩu',
-        passwordPlaceholder: 'Ít nhất 8 ký tự',
-        referralLabel: 'Mã Giới Thiệu (Không bắt buộc)',
-        referralPlaceholder: 'VD: ABC12345',
-        autoFilledRef: 'Tự động điền từ link',
-        submit: 'Đăng Ký Tài Khoản',
-        submitting: 'Đang tạo tài khoản...',
-        hasAccount: 'Đã có tài khoản?',
+        title: 'Bắt Đầu với Zentrix',
+        subtitle: 'Tự động nhận hoa hồng hoàn phí và xây dựng mạng lưới đối tác F1, F2',
+        ssoSubmit: 'Kết nối tài khoản {brand}',
+        ssoDefaultSubmit: 'Kết nối tài khoản Sàn (SSO)',
+        referredBy: 'Bạn đang tham gia qua link giới thiệu: {code}',
+        benefit1Title: 'Hoàn phí tự động',
+        benefit1Desc: 'Nhận rebate trực tiếp trên từng lệnh giao dịch hợp lệ',
+        benefit2Title: 'Mạng lưới F1, F2 minh bạch',
+        benefit2Desc: 'Theo dõi đối tác cấp dưới và nhận hoa hồng chia sẻ theo thời gian thực',
+        benefit3Title: 'Rút tiền USDT linh hoạt',
+        benefit3Desc: 'Thanh toán an toàn, bảo mật và hỗ trợ ví Web3 đa chuỗi',
+        hasAccount: 'Đã từng kết nối sàn?',
         loginNow: 'Đăng nhập ngay'
       }
     };
-    return (namespace && translations[namespace]?.[key]) || key;
+    let text = (namespace && translations[namespace]?.[key]) || key;
+    if (params) {
+      for (const [k, v] of Object.entries(params)) {
+        text = text.replace(`{${k}}`, v);
+      }
+    }
+    return text;
   }
 }));
 
@@ -72,8 +80,8 @@ mock.module('next-intl/server', () => ({
       'auth.metadata': {
         signInTitle: 'Đăng Nhập | Zentrix',
         signInDesc: 'Đăng nhập vào hệ thống Zentrix',
-        signUpTitle: 'Đăng Ký | Zentrix',
-        signUpDesc: 'Tạo tài khoản mới trên Zentrix'
+        signUpTitle: 'Bắt Đầu | Zentrix',
+        signUpDesc: 'Tạo kết nối tài khoản trên Zentrix'
       }
     };
     return (namespace && translations[namespace]?.[key]) || key;
@@ -86,44 +94,57 @@ function renderWithAuth(ui: React.ReactElement): string {
 
 describe('Auth UI Components & Pages', () => {
   describe('LoginForm', () => {
-    it('renders login form properly', () => {
+    it('renders login form properly with broker SSO button and no password fields', () => {
+      currentSearchParamKey = null;
+      currentSearchParamValue = null;
       const html = renderWithAuth(<LoginForm />);
       expect(html).toContain('Đăng Nhập');
-      expect(html).toContain('name@example.com');
-      expect(html).toContain('type="email"');
-      expect(html).toContain('type="password"');
+      expect(html).toContain('Đăng nhập an toàn qua tài khoản Sàn giao dịch để truy cập Zentrix');
+      expect(html).toContain('Đăng nhập qua Sàn giao dịch (SSO)');
+      expect(html).not.toContain('type="password"');
+      expect(html).not.toContain('type="email"');
+      expect(html).not.toContain('Zentrix Admin');
       expect(html).toContain('/auth/sign-up');
+      expect(html).toContain('Tìm hiểu quyền lợi hoàn phí');
+    });
+
+    it('renders login form with referral badge when ref query exists', () => {
+      currentSearchParamKey = 'ref';
+      currentSearchParamValue = 'F0_PARTNER';
+      const html = renderWithAuth(<LoginForm />);
+      expect(html).toContain('data-slot="referral-badge"');
+      expect(html).toContain('F0_PARTNER');
     });
   });
 
   describe('RegisterForm', () => {
-    it('renders register form properly and detects referral from ?ref=', () => {
+    it('renders register onboarding properly and detects referral from ?ref=', () => {
       currentSearchParamKey = 'ref';
       currentSearchParamValue = 'myrefcode';
       const html = renderWithAuth(<RegisterForm />);
-      expect(html).toContain('Đăng Ký Tài Khoản');
-      expect(html).toContain('Họ và Tên');
-      expect(html).toContain('name@example.com');
-      expect(html).toContain('Mã Giới Thiệu');
-      expect(html).toContain('/auth/sign-in');
+      expect(html).toContain('Bắt Đầu với Zentrix');
+      expect(html).toContain('Hoàn phí tự động');
+      expect(html).toContain('Mạng lưới F1, F2 minh bạch');
+      expect(html).toContain('Rút tiền USDT linh hoạt');
+      expect(html).toContain('data-slot="referral-badge"');
       expect(html).toContain('MYREFCODE');
-      expect(html).toContain('Tự động điền từ link');
+      expect(html).toContain('/auth/sign-in');
     });
 
-    it('renders register form properly and detects referral from ?referral=', () => {
+    it('renders register onboarding properly and detects referral from ?referral=', () => {
       currentSearchParamKey = 'referral';
       currentSearchParamValue = 'partner88';
       const html = renderWithAuth(<RegisterForm />);
+      expect(html).toContain('data-slot="referral-badge"');
       expect(html).toContain('PARTNER88');
-      expect(html).toContain('Tự động điền từ link');
     });
 
-    it('renders register form properly without referral code', () => {
+    it('renders register onboarding properly without referral code', () => {
       currentSearchParamKey = null;
       currentSearchParamValue = null;
       const html = renderWithAuth(<RegisterForm />);
-      expect(html).toContain('Đăng Ký Tài Khoản');
-      expect(html).not.toContain('Tự động điền từ link');
+      expect(html).toContain('Bắt Đầu với Zentrix');
+      expect(html).not.toContain('data-slot="referral-badge"');
     });
   });
 
@@ -137,9 +158,9 @@ describe('Auth UI Components & Pages', () => {
 
     it('renders SignUpPage and verifies metadata', async () => {
       const signUpMetadata = await generateSignUpMetadata();
-      expect(signUpMetadata.title).toContain('Đăng Ký');
+      expect(signUpMetadata.title).toContain('Bắt Đầu');
       const html = renderWithAuth(<SignUpPage />);
-      expect(html).toContain('Đăng Ký Tài Khoản');
+      expect(html).toContain('Bắt Đầu với Zentrix');
     });
   });
 

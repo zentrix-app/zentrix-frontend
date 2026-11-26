@@ -8,7 +8,6 @@ import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import { Icons } from '@/components/icons';
-import type { ShellPersona } from '@/components/layout/portal-shell-mock';
 import {
   ZAvatar,
   ZButton,
@@ -23,9 +22,19 @@ import { COOKIE_NAME, localeLabels, locales, type Locale } from '@/i18n/config';
 import { ROUTES } from '@/config/routes';
 import { useAppAuth } from '@/lib/auth';
 import { cn } from '@/lib/utils';
+import type { ShellReferral } from '@/components/layout/app-sidebar';
+
+export interface UserAccountProfile {
+  name: string;
+  email: string;
+  initials: string;
+  avatarTone: 1 | 2 | 3 | 4 | 5;
+  tier: string;
+  referral: ShellReferral;
+}
 
 interface AccountCardProps {
-  persona: ShellPersona;
+  persona: UserAccountProfile;
   roleLabel: string;
   exchange: { name: string; initial: string };
 }

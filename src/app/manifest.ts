@@ -4,7 +4,7 @@ import { ROUTES } from '@/config/routes';
 
 export default function manifest(): MetadataRoute.Manifest {
   const tenant = getCurrentTenant();
-  const brandName = tenant?.brand?.name || 'Zentrix Admin';
+  const brandName = tenant?.brand?.name || 'Zentrix';
   const description =
     tenant?.brand?.meta?.description || 'Automated Rebate Platform - Safe & Transparent';
 

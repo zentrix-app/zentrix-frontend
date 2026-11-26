@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { AUTH_COOKIES } from '@/lib/auth';
+import { AUTH_COOKIES, decodeTokenClaims } from '@/lib/auth';
 import { ACTIVE_TENANT } from '@/config/tenant';
 import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
 import { successResponse } from '@/lib/gateway/response';
@@ -7,13 +7,33 @@ import { ROUTES } from '@/config/routes';
 import type { InAppNotification } from '@/features/notifications/types';
 import { NotificationKindEnum } from '@/features/notifications/types';
 
+function normalizeNotificationKind(raw?: unknown): NotificationKindEnum {
+  if (typeof raw !== 'string') return NotificationKindEnum.SYSTEM;
+  const lower = raw.toLowerCase();
+  switch (lower) {
+    case 'commission':
+    case 'rebate':
+      return NotificationKindEnum.COMMISSION;
+    case 'clawback':
+      return NotificationKindEnum.CLAWBACK;
+    case 'withdrawal':
+      return NotificationKindEnum.WITHDRAWAL;
+    case 'network':
+      return NotificationKindEnum.NETWORK;
+    default:
+      return NotificationKindEnum.SYSTEM;
+  }
+}
+
 export async function GET(req: NextRequest): Promise<NextResponse> {
   const authHeader = req.headers.get('authorization');
   const token =
     req.cookies.get(AUTH_COOKIES.ACCESS_TOKEN)?.value ||
     (authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : undefined);
-  const tenantId = ACTIVE_TENANT.id;
-  const defaultUserId = '10000000-0000-0000-0000-000000000001';
+
+  const claims = token ? decodeTokenClaims(token) : null;
+  const tenantId = claims?.tenant_id || ACTIVE_TENANT.id;
+  const userId = claims?.tenant_user_id || claims?.sub || '10000000-0000-0000-0000-000000000001';
 
   const notifications: InAppNotification[] = [];
 
@@ -29,10 +49,13 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
 
   try {
     // 1. Fetch persisted user notifications from notification-svc DB
-    const dbNotifRes = await fetch(`${notifUrl}/api/v1/notifications`, {
-      headers,
-      signal: AbortSignal.timeout(3000)
-    }).catch(() => null);
+    const dbNotifRes = await fetch(
+      `${notifUrl}/api/v1/notifications?tenantId=${tenantId}&tenantUserId=${userId}`,
+      {
+        headers,
+        signal: AbortSignal.timeout(3000)
+      }
+    ).catch(() => null);
 
     if (dbNotifRes && dbNotifRes.ok) {
       const dbJson = await dbNotifRes.json().catch(() => null);
@@ -40,7 +63,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       for (const n of items) {
         notifications.push({
           id: n.id,
-          kind: (n.metadata?.kind as NotificationKindEnum) || NotificationKindEnum.SYSTEM,
+          kind: normalizeNotificationKind(n.metadata?.kind),
           title: n.title,
           body: n.message,
           status: n.status === 'READ' ? 'read' : 'unread',
@@ -75,14 +98,11 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       }
     }
 
-    // 2. Fetch real trades / rebates
-    const tradesRes = await fetch(
-      `${walletUrl}/api/v1/wallet/trades/${tenantId}/${defaultUserId}`,
-      {
-        headers,
-        signal: AbortSignal.timeout(3000)
-      }
-    ).catch(() => null);
+    // 3. Fetch real trades / rebates
+    const tradesRes = await fetch(`${walletUrl}/api/v1/wallet/trades/${tenantId}/${userId}`, {
+      headers,
+      signal: AbortSignal.timeout(3000)
+    }).catch(() => null);
 
     if (tradesRes && tradesRes.ok) {
       const tradesJson = await tradesRes.json().catch(() => null);

@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { analyticsKeys } from '@/lib/query-keys';
 import { analyticsService } from './service';
 import type {
   ExchangeProfitItem,
@@ -7,13 +8,7 @@ import type {
   OverviewMetricData
 } from './types';
 
-export const analyticsKeys = {
-  all: ['analytics'] as const,
-  overview: () => [...analyticsKeys.all, 'overview'] as const,
-  metrics: () => [...analyticsKeys.all, 'metrics'] as const,
-  profitByExchange: () => [...analyticsKeys.all, 'profit-by-exchange'] as const,
-  volumeByExchange: () => [...analyticsKeys.all, 'volume-by-exchange'] as const
-};
+export { analyticsKeys };
 
 export function useOverviewAnalytics() {
   return useQuery<OverviewAnalyticsResponse>({

@@ -16,10 +16,9 @@ import {
 } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
 import { useAppForm } from '@/components/ui/tanstack-form';
-
-// UI-only lookup until the link API exists: master IB code vs a valid F1 code
-const MASTER_CODES = new Set(['MINH888']);
-const AGENT_CODES = new Set(['LAN2025']);
+import { useLinkReferral } from '@/features/network/queries';
+import { useAppAuth } from '@/lib/auth';
+import { ACTIVE_TENANT } from '@/config/tenant';
 
 type LinkError = 'empty' | 'master' | 'notFound';
 
@@ -31,15 +30,10 @@ const ERROR_KEY: Record<LinkError, string> = {
 
 const RULES = ['rule1', 'rule2', 'rule3'] as const;
 
-function validate(code: string): LinkError | null {
-  if (!code) return 'empty';
-  if (MASTER_CODES.has(code)) return 'master';
-  if (!AGENT_CODES.has(code)) return 'notFound';
-  return null;
-}
-
 export function LinkAgentCard() {
   const t = useTranslations('home.link');
+  const { user, refreshUser } = useAppAuth();
+  const linkMutation = useLinkReferral();
   const [error, setError] = React.useState<LinkError | null>(null);
   const inputId = React.useId();
   const hintId = `${inputId}-hint`;
@@ -51,11 +45,31 @@ export function LinkAgentCard() {
     },
     onSubmit: async ({ value }) => {
       const code = value.referralCode.trim().toUpperCase();
-      const nextError = validate(code);
-      setError(nextError);
-      if (nextError) return;
-      toast.success(t('success', { code }), { description: t('successDesc') });
-      form.reset();
+      if (!code) {
+        setError('empty');
+        return;
+      }
+      setError(null);
+      try {
+        await linkMutation.mutateAsync({
+          tenantId: user?.tenantId || ACTIVE_TENANT.id,
+          tenantUserId: user?.tenantUserId || '10000000-0000-0000-0000-000000000003',
+          referralCode: code
+        });
+        toast.success(t('success', { code }), { description: t('successDesc') });
+        form.reset();
+        await refreshUser?.();
+        window.location.reload();
+      } catch (err: unknown) {
+        const msg = (err instanceof Error ? err.message : String(err || '')).toLowerCase();
+        if (msg.includes('exist') || msg.includes('not found')) {
+          setError('notFound');
+        } else if (msg.includes('master') || msg.includes('f0')) {
+          setError('master');
+        } else {
+          toast.error(err instanceof Error ? err.message : t('errorNotFound'));
+        }
+      }
     }
   });
 
@@ -109,8 +123,18 @@ export function LinkAgentCard() {
                 />
               )}
             </form.AppField>
-            <ZButton type='submit' variant='primary' size='lg' className='px-6'>
-              <Icons.zLink size={16} />
+            <ZButton
+              type='submit'
+              variant='primary'
+              size='lg'
+              className='px-6'
+              disabled={linkMutation.isPending}
+            >
+              {linkMutation.isPending ? (
+                <Icons.spinner className='size-4 animate-spin' />
+              ) : (
+                <Icons.zLink size={16} />
+              )}
               {t('submit')}
             </ZButton>
           </div>

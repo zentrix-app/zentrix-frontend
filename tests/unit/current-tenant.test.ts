@@ -5,7 +5,7 @@ describe('Current Tenant Resolution', () => {
   it('returns default Zentrix config when no APP_TENANT is set', () => {
     const tenant = resolveTenantConfig(undefined);
     expect(tenant.id).toBe('default');
-    expect(tenant.brand.name).toBe('Zentrix Admin');
+    expect(tenant.brand.name).toBe('Zentrix');
     expect(tenant.exchange.id).toBe('zentrix');
     expect(tenant.exchange.name).toBe('Zentrix');
   });

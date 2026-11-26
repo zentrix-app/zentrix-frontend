@@ -191,10 +191,6 @@ export function BalanceLedger({ entries, incomeKind }: BalanceLedgerProps) {
               </tbody>
             </ZTable>
           </MotionSwap>
-          <div className='text-z-muted border-z-line flex gap-2 border-t px-6 py-4 text-[11px]'>
-            <Icons.zInfo size={14} className='shrink-0' />
-            <span>{t('note')}</span>
-          </div>
         </>
       )}
     </ZCard>

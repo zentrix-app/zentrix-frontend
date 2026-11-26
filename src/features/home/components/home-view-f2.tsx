@@ -8,11 +8,10 @@ import PageContainer from '@/components/layout/page-container';
 import { ZGrid } from '@/components/zentrix/primitives';
 import { formatAmount, formatPercent, formatSigned } from '@/lib/format-number';
 import { useAppUser } from '@/lib/auth';
-import { SHELL_PERSONAS } from '@/components/layout/portal-shell-mock';
 import type { ViewPersona } from '@/lib/view-persona';
 import { ACTIVE_TENANT } from '@/config/tenant';
 import { useHomeOverviewF2 } from '../queries';
-import { homeOverviewF2Mock } from '../mock-f2';
+import { createEmptyF2Overview } from '../defaults';
 import { AgentCard } from './agent-card';
 import { CommissionCard } from './commission-card';
 import { NegativeBalanceAlert } from './negative-balance-alert';
@@ -27,17 +26,15 @@ interface HomeViewF2Props {
 }
 
 // F2 sees no tree: only their own volume, rebate, accounts and trades
-export function HomeViewF2({ persona = 'f2' }: HomeViewF2Props) {
+export function HomeViewF2({ persona: _persona = 'f2' }: HomeViewF2Props) {
   const t = useTranslations('home');
   const { user } = useAppUser();
-  const personaMeta = SHELL_PERSONAS[persona] || SHELL_PERSONAS.f2;
 
-  const tenantId = user?.tenantId || personaMeta?.tenantId || ACTIVE_TENANT.id;
-  const tenantUserId =
-    user?.tenantUserId || personaMeta?.tenantUserId || '10000000-0000-0000-0000-000000000003';
+  const tenantId = user?.tenantId || ACTIVE_TENANT.id;
+  const tenantUserId = user?.tenantUserId || '';
 
   const { data: remoteData, isLoading } = useHomeOverviewF2(tenantId, tenantUserId);
-  const data = remoteData || homeOverviewF2Mock;
+  const data = remoteData || createEmptyF2Overview(user?.name);
   const { greeting, stats, rebate } = data;
   const activeAccounts = data.accounts.filter((a) => a.status === 'active').length;
 
@@ -48,7 +45,6 @@ export function HomeViewF2({ persona = 'f2' }: HomeViewF2Props) {
         weekday: t(`weekdays.${greeting.weekday}`),
         date: greeting.date
       })}
-      pageTitle={t('title', { month: greeting.month })}
       pageHeaderAction={<PeriodSwitch />}
     >
       <ZGrid className={isLoading && !remoteData ? 'opacity-70 transition-opacity' : undefined}>
@@ -98,7 +94,10 @@ export function HomeViewF2({ persona = 'f2' }: HomeViewF2Props) {
           })}
         />
         <RecentTradesTable trades={data.trades} className='min-[1181px]:row-span-2' />
-        <AgentCard code={data.agent.code} since={data.agent.since} />
+        <AgentCard
+          code={user?.referralCode || data.agent?.code || '—'}
+          since={user?.createdAt ? user.createdAt.slice(0, 10) : data.agent?.since || '—'}
+        />
         <TradingAccountsCard accounts={data.accounts} />
       </ZGrid>
     </PageContainer>

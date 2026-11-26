@@ -124,7 +124,8 @@ const ACTIVITY_ROW_BUILDERS = {
 export function ActivityFeed({ items, emptyHint }: ActivityFeedProps) {
   const t = useTranslations('home');
 
-  const toRow = (item: ActivityItem): ActivityRow => {
+  const toRow = (item: ActivityItem): ActivityRow | null => {
+    if (!item?.kind || !(item.kind in ACTIVITY_ROW_BUILDERS)) return null;
     const builder = ACTIVITY_ROW_BUILDERS[item.kind] as (
       item: ActivityItem,
       t: TranslationFn
@@ -166,7 +167,9 @@ export function ActivityFeed({ items, emptyHint }: ActivityFeedProps) {
           </div>
         )}
         {items.map((item) => {
+          if (!item) return null;
           const row = toRow(item);
+          if (!row) return null;
           return (
             <Link
               key={row.id}
