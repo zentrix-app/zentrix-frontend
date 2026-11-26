@@ -44,7 +44,6 @@ export function HomeView({ persona: _persona = 'f0' }: HomeViewProps) {
         weekday: t(`weekdays.${greeting.weekday}`),
         date: greeting.date
       })}
-      pageTitle={t('title', { month: greeting.month })}
       pageHeaderAction={
         <>
           <PeriodSwitch />

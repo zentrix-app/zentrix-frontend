@@ -8,13 +8,19 @@ import { ROUTES } from '@/config/routes';
 import { verifySSOCallback } from '@/features/auth/services/sso.service';
 import { Icons } from '@/components/icons';
 import { Button } from '@/components/ui/button';
+import { useTenant } from '@/hooks/use-current-tenant';
 import Link from 'next/link';
 
 function SSOCallbackHandler() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const t = useTranslations('auth');
+  const tenant = useTenant();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const isProcessingRef = React.useRef(false);
+
+  const brandName = tenant?.brand?.name || 'Zentrix';
+  const redirectLabel = t('login.ssoRedirecting', { brand: brandName });
 
   useEffect(() => {
     const code = searchParams.get('code');
@@ -23,40 +29,34 @@ function SSOCallbackHandler() {
     const errorDescription = searchParams.get('error_description');
 
     if (error) {
-      void fetch('/api/auth/logout', { method: 'POST' }).catch(() => null);
       setErrorMsg(errorDescription || error || t('login.ssoFailed'));
       return;
     }
 
     if (!code || !state) {
-      void fetch('/api/auth/logout', { method: 'POST' }).catch(() => null);
       setErrorMsg(t('login.ssoFailed'));
       return;
     }
 
-    let isMounted = true;
+    if (isProcessingRef.current) {
+      return;
+    }
+    isProcessingRef.current = true;
 
     async function handleExchange() {
       try {
         await verifySSOCallback(code as string, state as string);
-        if (!isMounted) return;
         toast.success(t('notifications.loginSuccess'));
         // Use full page reload to refresh cookies and Server Components
         window.location.href = ROUTES.DASHBOARD.OVERVIEW;
       } catch (err) {
-        if (!isMounted) return;
-        void fetch('/api/auth/logout', { method: 'POST' }).catch(() => null);
         const msg = err instanceof Error ? err.message : t('login.ssoFailed');
         setErrorMsg(msg);
         toast.error(msg);
       }
     }
 
-    handleExchange();
-
-    return () => {
-      isMounted = false;
-    };
+    void handleExchange();
   }, [searchParams, router, t]);
 
   if (errorMsg) {
@@ -81,7 +81,7 @@ function SSOCallbackHandler() {
       <div className='bg-z-card border-z-line flex w-full max-w-sm flex-col items-center rounded-2xl border p-8 shadow-lg'>
         <Icons.spinner className='text-primary size-8 animate-spin' />
         <h2 className='mt-4 text-base font-semibold'>{t('login.ssoAuthenticating')}</h2>
-        <p className='text-z-muted mt-1 text-xs'>{t('login.ssoRedirecting')}</p>
+        <p className='text-z-muted mt-1 text-xs'>{redirectLabel}</p>
       </div>
     </div>
   );

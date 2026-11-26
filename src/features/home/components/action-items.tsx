@@ -98,13 +98,17 @@ const ACTION_ITEM_BUILDERS = {
 export function ActionItems({ items }: ActionItemsProps) {
   const t = useTranslations('home');
 
-  const rows = items.map((item): ActionRow => {
-    const builder = ACTION_ITEM_BUILDERS[item.kind] as (
-      item: ActionItem,
-      t: TranslationFn
-    ) => ActionRow;
-    return builder(item, t);
-  });
+  const rows = items
+    .filter((item): item is ActionItem =>
+      Boolean(item && item.kind && item.kind in ACTION_ITEM_BUILDERS)
+    )
+    .map((item): ActionRow => {
+      const builder = ACTION_ITEM_BUILDERS[item.kind] as (
+        item: ActionItem,
+        t: TranslationFn
+      ) => ActionRow;
+      return builder(item, t);
+    });
 
   return (
     <ZCard span={4} aria-label={t('actions.title')} className='min-h-[340px]'>

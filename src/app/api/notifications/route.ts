@@ -7,6 +7,24 @@ import { ROUTES } from '@/config/routes';
 import type { InAppNotification } from '@/features/notifications/types';
 import { NotificationKindEnum } from '@/features/notifications/types';
 
+function normalizeNotificationKind(raw?: unknown): NotificationKindEnum {
+  if (typeof raw !== 'string') return NotificationKindEnum.SYSTEM;
+  const lower = raw.toLowerCase();
+  switch (lower) {
+    case 'commission':
+    case 'rebate':
+      return NotificationKindEnum.COMMISSION;
+    case 'clawback':
+      return NotificationKindEnum.CLAWBACK;
+    case 'withdrawal':
+      return NotificationKindEnum.WITHDRAWAL;
+    case 'network':
+      return NotificationKindEnum.NETWORK;
+    default:
+      return NotificationKindEnum.SYSTEM;
+  }
+}
+
 export async function GET(req: NextRequest): Promise<NextResponse> {
   const authHeader = req.headers.get('authorization');
   const token =
@@ -45,7 +63,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       for (const n of items) {
         notifications.push({
           id: n.id,
-          kind: (n.metadata?.kind as NotificationKindEnum) || NotificationKindEnum.SYSTEM,
+          kind: normalizeNotificationKind(n.metadata?.kind),
           title: n.title,
           body: n.message,
           status: n.status === 'READ' ? 'read' : 'unread',

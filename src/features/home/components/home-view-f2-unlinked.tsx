@@ -40,7 +40,6 @@ export function HomeViewF2Unlinked({ persona: _persona = 'f2-unlinked' }: HomeVi
         weekday: t(`weekdays.${greeting.weekday}`),
         date: greeting.date
       })}
-      pageTitle={t('title', { month: greeting.month })}
       pageHeaderAction={<PeriodSwitch />}
     >
       <ZGrid className={isLoading && !remoteData ? 'opacity-70 transition-opacity' : undefined}>

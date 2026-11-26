@@ -1,7 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
 import { errorResponse, successResponse } from '@/lib/gateway/response';
-import { AuthTokenBackendResponse, AuthUser, BackendProfileDto } from '@/lib/auth/types';
+import {
+  AuthTokenBackendResponse,
+  AuthUser,
+  BackendProfileDto,
+  normalizeTier,
+  ReferralStatus
+} from '@/lib/auth/types';
 import { AUTH_COOKIES, AUTH_EXPIRY } from '@/lib/auth';
 import {
   decodeTokenClaims,
@@ -106,14 +112,25 @@ function buildProfile(
   backendProfile?: BackendProfileDto | null
 ): AuthUser {
   const email = backendProfile?.email || fallbackEmail;
+  const tier = backendProfile?.role ? normalizeTier(backendProfile.role) : tierFromClaims(claims);
+  const isLinked = backendProfile?.is_linked ?? tier === 'F0';
+  const referralStatus: ReferralStatus = isLinked ? 'linked' : 'unlinked';
+  const referralCode =
+    tier === 'F2'
+      ? backendProfile?.parent_referral_code || undefined
+      : backendProfile?.referral_code || undefined;
+
   return {
     id: subjectFromClaims(claims),
     email,
     name: backendProfile?.name || email.split('@')[0] || 'User',
-    tier: tierFromClaims(claims),
+    tier,
     status: 'active',
-    tenantId: claims?.tenant_id,
-    tenantUserId: claims?.tenant_user_id
+    tenantId: backendProfile?.tenant_id || claims?.tenant_id,
+    tenantUserId: backendProfile?.tenant_user_id || claims?.tenant_user_id,
+    referralCode,
+    referralStatus,
+    createdAt: backendProfile?.linked_at || undefined
   };
 }
 
@@ -376,7 +393,14 @@ export async function GET(
         const cached = JSON.parse(profileCookie) as AuthUser;
         const trustedId = subjectFromClaims(claims);
         const trustedTier = tierFromClaims(claims);
-        if (cached && cached.id === trustedId && cached.tier === trustedTier) {
+        if (
+          cached &&
+          cached.id === trustedId &&
+          cached.tier === trustedTier &&
+          cached.referralStatus &&
+          (trustedTier !== 'F2' ||
+            (cached.referralStatus === 'linked' && Boolean(cached.referralCode)))
+        ) {
           return successResponse({ user: cached });
         }
       } catch {

@@ -30,7 +30,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <KBar>
       <div className='bg-z-bg text-z-fg flex min-h-screen flex-wrap text-sm leading-normal'>
-        <AppSidebar persona={persona} />
+        <AppSidebar persona={persona} initialUser={user} />
         <div className='flex min-w-0 flex-[999_1_560px] flex-col'>
           <Header />
           {/* Remount on role switch so the page entrance replays */}

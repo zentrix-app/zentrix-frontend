@@ -45,7 +45,6 @@ export function HomeViewF2({ persona: _persona = 'f2' }: HomeViewF2Props) {
         weekday: t(`weekdays.${greeting.weekday}`),
         date: greeting.date
       })}
-      pageTitle={t('title', { month: greeting.month })}
       pageHeaderAction={<PeriodSwitch />}
     >
       <ZGrid className={isLoading && !remoteData ? 'opacity-70 transition-opacity' : undefined}>
@@ -95,7 +94,10 @@ export function HomeViewF2({ persona: _persona = 'f2' }: HomeViewF2Props) {
           })}
         />
         <RecentTradesTable trades={data.trades} className='min-[1181px]:row-span-2' />
-        <AgentCard code={data.agent.code} since={data.agent.since} />
+        <AgentCard
+          code={user?.referralCode || data.agent?.code || '—'}
+          since={user?.createdAt ? user.createdAt.slice(0, 10) : data.agent?.since || '—'}
+        />
         <TradingAccountsCard accounts={data.accounts} />
       </ZGrid>
     </PageContainer>

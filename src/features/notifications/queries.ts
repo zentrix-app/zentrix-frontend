@@ -17,7 +17,8 @@ export function useNotificationsQuery(_persona?: ViewPersona) {
       syncWithRemote(data?.notifications || []);
       return data;
     },
-    staleTime: 30_000,
+    staleTime: 10_000,
+    refetchOnMount: true,
     refetchOnWindowFocus: true
   });
 }

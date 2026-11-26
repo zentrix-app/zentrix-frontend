@@ -59,6 +59,13 @@ export interface BackendProfileDto {
   name: string;
   email_verified: boolean;
   status: string;
+  role?: string;
+  tenant_id?: string;
+  tenant_user_id?: string;
+  referral_code?: string;
+  parent_referral_code?: string;
+  linked_at?: string | null;
+  is_linked?: boolean;
 }
 
 export interface BackendUserDto {

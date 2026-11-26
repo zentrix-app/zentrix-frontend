@@ -25,6 +25,8 @@ import { useAppAuth } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 import { tierOfPersona, type PersonaTier, type ViewPersona } from '@/lib/view-persona';
 
+import type { AuthUser } from '@/lib/auth/types';
+
 export type ShellReferral =
   | { kind: 'own'; code: string; audience: 'f1' | 'f2' }
   | { kind: 'linked'; code: string; since: string }
@@ -48,12 +50,14 @@ function getInitials(name?: string): string {
 
 export interface AppSidebarProps {
   persona: ViewPersona;
+  initialUser?: AuthUser | null;
 }
 
-export default function AppSidebar({ persona }: AppSidebarProps) {
+export default function AppSidebar({ persona, initialUser }: AppSidebarProps) {
   const pathname = usePathname();
   const t = useTranslations('portal');
-  const { user, signOut } = useAppAuth();
+  const { user: authUser, signOut } = useAppAuth();
+  const user = authUser || initialUser;
   const allGroups = useFilteredNavGroups(navGroups);
 
   const tier: PersonaTier = (user?.tier as PersonaTier) || tierOfPersona(persona) || 'F0';
@@ -62,21 +66,23 @@ export default function AppSidebar({ persona }: AppSidebarProps) {
   const initials = getInitials(name);
 
   const referral: ShellReferral = React.useMemo(() => {
-    if (user?.tier === 'F0') {
-      return { kind: 'own', code: user.referralCode || 'ZENTRIX', audience: 'f1' };
+    if (tier === 'F0') {
+      return { kind: 'own', code: user?.referralCode || 'ZENTRIX', audience: 'f1' };
     }
-    if (user?.tier === 'F1') {
-      return { kind: 'own', code: user.referralCode || 'AGENT', audience: 'f2' };
+    if (tier === 'F1') {
+      return { kind: 'own', code: user?.referralCode || 'AGENT', audience: 'f2' };
     }
-    if (user?.referralCode && user?.referralStatus === 'linked') {
+    const isLinked = user?.referralStatus === 'linked' || persona === 'f2';
+    const code = user?.referralCode || initialUser?.referralCode;
+    if (isLinked && code) {
       return {
         kind: 'linked',
-        code: user.referralCode,
-        since: user.createdAt?.slice(0, 10) || 'Active'
+        code,
+        since: user?.createdAt?.slice(0, 10) || initialUser?.createdAt?.slice(0, 10) || 'Active'
       };
     }
     return { kind: 'unlinked' };
-  }, [user]);
+  }, [tier, user, initialUser, persona]);
 
   const unreadCount = useNotificationStore(
     (s) => s.notifications.filter((n) => n.status === 'unread').length
@@ -108,8 +114,9 @@ export default function AppSidebar({ persona }: AppSidebarProps) {
     }
   };
 
-  const renderItem = (item: NavItem) => {
-    const Icon = item.icon ? Icons[item.icon] : Icons.zOverview;
+  const renderItem = (item?: NavItem) => {
+    if (!item) return null;
+    const Icon = item.icon && Icons[item.icon] ? Icons[item.icon] : Icons.zOverview;
     const tierKey = (item.titleKeyByTier as Record<string, string | undefined> | undefined)?.[tier];
     const title = label(tierKey ?? item.titleKey, item.title);
 

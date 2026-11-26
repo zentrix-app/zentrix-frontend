@@ -39,6 +39,12 @@ const dayLabel = new Intl.DateTimeFormat('vi-VN', {
   timeZone: 'Asia/Ho_Chi_Minh'
 });
 
+function parseSafeDate(iso?: string | null): Date {
+  if (!iso) return new Date();
+  const d = new Date(iso);
+  return isNaN(d.getTime()) ? new Date() : d;
+}
+
 function matches(n: Notification, filter: Filter): boolean {
   if (filter === 'all') return true;
   if (filter === 'unread') return n.status === 'unread';
@@ -65,7 +71,9 @@ export function NotificationsView({ exchange, tier }: NotificationsViewProps) {
   const visible = React.useMemo(() => {
     return notifications
       .filter((n) => matches(n, filter))
-      .toSorted((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      .toSorted(
+        (a, b) => parseSafeDate(b.createdAt).getTime() - parseSafeDate(a.createdAt).getTime()
+      );
   }, [notifications, filter]);
 
   // Network events don't exist for traders
@@ -78,7 +86,7 @@ export function NotificationsView({ exchange, tier }: NotificationsViewProps) {
   const today = dayKey.format(now);
   const yesterday = dayKey.format(new Date(now.getTime() - 86_400_000));
   const groups = visible.reduce<{ key: string; items: Notification[] }[]>((acc, n) => {
-    const key = dayKey.format(new Date(n.createdAt));
+    const key = dayKey.format(parseSafeDate(n.createdAt));
     const last = acc[acc.length - 1];
     if (last && last.key === key) last.items.push(n);
     else acc.push({ key, items: [n] });
@@ -88,7 +96,7 @@ export function NotificationsView({ exchange, tier }: NotificationsViewProps) {
   const groupTitle = (key: string, sample: string): string => {
     if (key === today) return t('group.today');
     if (key === yesterday) return t('group.yesterday');
-    const label = dayLabel.format(new Date(sample));
+    const label = dayLabel.format(parseSafeDate(sample));
     return label.charAt(0).toUpperCase() + label.slice(1);
   };
 
