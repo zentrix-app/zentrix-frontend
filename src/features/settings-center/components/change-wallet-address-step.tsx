@@ -7,7 +7,8 @@ import { DialogClose } from '@/components/ui/dialog';
 import { ZButton, zFieldClass, zText } from '@/components/zentrix/primitives';
 import { useAppForm } from '@/components/ui/tanstack-form';
 import { cn } from '@/lib/utils';
-import { isBep20Address, truncateHex } from '../format';
+import { truncateHex } from '@/lib/format-address';
+import { isBep20Address } from '../format';
 
 interface ChangeWalletAddressStepProps {
   currentAddress: string | null;

@@ -12,11 +12,8 @@ export function maskEmail(email: string): string {
   return `${local[0]}•••${local.length > 1 ? local[local.length - 1] : ''}${email.slice(at)}`;
 }
 
-// 0x71C826A8…3E90bE -> 0x71C8…90bE
-export function truncateHex(value: string, head = 4, tail = 4): string {
-  if (value.length <= head + tail + 2) return value;
-  return `${value.slice(0, head + 2)}…${value.slice(-tail)}`;
-}
+// Re-exported for change-wallet-otp-step
+export { truncateHex } from '@/lib/format-address';
 
 // 900 -> 15:00
 export function formatCountdown(seconds: number): string {
