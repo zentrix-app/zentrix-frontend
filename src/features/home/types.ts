@@ -1,16 +1,16 @@
 import type { ZAvatarTone } from '@/components/zentrix/primitives';
+import { ClawbackReason } from '@/config/constants';
+import type { Weekday } from './enums';
 
-export enum HomePeriodEnum {
-  WEEK = 'week',
-  MONTH = 'month',
-  YEAR = 'year'
-}
-export type HomePeriod = HomePeriodEnum | 'week' | 'month' | 'year';
-export const HomePeriod = HomePeriodEnum;
-
-export type Weekday = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
-
-export type ClawbackReason = 'scalping';
+export {
+  Weekday,
+  HomePeriod,
+  TradingPlatform,
+  RecentTradeStatus,
+  TradingAccountStatus,
+  ActionKind
+} from './enums';
+export { ClawbackReason };
 
 export interface HomeGreeting {
   name: string;
@@ -169,129 +169,12 @@ export interface HomeOverview {
   activity: ActivityItem[];
 }
 
-/* ---------- F1 (sub-IB) ---------- */
-
-export interface F1BranchStats {
-  volumeLots: number;
-  volumeChangePct: number;
-  volumeSeries: number[];
-  branchTotal: number;
-  branchChangePct: number;
-  branchSeries: number[];
-  traders: number;
-  tradersActive: number;
-  linkedThisMonth: number;
-  tradersSeries: number[];
-}
-
-export interface F1BranchSplit {
-  total: number;
-  currency: string;
-  sampleTicket: string;
-  r2Rate: number;
-  you: { amount: number; pct: number };
-  traders: { count: number; amount: number; pct: number };
-}
-
-export interface TopTrader {
-  id: string;
-  name: string;
-  initials: string;
-  tone: ZAvatarTone;
-  lots: number;
-  traderAmount: number;
-  keepAmount: number;
-  isNew?: boolean;
-}
-
-export interface F1HomeOverview {
-  greeting: HomeGreeting;
-  commission: CommissionSummary;
-  wallet: WalletSummary;
-  stats: F1BranchStats;
-  split: F1BranchSplit;
-  actions: ActionItem[];
-  topTraders: TopTrader[];
-  activity: ActivityItem[];
-}
-
-/* ---------- F2 (trader) ---------- */
-
-export enum TradingPlatformEnum {
-  MT4 = 'MT4',
-  MT5 = 'MT5'
-}
-export type TradingPlatform = TradingPlatformEnum | 'MT4' | 'MT5';
-export const TradingPlatform = TradingPlatformEnum;
-
-export interface TradingAccount {
-  id: string;
-  platform: TradingPlatform;
-  number: string;
-  type: string;
-  currency: string;
-  status: 'active' | 'archived';
-}
-
-export enum RecentTradeStatusEnum {
-  RECEIVED = 'received',
-  CLAWBACK = 'clawback',
-  PARTIAL_CLAWBACK = 'partialClawback'
-}
-export type RecentTradeStatus = RecentTradeStatusEnum | 'received' | 'clawback' | 'partialClawback';
-export const RecentTradeStatus = RecentTradeStatusEnum;
-
-export interface RecentTrade {
-  id: string;
-  ticket: string;
-  account: string;
-  // Omitted for clawback rows
-  symbol?: string;
-  lots?: number;
-  closedAt: string;
-  rebate: number;
-  status: RecentTradeStatus;
-  // Only tickets with mock detail link to the trade page
-  detailTicket?: string;
-}
-
-export interface NegativeBalance {
-  amount: number;
-  currency: string;
-  clawbackId: string;
-  ticket: string;
-}
-
-export interface F2RebateSummary extends CommissionSummary {
-  received: number;
-  clawedBack: number;
-}
-
-export interface F2HomeOverview {
-  greeting: HomeGreeting;
-  rebate: F2RebateSummary;
-  wallet: WalletSummary;
-  negativeBalance: NegativeBalance | null;
-  stats: {
-    volumeLots: number;
-    volumeChangePct: number;
-    volumeSeries: number[];
-    withdrawnTotal: number;
-    currency: string;
-  };
-  agent: { code: string; since: string };
-  accounts: TradingAccount[];
-  trades: RecentTrade[];
-}
-
-/* ---------- F2 not linked to an agent ---------- */
-
-export interface F2UnlinkedHomeOverview {
-  greeting: HomeGreeting;
-  volumeLots: number;
-  volumeSeries: number[];
-  rebate: number;
-  available: number;
-  withdrawnTotal: number;
-  currency: string;
-}
+export type { F1BranchStats, F1BranchSplit, TopTrader, F1HomeOverview } from './types-f1';
+export type {
+  TradingAccount,
+  RecentTrade,
+  NegativeBalance,
+  F2RebateSummary,
+  F2HomeOverview,
+  F2UnlinkedHomeOverview
+} from './types-f2';

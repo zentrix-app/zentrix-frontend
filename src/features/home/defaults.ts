@@ -8,11 +8,30 @@ import type {
   HomeGreeting,
   HomeOverview,
   TreeStats,
-  WalletSummary,
-  Weekday
+  WalletSummary
 } from './types';
+import { Weekday } from './enums';
+import {
+  DEFAULT_CURRENCY,
+  DEFAULT_GREETING_NAMES,
+  DEFAULT_WALLET_NETWORK,
+  EMPTY_SAMPLE_TICKET,
+  HOME_CHART_DEFAULTS
+} from './constants';
 
-const WEEKDAYS: Weekday[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+// Indexed by Date#getDay(), so Sunday comes first
+const WEEKDAYS: readonly Weekday[] = [
+  Weekday.SUN,
+  Weekday.MON,
+  Weekday.TUE,
+  Weekday.WED,
+  Weekday.THU,
+  Weekday.FRI,
+  Weekday.SAT
+];
+const NO_VALUE_PLACEHOLDER = '—';
+
+const emptySeries = (): number[] => Array<number>(HOME_CHART_DEFAULTS.VOLUME_SERIES_LENGTH).fill(0);
 
 export function createEmptyGreeting(name = 'User'): HomeGreeting {
   const now = new Date();
@@ -34,7 +53,7 @@ export function createEmptyGreeting(name = 'User'): HomeGreeting {
 export function createEmptyCommissionSummary(): CommissionSummary {
   return {
     total: 0,
-    currency: 'USD',
+    currency: DEFAULT_CURRENCY,
     changePct: 0,
     today: 0,
     avgPerDay: 0,
@@ -45,8 +64,8 @@ export function createEmptyCommissionSummary(): CommissionSummary {
 export function createEmptyWalletSummary(): WalletSummary {
   return {
     balance: 0,
-    currency: 'USD',
-    network: 'BSC',
+    currency: DEFAULT_CURRENCY,
+    network: DEFAULT_WALLET_NETWORK,
     processing: 0,
     withdrawnTotal: 0
   };
@@ -56,31 +75,31 @@ export function createEmptyTreeStats(): TreeStats {
   return {
     volumeLots: 0,
     volumeChangePct: 0,
-    volumeSeries: [0, 0, 0, 0, 0, 0, 0],
+    volumeSeries: emptySeries(),
     paidTotal: 0,
-    paidCurrency: 'USD',
+    paidCurrency: DEFAULT_CURRENCY,
     paidChangePct: 0,
-    paidSeries: [0, 0, 0, 0, 0, 0, 0],
+    paidSeries: emptySeries(),
     members: 0,
     f1Count: 0,
     f2Count: 0,
     membersDelta: 0,
-    membersSeries: [0, 0, 0, 0, 0, 0, 0]
+    membersSeries: emptySeries()
   };
 }
 
 export function createEmptyCommissionSplit(): CommissionSplit {
   return {
     total: 0,
-    currency: 'USD',
-    sampleTicket: '0',
+    currency: DEFAULT_CURRENCY,
+    sampleTicket: EMPTY_SAMPLE_TICKET,
     you: { amount: 0, pct: 100 },
     f1: { count: 0, amount: 0, pct: 0 },
     f2: { count: 0, amount: 0, pct: 0 }
   };
 }
 
-export function createEmptyHomeOverview(name = 'Master IB'): HomeOverview {
+export function createEmptyHomeOverview(name: string = DEFAULT_GREETING_NAMES.F0): HomeOverview {
   return {
     greeting: createEmptyGreeting(name),
     commission: createEmptyCommissionSummary(),
@@ -93,7 +112,7 @@ export function createEmptyHomeOverview(name = 'Master IB'): HomeOverview {
   };
 }
 
-export function createEmptyF1Overview(name = 'Sub IB'): F1HomeOverview {
+export function createEmptyF1Overview(name: string = DEFAULT_GREETING_NAMES.F1): F1HomeOverview {
   return {
     greeting: createEmptyGreeting(name),
     commission: createEmptyCommissionSummary(),
@@ -101,19 +120,19 @@ export function createEmptyF1Overview(name = 'Sub IB'): F1HomeOverview {
     stats: {
       volumeLots: 0,
       volumeChangePct: 0,
-      volumeSeries: [0, 0, 0, 0, 0, 0, 0],
+      volumeSeries: emptySeries(),
       branchTotal: 0,
       branchChangePct: 0,
-      branchSeries: [0, 0, 0, 0, 0, 0, 0],
+      branchSeries: emptySeries(),
       traders: 0,
       tradersActive: 0,
       linkedThisMonth: 0,
-      tradersSeries: [0, 0, 0, 0, 0, 0, 0]
+      tradersSeries: emptySeries()
     },
     split: {
       total: 0,
-      currency: 'USD',
-      sampleTicket: '0',
+      currency: DEFAULT_CURRENCY,
+      sampleTicket: EMPTY_SAMPLE_TICKET,
       r2Rate: 50,
       you: { amount: 0, pct: 50 },
       traders: { count: 0, amount: 0, pct: 50 }
@@ -124,7 +143,7 @@ export function createEmptyF1Overview(name = 'Sub IB'): F1HomeOverview {
   };
 }
 
-export function createEmptyF2Overview(name = 'Trader'): F2HomeOverview {
+export function createEmptyF2Overview(name: string = DEFAULT_GREETING_NAMES.F2): F2HomeOverview {
   const comm = createEmptyCommissionSummary();
   const rebate: F2RebateSummary = {
     ...comm,
@@ -140,24 +159,26 @@ export function createEmptyF2Overview(name = 'Trader'): F2HomeOverview {
     stats: {
       volumeLots: 0,
       volumeChangePct: 0,
-      volumeSeries: [0, 0, 0, 0, 0, 0, 0],
+      volumeSeries: emptySeries(),
       withdrawnTotal: 0,
-      currency: 'USD'
+      currency: DEFAULT_CURRENCY
     },
-    agent: { code: '—', since: '—' },
+    agent: { code: NO_VALUE_PLACEHOLDER, since: NO_VALUE_PLACEHOLDER },
     accounts: [],
     trades: []
   };
 }
 
-export function createEmptyF2UnlinkedOverview(name = 'Trader'): F2UnlinkedHomeOverview {
+export function createEmptyF2UnlinkedOverview(
+  name: string = DEFAULT_GREETING_NAMES.F2
+): F2UnlinkedHomeOverview {
   return {
     greeting: createEmptyGreeting(name),
     volumeLots: 0,
-    volumeSeries: [0, 0, 0, 0, 0, 0, 0],
+    volumeSeries: emptySeries(),
     rebate: 0,
     available: 0,
     withdrawnTotal: 0,
-    currency: 'USD'
+    currency: DEFAULT_CURRENCY
   };
 }

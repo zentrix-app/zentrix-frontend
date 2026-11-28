@@ -12,6 +12,7 @@ import type { ViewPersona } from '@/lib/view-persona';
 import { ACTIVE_TENANT } from '@/config/tenant';
 import { useHomeOverviewF2 } from '../queries';
 import { createEmptyF2Overview } from '../defaults';
+import { TradingAccountStatus } from '../enums';
 import { AgentCard } from './agent-card';
 import { CommissionCard } from './commission-card';
 import { NegativeBalanceAlert } from './negative-balance-alert';
@@ -36,7 +37,9 @@ export function HomeViewF2({ persona: _persona = 'f2' }: HomeViewF2Props) {
   const { data: remoteData, isLoading } = useHomeOverviewF2(tenantId, tenantUserId);
   const data = remoteData || createEmptyF2Overview(user?.name);
   const { greeting, stats, rebate } = data;
-  const activeAccounts = data.accounts.filter((a) => a.status === 'active').length;
+  const activeAccounts = data.accounts.filter(
+    (a) => a.status === TradingAccountStatus.ACTIVE
+  ).length;
 
   return (
     <PageContainer
