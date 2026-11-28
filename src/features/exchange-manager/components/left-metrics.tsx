@@ -14,7 +14,7 @@ import { useBrokerMetrics, useBrokerTree } from '../queries';
 import { Tier } from '../types';
 import { DescendantMembersList } from './descendant-members-list';
 import { LeftMetricsSkeleton } from './left-metrics-skeleton';
-import { ProfitShareEditor } from './profit-share-editor';
+import { ProfitShareInfo } from './profit-share-info';
 
 interface LeftMetricsProps {
   tier: Tier;
@@ -59,11 +59,16 @@ export const LeftMetrics = memo(function LeftMetrics({
     () => selectMembers(treeData?.nodes, activeNodeId),
     [treeData, activeNodeId]
   );
+  const activeNode = useMemo(
+    () => treeData?.nodes.find((node) => node.id === activeNodeId),
+    [treeData, activeNodeId]
+  );
 
   if (isLoading) return <LeftMetricsSkeleton />;
 
   const stats = isError ? undefined : data?.stats;
-  const isF0ViewingAgent = tier === Tier.F0 && activeNodeId.startsWith(Tier.F1);
+  const isF0ViewingAgent =
+    tier === Tier.F0 && (activeNode?.tier === Tier.F1 || activeNodeId.startsWith(Tier.F1));
 
   return (
     <div className='w-full animate-in fade-in duration-300 select-none'>
@@ -137,9 +142,7 @@ export const LeftMetrics = memo(function LeftMetrics({
           </p>
         )}
 
-        {isF0ViewingAgent && (
-          <ProfitShareEditor activeNodeId={activeNodeId} memberName={displayName} />
-        )}
+        {isF0ViewingAgent && <ProfitShareInfo share={activeNode?.rebateRate} />}
 
         {tier !== Tier.F2 && descendants.length > 0 && (
           <DescendantMembersList

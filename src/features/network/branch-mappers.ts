@@ -1,21 +1,13 @@
-import {
-  ACCOUNT_PREFIX,
-  BRANCH_TRADER_AVATAR_TONE,
-  BRANCH_TRADER_EMAIL_DOMAIN,
-  BRANCH_TRADER_EMAIL_PREFIX,
-  FALLBACK_BRANCH_ACCOUNT_ID,
-  FALLBACK_BRANCH_ROOT_INITIALS,
-  R2_PRESETS,
-  SHORT_ID_LENGTH
-} from './constants';
-import { getInitials, mapHistoryEntry, withActiveDealFallback } from './mappers';
+import { BRANCH_TRADER_AVATAR_TONE, FALLBACK_BRANCH_ROOT_INITIALS, R2_PRESETS } from './constants';
+import { getInitials, mapHistoryEntry, orMissing, withActiveDealFallback } from './mappers';
 import type { AgreementHistoryItemDto, DownlineTreeDto, TreeNodeDto } from './schema';
 import type { BranchOverview, BranchTrader } from './types';
 
 export interface BranchOverviewInput {
   tree: DownlineTreeDto;
   history: AgreementHistoryItemDto[];
-  r2: number;
+  // Null when no R2 deal exists yet
+  r2: number | null;
   /** ISO timestamp used when the viewer has no creation date. */
   now: string;
 }
@@ -34,10 +26,8 @@ function mapBranchTrader(node: TreeNodeDto, index: number): BranchTrader {
     hasTrades: false,
     isNew: false,
     tradeId: null,
-    email:
-      node.user_email ||
-      `${BRANCH_TRADER_EMAIL_PREFIX}${node.id.slice(0, SHORT_ID_LENGTH)}@${BRANCH_TRADER_EMAIL_DOMAIN}`,
-    account: node.account_number || `${ACCOUNT_PREFIX}${node.user_id || FALLBACK_BRANCH_ACCOUNT_ID}`
+    email: orMissing(node.user_email),
+    account: orMissing(node.account_number)
   };
 }
 

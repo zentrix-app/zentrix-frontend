@@ -91,6 +91,7 @@ describe('wallet-center mappers', () => {
   it('toWithdrawalHistory falls back to an indexed id when the id is empty', () => {
     const [row] = toWithdrawalHistory([withdrawal({ id: '' })]);
     expect(row.id).toBe('wd-0');
+    expect(row.code).toBe('—');
   });
 
   it('toRunningWithdrawal returns null when nothing is pending', () => {

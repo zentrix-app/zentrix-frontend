@@ -130,8 +130,8 @@ describe('network service characterization', () => {
       name: 'Trader 2',
       initials: 'TR',
       tone: 4,
-      email: 'f2b00000@trader.local',
-      account: 'MT5-42',
+      email: '—',
+      account: '—',
       lots: 0,
       received: 0
     });
@@ -141,11 +141,11 @@ describe('network service characterization', () => {
       name: 'Agent F1 (2)',
       shortName: '(2)',
       initials: 'A(',
-      code: 'REF-F1B000',
-      email: 'f1b00000@agent.local',
+      code: '—',
+      email: '—',
       r1: null,
       draftR1: null,
-      r2: 40,
+      r2: null,
       traderCount: 0,
       lots: 0
     });
@@ -159,12 +159,12 @@ describe('network service characterization', () => {
       lots: 0,
       youKeep: 0,
       isNew: false,
-      email: 'unlinked-unl000@zentrix.local',
-      account: 'MT5-9999'
+      email: '—',
+      account: '—'
     });
     expect(overview.unlinked[1]).toMatchObject({
       name: 'Unlinked Trader 2',
-      email: 'unlinked-abcdef@zentrix.local'
+      email: '—'
     });
   });
 
@@ -177,7 +177,7 @@ describe('network service characterization', () => {
     const overview = await service.getNetworkOverview(TENANT, F0);
 
     expect(overview.agents[0].r1).toBe(65);
-    expect(overview.agents[0].r2).toBe(40);
+    expect(overview.agents[0].r2).toBeNull();
   });
 
   it('tolerates a failing or malformed history endpoint', async () => {
@@ -251,12 +251,12 @@ describe('network service characterization', () => {
     });
     expect(branch.traders[1]).toMatchObject({
       name: 'Trader 2',
-      email: 'trader-f2b000@zentrix.local',
-      account: 'MT5-42'
+      email: '—',
+      account: '—'
     });
   });
 
-  it('never invents a referral code when endpoints are empty', async () => {
+  it('never invents a referral code or R2 deal when endpoints are empty', async () => {
     mockRoutes({ '/tree/': () => json({ viewer: { id: F1_A }, downlines: [] }) });
 
     const branch = await service.getBranchOverview(TENANT, F1_A);
@@ -264,9 +264,9 @@ describe('network service characterization', () => {
     expect(branch.root.initials).toBe('TL');
     expect(branch.root.code).toBe('');
     expect(branch.referral.code).toBe('');
-    expect(branch.r2).toBe(40);
-    expect(branch.history).toHaveLength(1);
-    expect(branch.history[0]).toMatchObject({ rate: 40, to: null });
+    expect(branch.r2).toBeNull();
+    expect(branch.draftR2).toBeNull();
+    expect(branch.history).toEqual([]);
   });
 
   it('propagates a failing tree call instead of an empty branch overview', async () => {

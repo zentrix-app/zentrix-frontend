@@ -38,7 +38,8 @@ const walletTree = {
       user_name: '',
       user_email: 'f1@zentrix.io',
       role: 'F1',
-      parent_tenant_user_id: VIEWER_ID
+      parent_tenant_user_id: VIEWER_ID,
+      rebate_rate: '70'
     },
     {
       id: F2_ID,
@@ -101,9 +102,9 @@ describe('brokerService characterization', () => {
           bgColor: 'from-primary/10 to-primary/5',
           accentColor: 'text-primary border-primary/30 shadow-primary/10',
           status: 'active',
-          accountsCount: 1,
-          volumeWeekly: '$0',
-          commissionRate: '40%'
+          accountsCount: null,
+          volumeWeekly: '—',
+          commissionRate: '—'
         },
         expect.objectContaining({ id: 'binance', logo: 'B', status: 'none' })
       ]);
@@ -136,7 +137,7 @@ describe('brokerService characterization', () => {
           tier: 'F0',
           tierLabel: 'F0',
           volume: 0,
-          rebateRate: 100,
+          rebateRate: undefined,
           walletAddress: null
         },
         {
@@ -156,7 +157,7 @@ describe('brokerService characterization', () => {
           label: 'Trader Long',
           type: 'F2',
           parentId: F1_ID,
-          rebateRate: 40
+          rebateRate: undefined
         })
       ]);
       expect(res.edges).toEqual([
@@ -180,8 +181,8 @@ describe('brokerService characterization', () => {
       const res = await brokerService.getTree('exness', undefined, undefined, SCOPE);
 
       expect(res.nodes.map((n) => [n.type, n.rebateRate])).toEqual([
-        [Tier.F0, 100],
-        [Tier.F1, 40]
+        [Tier.F0, undefined],
+        [Tier.F1, undefined]
       ]);
     });
 

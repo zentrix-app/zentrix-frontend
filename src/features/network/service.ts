@@ -2,7 +2,6 @@ import { BaseService, type RequestOptions } from '@/lib/services/base.service';
 import { parseResponse, parseResponseOr } from '@/lib/services/parse';
 import { z } from 'zod';
 import { mapBranchOverview } from './branch-mappers';
-import { DEFAULT_R2_RATE } from './constants';
 import { toRate } from './mappers';
 import { mapNetworkOverview, type AgentRates } from './network-mappers';
 import {
@@ -104,11 +103,16 @@ export class NetworkService extends BaseService {
     }
   }
 
-  private async resolveR2(tenantId: string, f1Id: string, options?: RequestOptions) {
+  // Null renders as "no deal yet"; never substitute a made-up rate
+  private async resolveR2(
+    tenantId: string,
+    f1Id: string,
+    options?: RequestOptions
+  ): Promise<number | null> {
     try {
-      return toRate((await this.getCurrentR2(tenantId, f1Id, options))?.rate, DEFAULT_R2_RATE);
+      return toRate((await this.getCurrentR2(tenantId, f1Id, options))?.rate, null);
     } catch {
-      return DEFAULT_R2_RATE;
+      return null;
     }
   }
 

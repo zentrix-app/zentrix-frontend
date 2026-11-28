@@ -47,13 +47,10 @@ export function BranchView({ data: initialData, persona: _persona = 'f1' }: Bran
   const [{ node }, setParams] = useNetworkParams('');
   const setR2Mutation = useSetR2();
 
+  // Server data wins after a refetch; null stays "no deal yet"
   React.useEffect(() => {
-    if (data.r2 !== undefined) {
-      setR2(data.r2);
-    }
-    if (data.history) {
-      setHistory(data.history);
-    }
+    setR2(data.r2);
+    setHistory(data.history);
   }, [data.r2, data.history]);
 
   const traderMap = React.useMemo(() => {

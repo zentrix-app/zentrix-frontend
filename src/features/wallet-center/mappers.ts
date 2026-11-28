@@ -1,4 +1,4 @@
-import { WALLET_DISPLAY_LOCALE } from './constants';
+import { UNKNOWN_VALUE, WALLET_DISPLAY_LOCALE } from './constants';
 import { formatWithdrawalCode } from './format';
 import {
   PayoutWalletStatus,
@@ -43,7 +43,7 @@ const HISTORY_STATUS_MAP: Record<
 function formatDateTime(iso: string, options: Intl.DateTimeFormatOptions): string {
   const date = new Date(iso);
   return Number.isNaN(date.getTime())
-    ? '—'
+    ? UNKNOWN_VALUE
     : new Intl.DateTimeFormat(WALLET_DISPLAY_LOCALE, options).format(date);
 }
 
@@ -74,7 +74,8 @@ export function toWithdrawalRecord(w: WithdrawalRecordDto, index: number): Withd
     w.status === WithdrawalDtoStatus.FAILED ? mapRefundReason(w.failureReason) : null;
   return {
     id,
-    code: formatWithdrawalCode(id),
+    // No backend id: no code to show rather than a made-up one
+    code: w.id ? formatWithdrawalCode(w.id) : UNKNOWN_VALUE,
     createdAt: formatDateTime(w.createdAt, { dateStyle: 'short', timeStyle: 'short' }),
     amount: w.amount,
     received: w.netAmount,
@@ -123,7 +124,7 @@ export function toRunningWithdrawal(
   const w = findRunningWithdrawal(dtos);
   if (!w) return null;
   return {
-    code: formatWithdrawalCode(w.id),
+    code: w.id ? formatWithdrawalCode(w.id) : UNKNOWN_VALUE,
     amount: w.amount,
     received: w.netAmount,
     underReview: w.status === WithdrawalDtoStatus.NEEDS_REVIEW,

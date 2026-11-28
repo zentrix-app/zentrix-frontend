@@ -37,7 +37,7 @@ export interface ExchangeCard {
   bgColor: string;
   accentColor: string;
   status: ExchangeCardStatus;
-  accountsCount: number;
+  accountsCount: number | null;
   volumeWeekly: string;
   commissionRate: string;
 }

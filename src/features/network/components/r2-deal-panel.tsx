@@ -15,7 +15,8 @@ import { ShareRow } from './share-row';
 const PREVIEW_BASE = 100;
 
 interface R2DealPanelProps {
-  rate: number;
+  // Null when no R2 deal is set yet
+  rate: number | null;
   draft: number | null;
   presets: number[];
   traderCount: number;
@@ -24,7 +25,7 @@ interface R2DealPanelProps {
 }
 
 export function R2DealPanel({
-  rate: current,
+  rate: currentRate,
   draft,
   presets,
   traderCount,
@@ -32,14 +33,15 @@ export function R2DealPanel({
 }: R2DealPanelProps) {
   const t = useTranslations('network.branch.r2');
   const inputId = React.useId();
-  const [value, setValue] = React.useState(String(draft ?? current));
+  const [value, setValue] = React.useState(String(draft ?? currentRate ?? ''));
   const [saving, setSaving] = React.useState(false);
 
   const rate = parseRate(value);
+  const current = currentRate ?? 0;
   const next = rate ?? current;
   const traderFrom = Math.round(PREVIEW_BASE * current) / 100;
   const traderTo = Math.round(PREVIEW_BASE * next) / 100;
-  const canSave = rate !== null && rate !== current && !saving;
+  const canSave = rate !== null && rate !== currentRate && !saving;
 
   async function handleSave(): Promise<void> {
     if (rate === null) return;
@@ -62,7 +64,7 @@ export function R2DealPanel({
             {t('label')}
           </label>
           <span className='text-z-muted text-[11px] whitespace-nowrap'>
-            {t('current', { rate: formatRate(current) })}
+            {currentRate === null ? t('none') : t('current', { rate: formatRate(currentRate) })}
           </span>
         </div>
         <div className='relative mt-2'>
@@ -112,7 +114,7 @@ export function R2DealPanel({
         <span>{t('note', { count: traderCount })}</span>
       </div>
       <div className='flex gap-2.5'>
-        <ZButton className='flex-1' onClick={() => setValue(String(current))}>
+        <ZButton className='flex-1' onClick={() => setValue(String(currentRate ?? ''))}>
           {t('cancel')}
         </ZButton>
         <ZButton

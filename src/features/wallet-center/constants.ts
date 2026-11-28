@@ -36,5 +36,5 @@ export const WITHDRAW_MESSAGES = {
   WALLET_UPDATED: 'Đã cập nhật ví nhận tiền'
 } as const;
 
-export const DEFAULT_MASKED_EMAIL = 'u•••r@zentrix.io';
-export const FALLBACK_USER_EMAIL = 'user@zentrix.io';
+// Shown when a real value (e.g. the signed-in email) is not known
+export const UNKNOWN_VALUE = '—';

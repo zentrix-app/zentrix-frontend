@@ -63,6 +63,7 @@
     "traders": {
       "title": "{count} trader của {name}",
       "meta": "R2 chung {rate}% · sắp theo lot",
+      "metaNoDeal": "Chưa có giao kèo R2 · sắp theo lot",
       "trader": "Trader",
       "lot": "Lot",
       "received": "Trader nhận",
@@ -184,6 +185,7 @@
       "r2": {
         "label": "Mức chia cho trader (R2)",
         "current": "đang áp dụng {rate}",
+        "none": "chưa có giao kèo",
         "previewTitle": "Mỗi {base} USD nhánh nhận",
         "traderReceives": "Trader nhận",
         "youKeep": "Bạn giữ",

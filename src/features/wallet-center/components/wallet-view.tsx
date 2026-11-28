@@ -9,7 +9,7 @@ import { ViewPersona } from '@/lib/view-persona';
 import { IncomeKind } from '@/features/settings-center/types';
 import { maskEmail } from '@/features/settings-center/format';
 
-import { FALLBACK_USER_EMAIL, WITHDRAW_CONFIG } from '../constants';
+import { UNKNOWN_VALUE, WITHDRAW_CONFIG } from '../constants';
 import {
   computeWithdrawLock,
   toPayoutWallet,
@@ -58,7 +58,7 @@ export function WalletView({ persona }: WalletViewProps) {
     agentLinked: persona !== ViewPersona.F2_UNLINKED
   });
 
-  const maskedEmail = maskEmail(user?.email || FALLBACK_USER_EMAIL);
+  const maskedEmail = user?.email ? maskEmail(user.email) : UNKNOWN_VALUE;
 
   return (
     <PageContainer pageEyebrow={t('eyebrow')} pageHeaderAction={<StatementButton />}>

@@ -126,7 +126,7 @@ describe('TradesService.getTrade characterization', () => {
     });
   });
 
-  it('applies defaults when optional fields are missing (exchange via persona f0)', async () => {
+  it('applies neutral defaults and never invents rates or accounts (exchange via persona f0)', async () => {
     payload = { ticket: 'T1', symbol: 'EURUSD', closedAt: 'a', statementAt: 'b' };
 
     const trade = unwrap(await tradesService.getTrade('T1', VIEWER, 'f0'));
@@ -134,14 +134,14 @@ describe('TradesService.getTrade characterization', () => {
     expect(trade).toMatchObject({
       scope: 'exchange',
       volume: 0,
-      mt5Account: 'MT5-882190',
+      mt5Account: '—',
       broker: ACTIVE_TENANT.name,
       brokerUrl: '',
       currency: 'USD',
       status: 'settled',
       clawback: null,
       commission: 0,
-      splitRates: { r1: 70, r2: 40 },
+      splitRates: { r1: null, r2: null },
       recipients: []
     });
   });
@@ -159,7 +159,7 @@ describe('TradesService.getTrade characterization', () => {
     expect(trade).toMatchObject({
       scope: 'branch',
       branchAmount: 84,
-      traderRate: 40,
+      traderRate: null,
       clawback: null
     });
     expect(trade && 'recipients' in trade && trade.recipients).toHaveLength(1);

@@ -9,7 +9,7 @@ import { Icons } from '@/components/icons';
 import { ZButton, ZCard, ZCardBody, ZCardHeader, ZPill } from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
 
-import { DEFAULT_MASKED_EMAIL, WITHDRAW_MESSAGES } from '../constants';
+import { UNKNOWN_VALUE, WITHDRAW_MESSAGES } from '../constants';
 import { useWithdrawForm } from '../use-withdraw-form';
 import type { PayoutWallet, WithdrawConfig, WithdrawLock } from '../types';
 import { PayoutWalletRow } from './payout-wallet-row';
@@ -106,7 +106,7 @@ export function WithdrawForm({
         open={walletDialogOpen}
         onOpenChange={setWalletDialogOpen}
         currentAddress={payoutWallet?.address ?? null}
-        maskedEmail={maskedEmail || DEFAULT_MASKED_EMAIL}
+        maskedEmail={maskedEmail || UNKNOWN_VALUE}
         // Wallet queries are invalidated on verify, so the ACTIVE wallet arrives from the API
         onVerified={() => toast.success(WITHDRAW_MESSAGES.WALLET_UPDATED)}
       />

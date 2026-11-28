@@ -21,7 +21,6 @@ export const TREE_TIERS = {
   F2: 'F2'
 } as const;
 
-export const DEFAULT_R2_RATE = 40;
 export const R1_PRESETS: readonly number[] = [60, 65, 70, 75, 80];
 export const R2_PRESETS: readonly number[] = [30, 35, 40, 45, 50];
 
@@ -33,20 +32,11 @@ export const BRANCH_TRADER_AVATAR_TONE = 3;
 export const TRADER_TONE_OFFSET = 2;
 
 export const SHORT_ID_LENGTH = 6;
-export const SHORT_EMAIL_ID_LENGTH = 8;
 
 export const FALLBACK_INITIALS = 'ZX';
 export const FALLBACK_NETWORK_ROOT_INITIALS = 'MN';
 export const FALLBACK_BRANCH_ROOT_INITIALS = 'TL';
 export const FALLBACK_TRADER_INITIALS = 'TR';
-export const FALLBACK_TRADER_ACCOUNT_ID = 1000;
-export const FALLBACK_UNLINKED_ACCOUNT_ID = 9999;
-export const FALLBACK_BRANCH_ACCOUNT_ID = 8888;
-export const ACCOUNT_PREFIX = 'MT5-';
-export const AGENT_REFERRAL_PREFIX = 'REF-';
-export const AGENT_EMAIL_DOMAIN = 'agent.local';
-export const TRADER_EMAIL_DOMAIN = 'trader.local';
-export const BRANCH_TRADER_EMAIL_DOMAIN = 'zentrix.local';
-export const UNLINKED_EMAIL_PREFIX = 'unlinked-';
-export const BRANCH_TRADER_EMAIL_PREFIX = 'trader-';
+// Shown when the API has no email or trading account
+export const MISSING_VALUE = '—';
 export const TRADE_ID_PREFIX = 'tr-';

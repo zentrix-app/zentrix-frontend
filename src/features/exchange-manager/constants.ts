@@ -27,10 +27,6 @@ export const LEGACY_ENDPOINTS = {
   TREE: '/users/tree'
 } as const;
 
-export const TREE_ROOT_REBATE_RATE = 100;
-export const F1_REBATE_RATE = 70;
-export const TRADER_REBATE_RATE = 40;
-
 export const DEFAULT_TRADER_LABEL = 'Trader';
 export const TRANSACTION_ID_PREFIX = 'TX-';
 export const MONTHS_PER_QUARTER = 3;
@@ -43,9 +39,10 @@ export const METRICS_LABEL = {
 export const BROKER_CARD_DEFAULTS = {
   BG_COLOR: 'from-primary/10 to-primary/5',
   ACCENT_COLOR: 'text-primary border-primary/30 shadow-primary/10',
-  ACCOUNTS_COUNT: 1,
-  VOLUME_WEEKLY: '$0',
-  COMMISSION_RATE: '40%'
+  // Broker API has no account count, weekly volume or commission yet
+  ACCOUNTS_COUNT: null,
+  VOLUME_WEEKLY: '—',
+  COMMISSION_RATE: '—'
 } as const;
 
 export const BROKER_CARD_STATUS_BY_ACTIVE = new Map<boolean, ExchangeCardStatus>([
@@ -72,20 +69,6 @@ export const CHILD_TIER_BY_TIER: ReadonlyMap<Tier, Tier> = new Map([
 
 export const REALTIME_THROTTLE_MS = 250;
 export const REALTIME_MAX_ITEMS = 50;
-
-export const PROFIT_SHARE = {
-  DEFAULT_PERCENT: 35,
-  MIN_PERCENT: 0,
-  MAX_PERCENT: 100,
-  STEP_PERCENT: 1,
-  SAVE_DELAY_MS: 800,
-  /** Mock starting share per selected agent until the API exists. */
-  PERCENT_BY_NODE_ID: new Map<string, number>([
-    ['F1-X', 45],
-    ['F1-Y', 40],
-    ['F1-Z', 35]
-  ])
-} as const;
 
 export const NODE_ID_SEPARATOR = '-';
 export const DEFAULT_NODE_ID_SUFFIX = 'Local';

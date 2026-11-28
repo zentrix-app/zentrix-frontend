@@ -63,6 +63,7 @@
     "traders": {
       "title": "{count} traders under {name}",
       "meta": "Shared R2 {rate}% · sorted by lots",
+      "metaNoDeal": "No R2 deal yet · sorted by lots",
       "trader": "Trader",
       "lot": "Lots",
       "received": "Trader gets",
@@ -184,6 +185,7 @@
       "r2": {
         "label": "Trader share (R2)",
         "current": "currently {rate}",
+        "none": "no deal yet",
         "previewTitle": "Per {base} USD the branch receives",
         "traderReceives": "Trader gets",
         "youKeep": "You keep",

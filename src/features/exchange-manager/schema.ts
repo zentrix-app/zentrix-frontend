@@ -29,7 +29,8 @@ const walletTreeMemberSchema = z.looseObject({
   id: z.string(),
   user_name: z.string().nullish(),
   user_email: z.string(),
-  role: z.string().nullish()
+  role: z.string().nullish(),
+  rebate_rate: z.union([z.string(), z.number()]).nullish()
 });
 
 const walletTreeDownlineSchema = walletTreeMemberSchema.extend({

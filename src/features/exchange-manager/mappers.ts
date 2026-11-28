@@ -1,12 +1,5 @@
 import type { AnalyticsOverviewDto, LegacyTreeDto, WalletTreeDto } from './schema';
-import {
-  BROKER_CARD_DEFAULTS,
-  BROKER_CARD_STATUS_BY_ACTIVE,
-  F1_REBATE_RATE,
-  METRICS_LABEL,
-  TRADER_REBATE_RATE,
-  TREE_ROOT_REBATE_RATE
-} from './constants';
+import { BROKER_CARD_DEFAULTS, BROKER_CARD_STATUS_BY_ACTIVE, METRICS_LABEL } from './constants';
 import { toTier } from './tier';
 import {
   ExchangeCardStatus,
@@ -37,6 +30,13 @@ export function toExchangeCard(broker: BrokerSummary): ExchangeCard {
   };
 }
 
+/** API share when present; undefined hides it instead of inventing a rate. */
+function toRebateRate(value: string | number | null | undefined): number | undefined {
+  if (value === null || value === undefined || value === '') return undefined;
+  const rate = Number(value);
+  return Number.isFinite(rate) ? rate : undefined;
+}
+
 export function mapWalletTree(dto: WalletTreeDto): TreeResponse {
   const { viewer } = dto;
   const viewerTier = toTier(viewer.role, Tier.F0);
@@ -49,7 +49,7 @@ export function mapWalletTree(dto: WalletTreeDto): TreeResponse {
       tier: viewerTier,
       tierLabel: viewerTier,
       volume: 0,
-      rebateRate: TREE_ROOT_REBATE_RATE,
+      rebateRate: toRebateRate(viewer.rebate_rate),
       walletAddress: null
     }
   ];
@@ -67,7 +67,7 @@ export function mapWalletTree(dto: WalletTreeDto): TreeResponse {
       tierLabel: tier,
       volume: 0,
       parentId,
-      rebateRate: downline.role === Tier.F1 ? F1_REBATE_RATE : TRADER_REBATE_RATE,
+      rebateRate: toRebateRate(downline.rebate_rate),
       walletAddress: null
     });
     if (parentId) {

@@ -71,7 +71,8 @@ export interface TradeDetail extends TradeBase {
   scope: 'exchange';
   commission: number;
   // Split rates applied by the statement: R1 = branch share, R2 = trader share within branch
-  splitRates: { r1: number; r2: number };
+  // null when the statement carries no deal rate
+  splitRates: { r1: number | null; r2: number | null };
   // Ordered F0 → F1 → ...; index 0 is the signed-in agent, the rest form the downline branch
   recipients: TradeRecipient[];
 }
@@ -81,7 +82,7 @@ export interface BranchTradeDetail extends TradeBase {
   scope: 'branch';
   branchAmount: number;
   // R2: trader share of the branch, set by the F1
-  traderRate: number;
+  traderRate: number | null;
   // Index 0 is the signed-in F1, then the trader
   recipients: TradeRecipient[];
 }
