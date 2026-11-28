@@ -1,17 +1,15 @@
 import { NextResponse, NextRequest } from 'next/server';
 import { COOKIE_NAME, defaultLocale, locales, Locale } from '@/i18n/config';
-import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
+import { isValidToken, decodeTokenClaims, tierFromClaims } from '@/lib/auth';
 import {
-  AUTH_COOKIES,
-  AUTH_EXPIRY,
-  isValidToken,
-  decodeTokenClaims,
-  tierFromClaims
-} from '@/lib/auth';
+  ACCESS_TOKEN_COOKIE,
+  REFRESH_TOKEN_COOKIE,
+  applyRefreshedTokens,
+  attemptSilentTokenRefresh
+} from '@/lib/proxy/token-refresh';
 import { ROUTES } from '@/config/routes';
 
-export const ACCESS_TOKEN_COOKIE = AUTH_COOKIES.ACCESS_TOKEN;
-export const REFRESH_TOKEN_COOKIE = AUTH_COOKIES.REFRESH_TOKEN;
+export { ACCESS_TOKEN_COOKIE, REFRESH_TOKEN_COOKIE };
 
 const PROTECTED_API_PREFIXES = [
   '/api/wallet',
@@ -22,102 +20,54 @@ const PROTECTED_API_PREFIXES = [
   '/api/notifications'
 ] as const;
 
-async function attemptSilentTokenRefresh(
-  refreshToken: string
-): Promise<{ access_token: string; refresh_token: string } | null> {
-  try {
-    const authBase = SERVICE_CONFIGS.AUTH.baseUrl + (SERVICE_CONFIGS.AUTH.prefix || '/api/v1/auth');
-    const refreshRes = await fetch(`${authBase}/token/refresh`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refresh_token: refreshToken })
-    });
+const BEARER_PREFIX = 'Bearer ';
+const HTTP_UNAUTHORIZED = 401;
+const F2_TIER = 'F2';
 
-    if (refreshRes.ok) {
-      const json = await refreshRes.json().catch(() => null);
-      const newTokens = json?.data;
-      if (newTokens?.access_token && newTokens?.refresh_token) {
-        return newTokens;
-      }
-    }
-  } catch {
-    // Silent token refresh fallback
-  }
-  return null;
+/** Silent refresh; resolves to a response with rotated cookies, or null if recovery failed. */
+async function recoverSession(
+  refreshToken: string | undefined,
+  createResponse: () => NextResponse
+): Promise<NextResponse | null> {
+  if (!refreshToken) return null;
+  const newTokens = await attemptSilentTokenRefresh(refreshToken);
+  return newTokens ? applyRefreshedTokens(createResponse(), newTokens) : null;
 }
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const authHeader = req.headers.get('authorization');
-  const bearerToken = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : undefined;
+  const bearerToken = authHeader?.startsWith(BEARER_PREFIX)
+    ? authHeader.slice(BEARER_PREFIX.length)
+    : undefined;
   const accessToken = req.cookies.get(ACCESS_TOKEN_COOKIE)?.value || bearerToken;
   const refreshToken = req.cookies.get(REFRESH_TOKEN_COOKIE)?.value;
 
   const isAccessValid = isValidToken(accessToken);
+  const redirectTo = (path: string) => () => NextResponse.redirect(new URL(path, req.url));
 
   // 1. Protect private BFF API endpoints against unauthenticated access
-  if (PROTECTED_API_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
-    if (!isAccessValid) {
-      if (refreshToken) {
-        const newTokens = await attemptSilentTokenRefresh(refreshToken);
-        if (newTokens) {
-          const res = NextResponse.next();
-          const base = {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax' as const,
-            path: '/'
-          };
-          res.cookies.set(ACCESS_TOKEN_COOKIE, newTokens.access_token, {
-            ...base,
-            maxAge: AUTH_EXPIRY.ACCESS_TOKEN_MAX_AGE
-          });
-          res.cookies.set(REFRESH_TOKEN_COOKIE, newTokens.refresh_token, {
-            ...base,
-            maxAge: AUTH_EXPIRY.REFRESH_TOKEN_MAX_AGE
-          });
-          return res;
-        }
-      }
+  if (PROTECTED_API_PREFIXES.some((prefix) => pathname.startsWith(prefix)) && !isAccessValid) {
+    const recovered = await recoverSession(refreshToken, () => NextResponse.next());
+    if (recovered) return recovered;
 
-      return NextResponse.json(
-        {
-          success: false,
-          error: {
-            message: 'Unauthorized access to protected gateway API',
-            code: 'UNAUTHORIZED'
-          }
-        },
-        { status: 401 }
-      );
-    }
+    return NextResponse.json(
+      {
+        success: false,
+        error: {
+          message: 'Unauthorized access to protected gateway API',
+          code: 'UNAUTHORIZED'
+        }
+      },
+      { status: HTTP_UNAUTHORIZED }
+    );
   }
 
   // 2. Protect dashboard routes
   if (pathname.startsWith(ROUTES.DASHBOARD.ROOT)) {
     if (!isAccessValid) {
-      if (refreshToken) {
-        // Attempt silent server-side token recovery via Go backend
-        const newTokens = await attemptSilentTokenRefresh(refreshToken);
-        if (newTokens) {
-          const res = NextResponse.next();
-          const base = {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax' as const,
-            path: '/'
-          };
-          res.cookies.set(ACCESS_TOKEN_COOKIE, newTokens.access_token, {
-            ...base,
-            maxAge: AUTH_EXPIRY.ACCESS_TOKEN_MAX_AGE
-          });
-          res.cookies.set(REFRESH_TOKEN_COOKIE, newTokens.refresh_token, {
-            ...base,
-            maxAge: AUTH_EXPIRY.REFRESH_TOKEN_MAX_AGE
-          });
-          return res;
-        }
-      }
+      const recovered = await recoverSession(refreshToken, () => NextResponse.next());
+      if (recovered) return recovered;
 
       const signInUrl = new URL(ROUTES.AUTH.SIGN_IN, req.url);
       signInUrl.searchParams.set('redirect_url', pathname);
@@ -128,71 +78,27 @@ export async function proxy(req: NextRequest) {
     }
 
     // Role-based route guard: F2 traders cannot access the affiliate network / tree page
-    const claims = decodeTokenClaims(accessToken);
-    const tier = tierFromClaims(claims);
-    if (pathname.startsWith(ROUTES.DASHBOARD.NETWORK) && tier === 'F2') {
-      return NextResponse.redirect(new URL(ROUTES.DASHBOARD.OVERVIEW, req.url));
+    const tier = tierFromClaims(decodeTokenClaims(accessToken));
+    if (pathname.startsWith(ROUTES.DASHBOARD.NETWORK) && tier === F2_TIER) {
+      return redirectTo(ROUTES.DASHBOARD.OVERVIEW)();
     }
   }
 
-  // 2. Redirect authenticated users away from /auth routes to dashboard
+  // 3. Redirect authenticated users away from /auth routes to dashboard
   if (pathname.startsWith(ROUTES.AUTH.ROOT)) {
-    if (isAccessValid) {
-      return NextResponse.redirect(new URL(ROUTES.DASHBOARD.OVERVIEW, req.url));
-    }
-    if (refreshToken) {
-      const newTokens = await attemptSilentTokenRefresh(refreshToken);
-      if (newTokens) {
-        const res = NextResponse.redirect(new URL(ROUTES.DASHBOARD.OVERVIEW, req.url));
-        const base = {
-          httpOnly: true,
-          secure: process.env.NODE_ENV === 'production',
-          sameSite: 'lax' as const,
-          path: '/'
-        };
-        res.cookies.set(ACCESS_TOKEN_COOKIE, newTokens.access_token, {
-          ...base,
-          maxAge: AUTH_EXPIRY.ACCESS_TOKEN_MAX_AGE
-        });
-        res.cookies.set(REFRESH_TOKEN_COOKIE, newTokens.refresh_token, {
-          ...base,
-          maxAge: AUTH_EXPIRY.REFRESH_TOKEN_MAX_AGE
-        });
-        return res;
-      }
-    }
+    if (isAccessValid) return redirectTo(ROUTES.DASHBOARD.OVERVIEW)();
+    const recovered = await recoverSession(refreshToken, redirectTo(ROUTES.DASHBOARD.OVERVIEW));
+    if (recovered) return recovered;
   }
 
-  // 3. Redirect root to /dashboard/overview or /auth/sign-in
+  // 4. Redirect root to /dashboard/overview or /auth/sign-in
   if (pathname === ROUTES.HOME) {
-    if (isAccessValid) {
-      return NextResponse.redirect(new URL(ROUTES.DASHBOARD.OVERVIEW, req.url));
-    }
-    if (refreshToken) {
-      const newTokens = await attemptSilentTokenRefresh(refreshToken);
-      if (newTokens) {
-        const res = NextResponse.redirect(new URL(ROUTES.DASHBOARD.OVERVIEW, req.url));
-        const base = {
-          httpOnly: true,
-          secure: process.env.NODE_ENV === 'production',
-          sameSite: 'lax' as const,
-          path: '/'
-        };
-        res.cookies.set(ACCESS_TOKEN_COOKIE, newTokens.access_token, {
-          ...base,
-          maxAge: AUTH_EXPIRY.ACCESS_TOKEN_MAX_AGE
-        });
-        res.cookies.set(REFRESH_TOKEN_COOKIE, newTokens.refresh_token, {
-          ...base,
-          maxAge: AUTH_EXPIRY.REFRESH_TOKEN_MAX_AGE
-        });
-        return res;
-      }
-    }
-    return NextResponse.redirect(new URL(ROUTES.AUTH.SIGN_IN, req.url));
+    if (isAccessValid) return redirectTo(ROUTES.DASHBOARD.OVERVIEW)();
+    const recovered = await recoverSession(refreshToken, redirectTo(ROUTES.DASHBOARD.OVERVIEW));
+    return recovered ?? redirectTo(ROUTES.AUTH.SIGN_IN)();
   }
 
-  // 3. Locale cookie resolution
+  // 5. Locale cookie resolution
   const currentCookie = req.cookies.get(COOKIE_NAME)?.value;
 
   if (!currentCookie || !locales.includes(currentCookie as Locale)) {
