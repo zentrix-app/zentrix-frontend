@@ -1,44 +1,27 @@
 import { BaseService, type RequestOptions } from '@/lib/services/base.service';
-import type { SettingsCenterData, PayoutWallet } from './types';
-import type { ViewPersona } from '@/lib/view-persona';
-import { getServerAuthUser } from '@/lib/view-persona.server';
-import { ACTIVE_TENANT } from '@/config/tenant';
+import { parseResponse } from '@/lib/services/parse';
+import { toPayoutWallet } from './mappers';
+import { payoutWalletResponseSchema } from './schema';
+import type { PayoutWallet } from './types';
 
 export class SettingsCenterService extends BaseService {
   constructor() {
     super('/api/wallet');
   }
 
-  async getSettings(persona: ViewPersona, options?: RequestOptions): Promise<SettingsCenterData> {
-    const isTrader = persona === 'f2' || persona === 'f2-unlinked';
-    const incomeKind = isTrader ? 'rebate' : 'commission';
-    const user = await getServerAuthUser();
-    const tenantId = user?.tenantId || ACTIVE_TENANT.id;
-    const tenantUserId = user?.tenantUserId || '';
-
-    let payoutWallet: PayoutWallet | null = null;
-
-    if (tenantId && tenantUserId) {
-      try {
-        const body = await this.get<any>(`/payout-wallets/${tenantId}/${tenantUserId}`, options);
-        const wallets = body?.data ?? body;
-        if (Array.isArray(wallets) && wallets.length > 0) {
-          const defaultWallet = wallets.find((w: any) => w.is_default) || wallets[0];
-          payoutWallet = {
-            address: defaultWallet.wallet_address || defaultWallet.address,
-            verified: defaultWallet.status === 'ACTIVE' || defaultWallet.verified
-          };
-        }
-      } catch {
-        // Fall through to empty wallet
-      }
+  /** Default payout wallet of a tenant user; null when none exists or the lookup fails. */
+  async getPayoutWallet(
+    tenantId: string,
+    tenantUserId: string,
+    options?: RequestOptions
+  ): Promise<PayoutWallet | null> {
+    try {
+      const body = await this.get<unknown>(`/payout-wallets/${tenantId}/${tenantUserId}`, options);
+      const parsed = parseResponse(payoutWalletResponseSchema, body, 'GET /wallet/payout-wallets');
+      return toPayoutWallet(Array.isArray(parsed) ? parsed : parsed.data);
+    } catch {
+      return null;
     }
-
-    return {
-      incomeKind,
-      ledger: [],
-      payoutWallet
-    };
   }
 }
 

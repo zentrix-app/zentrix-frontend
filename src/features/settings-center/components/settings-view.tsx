@@ -6,10 +6,13 @@ import PageContainer from '@/components/layout/page-container';
 import { getCurrentTenant } from '@/config/current-tenant';
 import { ZCard, ZGrid, ZIconTile } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
-import type { ViewPersona } from '@/lib/view-persona';
+import { tierOfPersona, type PersonaTier, type ViewPersona } from '@/lib/view-persona';
 import { getServerAuthUser } from '@/lib/view-persona.server';
 
 import { AccountCard } from './account-card';
+
+const FALLBACK_USER_NAME = 'User';
+const FALLBACK_USER_EMAIL = 'user@zentrix.io';
 
 interface SettingsViewProps {
   persona: ViewPersona;
@@ -25,9 +28,9 @@ export async function SettingsView({ persona }: SettingsViewProps) {
   };
   const user = await getServerAuthUser();
 
-  const userName = user?.name || user?.email?.split('@')[0] || 'User';
-  const userEmail = user?.email || 'user@zentrix.io';
-  const userTier = (user?.tier as any) || (persona.toUpperCase() as string) || 'F0';
+  const userName = user?.name || user?.email?.split('@')[0] || FALLBACK_USER_NAME;
+  const userEmail = user?.email || FALLBACK_USER_EMAIL;
+  const userTier: PersonaTier = user?.tier ?? tierOfPersona(persona);
   const initials = userName.slice(0, 2).toUpperCase();
 
   const referral =
