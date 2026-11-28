@@ -9,6 +9,7 @@ import { useAppUser } from '@/lib/auth';
 import { ACTIVE_TENANT } from '@/config/tenant';
 import type { ViewPersona } from '@/lib/view-persona';
 import { cn } from '@/lib/utils';
+import { R2_PRESETS } from '../constants';
 import type { BranchOverview, R2HistoryEntry } from '../types';
 import { useNetworkParams } from '../hooks';
 import { useBranchOverview, useSetR2 } from '../queries';
@@ -47,7 +48,7 @@ export function BranchView({ data: initialData, persona: _persona = 'f1' }: Bran
       traders: [],
       r2: 40,
       draftR2: 40,
-      r2Presets: [30, 35, 40, 45, 50],
+      r2Presets: [...R2_PRESETS],
       history: [{ rate: 40, from: '2026-10-01', to: null }],
       referral: { code: 'LAN2025', linkedThisMonth: 0 }
     };

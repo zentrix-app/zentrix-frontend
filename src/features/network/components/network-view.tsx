@@ -9,6 +9,7 @@ import { Icons } from '@/components/icons';
 import { useAppUser } from '@/lib/auth';
 import { ACTIVE_TENANT } from '@/config/tenant';
 import type { ViewPersona } from '@/lib/view-persona';
+import { R1_PRESETS } from '../constants';
 import type { F1Agent, NetworkOverview } from '../types';
 import { useNetworkParams } from '../hooks';
 import { useNetworkOverview, useSetR1 } from '../queries';
@@ -62,7 +63,7 @@ export function NetworkView({ data: initialData, persona: _persona = 'f0' }: Net
       root: { initials: 'MN', lots: 0, kept: 0 },
       agents: [],
       unlinked: [],
-      r1Presets: [60, 65, 70, 75, 80],
+      r1Presets: [...R1_PRESETS],
       defaultAgentId: ''
     };
 
