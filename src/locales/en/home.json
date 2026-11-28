@@ -32,7 +32,8 @@
       "tooltipDate": "{weekday}, {date}",
       "tooltipDelta": "{delta} vs. {date}",
       "today": "Today",
-      "chartHint": "Daily commission chart. Hover or use arrow keys to inspect each day"
+      "chartHint": "Daily commission chart. Hover or use arrow keys to inspect each day",
+      "empty": "No commission data for this period yet"
     },
     "wallet": {
       "title": "Wallet",
@@ -88,7 +89,8 @@
       "colR1": "R1",
       "colLot": "Lot",
       "colContribution": "Share",
-      "colKeep": "You keep"
+      "colKeep": "You keep",
+      "noDeal": "no deal yet"
     },
     "activity": {
       "title": "Activity",
@@ -124,7 +126,8 @@
         "barAria": "You keep {you}, traders receive {traders}",
         "you": "You: {pct}",
         "traders": "Traders ({count}): {pct}",
-        "note": "Branch earned: <b>{total} {currency}</b> · R2: <b>{r2}</b> — <link>Settings</link>"
+        "note": "Branch earned: <b>{total} {currency}</b> · R2: <b>{r2}</b> — <link>Settings</link>",
+        "noDeal": "no deal yet"
       },
       "topTraders": {
         "title": "Top traders",

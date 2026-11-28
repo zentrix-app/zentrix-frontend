@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
 import { homeService } from '@/features/home/service';
-import { buildGreeting, sumLotsInMonth } from '@/features/home/mappers';
+import { ClawbackReason } from '@/config/constants';
+import { Weekday } from '@/features/home/enums';
+import { buildGreeting } from '@/features/home/mappers';
+import { sumLotsInMonth } from '@/features/home/trade-mappers';
 
 const TENANT = '00000000-0000-0000-0000-000000005101';
 const USER = '2b7c1e4a-1111-4222-8333-444455556666';
@@ -176,7 +179,7 @@ describe('HomeService maps only wallet-svc fields', () => {
         amount: -60,
         currency: 'USD',
         ticket: '1',
-        reason: 'scalping'
+        reason: ClawbackReason.SCALPING
       }
     ]);
     expect(data.activity).toEqual([]);
@@ -314,7 +317,7 @@ describe('home mappers', () => {
   it('builds the greeting from the current date', () => {
     expect(buildGreeting(new Date(2026, 0, 5))).toEqual({
       name: '',
-      weekday: 'mon',
+      weekday: Weekday.MON,
       date: '05/01',
       month: 1,
       previousMonth: 12

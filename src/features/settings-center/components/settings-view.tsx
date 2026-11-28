@@ -3,18 +3,16 @@ import { getTranslations } from 'next-intl/server';
 
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
-import { resolveReferral } from '@/components/layout/resolve-referral';
+import { resolveReferral } from '@/components/layout/sidebar/shell-referral';
 import { getCurrentTenant } from '@/config/current-tenant';
 import { ZCard, ZGrid, ZIconTile } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
-import type { ViewPersona } from '@/lib/view-persona';
+import { tierOfPersona, type PersonaTier, type ViewPersona } from '@/lib/view-persona';
 import { getServerAuthUser } from '@/lib/view-persona.server';
 
-import { settingsCenterService } from '../service';
-import { maskEmail } from '../format';
 import { AccountCard } from './account-card';
-import { BalanceLedger } from './balance-ledger';
-import { PayoutWalletCard } from './payout-wallet-card';
+
+const FALLBACK_USER_NAME = 'User';
 
 interface SettingsViewProps {
   persona: ViewPersona;
@@ -29,13 +27,13 @@ export async function SettingsView({ persona }: SettingsViewProps) {
     initial: tenant.exchange.name.charAt(0).toLowerCase()
   };
   const user = await getServerAuthUser();
-  const settingsData = await settingsCenterService.getSettings(persona);
 
-  const userName = user?.name || user?.email?.split('@')[0] || 'User';
+  const userName = user?.name || user?.email?.split('@')[0] || FALLBACK_USER_NAME;
   const userEmail = user?.email || '';
-  const userTier = (user?.tier as any) || (persona.toUpperCase() as string) || 'F0';
+  const userTier: PersonaTier = user?.tier ?? tierOfPersona(persona);
   const initials = userName.slice(0, 2).toUpperCase();
 
+  // Only real auth-svc /me referral data; unknown status renders nothing
   const referral = resolveReferral(user);
 
   const displayPersona = {
@@ -52,14 +50,10 @@ export async function SettingsView({ persona }: SettingsViewProps) {
   return (
     <PageContainer pageEyebrow={t('eyebrow', { exchange: exchange.name, role: roleLabel })}>
       <ZGrid>
-        <BalanceLedger entries={settingsData.ledger} incomeKind={settingsData.incomeKind} />
-        <div className='col-span-12 flex min-w-0 flex-col gap-5 min-[1181px]:col-span-4'>
-          <PayoutWalletCard
-            wallet={settingsData.payoutWallet}
-            loadFailed={settingsData.payoutWalletError !== null}
-            maskedEmail={maskEmail(displayPersona.email)}
-          />
+        <div className='col-span-12 flex min-w-0 flex-col gap-5 min-[1181px]:col-span-7'>
           <AccountCard persona={displayPersona} roleLabel={roleLabel} exchange={exchange} />
+        </div>
+        <div className='col-span-12 flex min-w-0 flex-col gap-5 min-[1181px]:col-span-5'>
           <ZCard>
             <Link
               href={ROUTES.DASHBOARD.NOTIFICATIONS}

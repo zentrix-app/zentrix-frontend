@@ -1,51 +1,63 @@
 import type { ZAvatarTone } from '@/components/zentrix/primitives';
-import { BackendTradeTypeEnum, HOME_DEFAULT_CURRENCY, HOME_PAYOUT_NETWORK } from './constants';
+import { ClawbackReason } from '@/config/constants';
+import { DEFAULT_ACTION_ASSET, DEFAULT_AVATAR_TONE, DEFAULT_CURRENCY } from './constants';
+import { ActionKind, Weekday } from './enums';
 import type {
-  ActionItemDto,
-  CommissionSplitDto,
-  CommissionSummaryDto,
-  OverviewMetricsDto,
-  SplitPartDto,
+  CommissionDto,
+  MetricsDto,
+  OverviewDto,
+  SplitDto,
   TopAgentDto,
-  TopTraderDto,
-  TradeListItemDto,
-  WalletBalanceDto
-} from './dto';
+  TopTraderDto
+} from './schema';
 import type {
   ActionItem,
-  ClawbackReason,
-  CommissionSplit,
+  CommissionPoint,
   CommissionSummary,
-  F1BranchSplit,
   HomeGreeting,
-  NegativeBalance,
-  RecentTrade,
   TopAgent,
-  TopTrader,
-  WalletSummary,
-  Weekday
+  TopTrader
 } from './types';
-import { RecentTradeStatusEnum } from './types';
 
-const WEEKDAYS: Weekday[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+type LooseNumber = number | string | undefined;
 
-export function toNumber(value: unknown): number {
-  const num = typeof value === 'number' ? value : Number(value);
-  return Number.isFinite(num) ? num : 0;
-}
+// Indexed by Date#getDay(), so Sunday comes first
+const WEEKDAYS: readonly Weekday[] = [
+  Weekday.SUN,
+  Weekday.MON,
+  Weekday.TUE,
+  Weekday.WED,
+  Weekday.THU,
+  Weekday.FRI,
+  Weekday.SAT
+];
+const WEEKDAY_SET: ReadonlySet<string> = new Set(WEEKDAYS);
 
-function toNullableNumber(value: unknown): number | null {
-  if (value === undefined || value === null || value === '') return null;
+/** Coerces a backend numeric to a finite number; anything else becomes 0. */
+export const toNumber = (value: LooseNumber): number => Number(value) || 0;
+
+/** Null when the backend omits the field, so the UI can show "no data" instead of 0. */
+export function toNullableNumber(value: LooseNumber): number | null {
+  if (value === undefined || value === '') return null;
   const num = Number(value);
   return Number.isFinite(num) ? num : null;
 }
 
+/** Count fields are trusted only when the backend sends a real number. */
+export const toCount = (value: number | undefined): number =>
+  typeof value === 'number' ? value : 0;
+
+/** Metrics live under `metrics` or at the top level of the payload. */
+export function selectMetrics(dto: OverviewDto): MetricsDto {
+  return dto.metrics ?? dto;
+}
+
 const pad = (n: number) => String(n).padStart(2, '0');
 
-export function buildGreeting(now: Date = new Date()): HomeGreeting {
+export function buildGreeting(now: Date = new Date(), name = ''): HomeGreeting {
   const month = now.getMonth() + 1;
   return {
-    name: '',
+    name,
     weekday: WEEKDAYS[now.getDay()],
     date: `${pad(now.getDate())}/${pad(month)}`,
     month,
@@ -53,158 +65,84 @@ export function buildGreeting(now: Date = new Date()): HomeGreeting {
   };
 }
 
-export function emptyCommission(currency = HOME_DEFAULT_CURRENCY): CommissionSummary {
+function emptyCommission(currency = DEFAULT_CURRENCY): CommissionSummary {
+  return { total: 0, currency, changePct: 0, today: 0, avgPerDay: 0, points: [] };
+}
+
+function mapCommissionPoint(point: NonNullable<CommissionDto['points']>[number]): CommissionPoint {
   return {
-    total: 0,
-    currency,
-    changePct: 0,
-    today: 0,
-    avgPerDay: 0,
-    points: []
+    date: point.date ?? '',
+    weekday: WEEKDAY_SET.has(point.weekday ?? '') ? (point.weekday as Weekday) : Weekday.MON,
+    value: toNumber(point.value),
+    previousDate: point.previousDate ?? '',
+    previousValue: toNumber(point.previousValue),
+    isToday: Boolean(point.isToday)
   };
 }
 
-export function mapCommission(dto?: CommissionSummaryDto | null): CommissionSummary {
+export function mapCommission(dto: CommissionDto | undefined): CommissionSummary {
   if (!dto) return emptyCommission();
   return {
     total: toNumber(dto.total),
-    currency: dto.currency || HOME_DEFAULT_CURRENCY,
+    currency: dto.currency || DEFAULT_CURRENCY,
     changePct: toNumber(dto.changePct),
     today: toNumber(dto.today),
     avgPerDay: toNumber(dto.avgPerDay),
-    chartMax: dto.chartMax === undefined ? undefined : toNumber(dto.chartMax),
-    points: (dto.points ?? []).map((p) => ({
-      date: p.date,
-      weekday: (WEEKDAYS.includes(p.weekday as Weekday) ? p.weekday : 'mon') as Weekday,
-      value: toNumber(p.value),
-      previousDate: p.previousDate,
-      previousValue: toNumber(p.previousValue),
-      isToday: Boolean(p.isToday)
-    }))
+    chartMax: dto.chartMax ? Number(dto.chartMax) : undefined,
+    points: (dto.points ?? []).map(mapCommissionPoint)
   };
 }
 
-export function mapWallet(
-  metrics: OverviewMetricsDto | undefined,
-  balance: WalletBalanceDto | null
-): WalletSummary {
-  return {
-    balance: toNumber(balance?.available_balance ?? metrics?.availableBalance),
-    currency: balance?.currency || HOME_DEFAULT_CURRENCY,
-    network: HOME_PAYOUT_NETWORK,
-    processing: toNumber(balance?.pending_balance),
-    withdrawnTotal: toNumber(balance?.total_withdrawn)
-  };
-}
+type ActionRecord = Record<string, unknown>;
+const num = (a: ActionRecord, key: string) => toNumber(a[key] as LooseNumber);
+const str = (a: ActionRecord, key: string, fallback = '') =>
+  typeof a[key] === 'string' ? (a[key] as string) : fallback;
 
-export function mapMetricChanges(metrics?: OverviewMetricsDto) {
-  return {
-    volumeLots: toNumber(metrics?.totalVolume),
-    volumeChangePct: toNullableNumber(metrics?.totalVolumeChangePercent),
-    f1Count: toNumber(metrics?.f1MembersCount),
-    f2Count: toNumber(metrics?.f2MembersCount)
-  };
-}
-
-const toTone = (tone: number) => (tone > 0 ? tone : 1) as ZAvatarTone;
-
-export function mapTopAgents(items?: TopAgentDto[]): TopAgent[] {
-  return (items ?? []).map((a) => ({
-    id: a.id,
-    name: a.name,
-    initials: a.initials,
-    tone: toTone(a.tone),
-    r1Rate: toNumber(a.r1Rate),
-    lots: toNumber(a.lots),
-    keepAmount: toNumber(a.keepAmount)
-  }));
-}
-
-export function mapTopTraders(items?: TopTraderDto[]): TopTrader[] {
-  return (items ?? []).map((t) => ({
-    id: t.id,
-    name: t.name,
-    initials: t.initials,
-    tone: toTone(t.tone),
-    lots: toNumber(t.lots),
-    traderAmount: toNumber(t.traderAmount),
-    keepAmount: toNumber(t.keepAmount),
-    isNew: Boolean(t.isNew)
-  }));
-}
-
-const mapPart = (part?: SplitPartDto) => ({
-  count: toNumber(part?.count),
-  amount: toNumber(part?.amount),
-  pct: toNumber(part?.pct)
-});
-
-export function mapSplitF0(dto?: CommissionSplitDto | null): CommissionSplit {
-  const you = mapPart(dto?.you);
-  return {
-    total: toNumber(dto?.total),
-    currency: dto?.currency || HOME_DEFAULT_CURRENCY,
-    sampleTicket: dto?.sampleTicket ?? '',
-    you: { amount: you.amount, pct: you.pct },
-    f1: mapPart(dto?.f1),
-    f2: mapPart(dto?.f2)
-  };
-}
-
-export function mapSplitF1(dto?: CommissionSplitDto | null): F1BranchSplit {
-  const you = mapPart(dto?.you);
-  return {
-    total: toNumber(dto?.total),
-    currency: dto?.currency || HOME_DEFAULT_CURRENCY,
-    sampleTicket: dto?.sampleTicket ?? '',
-    r2Rate: toNumber(dto?.r2Rate),
-    you: { amount: you.amount, pct: you.pct },
-    traders: mapPart(dto?.traders)
-  };
-}
-
-type ActionBuilder = (dto: ActionItemDto) => ActionItem;
-
-const ACTION_BUILDERS: Record<string, ActionBuilder> = {
-  unlinked: (a) => ({
-    id: a.id,
+// Builders coerce the loose action payload into the typed union
+const ACTION_BUILDERS: Record<ActionKind, (a: ActionRecord) => ActionItem> = {
+  [ActionKind.UNLINKED]: (a) => ({
+    id: str(a, 'id'),
     kind: 'unlinked',
-    count: toNumber(a.count),
-    keepPct: toNumber(a.keepPct)
+    count: num(a, 'count'),
+    keepPct: num(a, 'keepPct')
   }),
-  idleTraders: (a) => ({
-    id: a.id,
+  [ActionKind.IDLE_TRADERS]: (a) => ({
+    id: str(a, 'id'),
     kind: 'idleTraders',
-    count: toNumber(a.count)
+    count: num(a, 'count')
   }),
-  invite: (a) => ({
-    id: a.id,
+  [ActionKind.INVITE]: (a) => ({
+    id: str(a, 'id'),
     kind: 'invite',
-    code: a.code ?? '',
-    linkedThisMonth: toNumber(a.linkedThisMonth)
+    code: str(a, 'code'),
+    linkedThisMonth: num(a, 'linkedThisMonth')
   }),
-  clawback: (a) => ({
-    id: a.id,
+  [ActionKind.CLAWBACK]: (a) => ({
+    id: str(a, 'id'),
     kind: 'clawback',
-    amount: toNumber(a.amount),
-    currency: a.currency || HOME_DEFAULT_CURRENCY,
-    ticket: a.ticket ?? '',
-    reason: (a.reason ?? 'scalping') as ClawbackReason
+    amount: num(a, 'amount'),
+    currency: str(a, 'currency', DEFAULT_CURRENCY),
+    ticket: str(a, 'ticket'),
+    reason: str(a, 'reason', ClawbackReason.SCALPING) as ClawbackReason
   }),
-  withdrawal: (a) => ({
-    id: a.id,
+  [ActionKind.WITHDRAWAL]: (a) => ({
+    id: str(a, 'id'),
     kind: 'withdrawal',
-    amount: toNumber(a.amount),
-    asset: a.asset ?? 'USDT',
-    confirmations: toNumber(a.confirmations),
-    requiredConfirmations: toNumber(a.requiredConfirmations)
+    amount: num(a, 'amount'),
+    asset: str(a, 'asset', DEFAULT_ACTION_ASSET),
+    confirmations: num(a, 'confirmations'),
+    requiredConfirmations: num(a, 'requiredConfirmations')
   })
 };
 
-export function mapActions(items?: ActionItemDto[]): ActionItem[] {
-  return (items ?? []).flatMap((a) => {
-    const build = ACTION_BUILDERS[a.kind];
-    return build ? [build(a)] : [];
+const isActionRecord = (value: unknown): value is ActionRecord =>
+  typeof value === 'object' && value !== null && typeof (value as ActionRecord).kind === 'string';
+
+export function mapActions(actions: unknown[] | undefined): ActionItem[] {
+  return (actions ?? []).flatMap((value) => {
+    if (!isActionRecord(value)) return [];
+    const build = ACTION_BUILDERS[value.kind as ActionKind];
+    return build ? [build(value)] : [];
   });
 }
 
@@ -212,51 +150,45 @@ export function findInviteAction(items: ActionItem[]) {
   return items.find((a): a is Extract<ActionItem, { kind: 'invite' }> => a.kind === 'invite');
 }
 
-function formatCloseTime(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const toTone = (tone: LooseNumber): ZAvatarTone =>
+  (Number(tone) || DEFAULT_AVATAR_TONE) as ZAvatarTone;
+
+export function mapTopAgents(agents: TopAgentDto[] | undefined): TopAgent[] {
+  return (agents ?? []).map((agent) => ({
+    id: agent.id ?? '',
+    name: agent.name ?? '',
+    initials: agent.initials ?? '',
+    tone: toTone(agent.tone),
+    // Null means no R1 deal yet; never invent a rate
+    r1Rate: toNullableNumber(agent.r1Rate),
+    lots: toNumber(agent.lots),
+    keepAmount: toNumber(agent.keepAmount)
+  }));
 }
 
-const isClawback = (t: TradeListItemDto) => t.type === BackendTradeTypeEnum.CLAWBACK;
-
-export function mapRecentTrades(items?: TradeListItemDto[]): RecentTrade[] {
-  return (items ?? []).map((t) => {
-    const clawback = isClawback(t);
-    return {
-      id: `${t.type}-${t.ticket}`,
-      ticket: t.ticket,
-      account: t.tradingAccountNumber,
-      symbol: clawback ? undefined : t.symbol,
-      lots: clawback ? undefined : toNumber(t.lots),
-      closedAt: formatCloseTime(t.closeTime),
-      rebate: toNumber(t.rebateUsd),
-      status: clawback ? RecentTradeStatusEnum.CLAWBACK : RecentTradeStatusEnum.RECEIVED,
-      detailTicket: t.ticket
-    };
-  });
+export function mapTopTraders(traders: TopTraderDto[] | undefined): TopTrader[] {
+  return (traders ?? []).map((trader) => ({
+    id: trader.id ?? '',
+    name: trader.name ?? '',
+    initials: trader.initials ?? '',
+    tone: toTone(trader.tone),
+    lots: toNumber(trader.lots),
+    traderAmount: toNumber(trader.traderAmount),
+    keepAmount: toNumber(trader.keepAmount),
+    isNew: Boolean(trader.isNew)
+  }));
 }
 
-// Negative balance comes only from clawbacks (user-spec §4.5)
-export function deriveNegativeBalance(
-  wallet: WalletSummary,
-  trades?: TradeListItemDto[]
-): NegativeBalance | null {
-  if (wallet.balance >= 0) return null;
-  const latestClawback = (trades ?? []).find(isClawback);
+export interface SplitPart {
+  count: number;
+  amount: number;
+  pct: number;
+}
+
+export function mapSplitPart(part: SplitDto['you']): SplitPart {
   return {
-    amount: wallet.balance,
-    currency: wallet.currency,
-    ticket: latestClawback?.ticket
+    count: toNumber(part?.count),
+    amount: toNumber(part?.amount),
+    pct: toNumber(part?.pct)
   };
-}
-
-export function sumLotsInMonth(items: TradeListItemDto[] | undefined, now: Date = new Date()) {
-  return (items ?? [])
-    .filter((t) => {
-      if (isClawback(t)) return false;
-      const d = new Date(t.closeTime);
-      return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
-    })
-    .reduce((sum, t) => sum + toNumber(t.lots), 0);
 }

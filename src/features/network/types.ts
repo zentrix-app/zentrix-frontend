@@ -1,3 +1,27 @@
+export enum NetworkRole {
+  F1 = 'F1',
+  F2 = 'F2'
+}
+
+export interface SetR1Payload {
+  tenantId: string;
+  f0TenantUserId: string;
+  f1TenantUserId: string;
+  rate: string;
+}
+
+export interface SetR2Payload {
+  tenantId: string;
+  f1TenantUserId: string;
+  rate: string;
+}
+
+export interface LinkReferralPayload {
+  tenantId: string;
+  tenantUserId: string;
+  referralCode: string;
+}
+
 export type NetworkAvatarTone = 1 | 2 | 3 | 4 | 5;
 
 export interface NetworkStats {

@@ -1,6 +1,6 @@
 import { ApiError } from '@/lib/services/base.service';
 import { WITHDRAW_AMOUNT_DECIMALS } from './constants';
-import { WithdrawalRefundReasonEnum, type WithdrawalRefundReason } from './types';
+import { WithdrawalRefundReason } from './types';
 
 export enum WithdrawRequestErrorEnum {
   LIMIT = 'limit',
@@ -20,7 +20,7 @@ const PRECISION_PATTERN = /must have at most \d+ decimal places/i;
 
 // payout-svc refund reasons -> display reason
 const REFUND_REASON_PATTERNS: ReadonlyArray<[RegExp, WithdrawalRefundReason]> = [
-  [/daily payout limit reached/i, WithdrawalRefundReasonEnum.DAILY_LIMIT]
+  [/daily payout limit reached/i, WithdrawalRefundReason.DAILY_LIMIT]
 ];
 
 function errorTexts(error: unknown): string[] {

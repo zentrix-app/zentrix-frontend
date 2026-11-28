@@ -1,42 +1,48 @@
 import { BaseService, type RequestOptions } from '@/lib/services/base.service';
-import { ACTIVE_TENANT } from '@/config/tenant';
-import { isInPeriod } from './period';
+import { parseResponse } from '@/lib/services/parse';
+import { LEGACY_ENDPOINTS, WALLET_ENDPOINTS } from './constants';
+import { buildDailyChart, filterByNode, filterBySearch, mapTrades } from './transaction-mappers';
+import { mapAnalyticsOverview, mapLegacyTree, mapWalletTree, toExchangeCard } from './mappers';
+import {
+  analyticsOverviewSchema,
+  brokersSchema,
+  legacyTreeSchema,
+  tradesSchema,
+  walletTreeSchema
+} from './schema';
 import type {
-  BrokerSummary,
   BrokersResponse,
-  ExchangeCard,
   MetricsResponse,
   Period,
-  Tier,
-  Transaction,
   TransactionsResponse,
-  TreeEdge,
-  TreeNode,
-  TreeResponse,
-  UserTreeEdge,
-  UserTreeNode
+  TreeResponse
 } from './types';
 
-// Raw wallet-svc payloads (decimals arrive as JSON strings)
-interface OverviewMetricsBody {
-  metrics?: { totalVolume?: string | number };
-  commission?: {
-    total?: string | number;
-    points?: { date: string; value: string | number }[];
-  };
+const EMPTY_BROKERS: BrokersResponse = { brokers: [], exchangesCards: [] };
+const EMPTY_TREE: TreeResponse = { nodes: [], edges: [] };
+
+export interface TenantScope {
+  tenantId: string;
+  tenantUserId: string;
 }
 
-interface TradeListItemBody {
-  ticket: string;
-  lots: string | number;
-  rebateUsd: string | number;
-  closeTime: string;
-  tradingAccountNumber?: string;
+/** Wallet endpoints answer either bare or wrapped in `{ data }`. */
+function unwrapData(body: unknown): unknown {
+  if (typeof body === 'object' && body !== null && 'data' in body && body.data != null) {
+    return body.data;
+  }
+  return body;
 }
 
-function toNumber(value: unknown): number {
-  const num = Number(value);
-  return Number.isFinite(num) ? num : 0;
+function walletPath(base: string, { tenantId, tenantUserId }: TenantScope): string {
+  return `${base}/${tenantId}/${tenantUserId}`;
+}
+
+/** Builds query params, appending only the optional entries that have a value (in order). */
+function buildParams(optional: Record<string, string | null | undefined>): URLSearchParams {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(optional)) if (value) params.set(key, value);
+  return params;
 }
 
 export class BrokerService extends BaseService {
@@ -44,157 +50,51 @@ export class BrokerService extends BaseService {
     super('/api/broker');
   }
 
-  /**
-   * Fetch all active brokers.
-   * Matches Go backend: GET /api/v1/brokers
-   */
+  /** GET /api/v1/brokers. Resolves to an empty result on any failure. */
   async getBrokers(options?: RequestOptions): Promise<BrokersResponse> {
     try {
-      const brokers = await this.get<BrokerSummary[]>('', options);
-      const exchangesCards: ExchangeCard[] =
-        Array.isArray(brokers) && brokers.length > 0
-          ? brokers.map((b) => ({
-              id: b.slug,
-              name: b.name,
-              logo: b.name.charAt(0).toUpperCase(),
-              bgColor: 'from-primary/10 to-primary/5',
-              accentColor: 'text-primary border-primary/30 shadow-primary/10',
-              status: b.isActive ? ('active' as const) : ('none' as const),
-              accountsCount: 1,
-              volumeWeekly: '$0',
-              commissionRate: '40%'
-            }))
-          : [];
-      return { brokers, exchangesCards };
+      const raw = await this.get<unknown>('', options);
+      const brokers = parseResponse(brokersSchema, raw, 'broker list');
+      return { brokers, exchangesCards: brokers.map(toExchangeCard) };
     } catch {
-      return {
-        brokers: [],
-        exchangesCards: []
-      };
+      return EMPTY_BROKERS;
     }
   }
 
-  /**
-   * Fetch referral tree structure for a broker (with support for parentId lazy loading).
-   * Connects to backend wallet tree endpoint or falls back to isolated adapter.
-   */
+  /** Referral tree: wallet service first, legacy broker endpoint second, empty last. */
   async getTree(
     brokerSlug: string | null,
-    parentId?: string,
-    options?: RequestOptions,
-    tenantId: string = ACTIVE_TENANT.id,
-    tenantUserId: string = '10000000-0000-0000-0000-000000000001'
+    parentId: string | undefined,
+    options: RequestOptions | undefined,
+    scope: TenantScope
   ): Promise<TreeResponse> {
     try {
-      const body = await this.get<any>(`/api/wallet/tree/${tenantId}/${tenantUserId}`, options);
-      const treeData = body?.data ?? body;
-      if (treeData && treeData.viewer) {
-        const nodes: TreeNode[] = [];
-        const edges: TreeEdge[] = [];
-
-        // Root viewer node
-        nodes.push({
-          id: treeData.viewer.id,
-          label: treeData.viewer.user_name || treeData.viewer.user_email,
-          email: treeData.viewer.user_email,
-          type: (treeData.viewer.role as Tier) || 'F0',
-          tier: (treeData.viewer.role as Tier) || 'F0',
-          tierLabel: (treeData.viewer.role as Tier) || 'F0',
-          volume: 0,
-          rebateRate: 100,
-          walletAddress: null
-        });
-
-        // Downline agent and trader nodes
-        for (const d of treeData.downlines || []) {
-          nodes.push({
-            id: d.id,
-            label: d.user_name || d.user_email,
-            email: d.user_email,
-            type: (d.role as Tier) || 'F1',
-            tier: (d.role as Tier) || 'F1',
-            tierLabel: (d.role as Tier) || 'F1',
-            volume: 0,
-            parentId: d.parent_tenant_user_id,
-            rebateRate: d.role === 'F1' ? 70 : 40,
-            walletAddress: null
-          });
-          if (d.parent_tenant_user_id) {
-            edges.push({
-              id: `edge-${d.parent_tenant_user_id}-${d.id}`,
-              source: d.parent_tenant_user_id,
-              target: d.id
-            });
-          }
-        }
-
-        return { nodes, edges };
-      }
+      const body = await this.get<unknown>(walletPath(WALLET_ENDPOINTS.TREE, scope), options);
+      return mapWalletTree(parseResponse(walletTreeSchema, unwrapData(body), 'wallet tree'));
     } catch {
       // Non-fatal fallback
     }
 
     try {
-      const params = new URLSearchParams();
-      if (brokerSlug) params.set('brokerSlug', brokerSlug);
-      if (parentId) params.set('parentId', parentId);
-
-      const raw = await this.get<{
-        nodes: UserTreeNode[];
-        edges: UserTreeEdge[];
-      }>(`/users/tree?${params.toString()}`);
-
-      const nodes: TreeNode[] = raw.nodes.map((n) => {
-        const edge = raw.edges.find((e) => e.target === n.id);
-        const parent = edge ? edge.source : undefined;
-        const tierLabel: Tier = (n.tier?.toUpperCase() as Tier) || 'F2';
-
-        return {
-          ...n,
-          tierLabel,
-          type: tierLabel,
-          label: n.email,
-          volume: 0,
-          parentId: parent
-        };
-      });
-
-      const edges = raw.edges.map((e) => ({
-        ...e,
-        id: `edge-${e.source}-${e.target}`
-      }));
-
-      return { nodes, edges };
+      const params = buildParams({ brokerSlug, parentId });
+      const raw = await this.get<unknown>(`${LEGACY_ENDPOINTS.TREE}?${params}`);
+      return mapLegacyTree(parseResponse(legacyTreeSchema, raw, 'legacy tree'));
     } catch {
-      return { nodes: [], edges: [] };
+      return EMPTY_TREE;
     }
   }
 
-  // wallet-svc has no period/broker filter: fixed backend windows, volume in lots
+  // wallet-svc has no period/broker filter: fixed backend windows, volume in lots; errors surface
   async getMetrics(
     _brokerSlug: string | null,
     _nodeId: string | undefined,
     _period: Period,
     options: RequestOptions | undefined,
-    tenantId: string,
-    tenantUserId: string
+    scope: TenantScope
   ): Promise<MetricsResponse> {
-    const body = await this.get<OverviewMetricsBody>(
-      `/api/wallet/analytics/overview/${tenantId}/${tenantUserId}`,
-      options
-    );
-    const comm = body?.commission;
-    return {
-      stats: {
-        volume: toNumber(body?.metrics?.totalVolume),
-        rebate: toNumber(comm?.total),
-        label: 'Total Volume & Commission'
-      },
-      chart: (comm?.points ?? []).map((p) => ({
-        name: p.date,
-        profit: toNumber(p.value)
-      }))
-    };
+    const path = walletPath(WALLET_ENDPOINTS.ANALYTICS_OVERVIEW, scope);
+    const body = await this.get<unknown>(path, options);
+    return mapAnalyticsOverview(parseResponse(analyticsOverviewSchema, body, 'analytics overview'));
   }
 
   // wallet-svc only paginates, so the period filter is applied to closeTime client-side
@@ -206,59 +106,21 @@ export class BrokerService extends BaseService {
     page: number,
     limit: number,
     options: RequestOptions | undefined,
-    tenantId: string,
-    tenantUserId: string,
+    scope: TenantScope,
     now: Date = new Date()
   ): Promise<TransactionsResponse> {
-    const safePage = Math.max(1, page);
-    const trades = await this.get<TradeListItemBody[]>(
-      `/api/wallet/trades/${tenantId}/${tenantUserId}`,
-      { limit, offset: (safePage - 1) * limit },
+    const offset = (Math.max(1, page) - 1) * limit;
+    const body = await this.get<unknown>(
+      walletPath(WALLET_ENDPOINTS.TRADES, scope),
+      { limit, offset },
       options
     );
-
-    let transactions: Transaction[] = (Array.isArray(trades) ? trades : [])
-      .filter((t) => isInPeriod(new Date(t.closeTime), period, now))
-      .map((t) => {
-        const closeDate = new Date(t.closeTime);
-        return {
-          id: `TX-${t.ticket}`,
-          userId: t.tradingAccountNumber || '',
-          userLabel: t.tradingAccountNumber ? `Trader (${t.tradingAccountNumber})` : 'Trader',
-          volume: toNumber(t.lots),
-          rebate: toNumber(t.rebateUsd),
-          createdAt: closeDate.toISOString().slice(0, 10),
-          quarter: `Q${Math.floor(closeDate.getMonth() / 3) + 1}`,
-          month: closeDate.toLocaleString('en-US', { month: 'short' }),
-          year: closeDate.getFullYear()
-        };
-      });
-
-    if (nodeId) {
-      transactions = transactions.filter(
-        (tx) => tx.userId === nodeId || tx.userLabel.toLowerCase().includes(nodeId.toLowerCase())
-      );
-    }
-    if (search && search.trim()) {
-      const q = search.trim().toLowerCase();
-      transactions = transactions.filter(
-        (tx) => tx.id.toLowerCase().includes(q) || tx.userLabel.toLowerCase().includes(q)
-      );
-    }
-
-    const dayMap = new Map<string, { volume: number; profit: number }>();
-    for (const tx of transactions) {
-      const existing = dayMap.get(tx.createdAt) || { volume: 0, profit: 0 };
-      existing.volume += tx.volume;
-      existing.profit += tx.rebate;
-      dayMap.set(tx.createdAt, existing);
-    }
-    const chart = Array.from(dayMap.entries()).map(([name, val]) => ({
-      name,
-      ...val
-    }));
-
-    return { transactions, chart };
+    const trades = parseResponse(tradesSchema, unwrapData(body), 'wallet trades');
+    const transactions = filterBySearch(
+      filterByNode(mapTrades(trades, period, now), nodeId),
+      search
+    );
+    return { transactions, chart: buildDailyChart(transactions) };
   }
 }
 

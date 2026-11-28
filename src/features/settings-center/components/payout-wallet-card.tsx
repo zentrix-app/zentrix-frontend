@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { Icons } from '@/components/icons';
@@ -25,22 +24,23 @@ const ChangeWalletDialog = dynamic(
 
 interface PayoutWalletCardProps {
   wallet: PayoutWallet | null;
-  loadFailed: boolean;
+  // Wallet list failed to load: show an error instead of "no wallet"
+  loadFailed?: boolean;
+  onRetry?: () => void;
   maskedEmail: string;
 }
 
-export function PayoutWalletCard({ wallet, loadFailed, maskedEmail }: PayoutWalletCardProps) {
+export function PayoutWalletCard({
+  wallet,
+  loadFailed = false,
+  onRetry,
+  maskedEmail
+}: PayoutWalletCardProps) {
   const t = useTranslations('settingsCenter.wallet');
-  const router = useRouter();
   const [open, setOpen] = React.useState(false);
-  // Backend-confirmed wallet shown until the server-rendered prop refreshes
+  // Backend-confirmed wallet (verify-otp response) shown until the prop refreshes
   const [verifiedWallet, setVerifiedWallet] = React.useState<PayoutWallet | null>(null);
   const current = verifiedWallet ?? wallet;
-
-  function handleVerified(next: PayoutWallet): void {
-    setVerifiedWallet(next);
-    router.refresh();
-  }
 
   return (
     <ZCard aria-label={t('title')}>
@@ -65,9 +65,11 @@ export function PayoutWalletCard({ wallet, loadFailed, maskedEmail }: PayoutWall
             </ZIconTile>
             <span className='text-[13px] font-semibold'>{t('loadErrorTitle')}</span>
             <span className='text-z-muted text-[12px]'>{t('loadErrorDescription')}</span>
-            <ZButton className='mt-1' onClick={() => router.refresh()}>
-              {t('retry')}
-            </ZButton>
+            {onRetry && (
+              <ZButton className='mt-1' onClick={onRetry}>
+                {t('retry')}
+              </ZButton>
+            )}
           </div>
         ) : current ? (
           <>
@@ -102,7 +104,7 @@ export function PayoutWalletCard({ wallet, loadFailed, maskedEmail }: PayoutWall
         onOpenChange={setOpen}
         currentAddress={current?.address ?? null}
         maskedEmail={maskedEmail}
-        onVerified={handleVerified}
+        onVerified={setVerifiedWallet}
       />
     </ZCard>
   );

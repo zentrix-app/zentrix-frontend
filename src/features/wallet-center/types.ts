@@ -17,27 +17,18 @@ export interface PayoutWallet {
   verified: boolean;
 }
 
-export enum WithdrawalStepKeyEnum {
+export enum WithdrawalStepKey {
   CREATED = 'created',
   BROADCAST = 'broadcast',
   CONFIRMING = 'confirming',
   COMPLETED = 'completed'
 }
-export type WithdrawalStepKey =
-  | WithdrawalStepKeyEnum
-  | 'created'
-  | 'broadcast'
-  | 'confirming'
-  | 'completed';
-export const WithdrawalStepKey = WithdrawalStepKeyEnum;
 
-export enum WithdrawalStepStateEnum {
+export enum WithdrawalStepState {
   DONE = 'done',
   ACTIVE = 'active',
   PENDING = 'pending'
 }
-export type WithdrawalStepState = WithdrawalStepStateEnum | 'done' | 'active' | 'pending';
-export const WithdrawalStepState = WithdrawalStepStateEnum;
 
 export interface WithdrawalStep {
   key: WithdrawalStepKey;
@@ -62,26 +53,17 @@ export interface RunningWithdrawal {
   steps: WithdrawalStep[];
 }
 
-export enum WithdrawalStatusEnum {
+export enum WithdrawalStatus {
   CONFIRMING = 'confirming',
   UNDER_REVIEW = 'underReview',
   SUCCESS = 'success',
   FAILED_REFUNDED = 'failedRefunded',
   FAILED_BEFORE_SEND = 'failedBeforeSend'
 }
-export type WithdrawalStatus =
-  | WithdrawalStatusEnum
-  | 'confirming'
-  | 'underReview'
-  | 'success'
-  | 'failedRefunded'
-  | 'failedBeforeSend';
-export const WithdrawalStatus = WithdrawalStatusEnum;
 
-export enum WithdrawalRefundReasonEnum {
+export enum WithdrawalRefundReason {
   DAILY_LIMIT = 'dailyLimit'
 }
-export type WithdrawalRefundReason = WithdrawalRefundReasonEnum | 'dailyLimit';
 
 export interface WithdrawalRecord {
   id: string;
@@ -96,7 +78,11 @@ export interface WithdrawalRecord {
   refundReason?: WithdrawalRefundReason;
 }
 
-export type WithdrawalFilter = 'all' | 'running' | 'failed';
+export enum WithdrawalFilter {
+  ALL = 'all',
+  RUNNING = 'running',
+  FAILED = 'failed'
+}
 
 // Latest broker clawback that hit the available balance
 export interface WalletClawback {
@@ -106,21 +92,13 @@ export interface WalletClawback {
 }
 
 // Why the form cannot create a withdrawal right now
-export enum WithdrawLockEnum {
+export enum WithdrawLock {
   LOAD_FAILED = 'loadFailed',
   NEGATIVE = 'negative',
   NO_WALLET = 'noWallet',
   UNVERIFIED = 'unverified',
   UNLINKED = 'unlinked'
 }
-export type WithdrawLock =
-  | WithdrawLockEnum
-  | 'loadFailed'
-  | 'negative'
-  | 'noWallet'
-  | 'unverified'
-  | 'unlinked';
-export const WithdrawLock = WithdrawLockEnum;
 
 export interface WalletCenterData {
   balances: WalletBalances;
@@ -147,16 +125,16 @@ export interface WalletBalanceDto {
   updatedAt?: string;
 }
 
-export type ChainType = 'EVM';
+export enum ChainType {
+  EVM = 'EVM'
+}
 
 // Mirrors wallet-svc entity.UserWalletStatus*
-export enum PayoutWalletStatusEnum {
+export enum PayoutWalletStatus {
   PENDING_OTP = 'PENDING_OTP',
   ACTIVE = 'ACTIVE',
   DISABLED = 'DISABLED'
 }
-export type PayoutWalletStatus = PayoutWalletStatusEnum | 'PENDING_OTP' | 'ACTIVE' | 'DISABLED';
-export const PayoutWalletStatus = PayoutWalletStatusEnum;
 
 export interface PayoutWalletDto {
   id: string;
@@ -187,21 +165,14 @@ export interface VerifyPayoutWalletOtpPayload {
 }
 
 // Mirrors wallet-svc contracts.WithdrawalStatus*
-export enum WithdrawalDtoStatusEnum {
+export enum WithdrawalDtoStatus {
+  REQUESTED = 'REQUESTED',
   PENDING = 'PENDING',
   BROADCAST = 'BROADCAST',
   CONFIRMED = 'CONFIRMED',
   FAILED = 'FAILED',
   NEEDS_REVIEW = 'NEEDS_REVIEW'
 }
-export type WithdrawalDtoStatus =
-  | WithdrawalDtoStatusEnum
-  | 'PENDING'
-  | 'BROADCAST'
-  | 'CONFIRMED'
-  | 'FAILED'
-  | 'NEEDS_REVIEW';
-export const WithdrawalDtoStatus = WithdrawalDtoStatusEnum;
 
 export interface WithdrawalRecordDto {
   id: string;
@@ -213,7 +184,7 @@ export interface WithdrawalRecordDto {
   fee: number;
   netAmount: number;
   currency: string;
-  status: WithdrawalDtoStatus;
+  status?: WithdrawalDtoStatus;
   txHash?: string;
   // Block that reached 15 confirmations; set only once CONFIRMED
   confirmedBlock?: number;
@@ -224,8 +195,8 @@ export interface WithdrawalRecordDto {
 }
 
 export interface CreateWithdrawalPayload {
-  tenantId?: string;
-  tenantUserId?: string;
+  tenantId: string;
+  tenantUserId: string;
   amount: number;
   userWalletId?: string;
   payoutWalletId?: string;
@@ -236,7 +207,7 @@ export interface CreateWithdrawalPayload {
 
 export interface CreateWithdrawalResponseDto {
   id: string;
-  status: WithdrawalDtoStatus;
+  status?: WithdrawalDtoStatus;
   amount: number;
   fee: number;
   netAmount: number;

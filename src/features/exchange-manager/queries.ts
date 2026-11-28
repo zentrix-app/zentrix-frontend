@@ -1,7 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { exchangeKeys } from '@/lib/query-keys';
 import { useAppUser } from '@/lib/auth';
-import { brokerService } from './service';
+import {
+  DEFAULT_QUERY_PERIOD,
+  DEFAULT_TRANSACTIONS_PAGE,
+  EXCHANGE_TRANSACTIONS_PAGE_SIZE
+} from './constants';
+import { brokerService, type TenantScope } from './service';
 import type {
   BrokersResponse,
   MetricsResponse,
@@ -12,7 +17,18 @@ import type {
 
 export { exchangeKeys };
 
-export const EXCHANGE_TRANSACTIONS_PAGE_SIZE = 50;
+/** Explicit ids win over the signed-in user's; null until both are known (no seed fallback). */
+function useTenantScope(tenantId?: string, tenantUserId?: string): TenantScope | null {
+  const { user } = useAppUser();
+  const effectiveTenantId = tenantId || user?.tenantId;
+  const effectiveUserId = tenantUserId || user?.tenantUserId;
+  if (!effectiveTenantId || !effectiveUserId) return null;
+  return { tenantId: effectiveTenantId, tenantUserId: effectiveUserId };
+}
+
+function scopeKey(scope: TenantScope | null): string[] {
+  return scope ? [scope.tenantId, scope.tenantUserId] : [];
+}
 
 export function useBrokers() {
   return useQuery<BrokersResponse>({
@@ -24,31 +40,18 @@ export function useBrokers() {
 export function useBrokerMetrics(
   brokerSlug: string | null,
   nodeId?: string,
-  period: Period = 'day',
+  period: Period = DEFAULT_QUERY_PERIOD,
   enabled: boolean = true,
   tenantId?: string,
   tenantUserId?: string
 ) {
-  const { user } = useAppUser();
-  const effectiveTenantId = tenantId || user?.tenantId;
-  const effectiveUserId = tenantUserId || user?.tenantUserId;
+  const scope = useTenantScope(tenantId, tenantUserId);
 
   return useQuery<MetricsResponse>({
-    queryKey: [
-      ...exchangeKeys.metrics(brokerSlug, nodeId, period),
-      effectiveTenantId ?? 'default',
-      effectiveUserId ?? 'me'
-    ],
+    queryKey: [...exchangeKeys.metrics(brokerSlug, nodeId, period), ...scopeKey(scope)],
     queryFn: ({ signal }) =>
-      brokerService.getMetrics(
-        brokerSlug,
-        nodeId,
-        period,
-        { signal },
-        effectiveTenantId!,
-        effectiveUserId!
-      ),
-    enabled: !!brokerSlug && enabled && !!effectiveTenantId && !!effectiveUserId
+      brokerService.getMetrics(brokerSlug, nodeId, period, { signal }, scope!),
+    enabled: !!brokerSlug && enabled && !!scope
   });
 }
 
@@ -58,41 +61,31 @@ export function useBrokerTree(
   tenantId?: string,
   tenantUserId?: string
 ) {
-  const { user } = useAppUser();
-  const effectiveTenantId = tenantId || user?.tenantId;
-  const effectiveUserId = tenantUserId || user?.tenantUserId;
+  const scope = useTenantScope(tenantId, tenantUserId);
 
   return useQuery<TreeResponse>({
-    queryKey: [
-      ...exchangeKeys.tree(brokerSlug),
-      effectiveTenantId ?? 'default',
-      effectiveUserId ?? 'me'
-    ],
-    queryFn: ({ signal }) =>
-      brokerService.getTree(brokerSlug, undefined, { signal }, effectiveTenantId, effectiveUserId),
-    enabled: !!brokerSlug && enabled
+    queryKey: [...exchangeKeys.tree(brokerSlug), ...scopeKey(scope)],
+    queryFn: ({ signal }) => brokerService.getTree(brokerSlug, undefined, { signal }, scope!),
+    enabled: !!brokerSlug && enabled && !!scope
   });
 }
 
 export function useBrokerTransactions(
   brokerSlug: string | null,
   nodeId?: string,
-  period: Period = 'day',
+  period: Period = DEFAULT_QUERY_PERIOD,
   search: string = '',
-  page: number = 1,
+  page: number = DEFAULT_TRANSACTIONS_PAGE,
   enabled: boolean = true,
   tenantId?: string,
   tenantUserId?: string
 ) {
-  const { user } = useAppUser();
-  const effectiveTenantId = tenantId || user?.tenantId;
-  const effectiveUserId = tenantUserId || user?.tenantUserId;
+  const scope = useTenantScope(tenantId, tenantUserId);
 
   return useQuery<TransactionsResponse>({
     queryKey: [
       ...exchangeKeys.transactions(brokerSlug, nodeId, period, search, page),
-      effectiveTenantId ?? 'default',
-      effectiveUserId ?? 'me'
+      ...scopeKey(scope)
     ],
     queryFn: ({ signal }) =>
       brokerService.getTransactions(
@@ -103,9 +96,8 @@ export function useBrokerTransactions(
         page,
         EXCHANGE_TRANSACTIONS_PAGE_SIZE,
         { signal },
-        effectiveTenantId!,
-        effectiveUserId!
+        scope!
       ),
-    enabled: !!brokerSlug && enabled && !!effectiveTenantId && !!effectiveUserId
+    enabled: !!brokerSlug && enabled && !!scope
   });
 }

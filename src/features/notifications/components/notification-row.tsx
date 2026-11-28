@@ -6,25 +6,34 @@ import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { ZIconTile, type ZTone } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
-import type { Notification } from '../types';
+import {
+  MINUTES_PER_DAY,
+  MINUTES_PER_HOUR,
+  MS_PER_MINUTE,
+  NOTIFICATION_DATE_LOCALE,
+  NOTIFICATION_TIME_ZONE
+} from '../constants';
+import { NotificationKind, type Notification } from '../types';
 
-const DEFAULT_KIND_STYLE: { tone: ZTone; icon: keyof typeof Icons } = {
-  tone: 'warn',
-  icon: 'zInfo'
-};
+interface KindStyle {
+  tone: ZTone;
+  icon: keyof typeof Icons;
+}
 
-const KIND_STYLE: Record<string, { tone: ZTone; icon: keyof typeof Icons }> = {
-  commission: { tone: 'up', icon: 'zCoins' },
-  clawback: { tone: 'down', icon: 'zUndo' },
-  withdrawal: { tone: 'neu', icon: 'zCheck' },
-  network: { tone: 'info', icon: 'zUserPlus' },
-  system: { tone: 'warn', icon: 'zInfo' }
-};
+const DEFAULT_KIND_STYLE: KindStyle = { tone: 'warn', icon: 'zInfo' };
 
-const dayFormat = new Intl.DateTimeFormat('vi-VN', {
+const KIND_STYLES: ReadonlyMap<string, KindStyle> = new Map<string, KindStyle>([
+  [NotificationKind.COMMISSION, { tone: 'up', icon: 'zCoins' }],
+  [NotificationKind.CLAWBACK, { tone: 'down', icon: 'zUndo' }],
+  [NotificationKind.WITHDRAWAL, { tone: 'neu', icon: 'zCheck' }],
+  [NotificationKind.NETWORK, { tone: 'info', icon: 'zUserPlus' }],
+  [NotificationKind.SYSTEM, DEFAULT_KIND_STYLE]
+]);
+
+const dayFormat = new Intl.DateTimeFormat(NOTIFICATION_DATE_LOCALE, {
   day: '2-digit',
   month: '2-digit',
-  timeZone: 'Asia/Ho_Chi_Minh'
+  timeZone: NOTIFICATION_TIME_ZONE
 });
 
 // Rows render client-side only (store starts empty), so the live clock is safe
@@ -33,12 +42,11 @@ export function useRelativeTime(): (iso?: string | null) => string {
   return (iso) => {
     const timestamp = iso ? Date.parse(iso) : NaN;
     if (isNaN(timestamp)) return t('justNow');
-    const minutes = Math.floor((Date.now() - timestamp) / 60_000);
+    const minutes = Math.floor((Date.now() - timestamp) / MS_PER_MINUTE);
     if (minutes < 1) return t('justNow');
-    if (minutes < 60) return t('minutes', { n: minutes });
-    if (minutes < 24 * 60) return t('hours', { n: Math.floor(minutes / 60) });
-    const date = new Date(timestamp);
-    return isNaN(date.getTime()) ? t('justNow') : dayFormat.format(date);
+    if (minutes < MINUTES_PER_HOUR) return t('minutes', { n: minutes });
+    if (minutes < MINUTES_PER_DAY) return t('hours', { n: Math.floor(minutes / MINUTES_PER_HOUR) });
+    return dayFormat.format(new Date(timestamp));
   };
 }
 
@@ -51,9 +59,9 @@ export interface NotificationRowProps {
 export function NotificationRow({ notification: n, onOpen, dense }: NotificationRowProps) {
   const t = useTranslations('notificationsCenter');
   const relative = useRelativeTime();
-  const rawKind = typeof n?.kind === 'string' ? n.kind.toLowerCase() : 'system';
-  const style = KIND_STYLE[rawKind] ?? DEFAULT_KIND_STYLE;
-  const Icon = style?.icon && Icons[style.icon] ? Icons[style.icon] : Icons.zInfo;
+  const rawKind = typeof n?.kind === 'string' ? n.kind.toLowerCase() : NotificationKind.SYSTEM;
+  const style = KIND_STYLES.get(rawKind) ?? DEFAULT_KIND_STYLE;
+  const Icon = Icons[style.icon] ?? Icons.zInfo;
   const unread = n.status === 'unread';
 
   const body = (

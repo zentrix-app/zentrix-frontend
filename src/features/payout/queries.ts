@@ -2,7 +2,17 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { payoutKeys, walletKeys } from '@/lib/query-keys';
 import { PAYOUT_CONSTANTS } from './constants';
 import { payoutService } from './service';
-import { HotWalletBalanceDto, PayoutDetailDto, RetryPayoutResponseDto } from './types';
+import {
+  PayoutStatus,
+  type HotWalletBalanceDto,
+  type PayoutDetailDto,
+  type RetryPayoutResponseDto
+} from './types';
+
+const POLLING_STATUSES: ReadonlySet<PayoutStatus> = new Set([
+  PayoutStatus.BROADCAST,
+  PayoutStatus.REQUESTED
+]);
 
 export { payoutKeys };
 
@@ -13,9 +23,7 @@ export function usePayoutStatus(withdrawalId: string, enabled: boolean = true) {
     enabled: enabled && !!withdrawalId,
     refetchInterval: (query) => {
       const status = query.state.data?.status;
-      return status === 'BROADCAST' || status === 'REQUESTED'
-        ? PAYOUT_CONSTANTS.REFETCH_INTERVAL_MS
-        : false;
+      return status && POLLING_STATUSES.has(status) ? PAYOUT_CONSTANTS.REFETCH_INTERVAL_MS : false;
     }
   });
 }

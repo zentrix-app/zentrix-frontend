@@ -30,7 +30,9 @@
       "noSearchFound": "No search results found",
       "noTransactionsPeriod": "No transactions occurred",
       "noSearchFoundDesc": "No transactions match keyword: \"{query}\"",
-      "noTransactionsPeriodDesc": "No new transactions occurred in this time period."
+      "noTransactionsPeriodDesc": "No new transactions occurred in this time period.",
+      "loadError": "Could not load transactions",
+      "loadErrorDesc": "Please try again in a moment."
     },
     "affiliateTree": {
       "title": "Affiliate Hierarchy Tree",
@@ -67,7 +69,8 @@
       "agentF1": "Agent F1-{id}",
       "traderF2": "Trader F2-{id}",
       "saveBtn": "Save",
-      "volumeUnit": "lots"
+      "volumeUnit": "lots",
+      "loadError": "Could not load metrics. Please try again."
     },
     "referralCard": {
       "title": "Your Referral Code",

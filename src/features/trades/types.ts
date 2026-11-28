@@ -1,3 +1,5 @@
+import { ClawbackReason } from '@/config/constants';
+
 export enum TradeStatusEnum {
   SETTLED = 'settled',
   PARTIAL_CLAWBACK = 'partialClawback',
@@ -6,7 +8,7 @@ export enum TradeStatusEnum {
 export type TradeStatus = TradeStatusEnum | 'settled' | 'partialClawback' | 'fullClawback';
 export const TradeStatus = TradeStatusEnum;
 
-export type ClawbackReason = 'scalping';
+export { ClawbackReason };
 
 // self = the signed-in user; trader = the account that placed the trade
 export enum RecipientRoleEnum {

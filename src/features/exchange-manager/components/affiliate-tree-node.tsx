@@ -5,7 +5,11 @@ import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import type { TreeNode, Tier } from '../types';
+import { getNodeTier } from '../affiliate-tree';
+import type { TreeNode } from '../types';
+import { AffiliateTreeNodeStats } from './affiliate-tree-node-stats';
+import { HighlightText } from './highlight-text';
+import { TIER_STYLES } from './tier-styles';
 
 export interface AffiliateTreeNodeProps {
   node: TreeNode;
@@ -16,71 +20,20 @@ export interface AffiliateTreeNodeProps {
   childCount?: number;
   totalDescendantCount?: number;
   searchQuery?: string;
-  onToggleExpand?: (nodeId: string, e: React.MouseEvent) => void;
+  onToggleExpand?: (nodeId: string, e?: { stopPropagation: () => void }) => void;
   onSelect?: (node: TreeNode) => void;
   className?: string;
 }
 
-const tierConfig: Record<
-  Tier,
-  {
-    badgeClass: string;
-    borderClass: string;
-    bgHoverClass: string;
-    textClass: string;
-    dotClass: string;
-    accentGlow: string;
-  }
-> = {
-  F0: {
-    badgeClass: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
-    borderClass: 'border-amber-500/30 hover:border-amber-500/60',
-    bgHoverClass: 'hover:bg-amber-500/5',
-    textClass: 'text-amber-400',
-    dotClass: 'bg-amber-500',
-    accentGlow: 'shadow-amber-500/10'
-  },
-  F1: {
-    badgeClass: 'bg-primary/15 text-primary border-primary/30',
-    borderClass: 'border-primary/30 hover:border-primary/60',
-    bgHoverClass: 'hover:bg-primary/5',
-    textClass: 'text-primary',
-    dotClass: 'bg-primary',
-    accentGlow: 'shadow-primary/10'
-  },
-  F2: {
-    badgeClass: 'bg-z-primary/15 text-z-primary border-z-primary/30',
-    borderClass: 'border-z-primary/30 hover:border-z-primary/60',
-    bgHoverClass: 'hover:bg-z-primary/5',
-    textClass: 'text-z-primary',
-    dotClass: 'bg-z-primary',
-    accentGlow: 'shadow-z-primary/10'
-  }
-};
+const INDENT_PX = 20;
+const BASE_PADDING_PX = 8;
+const GUIDE_LINE_OFFSET_PX = 4;
 
-function HighlightText({ text, query }: { text: string; query?: string }) {
-  if (!query || !query.trim()) return <>{text}</>;
-  const trimmed = query.trim();
-  const lowerText = text.toLowerCase();
-  const lowerQuery = trimmed.toLowerCase();
-  const matchIndex = lowerText.indexOf(lowerQuery);
-
-  if (matchIndex === -1) return <>{text}</>;
-
-  const before = text.slice(0, matchIndex);
-  const match = text.slice(matchIndex, matchIndex + trimmed.length);
-  const after = text.slice(matchIndex + trimmed.length);
-
-  return (
-    <>
-      {before}
-      <mark className='bg-amber-400/30 text-foreground rounded-xs px-0.5 font-semibold'>
-        {match}
-      </mark>
-      {after}
-    </>
-  );
-}
+const VOLUME_FORMAT = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  maximumFractionDigits: 0
+});
 
 export const AffiliateTreeNode = memo(function AffiliateTreeNode({
   node,
@@ -95,14 +48,9 @@ export const AffiliateTreeNode = memo(function AffiliateTreeNode({
   className
 }: AffiliateTreeNodeProps) {
   const t = useTranslations('exchange.affiliateTree');
-  const tier = (node.tier || node.type || node.tierLabel || 'F1') as Tier;
-  const config = tierConfig[tier] || tierConfig.F1;
-
-  const formattedVolume = new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    maximumFractionDigits: 0
-  }).format(node.volume ?? 0);
+  const tier = getNodeTier(node);
+  const config = TIER_STYLES[tier];
+  const formattedVolume = VOLUME_FORMAT.format(node.volume ?? 0);
 
   const displayLabel = node.label || node.email || node.id;
   const hasDistinctEmail = !!node.email && node.email !== displayLabel;
@@ -120,7 +68,7 @@ export const AffiliateTreeNode = memo(function AffiliateTreeNode({
           onSelect?.(node);
         } else if (hasChildren && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
           e.preventDefault();
-          onToggleExpand?.(node.id, e as unknown as React.MouseEvent);
+          onToggleExpand?.(node.id, e);
         }
       }}
       className={cn(
@@ -135,7 +83,7 @@ export const AffiliateTreeNode = memo(function AffiliateTreeNode({
         className
       )}
       style={{
-        paddingLeft: `${Math.max(0, level) * 20 + 8}px`
+        paddingLeft: `${Math.max(0, level) * INDENT_PX + BASE_PADDING_PX}px`
       }}
     >
       {/* Indentation guide line for deep levels */}
@@ -143,7 +91,7 @@ export const AffiliateTreeNode = memo(function AffiliateTreeNode({
         <span
           aria-hidden='true'
           className='absolute left-0 top-1/2 -translate-y-1/2 h-full border-l border-border/40 pointer-events-none'
-          style={{ left: `${level * 20 - 4}px` }}
+          style={{ left: `${level * INDENT_PX - GUIDE_LINE_OFFSET_PX}px` }}
         />
       )}
 
@@ -222,35 +170,14 @@ export const AffiliateTreeNode = memo(function AffiliateTreeNode({
         )}
       </div>
 
-      {/* Stats Chips (Volume & Child Count) */}
-      <div className='flex items-center gap-1.5 shrink-0 ml-auto text-xs'>
-        {/* Child count chip */}
-        {hasChildren && childCount > 0 && (
-          <Badge
-            variant='secondary'
-            className={cn(
-              'text-[10px] px-1.5 py-0 h-5 font-semibold border hidden sm:inline-flex',
-              config.badgeClass
-            )}
-          >
-            {childCount} {tier === 'F0' ? 'F1' : 'F2'}
-          </Badge>
-        )}
-
-        {/* Volume Chip */}
-        {node.volume !== undefined && node.volume !== null && (
-          <span className='inline-flex items-center text-[11px] font-medium text-muted-foreground bg-muted/40 px-2 py-0.5 rounded-md border border-border/40 whitespace-nowrap'>
-            {formattedVolume}
-          </span>
-        )}
-
-        {/* Rebate rate chip if available */}
-        {node.rebateRate !== undefined && node.rebateRate > 0 && (
-          <span className='hidden md:inline-flex text-[10px] text-muted-foreground/80 bg-muted/30 px-1.5 py-0.5 rounded border border-border/30'>
-            {node.rebateRate}%
-          </span>
-        )}
-      </div>
+      <AffiliateTreeNodeStats
+        node={node}
+        tier={tier}
+        hasChildren={hasChildren}
+        childCount={childCount}
+        badgeClass={config.badgeClass}
+        formattedVolume={formattedVolume}
+      />
     </div>
   );
 });

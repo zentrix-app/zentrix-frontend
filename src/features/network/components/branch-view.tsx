@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 import { MotionSwap } from '@/components/zentrix/motion';
 import { ZCard, ZCardBody, ZGrid, zSpan } from '@/components/zentrix/primitives';
 import { useAppUser } from '@/lib/auth';
-import { ACTIVE_TENANT } from '@/config/tenant';
 import type { ViewPersona } from '@/lib/view-persona';
 import { cn } from '@/lib/utils';
 import type { BranchOverview, R2HistoryEntry } from '../types';
@@ -18,7 +17,8 @@ import { R1History } from './r1-history';
 import { R2DealPanel } from './r2-deal-panel';
 
 interface BranchViewProps {
-  data?: BranchOverview;
+  // Server-loaded snapshot; the client query only refreshes it
+  data: BranchOverview;
   persona?: ViewPersona;
 }
 
@@ -35,21 +35,11 @@ export function BranchView({ data: initialData, persona: _persona = 'f1' }: Bran
   const t = useTranslations('network.branch');
   const { user } = useAppUser();
 
-  const tenantId = user?.tenantId || ACTIVE_TENANT.id;
-  const tenantUserId = user?.tenantUserId || '';
+  const tenantId = user?.tenantId;
+  const tenantUserId = user?.tenantUserId;
 
   const { data: remoteData } = useBranchOverview(tenantId, tenantUserId);
-  const data = remoteData ||
-    initialData || {
-      stats: { traders: 0, activeTraders: 0, monthLots: 0, branchReceived: 0, youKeep: 0 },
-      root: { initials: 'TL', code: '', lots: 0, branchReceived: 0, youKeep: 0 },
-      traders: [],
-      r2: 40,
-      draftR2: 40,
-      r2Presets: [30, 35, 40, 45, 50],
-      history: [{ rate: 40, from: '2026-10-01', to: null }],
-      referral: { code: '', linkedThisMonth: 0 }
-    };
+  const data = remoteData ?? initialData;
 
   const [r2, setR2] = React.useState(data.r2);
   const [history, setHistory] = React.useState(data.history);
@@ -78,6 +68,7 @@ export function BranchView({ data: initialData, persona: _persona = 'f1' }: Bran
 
   // Rejections propagate to R2DealPanel, which shows the failure toast
   async function handleSaveR2(rate: number): Promise<void> {
+    if (!tenantId || !tenantUserId) throw new Error('Missing tenant scope');
     await setR2Mutation.mutateAsync({
       tenantId,
       f1TenantUserId: tenantUserId,

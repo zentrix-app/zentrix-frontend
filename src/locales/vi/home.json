@@ -32,7 +32,8 @@
       "tooltipDate": "{weekday}, {date}",
       "tooltipDelta": "{delta} so với {date}",
       "today": "Hôm nay",
-      "chartHint": "Biểu đồ hoa hồng theo ngày. Rê chuột hoặc dùng phím mũi tên để xem từng ngày"
+      "chartHint": "Biểu đồ hoa hồng theo ngày. Rê chuột hoặc dùng phím mũi tên để xem từng ngày",
+      "empty": "Chưa có dữ liệu hoa hồng trong kỳ"
     },
     "wallet": {
       "title": "Ví",
@@ -88,7 +89,8 @@
       "colR1": "R1",
       "colLot": "Lot",
       "colContribution": "Tỷ lệ",
-      "colKeep": "Bạn giữ"
+      "colKeep": "Bạn giữ",
+      "noDeal": "chưa có giao kèo"
     },
     "activity": {
       "title": "Hoạt động",
@@ -124,7 +126,8 @@
         "barAria": "Bạn giữ {you}, trader nhận {traders}",
         "you": "Bạn: {pct}",
         "traders": "Trader ({count}): {pct}",
-        "note": "Nhánh nhận <b>{total} {currency}</b> · R2 <b>{r2}</b> — <link>Cấu hình</link>"
+        "note": "Nhánh nhận <b>{total} {currency}</b> · R2 <b>{r2}</b> — <link>Cấu hình</link>",
+        "noDeal": "chưa có giao kèo"
       },
       "topTraders": {
         "title": "Top trader",

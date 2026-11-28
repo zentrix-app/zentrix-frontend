@@ -12,10 +12,10 @@ import {
   mapRefundReason,
   mapWithdrawRequestError
 } from '@/features/wallet-center/withdraw-errors';
-import { toWithdrawalRecord } from '@/features/wallet-center/withdraw-logic';
+import { toWithdrawalRecord } from '@/features/wallet-center/mappers';
 import {
-  WithdrawalDtoStatusEnum,
-  WithdrawalRefundReasonEnum,
+  WithdrawalDtoStatus,
+  WithdrawalRefundReason,
   type WithdrawalRecordDto
 } from '@/features/wallet-center/types';
 
@@ -94,13 +94,13 @@ describe('Backend withdrawal messages', () => {
   });
 
   it('maps the daily payout limit refund reason', () => {
-    expect(mapRefundReason(DAILY_LIMIT_REASON)).toBe(WithdrawalRefundReasonEnum.DAILY_LIMIT);
+    expect(mapRefundReason(DAILY_LIMIT_REASON)).toBe(WithdrawalRefundReason.DAILY_LIMIT);
     expect(mapRefundReason('gas spike')).toBeNull();
     expect(mapRefundReason(undefined)).toBeNull();
   });
 
   it('history rows carry the refund reason only for failed withdrawals', () => {
-    const dto = (status: WithdrawalDtoStatusEnum): WithdrawalRecordDto => ({
+    const dto = (status: WithdrawalDtoStatus): WithdrawalRecordDto => ({
       id: 'wd-1',
       tenantId: 't',
       userId: 'u',
@@ -113,11 +113,9 @@ describe('Backend withdrawal messages', () => {
       failureReason: DAILY_LIMIT_REASON,
       createdAt: '2026-11-01T00:00:00Z'
     });
-    expect(toWithdrawalRecord(dto(WithdrawalDtoStatusEnum.FAILED), 0).refundReason).toBe(
-      WithdrawalRefundReasonEnum.DAILY_LIMIT
+    expect(toWithdrawalRecord(dto(WithdrawalDtoStatus.FAILED), 0).refundReason).toBe(
+      WithdrawalRefundReason.DAILY_LIMIT
     );
-    expect(
-      toWithdrawalRecord(dto(WithdrawalDtoStatusEnum.PENDING), 0).refundReason
-    ).toBeUndefined();
+    expect(toWithdrawalRecord(dto(WithdrawalDtoStatus.PENDING), 0).refundReason).toBeUndefined();
   });
 });

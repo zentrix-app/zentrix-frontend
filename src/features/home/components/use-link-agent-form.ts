@@ -1,0 +1,58 @@
+'use client';
+
+import * as React from 'react';
+import { useTranslations } from 'next-intl';
+import { toast } from 'sonner';
+
+import { useAppForm } from '@/components/ui/tanstack-form';
+import { useLinkReferral } from '@/features/network/queries';
+import { useAppAuth } from '@/lib/auth';
+import {
+  LinkReferralErrorEnum,
+  mapLinkReferralError,
+  normalizeReferralCode
+} from '../link-referral';
+
+/** Referral-code form state: TanStack form, link mutation and the inline error. */
+export function useLinkAgentForm() {
+  const t = useTranslations('home.link');
+  const { user, refreshUser } = useAppAuth();
+  const linkMutation = useLinkReferral();
+  const [error, setError] = React.useState<LinkReferralErrorEnum | null>(null);
+
+  async function linkCode(code: string): Promise<void> {
+    // Never link with fallback ids: wait for the signed-in user's tenant claims
+    if (!user?.tenantId || !user?.tenantUserId) return setError(LinkReferralErrorEnum.GENERIC);
+    try {
+      await linkMutation.mutateAsync({
+        tenantId: user.tenantId,
+        tenantUserId: user.tenantUserId,
+        referralCode: code
+      });
+    } catch (err: unknown) {
+      setError(mapLinkReferralError(err));
+      return;
+    }
+    toast.success(t('success', { code }), { description: t('successDesc') });
+    form.reset();
+    await refreshUser?.();
+    window.location.reload();
+  }
+
+  const form = useAppForm({
+    defaultValues: { referralCode: '' },
+    onSubmit: async ({ value }) => {
+      const code = normalizeReferralCode(value.referralCode);
+      if (!code) return setError(LinkReferralErrorEnum.EMPTY);
+      setError(null);
+      await linkCode(code);
+    }
+  });
+
+  return {
+    form,
+    error,
+    clearError: () => setError(null),
+    isPending: linkMutation.isPending
+  };
+}

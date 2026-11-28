@@ -12,10 +12,16 @@ import type {
 
 export { walletKeys };
 
+// Queries are disabled until both ids are known, so this only guards direct calls
+function requireIds(tenantId?: string, userId?: string): [string, string] {
+  if (!tenantId || !userId) throw new Error('Signed-in tenant ids are required');
+  return [tenantId, userId];
+}
+
 export function useWalletBalances(tenantId?: string, userId?: string) {
   return useQuery<WalletBalanceDto>({
     queryKey: walletKeys.balances(tenantId, userId),
-    queryFn: ({ signal }) => walletService.getBalances(tenantId, userId, { signal }),
+    queryFn: ({ signal }) => walletService.getBalances(...requireIds(tenantId, userId), { signal }),
     // Wait for the signed-in user's ids instead of calling with blanks
     enabled: Boolean(tenantId && userId)
   });
@@ -24,7 +30,8 @@ export function useWalletBalances(tenantId?: string, userId?: string) {
 export function usePayoutWallets(tenantId?: string, userId?: string) {
   return useQuery<PayoutWalletDto[]>({
     queryKey: walletKeys.wallets(tenantId, userId),
-    queryFn: ({ signal }) => walletService.getPayoutWallets(tenantId, userId, { signal }),
+    queryFn: ({ signal }) =>
+      walletService.getPayoutWallets(...requireIds(tenantId, userId), { signal }),
     enabled: Boolean(tenantId && userId)
   });
 }
@@ -32,7 +39,8 @@ export function usePayoutWallets(tenantId?: string, userId?: string) {
 export function useWithdrawalsHistory(tenantId?: string, userId?: string) {
   return useQuery<WithdrawalRecordDto[]>({
     queryKey: walletKeys.withdrawals(tenantId, userId),
-    queryFn: ({ signal }) => walletService.getWithdrawals(tenantId, userId, { signal }),
+    queryFn: ({ signal }) =>
+      walletService.getWithdrawals(...requireIds(tenantId, userId), { signal }),
     enabled: Boolean(tenantId && userId)
   });
 }

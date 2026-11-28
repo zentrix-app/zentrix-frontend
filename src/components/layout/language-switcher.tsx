@@ -9,11 +9,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
-import { COOKIE_NAME, localeLabels, locales, Locale } from '@/i18n/config';
+import { COOKIE_NAME, localeLabels, locales, resolveLocale, type Locale } from '@/i18n/config';
 import { Icons } from '@/components/icons';
 
 export function LanguageSwitcher() {
-  const currentLocale = useLocale() as Locale;
+  const currentLocale = resolveLocale(useLocale());
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 

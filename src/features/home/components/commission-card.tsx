@@ -6,7 +6,14 @@ import { ZCard, ZCardBody, ZDot, ZPill, zText } from '@/components/zentrix/primi
 import { formatAmount, formatPercent, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import type { CommissionSummary } from '../types';
-import { CommissionChart, type CommissionChartKind } from './commission-chart';
+import dynamic from 'next/dynamic';
+import { Skeleton } from '@/components/ui/skeleton';
+import type { CommissionChartKind } from './commission-chart';
+
+const CommissionChart = dynamic(
+  () => import('./commission-chart').then((mod) => mod.CommissionChart),
+  { loading: () => <Skeleton className='mt-5 h-[236px] w-full' /> }
+);
 
 interface CommissionCardProps {
   data: CommissionSummary;

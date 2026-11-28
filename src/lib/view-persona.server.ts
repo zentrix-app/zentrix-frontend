@@ -2,7 +2,7 @@ import { cookies } from 'next/headers';
 import { AUTH_COOKIES } from '@/lib/auth/constants';
 import { decodeTokenClaims, isTokenExpired, tierFromClaims } from '@/lib/auth/jwt';
 import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
-import { ViewPersona, PersonaTier } from './view-persona';
+import { ViewPersona, PersonaTier, parsePersonaTier } from './view-persona';
 import { ReferralStatus, type AuthUser } from '@/lib/auth/types';
 
 const KNOWN_REFERRAL_STATUSES = new Set<string>([ReferralStatus.LINKED, ReferralStatus.UNLINKED]);
@@ -93,5 +93,5 @@ export async function getViewPersona(): Promise<ViewPersona> {
 
 export async function getServerUserTier(): Promise<PersonaTier> {
   const user = await getServerAuthUser();
-  return (user?.tier as PersonaTier) || 'F0';
+  return parsePersonaTier(user?.tier) ?? PersonaTier.F0;
 }

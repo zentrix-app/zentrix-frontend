@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 
 import { ZCard, ZCardBody, ZCardHeader, ZPill } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
+import { TradingAccountStatus } from '../enums';
 import type { TradingAccount } from '../types';
 
 interface TradingAccountsCardProps {
@@ -21,7 +22,7 @@ export function TradingAccountsCard({ accounts }: TradingAccountsCardProps) {
         {accounts.length === 0 && <p className='text-z-muted m-0 text-[12px]'>{t('empty')}</p>}
         <ul className='m-0 list-none p-0'>
           {accounts.map((account) => {
-            const archived = account.status === 'archived';
+            const archived = account.status === TradingAccountStatus.ARCHIVED;
             return (
               <li
                 key={account.id}

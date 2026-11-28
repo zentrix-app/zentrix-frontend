@@ -1,8 +1,8 @@
 import { describe, expect, it, mock, beforeEach, afterEach } from 'bun:test';
-import { walletService, WalletService } from '@/lib/services/wallet.service';
+import { walletService, WalletService } from '@/features/wallet-center/service';
 import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
 import { GET as walletGet } from '@/app/api/wallet/[...path]/route';
-import { PayoutWalletStatus } from '@/features/wallet-center/types';
+import { PayoutWalletStatus, WithdrawalDtoStatus } from '@/features/wallet-center/types';
 
 interface CapturedCall {
   url: string;
@@ -178,14 +178,14 @@ describe('WalletService & BFF Gateway', () => {
       tenantId: 't-1',
       tenantUserId: 'tu-1',
       userWalletId: 'pw-001',
-      otpCode: '123456'
+      otpCode: '482913'
     });
     expect(calls[0].url).toEndWith('/api/wallet/payout-wallets/verify-otp');
     expect(calls[0].body).toEqual({
       tenant_id: 't-1',
       tenant_user_id: 'tu-1',
       user_wallet_id: 'pw-001',
-      otp_code: '123456'
+      otp_code: '482913'
     });
     expect(wallet.verified).toBe(true);
   });
@@ -231,13 +231,18 @@ describe('WalletService & BFF Gateway', () => {
       idempotency_key: 'wd-fixed-key',
       wallet_address: ADDRESS
     });
-    expect(response.status).toBe('PENDING');
+    expect(response.status).toBe(WithdrawalDtoStatus.PENDING);
     expect(response.amount).toBe(500);
   });
 
   it('createWithdrawal refuses to send without an idempotency key', async () => {
     await expect(
-      walletService.createWithdrawal({ amount: 500, idempotencyKey: '' })
+      walletService.createWithdrawal({
+        tenantId: 't-1',
+        tenantUserId: 'tu-1',
+        amount: 500,
+        idempotencyKey: ''
+      })
     ).rejects.toThrow('idempotencyKey');
     expect(calls).toHaveLength(0);
   });

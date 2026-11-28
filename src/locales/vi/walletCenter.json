@@ -103,6 +103,13 @@
         "dailyLimit": "Đã chạm hạn mức chi trả trong ngày, tiền đã hoàn. Vui lòng thử lại sau 00:00 UTC."
       }
     },
+    "activityHub": {
+      "ariaLabel": "Lịch sử tài chính",
+      "tabs": {
+        "withdrawals": "Lịch sử rút tiền",
+        "ledger": "Biến động số dư"
+      }
+    },
     "negative": {
       "title": "Số dư khả dụng đang âm {balance} USD",
       "body": "<link>Lệnh #{ticket}</link> bị sàn thu hồi {amount} USD (<mono>{reference}</mono>). Hoàn phí mới sẽ bù {deficit} USD trước, sau đó mới rút được.",

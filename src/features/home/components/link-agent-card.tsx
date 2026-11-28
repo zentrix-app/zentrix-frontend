@@ -1,67 +1,14 @@
 'use client';
 
-import * as React from 'react';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
 
-import { Icons } from '@/components/icons';
-import {
-  ZButton,
-  ZCard,
-  ZCardBody,
-  ZCardHeader,
-  ZPill,
-  zFieldClass,
-  zText
-} from '@/components/zentrix/primitives';
-import { cn } from '@/lib/utils';
-import { useAppForm } from '@/components/ui/tanstack-form';
-import { useLinkReferral } from '@/features/network/queries';
-import { useAppAuth } from '@/lib/auth';
-import {
-  LINK_ERROR_KEY,
-  LinkReferralErrorEnum,
-  mapLinkReferralError,
-  normalizeReferralCode
-} from '../link-referral';
+import { ZCard, ZCardBody, ZCardHeader, ZPill } from '@/components/zentrix/primitives';
+import { LinkAgentForm } from './link-agent-form';
 
 const RULES = ['rule1', 'rule2', 'rule3'] as const;
 
 export function LinkAgentCard() {
   const t = useTranslations('home.link');
-  const { user, refreshUser } = useAppAuth();
-  const linkMutation = useLinkReferral();
-  const [error, setError] = React.useState<LinkReferralErrorEnum | null>(null);
-  const inputId = React.useId();
-  const hintId = `${inputId}-hint`;
-  const errorId = `${inputId}-error`;
-
-  const form = useAppForm({
-    defaultValues: {
-      referralCode: ''
-    },
-    onSubmit: async ({ value }) => {
-      const code = normalizeReferralCode(value.referralCode);
-      if (!code) return setError(LinkReferralErrorEnum.EMPTY);
-      // Never link with fallback ids: wait for the signed-in user's tenant claims
-      if (!user?.tenantId || !user?.tenantUserId) return setError(LinkReferralErrorEnum.GENERIC);
-      setError(null);
-      try {
-        await linkMutation.mutateAsync({
-          tenantId: user.tenantId,
-          tenantUserId: user.tenantUserId,
-          referralCode: code
-        });
-      } catch (err) {
-        setError(mapLinkReferralError(err));
-        return;
-      }
-      toast.success(t('success', { code }), { description: t('successDesc') });
-      form.reset();
-      await refreshUser?.();
-      window.location.reload();
-    }
-  });
 
   return (
     <ZCard id='link-agent' span={8} tint aria-label={t('title')} className='scroll-mt-24'>
@@ -75,68 +22,7 @@ export function LinkAgentCard() {
       />
       <ZCardBody className='gap-5'>
         <p className='text-z-text2 m-0 text-[13px]'>{t('description')}</p>
-        <form
-          noValidate
-          onSubmit={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            form.handleSubmit();
-          }}
-        >
-          <label htmlFor={inputId} className={zText.label}>
-            {t('label')}
-          </label>
-          <div className='flex gap-2.5 max-[520px]:flex-col'>
-            <form.AppField name='referralCode'>
-              {(field) => (
-                <input
-                  id={inputId}
-                  name='referralCode'
-                  value={field.state.value}
-                  onChange={(e) => {
-                    field.handleChange(e.target.value);
-                    if (error) setError(null);
-                  }}
-                  onBlur={field.handleBlur}
-                  placeholder={t('placeholder')}
-                  autoComplete='off'
-                  autoCapitalize='characters'
-                  spellCheck={false}
-                  maxLength={32}
-                  aria-invalid={error ? true : undefined}
-                  aria-describedby={error ? `${errorId} ${hintId}` : hintId}
-                  className={cn(
-                    zFieldClass,
-                    'h-12 flex-1 font-mono text-[16px] tracking-[0.06em] uppercase placeholder:tracking-normal placeholder:normal-case',
-                    error && 'border-z-down'
-                  )}
-                />
-              )}
-            </form.AppField>
-            <ZButton
-              type='submit'
-              variant='primary'
-              size='lg'
-              className='px-6'
-              disabled={linkMutation.isPending}
-            >
-              {linkMutation.isPending ? (
-                <Icons.spinner className='size-4 animate-spin' />
-              ) : (
-                <Icons.zLink size={16} />
-              )}
-              {t('submit')}
-            </ZButton>
-          </div>
-          {error && (
-            <div id={errorId} role='alert' className='text-z-down-text mt-2 text-[12px]'>
-              {t(LINK_ERROR_KEY[error])}
-            </div>
-          )}
-          <div id={hintId} className='text-z-muted mt-2 text-[12px]'>
-            {t('hint')}
-          </div>
-        </form>
+        <LinkAgentForm />
         <ol className='m-0 list-none p-0' aria-label={t('rulesAria')}>
           {RULES.map((rule, i) => (
             <li

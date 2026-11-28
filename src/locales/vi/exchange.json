@@ -30,7 +30,9 @@
       "noSearchFound": "Không tìm thấy kết quả tìm kiếm",
       "noTransactionsPeriod": "Không có giao dịch nào phát sinh",
       "noSearchFoundDesc": "Không có giao dịch nào khớp với từ khóa: \"{query}\"",
-      "noTransactionsPeriodDesc": "Chưa phát sinh giao dịch mới trong khoảng thời gian này."
+      "noTransactionsPeriodDesc": "Chưa phát sinh giao dịch mới trong khoảng thời gian này.",
+      "loadError": "Không tải được giao dịch",
+      "loadErrorDesc": "Vui lòng thử lại sau ít phút."
     },
     "affiliateTree": {
       "title": "Cây Phân Cấp Đại Lý",
@@ -67,7 +69,8 @@
       "agentF1": "Đại lý F1-{id}",
       "traderF2": "Trader F2-{id}",
       "saveBtn": "Lưu",
-      "volumeUnit": "lot"
+      "volumeUnit": "lot",
+      "loadError": "Không tải được số liệu. Vui lòng thử lại."
     },
     "referralCard": {
       "title": "Mã Giới Thiệu Của Bạn",

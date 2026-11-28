@@ -65,7 +65,7 @@ export function TopAgentsTable({ agents }: TopAgentsTableProps) {
                     </Link>
                   </ZTd>
                   <ZTd align='right' className='text-z-text2'>
-                    {formatPercent(agent.r1Rate)}
+                    {agent.r1Rate === null ? t('noDeal') : formatPercent(agent.r1Rate)}
                   </ZTd>
                   <ZTd align='right'>{formatAmount(agent.lots)}</ZTd>
                   <ZTd className='w-[28%]'>

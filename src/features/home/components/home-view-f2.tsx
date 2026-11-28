@@ -11,6 +11,7 @@ import type { ViewPersona } from '@/lib/view-persona';
 import { ReferralStatus } from '@/lib/auth/types';
 import { useHomeViewer } from '../hooks';
 import { useHomeOverviewF2 } from '../queries';
+import { TradingAccountStatus } from '../enums';
 import { AgentCard } from './agent-card';
 import { CommissionCard } from './commission-card';
 import { HomeErrorState } from './home-error-state';
@@ -37,7 +38,9 @@ export function HomeViewF2({ persona: _persona = 'f2' }: HomeViewF2Props) {
 
   const { greeting, stats, rebate } = data;
   const hasSplitTotals = rebate.received !== undefined && rebate.clawedBack !== undefined;
-  const activeAccounts = data.accounts.filter((a) => a.status === 'active').length;
+  const activeAccounts = data.accounts.filter(
+    (a) => a.status === TradingAccountStatus.ACTIVE
+  ).length;
 
   return (
     <PageContainer

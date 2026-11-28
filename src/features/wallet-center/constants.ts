@@ -25,3 +25,16 @@ export const WALLET_STORAGE_KEYS = {
 
 // Business rule (user-spec §6): success after 15 BSC block confirmations
 export const REQUIRED_BLOCK_CONFIRMATIONS = 15;
+
+export const DEFAULT_CURRENCY = 'USD';
+export const WALLET_DISPLAY_LOCALE = 'vi-VN';
+
+export const WITHDRAW_MESSAGES = {
+  WALLET_REQUIRED: 'Vui lòng thiết lập ví nhận tiền trước khi rút',
+  CREATE_FAILED: 'Lỗi khi tạo yêu cầu rút tiền',
+  SUBMITTING: 'Đang gửi yêu cầu...',
+  WALLET_UPDATED: 'Đã cập nhật ví nhận tiền'
+} as const;
+
+export const DEFAULT_MASKED_EMAIL = 'u•••r@zentrix.io';
+export const FALLBACK_USER_EMAIL = 'user@zentrix.io';

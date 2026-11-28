@@ -10,7 +10,7 @@ import NextTopLoader from 'nextjs-toploader';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
-import { COOKIE_NAME, defaultLocale, Locale, locales } from '@/i18n/config';
+import { COOKIE_NAME, resolveLocale } from '@/i18n/config';
 import '../styles/globals.css';
 
 export const metadata: Metadata = {
@@ -57,8 +57,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const primaryColor = sanitizeCssColor(currentTenant.theme?.primaryColor);
   const primaryForeground = sanitizeCssColor(currentTenant.theme?.primaryForeground);
 
-  const localeCookie = cookieStore.get(COOKIE_NAME)?.value as Locale | undefined;
-  const locale = localeCookie && locales.includes(localeCookie) ? localeCookie : defaultLocale;
+  const locale = resolveLocale(cookieStore.get(COOKIE_NAME)?.value);
   const messages = await getMessages();
 
   return (

@@ -62,7 +62,7 @@ export function F1SplitCard({ data }: F1SplitCardProps) {
             {t.rich('note', {
               total: formatAmount(data.total),
               currency: data.currency,
-              r2: formatPercent(data.r2Rate),
+              r2: data.r2Rate === null ? t('noDeal') : formatPercent(data.r2Rate),
               b: (chunks) => <b className='num'>{chunks}</b>,
               link: (chunks) => (
                 <Link href={ROUTES.DASHBOARD.NETWORK} className={zText.link}>
