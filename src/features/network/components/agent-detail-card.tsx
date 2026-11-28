@@ -10,7 +10,7 @@ import { R1History } from './r1-history';
 interface AgentDetailCardProps {
   agent: F1Agent;
   presets: number[];
-  onSaveR1: (agentId: string, rate: number) => void;
+  onSaveR1: (agentId: string, rate: number) => Promise<void>;
 }
 
 interface StatTileProps {

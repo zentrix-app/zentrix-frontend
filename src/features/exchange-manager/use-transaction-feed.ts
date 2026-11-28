@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { DEFAULT_QUERY_PERIOD, TRANSACTION_SIMULATION } from './constants';
+import {
+  DEFAULT_QUERY_PERIOD,
+  TRANSACTION_SIMULATION,
+  TRANSACTION_SIMULATOR_ENABLED
+} from './constants';
 import { useExchangeParams } from './hooks';
 import { useBrokerTransactions } from './queries';
 import { useExchangeRealtimeStore } from './store';
@@ -12,20 +16,22 @@ export function useTransactionFeed(selectedExchangeId: string, selectedNodeId?: 
   const [params, setParams] = useExchangeParams();
   const period = params.period || DEFAULT_QUERY_PERIOD;
   const searchQuery = params.search || '';
+  const page = params.page || 1;
 
   const realtimeTransactions = useExchangeRealtimeStore((state) => state.realtimeTransactions);
   const addTransaction = useExchangeRealtimeStore((state) => state.addTransaction);
   const [isSimulating, setIsSimulating] = useState(false);
 
-  const { data, isLoading } = useBrokerTransactions(
+  const { data, isLoading, isError } = useBrokerTransactions(
     selectedExchangeId || null,
     selectedNodeId,
     period,
-    searchQuery
+    searchQuery,
+    page
   );
 
   useEffect(() => {
-    if (!isSimulating) return;
+    if (!TRANSACTION_SIMULATOR_ENABLED || !isSimulating) return;
     const interval = setInterval(
       () => addTransaction(createSimulatedTransaction(selectedNodeId)),
       TRANSACTION_SIMULATION.INTERVAL_MS
@@ -48,6 +54,7 @@ export function useTransactionFeed(selectedExchangeId: string, selectedNodeId?: 
     searchQuery,
     transactions,
     isLoading,
+    isError,
     isSimulating,
     toggleSimulation: () => setIsSimulating((prev) => !prev),
     setPeriod: (next: Period) => setParams({ period: next }),

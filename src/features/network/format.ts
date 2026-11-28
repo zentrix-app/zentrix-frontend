@@ -22,11 +22,15 @@ export function formatShareDelta(value: number): string {
   return abs;
 }
 
-// Parses the R1 input; null when not a valid 0–100 percentage
+// At most two decimals (user-spec §3, §7); more is rejected, not rounded
+const RATE_INPUT = /^\s*\d+([.,]\d{1,2})?\s*$/;
+
+// Parses an R1/R2 input; null when not a valid 0–100 percentage
 export function parseRate(input: string): number | null {
+  if (!RATE_INPUT.test(input)) return null;
   const value = Number(input.trim().replace(',', '.'));
-  if (input.trim() === '' || !Number.isFinite(value) || value < 0 || value > 100) return null;
-  return Math.round(value * 100) / 100;
+  if (!Number.isFinite(value) || value < 0 || value > 100) return null;
+  return value;
 }
 
 // Deal rate with up to two decimals: 40% / 72.5% / 33.25%

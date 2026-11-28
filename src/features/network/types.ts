@@ -89,7 +89,8 @@ export interface F1Agent {
   branchPaid: number;
   agentReceived: number;
   youKeep: number;
-  r2: number;
+  // Active R2 share in percent; null when no deal is set yet
+  r2: number | null;
   traderCount: number;
   traders: NetworkTrader[];
   history: R1HistoryEntry[];
@@ -151,8 +152,8 @@ export interface BranchOverview {
   stats: BranchStats;
   root: BranchRoot;
   traders: BranchTrader[];
-  // Active R2 share in percent, common to every F2
-  r2: number;
+  // Active R2 share in percent, common to every F2; null when no deal is set yet
+  r2: number | null;
   // Rate pre-filled in the R2 editor, if any
   draftR2: number | null;
   r2Presets: number[];

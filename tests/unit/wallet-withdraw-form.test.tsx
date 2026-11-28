@@ -17,7 +17,7 @@ const { WithdrawAmountField } =
   await import('@/features/wallet-center/components/withdraw-amount-field');
 const { WithdrawLock } = await import('@/features/wallet-center');
 
-const CONFIG = { minAmount: 10, networkFee: 0.2 };
+const CONFIG = { minAmount: 10, maxAmount: 5000, networkFee: 0.2 };
 const WALLET = { id: 'pw-1', address: `0x${'ab'.repeat(20)}`, verified: true };
 
 interface RenderOptions {
@@ -62,7 +62,7 @@ describe('WithdrawForm validation and submit state', () => {
   });
 
   it('shows the min error when amount is below the minimum', () => {
-    const html = renderForm({ config: { minAmount: 2000, networkFee: 0.2 } });
+    const html = renderForm({ config: { minAmount: 2000, maxAmount: 5000, networkFee: 0.2 } });
     expect(html).toContain('walletCenter.form.errorMin{&quot;min&quot;:&quot;2,000&quot;}');
   });
 

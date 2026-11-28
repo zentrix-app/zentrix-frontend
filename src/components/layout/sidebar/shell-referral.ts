@@ -1,55 +1,40 @@
 import * as React from 'react';
-import type { AuthUser } from '@/lib/auth/types';
-import type { PersonaTier, ViewPersona } from '@/lib/view-persona';
+import { ReferralStatus, UserTier, type AuthUser } from '@/lib/auth/types';
 
 export type ShellReferral =
   | { kind: 'own'; code: string; audience: 'f1' | 'f2' }
   | { kind: 'linked'; code: string; since: string }
-  | { kind: 'unlinked' };
+  | { kind: 'unlinked' }
+  // Real code/status not known yet: render nothing rather than a placeholder code
+  | { kind: 'none' };
 
-const OWN_REFERRAL_DEFAULTS = new Map<string, { code: string; audience: 'f1' | 'f2' }>([
-  ['F0', { code: 'ZENTRIX', audience: 'f1' }],
-  ['F1', { code: 'AGENT', audience: 'f2' }]
-]);
+const NO_REFERRAL: ShellReferral = { kind: 'none' };
 const DATE_PREFIX_LENGTH = 10;
+const ACTIVE_SINCE_FALLBACK = 'Active';
+// IB tiers own a code; the audience is who they invite with it
+const OWN_REFERRAL_AUDIENCE = new Map<string, 'f1' | 'f2'>([
+  [UserTier.F0, 'f1'],
+  [UserTier.F1, 'f2']
+]);
 
-export function resolveReferral(
-  tier: PersonaTier,
-  persona: ViewPersona,
-  user?: AuthUser | null,
-  initialUser?: AuthUser | null
-): ShellReferral {
-  const ownDefaults = OWN_REFERRAL_DEFAULTS.get(tier);
-  if (ownDefaults) {
-    return {
-      kind: 'own',
-      code: user?.referralCode || ownDefaults.code,
-      audience: ownDefaults.audience
-    };
+// Only real auth-svc /me data is shown; missing code or unknown status renders nothing
+export function resolveReferral(user: AuthUser | null): ShellReferral {
+  if (!user) return NO_REFERRAL;
+  const audience = OWN_REFERRAL_AUDIENCE.get(user.tier);
+  if (audience) {
+    return user.referralCode ? { kind: 'own', code: user.referralCode, audience } : NO_REFERRAL;
   }
-  const isLinked = user?.referralStatus === 'linked' || persona === 'f2';
-  const code = user?.referralCode || initialUser?.referralCode;
-  if (isLinked && code) {
+  if (user.referralStatus === ReferralStatus.UNLINKED) return { kind: 'unlinked' };
+  if (user.referralStatus === ReferralStatus.LINKED && user.referralCode) {
     return {
       kind: 'linked',
-      code,
-      since:
-        user?.createdAt?.slice(0, DATE_PREFIX_LENGTH) ||
-        initialUser?.createdAt?.slice(0, DATE_PREFIX_LENGTH) ||
-        'Active'
+      code: user.referralCode,
+      since: user.createdAt?.slice(0, DATE_PREFIX_LENGTH) || ACTIVE_SINCE_FALLBACK
     };
   }
-  return { kind: 'unlinked' };
+  return NO_REFERRAL;
 }
 
-export function useShellReferral(
-  tier: PersonaTier,
-  persona: ViewPersona,
-  user?: AuthUser | null,
-  initialUser?: AuthUser | null
-): ShellReferral {
-  return React.useMemo(
-    () => resolveReferral(tier, persona, user, initialUser),
-    [tier, user, initialUser, persona]
-  );
+export function useShellReferral(user: AuthUser | null): ShellReferral {
+  return React.useMemo(() => resolveReferral(user), [user]);
 }

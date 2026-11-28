@@ -12,6 +12,8 @@ interface WithdrawAmountFieldProps {
   raw: string;
   error: string | null;
   locked: boolean;
+  // Per-request limit note under the field
+  hint?: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onBlur: () => void;
   onPreset: (percent: number) => void;
@@ -22,12 +24,19 @@ export function WithdrawAmountField({
   raw,
   error,
   locked,
+  hint,
   onChange,
   onBlur,
   onPreset,
   onMax
 }: WithdrawAmountFieldProps) {
   const t = useTranslations('walletCenter.form');
+  const hintId = hint ? 'withdraw-amount-limit' : undefined;
+  const describedBy = error
+    ? ['withdraw-amount-error', hintId].filter(Boolean).join(' ')
+    : locked
+      ? 'withdraw-lock'
+      : hintId;
 
   return (
     <div>
@@ -48,7 +57,7 @@ export function WithdrawAmountField({
           inputMode='decimal'
           autoComplete='off'
           aria-invalid={error ? true : undefined}
-          aria-describedby={error ? 'withdraw-amount-error' : locked ? 'withdraw-lock' : undefined}
+          aria-describedby={describedBy}
           onChange={onChange}
           onBlur={onBlur}
         />
@@ -75,6 +84,11 @@ export function WithdrawAmountField({
       {error && (
         <div id='withdraw-amount-error' role='alert' className='text-z-down-text mt-2 text-[12px]'>
           {error}
+        </div>
+      )}
+      {hint && (
+        <div id={hintId} className='text-z-muted mt-2 text-[12px]'>
+          {hint}
         </div>
       )}
     </div>

@@ -46,6 +46,8 @@ export interface SettingsCenterData {
   incomeKind: IncomeKind;
   // Newest first
   ledger: LedgerEntry[];
-  // Null until a BEP-20 wallet is verified by email OTP
+  // ACTIVE wallet (default first), else a PENDING_OTP one; null when none exists
   payoutWallet: PayoutWallet | null;
+  // Set when the wallet list failed to load, so an outage is not shown as "no wallet"
+  payoutWalletError: string | null;
 }

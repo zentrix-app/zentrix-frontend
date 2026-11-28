@@ -51,6 +51,26 @@ describe('Notification Service & Store Integration', () => {
     (globalThis as any).fetch = origFetch;
   });
 
+  it('starts with an empty inbox and never seeds persona stand-in items', () => {
+    const initial = useNotificationStore.getInitialState();
+    expect(initial.notifications).toEqual([]);
+  });
+
+  it('propagates gateway errors instead of returning an empty fallback', async () => {
+    (globalThis as any).fetch = mock(
+      async () =>
+        new Response(
+          JSON.stringify({
+            success: false,
+            error: { message: 'Authentication required', status: 401 }
+          }),
+          { status: 401, headers: { 'Content-Type': 'application/json' } }
+        )
+    );
+    await expect(notificationService.getNotifications()).rejects.toThrow('Authentication required');
+  });
+
+  // The aggregator route (/api/notifications) produces this shape; see notifications-route.test.ts
   it('fetches notifications from BFF gateway', async () => {
     const res = await notificationService.getNotifications();
     expect(res.notifications).toBeDefined();

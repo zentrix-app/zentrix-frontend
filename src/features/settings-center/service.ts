@@ -9,19 +9,17 @@ export class SettingsCenterService extends BaseService {
     super('/api/wallet');
   }
 
-  /** Default payout wallet of a tenant user; null when none exists or the lookup fails. */
+  /** ACTIVE wallet (default first), else a pending one; failures throw so outages are not "no wallet". */
   async getPayoutWallet(
     tenantId: string,
     tenantUserId: string,
     options?: RequestOptions
   ): Promise<PayoutWallet | null> {
-    try {
-      const body = await this.get<unknown>(`/payout-wallets/${tenantId}/${tenantUserId}`, options);
-      const parsed = parseResponse(payoutWalletResponseSchema, body, 'GET /wallet/payout-wallets');
-      return toPayoutWallet(Array.isArray(parsed) ? parsed : parsed.data);
-    } catch {
-      return null;
-    }
+    const body = await this.get<unknown>(`/payout-wallets/${tenantId}/${tenantUserId}`, options);
+    // Go encodes an empty slice as null
+    if (body === null || body === undefined) return null;
+    const parsed = parseResponse(payoutWalletResponseSchema, body, 'GET /wallet/payout-wallets');
+    return toPayoutWallet(Array.isArray(parsed) ? parsed : (parsed.data ?? []));
   }
 }
 

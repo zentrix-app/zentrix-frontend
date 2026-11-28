@@ -101,7 +101,7 @@ export function mapBackendUserToAuthUser(
     tenantId,
     tenantUserId,
     referralCode: referralCode || undefined,
-    referralStatus: referralStatus || 'unlinked',
+    referralStatus,
     createdAt: rawUser?.created_at
   };
 }

@@ -10,6 +10,13 @@ import {
   DialogDescription,
   DialogTitle
 } from '@/components/ui/dialog';
+import {
+  useRegisterPayoutWallet,
+  useVerifyPayoutWalletOtp
+} from '@/features/wallet-center/queries';
+import { useAppUser } from '@/lib/auth';
+import type { PayoutWallet } from '../types';
+import { PayoutWalletErrorCode, toPayoutWalletErrorCode } from '../payout-wallet-errors';
 import { ChangeWalletAddressStep } from './change-wallet-address-step';
 import { ChangeWalletOtpStep } from './change-wallet-otp-step';
 
@@ -18,7 +25,13 @@ export interface ChangeWalletDialogProps {
   onOpenChange: (open: boolean) => void;
   currentAddress: string | null;
   maskedEmail: string;
-  onVerified: (address: string) => void;
+  // Called with the wallet as persisted by wallet-svc after OTP verification
+  onVerified: (wallet: PayoutWallet) => void;
+}
+
+enum DialogStep {
+  ADDRESS = 'address',
+  OTP = 'otp'
 }
 
 export function ChangeWalletDialog({
@@ -29,17 +42,70 @@ export function ChangeWalletDialog({
   onVerified
 }: ChangeWalletDialogProps) {
   const t = useTranslations('settingsCenter.walletDialog');
-  const [step, setStep] = React.useState<'address' | 'otp'>('address');
+  const { user } = useAppUser();
+  const registerWallet = useRegisterPayoutWallet();
+  const verifyOtp = useVerifyPayoutWalletOtp();
+  const [step, setStep] = React.useState<DialogStep>(DialogStep.ADDRESS);
   const [address, setAddress] = React.useState('');
+  const [walletId, setWalletId] = React.useState<string | null>(null);
 
-  const isOtp = step === 'otp';
+  const isOtp = step === DialogStep.OTP;
+  // Caller's own ids; wallet-svc rejects ids that don't belong to the JWT subject
+  const tenantId = user?.tenantId;
+  const tenantUserId = user?.tenantUserId;
+
+  function handleOpenChange(next: boolean): void {
+    if (!next) {
+      setStep(DialogStep.ADDRESS);
+      setWalletId(null);
+    }
+    onOpenChange(next);
+  }
+
+  async function requestCode(nextAddress: string): Promise<PayoutWalletErrorCode | null> {
+    if (!tenantId || !tenantUserId) return PayoutWalletErrorCode.NO_SESSION;
+    try {
+      const wallet = await registerWallet.mutateAsync({
+        tenantId,
+        tenantUserId,
+        walletAddress: nextAddress
+      });
+      setAddress(nextAddress);
+      setWalletId(wallet.id);
+      return null;
+    } catch (error) {
+      return toPayoutWalletErrorCode(error);
+    }
+  }
+
+  async function handleSendCode(nextAddress: string): Promise<PayoutWalletErrorCode | null> {
+    const error = await requestCode(nextAddress);
+    if (!error) setStep(DialogStep.OTP);
+    return error;
+  }
+
+  async function handleVerify(otpCode: string): Promise<PayoutWalletErrorCode | null> {
+    if (!tenantId || !tenantUserId || !walletId) return PayoutWalletErrorCode.NO_SESSION;
+    try {
+      const wallet = await verifyOtp.mutateAsync({
+        tenantId,
+        tenantUserId,
+        userWalletId: walletId,
+        otpCode
+      });
+      onVerified({ address: wallet.address, verified: wallet.verified });
+      return null;
+    } catch (error) {
+      return toPayoutWalletErrorCode(error);
+    }
+  }
   const title = isOtp ? t('otp.title') : currentAddress ? t('changeTitle') : t('addTitle');
   const description = isOtp
     ? t('otp.description', { email: maskedEmail })
     : t('description', { email: maskedEmail });
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className='bg-z-surface border-z-line2 shadow-z-pop gap-0 rounded-2xl p-0 sm:max-w-[420px] [&>button:last-child]:hidden'>
         <div className='flex items-start gap-3 px-5 pt-5'>
           <div className='min-w-0 flex-1'>
@@ -62,18 +128,16 @@ export function ChangeWalletDialog({
           <ChangeWalletOtpStep
             address={address}
             maskedEmail={maskedEmail}
-            onEditAddress={() => setStep('address')}
-            onVerified={onVerified}
-            onClose={() => onOpenChange(false)}
+            onEditAddress={() => setStep(DialogStep.ADDRESS)}
+            onVerify={handleVerify}
+            onResend={() => requestCode(address)}
+            onClose={() => handleOpenChange(false)}
           />
         ) : (
           <ChangeWalletAddressStep
             currentAddress={currentAddress}
-            onSendCode={(nextAddress) => {
-              setAddress(nextAddress);
-              setStep('otp');
-            }}
-            onCancel={() => onOpenChange(false)}
+            onSendCode={handleSendCode}
+            onCancel={() => handleOpenChange(false)}
           />
         )}
       </DialogContent>

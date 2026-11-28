@@ -6,13 +6,15 @@ type RandomSource = () => number;
 const randomInt = (random: RandomSource, min: number, spread: number): number =>
   Math.floor(random() * spread) + min;
 
-/** Fake realtime trade used by the "REALTIME" demo toggle; randomness and clock are injectable. */
+const roundCents = (value: number): number => Math.round(value * 100) / 100;
+
+/** Dev-only fake trade (volume in lots) for the "REALTIME" toggle; randomness and clock are injectable. */
 export function createSimulatedTransaction(
   selectedNodeId: string | undefined,
   random: RandomSource = Math.random,
   now: Date = new Date()
 ): Transaction {
-  const volume = randomInt(random, SIM.MIN_VOLUME, SIM.VOLUME_SPREAD);
+  const volume = roundCents(random() * SIM.LOTS_SPREAD + SIM.MIN_LOTS);
   const trader = SIM.TRADERS[Math.floor(random() * SIM.TRADERS.length)];
 
   return {
@@ -20,7 +22,7 @@ export function createSimulatedTransaction(
     userId: selectedNodeId || SIM.FALLBACK_USER_ID,
     userLabel: trader,
     volume,
-    rebate: Math.floor(volume * SIM.REBATE_RATE),
+    rebate: roundCents(volume * SIM.REBATE_PER_LOT),
     createdAt: now.toLocaleTimeString(SIM.TIME_LOCALE, {
       hour: '2-digit',
       minute: '2-digit',

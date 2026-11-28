@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { ViewPersona } from '@/lib/view-persona';
 import { notificationService } from './service';
 import { NOTIFICATION_STORAGE_KEYS } from './constants';
 import { mapKafkaEventToNotification } from './kafka-mappers';
@@ -19,12 +18,9 @@ export { mapKafkaEventToNotification };
 
 type NotificationState = {
   notifications: Notification[];
-  persona: ViewPersona;
   readIds: string[];
   // Syncs remote notifications while preserving persisted read states
   syncWithRemote: (items: Notification[]) => void;
-  // Swaps in the mock feed of the previewed role (UI-only)
-  seedPersona: (persona: ViewPersona) => void;
   markAsRead: (id: string) => void;
   markAllAsRead: () => void;
   removeNotification: (id: string) => void;
@@ -37,7 +33,6 @@ export const useNotificationStore = create<NotificationState>()(
   persist(
     (set, get) => ({
       notifications: [],
-      persona: 'f0',
       readIds: [],
 
       syncWithRemote: (items) => {
@@ -47,10 +42,6 @@ export const useNotificationStore = create<NotificationState>()(
           status: readIds.includes(n.id) ? ('read' as const) : n.status
         }));
         set({ notifications: mapped });
-      },
-
-      seedPersona: (persona) => {
-        set({ persona });
       },
 
       markAsRead: (id) => {

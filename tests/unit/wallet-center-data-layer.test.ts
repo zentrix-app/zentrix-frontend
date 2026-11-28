@@ -1,11 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
 import { walletService } from '@/features/wallet-center/service';
-import { ChainType, WithdrawalDtoStatus } from '@/features/wallet-center/types';
+import { ChainType, PayoutWalletStatus, WithdrawalDtoStatus } from '@/features/wallet-center/types';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 const USER_ID = 'user-1';
 const TENANT_ID = 'tenant-1';
-const DEFAULT_FEE = 0.2;
 
 type Handler = (url: string, init?: RequestInit) => Response | Promise<Response>;
 
@@ -67,17 +66,9 @@ describe('wallet-center data layer (characterization)', () => {
       expect(typeof result.updatedAt).toBe('string');
     });
 
-    it('falls back to zero balances when the request fails', async () => {
+    it('rejects instead of faking zero balances when the request fails', async () => {
       mockFetch(() => jsonResponse({ message: 'boom' }, 500));
-      const result = await walletService.getBalances(TENANT_ID, USER_ID);
-      expect(result).toMatchObject({
-        tenantId: TENANT_ID,
-        userId: USER_ID,
-        currency: 'USD',
-        availableBalance: 0,
-        pendingBalance: 0,
-        totalWithdrawn: 0
-      });
+      await expect(walletService.getBalances(TENANT_ID, USER_ID)).rejects.toThrow();
     });
   });
 
@@ -105,6 +96,7 @@ describe('wallet-center data layer (characterization)', () => {
           userId: 'u',
           chainType: ChainType.EVM,
           address: '0xabc',
+          status: PayoutWalletStatus.ACTIVE,
           isDefault: true,
           verified: true,
           createdAt: '2026-01-01'
@@ -114,6 +106,7 @@ describe('wallet-center data layer (characterization)', () => {
           userId: USER_ID,
           chainType: ChainType.EVM,
           address: '0xdef',
+          status: PayoutWalletStatus.PENDING_OTP,
           isDefault: false,
           verified: false,
           createdAt: 'x'
@@ -121,60 +114,57 @@ describe('wallet-center data layer (characterization)', () => {
       ]);
     });
 
-    it('accepts a bare array and treats status "verified" as verified', async () => {
+    it('accepts a bare array and only treats ACTIVE as verified', async () => {
       mockFetch(() => jsonResponse([{ id: 'w1', address: '0x1', status: 'verified' }]));
       const [wallet] = await walletService.getPayoutWallets(TENANT_ID, USER_ID);
-      expect(wallet.verified).toBe(true);
+      expect(wallet.verified).toBe(false);
       expect(wallet.isDefault).toBe(false);
     });
 
-    it('returns [] for non-array payloads and request failures', async () => {
+    it('rejects non-array payloads and request failures', async () => {
       mockFetch(() => jsonResponse({ data: {} }));
-      expect(await walletService.getPayoutWallets(TENANT_ID, USER_ID)).toEqual([]);
+      await expect(walletService.getPayoutWallets(TENANT_ID, USER_ID)).rejects.toThrow();
       mockFetch(() => jsonResponse({}, 500));
-      expect(await walletService.getPayoutWallets(TENANT_ID, USER_ID)).toEqual([]);
+      await expect(walletService.getPayoutWallets(TENANT_ID, USER_ID)).rejects.toThrow();
     });
   });
 
-  describe('createPayoutWallet', () => {
-    it('maps the created wallet and posts the payload', async () => {
+  describe('registerPayoutWallet', () => {
+    it('posts the wallet-svc body and maps the enveloped PENDING_OTP wallet', async () => {
       let sent: unknown;
       mockFetch((_url, init) => {
         sent = JSON.parse(String(init?.body));
         return jsonResponse({
-          data: { id: 'new', tenant_user_id: 'u', wallet_address: '0x1', status: 'ACTIVE' }
+          data: {
+            wallet: {
+              id: 'new',
+              tenant_user_id: 'u',
+              wallet_address: '0x1',
+              status: 'PENDING_OTP'
+            },
+            otp_code: '000000'
+          }
         });
       });
-      const result = await walletService.createPayoutWallet({
-        chainType: ChainType.EVM,
-        address: '0xpayload',
-        isDefault: true
+      const result = await walletService.registerPayoutWallet({
+        tenantId: TENANT_ID,
+        tenantUserId: USER_ID,
+        walletAddress: '0xpayload'
       });
-      expect(sent).toEqual({ chainType: ChainType.EVM, address: '0xpayload', isDefault: true });
+      expect(sent).toEqual({
+        tenant_id: TENANT_ID,
+        tenant_user_id: USER_ID,
+        wallet_address: '0xpayload'
+      });
       expect(result).toMatchObject({
         id: 'new',
         userId: 'u',
         chainType: ChainType.EVM,
         address: '0x1',
-        isDefault: true,
-        verified: true
-      });
-    });
-
-    it('applies defaults for sparse responses', async () => {
-      mockFetch(() => jsonResponse({}));
-      const result = await walletService.createPayoutWallet({
-        chainType: ChainType.EVM,
-        address: '0xpayload'
-      });
-      expect(result).toMatchObject({
-        id: 'pw-created',
-        userId: '',
-        chainType: ChainType.EVM,
-        address: '0xpayload',
-        isDefault: false,
+        status: PayoutWalletStatus.PENDING_OTP,
         verified: false
       });
+      expect(JSON.stringify(result)).not.toContain('000000');
     });
   });
 
@@ -219,28 +209,28 @@ describe('wallet-center data layer (characterization)', () => {
       });
     });
 
-    it('applies default fee, derived net amount and tenant/user fallbacks', async () => {
+    it('uses the record fee only and applies tenant/user fallbacks', async () => {
       mockFetch(() => jsonResponse([{ id: 'wd-2', amount: 50, status: 'CONFIRMED' }]));
       const [row] = await walletService.getWithdrawals(TENANT_ID, USER_ID);
       expect(row).toMatchObject({
         tenantId: TENANT_ID,
         userId: USER_ID,
         amount: 50,
-        fee: DEFAULT_FEE,
-        netAmount: 50 - DEFAULT_FEE,
+        fee: 0,
+        netAmount: 50,
         currency: 'USD',
         status: 'CONFIRMED'
       });
     });
 
-    it('returns [] on request failure', async () => {
+    it('rejects on request failure', async () => {
       mockFetch(() => jsonResponse({}, 500));
-      expect(await walletService.getWithdrawals(TENANT_ID, USER_ID)).toEqual([]);
+      await expect(walletService.getWithdrawals(TENANT_ID, USER_ID)).rejects.toThrow();
     });
   });
 
   describe('createWithdrawal', () => {
-    it('sends snake_case body with defaults and maps the response', async () => {
+    it('sends snake_case body with the caller key and maps the response', async () => {
       let sent: Record<string, unknown> = {};
       mockFetch((_url, init) => {
         sent = JSON.parse(String(init?.body));
@@ -255,16 +245,19 @@ describe('wallet-center data layer (characterization)', () => {
         });
       });
       const result = await walletService.createWithdrawal({
+        tenantId: TENANT_ID,
+        tenantUserId: USER_ID,
         amount: 500,
         payoutWalletId: 'pw-9',
-        walletAddress: '0xaddr'
+        walletAddress: '0xaddr',
+        idempotencyKey: 'wd-attempt-1'
       });
       expect(sent).toMatchObject({
         user_wallet_id: 'pw-9',
         amount: '500',
         wallet_address: '0xaddr'
       });
-      expect(String(sent.idempotency_key)).toMatch(/^wd-\d+-/);
+      expect(sent.idempotency_key).toBe('wd-attempt-1');
       expect(result).toEqual({
         id: 'wd-9',
         status: WithdrawalDtoStatus.REQUESTED,
@@ -278,7 +271,13 @@ describe('wallet-center data layer (characterization)', () => {
 
     it('falls back to the payload wallet id when the response omits it', async () => {
       mockFetch(() => jsonResponse({ id: 'wd-3', status: 'REQUESTED', amount: 1, fee: 0 }));
-      const result = await walletService.createWithdrawal({ amount: 1, payoutWalletId: 'pw-x' });
+      const result = await walletService.createWithdrawal({
+        tenantId: TENANT_ID,
+        tenantUserId: USER_ID,
+        amount: 1,
+        payoutWalletId: 'pw-x',
+        idempotencyKey: 'wd-attempt-2'
+      });
       expect(result.payoutWalletId).toBe('pw-x');
     });
   });

@@ -22,7 +22,12 @@ function respondWith(body: unknown, status = 200) {
 describe('settings-center getSettingsCenterData', () => {
   it('uses commission income for agent personas', async () => {
     const data = await getSettingsCenterData(ViewPersona.F0);
-    expect(data).toEqual({ incomeKind: IncomeKind.COMMISSION, ledger: [], payoutWallet: null });
+    expect(data).toEqual({
+      incomeKind: IncomeKind.COMMISSION,
+      ledger: [],
+      payoutWallet: null,
+      payoutWalletError: null
+    });
   });
 
   it('uses rebate income for trader personas', async () => {
@@ -52,19 +57,19 @@ describe('settings-center payout wallet mapping', () => {
     });
   });
 
-  it('falls back to the first wallet, legacy keys and the verified flag', async () => {
-    respondWith([{ address: '0xccc', verified: true }]);
+  it('reads the legacy address key but ignores a bare verified flag without ACTIVE status', async () => {
+    respondWith([{ address: '0xccc', status: 'PENDING_OTP', verified: true }]);
     expect(await settingsCenterService.getPayoutWallet(TENANT, USER)).toEqual({
       address: '0xccc',
-      verified: true
+      verified: false
     });
   });
 
-  it('returns null for an empty list or a failed request', async () => {
+  it('returns null for an empty list and rejects a failed request', async () => {
     respondWith([]);
     expect(await settingsCenterService.getPayoutWallet(TENANT, USER)).toBeNull();
     respondWith({ message: 'boom' }, 500);
-    expect(await settingsCenterService.getPayoutWallet(TENANT, USER)).toBeNull();
+    await expect(settingsCenterService.getPayoutWallet(TENANT, USER)).rejects.toThrow();
   });
 
   it('marks wallets without ACTIVE status or verified flag as unverified', () => {

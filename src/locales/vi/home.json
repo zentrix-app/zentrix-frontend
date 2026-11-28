@@ -89,7 +89,8 @@
       "colR1": "R1",
       "colLot": "Lot",
       "colContribution": "Tỷ lệ",
-      "colKeep": "Bạn giữ"
+      "colKeep": "Bạn giữ",
+      "noDeal": "chưa có giao kèo"
     },
     "activity": {
       "title": "Hoạt động",
@@ -125,7 +126,8 @@
         "barAria": "Bạn giữ {you}, trader nhận {traders}",
         "you": "Bạn: {pct}",
         "traders": "Trader ({count}): {pct}",
-        "note": "Nhánh nhận <b>{total} {currency}</b> · R2 <b>{r2}</b> — <link>Cấu hình</link>"
+        "note": "Nhánh nhận <b>{total} {currency}</b> · R2 <b>{r2}</b> — <link>Cấu hình</link>",
+        "noDeal": "chưa có giao kèo"
       },
       "topTraders": {
         "title": "Top trader",
@@ -140,8 +142,9 @@
     "f2": {
       "alert": {
         "title": "Số dư âm {amount} {currency}",
-        "body": "Sàn thu hồi lệnh #{ticket} (<mono>{id}</mono>). Hoàn phí mới sẽ bù phần âm trước, sau đó mới rút được.",
-        "cta": "Xem lệnh"
+        "body": "Sàn thu hồi lệnh #<mono>{ticket}</mono>. Hoàn phí mới sẽ bù phần âm trước, sau đó mới rút được.",
+        "cta": "Xem lệnh",
+        "bodyNoTicket": "Sàn thu hồi hoàn phí đã trả. Hoàn phí mới sẽ bù phần âm trước, sau đó mới rút được."
       },
       "rebate": {
         "title": "Hoàn phí",
@@ -165,13 +168,15 @@
         "linked": "Đã liên kết",
         "code": "Mã giới thiệu",
         "since": "Từ ngày",
-        "locked": "Không đổi được đại lý trên sàn này."
+        "locked": "Không đổi được đại lý trên sàn này.",
+        "unknown": "Hiện chưa lấy được trạng thái liên kết đại lý của bạn."
       },
       "accounts": {
         "title": "Tài khoản",
         "count": "{count} tài khoản",
         "active": "Hoạt động",
-        "archived": "Lưu trữ"
+        "archived": "Lưu trữ",
+        "empty": "Chưa có dữ liệu tài khoản giao dịch."
       },
       "trades": {
         "title": "Giao dịch",
@@ -189,7 +194,8 @@
           "received": "Đã nhận",
           "clawback": "Sàn thu hồi",
           "partialClawback": "Thu hồi một phần"
-        }
+        },
+        "empty": "Chưa có giao dịch nào."
       }
     },
     "link": {
@@ -208,7 +214,12 @@
       "rulesAria": "Lưu ý khi liên kết",
       "rule1": "Không đổi được đại lý sau khi liên kết trên sàn này.",
       "rule2": "Chỉ lệnh đóng sau lúc liên kết mới được chia hoàn phí.",
-      "rule3": "Sàn thu hồi thì trừ lại phần hoàn phí của lệnh đó."
+      "rule3": "Sàn thu hồi thì trừ lại phần hoàn phí của lệnh đó.",
+      "errorSelf": "Không thể nhập mã của chính bạn.",
+      "errorDownline": "Không thể nhập mã của người thuộc tuyến dưới của bạn.",
+      "errorTraderCode": "Đây là mã của trader (F2). Hãy nhập mã đại lý cấp 1 (F1).",
+      "errorAlreadyLinked": "Không thể đổi tuyến: bạn đã liên kết với một đại lý.",
+      "errorGeneric": "Chưa liên kết được. Vui lòng thử lại sau."
     },
     "unlinked": {
       "volume": "Khối lượng",
@@ -218,6 +229,10 @@
       "available": "Số dư khả dụng",
       "availableHint": "Đã rút {amount} {currency}",
       "activityEmpty": "Liên kết đại lý để nhận hoàn phí cho mỗi lệnh."
+    },
+    "loadError": {
+      "title": "Tổng quan",
+      "description": "Không tải được số liệu tổng quan. Vui lòng thử lại."
     }
   }
 }

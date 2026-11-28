@@ -6,7 +6,8 @@ import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { ZButton, zFieldClass, zText } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
-import { LINK_ERROR_KEY, useLinkAgentForm } from './use-link-agent-form';
+import { LINK_ERROR_KEY } from '../link-referral';
+import { useLinkAgentForm } from './use-link-agent-form';
 
 const REFERRAL_CODE_MAX_LENGTH = 32;
 
@@ -67,7 +68,7 @@ export function LinkAgentForm() {
       </div>
       {error && (
         <div id={errorId} role='alert' className='text-z-down-text mt-2 text-[12px]'>
-          {t(LINK_ERROR_KEY.get(error) ?? 'errorNotFound')}
+          {t(LINK_ERROR_KEY[error])}
         </div>
       )}
       <div id={hintId} className='text-z-muted mt-2 text-[12px]'>

@@ -24,7 +24,9 @@ export function TraderPanel({ agent }: TraderPanelProps) {
         <span className='text-[13px] font-semibold'>
           {t('title', { count: agent.traderCount, name: agent.name })}
         </span>
-        <span className='text-z-muted text-[11px]'>{t('meta', { rate: agent.r2 })}</span>
+        <span className='text-z-muted text-[11px]'>
+          {agent.r2 === null ? t('metaNoDeal') : t('meta', { rate: agent.r2 })}
+        </span>
       </div>
       <div className={cn(ROW_COLS, 'text-z-muted px-3 pb-1.5 text-[11px]')}>
         <span>{t('trader')}</span>

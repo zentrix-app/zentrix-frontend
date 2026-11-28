@@ -2,15 +2,18 @@
 
 import * as React from 'react';
 
+import type { PayoutWalletErrorCode } from '../payout-wallet-errors';
 import { OtpCodeField, OtpFormFooter } from './change-wallet-otp-code-field';
 import { OtpAddressBlock, OtpTimerRow } from './change-wallet-otp-parts';
-import { useChangeWalletOtp } from './use-change-wallet-otp';
+import { OtpAction, useChangeWalletOtp } from './use-change-wallet-otp';
 
 interface ChangeWalletOtpStepProps {
   address: string;
   maskedEmail: string;
   onEditAddress: () => void;
-  onVerified: (address: string) => void;
+  // Each resolves to null on success or the mapped backend error
+  onVerify: (code: string) => Promise<PayoutWalletErrorCode | null>;
+  onResend: () => Promise<PayoutWalletErrorCode | null>;
   onClose: () => void;
 }
 
@@ -18,16 +21,14 @@ export function ChangeWalletOtpStep({
   address,
   maskedEmail,
   onEditAddress,
-  onVerified,
+  onVerify,
+  onResend,
   onClose
 }: ChangeWalletOtpStepProps) {
   const messageId = `${React.useId()}-otp-msg`;
-  const { form, digitRefs, session, handleResend, otpMessage } = useChangeWalletOtp({
-    address,
-    maskedEmail,
-    onVerified,
-    onClose
-  });
+  const { form, digitRefs, session, pendingAction, handleResend, clearErrors, otpMessage } =
+    useChangeWalletOtp({ address, maskedEmail, onVerify, onResend, onClose });
+  const busy = pendingAction !== null;
 
   return (
     <form
@@ -46,16 +47,23 @@ export function ChangeWalletOtpStep({
           session={session}
           otpMessage={otpMessage}
           messageId={messageId}
+          onEdit={clearErrors}
         />
         <OtpTimerRow
           expired={session.expired}
           remaining={session.remaining}
           elapsed={session.elapsed}
-          canResend={session.canResend}
+          canResend={session.canResend && !busy}
+          busy={busy}
           onResend={handleResend}
         />
       </div>
-      <OtpFormFooter form={form} blocked={session.blocked} onClose={onClose} />
+      <OtpFormFooter
+        form={form}
+        blocked={session.blocked || busy}
+        verifying={pendingAction === OtpAction.VERIFY}
+        onClose={onClose}
+      />
     </form>
   );
 }

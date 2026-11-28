@@ -36,14 +36,12 @@ const dayFormat = new Intl.DateTimeFormat(NOTIFICATION_DATE_LOCALE, {
   timeZone: NOTIFICATION_TIME_ZONE
 });
 
-// Relative to the mock clock so SSR and hydration agree
+// Rows render client-side only (store starts empty), so the live clock is safe
 export function useRelativeTime(): (iso?: string | null) => string {
   const t = useTranslations('notificationsCenter.time');
   return (iso) => {
-    if (!iso) return t('justNow');
-    const timestamp = Date.parse(iso);
+    const timestamp = iso ? Date.parse(iso) : NaN;
     if (isNaN(timestamp)) return t('justNow');
-
     const minutes = Math.floor((Date.now() - timestamp) / MS_PER_MINUTE);
     if (minutes < 1) return t('justNow');
     if (minutes < MINUTES_PER_HOUR) return t('minutes', { n: minutes });

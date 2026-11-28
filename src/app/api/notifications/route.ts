@@ -1,14 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
-import { successResponse } from '@/lib/gateway/response';
+import { errorResponse, successResponse } from '@/lib/gateway/response';
 import type { InAppNotification } from '@/features/notifications/types';
 import { collectNotifications, sortNewestFirst } from './_lib/aggregate';
 import { buildUpstreamHeaders, extractToken, resolveNotificationContext } from './_lib/context';
 
+// Aggregates only the caller's own data; tenant ids come from the access token
 export async function GET(req: NextRequest): Promise<NextResponse> {
   const context = resolveNotificationContext(req);
-  const notifications: InAppNotification[] = [];
+  if (!context) return errorResponse('Authentication required', 401, 'UNAUTHORIZED');
 
+  const notifications: InAppNotification[] = [];
   try {
     await collectNotifications(context, notifications);
   } catch {

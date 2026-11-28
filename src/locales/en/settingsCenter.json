@@ -60,7 +60,10 @@
       "change": "Change wallet",
       "add": "Add wallet",
       "emptyTitle": "No payout wallet yet",
-      "emptyDescription": "Add a USDT BEP-20 wallet and verify it by email to withdraw."
+      "emptyDescription": "Add a USDT BEP-20 wallet and verify it by email to withdraw.",
+      "loadErrorTitle": "Couldn't load your payout wallet",
+      "loadErrorDescription": "Nothing was changed. Try again in a moment.",
+      "retry": "Try again"
     },
     "walletDialog": {
       "changeTitle": "Change payout wallet",
@@ -76,8 +79,19 @@
         "format": "Invalid address · needs 0x followed by 40 hex characters",
         "same": "This is the wallet you're already using"
       },
+      "serverErrors": {
+        "wrongCode": "Wrong code. Check the email and try again.",
+        "expired": "The code has expired. Click Resend code to get a new one.",
+        "attemptsExceeded": "Too many wrong tries, the code was cancelled. Click Resend code for a new one.",
+        "noActiveCode": "This code is no longer valid. Click Resend code to get a new one.",
+        "invalidAddress": "Invalid address · needs 0x followed by 40 hex characters",
+        "emailNotVerified": "Your account email is not verified yet, so we cannot send a code.",
+        "noSession": "Your session has expired. Sign in again and retry.",
+        "unknown": "Something went wrong. Nothing was changed, please try again."
+      },
       "cancel": "Cancel",
       "sendCode": "Send code",
+      "sending": "Sending…",
       "otp": {
         "title": "Verify new wallet",
         "description": "A 6-digit code was sent to {email}",
@@ -87,13 +101,14 @@
         "wrong": "Wrong code · {count, plural, one {# attempt} other {# attempts}} left",
         "locked": "{max} wrong tries, the code was cancelled. Click Resend code for a new one.",
         "expired": "The code has expired. Click Resend code to get a new one.",
+        "noActiveCode": "This code is no longer valid. Click Resend code to get a new one.",
         "expiresIn": "Expires in",
         "expiredShort": "Code expired",
         "resend": "Resend code",
         "resendIn": "Resend code in {seconds}s",
         "resent": "New code sent to {email}",
-        "devHint": "Test code: {code}",
         "verify": "Verify",
+        "verifying": "Verifying…",
         "success": "New wallet verified",
         "successDescription": "Your next withdrawal will go to {address}."
       }

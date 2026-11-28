@@ -31,12 +31,17 @@ function jwt(claims: Record<string, unknown>): string {
   return `${enc({ alg: 'HS256' })}.${enc(claims)}.sig`;
 }
 
-const call = (headers?: Record<string, string>) =>
+const EXP = Math.floor(Date.now() / 1000) + 3600;
+const DEFAULT_AUTH = {
+  authorization: `Bearer ${jwt({ tenant_id: 'T1', tenant_user_id: 'U1', exp: EXP })}`
+};
+
+const call = (headers: Record<string, string> = DEFAULT_AUTH) =>
   GET(new NextRequest('http://localhost/api/notifications', { headers }));
 
 describe('GET /api/notifications characterization', () => {
   it('builds upstream URLs from token claims and forwards the bearer token', async () => {
-    const token = jwt({ tenant_id: 'T1', tenant_user_id: 'U1', sub: 'S1' });
+    const token = jwt({ tenant_id: 'T1', tenant_user_id: 'U1', sub: 'S1', exp: EXP });
     const seen: Array<string | null> = [];
     const urls = stubFetch(() => json([]));
     const spy = globalThis.fetch;
@@ -47,32 +52,36 @@ describe('GET /api/notifications characterization', () => {
 
     await call({ authorization: `Bearer ${token}` });
     expect(urls).toEqual([
-      `${NOTIF}/api/v1/notifications?tenantId=T1&tenantUserId=U1`,
-      `${WALLET}/api/v1/wallet/withdrawals?tenantId=T1`,
-      `${WALLET}/api/v1/wallet/trades/T1/U1`
+      `${NOTIF}/api/v1/notifications`,
+      `${WALLET}/api/v1/wallet/withdrawals?limit=5`,
+      `${WALLET}/api/v1/wallet/trades/T1/U1?limit=5`
     ]);
     expect(seen).toEqual([`Bearer ${token}`, `Bearer ${token}`, `Bearer ${token}`]);
   });
 
-  it('prefers the cookie token, falls back to sub and default user id', async () => {
-    const cookieToken = jwt({ tenant_id: 'T2', sub: 'S2' });
+  it('prefers the cookie token and rejects requests without one', async () => {
+    const cookieToken = jwt({ tenant_id: 'T2', tenant_user_id: 'U2', exp: EXP });
     const urls = stubFetch(() => json([]));
     await call({ cookie: `zentrix_access_token=${cookieToken}`, authorization: 'Bearer other' });
-    expect(urls[0]).toBe(`${NOTIF}/api/v1/notifications?tenantId=T2&tenantUserId=S2`);
+    expect(urls.at(-1)).toBe(`${WALLET}/api/v1/wallet/trades/T2/U2?limit=5`);
 
     const urls2 = stubFetch(() => json([]));
-    await call();
-    expect(urls2[0]).toContain('tenantUserId=10000000-0000-0000-0000-000000000001');
+    expect((await call({})).status).toBe(401);
+    expect(urls2).toEqual([]);
   });
 
-  it('sends no Authorization header without a token', async () => {
-    let auth: string | null = 'unset';
-    globalThis.fetch = mock(async (_u: string | URL | Request, init?: RequestInit) => {
-      auth = new Headers(init?.headers).get('authorization');
-      return json([]);
-    }) as unknown as typeof fetch;
-    await call({ authorization: 'Basic abc' });
-    expect(auth).toBeNull();
+  it('rejects non-bearer and expired credentials without calling upstreams', async () => {
+    const urls = stubFetch(() => json([]));
+    expect((await call({ authorization: 'Basic abc' })).status).toBe(401);
+    const expired = jwt({ tenant_id: 'T1', tenant_user_id: 'U1', exp: 1 });
+    expect((await call({ authorization: `Bearer ${expired}` })).status).toBe(401);
+    expect(urls).toEqual([]);
+  });
+
+  it('skips wallet upstreams when the token has no tenant membership', async () => {
+    const urls = stubFetch(() => json([]));
+    await call({ authorization: `Bearer ${jwt({ sub: 'S3', exp: EXP })}` });
+    expect(urls).toEqual([`${NOTIF}/api/v1/notifications`]);
   });
 
   it('maps persisted notifications, accepting {data} or array shapes', async () => {
@@ -177,7 +186,7 @@ describe('GET /api/notifications characterization', () => {
     expect(n.title).toBe('Lệnh rút 0.00 USDT đang xử lý');
   });
 
-  it('maps trades (limit 5, defaults)', async () => {
+  it('maps trades (limit 5, no invented account)', async () => {
     const trades = Array.from({ length: 6 }, (_, i) => ({
       ticket: 100 + i,
       rebateUsd: 1.234,
@@ -190,10 +199,10 @@ describe('GET /api/notifications characterization', () => {
     expect(data.total).toBe(5);
     const first = data.notifications.at(-1);
     expect(first).toEqual({
-      id: 'trade-100',
+      id: 'trade-TRADE-100',
       kind: 'commission',
       title: 'Hoa hồng +1.23 USD',
-      body: 'Lệnh #100 · MT5 (0.5 lot)',
+      body: 'Lệnh #100 · — (0.5 lot)',
       status: 'unread',
       createdAt: '2024-03-01T00:00:00Z',
       href: '/dashboard/trades/100'

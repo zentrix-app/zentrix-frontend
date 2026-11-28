@@ -37,7 +37,7 @@ export interface ExchangeCard {
   bgColor: string;
   accentColor: string;
   status: ExchangeCardStatus;
-  accountsCount: number;
+  accountsCount: number | null;
   volumeWeekly: string;
   commissionRate: string;
 }
@@ -83,7 +83,8 @@ export interface StatsData {
 
 export interface ChartDataPoint {
   name: string;
-  volume: number;
+  // Lots; absent when the backend series has no volume
+  volume?: number;
   profit: number;
 }
 
@@ -96,6 +97,7 @@ export interface Transaction {
   id: string;
   userId: string;
   userLabel: string;
+  // Lots traded
   volume: number;
   rebate: number;
   createdAt: string;

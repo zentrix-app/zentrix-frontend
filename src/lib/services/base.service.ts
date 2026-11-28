@@ -68,15 +68,11 @@ export class BaseService {
     isPaginated: boolean = false
   ): Promise<T> {
     const url = buildUrl(this.baseURL, endpoint, options?.params);
+    const { params: _params, headers: extraHeaders, ...init } = options ?? {};
+    const headers = new Headers(extraHeaders);
+    if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
 
-    const res = await fetch(url, {
-      headers: {
-        'Content-Type': 'application/json',
-        ...options?.headers
-      },
-      signal: options?.signal,
-      ...options
-    });
+    const res = await fetch(url, { ...init, headers });
 
     if (
       res.status === HTTP_UNAUTHORIZED &&

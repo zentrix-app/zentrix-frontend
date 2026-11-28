@@ -9,7 +9,7 @@ import { Icons } from '@/components/icons';
 import { ZButton, ZCard, ZCardBody, ZCardHeader, ZPill } from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
 
-import { DEFAULT_MASKED_EMAIL, DEFAULT_WALLET_ID, WITHDRAW_MESSAGES } from '../constants';
+import { UNKNOWN_VALUE, WITHDRAW_MESSAGES } from '../constants';
 import { useWithdrawForm } from '../use-withdraw-form';
 import type { PayoutWallet, WithdrawConfig, WithdrawLock } from '../types';
 import { PayoutWalletRow } from './payout-wallet-row';
@@ -48,7 +48,7 @@ export function WithdrawForm({
   const t = useTranslations('walletCenter.form');
   const [walletDialogOpen, setWalletDialogOpen] = React.useState(false);
   const state = useWithdrawForm({ available, config, payoutWallet, tenantId, tenantUserId, lock });
-  const { currentWallet, locked, error } = state;
+  const { locked, error } = state;
 
   function submitLabel(): string {
     if (state.isPending) return WITHDRAW_MESSAGES.SUBMITTING;
@@ -73,12 +73,13 @@ export function WithdrawForm({
           raw={state.raw}
           error={error}
           locked={locked}
+          hint={t('limitHint', { max: formatAmount(config.maxAmount, 0) })}
           onChange={state.onChange}
           onBlur={state.onBlur}
           onPreset={state.onPreset}
           onMax={state.onMax}
         />
-        <PayoutWalletRow wallet={currentWallet} onChangeClick={() => setWalletDialogOpen(true)} />
+        <PayoutWalletRow wallet={payoutWallet} onChangeClick={() => setWalletDialogOpen(true)} />
         <WithdrawSummary
           amount={state.amount}
           networkFee={config.networkFee}
@@ -104,16 +105,10 @@ export function WithdrawForm({
       <ChangeWalletDialog
         open={walletDialogOpen}
         onOpenChange={setWalletDialogOpen}
-        currentAddress={currentWallet?.address ?? null}
-        maskedEmail={maskedEmail || DEFAULT_MASKED_EMAIL}
-        onVerified={(newAddress) => {
-          state.setActiveWallet({
-            id: currentWallet?.id ?? DEFAULT_WALLET_ID,
-            address: newAddress,
-            verified: true
-          });
-          toast.success(WITHDRAW_MESSAGES.WALLET_UPDATED);
-        }}
+        currentAddress={payoutWallet?.address ?? null}
+        maskedEmail={maskedEmail || UNKNOWN_VALUE}
+        // Wallet queries are invalidated on verify, so the ACTIVE wallet arrives from the API
+        onVerified={() => toast.success(WITHDRAW_MESSAGES.WALLET_UPDATED)}
       />
     </ZCard>
   );

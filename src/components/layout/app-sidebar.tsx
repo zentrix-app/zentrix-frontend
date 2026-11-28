@@ -42,8 +42,8 @@ export default function AppSidebar({ persona, initialUser }: AppSidebarProps) {
 
   const tier: PersonaTier = parsePersonaTier(user?.tier) ?? tierOfPersona(persona);
   const name = user?.name || user?.email?.split('@')[0] || 'User';
-  const email = user?.email || 'user@zentrix.io';
-  const referral = useShellReferral(tier, persona, user, initialUser);
+  const email = user?.email || '';
+  const referral = useShellReferral(user ?? null);
 
   return (
     <aside
@@ -54,7 +54,7 @@ export default function AppSidebar({ persona, initialUser }: AppSidebarProps) {
         <Logo href={ROUTES.DASHBOARD.OVERVIEW} />
       </div>
 
-      <SidebarNav tier={tier} persona={persona} />
+      <SidebarNav tier={tier} />
 
       <span className='flex-1' />
 

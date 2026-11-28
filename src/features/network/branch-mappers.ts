@@ -1,44 +1,15 @@
-import {
-  ACCOUNT_PREFIX,
-  BRANCH_TRADER_AVATAR_TONE,
-  BRANCH_TRADER_EMAIL_DOMAIN,
-  BRANCH_TRADER_EMAIL_PREFIX,
-  DEFAULT_R2_RATE,
-  FALLBACK_BRANCH_ACCOUNT_ID,
-  FALLBACK_BRANCH_ROOT_INITIALS,
-  FALLBACK_REFERRAL_CODE,
-  R2_PRESETS,
-  SHORT_ID_LENGTH
-} from './constants';
-import { getInitials, mapHistoryEntry, withActiveDealFallback } from './mappers';
+import { BRANCH_TRADER_AVATAR_TONE, FALLBACK_BRANCH_ROOT_INITIALS, R2_PRESETS } from './constants';
+import { getInitials, mapHistoryEntry, orMissing, withActiveDealFallback } from './mappers';
 import type { AgreementHistoryItemDto, DownlineTreeDto, TreeNodeDto } from './schema';
 import type { BranchOverview, BranchTrader } from './types';
 
 export interface BranchOverviewInput {
   tree: DownlineTreeDto;
   history: AgreementHistoryItemDto[];
-  r2: number;
+  // Null when no R2 deal exists yet
+  r2: number | null;
   /** ISO timestamp used when the viewer has no creation date. */
   now: string;
-}
-
-export function emptyBranchOverview(): BranchOverview {
-  return {
-    stats: { traders: 0, activeTraders: 0, monthLots: 0, branchReceived: 0, youKeep: 0 },
-    root: {
-      initials: FALLBACK_BRANCH_ROOT_INITIALS,
-      code: '',
-      lots: 0,
-      branchReceived: 0,
-      youKeep: 0
-    },
-    traders: [],
-    r2: DEFAULT_R2_RATE,
-    draftR2: DEFAULT_R2_RATE,
-    r2Presets: [...R2_PRESETS],
-    history: [],
-    referral: { code: '', linkedThisMonth: 0 }
-  };
 }
 
 function mapBranchTrader(node: TreeNodeDto, index: number): BranchTrader {
@@ -55,17 +26,16 @@ function mapBranchTrader(node: TreeNodeDto, index: number): BranchTrader {
     hasTrades: false,
     isNew: false,
     tradeId: null,
-    email:
-      node.user_email ||
-      `${BRANCH_TRADER_EMAIL_PREFIX}${node.id.slice(0, SHORT_ID_LENGTH)}@${BRANCH_TRADER_EMAIL_DOMAIN}`,
-    account: node.account_number || `${ACCOUNT_PREFIX}${node.user_id || FALLBACK_BRANCH_ACCOUNT_ID}`
+    email: orMissing(node.user_email),
+    account: orMissing(node.account_number)
   };
 }
 
 export function mapBranchOverview({ tree, history, r2, now }: BranchOverviewInput): BranchOverview {
   const viewer = tree.viewer;
   const traders = (tree.downlines ?? []).map(mapBranchTrader);
-  const code = viewer?.referral_code || FALLBACK_REFERRAL_CODE;
+  // Empty when the backend has no code; never substitute a seed code
+  const code = viewer?.referral_code || '';
 
   return {
     stats: {

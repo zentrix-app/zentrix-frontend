@@ -7,12 +7,12 @@ import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { ZGrid } from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
-import { useAppUser } from '@/lib/auth';
 import type { ViewPersona } from '@/lib/view-persona';
-import { ACTIVE_TENANT } from '@/config/tenant';
+import { useHomeViewer } from '../hooks';
 import { useHomeOverviewF2Unlinked } from '../queries';
-import { createEmptyF2UnlinkedOverview } from '../defaults';
 import { ActivityFeed } from './activity-feed';
+import { HomeErrorState } from './home-error-state';
+import { HomeSkeleton } from './home-skeleton';
 import { LinkAgentCard } from './link-agent-card';
 import { PeriodSwitch } from './period-switch';
 import { StatCard } from './stat-card';
@@ -24,25 +24,27 @@ interface HomeViewF2UnlinkedProps {
 // Unlinked F2: trades earn no rebate until an F1 code is entered
 export function HomeViewF2Unlinked({ persona: _persona = 'f2-unlinked' }: HomeViewF2UnlinkedProps) {
   const t = useTranslations('home');
-  const { user } = useAppUser();
+  const viewer = useHomeViewer();
+  const { data, isError, refetch } = useHomeOverviewF2Unlinked(
+    viewer.tenantId,
+    viewer.tenantUserId
+  );
 
-  const tenantId = user?.tenantId || ACTIVE_TENANT.id;
-  const tenantUserId = user?.tenantUserId || '';
+  if (isError) return <HomeErrorState onRetry={() => void refetch()} />;
+  if (!data) return <HomeSkeleton />;
 
-  const { data: remoteData, isLoading } = useHomeOverviewF2Unlinked(tenantId, tenantUserId);
-  const data = remoteData || createEmptyF2UnlinkedOverview(user?.name);
   const { greeting } = data;
 
   return (
     <PageContainer
       pageEyebrow={t('greeting', {
-        name: user?.name || greeting.name,
+        name: viewer.name || greeting.name,
         weekday: t(`weekdays.${greeting.weekday}`),
         date: greeting.date
       })}
       pageHeaderAction={<PeriodSwitch />}
     >
-      <ZGrid className={isLoading && !remoteData ? 'opacity-70 transition-opacity' : undefined}>
+      <ZGrid>
         <LinkAgentCard />
         <ActivityFeed items={[]} emptyHint={t('unlinked.activityEmpty')} />
         <StatCard

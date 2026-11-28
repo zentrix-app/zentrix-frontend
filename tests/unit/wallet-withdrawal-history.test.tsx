@@ -47,9 +47,9 @@ describe('WithdrawalHistory status badge mapping', () => {
     );
   });
 
-  it('defaults confirmation counters to zero when the record has none', () => {
+  it('does not fabricate confirmation counters when the record has none', () => {
     const html = renderHistory([buildRecord({ status: WithdrawalStatus.CONFIRMING })]);
-    expect(html).toContain('&quot;done&quot;:0,&quot;required&quot;:0');
+    expect(html).not.toContain('&quot;done&quot;');
   });
 
   it.each([

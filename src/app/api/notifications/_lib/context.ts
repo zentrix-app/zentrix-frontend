@@ -1,14 +1,14 @@
 import type { NextRequest } from 'next/server';
 import { AUTH_COOKIES, decodeTokenClaims } from '@/lib/auth';
-import { ACTIVE_TENANT } from '@/config/tenant';
+import { isTokenExpired } from '@/lib/auth/jwt';
 
-const FALLBACK_USER_ID = '10000000-0000-0000-0000-000000000001';
 const BEARER_PREFIX = 'Bearer ';
 
 export interface NotificationRequestContext {
   headers: Record<string, string>;
-  tenantId: string;
-  userId: string;
+  // Absent when the token carries no tenant membership
+  tenantId?: string;
+  userId?: string;
 }
 
 export function extractToken(req: NextRequest): string | undefined {
@@ -26,12 +26,14 @@ export function buildUpstreamHeaders(token?: string): Record<string, string> {
   };
 }
 
-export function resolveNotificationContext(req: NextRequest): NotificationRequestContext {
+// Caller ids come only from a valid access token; null means unauthenticated
+export function resolveNotificationContext(req: NextRequest): NotificationRequestContext | null {
   const token = extractToken(req);
   const claims = token ? decodeTokenClaims(token) : null;
+  if (!token || !claims || isTokenExpired(claims)) return null;
   return {
     headers: buildUpstreamHeaders(token),
-    tenantId: claims?.tenant_id || ACTIVE_TENANT.id,
-    userId: claims?.tenant_user_id || claims?.sub || FALLBACK_USER_ID
+    tenantId: claims.tenant_id || undefined,
+    userId: claims.tenant_user_id || undefined
   };
 }

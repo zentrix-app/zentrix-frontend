@@ -130,26 +130,26 @@ describe('network service characterization', () => {
       name: 'Trader 2',
       initials: 'TR',
       tone: 4,
-      email: 'f2b00000@trader.local',
-      account: 'MT5-42',
+      email: '—',
+      account: '—',
       lots: 0,
       received: 0
     });
 
-    // F1 without any endpoint data: defaults and synthesized history/identity
+    // F1 without any endpoint data: no R1 deal yet, so no invented rate or history
     expect(agentB).toMatchObject({
       name: 'Agent F1 (2)',
       shortName: '(2)',
       initials: 'A(',
-      code: 'REF-F1B000',
-      email: 'f1b00000@agent.local',
-      r1: 70,
-      r2: 40,
+      code: '—',
+      email: '—',
+      r1: null,
+      draftR1: null,
+      r2: null,
       traderCount: 0,
       lots: 0
     });
-    expect(agentB.history).toHaveLength(1);
-    expect(agentB.history[0]).toMatchObject({ rate: 70, to: null });
+    expect(agentB.history).toEqual([]);
 
     expect(overview.unlinked[0]).toEqual({
       id: UNLINKED,
@@ -159,12 +159,12 @@ describe('network service characterization', () => {
       lots: 0,
       youKeep: 0,
       isNew: false,
-      email: 'unlinked-unl000@zentrix.local',
-      account: 'MT5-9999'
+      email: '—',
+      account: '—'
     });
     expect(overview.unlinked[1]).toMatchObject({
       name: 'Unlinked Trader 2',
-      email: 'unlinked-abcdef@zentrix.local'
+      email: '—'
     });
   });
 
@@ -177,7 +177,7 @@ describe('network service characterization', () => {
     const overview = await service.getNetworkOverview(TENANT, F0);
 
     expect(overview.agents[0].r1).toBe(65);
-    expect(overview.agents[0].r2).toBe(40);
+    expect(overview.agents[0].r2).toBeNull();
   });
 
   it('tolerates a failing or malformed history endpoint', async () => {
@@ -188,23 +188,18 @@ describe('network service characterization', () => {
 
     const overview = await service.getNetworkOverview(TENANT, F0);
 
-    expect(overview.agents[1].history).toHaveLength(1);
+    // No R1 endpoint and no history: "no deal yet" rather than a synthesized entry
+    expect(overview.agents.map((agent) => [agent.r1, agent.history])).toEqual([
+      [null, []],
+      [null, []]
+    ]);
     expect(overview.stats.f1Agents).toBe(2);
   });
 
-  it('returns the empty overview when the tree call fails', async () => {
+  it('propagates a failing tree call instead of an empty overview', async () => {
     mockRoutes({ '/tree/': () => json({ message: 'boom' }, 500) });
 
-    const overview = await service.getNetworkOverview(TENANT, F0);
-
-    expect(overview).toEqual({
-      stats: { members: 1, f1Agents: 0, f2Traders: 0, unlinked: 0, monthLots: 0 },
-      root: { initials: 'MN', lots: 0, kept: 0 },
-      agents: [],
-      unlinked: [],
-      r1Presets: [60, 65, 70, 75, 80],
-      defaultAgentId: ''
-    });
+    await expect(service.getNetworkOverview(TENANT, F0)).rejects.toThrow('boom');
   });
 
   it('maps the F1 tree into the branch overview', async () => {
@@ -256,39 +251,28 @@ describe('network service characterization', () => {
     });
     expect(branch.traders[1]).toMatchObject({
       name: 'Trader 2',
-      email: 'trader-f2b000@zentrix.local',
-      account: 'MT5-42'
+      email: '—',
+      account: '—'
     });
   });
 
-  it('uses defaults for branch referral code and R2 when endpoints are empty', async () => {
+  it('never invents a referral code or R2 deal when endpoints are empty', async () => {
     mockRoutes({ '/tree/': () => json({ viewer: { id: F1_A }, downlines: [] }) });
 
     const branch = await service.getBranchOverview(TENANT, F1_A);
 
     expect(branch.root.initials).toBe('TL');
-    expect(branch.root.code).toBe('LAN2025');
-    expect(branch.r2).toBe(40);
-    expect(branch.history).toHaveLength(1);
-    expect(branch.history[0]).toMatchObject({ rate: 40, to: null });
+    expect(branch.root.code).toBe('');
+    expect(branch.referral.code).toBe('');
+    expect(branch.r2).toBeNull();
+    expect(branch.draftR2).toBeNull();
+    expect(branch.history).toEqual([]);
   });
 
-  it('returns the empty branch overview when the tree call fails', async () => {
+  it('propagates a failing tree call instead of an empty branch overview', async () => {
     mockRoutes({ '/tree/': () => json({ message: 'boom' }, 500) });
 
-    const branch = await service.getBranchOverview(TENANT, F1_A);
-
-    expect(branch.root).toEqual({
-      initials: 'TL',
-      code: '',
-      lots: 0,
-      branchReceived: 0,
-      youKeep: 0
-    });
-    expect(branch.r2).toBe(40);
-    expect(branch.draftR2).toBe(40);
-    expect(branch.history).toEqual([]);
-    expect(branch.referral).toEqual({ code: '', linkedThisMonth: 0 });
+    await expect(service.getBranchOverview(TENANT, F1_A)).rejects.toThrow('boom');
   });
 
   it('posts snake_case payloads for agreements and referral linking', async () => {

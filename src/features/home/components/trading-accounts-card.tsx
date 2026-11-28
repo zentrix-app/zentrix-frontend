@@ -19,6 +19,7 @@ export function TradingAccountsCard({ accounts }: TradingAccountsCardProps) {
         action={<ZPill tone='neu'>{t('count', { count: accounts.length })}</ZPill>}
       />
       <ZCardBody className='pt-2'>
+        {accounts.length === 0 && <p className='text-z-muted m-0 text-[12px]'>{t('empty')}</p>}
         <ul className='m-0 list-none p-0'>
           {accounts.map((account) => {
             const archived = account.status === TradingAccountStatus.ARCHIVED;

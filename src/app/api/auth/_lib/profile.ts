@@ -17,8 +17,10 @@ export function buildProfile(
 ): AuthUser {
   const email = backendProfile?.email || fallbackEmail;
   const tier = backendProfile?.role ? normalizeTier(backendProfile.role) : tierFromClaims(claims);
-  const isLinked = backendProfile?.is_linked ?? tier === FIRST_TIER;
-  const referralStatus: ReferralStatus = isLinked ? 'linked' : 'unlinked';
+  // Unknown when the profile is unavailable; never default a user to unlinked
+  const isLinked = backendProfile?.is_linked ?? (tier === FIRST_TIER ? true : undefined);
+  const referralStatus: ReferralStatus | undefined =
+    isLinked === undefined ? undefined : isLinked ? 'linked' : 'unlinked';
   const referralCode =
     tier === SECOND_TIER
       ? backendProfile?.parent_referral_code || undefined

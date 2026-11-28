@@ -13,6 +13,8 @@ interface OtpCodeFieldProps {
   session: OtpState['session'];
   otpMessage: OtpState['otpMessage'];
   messageId: string;
+  // Typing clears the wrong-code and server error messages
+  onEdit: () => void;
 }
 
 export function OtpCodeField({
@@ -20,7 +22,8 @@ export function OtpCodeField({
   digitRefs,
   session,
   otpMessage,
-  messageId
+  messageId,
+  onEdit
 }: OtpCodeFieldProps) {
   const t = useTranslations('settingsCenter.walletDialog');
   return (
@@ -36,7 +39,7 @@ export function OtpCodeField({
             describedBy={otpMessage ? messageId : undefined}
             onDigitsChange={(next) => {
               field.handleChange(next);
-              session.clearWrong();
+              onEdit();
             }}
           />
         )}
@@ -53,14 +56,20 @@ export function OtpCodeField({
 interface OtpFormFooterProps {
   form: OtpForm;
   blocked: boolean;
+  verifying: boolean;
   onClose: () => void;
 }
 
-export function OtpFormFooter({ form, blocked, onClose }: OtpFormFooterProps) {
+export function OtpFormFooter({ form, blocked, verifying, onClose }: OtpFormFooterProps) {
   return (
     <form.Subscribe selector={(state) => state.values.digits.join('').length}>
       {(codeLength) => (
-        <OtpStepFooter codeLength={codeLength} blocked={blocked} onClose={onClose} />
+        <OtpStepFooter
+          codeLength={codeLength}
+          blocked={blocked}
+          verifying={verifying}
+          onClose={onClose}
+        />
       )}
     </form.Subscribe>
   );

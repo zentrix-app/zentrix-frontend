@@ -1,16 +1,8 @@
+import type { z } from 'zod';
 import { BaseService, type RequestOptions } from '@/lib/services/base.service';
-import { parseResponse, parseResponseOr } from '@/lib/services/parse';
-import { ACTIVE_TENANT } from '@/config/tenant';
+import { parseResponse } from '@/lib/services/parse';
 import {
-  DEFAULT_TENANT_USER_ID,
-  IDEMPOTENCY_KEY_PREFIX,
-  IDEMPOTENCY_SUFFIX_LENGTH,
-  RADIX_BASE36
-} from './constants';
-import {
-  emptyBalance,
   normalizeBalance,
-  normalizeCreatedPayoutWallet,
   normalizeCreatedWithdrawal,
   normalizePayoutWallet,
   normalizeWithdrawal
@@ -18,16 +10,17 @@ import {
 import {
   balanceWireSchema,
   createWithdrawalWireSchema,
+  payoutWalletEnvelopeWireSchema,
   payoutWalletListWireSchema,
-  payoutWalletWireSchema,
-  setDefaultWalletWireSchema,
-  withdrawalListWireSchema
+  withdrawalListWireSchema,
+  type PayoutWalletWire
 } from './schema';
 import type {
-  CreatePayoutWalletPayload,
   CreateWithdrawalPayload,
   CreateWithdrawalResponseDto,
   PayoutWalletDto,
+  RegisterPayoutWalletPayload,
+  VerifyPayoutWalletOtpPayload,
   WalletBalanceDto,
   WithdrawalRecordDto
 } from './types';
@@ -36,22 +29,23 @@ const nowIso = () => new Date().toISOString();
 
 /** Backend list endpoints answer either `[...]` or `{ data: [...] }`. */
 function unwrapData(raw: unknown): unknown {
-  if (raw && typeof raw === 'object' && 'data' in raw && raw.data != null) return raw.data;
+  if (raw && typeof raw === 'object' && 'data' in raw) return raw.data;
   return raw;
 }
 
-function unwrapList(raw: unknown): unknown {
-  if (raw && typeof raw === 'object' && 'data' in raw && Array.isArray(raw.data)) return raw.data;
-  return raw;
+// Go encodes an empty slice as null; any other non-array shape is a contract break
+function parseList<T>(schema: z.ZodType<T[]>, raw: unknown, label: string): T[] {
+  const list = unwrapData(raw);
+  if (list === null || list === undefined) return [];
+  return parseResponse(schema, list, label);
 }
 
-function generateIdempotencyKey(): string {
-  const suffix = Math.random()
-    .toString(RADIX_BASE36)
-    .slice(2, 2 + IDEMPOTENCY_SUFFIX_LENGTH);
-  return `${IDEMPOTENCY_KEY_PREFIX}-${Date.now()}-${suffix}`;
+function unwrapWallet(raw: unknown, label: string): PayoutWalletWire {
+  const wire = parseResponse(payoutWalletEnvelopeWireSchema, unwrapData(raw), label);
+  return 'wallet' in wire && wire.wallet ? (wire.wallet as PayoutWalletWire) : wire;
 }
 
+// Errors propagate so the UI shows a load error instead of a fake $0 / empty list
 export class WalletService extends BaseService {
   constructor() {
     super('/api/wallet');
@@ -59,66 +53,64 @@ export class WalletService extends BaseService {
 
   /** GET /api/v1/wallet/balances/:tenantId/:tenantUserId */
   async getBalances(
-    tenantId: string = ACTIVE_TENANT.id,
-    tenantUserId: string = DEFAULT_TENANT_USER_ID,
+    tenantId: string,
+    tenantUserId: string,
     options?: RequestOptions
   ): Promise<WalletBalanceDto> {
-    const scope = { tenantId, tenantUserId };
-    try {
-      const raw = await this.get<unknown>(`/balances/${tenantId}/${tenantUserId}`, options);
-      const wire = parseResponse(balanceWireSchema, raw, 'wallet balances');
-      return normalizeBalance(wire, scope, nowIso());
-    } catch {
-      return emptyBalance(scope, nowIso());
-    }
+    const raw = await this.get<unknown>(`/balances/${tenantId}/${tenantUserId}`, options);
+    const wire = parseResponse(balanceWireSchema, raw, 'wallet balances');
+    return normalizeBalance(wire, { tenantId, tenantUserId }, nowIso());
   }
 
   /** GET /api/v1/wallet/payout-wallets/:tenantId/:tenantUserId */
   async getPayoutWallets(
-    tenantId: string = ACTIVE_TENANT.id,
-    tenantUserId: string = DEFAULT_TENANT_USER_ID,
+    tenantId: string,
+    tenantUserId: string,
     options?: RequestOptions
   ): Promise<PayoutWalletDto[]> {
-    try {
-      const raw = await this.get<unknown>(`/payout-wallets/${tenantId}/${tenantUserId}`, options);
-      const wires = parseResponseOr(payoutWalletListWireSchema, unwrapList(raw), []);
-      return wires.map((wire) => normalizePayoutWallet(wire, tenantUserId));
-    } catch {
-      return [];
-    }
+    const raw = await this.get<unknown>(`/payout-wallets/${tenantId}/${tenantUserId}`, options);
+    const wires = parseList(payoutWalletListWireSchema, raw, 'payout wallets');
+    return wires.map((wire) => normalizePayoutWallet(wire, tenantUserId));
   }
 
-  /** POST /api/v1/wallet/payout-wallets */
-  async createPayoutWallet(
-    payload: CreatePayoutWalletPayload,
+  /** POST /api/v1/wallet/payout-wallets: PENDING_OTP wallet + emailed OTP; also resends */
+  async registerPayoutWallet(
+    payload: RegisterPayoutWalletPayload,
     options?: RequestOptions
   ): Promise<PayoutWalletDto> {
-    const raw = await this.post<unknown>('/payout-wallets', payload, options);
-    const wire = parseResponse(payoutWalletWireSchema, unwrapData(raw), 'create payout wallet');
-    return normalizeCreatedPayoutWallet(wire, payload, nowIso());
+    const body = {
+      tenant_id: payload.tenantId,
+      tenant_user_id: payload.tenantUserId,
+      wallet_address: payload.walletAddress
+    };
+    const raw = await this.post<unknown>('/payout-wallets', body, options);
+    return normalizePayoutWallet(unwrapWallet(raw, 'register payout wallet'), payload.tenantUserId);
   }
 
-  async setDefaultPayoutWallet(
-    walletId: string,
+  /** POST /api/v1/wallet/payout-wallets/verify-otp: wallet becomes ACTIVE and default */
+  async verifyPayoutWalletOtp(
+    payload: VerifyPayoutWalletOtpPayload,
     options?: RequestOptions
-  ): Promise<{ success: boolean; defaultWalletId: string }> {
-    const raw = await this.put<unknown>(`/payout-wallets/${walletId}/default`, undefined, options);
-    return parseResponse(setDefaultWalletWireSchema, raw, 'set default payout wallet');
+  ): Promise<PayoutWalletDto> {
+    const body = {
+      tenant_id: payload.tenantId,
+      tenant_user_id: payload.tenantUserId,
+      user_wallet_id: payload.userWalletId,
+      otp_code: payload.otpCode
+    };
+    const raw = await this.post<unknown>('/payout-wallets/verify-otp', body, options);
+    return normalizePayoutWallet(unwrapWallet(raw, 'verify payout wallet'), payload.tenantUserId);
   }
 
   /** GET /api/v1/wallet/withdrawals/:tenantId/:tenantUserId */
   async getWithdrawals(
-    tenantId: string = ACTIVE_TENANT.id,
-    tenantUserId: string = DEFAULT_TENANT_USER_ID,
+    tenantId: string,
+    tenantUserId: string,
     options?: RequestOptions
   ): Promise<WithdrawalRecordDto[]> {
-    try {
-      const raw = await this.get<unknown>(`/withdrawals/${tenantId}/${tenantUserId}`, options);
-      const wires = parseResponseOr(withdrawalListWireSchema, unwrapList(raw), []);
-      return wires.map((wire) => normalizeWithdrawal(wire, { tenantId, tenantUserId }));
-    } catch {
-      return [];
-    }
+    const raw = await this.get<unknown>(`/withdrawals/${tenantId}/${tenantUserId}`, options);
+    const wires = parseList(withdrawalListWireSchema, raw, 'withdrawals');
+    return wires.map((wire) => normalizeWithdrawal(wire, { tenantId, tenantUserId }));
   }
 
   /** POST /api/v1/wallet/withdrawals/request */
@@ -126,12 +118,13 @@ export class WalletService extends BaseService {
     payload: CreateWithdrawalPayload,
     options?: RequestOptions
   ): Promise<CreateWithdrawalResponseDto> {
+    if (!payload.idempotencyKey) throw new Error('idempotencyKey is required');
     const body = {
-      tenant_id: payload.tenantId || ACTIVE_TENANT.id,
-      tenant_user_id: payload.tenantUserId || DEFAULT_TENANT_USER_ID,
+      tenant_id: payload.tenantId,
+      tenant_user_id: payload.tenantUserId,
       user_wallet_id: payload.userWalletId || payload.payoutWalletId,
       amount: String(payload.amount),
-      idempotency_key: payload.idempotencyKey || generateIdempotencyKey(),
+      idempotency_key: payload.idempotencyKey,
       wallet_address: payload.walletAddress || ''
     };
     const raw = await this.post<unknown>('/withdrawals/request', body, options);

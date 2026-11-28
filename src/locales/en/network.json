@@ -63,6 +63,7 @@
     "traders": {
       "title": "{count} traders under {name}",
       "meta": "Shared R2 {rate}% · sorted by lots",
+      "metaNoDeal": "No R2 deal yet · sorted by lots",
       "trader": "Trader",
       "lot": "Lots",
       "received": "Trader gets",
@@ -105,7 +106,8 @@
       "cancel": "Cancel",
       "save": "Save {rate} deal",
       "saveNoRate": "Save deal",
-      "saved": "R1 deal of {rate} saved for {name}"
+      "saved": "R1 deal of {rate} saved for {name}",
+      "saveFailed": "Couldn’t save the R1 deal. The previous rate still applies."
     },
     "history": {
       "title": "R1 history",
@@ -183,6 +185,7 @@
       "r2": {
         "label": "Trader share (R2)",
         "current": "currently {rate}",
+        "none": "no deal yet",
         "previewTitle": "Per {base} USD the branch receives",
         "traderReceives": "Trader gets",
         "youKeep": "You keep",
@@ -190,7 +193,8 @@
         "cancel": "Cancel",
         "save": "Save {rate} share",
         "saveNoRate": "Save share",
-        "saved": "{rate} share saved for all {count} traders"
+        "saved": "{rate} share saved for all {count} traders",
+        "saveFailed": "Couldn’t save the R2 share. The previous rate still applies."
       },
       "history": {
         "title": "R2 history"

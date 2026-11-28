@@ -14,7 +14,7 @@ export const payoutWalletListSchema = z.array(payoutWalletDtoSchema);
 /** The gateway returns either the bare list or `{ data: [...] }`. */
 export const payoutWalletResponseSchema = z.union([
   payoutWalletListSchema,
-  z.looseObject({ data: payoutWalletListSchema })
+  z.looseObject({ data: payoutWalletListSchema.nullable() })
 ]);
 
 export type PayoutWalletDto = z.output<typeof payoutWalletDtoSchema>;

@@ -8,6 +8,7 @@ import {
 } from '@/features/wallet-center/mappers';
 import {
   ChainType,
+  PayoutWalletStatus,
   WithdrawLock,
   WithdrawalDtoStatus,
   WithdrawalStatus,
@@ -44,7 +45,9 @@ function wallet(overrides: Partial<PayoutWalletDto> = {}): PayoutWalletDto {
     userId: 'u',
     chainType: ChainType.EVM,
     address: '0x1',
+    status: PayoutWalletStatus.ACTIVE,
     isDefault: false,
+    verified: true,
     createdAt: CREATED_AT,
     ...overrides
   };
@@ -55,10 +58,11 @@ describe('wallet-center mappers', () => {
     expect(toWalletBalances(undefined)).toEqual({ available: 0, processing: 0, withdrawn: 0 });
   });
 
-  it('toPayoutWallet prefers the default wallet, then the first, and defaults verified to true', () => {
+  it('toPayoutWallet prefers the default ACTIVE wallet and ignores unverified ones', () => {
     const picked = toPayoutWallet([wallet({ id: 'a' }), wallet({ id: 'b', isDefault: true })]);
     expect(picked).toEqual({ id: 'b', address: '0x1', verified: true });
-    expect(toPayoutWallet([wallet({ id: 'a', verified: false })])?.verified).toBe(false);
+    const pending = wallet({ id: 'a', status: PayoutWalletStatus.PENDING_OTP, verified: false });
+    expect(toPayoutWallet([pending])).toBeNull();
     expect(toPayoutWallet([])).toBeNull();
   });
 
@@ -71,7 +75,7 @@ describe('wallet-center mappers', () => {
     ]);
     expect(rows.map((r) => r.status)).toEqual([
       WithdrawalStatus.SUCCESS,
-      WithdrawalStatus.FAILED_REFUNDED,
+      WithdrawalStatus.FAILED_BEFORE_SEND,
       WithdrawalStatus.CONFIRMING,
       WithdrawalStatus.CONFIRMING
     ]);
@@ -87,6 +91,7 @@ describe('wallet-center mappers', () => {
   it('toWithdrawalHistory falls back to an indexed id when the id is empty', () => {
     const [row] = toWithdrawalHistory([withdrawal({ id: '' })]);
     expect(row.id).toBe('wd-0');
+    expect(row.code).toBe('—');
   });
 
   it('toRunningWithdrawal returns null when nothing is pending', () => {
@@ -99,7 +104,7 @@ describe('wallet-center mappers', () => {
       withdrawal(),
       withdrawal({ status: WithdrawalDtoStatus.REQUESTED })
     ]);
-    expect(running?.confirmations).toEqual({ done: 1, required: 15 });
+    expect(running?.confirmations).toBeUndefined();
     expect(running?.steps.map((s) => [s.key, s.state])).toEqual([
       [WithdrawalStepKey.CREATED, WithdrawalStepState.DONE],
       [WithdrawalStepKey.BROADCAST, WithdrawalStepState.ACTIVE],
@@ -112,7 +117,7 @@ describe('wallet-center mappers', () => {
     const running = toRunningWithdrawal([
       withdrawal({ status: WithdrawalDtoStatus.BROADCAST, txHash: TX_HASH })
     ]);
-    expect(running?.confirmations).toEqual({ done: 6, required: 15 });
+    expect(running?.confirmations).toBeUndefined();
     expect(running?.steps[1]).toEqual({
       key: WithdrawalStepKey.BROADCAST,
       state: WithdrawalStepState.DONE,
@@ -129,14 +134,20 @@ describe('wallet-center mappers', () => {
   );
 
   it('computeWithdrawLock resolves locks in priority order', () => {
-    const base = { available: 10, hasRunning: false, hasWallet: false, isAgentLinked: true };
-    expect(computeWithdrawLock({ ...base, available: -1, hasWallet: true })).toBe(
-      WithdrawLock.NEGATIVE
-    );
-    expect(computeWithdrawLock({ ...base, hasRunning: true })).toBeNull();
-    expect(computeWithdrawLock(base)).toBe(WithdrawLock.NO_WALLET);
-    expect(computeWithdrawLock({ ...base, isAgentLinked: false })).toBe(WithdrawLock.UNLINKED);
-    expect(computeWithdrawLock({ ...base, hasWallet: true })).toBeNull();
+    const active = [wallet({ isDefault: true })];
+    const base = {
+      loadFailed: false,
+      available: 10,
+      wallets: active,
+      payoutWallet: toPayoutWallet(active),
+      agentLinked: true
+    };
+    expect(computeWithdrawLock({ ...base, loadFailed: true })).toBe(WithdrawLock.LOAD_FAILED);
+    expect(computeWithdrawLock({ ...base, available: -1 })).toBe(WithdrawLock.NEGATIVE);
+    expect(computeWithdrawLock(base)).toBeNull();
+    const none = { ...base, wallets: [], payoutWallet: null };
+    expect(computeWithdrawLock(none)).toBe(WithdrawLock.NO_WALLET);
+    expect(computeWithdrawLock({ ...none, agentLinked: false })).toBe(WithdrawLock.UNLINKED);
   });
 });
 
@@ -149,7 +160,13 @@ describe('wallet-center service response validation', () => {
         headers: { 'Content-Type': 'application/json' }
       })) as unknown as typeof fetch;
     try {
-      const attempt = walletService.createWithdrawal({ amount: 1, payoutWalletId: 'pw' });
+      const attempt = walletService.createWithdrawal({
+        tenantId: 't',
+        tenantUserId: 'u',
+        amount: 1,
+        payoutWalletId: 'pw',
+        idempotencyKey: 'wd-key'
+      });
       await expect(attempt).rejects.toBeInstanceOf(ResponseSchemaError);
     } finally {
       globalThis.fetch = origFetch;

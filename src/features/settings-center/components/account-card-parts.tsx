@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { Icons } from '@/components/icons';
-import type { ShellReferral } from '@/components/layout/app-sidebar';
+import type { ShellReferral } from '@/components/layout/sidebar/shell-referral';
 import { ZAvatar, ZKv, ZSegmented, zText } from '@/components/zentrix/primitives';
 import { localeLabels, locales, type Locale } from '@/i18n/config';
 import { ROUTES } from '@/config/routes';
@@ -94,6 +94,8 @@ export function ReferralRow({ referral }: { referral: ShellReferral }) {
   const t = useTranslations(T_NAMESPACE);
   if (referral.kind === 'own') return <OwnReferralRow code={referral.code} />;
   if (referral.kind === 'unlinked') return <UnlinkedReferralRow />;
+  // Code or link status not known yet: show nothing rather than a placeholder
+  if (referral.kind === 'none') return null;
   return <ZKv label={t('agent')} value={<span className={CODE_CLASS}>{referral.code}</span>} />;
 }
 

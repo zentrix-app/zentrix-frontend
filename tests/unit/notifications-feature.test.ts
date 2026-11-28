@@ -60,7 +60,7 @@ describe('notificationService.getNotifications characterization', () => {
     expect(await notificationService.getNotifications()).toEqual(payload);
   });
 
-  it('falls back to the empty response for malformed bodies and failed requests', async () => {
+  it('falls back to the empty response for malformed bodies but propagates failed requests', async () => {
     respondWith(() => json({ success: true, data: { notifications: 'nope' } }));
     expect(await notificationService.getNotifications()).toEqual(EMPTY);
 
@@ -68,7 +68,7 @@ describe('notificationService.getNotifications characterization', () => {
     expect(await notificationService.getNotifications()).toEqual(EMPTY);
 
     respondWith(() => json({ message: 'down' }, 503));
-    expect(await notificationService.getNotifications()).toEqual(EMPTY);
+    await expect(notificationService.getNotifications()).rejects.toThrow();
   });
 
   it('reports failure for markAsRead / markAllAsRead when the backend rejects', async () => {

@@ -203,7 +203,8 @@ describe('ChangeWalletOtpStep submit state', () => {
           address={ADDRESS}
           maskedEmail='u***r@zentrix.io'
           onEditAddress={() => {}}
-          onVerified={() => {}}
+          onVerify={async () => null}
+          onResend={async () => null}
           onClose={() => {}}
         />
       </Dialog>

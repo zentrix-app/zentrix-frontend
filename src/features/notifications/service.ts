@@ -1,5 +1,4 @@
 import { BaseService, type RequestOptions } from '@/lib/services/base.service';
-import { parseResponse } from '@/lib/services/parse';
 import { NOTIFICATION_UUID_REGEX, NOTIFICATIONS_ENDPOINTS } from './constants';
 import { emptyNotificationsResponse, toNotificationsResponse } from './mappers';
 import { notificationsResponseSchema } from './schema';
@@ -10,16 +9,11 @@ export class NotificationService extends BaseService {
     super('/api/notifications');
   }
 
-  /** Resolves to an empty response when the gateway fails or answers with an unexpected shape. */
+  // Errors propagate so callers keep their current state; malformed bodies yield an empty inbox
   async getNotifications(options?: RequestOptions): Promise<NotificationsResponse> {
-    try {
-      const raw = await this.get<unknown>('', options);
-      return toNotificationsResponse(
-        parseResponse(notificationsResponseSchema, raw, 'notifications')
-      );
-    } catch {
-      return emptyNotificationsResponse();
-    }
+    const raw = await this.get<unknown>('', options);
+    const parsed = notificationsResponseSchema.safeParse(raw);
+    return parsed.success ? toNotificationsResponse(parsed.data) : emptyNotificationsResponse();
   }
 
   async markAsRead(id: string, options?: RequestOptions): Promise<boolean> {

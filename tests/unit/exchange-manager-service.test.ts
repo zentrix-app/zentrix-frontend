@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
 import { brokerService } from '@/features/exchange-manager/service';
+import { periodStart } from '@/features/exchange-manager/period';
 import { Period, Tier } from '@/features/exchange-manager/types';
 
 type RouteHandler = () => Response;
@@ -26,6 +27,8 @@ function mockRoutes(routes: [prefix: string, handler: RouteHandler][]): string[]
 const VIEWER_ID = '10000000-0000-0000-0000-000000000001';
 const F1_ID = '10000000-0000-0000-0000-000000000002';
 const F2_ID = '10000000-0000-0000-0000-000000000003';
+const SCOPE = { tenantId: 'tenant-1', tenantUserId: VIEWER_ID };
+const END_OF_2026 = new Date(2026, 11, 31, 23, 0, 0);
 
 const walletTree = {
   viewer: { id: VIEWER_ID, user_name: 'Master IB', user_email: 'f0@zentrix.io', role: 'F0' },
@@ -35,7 +38,8 @@ const walletTree = {
       user_name: '',
       user_email: 'f1@zentrix.io',
       role: 'F1',
-      parent_tenant_user_id: VIEWER_ID
+      parent_tenant_user_id: VIEWER_ID,
+      rebate_rate: '70'
     },
     {
       id: F2_ID,
@@ -98,9 +102,9 @@ describe('brokerService characterization', () => {
           bgColor: 'from-primary/10 to-primary/5',
           accentColor: 'text-primary border-primary/30 shadow-primary/10',
           status: 'active',
-          accountsCount: 1,
-          volumeWeekly: '$0',
-          commissionRate: '40%'
+          accountsCount: null,
+          volumeWeekly: '—',
+          commissionRate: '—'
         },
         expect.objectContaining({ id: 'binance', logo: 'B', status: 'none' })
       ]);
@@ -121,13 +125,7 @@ describe('brokerService characterization', () => {
         ['/api/wallet/tree/', () => json({ success: true, data: walletTree })]
       ]);
 
-      const res = await brokerService.getTree(
-        'exness',
-        undefined,
-        undefined,
-        'tenant-1',
-        VIEWER_ID
-      );
+      const res = await brokerService.getTree('exness', undefined, undefined, SCOPE);
 
       expect(calls[0]).toBe(`/api/wallet/tree/tenant-1/${VIEWER_ID}`);
       expect(res.nodes).toEqual([
@@ -139,7 +137,7 @@ describe('brokerService characterization', () => {
           tier: 'F0',
           tierLabel: 'F0',
           volume: 0,
-          rebateRate: 100,
+          rebateRate: undefined,
           walletAddress: null
         },
         {
@@ -159,7 +157,7 @@ describe('brokerService characterization', () => {
           label: 'Trader Long',
           type: 'F2',
           parentId: F1_ID,
-          rebateRate: 40
+          rebateRate: undefined
         })
       ]);
       expect(res.edges).toEqual([
@@ -180,11 +178,11 @@ describe('brokerService characterization', () => {
         ]
       ]);
 
-      const res = await brokerService.getTree('exness');
+      const res = await brokerService.getTree('exness', undefined, undefined, SCOPE);
 
       expect(res.nodes.map((n) => [n.type, n.rebateRate])).toEqual([
-        [Tier.F0, 100],
-        [Tier.F1, 40]
+        [Tier.F0, undefined],
+        [Tier.F1, undefined]
       ]);
     });
 
@@ -204,7 +202,7 @@ describe('brokerService characterization', () => {
         ]
       ]);
 
-      const res = await brokerService.getTree('exness', 'a');
+      const res = await brokerService.getTree('exness', 'a', undefined, SCOPE);
 
       expect(calls[1]).toBe('/api/broker/users/tree?brokerSlug=exness&parentId=a');
       expect(res.edges).toEqual([{ id: 'edge-a-b', source: 'a', target: 'b' }]);
@@ -223,7 +221,10 @@ describe('brokerService characterization', () => {
 
     it('returns an empty tree when every source fails', async () => {
       mockRoutes([]);
-      expect(await brokerService.getTree(null)).toEqual({ nodes: [], edges: [] });
+      expect(await brokerService.getTree(null, undefined, undefined, SCOPE)).toEqual({
+        nodes: [],
+        edges: []
+      });
     });
   });
 
@@ -239,22 +240,25 @@ describe('brokerService characterization', () => {
       }
     };
 
+    const loadMetrics = () =>
+      brokerService.getMetrics('exness', undefined, Period.DAY, undefined, SCOPE);
+
     it('derives stats and chart from the analytics overview (wrapped or bare)', async () => {
       const expected = {
         stats: { volume: 125000.5, rebate: 840, label: 'Total Volume & Commission' },
         chart: [
-          { name: '2026-03-14', volume: 100, profit: 10 },
-          { name: '2026-03-15', volume: 255, profit: 25.5 }
+          { name: '2026-03-14', profit: 10 },
+          { name: '2026-03-15', profit: 25.5 }
         ]
       };
 
       mockRoutes([
         ['/api/wallet/analytics/overview/', () => json({ success: true, data: overview })]
       ]);
-      expect(await brokerService.getMetrics('exness', undefined, Period.DAY)).toEqual(expected);
+      expect(await loadMetrics()).toEqual(expected);
 
       mockRoutes([['/api/wallet/analytics/overview/', () => json(overview)]]);
-      expect(await brokerService.getMetrics('exness', undefined, Period.DAY)).toEqual(expected);
+      expect(await loadMetrics()).toEqual(expected);
     });
 
     it('returns an empty chart when commission points are missing', async () => {
@@ -262,32 +266,15 @@ describe('brokerService characterization', () => {
         ['/api/wallet/analytics/overview/', () => json({ metrics: { totalVolume: 5 } })]
       ]);
 
-      expect(await brokerService.getMetrics('exness', undefined, Period.DAY)).toEqual({
+      expect(await loadMetrics()).toEqual({
         stats: { volume: 5, rebate: 0, label: 'Total Volume & Commission' },
         chart: []
       });
     });
 
-    it('falls back to legacy metrics, then to the empty state', async () => {
-      const legacy = {
-        stats: { volume: 9, rebate: 3, label: 'Legacy' },
-        chart: [{ name: 'Mon', volume: 1, profit: 2 }]
-      };
-      const calls = mockRoutes([
-        ['/api/wallet/analytics/overview/', failure],
-        ['/api/broker/users/metrics', () => json(legacy)]
-      ]);
-
-      expect(await brokerService.getMetrics('exness', 'node-1', Period.MONTH)).toEqual(legacy);
-      expect(calls[1]).toBe(
-        '/api/broker/users/metrics?period=month&brokerSlug=exness&nodeId=node-1'
-      );
-
+    it('surfaces backend failures instead of a zero state', async () => {
       mockRoutes([]);
-      expect(await brokerService.getMetrics('exness', undefined, Period.DAY)).toEqual({
-        stats: { volume: 0, rebate: 0, label: 'No Data' },
-        chart: []
-      });
+      await expect(loadMetrics()).rejects.toThrow();
     });
   });
 
@@ -296,17 +283,30 @@ describe('brokerService characterization', () => {
       ['/api/wallet/trades/', () => json({ data: trades })]
     ];
 
+    const load = (nodeId?: string, search?: string, page = 1, limit = 20) =>
+      brokerService.getTransactions(
+        'exness',
+        nodeId,
+        Period.YEAR,
+        search,
+        page,
+        limit,
+        undefined,
+        SCOPE,
+        END_OF_2026
+      );
+
     it('maps trades to transactions and aggregates a per-day chart', async () => {
       mockRoutes(route());
 
-      const res = await brokerService.getTransactions('exness', undefined, Period.DAY);
+      const res = await load();
 
       expect(res.transactions).toEqual([
         {
           id: 'TX-1001',
           userId: '882190',
           userLabel: 'Trader (882190)',
-          volume: 2000,
+          volume: 2,
           rebate: 12.5,
           createdAt: '2026-03-15',
           quarter: 'Q1',
@@ -315,14 +315,14 @@ describe('brokerService characterization', () => {
         },
         expect.objectContaining({
           id: 'TX-1002',
-          volume: 1000,
+          volume: 1,
           rebate: 7.5,
           createdAt: '2026-03-15'
         }),
         {
           id: 'TX-1003',
-          userId: 'MT5',
-          userLabel: 'Trader F2',
+          userId: '',
+          userLabel: 'Trader',
           volume: 0,
           rebate: 0,
           createdAt: '2026-08-02',
@@ -332,63 +332,149 @@ describe('brokerService characterization', () => {
         }
       ]);
       expect(res.chart).toEqual([
-        { name: '2026-03-15', volume: 3000, profit: 20 },
+        { name: '2026-03-15', volume: 3, profit: 20 },
         { name: '2026-08-02', volume: 0, profit: 0 }
       ]);
     });
 
     it('filters by node (id or label) and by search text', async () => {
       mockRoutes(route());
-      const byNode = await brokerService.getTransactions('exness', '991204', Period.DAY);
+      const byNode = await load('991204');
       expect(byNode.transactions.map((t) => t.id)).toEqual(['TX-1002']);
 
       mockRoutes(route());
-      const bySearch = await brokerService.getTransactions(
-        'exness',
-        undefined,
-        Period.DAY,
-        '  tx-1003 '
-      );
+      const bySearch = await load(undefined, '  tx-1003 ');
       expect(bySearch.transactions.map((t) => t.id)).toEqual(['TX-1003']);
       expect(bySearch.chart).toEqual([{ name: '2026-08-02', volume: 0, profit: 0 }]);
     });
 
-    it('falls back to the legacy rebates endpoint with pagination params', async () => {
-      const legacy = {
-        transactions: [
-          {
-            id: 'TX-9',
-            userId: 'u',
-            userLabel: 'Trader',
-            volume: 1,
-            rebate: 1,
-            createdAt: '2026-01-01',
-            quarter: 'Q1',
-            month: 'Jan',
-            year: 2026
-          }
-        ],
-        chart: [{ name: '2026-01-01', volume: 1, profit: 1 }]
-      };
-      const calls = mockRoutes([
-        ['/api/wallet/trades/', () => json({ data: [] })],
-        ['/api/broker/rebates', () => json(legacy)]
-      ]);
+    it('requests the page via limit/offset and never falls back to legacy rebates', async () => {
+      const calls = mockRoutes([['/api/wallet/trades/', () => json({ data: [] })]]);
 
-      const res = await brokerService.getTransactions('exness', 'n1', Period.MONTH, 'abc', 2, 5);
-
-      expect(res).toEqual(legacy);
-      expect(calls[1]).toBe(
-        '/api/broker/rebates?period=month&page=2&limit=5&brokerSlug=exness&nodeId=n1&search=abc'
-      );
+      expect(await load('n1', 'abc', 2, 5)).toEqual({ transactions: [], chart: [] });
+      expect(calls).toEqual([`/api/wallet/trades/tenant-1/${VIEWER_ID}?limit=5&offset=5`]);
     });
 
-    it('returns empty results when every source fails', async () => {
+    it('surfaces backend failures instead of an empty list', async () => {
       mockRoutes([]);
-      expect(await brokerService.getTransactions('exness', undefined, Period.DAY)).toEqual({
-        transactions: [],
-        chart: []
-      });
+      await expect(load()).rejects.toThrow();
     });
+  });
+});
+
+const TENANT = '00000000-0000-0000-0000-000000005101';
+const USER = '2b7c1e4a-1111-4222-8333-444455556666';
+const NOW = new Date(2026, 10, 28, 15, 0, 0);
+
+const ok = (data: unknown) =>
+  new Response(JSON.stringify({ success: true, data, message: 'trades retrieved' }), {
+    status: 200,
+    headers: { 'Content-Type': 'application/json' }
+  });
+
+const trade = (ticket: string, lots: string, rebate: string, closeTime: Date) => ({
+  ticket,
+  symbol: 'XAUUSD',
+  lots,
+  type: 'TRADE',
+  rebateUsd: rebate,
+  status: 'PROCESSED',
+  closeTime: closeTime.toISOString(),
+  tradingAccountNumber: '51234567'
+});
+
+const TRADES = [
+  trade('1', '1.5', '12', new Date(2026, 10, 28, 9)),
+  trade('2', '0.5', '4', new Date(2026, 10, 3, 9)),
+  trade('3', '2', '16', new Date(2026, 8, 15, 9)),
+  trade('4', '3', '24', new Date(2026, 1, 2, 9))
+];
+
+describe('BrokerService (exchange manager) real-data paths', () => {
+  const origFetch = globalThis.fetch;
+  let urls: string[] = [];
+
+  afterEach(() => {
+    globalThis.fetch = origFetch;
+  });
+
+  function mockTrades(payload: unknown = TRADES) {
+    urls = [];
+    globalThis.fetch = mock(async (input: string | URL | Request) => {
+      urls.push(input.toString());
+      return ok(payload);
+    }) as unknown as typeof fetch;
+  }
+
+  const load = (period: Period, page = 1) =>
+    brokerService.getTransactions(
+      'sim',
+      undefined,
+      period,
+      '',
+      page,
+      50,
+      undefined,
+      { tenantId: TENANT, tenantUserId: USER },
+      NOW
+    );
+
+  it('sends limit/offset for the requested page to the viewer-scoped endpoint', async () => {
+    mockTrades();
+    await load(Period.MONTH, 3);
+    expect(urls[0]).toContain(`/api/wallet/trades/${TENANT}/${USER}?limit=50&offset=100`);
+  });
+
+  it('applies the period on closeTime', async () => {
+    mockTrades();
+    expect((await load(Period.DAY)).transactions.map((t) => t.id)).toEqual(['TX-1']);
+    expect((await load(Period.MONTH)).transactions.map((t) => t.id)).toEqual(['TX-1', 'TX-2']);
+    expect((await load(Period.QUARTER)).transactions.map((t) => t.id)).toEqual(['TX-1', 'TX-2']);
+    expect((await load(Period.YEAR)).transactions.map((t) => t.id)).toEqual([
+      'TX-1',
+      'TX-2',
+      'TX-3',
+      'TX-4'
+    ]);
+  });
+
+  it('reports real lots as volume, with no synthetic multiplier', async () => {
+    mockTrades();
+    const res = await load(Period.MONTH);
+    expect(res.transactions[0]).toMatchObject({ volume: 1.5, rebate: 12 });
+    const totalLots = res.chart.reduce((sum, p) => sum + (p.volume ?? 0), 0);
+    expect(totalLots).toBe(2);
+  });
+
+  it('returns an empty list (not stand-in rows) when the backend has no trades', async () => {
+    mockTrades([]);
+    expect(await load(Period.YEAR)).toEqual({ transactions: [], chart: [] });
+  });
+
+  it('metrics keep backend values: lots volume and commission points without fake volume', async () => {
+    urls = [];
+    globalThis.fetch = mock(async (input: string | URL | Request) => {
+      urls.push(input.toString());
+      return ok({
+        metrics: { totalVolume: '138.5' },
+        commission: {
+          total: '253.12',
+          points: [{ date: '28/11', value: '20.5' }]
+        }
+      });
+    }) as unknown as typeof fetch;
+
+    const res = await brokerService.getMetrics('sim', undefined, Period.DAY, undefined, {
+      tenantId: TENANT,
+      tenantUserId: USER
+    });
+    expect(urls[0]).toContain(`/api/wallet/analytics/overview/${TENANT}/${USER}`);
+    expect(res.stats).toMatchObject({ volume: 138.5, rebate: 253.12 });
+    expect(res.chart).toEqual([{ name: '28/11', profit: 20.5 }]);
+  });
+
+  it('computes calendar period starts', () => {
+    expect(periodStart(Period.QUARTER, NOW)).toEqual(new Date(2026, 9, 1));
+    expect(periodStart(Period.YEAR, NOW)).toEqual(new Date(2026, 0, 1));
   });
 });

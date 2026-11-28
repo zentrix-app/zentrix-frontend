@@ -95,5 +95,6 @@ function UnlinkedReferralCard() {
 export function SidebarReferralCard({ referral }: { referral: ShellReferral }) {
   if (referral.kind === 'own') return <OwnReferralCard referral={referral} />;
   if (referral.kind === 'linked') return <LinkedReferralCard referral={referral} />;
-  return <UnlinkedReferralCard />;
+  if (referral.kind === 'unlinked') return <UnlinkedReferralCard />;
+  return null;
 }

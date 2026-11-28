@@ -1,11 +1,7 @@
-import {
-  CONFIRMATIONS_AFTER_BROADCAST,
-  CONFIRMATIONS_BEFORE_BROADCAST,
-  CONFIRMATIONS_REQUIRED,
-  WALLET_DISPLAY_LOCALE
-} from './constants';
+import { UNKNOWN_VALUE, WALLET_DISPLAY_LOCALE } from './constants';
 import { formatWithdrawalCode } from './format';
 import {
+  PayoutWalletStatus,
   WithdrawLock,
   WithdrawalDtoStatus,
   WithdrawalStatus,
@@ -20,24 +16,36 @@ import {
   type WithdrawalRecordDto,
   type WithdrawalStep
 } from './types';
-
-const HISTORY_STATUS_MAP: ReadonlyMap<WithdrawalDtoStatus | undefined, WithdrawalStatus> = new Map([
-  [WithdrawalDtoStatus.CONFIRMED, WithdrawalStatus.SUCCESS],
-  [WithdrawalDtoStatus.FAILED, WithdrawalStatus.FAILED_REFUNDED]
-]);
+import { mapRefundReason } from './withdraw-errors';
 
 const RUNNING_STATUSES: ReadonlySet<WithdrawalDtoStatus | undefined> = new Set([
   WithdrawalDtoStatus.REQUESTED,
-  WithdrawalDtoStatus.BROADCAST,
   WithdrawalDtoStatus.PENDING,
+  WithdrawalDtoStatus.BROADCAST,
   WithdrawalDtoStatus.NEEDS_REVIEW
 ]);
 
-const dateTimeFormatter = new Intl.DateTimeFormat(WALLET_DISPLAY_LOCALE, {
-  dateStyle: 'short',
-  timeStyle: 'short'
-});
-const timeFormatter = new Intl.DateTimeFormat(WALLET_DISPLAY_LOCALE, { timeStyle: 'short' });
+const confirming = () => WithdrawalStatus.CONFIRMING;
+const HISTORY_STATUS_MAP: Record<
+  WithdrawalDtoStatus,
+  (w: WithdrawalRecordDto) => WithdrawalStatus
+> = {
+  [WithdrawalDtoStatus.REQUESTED]: confirming,
+  [WithdrawalDtoStatus.PENDING]: confirming,
+  [WithdrawalDtoStatus.BROADCAST]: confirming,
+  [WithdrawalDtoStatus.NEEDS_REVIEW]: () => WithdrawalStatus.UNDER_REVIEW,
+  [WithdrawalDtoStatus.CONFIRMED]: () => WithdrawalStatus.SUCCESS,
+  // Refunds only happen before broadcast (no txHash) or on a chain-reported failure
+  [WithdrawalDtoStatus.FAILED]: (w) =>
+    w.txHash ? WithdrawalStatus.FAILED_REFUNDED : WithdrawalStatus.FAILED_BEFORE_SEND
+};
+
+function formatDateTime(iso: string, options: Intl.DateTimeFormatOptions): string {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime())
+    ? UNKNOWN_VALUE
+    : new Intl.DateTimeFormat(WALLET_DISPLAY_LOCALE, options).format(date);
+}
 
 export function toWalletBalances(dto: WalletBalanceDto | undefined): WalletBalances {
   return {
@@ -47,80 +55,103 @@ export function toWalletBalances(dto: WalletBalanceDto | undefined): WalletBalan
   };
 }
 
+// Only ACTIVE wallets can receive withdrawals (user-spec §5); prefer the default one
 export function toPayoutWallet(dtos: PayoutWalletDto[] | undefined): PayoutWallet | null {
-  const wallet = dtos?.find((w) => w.isDefault) || dtos?.[0];
-  if (!wallet) return null;
-  return { id: wallet.id, address: wallet.address, verified: wallet.verified ?? true };
+  const active = (dtos ?? []).filter((w) => w.status === PayoutWalletStatus.ACTIVE);
+  const chosen = active.find((w) => w.isDefault) ?? active[0];
+  return chosen ? { id: chosen.id, address: chosen.address, verified: true } : null;
+}
+
+// Unknown statuses stay "confirming" so money is never shown as settled or refunded by mistake
+export function mapWithdrawalStatus(w: WithdrawalRecordDto): WithdrawalStatus {
+  const mapper = w.status ? HISTORY_STATUS_MAP[w.status] : undefined;
+  return mapper ? mapper(w) : WithdrawalStatus.CONFIRMING;
+}
+
+export function toWithdrawalRecord(w: WithdrawalRecordDto, index: number): WithdrawalRecord {
+  const id = w.id || `wd-${index}`;
+  const refundReason =
+    w.status === WithdrawalDtoStatus.FAILED ? mapRefundReason(w.failureReason) : null;
+  return {
+    id,
+    // No backend id: no code to show rather than a made-up one
+    code: w.id ? formatWithdrawalCode(w.id) : UNKNOWN_VALUE,
+    createdAt: formatDateTime(w.createdAt, { dateStyle: 'short', timeStyle: 'short' }),
+    amount: w.amount,
+    received: w.netAmount,
+    status: mapWithdrawalStatus(w),
+    txHash: w.txHash ?? null,
+    ...(refundReason ? { refundReason } : {})
+  };
 }
 
 export function toWithdrawalHistory(dtos: WithdrawalRecordDto[] | undefined): WithdrawalRecord[] {
-  return (dtos ?? []).map((dto, index) => {
-    const id = dto.id || `wd-${index}`;
-    return {
-      id,
-      code: formatWithdrawalCode(id),
-      createdAt: dateTimeFormatter.format(new Date(dto.createdAt)),
-      amount: dto.amount,
-      received: dto.netAmount,
-      status: HISTORY_STATUS_MAP.get(dto.status) ?? WithdrawalStatus.CONFIRMING,
-      txHash: dto.txHash ?? null
-    };
-  });
+  return (dtos ?? []).map(toWithdrawalRecord);
 }
 
-function buildSteps(dto: WithdrawalRecordDto): WithdrawalStep[] {
-  const broadcast = dto.status === WithdrawalDtoStatus.BROADCAST;
+export function findRunningWithdrawal(
+  dtos: WithdrawalRecordDto[] | undefined
+): WithdrawalRecordDto | undefined {
+  return (dtos ?? []).find((w) => RUNNING_STATUSES.has(w.status));
+}
+
+function buildSteps(w: WithdrawalRecordDto): WithdrawalStep[] {
+  const sent = w.status === WithdrawalDtoStatus.BROADCAST || Boolean(w.txHash);
+  const reviewing = w.status === WithdrawalDtoStatus.NEEDS_REVIEW;
   return [
     {
       key: WithdrawalStepKey.CREATED,
       state: WithdrawalStepState.DONE,
-      time: timeFormatter.format(new Date(dto.createdAt))
+      time: formatDateTime(w.createdAt, { timeStyle: 'short' })
     },
     {
       key: WithdrawalStepKey.BROADCAST,
-      state: broadcast ? WithdrawalStepState.DONE : WithdrawalStepState.ACTIVE,
-      txHash: dto.txHash
+      state: sent ? WithdrawalStepState.DONE : WithdrawalStepState.ACTIVE,
+      txHash: w.txHash
     },
     {
       key: WithdrawalStepKey.CONFIRMING,
-      state: broadcast ? WithdrawalStepState.ACTIVE : WithdrawalStepState.PENDING
+      state: sent || reviewing ? WithdrawalStepState.ACTIVE : WithdrawalStepState.PENDING
     },
     { key: WithdrawalStepKey.COMPLETED, state: WithdrawalStepState.PENDING }
   ];
 }
 
+// No confirmation count: the backend exposes no live block progress
 export function toRunningWithdrawal(
   dtos: WithdrawalRecordDto[] | undefined
 ): RunningWithdrawal | null {
-  const pending = (dtos ?? []).find((dto) => RUNNING_STATUSES.has(dto.status));
-  if (!pending) return null;
-  const broadcast = pending.status === WithdrawalDtoStatus.BROADCAST;
+  const w = findRunningWithdrawal(dtos);
+  if (!w) return null;
   return {
-    code: formatWithdrawalCode(pending.id),
-    amount: pending.amount,
-    received: pending.netAmount,
-    confirmations: {
-      done: broadcast ? CONFIRMATIONS_AFTER_BROADCAST : CONFIRMATIONS_BEFORE_BROADCAST,
-      required: CONFIRMATIONS_REQUIRED
-    },
-    steps: buildSteps(pending)
+    code: w.id ? formatWithdrawalCode(w.id) : UNKNOWN_VALUE,
+    amount: w.amount,
+    received: w.netAmount,
+    underReview: w.status === WithdrawalDtoStatus.NEEDS_REVIEW,
+    steps: buildSteps(w)
   };
 }
 
-interface WithdrawLockInput {
+export interface WithdrawLockInput {
+  loadFailed: boolean;
   available: number;
-  hasRunning: boolean;
-  hasWallet: boolean;
-  isAgentLinked: boolean;
+  payoutWallet: PayoutWallet | null;
+  wallets: PayoutWalletDto[] | undefined;
+  agentLinked: boolean;
 }
 
 export function computeWithdrawLock({
+  loadFailed,
   available,
-  hasRunning,
-  hasWallet,
-  isAgentLinked
+  payoutWallet,
+  wallets,
+  agentLinked
 }: WithdrawLockInput): WithdrawLock | null {
+  if (loadFailed) return WithdrawLock.LOAD_FAILED;
   if (available < 0) return WithdrawLock.NEGATIVE;
-  if (hasRunning || hasWallet) return null;
-  return isAgentLinked ? WithdrawLock.NO_WALLET : WithdrawLock.UNLINKED;
+  if (payoutWallet?.verified) return null;
+  if (wallets?.some((w) => w.status === PayoutWalletStatus.PENDING_OTP)) {
+    return WithdrawLock.UNVERIFIED;
+  }
+  return agentLinked ? WithdrawLock.NO_WALLET : WithdrawLock.UNLINKED;
 }

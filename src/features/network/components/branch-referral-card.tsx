@@ -7,6 +7,8 @@ import { ZButton, ZCard, ZCardBody, ZKv, zText } from '@/components/zentrix/prim
 import { cn } from '@/lib/utils';
 import type { BranchReferral } from '../types';
 
+const EMPTY_CODE_PLACEHOLDER = '—';
+
 interface BranchReferralCardProps {
   referral: BranchReferral;
 }
@@ -14,7 +16,10 @@ interface BranchReferralCardProps {
 export function BranchReferralCard({ referral }: BranchReferralCardProps) {
   const t = useTranslations('network.branch.referral');
 
+  const hasCode = referral.code.length > 0;
+
   async function handleCopy(): Promise<void> {
+    if (!hasCode) return;
     try {
       await navigator.clipboard.writeText(referral.code);
       toast.success(t('copied', { code: referral.code }));
@@ -29,9 +34,9 @@ export function BranchReferralCard({ referral }: BranchReferralCardProps) {
         <div className={cn(zText.label, 'm-0')}>{t('title')}</div>
         <div className='border-z-line bg-z-sunken flex items-center justify-between gap-3 rounded-[14px] border px-4 py-3'>
           <span className='num truncate font-mono text-[26px] leading-[1.2] font-bold tracking-[0.04em]'>
-            {referral.code}
+            {hasCode ? referral.code : EMPTY_CODE_PLACEHOLDER}
           </span>
-          <ZButton size='sm' onClick={handleCopy}>
+          <ZButton size='sm' onClick={handleCopy} disabled={!hasCode}>
             <Icons.zCopy size={14} />
             {t('copy')}
           </ZButton>

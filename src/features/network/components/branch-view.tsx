@@ -2,14 +2,11 @@
 
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
 import { MotionSwap } from '@/components/zentrix/motion';
 import { ZCard, ZCardBody, ZGrid, zSpan } from '@/components/zentrix/primitives';
 import { useAppUser } from '@/lib/auth';
-import { ACTIVE_TENANT } from '@/config/tenant';
 import type { ViewPersona } from '@/lib/view-persona';
 import { cn } from '@/lib/utils';
-import { R2_PRESETS } from '../constants';
 import type { BranchOverview, R2HistoryEntry } from '../types';
 import { useNetworkParams } from '../hooks';
 import { useBranchOverview, useSetR2 } from '../queries';
@@ -20,7 +17,8 @@ import { R1History } from './r1-history';
 import { R2DealPanel } from './r2-deal-panel';
 
 interface BranchViewProps {
-  data?: BranchOverview;
+  // Server-loaded snapshot; the client query only refreshes it
+  data: BranchOverview;
   persona?: ViewPersona;
 }
 
@@ -37,21 +35,11 @@ export function BranchView({ data: initialData, persona: _persona = 'f1' }: Bran
   const t = useTranslations('network.branch');
   const { user } = useAppUser();
 
-  const tenantId = user?.tenantId || ACTIVE_TENANT.id;
-  const tenantUserId = user?.tenantUserId || '';
+  const tenantId = user?.tenantId;
+  const tenantUserId = user?.tenantUserId;
 
   const { data: remoteData } = useBranchOverview(tenantId, tenantUserId);
-  const data = remoteData ||
-    initialData || {
-      stats: { traders: 0, activeTraders: 0, monthLots: 0, branchReceived: 0, youKeep: 0 },
-      root: { initials: 'TL', code: 'LAN2025', lots: 0, branchReceived: 0, youKeep: 0 },
-      traders: [],
-      r2: 40,
-      draftR2: 40,
-      r2Presets: [...R2_PRESETS],
-      history: [{ rate: 40, from: '2026-10-01', to: null }],
-      referral: { code: 'LAN2025', linkedThisMonth: 0 }
-    };
+  const data = remoteData ?? initialData;
 
   const [r2, setR2] = React.useState(data.r2);
   const [history, setHistory] = React.useState(data.history);
@@ -59,13 +47,10 @@ export function BranchView({ data: initialData, persona: _persona = 'f1' }: Bran
   const [{ node }, setParams] = useNetworkParams('');
   const setR2Mutation = useSetR2();
 
+  // Server data wins after a refetch; null stays "no deal yet"
   React.useEffect(() => {
-    if (data.r2 !== undefined) {
-      setR2(data.r2);
-    }
-    if (data.history) {
-      setHistory(data.history);
-    }
+    setR2(data.r2);
+    setHistory(data.history);
   }, [data.r2, data.history]);
 
   const traderMap = React.useMemo(() => {
@@ -78,20 +63,16 @@ export function BranchView({ data: initialData, persona: _persona = 'f1' }: Bran
     void setParams({ node: id ?? '' });
   }
 
+  // Rejections propagate to R2DealPanel, which shows the failure toast
   async function handleSaveR2(rate: number): Promise<void> {
+    if (!tenantId || !tenantUserId) throw new Error('Missing tenant scope');
+    await setR2Mutation.mutateAsync({
+      tenantId,
+      f1TenantUserId: tenantUserId,
+      rate: rate.toFixed(2)
+    });
     setR2(rate);
     setHistory((prev) => closeActive(prev, rate));
-    try {
-      await setR2Mutation.mutateAsync({
-        tenantId,
-        f1TenantUserId: tenantUserId,
-        rate: rate.toFixed(2)
-      });
-      toast.success(`Đã lưu tỷ lệ R2: ${rate}%`);
-    } catch (err) {
-      console.error('Failed to save R2 agreement:', err);
-      toast.error('Lỗi lưu tỷ lệ R2 lên hệ thống');
-    }
   }
 
   return (

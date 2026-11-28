@@ -30,6 +30,7 @@ interface WithdrawalHistoryProps {
 
 const STATUS_TONE: Record<WithdrawalStatus, ZTone> = {
   [WithdrawalStatus.CONFIRMING]: 'info',
+  [WithdrawalStatus.UNDER_REVIEW]: 'warn',
   [WithdrawalStatus.SUCCESS]: 'up',
   [WithdrawalStatus.FAILED_REFUNDED]: 'down',
   [WithdrawalStatus.FAILED_BEFORE_SEND]: 'down'
@@ -40,9 +41,14 @@ const FAILED_STATUSES: ReadonlySet<WithdrawalStatus> = new Set([
   WithdrawalStatus.FAILED_BEFORE_SEND
 ]);
 
+const RUNNING_STATUSES: ReadonlySet<WithdrawalStatus> = new Set([
+  WithdrawalStatus.CONFIRMING,
+  WithdrawalStatus.UNDER_REVIEW
+]);
+
 const FILTER_MATCH: Record<WithdrawalFilter, (status: WithdrawalStatus) => boolean> = {
   [WithdrawalFilter.ALL]: () => true,
-  [WithdrawalFilter.RUNNING]: (status) => status === WithdrawalStatus.CONFIRMING,
+  [WithdrawalFilter.RUNNING]: (status) => RUNNING_STATUSES.has(status),
   [WithdrawalFilter.FAILED]: (status) => FAILED_STATUSES.has(status)
 };
 
@@ -96,11 +102,15 @@ export function WithdrawalHistory({ rows, span = 8 }: WithdrawalHistoryProps) {
                 </ZTd>
                 <ZTd>
                   <ZPill tone={STATUS_TONE[row.status]} dot>
-                    {t(`status.${row.status}`, {
-                      done: row.confirmations?.done ?? 0,
-                      required: row.confirmations?.required ?? 0
-                    })}
+                    {row.confirmations
+                      ? t(`status.${row.status}`, { ...row.confirmations })
+                      : t(`status.${row.status}`)}
                   </ZPill>
+                  {row.refundReason && (
+                    <div className='text-z-muted mt-1 text-[11px]'>
+                      {t(`refundReason.${row.refundReason}`)}
+                    </div>
+                  )}
                 </ZTd>
                 <ZTd className={cn(zText.mono, 'text-z-muted')}>
                   {row.txHash ? (

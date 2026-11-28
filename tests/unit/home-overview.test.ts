@@ -3,6 +3,8 @@ import { Weekday } from '@/features/home/enums';
 import { homeService } from '@/features/home/service';
 
 const ORIG_FETCH = globalThis.fetch;
+const TENANT = '00000000-0000-0000-0000-000000005101';
+const USER = '2b7c1e4a-1111-4222-8333-444455556666';
 const OVERVIEW_FIXTURE = {
   userName: 'Minh Anh',
   metrics: {
@@ -60,7 +62,7 @@ describe('HomeService overview characterization', () => {
   });
 
   it('maps F0 commission, wallet, stats, agents and valid actions', async () => {
-    const data = await homeService.getOverviewF0();
+    const data = await homeService.getOverviewF0(TENANT, USER);
 
     expect(data.greeting.name).toBe('Minh Anh');
     expect(data.commission).toEqual({
@@ -97,21 +99,21 @@ describe('HomeService overview characterization', () => {
     expect(data.stats.f1Count).toBe(4);
     expect(data.stats.f2Count).toBe(9);
     expect(data.topAgents).toEqual([
-      { id: 'a1', name: 'Lan', initials: 'L', tone: 1, r1Rate: 70, lots: 12, keepAmount: 5 }
+      { id: 'a1', name: 'Lan', initials: 'L', tone: 1, r1Rate: 0, lots: 12, keepAmount: 5 }
     ]);
     expect(data.actions.map((a) => a.id)).toEqual(['x1', 'x3']);
   });
 
-  it('computes the F0 30/40/30 split when the backend sends none', async () => {
-    const data = await homeService.getOverviewF0();
+  it('never invents an F0 split when the backend sends none', async () => {
+    const data = await homeService.getOverviewF0(TENANT, USER);
 
     expect(data.split).toEqual({
-      total: 1000,
-      currency: 'EUR',
-      sampleTicket: '88812345',
-      you: { amount: 300, pct: 30 },
-      f1: { count: 4, amount: 400, pct: 40 },
-      f2: { count: 9, amount: 300, pct: 30 }
+      total: 0,
+      currency: 'USD',
+      sampleTicket: '',
+      you: { amount: 0, pct: 0 },
+      f1: { count: 0, amount: 0, pct: 0 },
+      f2: { count: 0, amount: 0, pct: 0 }
     });
   });
 
@@ -126,7 +128,7 @@ describe('HomeService overview characterization', () => {
     };
     respondWith({ ...OVERVIEW_FIXTURE, split });
 
-    const data = await homeService.getOverviewF0();
+    const data = await homeService.getOverviewF0(TENANT, USER);
 
     expect(data.split).toEqual(split);
   });
@@ -134,10 +136,10 @@ describe('HomeService overview characterization', () => {
   it('falls back to the empty split when profit is zero', async () => {
     respondWith({ metrics: { actualProfit: 0 } });
 
-    const data = await homeService.getOverviewF0();
+    const data = await homeService.getOverviewF0(TENANT, USER);
 
     expect(data.split.total).toBe(0);
-    expect(data.split.you.pct).toBe(100);
+    expect(data.split.you.pct).toBe(0);
     expect(data.commission.total).toBe(0);
     expect(data.commission.points).toEqual([]);
   });
@@ -145,14 +147,14 @@ describe('HomeService overview characterization', () => {
   it('reads metrics from the top level when no metrics envelope exists', async () => {
     respondWith({ availableBalance: 9, totalWithdrawn: 1 });
 
-    const data = await homeService.getOverviewF0();
+    const data = await homeService.getOverviewF0(TENANT, USER);
 
     expect(data.wallet.balance).toBe(9);
     expect(data.wallet.withdrawnTotal).toBe(1);
   });
 
-  it('maps F1 traders and derives the branch split from the R2 rate', async () => {
-    const data = await homeService.getOverviewF1();
+  it('maps F1 traders and leaves R2 empty without a backend split', async () => {
+    const data = await homeService.getOverviewF1(TENANT, USER);
 
     expect(data.topTraders).toEqual([
       {
@@ -167,22 +169,23 @@ describe('HomeService overview characterization', () => {
       }
     ]);
     expect(data.split).toEqual({
-      total: 1666.67,
-      currency: 'EUR',
-      sampleTicket: '88812345',
-      r2Rate: 40,
-      you: { amount: 1000, pct: 60 },
-      traders: { count: 9, amount: 666.67, pct: 40 }
+      total: 0,
+      currency: 'USD',
+      sampleTicket: '',
+      r2Rate: null,
+      you: { amount: 0, pct: 0 },
+      traders: { count: 0, amount: 0, pct: 0 }
     });
     expect(data.stats.traders).toBe(9);
     expect(data.stats.volumeLots).toBe(1250.5);
   });
 
-  it('maps F2 rebate with received equal to total and zero clawback', async () => {
-    const data = await homeService.getOverviewF2();
+  it('maps F2 rebate without inventing received/clawback totals', async () => {
+    const data = await homeService.getOverviewF2(TENANT, USER);
 
-    expect(data.rebate.received).toBe(1000);
-    expect(data.rebate.clawedBack).toBe(0);
+    expect(data.rebate.total).toBe(1000);
+    expect(data.rebate.received).toBeUndefined();
+    expect(data.rebate.clawedBack).toBeUndefined();
     expect(data.rebate.currency).toBe('EUR');
     expect(data.wallet.balance).toBe(250.75);
     expect(data.stats.volumeLots).toBe(1250.5);
@@ -192,32 +195,26 @@ describe('HomeService overview characterization', () => {
   it('maps unlinked F2 balances from snake_case fields', async () => {
     respondWith({ available_balance: '12.5', total_withdrawn: 3 });
 
-    const data = await homeService.getOverviewF2Unlinked();
+    const data = await homeService.getOverviewF2Unlinked(TENANT, USER);
 
     expect(data.available).toBe(12.5);
     expect(data.withdrawnTotal).toBe(3);
     expect(data.volumeLots).toBe(0);
   });
 
-  it('returns the empty overview on HTTP failure', async () => {
+  it('propagates HTTP failures so the view shows an error state', async () => {
     respondWith({ message: 'boom' }, 500);
 
-    const f0 = await homeService.getOverviewF0();
-    const f1 = await homeService.getOverviewF1();
-    const f2 = await homeService.getOverviewF2();
-    const unlinked = await homeService.getOverviewF2Unlinked();
-
-    expect(f0.wallet.balance).toBe(0);
-    expect(f0.greeting.name).toBe('Master IB');
-    expect(f1.greeting.name).toBe('Sub IB');
-    expect(f2.greeting.name).toBe('Trader');
-    expect(unlinked.available).toBe(0);
+    await expect(homeService.getOverviewF0(TENANT, USER)).rejects.toThrow();
+    await expect(homeService.getOverviewF1(TENANT, USER)).rejects.toThrow();
+    await expect(homeService.getOverviewF2(TENANT, USER)).rejects.toThrow();
+    await expect(homeService.getOverviewF2Unlinked(TENANT, USER)).rejects.toThrow();
   });
 
-  it('returns the empty overview for a non-object payload', async () => {
-    respondWith(null);
+  it('maps a null gateway payload to zero values', async () => {
+    respondWith({ success: true, data: null });
 
-    const data = await homeService.getOverviewF0();
+    const data = await homeService.getOverviewF0(TENANT, USER);
 
     expect(data.wallet.balance).toBe(0);
     expect(data.topAgents).toEqual([]);

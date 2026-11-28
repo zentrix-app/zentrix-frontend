@@ -6,11 +6,14 @@ import {
   OTP_TICK_MS,
   OTP_TTL_SECONDS
 } from '../constants';
+import { PayoutWalletErrorCode } from '../payout-wallet-errors';
 
 /** Tracks OTP expiry, resend cooldown and failed attempts for one verification session. */
 export function useOtpSession() {
   const [attempts, setAttempts] = React.useState(0);
   const [wrong, setWrong] = React.useState(false);
+  // Backend said the current code is unusable (expired, too many attempts, none active)
+  const [deadReason, setDeadReason] = React.useState<PayoutWalletErrorCode | null>(null);
   const [sentAt, setSentAt] = React.useState(() => Date.now());
   const [now, setNow] = React.useState(() => Date.now());
 
@@ -21,8 +24,9 @@ export function useOtpSession() {
 
   const elapsed = (now - sentAt) / MS_PER_SECOND;
   const remaining = OTP_TTL_SECONDS - elapsed;
-  const expired = remaining <= 0;
-  const locked = attempts >= OTP_MAX_ATTEMPTS;
+  const locked =
+    attempts >= OTP_MAX_ATTEMPTS || deadReason === PayoutWalletErrorCode.ATTEMPTS_EXCEEDED;
+  const expired = remaining <= 0 || (deadReason !== null && !locked);
   const blocked = locked || expired;
   const canResend = blocked || elapsed >= OTP_RESEND_AFTER_SECONDS;
 
@@ -32,6 +36,7 @@ export function useOtpSession() {
     setNow(ts);
     setAttempts(0);
     setWrong(false);
+    setDeadReason(null);
   }
 
   function recordFailure(): void {
@@ -42,6 +47,7 @@ export function useOtpSession() {
   return {
     attempts,
     wrong,
+    deadReason,
     sentAt,
     elapsed,
     remaining,
@@ -50,6 +56,7 @@ export function useOtpSession() {
     blocked,
     canResend,
     clearWrong: () => setWrong(false),
+    markDead: setDeadReason,
     restart,
     recordFailure
   };

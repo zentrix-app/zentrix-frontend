@@ -1,9 +1,4 @@
-import {
-  AGENT_EMAIL_DOMAIN,
-  FALLBACK_INITIALS,
-  ISO_DATE_LENGTH,
-  SHORT_EMAIL_ID_LENGTH
-} from './constants';
+import { FALLBACK_INITIALS, ISO_DATE_LENGTH, MISSING_VALUE } from './constants';
 import type { AgreementHistoryItemDto } from './schema';
 import type { R1HistoryEntry } from './types';
 
@@ -24,16 +19,16 @@ export function toIsoDate(value: string): string {
   return value.slice(0, ISO_DATE_LENGTH);
 }
 
-export function shortEmailId(id: string): string {
-  return id.slice(0, SHORT_EMAIL_ID_LENGTH);
-}
-
-export function agentEmailFallback(id: string): string {
-  return `${shortEmailId(id)}@${AGENT_EMAIL_DOMAIN}`;
+/** API value or '—'; never a synthesized email or account number. */
+export function orMissing(value: string | null | undefined): string {
+  return value || MISSING_VALUE;
 }
 
 /** A missing or zero-ish rate keeps the fallback; anything else is coerced to a number. */
-export function toRate(value: string | number | null | undefined, fallback: number): number {
+export function toRate<F extends number | null>(
+  value: string | number | null | undefined,
+  fallback: F
+): number | F {
   return value ? Number(value) : fallback;
 }
 
@@ -45,13 +40,14 @@ export function mapHistoryEntry(item: AgreementHistoryItemDto): R1HistoryEntry {
   };
 }
 
-/** Always yields at least one entry: the active deal, dated from `since`. */
+/** Falls back to the active deal dated from `since`; no deal yet means no entry. */
 export function withActiveDealFallback(
   entries: R1HistoryEntry[],
-  rate: number,
+  rate: number | null,
   since: string
 ): R1HistoryEntry[] {
-  return entries.length > 0 ? entries : [{ rate, from: toIsoDate(since), to: null }];
+  if (entries.length > 0 || rate === null) return entries;
+  return [{ rate, from: toIsoDate(since), to: null }];
 }
 
 export function groupHistoryByChild(

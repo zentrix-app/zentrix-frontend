@@ -1,16 +1,9 @@
 import { BaseService, type RequestOptions } from '@/lib/services/base.service';
 import { parseResponse, parseResponseOr } from '@/lib/services/parse';
-import { ACTIVE_TENANT } from '@/config/tenant';
 import { z } from 'zod';
-import { emptyBranchOverview, mapBranchOverview } from './branch-mappers';
-import {
-  DEFAULT_F0_TENANT_USER_ID,
-  DEFAULT_F1_TENANT_USER_ID,
-  DEFAULT_R1_RATE,
-  DEFAULT_R2_RATE
-} from './constants';
+import { mapBranchOverview } from './branch-mappers';
 import { toRate } from './mappers';
-import { emptyNetworkOverview, mapNetworkOverview, type AgentRates } from './network-mappers';
+import { mapNetworkOverview, type AgentRates } from './network-mappers';
 import {
   AgreementDtoSchema,
   AgreementHistoryDtoSchema,
@@ -43,21 +36,25 @@ export class NetworkService extends BaseService {
     return parseResponse(DownlineTreeDtoSchema, raw, 'network tree');
   }
 
-  async getCurrentR1(tenantId: string, f0Id: string, f1Id: string) {
-    const raw = await this.get<unknown>(`/agreements/r1/${tenantId}/${f0Id}/${f1Id}`);
+  async getCurrentR1(tenantId: string, f0Id: string, f1Id: string, options?: RequestOptions) {
+    const raw = await this.get<unknown>(`/agreements/r1/${tenantId}/${f0Id}/${f1Id}`, options);
     return parseResponse(AgreementDtoSchema.nullable(), raw, 'current R1 agreement');
   }
 
-  async getCurrentR2(tenantId: string, f1Id: string) {
-    const raw = await this.get<unknown>(`/agreements/r2/${tenantId}/${f1Id}`);
+  async getCurrentR2(tenantId: string, f1Id: string, options?: RequestOptions) {
+    const raw = await this.get<unknown>(`/agreements/r2/${tenantId}/${f1Id}`, options);
     return parseResponse(AgreementDtoSchema.nullable(), raw, 'current R2 agreement');
   }
 
   async getAgreementHistory(
     tenantId: string,
-    parentTenantUserId: string
+    parentTenantUserId: string,
+    options?: RequestOptions
   ): Promise<AgreementHistoryItemDto[]> {
-    const raw = await this.get<unknown>(`/agreements/history/${tenantId}/${parentTenantUserId}`);
+    const raw = await this.get<unknown>(
+      `/agreements/history/${tenantId}/${parentTenantUserId}`,
+      options
+    );
     return parseResponse(AgreementHistoryDtoSchema, raw, 'agreement history');
   }
 
@@ -92,35 +89,46 @@ export class NetworkService extends BaseService {
   /** History is optional context: any failure or malformed payload yields an empty list. */
   private async getHistoryOrEmpty(
     tenantId: string,
-    parentTenantUserId: string
+    parentTenantUserId: string,
+    options?: RequestOptions
   ): Promise<AgreementHistoryItemDto[]> {
     try {
-      const raw = await this.get<unknown>(`/agreements/history/${tenantId}/${parentTenantUserId}`);
+      const raw = await this.get<unknown>(
+        `/agreements/history/${tenantId}/${parentTenantUserId}`,
+        options
+      );
       return parseResponseOr(AgreementHistoryDtoSchema, raw, []);
     } catch {
       return [];
     }
   }
 
-  private async resolveR2(tenantId: string, f1Id: string): Promise<number> {
+  // Null renders as "no deal yet"; never substitute a made-up rate
+  private async resolveR2(
+    tenantId: string,
+    f1Id: string,
+    options?: RequestOptions
+  ): Promise<number | null> {
     try {
-      return toRate((await this.getCurrentR2(tenantId, f1Id))?.rate, DEFAULT_R2_RATE);
+      return toRate((await this.getCurrentR2(tenantId, f1Id, options))?.rate, null);
     } catch {
-      return DEFAULT_R2_RATE;
+      return null;
     }
   }
 
+  // Null renders as "no deal yet"; never substitute a made-up rate
   private async resolveR1(
     tenantId: string,
     f0Id: string,
     f1Id: string,
-    history: AgreementHistoryItemDto[]
-  ): Promise<number> {
+    history: AgreementHistoryItemDto[],
+    options?: RequestOptions
+  ): Promise<number | null> {
     try {
-      return toRate((await this.getCurrentR1(tenantId, f0Id, f1Id))?.rate, DEFAULT_R1_RATE);
+      return toRate((await this.getCurrentR1(tenantId, f0Id, f1Id, options))?.rate, null);
     } catch {
       const matched = history.find((item) => item.child_tenant_user_id === f1Id);
-      return toRate(matched?.rate, DEFAULT_R1_RATE);
+      return toRate(matched?.rate, null);
     }
   }
 
@@ -128,14 +136,15 @@ export class NetworkService extends BaseService {
     tenantId: string,
     f0Id: string,
     tree: DownlineTreeDto,
-    history: AgreementHistoryItemDto[]
+    history: AgreementHistoryItemDto[],
+    options?: RequestOptions
   ): Promise<Map<string, AgentRates>> {
     const f1Nodes = (tree.downlines ?? []).filter((node) => node.role === NetworkRole.F1);
     const entries = await Promise.all(
       f1Nodes.map(async (node): Promise<[string, AgentRates]> => {
         const [r1, r2] = await Promise.all([
-          this.resolveR1(tenantId, f0Id, node.id, history),
-          this.resolveR2(tenantId, node.id)
+          this.resolveR1(tenantId, f0Id, node.id, history, options),
+          this.resolveR2(tenantId, node.id, options)
         ]);
         return [node.id, { r1, r2 }];
       })
@@ -143,34 +152,33 @@ export class NetworkService extends BaseService {
     return new Map(entries);
   }
 
+  // Tree failures propagate so the page shows an error, never an empty network
   async getNetworkOverview(
-    tenantId: string = ACTIVE_TENANT.id,
-    f0TenantUserId: string = DEFAULT_F0_TENANT_USER_ID,
+    tenantId: string,
+    f0TenantUserId: string,
     options?: RequestOptions
   ): Promise<NetworkOverview> {
-    try {
-      const tree = await this.getDownlineTree(tenantId, f0TenantUserId, options);
-      const history = await this.getHistoryOrEmpty(tenantId, f0TenantUserId);
-      const ratesByAgent = await this.resolveAgentRates(tenantId, f0TenantUserId, tree, history);
-      return mapNetworkOverview({ tree, history, ratesByAgent, now: new Date().toISOString() });
-    } catch {
-      return emptyNetworkOverview();
-    }
+    const tree = await this.getDownlineTree(tenantId, f0TenantUserId, options);
+    const history = await this.getHistoryOrEmpty(tenantId, f0TenantUserId, options);
+    const ratesByAgent = await this.resolveAgentRates(
+      tenantId,
+      f0TenantUserId,
+      tree,
+      history,
+      options
+    );
+    return mapNetworkOverview({ tree, history, ratesByAgent, now: new Date().toISOString() });
   }
 
   async getBranchOverview(
-    tenantId: string = ACTIVE_TENANT.id,
-    f1TenantUserId: string = DEFAULT_F1_TENANT_USER_ID,
+    tenantId: string,
+    f1TenantUserId: string,
     options?: RequestOptions
   ): Promise<BranchOverview> {
-    try {
-      const tree = await this.getDownlineTree(tenantId, f1TenantUserId, options);
-      const r2 = await this.resolveR2(tenantId, f1TenantUserId);
-      const history = await this.getHistoryOrEmpty(tenantId, f1TenantUserId);
-      return mapBranchOverview({ tree, history, r2, now: new Date().toISOString() });
-    } catch {
-      return emptyBranchOverview();
-    }
+    const tree = await this.getDownlineTree(tenantId, f1TenantUserId, options);
+    const r2 = await this.resolveR2(tenantId, f1TenantUserId, options);
+    const history = await this.getHistoryOrEmpty(tenantId, f1TenantUserId, options);
+    return mapBranchOverview({ tree, history, r2, now: new Date().toISOString() });
   }
 }
 

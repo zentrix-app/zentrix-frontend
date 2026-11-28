@@ -58,18 +58,19 @@ export interface WalletSummary {
   withdrawnTotal: number;
 }
 
+// Null change/delta fields mean the backend does not provide them yet
 export interface TreeStats {
   volumeLots: number;
-  volumeChangePct: number;
+  volumeChangePct: number | null;
   volumeSeries: number[];
   paidTotal: number;
   paidCurrency: string;
-  paidChangePct: number;
+  paidChangePct: number | null;
   paidSeries: number[];
   members: number;
   f1Count: number;
   f2Count: number;
-  membersDelta: number;
+  membersDelta: number | null;
   membersSeries: number[];
 }
 
@@ -108,7 +109,8 @@ export interface TopAgent {
   name: string;
   initials: string;
   tone: ZAvatarTone;
-  r1Rate: number;
+  // Null while no R1 deal exists
+  r1Rate: number | null;
   lots: number;
   keepAmount: number;
 }
@@ -128,9 +130,21 @@ export type ActivityItem =
       trader: string;
       time: ActivityTime;
     }
-  | { id: string; kind: 'linked'; trader: string; agent: string; time: ActivityTime }
+  | {
+      id: string;
+      kind: 'linked';
+      trader: string;
+      agent: string;
+      time: ActivityTime;
+    }
   | { id: string; kind: 'joinedBranch'; trader: string; time: ActivityTime }
-  | { id: string; kind: 'r2Saved'; rate: number; effectiveDate: string; time: ActivityTime }
+  | {
+      id: string;
+      kind: 'r2Saved';
+      rate: number;
+      effectiveDate: string;
+      time: ActivityTime;
+    }
   | {
       id: string;
       kind: 'clawback';

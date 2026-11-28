@@ -7,16 +7,17 @@ import type {
   WalletSummary
 } from './types';
 
+// Null change/count fields mean the backend does not provide them yet
 export interface F1BranchStats {
   volumeLots: number;
-  volumeChangePct: number;
+  volumeChangePct: number | null;
   volumeSeries: number[];
   branchTotal: number;
-  branchChangePct: number;
+  branchChangePct: number | null;
   branchSeries: number[];
   traders: number;
-  tradersActive: number;
-  linkedThisMonth: number;
+  tradersActive: number | null;
+  linkedThisMonth: number | null;
   tradersSeries: number[];
 }
 
@@ -24,7 +25,8 @@ export interface F1BranchSplit {
   total: number;
   currency: string;
   sampleTicket: string;
-  r2Rate: number;
+  // Null while no R2 deal exists
+  r2Rate: number | null;
   you: { amount: number; pct: number };
   traders: { count: number; amount: number; pct: number };
 }

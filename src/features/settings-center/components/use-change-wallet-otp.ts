@@ -5,47 +5,66 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import { useAppForm } from '@/components/ui/tanstack-form';
-import { MOCK_OTP, OTP_LENGTH, OTP_MAX_ATTEMPTS } from '../constants';
-import { truncateHex } from '../format';
+import { truncateHex } from '@/lib/format-address';
+import { OTP_LENGTH, OTP_MAX_ATTEMPTS } from '../constants';
+import { CODE_DEAD_ERRORS, PayoutWalletErrorCode } from '../payout-wallet-errors';
 import { focusOtpDigit } from './otp-digit-inputs';
 import { useOtpSession } from './use-otp-session';
 
 const EMPTY_DIGITS: string[] = Array.from({ length: OTP_LENGTH }, () => '');
 
+export enum OtpAction {
+  VERIFY = 'verify',
+  RESEND = 'resend'
+}
+
 interface UseChangeWalletOtpParams {
   address: string;
   maskedEmail: string;
-  onVerified: (address: string) => void;
+  // Each resolves to null on success or the mapped backend error
+  onVerify: (code: string) => Promise<PayoutWalletErrorCode | null>;
+  onResend: () => Promise<PayoutWalletErrorCode | null>;
   onClose: () => void;
 }
 
-/** OTP step state: session timers, TanStack form, resend and the inline status message. */
+/** OTP step state: session timers, TanStack form, backend verify/resend and the status message. */
 export function useChangeWalletOtp({
   address,
   maskedEmail,
-  onVerified,
+  onVerify,
+  onResend,
   onClose
 }: UseChangeWalletOtpParams) {
   const t = useTranslations('settingsCenter.walletDialog');
   const digitRefs = React.useRef<(HTMLInputElement | null)[]>([]);
   const session = useOtpSession();
-  const { attempts, wrong, locked, expired, blocked } = session;
+  const [serverError, setServerError] = React.useState<PayoutWalletErrorCode | null>(null);
+  const [pendingAction, setPendingAction] = React.useState<OtpAction | null>(null);
+  const busy = pendingAction !== null;
 
   const form = useAppForm({
     defaultValues: { digits: EMPTY_DIGITS },
-    onSubmit: ({ value }) => {
+    onSubmit: async ({ value }) => {
       const code = value.digits.join('');
-      if (code.length < OTP_LENGTH || blocked) return;
-      if (code === MOCK_OTP) {
-        onVerified(address);
+      if (code.length < OTP_LENGTH || session.blocked || busy) return;
+      setPendingAction(OtpAction.VERIFY);
+      const error = await onVerify(code);
+      setPendingAction(null);
+      if (!error) {
         onClose();
         toast.success(t('otp.success'), {
           description: t('otp.successDescription', { address: truncateHex(address) })
         });
         return;
       }
-      session.recordFailure();
-      if (attempts + 1 < OTP_MAX_ATTEMPTS) focusOtpDigit(digitRefs, 0);
+      if (error === PayoutWalletErrorCode.WRONG_CODE) {
+        session.recordFailure();
+        focusOtpDigit(digitRefs, 0);
+      } else if (CODE_DEAD_ERRORS.has(error)) {
+        session.markDead(error);
+      } else {
+        setServerError(error);
+      }
     }
   });
 
@@ -53,16 +72,34 @@ export function useChangeWalletOtp({
     focusOtpDigit(digitRefs, 0);
   }, [session.sentAt]);
 
-  function handleResend(): void {
+  async function handleResend(): Promise<void> {
+    setPendingAction(OtpAction.RESEND);
+    const error = await onResend();
+    setPendingAction(null);
+    if (error) {
+      setServerError(error);
+      return;
+    }
     session.restart();
+    setServerError(null);
     form.reset();
     toast(t('otp.resent', { email: maskedEmail }));
   }
 
-  let otpMessage: string | null = null;
-  if (locked) otpMessage = t('otp.locked', { max: OTP_MAX_ATTEMPTS });
-  else if (expired) otpMessage = t('otp.expired');
-  else if (wrong) otpMessage = t('otp.wrong', { count: OTP_MAX_ATTEMPTS - attempts });
+  function clearErrors(): void {
+    session.clearWrong();
+    setServerError(null);
+  }
 
-  return { form, digitRefs, session, handleResend, otpMessage };
+  let otpMessage: string | null = null;
+  if (serverError) otpMessage = t(`serverErrors.${serverError}`);
+  else if (session.locked) otpMessage = t('otp.locked', { max: OTP_MAX_ATTEMPTS });
+  else if (session.deadReason === PayoutWalletErrorCode.NO_ACTIVE_CODE) {
+    otpMessage = t('otp.noActiveCode');
+  } else if (session.expired) otpMessage = t('otp.expired');
+  else if (session.wrong) {
+    otpMessage = t('otp.wrong', { count: Math.max(1, OTP_MAX_ATTEMPTS - session.attempts) });
+  }
+
+  return { form, digitRefs, session, pendingAction, handleResend, clearErrors, otpMessage };
 }

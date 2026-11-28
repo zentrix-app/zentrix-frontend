@@ -64,7 +64,8 @@ export const QUERY_KEYS = {
       brokerSlug: string | null,
       nodeId?: string,
       period: string = 'day',
-      search: string = ''
+      search: string = '',
+      page: number = 1
     ) =>
       [
         ...QUERY_KEYS.exchange.all,
@@ -72,7 +73,8 @@ export const QUERY_KEYS = {
         brokerSlug ?? 'all',
         nodeId ?? 'root',
         period,
-        search
+        search,
+        page
       ] as const
   },
 

@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 import { DialogClose } from '@/components/ui/dialog';
 import { ZButton, zText } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
-import { MOCK_OTP, OTP_LENGTH, OTP_RESEND_AFTER_SECONDS } from '../constants';
+import { OTP_LENGTH, OTP_RESEND_AFTER_SECONDS } from '../constants';
 import { formatCountdown } from '../format';
 
 const T_NAMESPACE = 'settingsCenter.walletDialog';
@@ -36,6 +36,8 @@ interface OtpTimerRowProps {
   remaining: number;
   elapsed: number;
   canResend: boolean;
+  // A request is in flight: keep the plain resend label instead of a countdown
+  busy: boolean;
   onResend: () => void;
 }
 
@@ -44,48 +46,47 @@ export function OtpTimerRow({
   remaining,
   elapsed,
   canResend,
+  busy,
   onResend
 }: OtpTimerRowProps) {
   const t = useTranslations(T_NAMESPACE);
   return (
-    <>
-      <div className='text-z-muted flex flex-wrap items-center justify-between gap-2 text-[12px]'>
-        <span>
-          {expired ? (
-            t('otp.expiredShort')
-          ) : (
-            <>
-              {t('otp.expiresIn')}{' '}
-              <b className='num text-z-fg font-semibold'>{formatCountdown(remaining)}</b>
-            </>
-          )}
-        </span>
-        <button
-          type='button'
-          disabled={!canResend}
-          onClick={onResend}
-          className={cn(
-            zText.link,
-            'cursor-pointer font-semibold disabled:text-z-muted disabled:cursor-not-allowed'
-          )}
-        >
-          {canResend
-            ? t('otp.resend')
-            : t('otp.resendIn', { seconds: Math.ceil(OTP_RESEND_AFTER_SECONDS - elapsed) })}
-        </button>
-      </div>
-      <div className='text-z-muted text-[11px]'>{t('otp.devHint', { code: MOCK_OTP })}</div>
-    </>
+    <div className='text-z-muted flex flex-wrap items-center justify-between gap-2 text-[12px]'>
+      <span>
+        {expired ? (
+          t('otp.expiredShort')
+        ) : (
+          <>
+            {t('otp.expiresIn')}{' '}
+            <b className='num text-z-fg font-semibold'>{formatCountdown(remaining)}</b>
+          </>
+        )}
+      </span>
+      <button
+        type='button'
+        disabled={!canResend}
+        onClick={onResend}
+        className={cn(
+          zText.link,
+          'cursor-pointer font-semibold disabled:text-z-muted disabled:cursor-not-allowed'
+        )}
+      >
+        {canResend || busy
+          ? t('otp.resend')
+          : t('otp.resendIn', { seconds: Math.ceil(OTP_RESEND_AFTER_SECONDS - elapsed) })}
+      </button>
+    </div>
   );
 }
 
 interface OtpStepFooterProps {
   codeLength: number;
   blocked: boolean;
+  verifying: boolean;
   onClose: () => void;
 }
 
-export function OtpStepFooter({ codeLength, blocked, onClose }: OtpStepFooterProps) {
+export function OtpStepFooter({ codeLength, blocked, verifying, onClose }: OtpStepFooterProps) {
   const t = useTranslations(T_NAMESPACE);
   return (
     <div className='border-z-line flex justify-end gap-2 border-t px-5 py-4'>
@@ -93,7 +94,7 @@ export function OtpStepFooter({ codeLength, blocked, onClose }: OtpStepFooterPro
         <ZButton onClick={onClose}>{t('cancel')}</ZButton>
       </DialogClose>
       <ZButton type='submit' variant='primary' disabled={codeLength < OTP_LENGTH || blocked}>
-        {t('otp.verify')}
+        {verifying ? t('otp.verifying') : t('otp.verify')}
       </ZButton>
     </div>
   );

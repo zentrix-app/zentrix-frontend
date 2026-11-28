@@ -20,20 +20,20 @@ export interface RecentTrade {
   closedAt: string;
   rebate: number;
   status: RecentTradeStatus;
-  // Only tickets with mock detail link to the trade page
   detailTicket?: string;
 }
 
 export interface NegativeBalance {
   amount: number;
   currency: string;
-  clawbackId: string;
-  ticket: string;
+  // Latest clawback ticket, when one is in the recent trades
+  ticket?: string;
 }
 
+// received/clawedBack stay undefined until the backend reports them
 export interface F2RebateSummary extends CommissionSummary {
-  received: number;
-  clawedBack: number;
+  received?: number;
+  clawedBack?: number;
 }
 
 export interface F2HomeOverview {
@@ -43,12 +43,13 @@ export interface F2HomeOverview {
   negativeBalance: NegativeBalance | null;
   stats: {
     volumeLots: number;
-    volumeChangePct: number;
+    volumeChangePct: number | null;
     volumeSeries: number[];
     withdrawnTotal: number;
     currency: string;
   };
-  agent: { code: string; since: string };
+  // Null while no endpoint exposes the trader's own F1 link
+  agent: { code: string; since: string } | null;
   accounts: TradingAccount[];
   trades: RecentTrade[];
 }

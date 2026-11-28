@@ -2,13 +2,10 @@ import { ClawbackReason } from '@/config/constants';
 import { ACTIVE_TENANT } from '@/config/tenant';
 import type { ViewPersona } from '@/lib/view-persona';
 import {
-  DEFAULT_MT5_ACCOUNT,
-  DEFAULT_SPLIT_R1_PERCENT,
-  DEFAULT_SPLIT_R2_PERCENT,
   DEFAULT_TRADE_CURRENCY,
   DEFAULT_TRADE_STATUS,
-  DEFAULT_TRADER_RATE_PERCENT,
   FALLBACK_TRADE_SCOPE,
+  NO_ACCOUNT_PLACEHOLDER,
   SCOPE_BY_PERSONA
 } from './constants';
 import type { TradeClawbackDto, TradeDto, TradeRecipientDto } from './schema';
@@ -28,6 +25,13 @@ type LooseNumber = number | string | null | undefined;
 /** Number() coercion where NaN and 0 fall back to the default (matches the legacy `|| default`). */
 function num(value: LooseNumber, fallback = 0): number {
   return Number(value) || fallback;
+}
+
+/** Rates stay null when absent or non-numeric; no deal is ever invented. */
+function rate(value: LooseNumber): number | null {
+  if (value === null || value === undefined || value === '') return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
 }
 
 function mapClawback(dto: TradeClawbackDto | null | undefined): TradeClawback | null {
@@ -61,7 +65,7 @@ function mapBase(dto: TradeDto) {
     ticket: dto.ticket,
     symbol: dto.symbol,
     volume: num(dto.volume),
-    mt5Account: dto.mt5Account || DEFAULT_MT5_ACCOUNT,
+    mt5Account: dto.mt5Account || NO_ACCOUNT_PLACEHOLDER,
     broker: dto.broker || ACTIVE_TENANT.name,
     brokerUrl: dto.brokerUrl || '',
     currency: dto.currency || DEFAULT_TRADE_CURRENCY,
@@ -80,8 +84,8 @@ const SCOPE_MAPPERS: Record<TradeScopeEnum, (dto: TradeDto, base: BaseFields) =>
     scope: TradeScopeEnum.EXCHANGE,
     commission: num(dto.commission),
     splitRates: {
-      r1: num(dto.splitRates?.r1, DEFAULT_SPLIT_R1_PERCENT),
-      r2: num(dto.splitRates?.r2, DEFAULT_SPLIT_R2_PERCENT)
+      r1: rate(dto.splitRates?.r1),
+      r2: rate(dto.splitRates?.r2)
     },
     recipients: (dto.recipients ?? []).map(mapRecipient)
   }),
@@ -89,7 +93,7 @@ const SCOPE_MAPPERS: Record<TradeScopeEnum, (dto: TradeDto, base: BaseFields) =>
     ...base,
     scope: TradeScopeEnum.BRANCH,
     branchAmount: num(dto.branchAmount),
-    traderRate: num(dto.traderRate, DEFAULT_TRADER_RATE_PERCENT),
+    traderRate: rate(dto.traderRate),
     recipients: (dto.recipients ?? []).map(mapRecipient)
   }),
   [TradeScopeEnum.OWN]: (dto, base): OwnTradeDetail => ({

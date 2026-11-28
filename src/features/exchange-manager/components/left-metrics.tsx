@@ -7,13 +7,14 @@ import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { Card } from '@/components/ui/card';
 import { formatCurrency } from '@/lib/utils';
+import { formatAmount } from '@/lib/format-number';
 import { selectMembers } from '../affiliate-tree';
 import { DEFAULT_QUERY_PERIOD, PLACEHOLDER_EMAIL } from '../constants';
 import { useBrokerMetrics, useBrokerTree } from '../queries';
 import { Tier } from '../types';
 import { DescendantMembersList } from './descendant-members-list';
 import { LeftMetricsSkeleton } from './left-metrics-skeleton';
-import { ProfitShareEditor } from './profit-share-editor';
+import { ProfitShareInfo } from './profit-share-info';
 
 interface LeftMetricsProps {
   tier: Tier;
@@ -23,6 +24,8 @@ interface LeftMetricsProps {
   onSelectNode?: (id: string | undefined, label: string | undefined) => void;
   referralCode: string | null;
 }
+
+const EMPTY_VALUE = '—';
 
 const DEFAULT_NAME_KEYS: ReadonlyMap<Tier, 'defaultF0' | 'defaultF1' | 'defaultF2'> = new Map([
   [Tier.F0, 'defaultF0'],
@@ -40,7 +43,11 @@ export const LeftMetrics = memo(function LeftMetrics({
 }: LeftMetricsProps) {
   const t = useTranslations('exchange.leftMetrics');
   const brokerSlug = selectedExchangeId || null;
-  const { data, isLoading } = useBrokerMetrics(brokerSlug, selectedNodeId, DEFAULT_QUERY_PERIOD);
+  const { data, isLoading, isError } = useBrokerMetrics(
+    brokerSlug,
+    selectedNodeId,
+    DEFAULT_QUERY_PERIOD
+  );
   const { data: treeData } = useBrokerTree(brokerSlug);
 
   const activeNodeId = selectedNodeId || tier;
@@ -52,11 +59,16 @@ export const LeftMetrics = memo(function LeftMetrics({
     () => selectMembers(treeData?.nodes, activeNodeId),
     [treeData, activeNodeId]
   );
+  const activeNode = useMemo(
+    () => treeData?.nodes.find((node) => node.id === activeNodeId),
+    [treeData, activeNodeId]
+  );
 
   if (isLoading) return <LeftMetricsSkeleton />;
 
-  const stats = data?.stats;
-  const isF0ViewingAgent = tier === Tier.F0 && activeNodeId.startsWith(Tier.F1);
+  const stats = isError ? undefined : data?.stats;
+  const isF0ViewingAgent =
+    tier === Tier.F0 && (activeNode?.tier === Tier.F1 || activeNodeId.startsWith(Tier.F1));
 
   return (
     <div className='w-full animate-in fade-in duration-300 select-none'>
@@ -108,7 +120,8 @@ export const LeftMetrics = memo(function LeftMetrics({
               {t('volumeSub')}
             </span>
             <h3 className='text-xl sm:text-2xl font-black font-mono text-foreground mt-2 tracking-tight'>
-              {formatCurrency(stats?.volume)}
+              {stats ? formatAmount(stats.volume) : EMPTY_VALUE}{' '}
+              <span className='text-xs font-bold text-muted-foreground'>{t('volumeUnit')}</span>
             </h3>
           </div>
 
@@ -118,14 +131,18 @@ export const LeftMetrics = memo(function LeftMetrics({
             </span>
             <div className='h-[10px]' />
             <h3 className='text-xl sm:text-2xl font-black font-mono text-primary mt-2 tracking-tight'>
-              {formatCurrency(stats?.rebate)}
+              {stats ? formatCurrency(stats.rebate) : EMPTY_VALUE}
             </h3>
           </div>
         </div>
 
-        {isF0ViewingAgent && (
-          <ProfitShareEditor activeNodeId={activeNodeId} memberName={displayName} />
+        {isError && (
+          <p role='alert' className='relative z-10 mt-3 text-xs font-semibold text-destructive'>
+            {t('loadError')}
+          </p>
         )}
+
+        {isF0ViewingAgent && <ProfitShareInfo share={activeNode?.rebateRate} />}
 
         {tier !== Tier.F2 && descendants.length > 0 && (
           <DescendantMembersList

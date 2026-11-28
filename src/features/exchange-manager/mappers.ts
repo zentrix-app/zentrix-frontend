@@ -1,13 +1,5 @@
 import type { AnalyticsOverviewDto, LegacyTreeDto, WalletTreeDto } from './schema';
-import {
-  BROKER_CARD_DEFAULTS,
-  BROKER_CARD_STATUS_BY_ACTIVE,
-  COMMISSION_TO_VOLUME_MULTIPLIER,
-  F1_REBATE_RATE,
-  METRICS_LABEL,
-  TRADER_REBATE_RATE,
-  TREE_ROOT_REBATE_RATE
-} from './constants';
+import { BROKER_CARD_DEFAULTS, BROKER_CARD_STATUS_BY_ACTIVE, METRICS_LABEL } from './constants';
 import { toTier } from './tier';
 import {
   ExchangeCardStatus,
@@ -38,6 +30,13 @@ export function toExchangeCard(broker: BrokerSummary): ExchangeCard {
   };
 }
 
+/** API share when present; undefined hides it instead of inventing a rate. */
+function toRebateRate(value: string | number | null | undefined): number | undefined {
+  if (value === null || value === undefined || value === '') return undefined;
+  const rate = Number(value);
+  return Number.isFinite(rate) ? rate : undefined;
+}
+
 export function mapWalletTree(dto: WalletTreeDto): TreeResponse {
   const { viewer } = dto;
   const viewerTier = toTier(viewer.role, Tier.F0);
@@ -50,7 +49,7 @@ export function mapWalletTree(dto: WalletTreeDto): TreeResponse {
       tier: viewerTier,
       tierLabel: viewerTier,
       volume: 0,
-      rebateRate: TREE_ROOT_REBATE_RATE,
+      rebateRate: toRebateRate(viewer.rebate_rate),
       walletAddress: null
     }
   ];
@@ -68,7 +67,7 @@ export function mapWalletTree(dto: WalletTreeDto): TreeResponse {
       tierLabel: tier,
       volume: 0,
       parentId,
-      rebateRate: downline.role === Tier.F1 ? F1_REBATE_RATE : TRADER_REBATE_RATE,
+      rebateRate: toRebateRate(downline.rebate_rate),
       walletAddress: null
     });
     if (parentId) {
@@ -102,22 +101,25 @@ export function mapLegacyTree(dto: LegacyTreeDto): TreeResponse {
   return { nodes, edges };
 }
 
-/** Returns null when the analytics payload carries no metrics (caller falls back to legacy). */
-export function mapAnalyticsOverview(dto: AnalyticsOverviewDto): MetricsResponse | null {
+function toNumber(value: unknown): number {
+  const num = Number(value);
+  return Number.isFinite(num) ? num : 0;
+}
+
+/** Volume is in lots; the commission series carries no volume, so none is invented. */
+export function mapAnalyticsOverview(dto: AnalyticsOverviewDto): MetricsResponse {
   const metrics = dto.data?.metrics || dto.metrics;
-  if (!metrics) return null;
   const commission = dto.data?.commission || dto.commission;
 
   return {
     stats: {
-      volume: Number(metrics.totalVolume) || 0,
-      rebate: Number(commission?.total) || 0,
+      volume: toNumber(metrics?.totalVolume),
+      rebate: toNumber(commission?.total),
       label: METRICS_LABEL.OVERVIEW
     },
     chart: (commission?.points ?? []).map((point) => ({
       name: point.date,
-      volume: Number(point.value) * COMMISSION_TO_VOLUME_MULTIPLIER,
-      profit: Number(point.value)
+      profit: toNumber(point.value)
     }))
   };
 }

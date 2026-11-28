@@ -1,5 +1,5 @@
 import { ViewPersona } from '@/lib/view-persona';
-import { ACTIVE_WALLET_STATUS } from './constants';
+import { ACTIVE_WALLET_STATUS, PENDING_WALLET_STATUSES } from './constants';
 import type { PayoutWalletDto } from './schema';
 import { IncomeKind, LedgerCategory, LedgerEntryType, type PayoutWallet } from './types';
 
@@ -20,12 +20,17 @@ export function categoryOfEntryType(type: LedgerEntryType): LedgerCategory {
   return ENTRY_CATEGORY.get(type) ?? LedgerCategory.PAYOUT;
 }
 
-/** Picks the default wallet (first as fallback) and normalizes the legacy key variants. */
+const preferDefault = (wallets: PayoutWalletDto[]) =>
+  wallets.find((wallet) => wallet.is_default) ?? wallets[0];
+
+const addressOf = (wallet: PayoutWalletDto) => wallet.wallet_address || wallet.address || '';
+
+/** ACTIVE wallet (default first) is verified; a pending one is shown unverified so it can be re-verified. */
 export function toPayoutWallet(wallets: PayoutWalletDto[]): PayoutWallet | null {
-  if (wallets.length === 0) return null;
-  const chosen = wallets.find((wallet) => wallet.is_default) ?? wallets[0];
-  return {
-    address: chosen.wallet_address || chosen.address || '',
-    verified: chosen.status === ACTIVE_WALLET_STATUS || chosen.verified === true
-  };
+  const active = wallets.filter((wallet) => wallet.status === ACTIVE_WALLET_STATUS);
+  if (active.length > 0) return { address: addressOf(preferDefault(active)), verified: true };
+  const pending = wallets.filter((wallet) => PENDING_WALLET_STATUSES.has(wallet.status ?? ''));
+  return pending.length > 0
+    ? { address: addressOf(preferDefault(pending)), verified: false }
+    : null;
 }

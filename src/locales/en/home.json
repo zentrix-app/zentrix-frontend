@@ -89,7 +89,8 @@
       "colR1": "R1",
       "colLot": "Lot",
       "colContribution": "Share",
-      "colKeep": "You keep"
+      "colKeep": "You keep",
+      "noDeal": "no deal yet"
     },
     "activity": {
       "title": "Activity",
@@ -125,7 +126,8 @@
         "barAria": "You keep {you}, traders receive {traders}",
         "you": "You: {pct}",
         "traders": "Traders ({count}): {pct}",
-        "note": "Branch earned: <b>{total} {currency}</b> · R2: <b>{r2}</b> — <link>Settings</link>"
+        "note": "Branch earned: <b>{total} {currency}</b> · R2: <b>{r2}</b> — <link>Settings</link>",
+        "noDeal": "no deal yet"
       },
       "topTraders": {
         "title": "Top traders",
@@ -140,8 +142,9 @@
     "f2": {
       "alert": {
         "title": "Negative balance {amount} {currency}",
-        "body": "Trade #{ticket} was clawed back (<mono>{id}</mono>). New rebates cover the deficit before you can withdraw.",
-        "cta": "View trade"
+        "body": "Trade #<mono>{ticket}</mono> was clawed back. New rebates cover the deficit before you can withdraw.",
+        "cta": "View trade",
+        "bodyNoTicket": "The exchange clawed back a paid rebate. New rebates cover the deficit before you can withdraw."
       },
       "rebate": {
         "title": "Rebate",
@@ -165,13 +168,15 @@
         "linked": "Linked",
         "code": "Referral code",
         "since": "Since",
-        "locked": "Your agent can’t be changed on this exchange."
+        "locked": "Your agent can’t be changed on this exchange.",
+        "unknown": "Your agent link status is not available right now."
       },
       "accounts": {
         "title": "Accounts",
         "count": "{count, plural, one {# account} other {# accounts}}",
         "active": "Active",
-        "archived": "Archived"
+        "archived": "Archived",
+        "empty": "No trading account data yet."
       },
       "trades": {
         "title": "Recent trades",
@@ -189,7 +194,8 @@
           "received": "Received",
           "clawback": "Clawed back",
           "partialClawback": "Partly clawed back"
-        }
+        },
+        "empty": "No trades yet."
       }
     },
     "link": {
@@ -208,7 +214,12 @@
       "rulesAria": "Before you link",
       "rule1": "Once linked, you can’t change agents on this exchange.",
       "rule2": "Only trades closed after linking earn rebates.",
-      "rule3": "If the exchange claws back a trade, its rebate is deducted."
+      "rule3": "If the exchange claws back a trade, its rebate is deducted.",
+      "errorSelf": "You can’t enter your own code.",
+      "errorDownline": "You can’t enter the code of someone in your downline.",
+      "errorTraderCode": "This is a trader (F2) code. Enter a level-1 agent (F1) code instead.",
+      "errorAlreadyLinked": "Can’t change upline: you are already linked to an agent.",
+      "errorGeneric": "Couldn’t link right now. Please try again later."
     },
     "unlinked": {
       "volume": "Volume",
@@ -218,6 +229,10 @@
       "available": "Available balance",
       "availableHint": "Withdrawn {amount} {currency}",
       "activityEmpty": "Link an agent to earn a rebate on every trade."
+    },
+    "loadError": {
+      "title": "Overview",
+      "description": "We couldn’t load your overview figures. Please try again."
     }
   }
 }

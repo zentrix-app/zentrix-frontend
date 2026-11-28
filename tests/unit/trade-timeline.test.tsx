@@ -28,6 +28,12 @@ describe('TradeTimeline', () => {
     expect(html).not.toContain('clawbackTitle');
   });
 
+  it('shows a dash instead of an invented rate when the statement has no deal', async () => {
+    const html = await render(buildExchangeTrade({ splitRates: { r1: null, r2: null } }));
+    expect(html).toContain('&quot;r1&quot;:&quot;—&quot;');
+    expect(html).not.toContain('70%');
+  });
+
   it('uses the own-scope statement and notified copy', async () => {
     const html = await render(buildOwnTrade());
     expect(html).toContain('trade.timeline.statementDetailOwn');

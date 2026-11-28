@@ -19,6 +19,7 @@
     "markRead": "Mark as read",
     "empty": "Nothing here yet",
     "emptyUnread": "You're all caught up",
+    "loadError": "Couldn't load notifications. Please try again.",
     "group": {
       "today": "Today",
       "yesterday": "Yesterday"

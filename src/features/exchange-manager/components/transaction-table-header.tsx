@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
-import { PERIOD_FILTERS } from '../constants';
+import { PERIOD_FILTERS, TRANSACTION_SIMULATOR_ENABLED } from '../constants';
 import type { Period } from '../types';
 
 interface TransactionTableHeaderProps {
@@ -37,25 +37,27 @@ export function TransactionTableHeader({
                 {t('title')}
               </span>
 
-              <button
-                type='button'
-                onClick={onToggleSimulation}
-                className={cn(
-                  'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider transition-all cursor-pointer',
-                  isSimulating
-                    ? 'bg-primary/20 text-primary border border-primary/40 shadow-sm shadow-primary/20 animate-pulse'
-                    : 'bg-muted/40 text-muted-foreground border border-border/50 hover:border-primary/40 hover:text-foreground'
-                )}
-                title={t('realtimeToggleTitle')}
-              >
-                <span
+              {TRANSACTION_SIMULATOR_ENABLED && (
+                <button
+                  type='button'
+                  onClick={onToggleSimulation}
                   className={cn(
-                    'size-1.5 rounded-full',
-                    isSimulating ? 'bg-primary animate-ping' : 'bg-muted-foreground/60'
+                    'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider transition-all cursor-pointer',
+                    isSimulating
+                      ? 'bg-primary/20 text-primary border border-primary/40 shadow-sm shadow-primary/20 animate-pulse'
+                      : 'bg-muted/40 text-muted-foreground border border-border/50 hover:border-primary/40 hover:text-foreground'
                   )}
-                />
-                {isSimulating ? 'LIVE' : 'REALTIME'}
-              </button>
+                  title={t('realtimeToggleTitle')}
+                >
+                  <span
+                    className={cn(
+                      'size-1.5 rounded-full',
+                      isSimulating ? 'bg-primary animate-ping' : 'bg-muted-foreground/60'
+                    )}
+                  />
+                  {isSimulating ? 'LIVE' : 'REALTIME'}
+                </button>
+              )}
             </CardTitle>
           </div>
         </div>

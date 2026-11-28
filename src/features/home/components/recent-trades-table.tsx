@@ -49,6 +49,13 @@ export function RecentTradesTable({ trades, className }: RecentTradesTableProps)
             </tr>
           </thead>
           <tbody>
+            {trades.length === 0 && (
+              <tr>
+                <ZTd colSpan={7} className='text-z-muted text-center text-[12px]'>
+                  {t('empty')}
+                </ZTd>
+              </tr>
+            )}
             {trades.map((trade) => (
               <tr key={trade.id}>
                 <ZTd className='font-mono text-[12.5px]'>

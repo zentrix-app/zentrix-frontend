@@ -60,6 +60,7 @@ const splitSchema = z.looseObject({
 
 const metricsShape = {
   totalVolume: numLike,
+  totalVolumeChangePercent: numLike,
   actualProfit: numLike,
   availableBalance: numLike,
   totalWithdrawn: numLike,
@@ -91,9 +92,28 @@ const overviewObjectSchema = z.looseObject({
 export const overviewResponseSchema = overviewObjectSchema.nullable().catch(null);
 
 export const balancesResponseSchema = z
-  .looseObject({ available_balance: numLike, total_withdrawn: numLike })
+  .looseObject({
+    available_balance: numLike,
+    pending_balance: numLike,
+    total_withdrawn: numLike,
+    currency: text
+  })
   .nullable()
   .catch(null);
+
+const tradeItemSchema = z.looseObject({
+  ticket: idLike,
+  symbol: text,
+  lots: numLike,
+  type: text,
+  rebateUsd: numLike,
+  status: text,
+  closeTime: text,
+  tradingAccountNumber: idLike
+});
+
+/** A malformed list becomes `null`, which maps to no trades. */
+export const tradesResponseSchema = z.array(tradeItemSchema).nullable().catch(null);
 
 export type OverviewDto = z.output<typeof overviewObjectSchema>;
 export type MetricsDto = z.output<typeof metricsSchema>;
@@ -102,3 +122,4 @@ export type SplitDto = z.output<typeof splitSchema>;
 export type TopAgentDto = z.output<typeof topAgentSchema>;
 export type TopTraderDto = z.output<typeof topTraderSchema>;
 export type BalancesDto = z.output<typeof balancesResponseSchema>;
+export type TradeItemDto = z.output<typeof tradeItemSchema>;

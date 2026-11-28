@@ -11,6 +11,13 @@ import { cn } from '@/lib/utils';
 import { formatBalance } from '../format';
 import { WithdrawLock } from '../types';
 
+// Locks the user resolves in Settings (adding or verifying a payout wallet)
+const SETTINGS_LINK_LOCKS: ReadonlySet<WithdrawLock> = new Set([
+  WithdrawLock.NO_WALLET,
+  WithdrawLock.UNVERIFIED,
+  WithdrawLock.UNLINKED
+]);
+
 interface WithdrawLockNoteProps {
   lock: WithdrawLock;
   available: number;
@@ -47,7 +54,7 @@ export function WithdrawLockNote({ lock, available }: WithdrawLockNoteProps) {
             {' · '}
           </>
         )}
-        {!isNegative && (
+        {SETTINGS_LINK_LOCKS.has(lock) && (
           <>
             {!isUnlinked && ' '}
             <Link href={ROUTES.DASHBOARD.SETTING} className={cn(zText.link, 'font-semibold')}>

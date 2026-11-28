@@ -35,12 +35,14 @@ export function F1SplitCard({ data }: F1SplitCardProps) {
       <ZCardHeader
         title={t('title')}
         action={
-          <Link
-            href={`${ROUTES.DASHBOARD.TRADES}/${data.sampleTicket}`}
-            className='text-z-primary-text hover:text-z-fg inline-flex items-center gap-1 text-[12px] font-semibold'
-          >
-            {t('sampleTrade')} <Icons.zChevronRight size={14} />
-          </Link>
+          data.sampleTicket ? (
+            <Link
+              href={`${ROUTES.DASHBOARD.TRADES}/${data.sampleTicket}`}
+              className='text-z-primary-text hover:text-z-fg inline-flex items-center gap-1 text-[12px] font-semibold'
+            >
+              {t('sampleTrade')} <Icons.zChevronRight size={14} />
+            </Link>
+          ) : undefined
         }
       />
       <ZCardBody className='gap-[18px]'>
@@ -60,7 +62,7 @@ export function F1SplitCard({ data }: F1SplitCardProps) {
             {t.rich('note', {
               total: formatAmount(data.total),
               currency: data.currency,
-              r2: formatPercent(data.r2Rate),
+              r2: data.r2Rate === null ? t('noDeal') : formatPercent(data.r2Rate),
               b: (chunks) => <b className='num'>{chunks}</b>,
               link: (chunks) => (
                 <Link href={ROUTES.DASHBOARD.NETWORK} className={zText.link}>

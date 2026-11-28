@@ -155,9 +155,9 @@ describe('transaction helpers', () => {
     expect(live).toMatchObject({
       id: 'TX-LIVE-1000',
       userId: 'F2-A',
-      userLabel: 'Trader Long (MT5-882190)',
-      volume: 1000,
-      rebate: 10,
+      userLabel: 'Demo Trader A (SIM-1001)',
+      volume: 0.01,
+      rebate: 0.08,
       quarter: 'Q2',
       month: 'May',
       year: 2026

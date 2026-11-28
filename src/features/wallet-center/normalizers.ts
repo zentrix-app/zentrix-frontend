@@ -1,14 +1,8 @@
-import {
-  ACTIVE_WALLET_STATUS,
-  CREATED_WALLET_FALLBACK_ID,
-  DEFAULT_CURRENCY,
-  DEFAULT_NETWORK_FEE,
-  VERIFIED_WALLET_STATUSES
-} from './constants';
+import { DEFAULT_CURRENCY } from './constants';
 import type { BalanceWire, CreateWithdrawalWire, PayoutWalletWire, WithdrawalWire } from './schema';
 import {
   ChainType,
-  type CreatePayoutWalletPayload,
+  PayoutWalletStatus,
   type CreateWithdrawalResponseDto,
   type PayoutWalletDto,
   type WalletBalanceDto,
@@ -19,6 +13,9 @@ interface Scope {
   tenantId: string;
   tenantUserId: string;
 }
+
+const optionalNumber = (value: string | number | null | undefined): number | undefined =>
+  value === null || value === undefined ? undefined : Number(value);
 
 /** Wire (snake_case or camelCase) to normalized DTO. Pure apart from the `nowIso` clock input. */
 export function normalizeBalance(
@@ -37,54 +34,32 @@ export function normalizeBalance(
   };
 }
 
-export function emptyBalance({ tenantId, tenantUserId }: Scope, nowIso: string): WalletBalanceDto {
-  return {
-    tenantId,
-    userId: tenantUserId,
-    currency: DEFAULT_CURRENCY,
-    availableBalance: 0,
-    pendingBalance: 0,
-    totalWithdrawn: 0,
-    updatedAt: nowIso
-  };
-}
-
+// Only ACTIVE (email OTP verified) wallets count as verified; unknown status stays PENDING_OTP
 export function normalizePayoutWallet(
   wire: PayoutWalletWire,
   tenantUserId: string
 ): PayoutWalletDto {
+  const status = wire.status ?? PayoutWalletStatus.PENDING_OTP;
   return {
     id: wire.id ?? '',
     userId: wire.tenant_user_id || wire.userId || tenantUserId,
-    chainType: ChainType.EVM,
-    address: wire.wallet_address || wire.address || '',
-    isDefault: Boolean(wire.is_default ?? wire.isDefault),
-    verified: VERIFIED_WALLET_STATUSES.has(wire.status ?? ''),
-    createdAt: wire.created_at || wire.createdAt || ''
-  };
-}
-
-export function normalizeCreatedPayoutWallet(
-  wire: PayoutWalletWire,
-  payload: CreatePayoutWalletPayload,
-  nowIso: string
-): PayoutWalletDto {
-  return {
-    id: wire.id || CREATED_WALLET_FALLBACK_ID,
-    userId: wire.tenant_user_id || wire.userId || '',
     chainType: wire.chainType ?? ChainType.EVM,
-    address: wire.address || wire.wallet_address || payload.address,
-    isDefault: Boolean(wire.is_default ?? wire.isDefault ?? payload.isDefault),
-    verified: wire.status === ACTIVE_WALLET_STATUS || Boolean(wire.verified),
-    createdAt: wire.created_at || wire.createdAt || nowIso
+    address: wire.wallet_address || wire.address || '',
+    status,
+    isDefault: Boolean(wire.is_default ?? wire.isDefault),
+    verified: status === PayoutWalletStatus.ACTIVE,
+    createdAt: wire.created_at || wire.createdAt || '',
+    updatedAt: wire.updated_at || wire.updatedAt || undefined
   };
 }
 
+// Fee and receive amount come from the record; nothing is assumed when they are missing
 export function normalizeWithdrawal(
   wire: WithdrawalWire,
   { tenantId, tenantUserId }: Scope
 ): WithdrawalRecordDto {
-  const amount = Number(wire.amount || 0);
+  const amount = Number(wire.amount ?? 0);
+  const fee = Number(wire.fee ?? 0);
   return {
     id: wire.id ?? '',
     tenantId: wire.tenant_id || wire.tenantId || tenantId,
@@ -92,11 +67,13 @@ export function normalizeWithdrawal(
     payoutWalletId: wire.user_wallet_id || wire.payoutWalletId || '',
     payoutAddress: wire.wallet_address || wire.payoutAddress || undefined,
     amount,
-    fee: Number(wire.fee || DEFAULT_NETWORK_FEE),
-    netAmount: Number(wire.receive_amount ?? wire.netAmount ?? amount - DEFAULT_NETWORK_FEE),
+    fee,
+    netAmount: Number(wire.receive_amount ?? wire.netAmount ?? amount - fee),
     currency: wire.currency || DEFAULT_CURRENCY,
     status: wire.status ?? undefined,
     txHash: wire.tx_hash || wire.txHash || undefined,
+    confirmedBlock: optionalNumber(wire.confirmed_block ?? wire.confirmedBlock),
+    failureReason: wire.failure_reason || wire.failureReason || undefined,
     createdAt: wire.requested_at || wire.created_at || wire.createdAt || '',
     updatedAt: wire.updated_at || wire.updatedAt || undefined
   };

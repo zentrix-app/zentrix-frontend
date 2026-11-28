@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import * as React from 'react';
 import { useTranslations } from 'next-intl';
 
 import { Icons } from '@/components/icons';
@@ -13,7 +12,7 @@ import { useNotificationStore } from '@/features/notifications/store';
 import { useNotificationsQuery } from '@/features/notifications/queries';
 import { useFilteredNavGroups } from '@/hooks/use-nav';
 import { cn } from '@/lib/utils';
-import type { PersonaTier, ViewPersona } from '@/lib/view-persona';
+import type { PersonaTier } from '@/lib/view-persona';
 
 const NAV_LINK_CLASS =
   'flex h-10 items-center gap-3 rounded-xl px-3 font-medium text-z-text2 hover:bg-z-hover hover:text-z-fg';
@@ -27,10 +26,9 @@ function isActivePath(pathname: string, url: string): boolean {
 
 export interface SidebarNavProps {
   tier: PersonaTier;
-  persona: ViewPersona;
 }
 
-export function SidebarNav({ tier, persona }: SidebarNavProps) {
+export function SidebarNav({ tier }: SidebarNavProps) {
   const pathname = usePathname();
   const t = useTranslations('portal');
   const allGroups = useFilteredNavGroups(navGroups);
@@ -39,11 +37,7 @@ export function SidebarNav({ tier, persona }: SidebarNavProps) {
     (s) => s.notifications.filter((n) => n.status === 'unread').length
   );
   useNotificationsQuery();
-  const seedPersona = useNotificationStore((s) => s.seedPersona);
   const badgeRef = usePop<HTMLSpanElement>(unreadCount);
-  React.useEffect(() => {
-    seedPersona(persona);
-  }, [persona, seedPersona]);
 
   const groups = allGroups
     .map((group) => ({

@@ -22,6 +22,10 @@ export interface TimelineContext {
 }
 
 const ICON_PROPS = { size: 15 };
+const NO_RATE = '—';
+
+const formatRate = (value: number | null): string =>
+  value === null ? NO_RATE : formatPercent(value);
 
 const CLAWBACK_DETAIL_KEY: Record<TradeView['scope'], string> = {
   exchange: 'timeline.clawbackDetail',
@@ -37,8 +41,8 @@ function getStatementDetail(trade: TradeView, t: TimelineTranslator): string {
       time,
       amount: formatSigned(trade.commission),
       currency: trade.currency,
-      r1: formatPercent(trade.splitRates.r1),
-      r2: formatPercent(trade.splitRates.r2)
+      r1: formatRate(trade.splitRates.r1),
+      r2: formatRate(trade.splitRates.r2)
     });
   }
   if (trade.scope === 'branch') {
@@ -46,7 +50,7 @@ function getStatementDetail(trade: TradeView, t: TimelineTranslator): string {
       time,
       amount: formatSigned(trade.branchAmount),
       currency: trade.currency,
-      r2: formatPercent(trade.traderRate)
+      r2: formatRate(trade.traderRate)
     });
   }
   return t('timeline.statementDetailOwn', {

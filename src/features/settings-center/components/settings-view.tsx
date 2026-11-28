@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
+import { resolveReferral } from '@/components/layout/sidebar/shell-referral';
 import { getCurrentTenant } from '@/config/current-tenant';
 import { ZCard, ZGrid, ZIconTile } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
@@ -12,7 +13,6 @@ import { getServerAuthUser } from '@/lib/view-persona.server';
 import { AccountCard } from './account-card';
 
 const FALLBACK_USER_NAME = 'User';
-const FALLBACK_USER_EMAIL = 'user@zentrix.io';
 
 interface SettingsViewProps {
   persona: ViewPersona;
@@ -29,22 +29,12 @@ export async function SettingsView({ persona }: SettingsViewProps) {
   const user = await getServerAuthUser();
 
   const userName = user?.name || user?.email?.split('@')[0] || FALLBACK_USER_NAME;
-  const userEmail = user?.email || FALLBACK_USER_EMAIL;
+  const userEmail = user?.email || '';
   const userTier: PersonaTier = user?.tier ?? tierOfPersona(persona);
   const initials = userName.slice(0, 2).toUpperCase();
 
-  const referral =
-    user?.tier === 'F0'
-      ? { kind: 'own' as const, code: user.referralCode || 'ZENTRIX', audience: 'f1' as const }
-      : user?.tier === 'F1'
-        ? { kind: 'own' as const, code: user.referralCode || 'AGENT', audience: 'f2' as const }
-        : user?.referralCode && user?.referralStatus === 'linked'
-          ? {
-              kind: 'linked' as const,
-              code: user.referralCode,
-              since: user.createdAt?.slice(0, 10) || 'Active'
-            }
-          : { kind: 'unlinked' as const };
+  // Only real auth-svc /me referral data; unknown status renders nothing
+  const referral = resolveReferral(user);
 
   const displayPersona = {
     name: userName,

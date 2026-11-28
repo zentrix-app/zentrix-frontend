@@ -29,7 +29,8 @@ const walletTreeMemberSchema = z.looseObject({
   id: z.string(),
   user_name: z.string().nullish(),
   user_email: z.string(),
-  role: z.string().nullish()
+  role: z.string().nullish(),
+  rebate_rate: z.union([z.string(), z.number()]).nullish()
 });
 
 const walletTreeDownlineSchema = walletTreeMemberSchema.extend({
@@ -68,21 +69,6 @@ export const analyticsOverviewSchema = z.looseObject({
   commission: overviewPayloadSchema.shape.commission
 });
 
-export const chartDataPointSchema = z.looseObject({
-  name: z.string(),
-  volume: z.number(),
-  profit: z.number()
-});
-
-export const legacyMetricsSchema = z.looseObject({
-  stats: z.looseObject({
-    volume: z.number(),
-    rebate: z.number(),
-    label: z.string().default('')
-  }),
-  chart: z.array(chartDataPointSchema)
-});
-
 export const tradeSchema = z.looseObject({
   ticket: z.union([z.string(), z.number()]).optional(),
   tradingAccountNumber: z.union([z.string(), z.number()]).nullish(),
@@ -91,23 +77,6 @@ export const tradeSchema = z.looseObject({
   lots: z.unknown().optional()
 });
 export const tradesSchema = z.array(tradeSchema);
-
-export const legacyTransactionsSchema = z.looseObject({
-  transactions: z.array(
-    z.looseObject({
-      id: z.string(),
-      userId: z.string(),
-      userLabel: z.string(),
-      volume: z.number(),
-      rebate: z.number(),
-      createdAt: z.string(),
-      quarter: z.string(),
-      month: z.string(),
-      year: z.number()
-    })
-  ),
-  chart: z.array(chartDataPointSchema)
-});
 
 export type WalletTreeDto = z.output<typeof walletTreeSchema>;
 export type LegacyTreeDto = z.output<typeof legacyTreeSchema>;

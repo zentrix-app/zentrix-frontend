@@ -8,6 +8,7 @@ import {
   buildExchangeTrade,
   buildOwnTrade
 } from '../helpers/trade-fixtures';
+import { TradeFetchStatus } from '@/features/trades/types';
 
 mock.module('next-intl', () => ({ useTranslations: echoTranslator }));
 mock.module('next-intl/server', () => ({
@@ -114,14 +115,34 @@ describe('TradesEmptyView', () => {
 describe('TradeDetailPage', () => {
   afterEach(() => mock.restore());
 
-  it('calls notFound when the trade is outside the viewer scope (null)', async () => {
-    spyOn(tradesService, 'getTrade').mockResolvedValue(null);
+  it('calls notFound when the trade is outside the viewer scope', async () => {
+    spyOn(tradesService, 'getTrade').mockResolvedValue({ status: TradeFetchStatus.NOT_FOUND });
     const result = TradeDetailPage({ params: Promise.resolve({ ticket: TRADE_TICKET }) });
     await expect(result).rejects.toMatchObject({ digest: 'NEXT_HTTP_ERROR_FALLBACK;404' });
   });
 
+  it('redirects to sign-in when the caller is unauthenticated', async () => {
+    spyOn(tradesService, 'getTrade').mockResolvedValue({ status: TradeFetchStatus.UNAUTHORIZED });
+    const result = TradeDetailPage({ params: Promise.resolve({ ticket: TRADE_TICKET }) });
+    await expect(result).rejects.toMatchObject({
+      digest: expect.stringContaining('NEXT_REDIRECT')
+    });
+  });
+
+  it('throws to the error boundary on other backend failures', async () => {
+    spyOn(tradesService, 'getTrade').mockResolvedValue({
+      status: TradeFetchStatus.ERROR,
+      message: 'boom'
+    });
+    const result = TradeDetailPage({ params: Promise.resolve({ ticket: TRADE_TICKET }) });
+    await expect(result).rejects.toThrow('boom');
+  });
+
   it('renders the detail view when the service returns a trade', async () => {
-    spyOn(tradesService, 'getTrade').mockResolvedValue(buildOwnTrade());
+    spyOn(tradesService, 'getTrade').mockResolvedValue({
+      status: TradeFetchStatus.OK,
+      trade: buildOwnTrade()
+    });
     const element = await TradeDetailPage({ params: Promise.resolve({ ticket: TRADE_TICKET }) });
     expect(await renderAsync(element)).toContain('trade.rebate.title');
   });

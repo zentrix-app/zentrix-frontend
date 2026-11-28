@@ -1,5 +1,4 @@
 export * from './types';
-export * from './defaults';
 export * from './service';
 export * from './queries';
 export * from './components/home-view';

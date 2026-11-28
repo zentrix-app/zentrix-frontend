@@ -19,7 +19,7 @@
       "searchPlaceholder": "Search tx hash, trader name...",
       "colTxId": "Tx Hash",
       "colTrader": "Trader",
-      "colVolume": "Volume",
+      "colVolume": "Volume (lots)",
       "colRebate": "Rebate",
       "colTime": "Timestamp",
       "filterDay": "Today",
@@ -30,7 +30,9 @@
       "noSearchFound": "No search results found",
       "noTransactionsPeriod": "No transactions occurred",
       "noSearchFoundDesc": "No transactions match keyword: \"{query}\"",
-      "noTransactionsPeriodDesc": "No new transactions occurred in this time period."
+      "noTransactionsPeriodDesc": "No new transactions occurred in this time period.",
+      "loadError": "Could not load transactions",
+      "loadErrorDesc": "Please try again in a moment."
     },
     "affiliateTree": {
       "title": "Affiliate Hierarchy Tree",
@@ -59,14 +61,15 @@
       "actualProfit": "ACTUAL PROFIT",
       "f1ShareConfig": "Rebate Share Rate Config (F1)",
       "profitShareLabel": "Shared Profit:",
-      "shareUpdatedToast": "Updated rebate share rate for {name} to {share}%!",
+      "noDealYet": "No deal yet",
       "descendantMembersLabel": "Sub-branch members:",
       "defaultF0": "Master IB F0",
       "defaultF1": "Sub-IB F1",
       "defaultF2": "Trader F2",
       "agentF1": "Agent F1-{id}",
       "traderF2": "Trader F2-{id}",
-      "saveBtn": "Save"
+      "volumeUnit": "lots",
+      "loadError": "Could not load metrics. Please try again."
     },
     "referralCard": {
       "title": "Your Referral Code",

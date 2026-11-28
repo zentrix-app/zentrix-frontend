@@ -24,7 +24,7 @@ async function fetchItems<T>(url: string, headers: Record<string, string>): Prom
 }
 
 /**
- * Aggregates persisted notifications, recent withdrawals and recent trades.
+ * Aggregates the caller's persisted notifications, recent withdrawals and recent trades.
  * Items are appended incrementally so a mapping failure keeps earlier results.
  */
 export async function collectNotifications(
@@ -34,20 +34,21 @@ export async function collectNotifications(
   const notifUrl = SERVICE_CONFIGS.NOTIFICATION.baseUrl;
   const walletUrl = SERVICE_CONFIGS.WALLET.baseUrl;
 
-  const persisted = await fetchItems<RawNotification>(
-    `${notifUrl}/api/v1/notifications?tenantId=${tenantId}&tenantUserId=${userId}`,
-    headers
-  );
+  // notification-svc scopes the list to the bearer token
+  const persisted = await fetchItems<RawNotification>(`${notifUrl}/api/v1/notifications`, headers);
   for (const n of persisted) out.push(mapPersistedNotification(n));
 
+  // Wallet data needs a tenant membership in the token
+  if (!tenantId || !userId) return;
+
   const withdrawals = await fetchItems<RawWithdrawal>(
-    `${walletUrl}/api/v1/wallet/withdrawals?tenantId=${tenantId}`,
+    `${walletUrl}/api/v1/wallet/withdrawals?limit=${MAX_DERIVED_ITEMS}`,
     headers
   );
   for (const w of withdrawals.slice(0, MAX_DERIVED_ITEMS)) out.push(mapWithdrawal(w));
 
   const trades = await fetchItems<RawTrade>(
-    `${walletUrl}/api/v1/wallet/trades/${tenantId}/${userId}`,
+    `${walletUrl}/api/v1/wallet/trades/${encodeURIComponent(tenantId)}/${encodeURIComponent(userId)}?limit=${MAX_DERIVED_ITEMS}`,
     headers
   );
   for (const t of trades.slice(0, MAX_DERIVED_ITEMS)) out.push(mapTrade(t));

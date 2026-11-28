@@ -48,6 +48,8 @@ export function TransactionTable({ selectedExchangeId, selectedNodeId }: Transac
           <tbody className='divide-y divide-border/20 text-xs font-semibold text-foreground'>
             {feed.isLoading ? (
               <TransactionSkeletonRows />
+            ) : feed.isError ? (
+              <TransactionEmptyRow title={t('loadError')} description={t('loadErrorDesc')} />
             ) : feed.transactions.length === 0 ? (
               <TransactionEmptyRow
                 title={feed.searchQuery ? t('noSearchFound') : t('noTransactionsPeriod')}

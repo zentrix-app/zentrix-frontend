@@ -1,26 +1,11 @@
 import { BaseService, type RequestOptions } from '@/lib/services/base.service';
 import { parseResponse } from '@/lib/services/parse';
-import { ACTIVE_TENANT } from '@/config/tenant';
-import {
-  DEFAULT_TENANT_USER_ID,
-  DEFAULT_TRANSACTIONS_LIMIT,
-  DEFAULT_TRANSACTIONS_PAGE,
-  LEGACY_ENDPOINTS,
-  METRICS_LABEL,
-  WALLET_ENDPOINTS
-} from './constants';
-import {
-  buildDailyChart,
-  filterByNode,
-  filterBySearch,
-  mapTradeToTransaction
-} from './transaction-mappers';
+import { LEGACY_ENDPOINTS, WALLET_ENDPOINTS } from './constants';
+import { buildDailyChart, filterByNode, filterBySearch, mapTrades } from './transaction-mappers';
 import { mapAnalyticsOverview, mapLegacyTree, mapWalletTree, toExchangeCard } from './mappers';
 import {
   analyticsOverviewSchema,
   brokersSchema,
-  legacyMetricsSchema,
-  legacyTransactionsSchema,
   legacyTreeSchema,
   tradesSchema,
   walletTreeSchema
@@ -35,13 +20,8 @@ import type {
 
 const EMPTY_BROKERS: BrokersResponse = { brokers: [], exchangesCards: [] };
 const EMPTY_TREE: TreeResponse = { nodes: [], edges: [] };
-const EMPTY_METRICS: MetricsResponse = {
-  stats: { volume: 0, rebate: 0, label: METRICS_LABEL.EMPTY },
-  chart: []
-};
-const EMPTY_TRANSACTIONS: TransactionsResponse = { transactions: [], chart: [] };
 
-interface TenantScope {
+export interface TenantScope {
   tenantId: string;
   tenantUserId: string;
 }
@@ -59,11 +39,8 @@ function walletPath(base: string, { tenantId, tenantUserId }: TenantScope): stri
 }
 
 /** Builds query params, appending only the optional entries that have a value (in order). */
-function buildParams(
-  base: Record<string, string>,
-  optional: Record<string, string | null | undefined>
-): URLSearchParams {
-  const params = new URLSearchParams(base);
+function buildParams(optional: Record<string, string | null | undefined>): URLSearchParams {
+  const params = new URLSearchParams();
   for (const [key, value] of Object.entries(optional)) if (value) params.set(key, value);
   return params;
 }
@@ -87,21 +64,19 @@ export class BrokerService extends BaseService {
   /** Referral tree: wallet service first, legacy broker endpoint second, empty last. */
   async getTree(
     brokerSlug: string | null,
-    parentId?: string,
-    options?: RequestOptions,
-    tenantId: string = ACTIVE_TENANT.id,
-    tenantUserId: string = DEFAULT_TENANT_USER_ID
+    parentId: string | undefined,
+    options: RequestOptions | undefined,
+    scope: TenantScope
   ): Promise<TreeResponse> {
     try {
-      const path = walletPath(WALLET_ENDPOINTS.TREE, { tenantId, tenantUserId });
-      const body = await this.get<unknown>(path, options);
+      const body = await this.get<unknown>(walletPath(WALLET_ENDPOINTS.TREE, scope), options);
       return mapWalletTree(parseResponse(walletTreeSchema, unwrapData(body), 'wallet tree'));
     } catch {
       // Non-fatal fallback
     }
 
     try {
-      const params = buildParams({}, { brokerSlug, parentId });
+      const params = buildParams({ brokerSlug, parentId });
       const raw = await this.get<unknown>(`${LEGACY_ENDPOINTS.TREE}?${params}`);
       return mapLegacyTree(parseResponse(legacyTreeSchema, raw, 'legacy tree'));
     } catch {
@@ -109,72 +84,43 @@ export class BrokerService extends BaseService {
     }
   }
 
-  /** Stats + chart for a node or the full tree. */
+  // wallet-svc has no period/broker filter: fixed backend windows, volume in lots; errors surface
   async getMetrics(
-    brokerSlug: string | null,
-    nodeId: string | undefined,
-    period: Period,
-    options?: RequestOptions,
-    tenantId: string = ACTIVE_TENANT.id,
-    tenantUserId: string = DEFAULT_TENANT_USER_ID
+    _brokerSlug: string | null,
+    _nodeId: string | undefined,
+    _period: Period,
+    options: RequestOptions | undefined,
+    scope: TenantScope
   ): Promise<MetricsResponse> {
-    try {
-      const path = walletPath(WALLET_ENDPOINTS.ANALYTICS_OVERVIEW, { tenantId, tenantUserId });
-      const body = await this.get<unknown>(path, options);
-      const metrics = mapAnalyticsOverview(
-        parseResponse(analyticsOverviewSchema, body, 'analytics overview')
-      );
-      if (metrics) return metrics;
-    } catch {
-      // Non-fatal fallback
-    }
-
-    try {
-      const params = buildParams({ period }, { brokerSlug, nodeId });
-      const raw = await this.get<unknown>(`${LEGACY_ENDPOINTS.METRICS}?${params}`, options);
-      return parseResponse(legacyMetricsSchema, raw, 'legacy metrics');
-    } catch {
-      return EMPTY_METRICS;
-    }
+    const path = walletPath(WALLET_ENDPOINTS.ANALYTICS_OVERVIEW, scope);
+    const body = await this.get<unknown>(path, options);
+    return mapAnalyticsOverview(parseResponse(analyticsOverviewSchema, body, 'analytics overview'));
   }
 
-  /** Rebate transactions with search and pagination. */
+  // wallet-svc only paginates, so the period filter is applied to closeTime client-side
   async getTransactions(
-    brokerSlug: string | null,
+    _brokerSlug: string | null,
     nodeId: string | undefined,
     period: Period,
-    search?: string,
-    page: number = DEFAULT_TRANSACTIONS_PAGE,
-    limit: number = DEFAULT_TRANSACTIONS_LIMIT,
-    options?: RequestOptions,
-    tenantId: string = ACTIVE_TENANT.id,
-    tenantUserId: string = DEFAULT_TENANT_USER_ID
+    search: string | undefined,
+    page: number,
+    limit: number,
+    options: RequestOptions | undefined,
+    scope: TenantScope,
+    now: Date = new Date()
   ): Promise<TransactionsResponse> {
-    try {
-      const path = walletPath(WALLET_ENDPOINTS.TRADES, { tenantId, tenantUserId });
-      const body = await this.get<unknown>(path, options);
-      const trades = parseResponse(tradesSchema, unwrapData(body), 'wallet trades');
-      if (trades.length > 0) {
-        const transactions = filterBySearch(
-          filterByNode(trades.map(mapTradeToTransaction), nodeId),
-          search
-        );
-        return { transactions, chart: buildDailyChart(transactions) };
-      }
-    } catch {
-      // Non-fatal fallback
-    }
-
-    try {
-      const params = buildParams(
-        { period, page: String(page), limit: String(limit) },
-        { brokerSlug, nodeId, search }
-      );
-      const raw = await this.get<unknown>(`${LEGACY_ENDPOINTS.REBATES}?${params}`, options);
-      return parseResponse(legacyTransactionsSchema, raw, 'legacy transactions');
-    } catch {
-      return EMPTY_TRANSACTIONS;
-    }
+    const offset = (Math.max(1, page) - 1) * limit;
+    const body = await this.get<unknown>(
+      walletPath(WALLET_ENDPOINTS.TRADES, scope),
+      { limit, offset },
+      options
+    );
+    const trades = parseResponse(tradesSchema, unwrapData(body), 'wallet trades');
+    const transactions = filterBySearch(
+      filterByNode(mapTrades(trades, period, now), nodeId),
+      search
+    );
+    return { transactions, chart: buildDailyChart(transactions) };
   }
 }
 

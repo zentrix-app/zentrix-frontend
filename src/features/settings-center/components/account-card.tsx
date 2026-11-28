@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { Icons } from '@/components/icons';
-import type { ShellReferral } from '@/components/layout/app-sidebar';
+import type { ShellReferral } from '@/components/layout/sidebar/shell-referral';
 import { ZButton, ZCard, ZCardBody, ZCardHeader, ZKv } from '@/components/zentrix/primitives';
 import { useAppAuth } from '@/lib/auth';
 import { AccountIdentity, ExchangeValue, LanguageSwitch, ReferralRow } from './account-card-parts';

@@ -14,21 +14,10 @@ export const TRADE_CONSTANTS = {
 
 export const TRADES_API_BASE_PATH = '/api/wallet';
 
-export const DEFAULT_MT5_ACCOUNT = 'MT5-882190';
+// Shown when the statement has no trading account
+export const NO_ACCOUNT_PLACEHOLDER = '—';
 export const DEFAULT_TRADE_CURRENCY = 'USD';
 export const DEFAULT_TRADE_STATUS = TradeStatusEnum.SETTLED;
-
-/** Split rates (percent) applied when the statement omits them */
-export const DEFAULT_SPLIT_R1_PERCENT = 70;
-export const DEFAULT_SPLIT_R2_PERCENT = 40;
-export const DEFAULT_TRADER_RATE_PERCENT = 40;
-
-export const DEFAULT_USER_IDS: Record<ViewPersona, string> = {
-  [ViewPersona.F0]: '10000000-0000-0000-0000-000000000001',
-  [ViewPersona.F1]: '10000000-0000-0000-0000-000000000002',
-  [ViewPersona.F2]: '10000000-0000-0000-0000-000000000003',
-  [ViewPersona.F2_UNLINKED]: '10000000-0000-0000-0000-000000000004'
-};
 
 export const SCOPE_BY_PERSONA: ReadonlyMap<ViewPersona, TradeScopeEnum> = new Map([
   [ViewPersona.F0, TradeScopeEnum.EXCHANGE],

@@ -3,10 +3,10 @@ import { exchangeKeys } from '@/lib/query-keys';
 import { useAppUser } from '@/lib/auth';
 import {
   DEFAULT_QUERY_PERIOD,
-  DEFAULT_TRANSACTIONS_LIMIT,
-  DEFAULT_TRANSACTIONS_PAGE
+  DEFAULT_TRANSACTIONS_PAGE,
+  EXCHANGE_TRANSACTIONS_PAGE_SIZE
 } from './constants';
-import { brokerService } from './service';
+import { brokerService, type TenantScope } from './service';
 import type {
   BrokersResponse,
   MetricsResponse,
@@ -17,19 +17,17 @@ import type {
 
 export { exchangeKeys };
 
-const DEFAULT_TENANT_KEY = 'default';
-const DEFAULT_USER_KEY = 'me';
-
-/** Explicit ids win over the signed-in user's tenant scope. */
-function useTenantScope(tenantId?: string, tenantUserId?: string) {
+/** Explicit ids win over the signed-in user's; null until both are known (no seed fallback). */
+function useTenantScope(tenantId?: string, tenantUserId?: string): TenantScope | null {
   const { user } = useAppUser();
   const effectiveTenantId = tenantId || user?.tenantId;
   const effectiveUserId = tenantUserId || user?.tenantUserId;
-  return {
-    tenantId: effectiveTenantId,
-    tenantUserId: effectiveUserId,
-    keySuffix: [effectiveTenantId ?? DEFAULT_TENANT_KEY, effectiveUserId ?? DEFAULT_USER_KEY]
-  };
+  if (!effectiveTenantId || !effectiveUserId) return null;
+  return { tenantId: effectiveTenantId, tenantUserId: effectiveUserId };
+}
+
+function scopeKey(scope: TenantScope | null): string[] {
+  return scope ? [scope.tenantId, scope.tenantUserId] : [];
 }
 
 export function useBrokers() {
@@ -50,17 +48,10 @@ export function useBrokerMetrics(
   const scope = useTenantScope(tenantId, tenantUserId);
 
   return useQuery<MetricsResponse>({
-    queryKey: [...exchangeKeys.metrics(brokerSlug, nodeId, period), ...scope.keySuffix],
+    queryKey: [...exchangeKeys.metrics(brokerSlug, nodeId, period), ...scopeKey(scope)],
     queryFn: ({ signal }) =>
-      brokerService.getMetrics(
-        brokerSlug,
-        nodeId,
-        period,
-        { signal },
-        scope.tenantId,
-        scope.tenantUserId
-      ),
-    enabled: !!brokerSlug && enabled
+      brokerService.getMetrics(brokerSlug, nodeId, period, { signal }, scope!),
+    enabled: !!brokerSlug && enabled && !!scope
   });
 }
 
@@ -73,10 +64,9 @@ export function useBrokerTree(
   const scope = useTenantScope(tenantId, tenantUserId);
 
   return useQuery<TreeResponse>({
-    queryKey: [...exchangeKeys.tree(brokerSlug), ...scope.keySuffix],
-    queryFn: ({ signal }) =>
-      brokerService.getTree(brokerSlug, undefined, { signal }, scope.tenantId, scope.tenantUserId),
-    enabled: !!brokerSlug && enabled
+    queryKey: [...exchangeKeys.tree(brokerSlug), ...scopeKey(scope)],
+    queryFn: ({ signal }) => brokerService.getTree(brokerSlug, undefined, { signal }, scope!),
+    enabled: !!brokerSlug && enabled && !!scope
   });
 }
 
@@ -85,6 +75,7 @@ export function useBrokerTransactions(
   nodeId?: string,
   period: Period = DEFAULT_QUERY_PERIOD,
   search: string = '',
+  page: number = DEFAULT_TRANSACTIONS_PAGE,
   enabled: boolean = true,
   tenantId?: string,
   tenantUserId?: string
@@ -93,8 +84,8 @@ export function useBrokerTransactions(
 
   return useQuery<TransactionsResponse>({
     queryKey: [
-      ...exchangeKeys.transactions(brokerSlug, nodeId, period, search),
-      ...scope.keySuffix
+      ...exchangeKeys.transactions(brokerSlug, nodeId, period, search, page),
+      ...scopeKey(scope)
     ],
     queryFn: ({ signal }) =>
       brokerService.getTransactions(
@@ -102,12 +93,11 @@ export function useBrokerTransactions(
         nodeId,
         period,
         search,
-        DEFAULT_TRANSACTIONS_PAGE,
-        DEFAULT_TRANSACTIONS_LIMIT,
+        page,
+        EXCHANGE_TRANSACTIONS_PAGE_SIZE,
         { signal },
-        scope.tenantId,
-        scope.tenantUserId
+        scope!
       ),
-    enabled: !!brokerSlug && enabled
+    enabled: !!brokerSlug && enabled && !!scope
   });
 }

@@ -103,6 +103,8 @@ export function NotificationsView({ exchange, tier }: NotificationsViewProps) {
             <MotionSwap swapKey={filter} className='flex flex-col gap-5'>
               {query.isLoading && notifications.length === 0 ? (
                 <NotificationListSkeleton />
+              ) : query.isError && notifications.length === 0 ? (
+                <NotificationListEmpty message={t('loadError')} />
               ) : titledGroups.length === 0 ? (
                 <NotificationListEmpty
                   message={filter === NotificationFilter.UNREAD ? t('emptyUnread') : t('empty')}

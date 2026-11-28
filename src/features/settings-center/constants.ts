@@ -10,9 +10,11 @@ export const SETTINGS_CONSTANTS = {
 } as const;
 
 export const ACTIVE_WALLET_STATUS = 'ACTIVE';
+export const PENDING_WALLET_STATUSES: ReadonlySet<string> = new Set(['PENDING_OTP', 'PENDING']);
+// Mirrors wallet-svc entity.OtpValidityDuration / OtpMaxFailedAttempts
 export const OTP_TTL_SECONDS = 15 * 60;
-export const OTP_MAX_ATTEMPTS = 6;
-export const MOCK_OTP = '123456';
+export const OTP_MAX_ATTEMPTS = 5;
+export const PAYOUT_WALLET_LOAD_ERROR = 'Failed to load payout wallet';
 export const SETTINGS_QUERY_ROOT = 'settings-center';
 export const OTP_LENGTH = 6;
 export const OTP_TICK_MS = 1000;

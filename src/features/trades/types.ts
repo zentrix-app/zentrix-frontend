@@ -71,7 +71,8 @@ export interface TradeDetail extends TradeBase {
   scope: 'exchange';
   commission: number;
   // Split rates applied by the statement: R1 = branch share, R2 = trader share within branch
-  splitRates: { r1: number; r2: number };
+  // null when the statement carries no deal rate
+  splitRates: { r1: number | null; r2: number | null };
   // Ordered F0 → F1 → ...; index 0 is the signed-in agent, the rest form the downline branch
   recipients: TradeRecipient[];
 }
@@ -81,7 +82,7 @@ export interface BranchTradeDetail extends TradeBase {
   scope: 'branch';
   branchAmount: number;
   // R2: trader share of the branch, set by the F1
-  traderRate: number;
+  traderRate: number | null;
   // Index 0 is the signed-in F1, then the trader
   recipients: TradeRecipient[];
 }
@@ -96,3 +97,22 @@ export interface OwnTradeDetail extends TradeBase {
 }
 
 export type TradeView = TradeDetail | BranchTradeDetail | OwnTradeDetail;
+
+// Tenant identity of the signed-in viewer; trades are always fetched in the caller's own scope
+export interface TradeViewer {
+  tenantId?: string;
+  tenantUserId?: string;
+}
+
+export enum TradeFetchStatus {
+  OK = 'ok',
+  NOT_FOUND = 'notFound',
+  UNAUTHORIZED = 'unauthorized',
+  ERROR = 'error'
+}
+
+export type TradeFetchResult =
+  | { status: TradeFetchStatus.OK; trade: TradeView }
+  | { status: TradeFetchStatus.NOT_FOUND }
+  | { status: TradeFetchStatus.UNAUTHORIZED }
+  | { status: TradeFetchStatus.ERROR; message: string };

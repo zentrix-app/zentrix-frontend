@@ -1,30 +1,20 @@
 import {
-  ACCOUNT_PREFIX,
-  AGENT_REFERRAL_PREFIX,
   AVATAR_TONE_COUNT,
-  BRANCH_TRADER_EMAIL_DOMAIN,
-  DEFAULT_R1_RATE,
-  DEFAULT_R2_RATE,
   FALLBACK_NETWORK_ROOT_INITIALS,
-  FALLBACK_TRADER_ACCOUNT_ID,
   FALLBACK_TRADER_INITIALS,
-  FALLBACK_UNLINKED_ACCOUNT_ID,
   F1_AVATAR_TONE,
   R1_PRESETS,
   SHORT_ID_LENGTH,
   TRADE_ID_PREFIX,
-  TRADER_EMAIL_DOMAIN,
   TRADER_TONE_OFFSET,
-  UNLINKED_AVATAR_TONE,
-  UNLINKED_EMAIL_PREFIX
+  UNLINKED_AVATAR_TONE
 } from './constants';
 import {
-  agentEmailFallback,
   getInitials,
   getShortName,
   groupHistoryByChild,
   mapHistoryEntry,
-  shortEmailId,
+  orMissing,
   toIsoDate,
   withActiveDealFallback
 } from './mappers';
@@ -39,31 +29,21 @@ import {
 } from './types';
 
 export interface AgentRates {
-  r1: number;
-  r2: number;
+  // Null when no deal exists yet ("no deal yet")
+  r1: number | null;
+  r2: number | null;
 }
 
 export interface NetworkOverviewInput {
   tree: DownlineTreeDto;
   history: AgreementHistoryItemDto[];
-  /** Resolved R1/R2 per F1 id; missing ids fall back to the default rates. */
+  /** Resolved R1/R2 per F1 id; missing ids have no deal yet. */
   ratesByAgent: ReadonlyMap<string, AgentRates>;
   /** ISO timestamp used when the backend omits creation dates. */
   now: string;
 }
 
-export const DEFAULT_AGENT_RATES: AgentRates = { r1: DEFAULT_R1_RATE, r2: DEFAULT_R2_RATE };
-
-export function emptyNetworkOverview(): NetworkOverview {
-  return {
-    stats: { members: 1, f1Agents: 0, f2Traders: 0, unlinked: 0, monthLots: 0 },
-    root: { initials: FALLBACK_NETWORK_ROOT_INITIALS, lots: 0, kept: 0 },
-    agents: [],
-    unlinked: [],
-    r1Presets: [...R1_PRESETS],
-    defaultAgentId: ''
-  };
-}
+const NO_DEAL_RATES: AgentRates = { r1: null, r2: null };
 
 function groupBy<T, K>(items: T[], keyOf: (item: T) => K | null | undefined): Map<K, T[]> {
   const groups = new Map<K, T[]>();
@@ -88,8 +68,8 @@ function mapTrader(node: TreeNodeDto, index: number): NetworkTrader {
     received: Number(node.total_commission) || 0,
     isNew: false,
     tradeId: `${TRADE_ID_PREFIX}${node.id.slice(0, SHORT_ID_LENGTH)}`,
-    email: node.user_email || `${shortEmailId(node.id)}@${TRADER_EMAIL_DOMAIN}`,
-    account: node.account_number || `${ACCOUNT_PREFIX}${node.user_id || FALLBACK_TRADER_ACCOUNT_ID}`
+    email: orMissing(node.user_email),
+    account: orMissing(node.account_number)
   };
 }
 
@@ -111,10 +91,8 @@ function mapAgent(
     shortName: getShortName(name),
     initials: getInitials(name),
     tone: F1_AVATAR_TONE,
-    code:
-      node.referral_code ||
-      `${AGENT_REFERRAL_PREFIX}${node.id.slice(0, SHORT_ID_LENGTH).toUpperCase()}`,
-    email: node.user_email || agentEmailFallback(node.id),
+    code: orMissing(node.referral_code),
+    email: orMissing(node.user_email),
     joinedAt: createdAt,
     lots: Number(node.total_lots) || traders.reduce((sum, t) => sum + t.lots, 0),
     r1: rates.r1,
@@ -139,11 +117,8 @@ function mapUnlinked(node: TreeNodeDto, index: number): UnlinkedTrader {
     lots: 0,
     youKeep: 0,
     isNew: false,
-    email:
-      node.user_email ||
-      `${UNLINKED_EMAIL_PREFIX}${node.id.slice(0, SHORT_ID_LENGTH)}@${BRANCH_TRADER_EMAIL_DOMAIN}`,
-    account:
-      node.account_number || `${ACCOUNT_PREFIX}${node.user_id || FALLBACK_UNLINKED_ACCOUNT_ID}`
+    email: orMissing(node.user_email),
+    account: orMissing(node.account_number)
   };
 }
 
@@ -166,7 +141,7 @@ export function mapNetworkOverview({
       index,
       tradersByParent.get(node.id) ?? [],
       historyByChild.get(node.id) ?? [],
-      ratesByAgent.get(node.id) ?? DEFAULT_AGENT_RATES,
+      ratesByAgent.get(node.id) ?? NO_DEAL_RATES,
       now
     )
   );

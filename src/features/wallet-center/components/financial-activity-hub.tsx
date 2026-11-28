@@ -6,6 +6,7 @@ import { MotionSwap } from '@/components/zentrix/motion';
 import { ZSegmented, type ZSpan } from '@/components/zentrix/primitives';
 import type { WithdrawalRecord } from '../types';
 import { IncomeKind, type LedgerEntry } from '@/features/settings-center/types';
+import { WalletLoadError } from './wallet-load-error';
 import { WithdrawalHistory } from './withdrawal-history';
 import { BalanceLedger } from '@/features/settings-center/components/balance-ledger';
 
@@ -13,6 +14,9 @@ export type ActivityTab = 'withdrawals' | 'ledger';
 
 interface FinancialActivityHubProps {
   withdrawals: WithdrawalRecord[];
+  // History failed to load: show a retryable error instead of an empty list
+  withdrawalsFailed?: boolean;
+  onRetryWithdrawals?: () => void;
   ledgerEntries?: LedgerEntry[];
   incomeKind?: IncomeKind;
   span?: ZSpan;
@@ -20,6 +24,8 @@ interface FinancialActivityHubProps {
 
 export function FinancialActivityHub({
   withdrawals,
+  withdrawalsFailed = false,
+  onRetryWithdrawals = () => undefined,
   ledgerEntries = [],
   incomeKind = IncomeKind.COMMISSION,
   span: _span = 8
@@ -43,7 +49,9 @@ export function FinancialActivityHub({
         />
       </div>
       <MotionSwap swapKey={tab}>
-        {tab === 'withdrawals' ? (
+        {tab === 'withdrawals' && withdrawalsFailed ? (
+          <WalletLoadError span={12} onRetry={onRetryWithdrawals} />
+        ) : tab === 'withdrawals' ? (
           <WithdrawalHistory rows={withdrawals} span={12} />
         ) : (
           <BalanceLedger entries={ledgerEntries} incomeKind={incomeKind} span={12} />

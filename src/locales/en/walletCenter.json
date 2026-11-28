@@ -30,7 +30,10 @@
         "completed": "Completed"
       },
       "blocks": "{done}/{required} blocks",
-      "completedHint": "funds arrive in your wallet"
+      "completedHint": "funds arrive in your wallet",
+      "statusReview": "Under review",
+      "reviewHint": "Being checked by an admin before it settles",
+      "blocksRequired": "Needs {required} block confirmations"
     },
     "form": {
       "ariaLabel": "Withdraw USDT",
@@ -58,12 +61,17 @@
       "addWallet": "Add wallet",
       "submitLocked": "Withdrawals unavailable",
       "lock": {
+        "loadFailed": "Couldn't load your balance or wallet. Withdrawals are paused until it loads.",
         "negative": "Balance is negative ({balance} USDT). New rebates cover it first.",
         "noWallet": "Add and verify a BEP-20 wallet to withdraw.",
+        "unverified": "Your payout wallet is waiting for email OTP verification.",
         "unlinked": "No agent linked and no receiving wallet yet.",
         "settingsLink": "Open Settings",
         "linkAgent": "Enter agent code"
-      }
+      },
+      "errorLimit": "Exceeds the per-withdrawal limit of {max} USDT",
+      "errorPrecision": "Use at most {decimals} decimal places",
+      "limitHint": "Up to {max} USDT per withdrawal"
     },
     "history": {
       "ariaLabel": "Withdrawal history",
@@ -83,13 +91,17 @@
         "tx": "Transaction"
       },
       "status": {
-        "confirming": "Confirming · {done}/{required}",
+        "confirming": "Confirming",
+        "underReview": "Under review",
         "success": "Completed",
         "failedRefunded": "Failed · refunded",
         "failedBeforeSend": "Error before sending · refunded"
       },
       "viewTx": "View transaction {hash} on BscScan",
-      "empty": "No withdrawals"
+      "empty": "No withdrawals",
+      "refundReason": {
+        "dailyLimit": "Daily payout limit reached, refunded. Please retry after 00:00 UTC."
+      }
     },
     "activityHub": {
       "ariaLabel": "Financial activity",
@@ -107,6 +119,11 @@
     "idle": {
       "title": "No withdrawal in progress",
       "description": "When you create a withdrawal, its confirmation progress on BNB Chain shows up here."
+    },
+    "loadError": {
+      "title": "Couldn't load this data",
+      "description": "Nothing changed in your account. Check your connection and try again.",
+      "retry": "Try again"
     }
   }
 }
