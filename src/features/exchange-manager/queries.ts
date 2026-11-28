@@ -1,6 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { exchangeKeys } from '@/lib/query-keys';
 import { useAppUser } from '@/lib/auth';
+import {
+  DEFAULT_QUERY_PERIOD,
+  DEFAULT_TRANSACTIONS_LIMIT,
+  DEFAULT_TRANSACTIONS_PAGE
+} from './constants';
 import { brokerService } from './service';
 import type {
   BrokersResponse,
@@ -12,6 +17,21 @@ import type {
 
 export { exchangeKeys };
 
+const DEFAULT_TENANT_KEY = 'default';
+const DEFAULT_USER_KEY = 'me';
+
+/** Explicit ids win over the signed-in user's tenant scope. */
+function useTenantScope(tenantId?: string, tenantUserId?: string) {
+  const { user } = useAppUser();
+  const effectiveTenantId = tenantId || user?.tenantId;
+  const effectiveUserId = tenantUserId || user?.tenantUserId;
+  return {
+    tenantId: effectiveTenantId,
+    tenantUserId: effectiveUserId,
+    keySuffix: [effectiveTenantId ?? DEFAULT_TENANT_KEY, effectiveUserId ?? DEFAULT_USER_KEY]
+  };
+}
+
 export function useBrokers() {
   return useQuery<BrokersResponse>({
     queryKey: exchangeKeys.list(),
@@ -22,29 +42,23 @@ export function useBrokers() {
 export function useBrokerMetrics(
   brokerSlug: string | null,
   nodeId?: string,
-  period: Period = 'day',
+  period: Period = DEFAULT_QUERY_PERIOD,
   enabled: boolean = true,
   tenantId?: string,
   tenantUserId?: string
 ) {
-  const { user } = useAppUser();
-  const effectiveTenantId = tenantId || user?.tenantId;
-  const effectiveUserId = tenantUserId || user?.tenantUserId;
+  const scope = useTenantScope(tenantId, tenantUserId);
 
   return useQuery<MetricsResponse>({
-    queryKey: [
-      ...exchangeKeys.metrics(brokerSlug, nodeId, period),
-      effectiveTenantId ?? 'default',
-      effectiveUserId ?? 'me'
-    ],
+    queryKey: [...exchangeKeys.metrics(brokerSlug, nodeId, period), ...scope.keySuffix],
     queryFn: ({ signal }) =>
       brokerService.getMetrics(
         brokerSlug,
         nodeId,
         period,
         { signal },
-        effectiveTenantId,
-        effectiveUserId
+        scope.tenantId,
+        scope.tenantUserId
       ),
     enabled: !!brokerSlug && enabled
   });
@@ -56,18 +70,12 @@ export function useBrokerTree(
   tenantId?: string,
   tenantUserId?: string
 ) {
-  const { user } = useAppUser();
-  const effectiveTenantId = tenantId || user?.tenantId;
-  const effectiveUserId = tenantUserId || user?.tenantUserId;
+  const scope = useTenantScope(tenantId, tenantUserId);
 
   return useQuery<TreeResponse>({
-    queryKey: [
-      ...exchangeKeys.tree(brokerSlug),
-      effectiveTenantId ?? 'default',
-      effectiveUserId ?? 'me'
-    ],
+    queryKey: [...exchangeKeys.tree(brokerSlug), ...scope.keySuffix],
     queryFn: ({ signal }) =>
-      brokerService.getTree(brokerSlug, undefined, { signal }, effectiveTenantId, effectiveUserId),
+      brokerService.getTree(brokerSlug, undefined, { signal }, scope.tenantId, scope.tenantUserId),
     enabled: !!brokerSlug && enabled
   });
 }
@@ -75,21 +83,18 @@ export function useBrokerTree(
 export function useBrokerTransactions(
   brokerSlug: string | null,
   nodeId?: string,
-  period: Period = 'day',
+  period: Period = DEFAULT_QUERY_PERIOD,
   search: string = '',
   enabled: boolean = true,
   tenantId?: string,
   tenantUserId?: string
 ) {
-  const { user } = useAppUser();
-  const effectiveTenantId = tenantId || user?.tenantId;
-  const effectiveUserId = tenantUserId || user?.tenantUserId;
+  const scope = useTenantScope(tenantId, tenantUserId);
 
   return useQuery<TransactionsResponse>({
     queryKey: [
       ...exchangeKeys.transactions(brokerSlug, nodeId, period, search),
-      effectiveTenantId ?? 'default',
-      effectiveUserId ?? 'me'
+      ...scope.keySuffix
     ],
     queryFn: ({ signal }) =>
       brokerService.getTransactions(
@@ -97,11 +102,11 @@ export function useBrokerTransactions(
         nodeId,
         period,
         search,
-        1,
-        20,
+        DEFAULT_TRANSACTIONS_PAGE,
+        DEFAULT_TRANSACTIONS_LIMIT,
         { signal },
-        effectiveTenantId,
-        effectiveUserId
+        scope.tenantId,
+        scope.tenantUserId
       ),
     enabled: !!brokerSlug && enabled
   });

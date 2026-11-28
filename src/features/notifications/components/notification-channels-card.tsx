@@ -7,14 +7,29 @@ import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { ZCard, ZCardBody, ZCardHeader, ZIconTile } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
+import { PreferenceChannel } from '../types';
 
-type Channel = 'web' | 'email' | 'telegram';
-
-const CHANNEL_ICON: Record<Channel, keyof typeof Icons> = {
-  web: 'zBell',
-  email: 'mail',
-  telegram: 'send'
+const CHANNEL_ICON: Record<PreferenceChannel, keyof typeof Icons> = {
+  [PreferenceChannel.WEB]: 'zBell',
+  [PreferenceChannel.EMAIL]: 'mail',
+  [PreferenceChannel.TELEGRAM]: 'send'
 };
+
+const INITIAL_PREFERENCES: Record<PreferenceChannel, boolean> = {
+  [PreferenceChannel.WEB]: true,
+  [PreferenceChannel.EMAIL]: true,
+  [PreferenceChannel.TELEGRAM]: false
+};
+
+const CHANNEL_ROWS: ReadonlyArray<{
+  channel: PreferenceChannel;
+  hintKey: 'webHint' | 'emailHint' | 'telegramHint';
+  locked?: boolean;
+}> = [
+  { channel: PreferenceChannel.WEB, hintKey: 'webHint', locked: true },
+  { channel: PreferenceChannel.EMAIL, hintKey: 'emailHint' },
+  { channel: PreferenceChannel.TELEGRAM, hintKey: 'telegramHint' }
+];
 
 function Toggle({
   checked,
@@ -53,23 +68,13 @@ function Toggle({
 // UI-only: channel preferences are kept in local state until the API exists
 export function NotificationChannelsCard() {
   const t = useTranslations('notificationsCenter.channels');
-  const [state, setState] = React.useState<Record<Channel, boolean>>({
-    web: true,
-    email: true,
-    telegram: false
-  });
-
-  const rows: { channel: Channel; hint: string; locked?: boolean }[] = [
-    { channel: 'web', hint: t('webHint'), locked: true },
-    { channel: 'email', hint: t('emailHint') },
-    { channel: 'telegram', hint: t('telegramHint') }
-  ];
+  const [state, setState] = React.useState(INITIAL_PREFERENCES);
 
   return (
     <ZCard aria-label={t('title')}>
       <ZCardHeader title={t('title')} />
       <ZCardBody className='gap-1 pt-3'>
-        {rows.map(({ channel, hint, locked }) => {
+        {CHANNEL_ROWS.map(({ channel, hintKey, locked }) => {
           const Icon = Icons[CHANNEL_ICON[channel]];
           return (
             <div
@@ -81,7 +86,7 @@ export function NotificationChannelsCard() {
               </ZIconTile>
               <span className='min-w-0 flex-1'>
                 <span className='block text-[13px] font-semibold'>{t(channel)}</span>
-                <span className='text-z-muted block text-[11px]'>{hint}</span>
+                <span className='text-z-muted block text-[11px]'>{t(hintKey)}</span>
               </span>
               <Toggle
                 checked={state[channel]}

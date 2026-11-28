@@ -1,106 +1,21 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { ROUTES } from '@/config/routes';
 import type { ViewPersona } from '@/lib/view-persona';
 import { notificationService } from './service';
-import {
-  type Notification,
-  type NotificationKind,
+import { NOTIFICATION_STORAGE_KEYS } from './constants';
+import { mapKafkaEventToNotification } from './kafka-mappers';
+import type { KafkaNotificationPayload, Notification } from './types';
+
+export type { Notification, KafkaNotificationPayload };
+export {
+  NotificationKind,
   NotificationKindEnum,
-  type KafkaNotificationPayload,
-  type KafkaNotificationTopic,
+  KafkaNotificationTopic,
   KafkaNotificationTopicEnum,
-  type NotificationChannel,
+  NotificationChannel,
   NotificationChannelEnum
 } from './types';
-
-export type {
-  Notification,
-  NotificationKind,
-  KafkaNotificationPayload,
-  KafkaNotificationTopic,
-  NotificationChannel
-};
-export { NotificationKindEnum, KafkaNotificationTopicEnum, NotificationChannelEnum };
-
-type TopicHandler = (
-  event: KafkaNotificationPayload,
-  baseId: string,
-  createdAt: string
-) => Omit<Notification, 'status'>;
-
-const TOPIC_HANDLERS: Record<string, TopicHandler> = {
-  [KafkaNotificationTopicEnum.BROKER_REBATE_EVENTS]: (event, baseId, createdAt) => ({
-    id: baseId,
-    title: event.title || 'Hoa hồng mới nhận được',
-    body: event.message,
-    createdAt,
-    kind: NotificationKindEnum.COMMISSION,
-    href: ROUTES.DASHBOARD.TRADES,
-    actions: [
-      {
-        id: 'view-exchange',
-        label: 'Xem hoa hồng',
-        type: 'redirect',
-        style: 'primary'
-      }
-    ]
-  }),
-  [KafkaNotificationTopicEnum.WITHDRAWALS_REQUESTED]: (event, baseId, createdAt) => ({
-    id: baseId,
-    title: event.title || 'Yêu cầu rút tiền đang chờ xử lý',
-    body: event.message,
-    createdAt,
-    kind: NotificationKindEnum.WITHDRAWAL,
-    href: ROUTES.DASHBOARD.WALLET,
-    actions: [
-      {
-        id: 'view-settings',
-        label: 'Xem lịch sử rút',
-        type: 'redirect',
-        style: 'default'
-      }
-    ]
-  }),
-  [KafkaNotificationTopicEnum.WITHDRAWALS_STATUS_UPDATED]: (event, baseId, createdAt) => {
-    const isConfirmed = event.metadata?.status === 'CONFIRMED';
-    return {
-      id: baseId,
-      title:
-        event.title ||
-        (isConfirmed ? 'Giải ngân thành công (On-Chain)' : 'Cập nhật trạng thái rút tiền'),
-      body: event.message,
-      createdAt,
-      kind: NotificationKindEnum.WITHDRAWAL,
-      href: ROUTES.DASHBOARD.WALLET,
-      actions: [
-        {
-          id: 'view-settings',
-          label: 'Kiểm tra TxHash',
-          type: 'redirect',
-          style: 'primary'
-        }
-      ]
-    };
-  }
-};
-
-const DEFAULT_TOPIC_HANDLER: TopicHandler = (event, baseId, createdAt) => ({
-  id: baseId,
-  title: event.title || 'Thông báo hệ thống',
-  body: event.message,
-  createdAt,
-  kind: NotificationKindEnum.SYSTEM
-});
-
-export function mapKafkaEventToNotification(
-  event: KafkaNotificationPayload
-): Omit<Notification, 'status'> {
-  const createdAt = event.timestamp || new Date().toISOString();
-  const baseId = event.eventId || `kafka-${Date.now()}`;
-  const handler = TOPIC_HANDLERS[event.topic] ?? DEFAULT_TOPIC_HANDLER;
-  return handler(event, baseId, createdAt);
-}
+export { mapKafkaEventToNotification };
 
 type NotificationState = {
   notifications: Notification[];
@@ -189,7 +104,7 @@ export const useNotificationStore = create<NotificationState>()(
       }
     }),
     {
-      name: 'zentrix-notifications-storage',
+      name: NOTIFICATION_STORAGE_KEYS.PERSIST,
       partialize: (state) => ({ readIds: state.readIds })
     }
   )

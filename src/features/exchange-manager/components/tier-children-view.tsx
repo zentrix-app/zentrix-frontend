@@ -1,6 +1,4 @@
-'use client';
-
-import React from 'react';
+import { Tier } from '../types';
 import { LeftMetrics } from './left-metrics';
 import { ReferralCodeCard } from './referral-code-card';
 import { TransactionTable } from './transaction-table';
@@ -29,7 +27,7 @@ export function TierChildrenView({
           </div>
           <div className='md:col-span-2'>
             <LeftMetrics
-              tier='F2'
+              tier={Tier.F2}
               selectedNodeId={selectedNodeId}
               selectedNodeLabel={selectedNodeLabel}
               selectedExchangeId={selectedExchangeId}
