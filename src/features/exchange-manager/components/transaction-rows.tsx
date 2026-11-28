@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { cn, formatCurrency } from '@/lib/utils';
 import { LIVE_TRANSACTION_PREFIX, TRANSACTION_SKELETON_ROWS } from '../constants';
@@ -53,6 +54,7 @@ export function TransactionEmptyRow({ title, description }: TransactionEmptyRowP
 }
 
 export function TransactionRow({ tx }: { tx: Transaction }) {
+  const t = useTranslations('common');
   const isLive = tx.id.startsWith(LIVE_TRANSACTION_PREFIX);
 
   return (
@@ -68,7 +70,7 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
         <div className='flex items-center gap-1.5'>
           {isLive && (
             <span className='px-1 py-0.2 rounded bg-primary/20 text-primary text-[8px] font-black uppercase shrink-0'>
-              NEW
+              {t('new')}
             </span>
           )}
           <span>{tx.id}</span>

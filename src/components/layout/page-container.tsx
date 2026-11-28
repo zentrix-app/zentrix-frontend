@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 import { MotionMain } from '@/components/zentrix/motion';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -89,14 +90,12 @@ export default function PageContainer({
   pageHeaderAction,
   className
 }: PageContainerProps) {
+  const t = useTranslations('common');
+
   if (!access) {
     return (
       <div className='flex flex-1 items-center justify-center p-4 md:px-6'>
-        {accessFallback ?? (
-          <div className='text-z-muted text-center text-lg'>
-            You do not have access to this page.
-          </div>
-        )}
+        {accessFallback ?? <div className='text-z-muted text-center text-lg'>{t('noAccess')}</div>}
       </div>
     );
   }

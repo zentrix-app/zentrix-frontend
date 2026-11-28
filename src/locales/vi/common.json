@@ -31,7 +31,21 @@
     "confirm": "Xác nhận",
     "close": "Đóng",
     "retry": "Thử lại",
-    "backToHome": "Về trang chủ"
+    "backToHome": "Về trang chủ",
+    "new": "MỚI",
+    "markAsRead": "Đánh dấu đã đọc",
+    "noAccess": "Bạn không có quyền truy cập trang này.",
+    "notFound": {
+      "title": "Không tìm thấy trang",
+      "description": "Rất tiếc, trang bạn đang tìm không tồn tại hoặc đã được di chuyển.",
+      "goBack": "Quay lại"
+    },
+    "timeAgo": {
+      "justNow": "Vừa xong",
+      "minutes": "{count} phút trước",
+      "hours": "{count} giờ trước",
+      "days": "{count} ngày trước"
+    }
   },
   "nav": {
     "overview": "Tổng quan",
