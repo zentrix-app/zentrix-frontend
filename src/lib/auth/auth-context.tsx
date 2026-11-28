@@ -6,8 +6,8 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { AuthUser, LoginRequestPayload, RegisterRequestPayload } from './types';
 import { sanitizeRedirectUrl } from './redirect';
-import { LoginErrorCode, PROFILE_REFRESH } from './constants';
 import { ROUTES } from '@/config/routes';
+import { getQueryClient } from '@/lib/query-client';
 
 export interface AuthContextType {
   user: AuthUser | null;
@@ -16,24 +16,7 @@ export interface AuthContextType {
   login: (payload: LoginRequestPayload) => Promise<boolean>;
   register: (payload: RegisterRequestPayload) => Promise<boolean>;
   logout: () => Promise<void>;
-  refreshUser: (options?: RefreshUserOptions) => Promise<void>;
-}
-
-export interface RefreshUserOptions {
-  // Reload the referral link status from wallet-svc (e.g. right after linking)
-  referral?: boolean;
-}
-
-// i18n keys (auth.notifications) per BFF login error code; anything else is generic
-const LOGIN_ERROR_KEYS = new Map<string, 'invalidCredentials' | 'accountLocked'>([
-  [LoginErrorCode.INVALID_CREDENTIALS, 'invalidCredentials'],
-  [LoginErrorCode.ACCOUNT_LOCKED, 'accountLocked']
-]);
-
-export function loginErrorKey(
-  code: unknown
-): 'invalidCredentials' | 'accountLocked' | 'loginFailed' {
-  return (typeof code === 'string' && LOGIN_ERROR_KEYS.get(code)) || 'loginFailed';
+  refreshUser: () => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextType | null>(null);
@@ -44,17 +27,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const t = useTranslations('auth.notifications');
 
-  const refreshUser = useCallback(async (options?: RefreshUserOptions) => {
-    const meUrl = options?.referral
-      ? `/api/auth/me?${PROFILE_REFRESH.PARAM}=${PROFILE_REFRESH.REFERRAL}`
-      : '/api/auth/me';
+  const refreshUser = useCallback(async () => {
     try {
-      let res = await fetch(meUrl);
+      let res = await fetch('/api/auth/me');
       if (res.status === 401) {
         // Attempt token recovery via refresh token before clearing user session
         const refreshRes = await fetch('/api/auth/refresh', { method: 'POST' }).catch(() => null);
         if (refreshRes && refreshRes.ok) {
-          res = await fetch(meUrl);
+          res = await fetch('/api/auth/me');
         }
       }
       if (res.ok) {
@@ -105,15 +85,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: payload.email,
-          password: payload.password,
-          totp_code: payload.totpCode
-        })
+        body: JSON.stringify(payload)
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data || data.success === false) {
-        toast.error(t(loginErrorKey(data?.error?.code)));
+        const errorMsg = data?.error?.message || data?.message || t('loginFailed');
+        toast.error(errorMsg);
         return false;
       }
       setUser(data.data.user);
@@ -180,10 +157,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Ignore logout network failure to clear client state
     } finally {
+      try {
+        getQueryClient().clear();
+      } catch {
+        // Safe fallback in test or non-browser environments
+      }
       setUser(null);
       setIsLoading(false);
       toast.success(t('logoutSuccess'));
       router.push(ROUTES.AUTH.SIGN_IN);
+      if (typeof window !== 'undefined') {
+        setTimeout(() => {
+          try {
+            if (typeof window.location.replace === 'function') {
+              window.location.replace(ROUTES.AUTH.SIGN_IN);
+            } else {
+              window.location.href = ROUTES.AUTH.SIGN_IN;
+            }
+          } catch {
+            // Ignore in non-browser testing environments
+          }
+        }, 150);
+      }
     }
   };
 

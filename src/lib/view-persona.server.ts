@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import { AUTH_COOKIES } from '@/lib/auth/constants';
 import { decodeTokenClaims, isTokenExpired, tierFromClaims } from '@/lib/auth/jwt';
+import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
 import { ViewPersona, PersonaTier } from './view-persona';
 import { ReferralStatus, type AuthUser } from '@/lib/auth/types';
 
@@ -36,6 +37,36 @@ export async function getServerAuthUser(): Promise<AuthUser | null> {
   }
 
   const tier = tierFromClaims(claims);
+
+  if (
+    token &&
+    (stored.referralStatus !== ReferralStatus.LINKED || (tier === 'F2' && !stored.referralCode))
+  ) {
+    try {
+      const authBase =
+        SERVICE_CONFIGS.AUTH.baseUrl + (SERVICE_CONFIGS.AUTH.prefix || '/api/v1/auth');
+      const res = await fetch(`${authBase}/me`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store'
+      });
+      if (res.ok) {
+        const json = await res.json().catch(() => null);
+        const data = json?.data;
+        if (data) {
+          const isLinked = data.is_linked ?? (tier === 'F0' ? true : undefined);
+          if (isLinked !== undefined) {
+            stored.referralStatus = isLinked ? ReferralStatus.LINKED : ReferralStatus.UNLINKED;
+          }
+          stored.referralCode = tier === 'F2' ? data.parent_referral_code : data.referral_code;
+          if (data.name) stored.name = data.name;
+          if (data.linked_at) stored.createdAt = data.linked_at;
+        }
+      }
+    } catch {
+      // Fallback gracefully to stored values
+    }
+  }
+
   return {
     id: stored.id || String(claims.user_id || claims.sub || ''),
     email: stored.email || '',
@@ -46,7 +77,8 @@ export async function getServerAuthUser(): Promise<AuthUser | null> {
     tenantUserId: claims.tenant_user_id,
     referralCode: stored.referralCode || undefined,
     // Undefined means unknown; never default to unlinked
-    referralStatus: parseReferralStatus(stored.referralStatus)
+    referralStatus: parseReferralStatus(stored.referralStatus),
+    createdAt: stored.createdAt
   };
 }
 

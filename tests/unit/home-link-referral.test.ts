@@ -3,8 +3,7 @@ import { networkService } from '@/features/network/service';
 import {
   LinkReferralErrorEnum,
   mapLinkReferralError,
-  normalizeReferralCode,
-  syncProfileAfterLink
+  normalizeReferralCode
 } from '@/features/home/link-referral';
 
 const TENANT = '00000000-0000-0000-0000-000000005101';
@@ -85,16 +84,5 @@ describe('LinkAgentCard referral linking', () => {
     expect(mapLinkReferralError(new TypeError('Failed to fetch'))).toBe(
       LinkReferralErrorEnum.GENERIC
     );
-  });
-});
-
-describe('syncProfileAfterLink', () => {
-  it('reloads the referral status before re-rendering the server view', async () => {
-    const order: string[] = [];
-    const refreshUser = mock(async (options: { referral: boolean }) => {
-      order.push(`user:${options.referral}`);
-    });
-    await syncProfileAfterLink({ refreshUser, refreshRoute: () => order.push('route') });
-    expect(order).toEqual(['user:true', 'route']);
   });
 });

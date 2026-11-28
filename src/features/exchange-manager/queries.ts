@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { exchangeKeys } from '@/lib/query-keys';
 import { useAppUser } from '@/lib/auth';
 import { brokerService } from './service';
 import type {
@@ -9,29 +10,7 @@ import type {
   TransactionsResponse
 } from './types';
 
-export const exchangeKeys = {
-  all: ['brokers'] as const,
-  list: () => [...exchangeKeys.all, 'list'] as const,
-  metrics: (brokerSlug: string | null, nodeId?: string, period: Period = 'day') =>
-    [...exchangeKeys.all, 'metrics', brokerSlug ?? 'all', nodeId ?? 'root', period] as const,
-  tree: (brokerSlug: string | null) => [...exchangeKeys.all, 'tree', brokerSlug ?? 'all'] as const,
-  transactions: (
-    brokerSlug: string | null,
-    nodeId?: string,
-    period: Period = 'day',
-    search: string = '',
-    page: number = 1
-  ) =>
-    [
-      ...exchangeKeys.all,
-      'transactions',
-      brokerSlug ?? 'all',
-      nodeId ?? 'root',
-      period,
-      search,
-      page
-    ] as const
-};
+export { exchangeKeys };
 
 export const EXCHANGE_TRANSACTIONS_PAGE_SIZE = 50;
 

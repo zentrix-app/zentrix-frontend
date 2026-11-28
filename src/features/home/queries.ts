@@ -1,12 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
+import { homeKeys } from '@/lib/query-keys';
 import { homeService } from './service';
 import type { F1HomeOverview, F2HomeOverview, F2UnlinkedHomeOverview, HomeOverview } from './types';
 
-export const homeKeys = {
-  all: ['home'] as const,
-  overview: (tier: string, tenantId?: string, userId?: string) =>
-    [...homeKeys.all, 'overview', tier, tenantId ?? 'default', userId ?? 'me'] as const
-};
+export { homeKeys };
 
 // Queries wait until the viewer's tenant ids are known
 function viewerQuery<T>(

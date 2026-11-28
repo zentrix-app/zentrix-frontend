@@ -27,9 +27,9 @@ interface HomeViewF2Props {
 }
 
 // F2 sees no tree: only their own volume, rebate, accounts and trades
-export function HomeViewF2({ persona = 'f2' }: HomeViewF2Props) {
+export function HomeViewF2({ persona: _persona = 'f2' }: HomeViewF2Props) {
   const t = useTranslations('home');
-  const viewer = useHomeViewer(persona);
+  const viewer = useHomeViewer();
   const { data, isError, refetch } = useHomeOverviewF2(viewer.tenantId, viewer.tenantUserId);
 
   if (isError) return <HomeErrorState onRetry={() => void refetch()} />;
@@ -46,7 +46,6 @@ export function HomeViewF2({ persona = 'f2' }: HomeViewF2Props) {
         weekday: t(`weekdays.${greeting.weekday}`),
         date: greeting.date
       })}
-      pageTitle={t('title', { month: greeting.month })}
       pageHeaderAction={<PeriodSwitch />}
     >
       <ZGrid>
@@ -105,8 +104,8 @@ export function HomeViewF2({ persona = 'f2' }: HomeViewF2Props) {
         />
         <RecentTradesTable trades={data.trades} className='min-[1181px]:row-span-2' />
         <AgentCard
-          code={data.agent?.code}
-          since={data.agent?.since}
+          code={data.agent?.code ?? viewer.referralCode}
+          since={data.agent?.since ?? viewer.linkedSince}
           linked={viewer.referralStatus === ReferralStatus.LINKED}
         />
         <TradingAccountsCard accounts={data.accounts} />

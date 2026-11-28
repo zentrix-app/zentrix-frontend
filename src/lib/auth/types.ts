@@ -43,10 +43,9 @@ export interface RegisterRequestPayload {
 export interface LoginRequestPayload {
   email: string;
   password: string;
-  totpCode: string;
 }
 
-// `data` of auth-svc POST /auth/admin/login (also carries admin_id, role) and /auth/token/refresh.
+// `data` of auth-svc POST /auth/login and /auth/token/refresh.
 export interface AuthTokenBackendResponse {
   status: boolean;
   access_token: string;
@@ -60,6 +59,13 @@ export interface BackendProfileDto {
   name: string;
   email_verified: boolean;
   status: string;
+  role?: string;
+  tenant_id?: string;
+  tenant_user_id?: string;
+  referral_code?: string;
+  parent_referral_code?: string;
+  linked_at?: string | null;
+  is_linked?: boolean;
 }
 
 export interface BackendUserDto {

@@ -39,6 +39,12 @@ const dayLabel = new Intl.DateTimeFormat('vi-VN', {
   timeZone: 'Asia/Ho_Chi_Minh'
 });
 
+function parseSafeDate(iso?: string | null): Date {
+  if (!iso) return new Date();
+  const d = new Date(iso);
+  return isNaN(d.getTime()) ? new Date() : d;
+}
+
 function matches(n: Notification, filter: Filter): boolean {
   if (filter === 'all') return true;
   if (filter === 'unread') return n.status === 'unread';
@@ -52,15 +58,23 @@ export interface NotificationsViewProps {
 
 export function NotificationsView({ exchange, tier }: NotificationsViewProps) {
   const t = useTranslations('notificationsCenter');
-  const persona = (tier.toLowerCase() || 'f0') as 'f0' | 'f1' | 'f2';
-  useNotificationsQuery(persona);
-  const notifications = useNotificationStore((s) => s.notifications);
+  const query = useNotificationsQuery();
+  const storeNotifications = useNotificationStore((s) => s.notifications);
+  const notifications = React.useMemo(() => {
+    return storeNotifications.length > 0 ? storeNotifications : (query.data?.notifications ?? []);
+  }, [storeNotifications, query.data?.notifications]);
   const markAsRead = useNotificationStore((s) => s.markAsRead);
   const markAllAsRead = useNotificationStore((s) => s.markAllAsRead);
   const [filter, setFilter] = React.useState<Filter>('all');
 
   const unread = notifications.filter((n) => n.status === 'unread').length;
-  const visible = notifications.filter((n) => matches(n, filter));
+  const visible = React.useMemo(() => {
+    return notifications
+      .filter((n) => matches(n, filter))
+      .toSorted(
+        (a, b) => parseSafeDate(b.createdAt).getTime() - parseSafeDate(a.createdAt).getTime()
+      );
+  }, [notifications, filter]);
 
   // Network events don't exist for traders
   const filters: Filter[] =
@@ -68,11 +82,11 @@ export function NotificationsView({ exchange, tier }: NotificationsViewProps) {
       ? ['all', 'unread', 'money', 'withdrawal', 'system']
       : ['all', 'unread', 'money', 'withdrawal', 'network', 'system'];
 
-  const now = Date.now();
-  const today = dayKey.format(new Date(now));
-  const yesterday = dayKey.format(new Date(now - 86_400_000));
+  const now = new Date();
+  const today = dayKey.format(now);
+  const yesterday = dayKey.format(new Date(now.getTime() - 86_400_000));
   const groups = visible.reduce<{ key: string; items: Notification[] }[]>((acc, n) => {
-    const key = dayKey.format(new Date(n.createdAt));
+    const key = dayKey.format(parseSafeDate(n.createdAt));
     const last = acc[acc.length - 1];
     if (last && last.key === key) last.items.push(n);
     else acc.push({ key, items: [n] });
@@ -82,7 +96,7 @@ export function NotificationsView({ exchange, tier }: NotificationsViewProps) {
   const groupTitle = (key: string, sample: string): string => {
     if (key === today) return t('group.today');
     if (key === yesterday) return t('group.yesterday');
-    const label = dayLabel.format(new Date(sample));
+    const label = dayLabel.format(parseSafeDate(sample));
     return label.charAt(0).toUpperCase() + label.slice(1);
   };
 
@@ -127,27 +141,34 @@ export function NotificationsView({ exchange, tier }: NotificationsViewProps) {
           </div>
           <ZCardBody className='pt-4'>
             <MotionSwap swapKey={filter} className='flex flex-col gap-5'>
-              {groups.length === 0 && (
+              {query.isLoading && notifications.length === 0 ? (
+                <div className='flex flex-col gap-2 p-2'>
+                  <div className='bg-z-surface-sub border-z-line flex h-16 animate-pulse items-center rounded-xl border' />
+                  <div className='bg-z-surface-sub border-z-line flex h-16 animate-pulse items-center rounded-xl border' />
+                  <div className='bg-z-surface-sub border-z-line flex h-16 animate-pulse items-center rounded-xl border' />
+                </div>
+              ) : groups.length === 0 ? (
                 <div className='text-z-muted flex flex-col items-center gap-2 py-14 text-[13px]'>
                   <Icons.zBell size={28} className='opacity-50' />
                   {filter === 'unread' ? t('emptyUnread') : t('empty')}
                 </div>
+              ) : (
+                groups.map((group) => (
+                  <section
+                    key={group.key}
+                    aria-label={groupTitle(group.key, group.items[0].createdAt)}
+                  >
+                    <div className='text-z-muted mb-1.5 px-3 text-[11px] font-semibold tracking-[0.06em] uppercase'>
+                      {groupTitle(group.key, group.items[0].createdAt)}
+                    </div>
+                    <div className='flex flex-col gap-1'>
+                      {group.items.map((n) => (
+                        <NotificationRow key={n.id} notification={n} onOpen={markAsRead} />
+                      ))}
+                    </div>
+                  </section>
+                ))
               )}
-              {groups.map((group) => (
-                <section
-                  key={group.key}
-                  aria-label={groupTitle(group.key, group.items[0].createdAt)}
-                >
-                  <div className='text-z-muted mb-1.5 px-3 text-[11px] font-semibold tracking-[0.06em] uppercase'>
-                    {groupTitle(group.key, group.items[0].createdAt)}
-                  </div>
-                  <div className='flex flex-col gap-1'>
-                    {group.items.map((n) => (
-                      <NotificationRow key={n.id} notification={n} onOpen={markAsRead} />
-                    ))}
-                  </div>
-                </section>
-              ))}
             </MotionSwap>
           </ZCardBody>
         </ZCard>

@@ -27,25 +27,19 @@ function setFetch(fn: (url: string | URL | Request, init?: RequestInit) => Promi
 
 const now = () => Math.floor(Date.now() / 1000);
 
-const adminAccess = fakeJwt({
-  admin_id: 'adm-uuid-1',
-  sub: 'adm-uuid-1',
-  role: 'SUPER_ADMIN',
-  token_type: 'admin_access',
-  exp: now() + 3600
-});
-const adminRefresh = fakeJwt({
-  admin_id: 'adm-uuid-1',
-  role: 'SUPER_ADMIN',
-  token_type: 'admin_refresh',
-  exp: now() + 7 * 24 * 3600
-});
 const userAccess = fakeJwt({
   user_id: 42,
   tenant_id: 'tenant-1',
   role: 'F1',
   token_type: 'access',
   exp: now() + 3600
+});
+
+const userRefresh = fakeJwt({
+  user_id: 42,
+  role: 'F1',
+  token_type: 'refresh',
+  exp: now() + 7 * 24 * 3600
 });
 
 function tokenResponse(access: string, refresh: string, status = 200) {
@@ -59,18 +53,11 @@ function tokenResponse(access: string, refresh: string, status = 200) {
   );
 }
 
-function loginRequest(email: string, password: string, totpCode = '123456') {
+function loginRequest(email: string, password: string) {
   return new NextRequest('http://localhost:3000/api/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password, totp_code: totpCode })
-  });
-}
-
-function upstreamError(status: number, message: string) {
-  return new Response(JSON.stringify({ status_code: status, message }), {
-    status,
-    headers: { 'Content-Type': 'application/json' }
+    body: JSON.stringify({ email, password })
   });
 }
 
@@ -85,34 +72,42 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
     it('setAuthCookies sets httpOnly access, refresh, and profile cookies', () => {
       const res = NextResponse.json({ ok: true });
       const userProfile: AuthUser = {
-        id: 'usr_123',
-        email: 'test@zentrix.io',
-        name: 'Test User',
+        id: '42',
+        email: 'trader@zentrix.io',
+        name: 'Trader',
         tier: 'F1',
         status: 'active'
       };
 
-      setAuthCookies(res, 'access_jwt', 'refresh_jwt', 900, userProfile, 3600);
+      setAuthCookies(res, 'access_val', 'refresh_val', 900, userProfile, 2592000);
 
-      expect(res.cookies.get(ACCESS_COOKIE)?.value).toBe('access_jwt');
-      expect(res.cookies.get(ACCESS_COOKIE)?.httpOnly).toBe(true);
-      expect(res.cookies.get(ACCESS_COOKIE)?.maxAge).toBe(900);
+      const access = res.cookies.get(ACCESS_COOKIE);
+      const refresh = res.cookies.get(REFRESH_COOKIE);
+      const profile = res.cookies.get(PROFILE_COOKIE);
 
-      expect(res.cookies.get(REFRESH_COOKIE)?.value).toBe('refresh_jwt');
-      expect(res.cookies.get(REFRESH_COOKIE)?.httpOnly).toBe(true);
-      expect(res.cookies.get(REFRESH_COOKIE)?.maxAge).toBe(3600);
+      expect(access?.value).toBe('access_val');
+      expect(access?.httpOnly).toBe(true);
+      expect(access?.maxAge).toBe(900);
+      expect(access?.path).toBe('/');
 
-      expect(res.cookies.get(PROFILE_COOKIE)?.value).toBe(JSON.stringify(userProfile));
-      expect(res.cookies.get(PROFILE_COOKIE)?.httpOnly).toBe(true);
+      expect(refresh?.value).toBe('refresh_val');
+      expect(refresh?.httpOnly).toBe(true);
+      expect(refresh?.maxAge).toBe(2592000);
+
+      expect(profile?.value).toBe(JSON.stringify(userProfile));
+      expect(profile?.httpOnly).toBe(true);
     });
 
-    it('clearAuthCookies sets cookies maxAge to 0', () => {
+    it('clearAuthCookies sets cookies maxAge to 0 and httpOnly', () => {
       const res = NextResponse.json({ ok: true });
       clearAuthCookies(res);
 
       expect(res.cookies.get(ACCESS_COOKIE)?.maxAge).toBe(0);
+      expect(res.cookies.get(ACCESS_COOKIE)?.httpOnly).toBe(true);
       expect(res.cookies.get(REFRESH_COOKIE)?.maxAge).toBe(0);
+      expect(res.cookies.get(REFRESH_COOKIE)?.httpOnly).toBe(true);
       expect(res.cookies.get(PROFILE_COOKIE)?.maxAge).toBe(0);
+      expect(res.cookies.get(PROFILE_COOKIE)?.httpOnly).toBe(true);
     });
   });
 
@@ -127,56 +122,82 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
     });
 
     it('GET me returns 401 for a profile cookie without a valid access token', async () => {
-      const profile = { id: 'x', email: 'x@zentrix.io', name: 'X', tier: 'F0', status: 'active' };
       const req = new NextRequest('http://localhost:3000/api/auth/me', {
-        headers: {
-          cookie: `${PROFILE_COOKIE}=${encodeURIComponent(JSON.stringify(profile))}; ${ACCESS_COOKIE}=not-a-jwt`
-        }
+        headers: { cookie: `${PROFILE_COOKIE}=${JSON.stringify({ id: '1' })}` }
       });
-
       const res = await GET(req, { params: Promise.resolve({ path: ['me'] }) });
+      const body = await res.json();
+
       expect(res.status).toBe(401);
+      expect(body.error.code).toBe('UNAUTHORIZED');
     });
 
     it('GET me automatically recovers session and rotates cookies when access token is expired but refresh token is valid', async () => {
-      setFetch(async (url) => {
-        if (String(url).includes('/token/refresh')) {
+      const expiredAccess = fakeJwt({
+        user_id: 42,
+        role: 'F1',
+        token_type: 'access',
+        exp: now() - 100
+      });
+
+      const calls: string[] = [];
+      setFetch(async (url: string | URL | Request) => {
+        calls.push(url.toString());
+        if (url.toString().endsWith('/token/refresh')) {
+          return tokenResponse(userAccess, userRefresh);
+        }
+        if (url.toString().endsWith('/me')) {
           return new Response(
-            JSON.stringify({
-              status_code: 200,
-              data: {
-                status: true,
-                access_token: userAccess,
-                refresh_token: 'new_refreshed_token'
-              }
-            }),
+            JSON.stringify({ data: { id: 42, email: 'trader@zentrix.io', name: 'Trader' } }),
             { status: 200, headers: { 'Content-Type': 'application/json' } }
           );
         }
         return new Response('{}', { status: 404 });
       });
 
-      const expiredAccess = fakeJwt({ exp: Math.floor(Date.now() / 1000) - 300 });
       const req = new NextRequest('http://localhost:3000/api/auth/me', {
-        headers: {
-          cookie: `${ACCESS_COOKIE}=${expiredAccess}; ${REFRESH_COOKIE}=valid_refresh_token`
-        }
+        headers: { cookie: `${ACCESS_COOKIE}=${expiredAccess}; ${REFRESH_COOKIE}=${userRefresh}` }
       });
 
       const res = await GET(req, { params: Promise.resolve({ path: ['me'] }) });
       const body = await res.json();
 
+      expect(calls).toEqual([`${BACKEND_AUTH_BASE}/token/refresh`, `${BACKEND_AUTH_BASE}/me`]);
       expect(res.status).toBe(200);
-      expect(body.data.user.id).toBe('42');
+      expect(body.success).toBe(true);
+      expect(body.data.user).toMatchObject({
+        id: '42',
+        email: 'trader@zentrix.io',
+        tier: 'F1'
+      });
       expect(res.cookies.get(ACCESS_COOKIE)?.value).toBe(userAccess);
-      expect(res.cookies.get(REFRESH_COOKIE)?.value).toBe('new_refreshed_token');
+      expect(res.cookies.get(REFRESH_COOKIE)?.value).toBe(userRefresh);
     });
 
     it('GET me takes id and tier from the token, not the profile cookie', async () => {
-      const tampered = { id: 'evil', email: 'u@zentrix.io', name: 'User U', tier: 'F0' };
+      const spoofedProfile = {
+        id: 'spoofed_id',
+        email: 'spoofed@evil.com',
+        name: 'Evil',
+        tier: 'F0',
+        status: 'active'
+      };
+
+      setFetch(async (url: string | URL | Request) => {
+        if (url.toString().endsWith('/me')) {
+          return new Response(
+            JSON.stringify({ data: { id: 42, email: 'real@zentrix.io', name: 'Real' } }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          );
+        }
+        return new Response('{}', { status: 404 });
+      });
+
       const req = new NextRequest('http://localhost:3000/api/auth/me', {
         headers: {
-          cookie: `${PROFILE_COOKIE}=${encodeURIComponent(JSON.stringify(tampered))}; ${ACCESS_COOKIE}=${userAccess}`
+          cookie: `${ACCESS_COOKIE}=${userAccess}; ${PROFILE_COOKIE}=${encodeURIComponent(
+            JSON.stringify(spoofedProfile)
+          )}`
         }
       });
 
@@ -186,20 +207,19 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
       expect(res.status).toBe(200);
       expect(body.data.user.id).toBe('42');
       expect(body.data.user.tier).toBe('F1');
-      expect(body.data.user.email).toBe('u@zentrix.io');
-      expect(body.data.user.name).toBe('User U');
+      expect(body.data.user.email).toBe('real@zentrix.io');
     });
 
-    it('GET me maps admin tokens to F0', async () => {
+    it('GET me maps user tokens to F1', async () => {
       const req = new NextRequest('http://localhost:3000/api/auth/me', {
-        headers: { cookie: `${ACCESS_COOKIE}=${adminAccess}` }
+        headers: { cookie: `${ACCESS_COOKIE}=${userAccess}` }
       });
 
       const res = await GET(req, { params: Promise.resolve({ path: ['me'] }) });
       const body = await res.json();
 
-      expect(body.data.user.id).toBe('adm-uuid-1');
-      expect(body.data.user.tier).toBe('F0');
+      expect(body.data.user.id).toBe('42');
+      expect(body.data.user.tier).toBe('F1');
     });
 
     it('GET unknown endpoint returns 404', async () => {
@@ -213,116 +233,87 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
   });
 
   describe('POST /api/auth/[...path]', () => {
-    it('POST login posts email, password and totp_code to auth-svc /admin/login and skips /me', async () => {
+    it('POST sso callback exchanges tokens and sets session cookies with referral', async () => {
       const calls: string[] = [];
       let capturedBody: Record<string, unknown> = {};
 
       setFetch(async (url: string | URL | Request, init?: RequestInit) => {
         calls.push(url.toString());
-        capturedBody = typeof init?.body === 'string' ? JSON.parse(init.body) : {};
-        return tokenResponse(adminAccess, adminRefresh);
+        if (url.toString().endsWith('/sso/callback')) {
+          capturedBody = typeof init?.body === 'string' ? JSON.parse(init.body) : {};
+          return new Response(
+            JSON.stringify({
+              code: 200,
+              data: {
+                access_token: userAccess,
+                refresh_token: userRefresh,
+                email: 'trader@zentrix.io'
+              }
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          );
+        }
+        if (url.toString().endsWith('/me')) {
+          return new Response(
+            JSON.stringify({ data: { id: 42, email: 'trader@zentrix.io', name: 'Trader' } }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          );
+        }
+        return new Response('{}', { status: 404 });
       });
 
-      const res = await POST(loginRequest(' Admin@Sim.Local ', 'pw', '012345'), {
-        params: Promise.resolve({ path: ['login'] })
+      const req = new NextRequest('http://localhost:3000/api/auth/sso/callback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tenant_code: 'binance',
+          code: 'auth_code_123',
+          state: 'state_abc',
+          login_ticket: 'ticket_xyz',
+          referral_code: 'REF123'
+        })
       });
+
+      const res = await POST(req, { params: Promise.resolve({ path: ['sso', 'callback'] }) });
       const body = await res.json();
 
-      expect(calls).toEqual([`${BACKEND_AUTH_BASE}/admin/login`]);
-      expect(capturedBody).toEqual({
-        email: 'admin@sim.local',
-        password: 'pw',
-        totp_code: '012345'
+      expect(calls).toContain(`${BACKEND_AUTH_BASE}/sso/callback`);
+      expect(capturedBody).toMatchObject({
+        tenant_code: 'binance',
+        code: 'auth_code_123',
+        login_ticket: 'ticket_xyz',
+        referral_code: 'REF123'
       });
       expect(res.status).toBe(200);
       expect(body.success).toBe(true);
       expect(body.data.user).toMatchObject({
-        id: 'adm-uuid-1',
-        email: 'admin@sim.local',
-        tier: 'F0'
+        id: '42',
+        email: 'trader@zentrix.io',
+        tier: 'F1'
       });
-      expect(res.cookies.get(ACCESS_COOKIE)?.value).toBe(adminAccess);
-      expect(res.cookies.get(REFRESH_COOKIE)?.value).toBe(adminRefresh);
-      expect(res.cookies.get(ACCESS_COOKIE)?.maxAge).toBeGreaterThan(3590);
-      expect(res.cookies.get(REFRESH_COOKIE)?.maxAge).toBeGreaterThan(7 * 24 * 3600 - 10);
+      expect(res.cookies.get(ACCESS_COOKIE)?.value).toBe(userAccess);
+      expect(res.cookies.get(REFRESH_COOKIE)?.value).toBe(userRefresh);
     });
 
-    it('POST login rejects a missing or malformed TOTP code without calling auth-svc', async () => {
-      const fetchMock = setFetch(async () => tokenResponse(adminAccess, adminRefresh));
-
-      for (const code of ['', '12345', '1234567', 'abcdef']) {
-        const res = await POST(loginRequest('admin@sim.local', 'pw', code), {
-          params: Promise.resolve({ path: ['login'] })
-        });
-        const body = await res.json();
-        expect(res.status).toBe(400);
-        expect(body.error.code).toBe('INVALID_INPUT');
-      }
-      expect(fetchMock.mock.calls.length).toBe(0);
-    });
-
-    it('POST login maps every upstream 401 to one generic invalid-credentials error', async () => {
-      setFetch(async () => upstreamError(401, 'User not found'));
-
-      const res = await POST(loginRequest('bad@zentrix.io', 'wrong'), {
+    it('POST login is not supported and returns 501 NOT_SUPPORTED', async () => {
+      const fetchMock = setFetch(async () => new Response('{}'));
+      const res = await POST(loginRequest('trader@zentrix.io', 'pw'), {
         params: Promise.resolve({ path: ['login'] })
       });
       const body = await res.json();
 
-      expect(res.status).toBe(401);
-      expect(body.error.code).toBe('INVALID_CREDENTIALS');
-      expect(body.error.message).toBe('Invalid credentials');
-      expect(res.cookies.get(ACCESS_COOKIE)).toBeUndefined();
-    });
-
-    it('POST login maps 403 to account locked', async () => {
-      setFetch(async () => upstreamError(403, 'Account is locked'));
-
-      const res = await POST(loginRequest('admin@sim.local', 'pw'), {
-        params: Promise.resolve({ path: ['login'] })
-      });
-      const body = await res.json();
-
-      expect(res.status).toBe(403);
-      expect(body.error.code).toBe('ACCOUNT_LOCKED');
-    });
-
-    it('POST login hides the upstream message on 410 and other failures', async () => {
-      setFetch(async () => upstreamError(410, 'Password login is disabled'));
-
-      const res = await POST(loginRequest('admin@sim.local', 'pw'), {
-        params: Promise.resolve({ path: ['login'] })
-      });
-      const body = await res.json();
-
-      expect(res.status).toBe(410);
-      expect(body.error.code).toBe('AUTH_FAILED');
-      expect(body.error.message).toBe('Login failed');
-    });
-
-    it('POST login returns 502 when a 200 response carries no tokens', async () => {
-      setFetch(
-        async () =>
-          new Response(JSON.stringify({ status_code: 200, message: 'Success', data: {} }), {
-            status: 200,
-            headers: { 'Content-Type': 'application/json' }
-          })
-      );
-
-      const res = await POST(loginRequest('a@zentrix.io', 'pw'), {
-        params: Promise.resolve({ path: ['login'] })
-      });
-
-      expect(res.status).toBe(502);
-      expect(res.cookies.get(ACCESS_COOKIE)).toBeUndefined();
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(res.status).toBe(501);
+      expect(body.error.code).toBe('NOT_SUPPORTED');
+      expect(body.error.message).toContain('không được hỗ trợ');
     });
 
     it('POST register is not supported and never calls the backend', async () => {
       const fetchMock = setFetch(async () => new Response('{}'));
-
       const req = new NextRequest('http://localhost:3000/api/auth/register', {
         method: 'POST',
-        body: JSON.stringify({ name: 'N', email: 'n@zentrix.io', password: 'p' })
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'new@zentrix.io', password: 'pw' })
       });
       const res = await POST(req, { params: Promise.resolve({ path: ['register'] }) });
       const body = await res.json();
@@ -371,7 +362,7 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
       setFetch(async (url: string | URL | Request, init?: RequestInit) => {
         capturedUrl = url.toString();
         capturedBody = typeof init?.body === 'string' ? JSON.parse(init.body) : {};
-        return tokenResponse(adminAccess, adminRefresh);
+        return tokenResponse(userAccess, userRefresh);
       });
 
       const req = new NextRequest('http://localhost:3000/api/auth/refresh', {
@@ -383,8 +374,8 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
       expect(capturedUrl).toBe(`${BACKEND_AUTH_BASE}/token/refresh`);
       expect(capturedBody).toEqual({ refresh_token: 'old_refresh_token' });
       expect(res.status).toBe(200);
-      expect(res.cookies.get(ACCESS_COOKIE)?.value).toBe(adminAccess);
-      expect(res.cookies.get(REFRESH_COOKIE)?.value).toBe(adminRefresh);
+      expect(res.cookies.get(ACCESS_COOKIE)?.value).toBe(userAccess);
+      expect(res.cookies.get(REFRESH_COOKIE)?.value).toBe(userRefresh);
     });
 
     it('POST refresh clears cookies and returns 401 when upstream refresh fails', async () => {

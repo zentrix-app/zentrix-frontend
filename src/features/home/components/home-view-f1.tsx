@@ -26,9 +26,9 @@ interface HomeViewF1Props {
 }
 
 // F1 sees only their own branch (F1 → F2); nothing about the master IB
-export function HomeViewF1({ persona = 'f1' }: HomeViewF1Props) {
+export function HomeViewF1({ persona: _persona = 'f1' }: HomeViewF1Props) {
   const t = useTranslations('home');
-  const viewer = useHomeViewer(persona);
+  const viewer = useHomeViewer();
   const { data, isError, refetch } = useHomeOverviewF1(viewer.tenantId, viewer.tenantUserId);
 
   if (isError) return <HomeErrorState onRetry={() => void refetch()} />;
@@ -44,7 +44,6 @@ export function HomeViewF1({ persona = 'f1' }: HomeViewF1Props) {
         weekday: t(`weekdays.${greeting.weekday}`),
         date: greeting.date
       })}
-      pageTitle={t('title', { month: greeting.month })}
       pageHeaderAction={
         <>
           <PeriodSwitch />

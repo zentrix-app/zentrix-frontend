@@ -23,9 +23,9 @@ import { useNotificationsQuery } from '@/features/notifications/queries';
 import { useFilteredNavGroups } from '@/hooks/use-nav';
 import { useAppAuth } from '@/lib/auth';
 import { cn } from '@/lib/utils';
-import { type PersonaTier, type ViewPersona } from '@/lib/view-persona';
-import { SHELL_PERSONAS, type ShellReferral } from './portal-shell-mock';
-import { resolveReferral } from './resolve-referral';
+import { tierOfPersona, type PersonaTier, type ViewPersona } from '@/lib/view-persona';
+import type { AuthUser } from '@/lib/auth/types';
+import { resolveReferral, type ShellReferral } from './resolve-referral';
 
 const navLinkClass =
   'flex h-10 items-center gap-3 rounded-xl px-3 font-medium text-z-text2 hover:bg-z-hover hover:text-z-fg';
@@ -45,26 +45,27 @@ function getInitials(name?: string): string {
 
 export interface AppSidebarProps {
   persona: ViewPersona;
+  initialUser?: AuthUser | null;
 }
 
-export default function AppSidebar({ persona }: AppSidebarProps) {
+export default function AppSidebar({ persona, initialUser }: AppSidebarProps) {
   const pathname = usePathname();
   const t = useTranslations('portal');
-  const { user, signOut } = useAppAuth();
+  const { user: authUser, signOut } = useAppAuth();
+  const user = authUser || initialUser;
   const allGroups = useFilteredNavGroups(navGroups);
 
-  const me = SHELL_PERSONAS[persona];
-  const tier = (user?.tier as PersonaTier) || me.tier;
-  const name = user?.name || me.name;
-  const email = user?.email || me.email;
-  const initials = user?.name ? getInitials(user.name) : me.initials;
+  const tier: PersonaTier = (user?.tier as PersonaTier) || tierOfPersona(persona) || 'F0';
+  const name = user?.name || user?.email?.split('@')[0] || 'User';
+  const email = user?.email || '';
+  const initials = getInitials(name);
 
-  const referral: ShellReferral = React.useMemo(() => resolveReferral(user), [user]);
+  const referral: ShellReferral = React.useMemo(() => resolveReferral(user ?? null), [user]);
 
   const unreadCount = useNotificationStore(
     (s) => s.notifications.filter((n) => n.status === 'unread').length
   );
-  useNotificationsQuery(persona);
+  useNotificationsQuery();
   const badgeRef = usePop<HTMLSpanElement>(unreadCount);
 
   const groups = allGroups
@@ -87,8 +88,9 @@ export default function AppSidebar({ persona }: AppSidebarProps) {
     }
   };
 
-  const renderItem = (item: NavItem) => {
-    const Icon = item.icon ? Icons[item.icon] : Icons.zOverview;
+  const renderItem = (item?: NavItem) => {
+    if (!item) return null;
+    const Icon = item.icon && Icons[item.icon] ? Icons[item.icon] : Icons.zOverview;
     const tierKey = (item.titleKeyByTier as Record<string, string | undefined> | undefined)?.[tier];
     const title = label(tierKey ?? item.titleKey, item.title);
 
@@ -116,11 +118,8 @@ export default function AppSidebar({ persona }: AppSidebarProps) {
       aria-label={t('sidebarLabel')}
       className='border-z-line-soft bg-z-side flex shrink-0 grow-0 basis-[252px] flex-col gap-4 border-r px-4 py-5 max-[900px]:basis-full max-[900px]:border-r-0 max-[900px]:border-b min-[901px]:sticky min-[901px]:top-0 min-[901px]:h-screen min-[901px]:overflow-y-auto'
     >
-      <div className='flex items-center justify-between px-1.5'>
+      <div className='flex items-center px-1.5'>
         <Logo href={ROUTES.DASHBOARD.OVERVIEW} />
-        <span className='border-z-primary-line bg-z-primary-soft text-z-primary-text inline-flex items-center rounded-lg border px-2 py-0.5 font-mono text-[11px] font-bold tracking-wider'>
-          {tier}
-        </span>
       </div>
 
       {groups.map((group) => {
@@ -203,26 +202,48 @@ export default function AppSidebar({ persona }: AppSidebarProps) {
         </div>
       )}
 
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <button
-            type='button'
-            className='border-z-line-soft flex cursor-pointer items-center gap-2.5 border-t px-1.5 pt-2.5 text-left max-[900px]:hidden'
-          >
-            <ZAvatar initials={initials} tone={me.avatarTone} size='sm' />
-            <div className='min-w-0 flex-1 leading-[1.3]'>
-              <div className='truncate text-[13px] font-semibold'>{name}</div>
-              <div className='text-z-muted truncate text-[11px]'>{email}</div>
+      <div className='border-z-line-soft border-t pt-2 max-[900px]:hidden'>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              type='button'
+              className='hover:bg-z-hover/60 flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-1.5 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-z-primary'
+            >
+              <ZAvatar initials={initials} tone={1} size='sm' />
+              <div className='min-w-0 flex-1 leading-[1.3]'>
+                <div className='flex items-center justify-between gap-1.5'>
+                  <span className='truncate text-[13px] font-semibold text-z-fg'>{name}</span>
+                  <span
+                    data-slot='user-role-badge'
+                    className='border-z-primary-line bg-z-primary-soft text-z-primary-text inline-flex shrink-0 items-center rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wider'
+                  >
+                    {tier}
+                  </span>
+                </div>
+                <div className='text-z-muted truncate text-[11px]'>{email}</div>
+              </div>
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent side='top' align='start' className='w-56'>
+            <div className='border-b border-border px-2 py-1.5'>
+              <div className='flex items-center justify-between gap-2'>
+                <p className='truncate text-xs font-semibold text-foreground'>{name}</p>
+                <span className='border-z-primary-line bg-z-primary-soft text-z-primary-text inline-flex shrink-0 items-center rounded border px-1.5 py-0.5 font-mono text-[10px] font-bold'>
+                  {tier}
+                </span>
+              </div>
+              <p className='truncate text-xs text-muted-foreground'>{email}</p>
             </div>
-          </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent side='top' align='start' className='w-56'>
-          <DropdownMenuItem onClick={() => signOut()} className='cursor-pointer'>
-            <Icons.logout className='mr-2 size-4' />
-            <span>{t('logout')}</span>
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+            <DropdownMenuItem
+              onClick={() => signOut()}
+              className='cursor-pointer text-destructive focus:text-destructive'
+            >
+              <Icons.logout className='mr-2 size-4' />
+              <span>{t('logout')}</span>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
     </aside>
   );
 }

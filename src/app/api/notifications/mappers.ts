@@ -41,7 +41,11 @@ export enum WithdrawalStatusEnum {
 const WITHDRAWAL_ASSET = 'USDT';
 const WITHDRAWAL_TOPIC = 'withdrawals-status-updated';
 const CLAWBACK_TYPE = 'CLAWBACK';
-const KNOWN_KINDS = new Set<string>(Object.values(NotificationKindEnum));
+// Backend kind aliases (case-insensitive); unknown kinds fall back to SYSTEM
+const KIND_ALIASES = new Map<string, NotificationKindEnum>([
+  ...Object.values(NotificationKindEnum).map((k) => [k, k] as const),
+  ['rebate', NotificationKindEnum.COMMISSION]
+]);
 
 interface WithdrawalCopy {
   title: (amount: string) => string;
@@ -79,7 +83,8 @@ export function mapUserNotification(n: UserNotificationDto): InAppNotification {
   return {
     id: n.id,
     kind:
-      kind && KNOWN_KINDS.has(kind) ? (kind as NotificationKindEnum) : NotificationKindEnum.SYSTEM,
+      (typeof kind === 'string' && KIND_ALIASES.get(kind.toLowerCase())) ||
+      NotificationKindEnum.SYSTEM,
     title: n.title,
     body: n.message,
     status: n.status === 'READ' ? 'read' : 'unread',

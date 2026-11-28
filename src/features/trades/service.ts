@@ -41,7 +41,7 @@ export class TradesService extends BaseService {
   ): Promise<TradeFetchResult> {
     if (!viewer) return { status: TradeFetchStatus.UNAUTHORIZED };
     const safeTicket = encodeURIComponent(ticket);
-    // Without tenant claims (e.g. admin tokens) the backend resolves scope from the token
+    // Without tenant claims the backend resolves scope from the token
     const path =
       viewer.tenantId && viewer.tenantUserId
         ? `/trades/${viewer.tenantId}/${viewer.tenantUserId}/${safeTicket}`

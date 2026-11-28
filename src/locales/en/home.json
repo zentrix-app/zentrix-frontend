@@ -4,8 +4,8 @@
       "title": "Overview",
       "description": "Your commission, wallet and agent network this month."
     },
-    "greeting": "Good morning, {name} · {weekday} {date}",
-    "title": "{month, plural, =1 {January} =2 {February} =3 {March} =4 {April} =5 {May} =6 {June} =7 {July} =8 {August} =9 {September} =10 {October} =11 {November} =12 {December} other {Month #}} overview",
+    "greeting": "Hello, {name}",
+    "title": "Overview",
     "weekdays": {
       "mon": "Monday",
       "tue": "Tuesday",
@@ -22,10 +22,10 @@
       "month": "This month",
       "year": "This year"
     },
-    "exportReport": "Export report",
+    "exportReport": "Export",
     "commission": {
-      "title": "Your commission",
-      "todayLine": "Today <b>{today}</b> · average <n>{avg}</n>/day",
+      "title": "Commission",
+      "todayLine": "Today <b>{today}</b> · avg <n>{avg}</n>/day",
       "legendCurrent": "{month, plural, =1 {January} =2 {February} =3 {March} =4 {April} =5 {May} =6 {June} =7 {July} =8 {August} =9 {September} =10 {October} =11 {November} =12 {December} other {Month #}}",
       "legendPrevious": "Same period, {month, plural, =1 {Jan} =2 {Feb} =3 {Mar} =4 {Apr} =5 {May} =6 {Jun} =7 {Jul} =8 {Aug} =9 {Sep} =10 {Oct} =11 {Nov} =12 {Dec} other {month #}}",
       "chartAria": "Daily commission from {from} to today, peaking at {peak} {currency} on {peakDate}",
@@ -35,37 +35,37 @@
       "chartHint": "Daily commission chart. Hover or use arrow keys to inspect each day"
     },
     "wallet": {
-      "title": "Your wallet",
-      "available": "Available balance",
+      "title": "Wallet",
+      "available": "Available",
       "pending": "Withdrawing {amount} {asset}",
       "blocks": "{done}/{total} blocks",
-      "eta": "{id} · expected to finish in ~{seconds} seconds",
+      "eta": "{id} · ~{seconds}s",
       "processing": "Processing",
-      "withdrawnTotal": "Withdrawn to date",
+      "withdrawnTotal": "Withdrawn",
       "withdraw": "Withdraw",
       "historyAria": "Withdrawal history"
     },
     "stats": {
-      "volume": "Tree volume",
-      "paid": "Total paid by exchange (tree)",
+      "volume": "Volume",
+      "paid": "Exchange payout",
       "members": "Members",
       "lot": "lot",
       "membersBreakdown": "{f1} F1 · {f2} F2",
-      "peopleDelta": "+{count, plural, one {# person} other {# people}}"
+      "peopleDelta": "+{count}"
     },
     "split": {
-      "title": "How the exchange payout is split",
-      "sampleTrade": "View a sample trade",
+      "title": "Payout split",
+      "sampleTrade": "Sample trade",
       "barAria": "You {you}, F1 agents {f1}, F2 traders {f2}",
-      "you": "You keep · {pct}",
-      "f1": "{count} F1 agents · {pct}",
-      "f2": "{count} F2 traders · {pct}",
-      "note": "The exchange paid <b>{total} {currency}</b> in total. Your share depends on the R1 rate you set for each F1 — adjust it on the Agent network page."
+      "you": "You: {pct}",
+      "f1": "F1 ({count}): {pct}",
+      "f2": "F2 ({count}): {pct}",
+      "note": "Total payout: <b>{total} {currency}</b>"
     },
     "actions": {
       "title": "Needs attention",
       "unlinkedTitle": "{count} unlinked traders",
-      "unlinkedDesc": "You keep {pct} of their commission",
+      "unlinkedDesc": "Default rate: {pct}",
       "clawbackTitle": "Exchange clawback {amount} {currency}",
       "clawbackDesc": "#{ticket} · {reason}",
       "withdrawalTitle": "Withdrawal of {amount} {asset} in progress",
@@ -74,24 +74,24 @@
       "details": "Details",
       "track": "Track",
       "idleTitle": "{count, plural, one {# trader has} other {# traders have}} no trades yet",
-      "idleDesc": "Nudge them to trade so your branch earns",
-      "inviteTitle": "Invite more traders with code {code}",
+      "idleDesc": "No trades yet",
+      "inviteTitle": "Code: {code}",
       "inviteDesc": "+{count} linked this month"
     },
     "reasons": {
       "scalping": "scalping"
     },
     "topAgents": {
-      "title": "Top F1 agents",
+      "title": "Top agents",
       "openNetwork": "Open network",
       "colAgent": "Agent",
       "colR1": "R1",
       "colLot": "Lot",
-      "colContribution": "Contribution",
-      "colKeep": "You keep (USD)"
+      "colContribution": "Share",
+      "colKeep": "You keep"
     },
     "activity": {
-      "title": "Recent activity",
+      "title": "Activity",
       "all": "All",
       "commissionTitle": "Commission {amount} {currency}",
       "commissionDesc": "Trade #{ticket} · {name}",
@@ -112,27 +112,27 @@
     },
     "f1": {
       "stats": {
-        "volume": "Branch volume",
-        "branch": "Branch earnings",
+        "volume": "Volume",
+        "branch": "Branch",
         "traders": "Traders",
-        "tradersActive": "· {count} trading",
+        "tradersActive": "· {count} active",
         "linkedThisMonth": "linked this month"
       },
       "split": {
-        "title": "How your branch earnings are split",
-        "sampleTrade": "View a sample trade",
+        "title": "Branch split",
+        "sampleTrade": "Sample trade",
         "barAria": "You keep {you}, traders receive {traders}",
-        "you": "You keep · {pct}",
-        "traders": "{count} traders · {pct}",
-        "note": "Your branch earned <b>{total} {currency}</b>. Traders get R2 <b>{r2}</b> — change it in <link>My branch</link>."
+        "you": "You: {pct}",
+        "traders": "Traders ({count}): {pct}",
+        "note": "Branch earned: <b>{total} {currency}</b> · R2: <b>{r2}</b> — <link>Settings</link>"
       },
       "topTraders": {
         "title": "Top traders",
         "openBranch": "Open branch",
         "colTrader": "Trader",
         "colLot": "Lot",
-        "colTraderReceives": "Trader gets (USD)",
-        "colKeep": "You keep (USD)",
+        "colTraderReceives": "Trader gets",
+        "colKeep": "You keep",
         "new": "New"
       }
     },
@@ -144,8 +144,8 @@
         "bodyNoTicket": "The exchange clawed back a paid rebate. New rebates cover the deficit before you can withdraw."
       },
       "rebate": {
-        "title": "Your rebate",
-        "subline": "Received <b>{received}</b> · clawed back <n>{clawback}</n>",
+        "title": "Rebate",
+        "subline": "Received <b>{received}</b> · Clawback <n>{clawback}</n>",
         "chartAria": "Cumulative rebate from {from} to today, peaking at {peak} {currency} on {peakDate}",
         "chartHint": "Cumulative daily rebate chart. Hover or use arrow keys to inspect each day"
       },
@@ -155,21 +155,21 @@
       "stats": {
         "volume": "Volume",
         "withdrawn": "Withdrawn",
-        "withdrawnHint": "All time",
-        "accounts": "Trading accounts",
-        "accountsUnit": "{count, plural, one {account} other {accounts}}",
+        "withdrawnHint": "Cumulative",
+        "accounts": "Accounts",
+        "accountsUnit": "{count, plural, one {acc} other {acc}}",
         "accountsBreakdown": "{active} active · {archived} archived"
       },
       "agent": {
-        "title": "Your agent",
+        "title": "Agent",
         "linked": "Linked",
         "code": "Referral code",
-        "since": "Linked since",
+        "since": "Since",
         "locked": "Your agent can’t be changed on this exchange.",
         "unknown": "Your agent link status is not available right now."
       },
       "accounts": {
-        "title": "Trading accounts",
+        "title": "Accounts",
         "count": "{count, plural, one {# account} other {# accounts}}",
         "active": "Active",
         "archived": "Archived",
@@ -177,7 +177,7 @@
       },
       "trades": {
         "title": "Recent trades",
-        "hint": "Rebates are fixed at close time",
+        "hint": "Fixed at close time",
         "colTicket": "Ticket",
         "colAccount": "Account",
         "colSymbol": "Symbol",

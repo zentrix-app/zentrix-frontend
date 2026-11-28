@@ -22,9 +22,9 @@ interface HomeViewF2UnlinkedProps {
 }
 
 // Unlinked F2: trades earn no rebate until an F1 code is entered
-export function HomeViewF2Unlinked({ persona = 'f2-unlinked' }: HomeViewF2UnlinkedProps) {
+export function HomeViewF2Unlinked({ persona: _persona = 'f2-unlinked' }: HomeViewF2UnlinkedProps) {
   const t = useTranslations('home');
-  const viewer = useHomeViewer(persona);
+  const viewer = useHomeViewer();
   const { data, isError, refetch } = useHomeOverviewF2Unlinked(
     viewer.tenantId,
     viewer.tenantUserId
@@ -42,11 +42,10 @@ export function HomeViewF2Unlinked({ persona = 'f2-unlinked' }: HomeViewF2Unlink
         weekday: t(`weekdays.${greeting.weekday}`),
         date: greeting.date
       })}
-      pageTitle={t('title', { month: greeting.month })}
       pageHeaderAction={<PeriodSwitch />}
     >
       <ZGrid>
-        <LinkAgentCard tenantId={viewer.tenantId} tenantUserId={viewer.tenantUserId} />
+        <LinkAgentCard />
         <ActivityFeed items={[]} emptyHint={t('unlinked.activityEmpty')} />
         <StatCard
           label={t('unlinked.volume')}

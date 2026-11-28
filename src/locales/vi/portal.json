@@ -32,7 +32,9 @@
     "search": {
       "aria": "Tìm kiếm",
       "placeholder": "Tìm trader, mã lệnh, ví…",
-      "shortcut": "Ctrl K"
+      "shortcut": "Ctrl K",
+      "goTo": "Đi tới {name}",
+      "noResults": "Không tìm thấy kết quả"
     },
     "notificationsAria": "Thông báo, {count} chưa đọc",
     "logout": "Đăng xuất",

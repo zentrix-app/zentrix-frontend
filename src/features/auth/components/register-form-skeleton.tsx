@@ -10,6 +10,7 @@ export function RegisterFormSkeleton({ className }: RegisterFormSkeletonProps) {
     <div
       role='status'
       aria-label='Loading registration form'
+      data-slot='skeleton'
       className={cn('grid gap-6 w-full max-w-sm', className)}
     >
       <div className='flex flex-col items-center space-y-2 text-center'>
@@ -17,29 +18,15 @@ export function RegisterFormSkeleton({ className }: RegisterFormSkeletonProps) {
         <Skeleton className='h-4 w-60' />
       </div>
 
-      <div className='space-y-4'>
-        <div className='space-y-2'>
-          <Skeleton className='h-4 w-16' />
-          <Skeleton className='h-9 w-full' />
-        </div>
-        <div className='space-y-2'>
-          <Skeleton className='h-4 w-12' />
-          <Skeleton className='h-9 w-full' />
-        </div>
-        <div className='space-y-2'>
-          <Skeleton className='h-4 w-16' />
-          <Skeleton className='h-9 w-full' />
-        </div>
-        <div className='space-y-2'>
-          <div className='flex items-center justify-between'>
-            <Skeleton className='h-4 w-28' />
-          </div>
-          <Skeleton className='h-9 w-full' />
-        </div>
-        <Skeleton className='h-9 w-full' />
+      <div className='space-y-3 rounded-lg border border-border p-4'>
+        <Skeleton className='h-10 w-full' />
+        <Skeleton className='h-10 w-full' />
+        <Skeleton className='h-10 w-full' />
       </div>
 
-      <div className='flex justify-center'>
+      <Skeleton className='h-11 w-full rounded-md' />
+
+      <div className='flex justify-center pt-2 border-t border-border'>
         <Skeleton className='h-4 w-44' />
       </div>
     </div>

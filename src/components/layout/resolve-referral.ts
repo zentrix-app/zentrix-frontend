@@ -1,5 +1,11 @@
 import { ReferralStatus, UserTier, type AuthUser } from '@/lib/auth/types';
-import type { ShellReferral } from './portal-shell-mock';
+
+export type ShellReferral =
+  | { kind: 'own'; code: string; audience: 'f1' | 'f2' }
+  | { kind: 'linked'; code: string; since: string }
+  | { kind: 'unlinked' }
+  // Real code/status not known yet: render nothing rather than a placeholder code
+  | { kind: 'none' };
 
 const NO_REFERRAL: ShellReferral = { kind: 'none' };
 // IB tiers own a code; the audience is who they invite with it

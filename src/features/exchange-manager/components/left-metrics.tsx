@@ -9,7 +9,6 @@ import { Card } from '@/components/ui/card';
 import { cn, formatCurrency } from '@/lib/utils';
 import { formatAmount } from '@/lib/format-number';
 import { useBrokerMetrics, useBrokerTree } from '../queries';
-import { NODE_USER_INFO } from '../mock-users';
 
 interface LeftMetricsProps {
   tier: 'F0' | 'F1' | 'F2';
@@ -52,20 +51,20 @@ export const LeftMetrics = memo(function LeftMetrics({
   }, [activeNodeId]);
 
   const userInfo = useMemo(() => {
-    const defaultInfo = NODE_USER_INFO[activeNodeId] || {
+    const defaultInfo = {
       name:
         selectedNodeLabel ||
         (tier === 'F0' ? t('defaultF0') : tier === 'F1' ? t('defaultF1') : t('defaultF2')),
-      email: tier === 'F1' ? 'user1234@gmail.com' : 'partner@zentrix.com',
+      email: '—',
       tier: tier,
-      referralCode: 'ZENTRIX88'
+      referralCode: referralCode || ''
     };
 
     if (!selectedNodeId && referralCode) {
       return { ...defaultInfo, referralCode };
     }
     return defaultInfo;
-  }, [activeNodeId, selectedNodeLabel, tier, referralCode, selectedNodeId, t]);
+  }, [selectedNodeLabel, tier, referralCode, selectedNodeId, t]);
 
   const descendantMembers = useMemo(() => {
     if (!treeData?.nodes) return [];
@@ -276,10 +275,10 @@ export const LeftMetrics = memo(function LeftMetrics({
 
             <div className='space-y-1.5 max-h-[220px] overflow-y-auto pr-1 scroll-smooth custom-scrollbar'>
               {descendantMembers.map((member) => {
-                const info = NODE_USER_INFO[member.id] || {
-                  name: member.label,
-                  email: 'partner@zentrix.com',
-                  tier: member.type
+                const info = {
+                  name: member.label || member.email || member.id,
+                  email: member.email || '—',
+                  tier: member.type || member.tier
                 };
                 const isSelected = activeNodeId === member.id;
 

@@ -1,7 +1,8 @@
 export const SSO_STORAGE_KEYS = {
   LOGIN_TICKET: 'zentrix_sso_ticket',
   STATE: 'zentrix_sso_state',
-  TENANT: 'zentrix_sso_tenant'
+  TENANT: 'zentrix_sso_tenant',
+  REFERRAL_CODE: 'zentrix_sso_referral_code'
 } as const;
 
 export interface SSOAuthorizeResponse {
@@ -21,19 +22,40 @@ export interface SSOCallbackResponse {
   };
 }
 
+export function saveReferralCode(code: string): void {
+  if (typeof window === 'undefined') return;
+  const cleaned = code.trim().toUpperCase();
+  if (cleaned) {
+    sessionStorage.setItem(SSO_STORAGE_KEYS.REFERRAL_CODE, cleaned);
+  }
+}
+
+export function getStoredReferralCode(): string | null {
+  if (typeof window === 'undefined') return null;
+  return sessionStorage.getItem(SSO_STORAGE_KEYS.REFERRAL_CODE) || null;
+}
+
 /**
  * Initiates the Broker SSO flow by requesting authorization URL and redirecting.
  */
-export async function startSSOLogin(customTenantCode?: string): Promise<void> {
+export async function startSSOLogin(
+  customTenantCode?: string,
+  referralCode?: string
+): Promise<void> {
   const tenantCode = customTenantCode || process.env.NEXT_PUBLIC_APP_TENANT || 'sim';
   const redirectUri = `${window.location.origin}/auth/sso/callback`;
+  const activeReferral = referralCode || getStoredReferralCode();
+  if (activeReferral) {
+    saveReferralCode(activeReferral);
+  }
 
   const res = await fetch('/api/auth/sso/authorize', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       tenant_code: tenantCode,
-      redirect_uri: redirectUri
+      redirect_uri: redirectUri,
+      referral_code: activeReferral || undefined
     })
   });
 
@@ -63,6 +85,7 @@ export async function verifySSOCallback(code: string, state: string): Promise<SS
   const loginTicket = sessionStorage.getItem(SSO_STORAGE_KEYS.LOGIN_TICKET) || '';
   const tenantCode =
     sessionStorage.getItem(SSO_STORAGE_KEYS.TENANT) || process.env.NEXT_PUBLIC_APP_TENANT || 'sim';
+  const referralCode = getStoredReferralCode() || undefined;
 
   const res = await fetch('/api/auth/sso/callback', {
     method: 'POST',
@@ -71,7 +94,8 @@ export async function verifySSOCallback(code: string, state: string): Promise<SS
       tenant_code: tenantCode,
       code,
       state,
-      login_ticket: loginTicket
+      login_ticket: loginTicket,
+      referral_code: referralCode
     })
   });
 
@@ -84,6 +108,7 @@ export async function verifySSOCallback(code: string, state: string): Promise<SS
   sessionStorage.removeItem(SSO_STORAGE_KEYS.LOGIN_TICKET);
   sessionStorage.removeItem(SSO_STORAGE_KEYS.STATE);
   sessionStorage.removeItem(SSO_STORAGE_KEYS.TENANT);
+  sessionStorage.removeItem(SSO_STORAGE_KEYS.REFERRAL_CODE);
 
   const json = await res.json();
   return json?.data ?? json;

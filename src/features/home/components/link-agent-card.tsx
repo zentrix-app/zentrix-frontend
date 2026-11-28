@@ -2,8 +2,6 @@
 
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
-import { useRouter } from 'next/navigation';
-import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
 import { Icons } from '@/components/icons';
@@ -18,30 +16,21 @@ import {
 } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
 import { useAppForm } from '@/components/ui/tanstack-form';
-import { useAuthContext } from '@/lib/auth/auth-context';
 import { useLinkReferral } from '@/features/network/queries';
+import { useAppAuth } from '@/lib/auth';
 import {
   LINK_ERROR_KEY,
   LinkReferralErrorEnum,
   mapLinkReferralError,
-  normalizeReferralCode,
-  syncProfileAfterLink
+  normalizeReferralCode
 } from '../link-referral';
-import { homeKeys } from '../queries';
 
 const RULES = ['rule1', 'rule2', 'rule3'] as const;
 
-interface LinkAgentCardProps {
-  tenantId?: string;
-  tenantUserId?: string;
-}
-
-export function LinkAgentCard({ tenantId, tenantUserId }: LinkAgentCardProps) {
+export function LinkAgentCard() {
   const t = useTranslations('home.link');
-  const queryClient = useQueryClient();
-  const router = useRouter();
-  const { refreshUser } = useAuthContext();
-  const linkReferral = useLinkReferral();
+  const { user, refreshUser } = useAppAuth();
+  const linkMutation = useLinkReferral();
   const [error, setError] = React.useState<LinkReferralErrorEnum | null>(null);
   const inputId = React.useId();
   const hintId = `${inputId}-hint`;
@@ -54,12 +43,13 @@ export function LinkAgentCard({ tenantId, tenantUserId }: LinkAgentCardProps) {
     onSubmit: async ({ value }) => {
       const code = normalizeReferralCode(value.referralCode);
       if (!code) return setError(LinkReferralErrorEnum.EMPTY);
-      if (!tenantId || !tenantUserId) return setError(LinkReferralErrorEnum.GENERIC);
+      // Never link with fallback ids: wait for the signed-in user's tenant claims
+      if (!user?.tenantId || !user?.tenantUserId) return setError(LinkReferralErrorEnum.GENERIC);
       setError(null);
       try {
-        await linkReferral.mutateAsync({
-          tenantId,
-          tenantUserId,
+        await linkMutation.mutateAsync({
+          tenantId: user.tenantId,
+          tenantUserId: user.tenantUserId,
           referralCode: code
         });
       } catch (err) {
@@ -68,8 +58,8 @@ export function LinkAgentCard({ tenantId, tenantUserId }: LinkAgentCardProps) {
       }
       toast.success(t('success', { code }), { description: t('successDesc') });
       form.reset();
-      void queryClient.invalidateQueries({ queryKey: homeKeys.all });
-      await syncProfileAfterLink({ refreshUser, refreshRoute: () => router.refresh() });
+      await refreshUser?.();
+      window.location.reload();
     }
   });
 
@@ -128,10 +118,13 @@ export function LinkAgentCard({ tenantId, tenantUserId }: LinkAgentCardProps) {
               variant='primary'
               size='lg'
               className='px-6'
-              disabled={linkReferral.isPending}
-              aria-busy={linkReferral.isPending || undefined}
+              disabled={linkMutation.isPending}
             >
-              <Icons.zLink size={16} />
+              {linkMutation.isPending ? (
+                <Icons.spinner className='size-4 animate-spin' />
+              ) : (
+                <Icons.zLink size={16} />
+              )}
               {t('submit')}
             </ZButton>
           </div>

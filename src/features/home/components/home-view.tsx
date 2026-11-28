@@ -25,9 +25,9 @@ interface HomeViewProps {
   persona?: ViewPersona;
 }
 
-export function HomeView({ persona = 'f0' }: HomeViewProps) {
+export function HomeView({ persona: _persona = 'f0' }: HomeViewProps) {
   const t = useTranslations('home');
-  const viewer = useHomeViewer(persona);
+  const viewer = useHomeViewer();
   const { data, isError, refetch } = useHomeOverviewF0(viewer.tenantId, viewer.tenantUserId);
 
   if (isError) return <HomeErrorState onRetry={() => void refetch()} />;
@@ -43,7 +43,6 @@ export function HomeView({ persona = 'f0' }: HomeViewProps) {
         weekday: t(`weekdays.${greeting.weekday}`),
         date: greeting.date
       })}
-      pageTitle={t('title', { month: greeting.month })}
       pageHeaderAction={
         <>
           <PeriodSwitch />

@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 import { MotionSwap } from '@/components/zentrix/motion';
 import { ZCard, ZCardBody, ZGrid, zSpan } from '@/components/zentrix/primitives';
 import { useAppUser } from '@/lib/auth';
-import { SHELL_PERSONAS } from '@/components/layout/portal-shell-mock';
 import { ACTIVE_TENANT } from '@/config/tenant';
 import type { ViewPersona } from '@/lib/view-persona';
 import { cn } from '@/lib/utils';
@@ -32,14 +31,12 @@ function closeActive(history: R2HistoryEntry[], rate: number): R2HistoryEntry[] 
   return [{ rate, from: today, to: null }, ...closed];
 }
 
-export function BranchView({ data: initialData, persona = 'f1' }: BranchViewProps) {
+export function BranchView({ data: initialData, persona: _persona = 'f1' }: BranchViewProps) {
   const t = useTranslations('network.branch');
   const { user } = useAppUser();
-  const personaMeta = SHELL_PERSONAS[persona] || SHELL_PERSONAS.f1;
 
-  const tenantId = user?.tenantId || personaMeta?.tenantId || ACTIVE_TENANT.id;
-  const tenantUserId =
-    user?.tenantUserId || personaMeta?.tenantUserId || '10000000-0000-0000-0000-000000000002';
+  const tenantId = user?.tenantId || ACTIVE_TENANT.id;
+  const tenantUserId = user?.tenantUserId || '';
 
   const { data: remoteData } = useBranchOverview(tenantId, tenantUserId);
   const data = remoteData ||

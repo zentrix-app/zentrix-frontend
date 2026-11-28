@@ -1,4 +1,4 @@
-// Zentrix Admin Dashboard - Service Worker
+// Zentrix Portal - Service Worker
 const CACHE_NAME = 'zentrix-pwa-v1';
 const OFFLINE_URL = '/offline';
 

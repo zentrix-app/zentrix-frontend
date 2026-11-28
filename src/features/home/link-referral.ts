@@ -46,14 +46,3 @@ export function mapLinkReferralError(error: unknown): LinkReferralErrorEnum {
   }
   return LinkReferralErrorEnum.GENERIC;
 }
-
-export interface LinkedProfileSync {
-  refreshUser: (options: { referral: boolean }) => Promise<void>;
-  refreshRoute: () => void;
-}
-
-// Re-read the link status into the profile cookie, then re-render server components
-export async function syncProfileAfterLink({ refreshUser, refreshRoute }: LinkedProfileSync) {
-  await refreshUser({ referral: true });
-  refreshRoute();
-}

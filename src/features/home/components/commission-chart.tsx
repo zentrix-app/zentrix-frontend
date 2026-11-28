@@ -160,7 +160,13 @@ export function CommissionChart({
     };
   }, []);
 
-  if (!active) return null;
+  if (!active || points.length === 0) {
+    return (
+      <div className='flex h-[236px] w-full flex-col items-center justify-center text-center'>
+        <p className='text-z-muted text-sm'>Chưa có dữ liệu hoa hồng trong kỳ</p>
+      </div>
+    );
+  }
 
   return (
     <div

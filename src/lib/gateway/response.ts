@@ -1,8 +1,14 @@
 import { NextResponse } from 'next/server';
 
+export interface FieldError {
+  field: string;
+  message: string;
+}
+
 export interface ApiResponseSuccess<T = unknown> {
   success: true;
   data: T;
+  pagination?: unknown;
 }
 
 export interface ApiResponseError {
@@ -11,6 +17,7 @@ export interface ApiResponseError {
     message: string;
     status: number;
     code?: string;
+    errors?: FieldError[];
   };
 }
 
@@ -22,12 +29,14 @@ export type ApiResponse<T = unknown> = ApiResponseSuccess<T> | ApiResponseError;
 export function successResponse<T>(
   data: T,
   status = 200,
-  headers?: HeadersInit
+  headers?: HeadersInit,
+  pagination?: unknown
 ): NextResponse<ApiResponseSuccess<T>> {
   return NextResponse.json(
     {
       success: true,
-      data
+      data,
+      ...(pagination !== undefined ? { pagination } : {})
     },
     {
       status,
@@ -37,12 +46,13 @@ export function successResponse<T>(
 }
 
 /**
- * Wraps error details into a standardized error JSON response format: { success: false, error: { message, status, code } }
+ * Wraps error details into a standardized error JSON response format: { success: false, error: { message, status, code, errors } }
  */
 export function errorResponse(
   message: string,
   status = 500,
   code?: string,
+  errors?: FieldError[],
   headers?: HeadersInit
 ): NextResponse<ApiResponseError> {
   return NextResponse.json(
@@ -51,7 +61,8 @@ export function errorResponse(
       error: {
         message,
         status,
-        code
+        code,
+        ...(errors && errors.length > 0 ? { errors } : {})
       }
     },
     {

@@ -8,8 +8,8 @@
       "eyebrow": "{exchange} · {role}",
       "title": "Settings",
       "notifications": {
-        "title": "Notification channels",
-        "description": "Turn email and Telegram on or off in Notifications"
+        "title": "Notifications",
+        "description": "Telegram & Email settings"
       },
       "walletNote": "Withdrawals and their history live on <link>Wallet & withdrawals</link>."
     },
@@ -33,9 +33,9 @@
       "columns": {
         "time": "Time",
         "type": "Type",
-        "change": "Available change",
-        "availableAfter": "Available after",
-        "processingAfter": "Processing after"
+        "change": "Change",
+        "availableAfter": "Available",
+        "processingAfter": "Processing"
       },
       "processingNote": "Processing {amount}",
       "gap": {

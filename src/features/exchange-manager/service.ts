@@ -1,6 +1,5 @@
 import { BaseService, type RequestOptions } from '@/lib/services/base.service';
 import { ACTIVE_TENANT } from '@/config/tenant';
-import { EXCHANGES_CARDS } from './constants';
 import { isInPeriod } from './period';
 import type {
   BrokerSummary,
@@ -46,7 +45,7 @@ export class BrokerService extends BaseService {
   }
 
   /**
-   * Fetch all active brokers (with fallback to isolated mock adapter).
+   * Fetch all active brokers.
    * Matches Go backend: GET /api/v1/brokers
    */
   async getBrokers(options?: RequestOptions): Promise<BrokersResponse> {
@@ -62,15 +61,15 @@ export class BrokerService extends BaseService {
               accentColor: 'text-primary border-primary/30 shadow-primary/10',
               status: b.isActive ? ('active' as const) : ('none' as const),
               accountsCount: 1,
-              volumeWeekly: '$1,245,600',
-              commissionRate: '45%'
+              volumeWeekly: '$0',
+              commissionRate: '40%'
             }))
-          : EXCHANGES_CARDS;
+          : [];
       return { brokers, exchangesCards };
     } catch {
       return {
         brokers: [],
-        exchangesCards: EXCHANGES_CARDS
+        exchangesCards: []
       };
     }
   }

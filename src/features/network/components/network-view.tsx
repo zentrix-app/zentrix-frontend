@@ -6,7 +6,6 @@ import { useTranslations } from 'next-intl';
 import { ZCard, ZCardBody, ZCardHeader, ZGrid, ZSegmented } from '@/components/zentrix/primitives';
 import { Icons } from '@/components/icons';
 import { useAppUser } from '@/lib/auth';
-import { SHELL_PERSONAS } from '@/components/layout/portal-shell-mock';
 import { ACTIVE_TENANT } from '@/config/tenant';
 import type { ViewPersona } from '@/lib/view-persona';
 import type { F1Agent, NetworkOverview } from '../types';
@@ -48,14 +47,12 @@ function applyR1(agent: F1Agent, rate: number): F1Agent {
   };
 }
 
-export function NetworkView({ data: initialData, persona = 'f0' }: NetworkViewProps) {
+export function NetworkView({ data: initialData, persona: _persona = 'f0' }: NetworkViewProps) {
   const t = useTranslations('network.tree');
   const { user } = useAppUser();
-  const personaMeta = SHELL_PERSONAS[persona] || SHELL_PERSONAS.f0;
 
-  const tenantId = user?.tenantId || personaMeta?.tenantId || ACTIVE_TENANT.id;
-  const tenantUserId =
-    user?.tenantUserId || personaMeta?.tenantUserId || '10000000-0000-0000-0000-000000000001';
+  const tenantId = user?.tenantId || ACTIVE_TENANT.id;
+  const tenantUserId = user?.tenantUserId || '';
 
   const { data: remoteData } = useNetworkOverview(tenantId, tenantUserId);
   const data = remoteData ||

@@ -1,26 +1,24 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { notificationKeys } from '@/lib/query-keys';
 import { notificationService } from './service';
 import { useNotificationStore } from './store';
 import type { NotificationsResponse } from './types';
 import type { ViewPersona } from '@/lib/view-persona';
 
-export const notificationKeys = {
-  all: ['notifications'] as const,
-  list: (persona?: string) => [...notificationKeys.all, 'list', persona ?? 'default'] as const
-};
+export { notificationKeys };
 
-export function useNotificationsQuery(persona: ViewPersona = 'f0') {
+export function useNotificationsQuery(_persona?: ViewPersona) {
   const syncWithRemote = useNotificationStore((s) => s.syncWithRemote);
 
   return useQuery<NotificationsResponse>({
-    queryKey: notificationKeys.list(persona),
+    queryKey: notificationKeys.list(),
     queryFn: async ({ signal }) => {
-      // An empty inbox stays empty
       const data = await notificationService.getNotifications({ signal });
-      syncWithRemote(data.notifications);
+      syncWithRemote(data?.notifications || []);
       return data;
     },
-    staleTime: 30_000,
+    staleTime: 10_000,
+    refetchOnMount: true,
     refetchOnWindowFocus: true
   });
 }

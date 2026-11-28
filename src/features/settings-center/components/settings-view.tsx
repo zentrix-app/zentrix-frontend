@@ -3,12 +3,10 @@ import { getTranslations } from 'next-intl/server';
 
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
-import { SHELL_PERSONAS } from '@/components/layout/portal-shell-mock';
 import { resolveReferral } from '@/components/layout/resolve-referral';
 import { getCurrentTenant } from '@/config/current-tenant';
-import { ZCard, ZGrid, ZIconTile, ZNote, zText } from '@/components/zentrix/primitives';
+import { ZCard, ZGrid, ZIconTile } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
-import { cn } from '@/lib/utils';
 import type { ViewPersona } from '@/lib/view-persona';
 import { getServerAuthUser } from '@/lib/view-persona.server';
 
@@ -31,24 +29,28 @@ export async function SettingsView({ persona }: SettingsViewProps) {
     initial: tenant.exchange.name.charAt(0).toLowerCase()
   };
   const user = await getServerAuthUser();
-  const me = SHELL_PERSONAS[persona];
   const settingsData = await settingsCenterService.getSettings(persona);
 
+  const userName = user?.name || user?.email?.split('@')[0] || 'User';
+  const userEmail = user?.email || '';
+  const userTier = (user?.tier as any) || (persona.toUpperCase() as string) || 'F0';
+  const initials = userName.slice(0, 2).toUpperCase();
+
+  const referral = resolveReferral(user);
+
   const displayPersona = {
-    ...me,
-    name: user?.name || me.name,
-    email: user?.email || me.email,
-    tier: (user?.tier as any) || me.tier,
-    referral: resolveReferral(user)
+    name: userName,
+    email: userEmail,
+    initials,
+    avatarTone: 1 as const,
+    tier: userTier,
+    referral
   };
 
   const roleLabel = user?.tier ? `Role: ${user.tier}` : tPersona(persona);
 
   return (
-    <PageContainer
-      pageEyebrow={t('eyebrow', { exchange: exchange.name, role: roleLabel })}
-      pageTitle={t('title')}
-    >
+    <PageContainer pageEyebrow={t('eyebrow', { exchange: exchange.name, role: roleLabel })}>
       <ZGrid>
         <BalanceLedger entries={settingsData.ledger} incomeKind={settingsData.incomeKind} />
         <div className='col-span-12 flex min-w-0 flex-col gap-5 min-[1181px]:col-span-4'>
@@ -78,18 +80,6 @@ export async function SettingsView({ persona }: SettingsViewProps) {
               />
             </Link>
           </ZCard>
-          <ZNote>
-            <Icons.zInfo size={16} className='text-z-muted mt-0.5 shrink-0' />
-            <span className='text-z-text2'>
-              {t.rich('walletNote', {
-                link: (chunks) => (
-                  <Link href={ROUTES.DASHBOARD.WALLET} className={cn(zText.link, 'font-semibold')}>
-                    {chunks}
-                  </Link>
-                )
-              })}
-            </span>
-          </ZNote>
         </div>
       </ZGrid>
     </PageContainer>

@@ -8,8 +8,8 @@
       "eyebrow": "{exchange} · {role}",
       "title": "Cài đặt",
       "notifications": {
-        "title": "Kênh nhận thông báo",
-        "description": "Bật hoặc tắt email, Telegram trong trang Thông báo"
+        "title": "Thông báo",
+        "description": "Cấu hình Telegram & Email"
       },
       "walletNote": "Rút tiền và lịch sử rút nằm ở trang <link>Ví & rút tiền</link>."
     },
@@ -33,9 +33,9 @@
       "columns": {
         "time": "Thời gian",
         "type": "Loại",
-        "change": "Thay đổi khả dụng",
-        "availableAfter": "Khả dụng sau",
-        "processingAfter": "Đang xử lý sau"
+        "change": "Biến động",
+        "availableAfter": "Khả dụng",
+        "processingAfter": "Đang xử lý"
       },
       "processingNote": "Đang xử lý {amount}",
       "gap": {
@@ -56,7 +56,7 @@
       "title": "Ví nhận tiền",
       "verified": "Đã xác thực",
       "network": "BNB Smart Chain · BEP-20",
-      "otpEmail": "Email nhận OTP",
+      "otpEmail": "Email OTP",
       "change": "Đổi ví",
       "add": "Thêm ví",
       "emptyTitle": "Chưa có ví nhận tiền",
