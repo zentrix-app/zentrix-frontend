@@ -7,7 +7,12 @@ import { ZPill, zText } from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 
-import type { RunningWithdrawal as RunningWithdrawalData, WithdrawalStep } from '../types';
+import {
+  WithdrawalStepKey,
+  WithdrawalStepState,
+  type RunningWithdrawal as RunningWithdrawalData,
+  type WithdrawalStep
+} from '../types';
 import { bscTxUrl, truncateHex } from '../format';
 
 interface RunningWithdrawalProps {
@@ -15,21 +20,23 @@ interface RunningWithdrawalProps {
 }
 
 const STEP_MARKER_MAP: Record<WithdrawalStep['state'], React.ReactNode> = {
-  done: (
+  [WithdrawalStepState.DONE]: (
     <span className='bg-z-up-soft text-z-up inline-flex size-7 shrink-0 items-center justify-center rounded-full'>
       <Icons.zCheck size={14} strokeWidth={2.5} />
     </span>
   ),
-  active: (
+  [WithdrawalStepState.ACTIVE]: (
     <span className='border-z-info inline-flex size-7 shrink-0 items-center justify-center rounded-full border-2'>
       <span className='bg-z-info size-2.5 rounded-full' />
     </span>
   ),
-  pending: <span className='border-z-line2 size-7 shrink-0 rounded-full border-2' />
+  [WithdrawalStepState.PENDING]: (
+    <span className='border-z-line2 size-7 shrink-0 rounded-full border-2' />
+  )
 };
 
 function StepMarker({ state }: { state: WithdrawalStep['state'] }) {
-  return STEP_MARKER_MAP[state] ?? STEP_MARKER_MAP.pending;
+  return STEP_MARKER_MAP[state] ?? STEP_MARKER_MAP[WithdrawalStepState.PENDING];
 }
 
 export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
@@ -37,10 +44,10 @@ export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
   const { confirmations } = withdrawal;
 
   function renderHint(step: WithdrawalStep) {
-    if (step.key === 'confirming') {
+    if (step.key === WithdrawalStepKey.CONFIRMING) {
       return t('blocks', { done: confirmations.done, required: confirmations.required });
     }
-    if (step.key === 'completed') {
+    if (step.key === WithdrawalStepKey.COMPLETED) {
       return t('completedHint');
     }
     if (!step.txHash) return step.time;
@@ -84,7 +91,7 @@ export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
             <li
               key={step.key}
               className='flex min-w-[150px] flex-1'
-              aria-current={step.state === 'active' ? 'step' : undefined}
+              aria-current={step.state === WithdrawalStepState.ACTIVE ? 'step' : undefined}
             >
               <div className='flex min-w-0 flex-col gap-2'>
                 <StepMarker state={step.state} />
@@ -98,7 +105,7 @@ export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
                   aria-hidden='true'
                   className={cn(
                     'mx-2 mt-[13px] h-0.5 flex-1',
-                    step.state === 'done' ? 'bg-z-up' : 'bg-z-line'
+                    step.state === WithdrawalStepState.DONE ? 'bg-z-up' : 'bg-z-line'
                   )}
                 />
               )}

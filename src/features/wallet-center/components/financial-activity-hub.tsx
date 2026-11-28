@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { MotionSwap } from '@/components/zentrix/motion';
 import { ZSegmented, type ZSpan } from '@/components/zentrix/primitives';
 import type { WithdrawalRecord } from '../types';
-import type { LedgerEntry, IncomeKind } from '@/features/settings-center/types';
+import { IncomeKind, type LedgerEntry } from '@/features/settings-center/types';
 import { WithdrawalHistory } from './withdrawal-history';
 import { BalanceLedger } from '@/features/settings-center/components/balance-ledger';
 
@@ -21,7 +21,7 @@ interface FinancialActivityHubProps {
 export function FinancialActivityHub({
   withdrawals,
   ledgerEntries = [],
-  incomeKind = 'commission',
+  incomeKind = IncomeKind.COMMISSION,
   span: _span = 8
 }: FinancialActivityHubProps) {
   const t = useTranslations('walletCenter.activityHub');

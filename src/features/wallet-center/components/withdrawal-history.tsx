@@ -19,7 +19,7 @@ import {
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 
-import type { WithdrawalFilter, WithdrawalRecord, WithdrawalStatus } from '../types';
+import { WithdrawalFilter, WithdrawalStatus, type WithdrawalRecord } from '../types';
 import { bscTxUrl, truncateHex } from '../format';
 
 interface WithdrawalHistoryProps {
@@ -28,24 +28,31 @@ interface WithdrawalHistoryProps {
 }
 
 const STATUS_TONE: Record<WithdrawalStatus, ZTone> = {
-  confirming: 'info',
-  success: 'up',
-  failedRefunded: 'down',
-  failedBeforeSend: 'down'
+  [WithdrawalStatus.CONFIRMING]: 'info',
+  [WithdrawalStatus.SUCCESS]: 'up',
+  [WithdrawalStatus.FAILED_REFUNDED]: 'down',
+  [WithdrawalStatus.FAILED_BEFORE_SEND]: 'down'
 };
 
+const FAILED_STATUSES: ReadonlySet<WithdrawalStatus> = new Set([
+  WithdrawalStatus.FAILED_REFUNDED,
+  WithdrawalStatus.FAILED_BEFORE_SEND
+]);
+
 const FILTER_MATCH: Record<WithdrawalFilter, (status: WithdrawalStatus) => boolean> = {
-  all: () => true,
-  running: (status) => status === 'confirming',
-  failed: (status) => status === 'failedRefunded' || status === 'failedBeforeSend'
+  [WithdrawalFilter.ALL]: () => true,
+  [WithdrawalFilter.RUNNING]: (status) => status === WithdrawalStatus.CONFIRMING,
+  [WithdrawalFilter.FAILED]: (status) => FAILED_STATUSES.has(status)
 };
+
+const FILTER_VALUES = Object.values(WithdrawalFilter);
 
 export function WithdrawalHistory({ rows, span = 8 }: WithdrawalHistoryProps) {
   const t = useTranslations('walletCenter.history');
-  const [filter, setFilter] = React.useState<WithdrawalFilter>('all');
+  const [filter, setFilter] = React.useState<WithdrawalFilter>(WithdrawalFilter.ALL);
 
   const visible = rows.filter((row) => FILTER_MATCH[filter](row.status));
-  const options = (['all', 'running', 'failed'] as const).map((value) => ({
+  const options = FILTER_VALUES.map((value) => ({
     value,
     label: t(`filters.${value}`)
   }));
