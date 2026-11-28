@@ -1,6 +1,6 @@
 import { getRequestConfig } from 'next-intl/server';
 import { cookies } from 'next/headers';
-import { COOKIE_NAME, defaultLocale, Locale, locales } from './config';
+import { COOKIE_NAME, resolveLocale } from './config';
 
 export const DOMAIN_NAMESPACES = [
   'common',
@@ -19,9 +19,7 @@ export const DOMAIN_NAMESPACES = [
 
 export default getRequestConfig(async () => {
   const cookieStore = await cookies();
-  const localeCookie = cookieStore.get(COOKIE_NAME)?.value as Locale | undefined;
-
-  const locale = localeCookie && locales.includes(localeCookie) ? localeCookie : defaultLocale;
+  const locale = resolveLocale(cookieStore.get(COOKIE_NAME)?.value);
 
   const namespaceModules = await Promise.all(
     DOMAIN_NAMESPACES.map(

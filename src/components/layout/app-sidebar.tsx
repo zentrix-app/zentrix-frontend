@@ -9,7 +9,12 @@ import { SidebarUserMenu } from '@/components/layout/sidebar/sidebar-user-menu';
 import { useShellReferral } from '@/components/layout/sidebar/shell-referral';
 import { ROUTES } from '@/config/routes';
 import { useAppAuth } from '@/lib/auth';
-import { tierOfPersona, type PersonaTier, type ViewPersona } from '@/lib/view-persona';
+import {
+  parsePersonaTier,
+  tierOfPersona,
+  type PersonaTier,
+  type ViewPersona
+} from '@/lib/view-persona';
 
 import type { AuthUser } from '@/lib/auth/types';
 
@@ -35,7 +40,7 @@ export default function AppSidebar({ persona, initialUser }: AppSidebarProps) {
   const { user: authUser, signOut } = useAppAuth();
   const user = authUser || initialUser;
 
-  const tier: PersonaTier = (user?.tier as PersonaTier) || tierOfPersona(persona) || 'F0';
+  const tier: PersonaTier = parsePersonaTier(user?.tier) ?? tierOfPersona(persona);
   const name = user?.name || user?.email?.split('@')[0] || 'User';
   const email = user?.email || 'user@zentrix.io';
   const referral = useShellReferral(tier, persona, user, initialUser);

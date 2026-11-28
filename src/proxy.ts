@@ -1,5 +1,5 @@
 import { NextResponse, NextRequest } from 'next/server';
-import { COOKIE_NAME, defaultLocale, locales, Locale } from '@/i18n/config';
+import { COOKIE_NAME, defaultLocale, isLocale } from '@/i18n/config';
 import { isValidToken, decodeTokenClaims, tierFromClaims } from '@/lib/auth';
 import {
   ACCESS_TOKEN_COOKIE,
@@ -101,7 +101,7 @@ export async function proxy(req: NextRequest) {
   // 5. Locale cookie resolution
   const currentCookie = req.cookies.get(COOKIE_NAME)?.value;
 
-  if (!currentCookie || !locales.includes(currentCookie as Locale)) {
+  if (!currentCookie || !isLocale(currentCookie)) {
     const res = NextResponse.next();
     res.cookies.set(COOKIE_NAME, defaultLocale, {
       path: '/',

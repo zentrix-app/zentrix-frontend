@@ -30,9 +30,17 @@ export const ROLE_PREVIEW_ENABLED =
   process.env.NODE_ENV !== 'production' || process.env.NEXT_PUBLIC_ROLE_PREVIEW === 'true';
 
 export function parseViewPersona(value?: string | null): ViewPersona {
-  return VIEW_PERSONAS.includes(value as ViewPersona)
-    ? (value as ViewPersona)
-    : DEFAULT_VIEW_PERSONA;
+  return VIEW_PERSONAS.find((persona) => persona === value) ?? DEFAULT_VIEW_PERSONA;
+}
+
+const PERSONA_TIERS: readonly PersonaTier[] = [
+  PersonaTierEnum.F0,
+  PersonaTierEnum.F1,
+  PersonaTierEnum.F2
+];
+
+export function parsePersonaTier(value?: string | null): PersonaTier | undefined {
+  return PERSONA_TIERS.find((tier) => tier === value);
 }
 
 const PERSONA_TIER_MAP: Record<ViewPersona, PersonaTier> = {
