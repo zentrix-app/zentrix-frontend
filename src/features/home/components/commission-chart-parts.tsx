@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { useTranslations } from 'next-intl';
 
 import { cn } from '@/lib/utils';
 import type { CommissionPoint } from '../types';
@@ -20,9 +21,10 @@ const GRID_LINE_CLASSES = [
 const INSTANT_TRANSITION = 'transition-none';
 
 export function ChartEmptyState() {
+  const t = useTranslations('home.commission');
   return (
     <div className='flex h-[236px] w-full flex-col items-center justify-center text-center'>
-      <p className='text-z-muted text-sm'>Chưa có dữ liệu hoa hồng trong kỳ</p>
+      <p className='text-z-muted text-sm'>{t('empty')}</p>
     </div>
   );
 }

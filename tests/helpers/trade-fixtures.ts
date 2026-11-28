@@ -1,5 +1,6 @@
 import { ClawbackReason } from '@/config/constants';
 import type {
+  BranchTradeDetail,
   OwnTradeDetail,
   TradeDetail,
   TradeRecipient,
@@ -81,3 +82,28 @@ export const SCALPING_CLAWBACK = {
   reference: 'CB-1',
   at: '2026-11-08T00:00:00Z'
 };
+
+export function buildBranchTrade(overrides: Partial<BranchTradeDetail> = {}): BranchTradeDetail {
+  return {
+    ...BASE_TRADE,
+    scope: 'branch',
+    status: 'settled' as TradeStatus,
+    clawback: null,
+    branchAmount: 280,
+    traderRate: 50,
+    recipients: [
+      buildRecipient({ id: 'r-1', level: 'F1', role: 'self', sharePercent: 50, original: 140 }),
+      buildRecipient({
+        id: 'r-2',
+        name: 'Tran Thi Trader',
+        shortName: 'Thi Trader',
+        initials: 'TT',
+        level: 'F2',
+        role: 'trader',
+        sharePercent: 50,
+        original: 140
+      })
+    ],
+    ...overrides
+  };
+}

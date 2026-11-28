@@ -36,6 +36,56 @@ const POINTS: CommissionPoint[] = [
   }
 ] as CommissionPoint[];
 
+const countMatches = (html: string, pattern: RegExp): number => html.match(pattern)?.length ?? 0;
+
+describe('CommissionChart behavior', () => {
+  const renderChart = (points: CommissionPoint[], max?: number): string =>
+    renderToStaticMarkup(<CommissionChart points={points} currency='USD' max={max} />);
+
+  it('renders one axis label per data point', () => {
+    const html = renderChart(POINTS);
+    expect(countMatches(html, /class="num absolute/g)).toBe(POINTS.length);
+  });
+
+  it('renders every non-today date as an axis label', () => {
+    const html = renderChart(POINTS);
+    for (const { date } of POINTS.filter((p) => !p.isToday)) {
+      expect(html).toContain(`>${date}</span>`);
+    }
+  });
+
+  it('replaces the date with the today label for the today point', () => {
+    const html = renderChart(POINTS);
+    expect(html).toContain('>home.commission.today</span>');
+    expect(html).not.toContain('>04/11</span>');
+  });
+
+  it('shows the empty state message when data is empty', () => {
+    const html = renderChart([]);
+    expect(html).toContain('home.commission.empty');
+  });
+
+  it('exposes aria-valuemin as 0', () => {
+    expect(renderChart(POINTS)).toContain('aria-valuemin="0"');
+  });
+
+  it('exposes aria-valuemax as the last index', () => {
+    expect(renderChart(POINTS)).toContain(`aria-valuemax="${POINTS.length - 1}"`);
+  });
+
+  it('starts aria-valuenow on the peak point', () => {
+    expect(renderChart(POINTS)).toContain('aria-valuenow="1"');
+  });
+
+  it('describes the active point in aria-valuetext', () => {
+    expect(renderChart(POINTS)).toContain('aria-valuetext="02/11:');
+  });
+
+  it('makes the slider keyboard focusable', () => {
+    expect(renderChart(POINTS)).toContain('tabindex="0"');
+  });
+});
+
 describe('CommissionChart', () => {
   it('renders the empty state without points', () => {
     const html = renderToStaticMarkup(<CommissionChart points={[]} currency='USD' />);
@@ -87,6 +137,41 @@ describe('LinkAgentCard', () => {
     expect(html).toContain('home.link.hint');
     expect(html).toContain('home.link.rule3');
     expect(html).not.toContain('role="alert"');
+  });
+
+  it('renders the title as the card aria-label', () => {
+    expect(renderCard()).toContain('aria-label="home.link.title"');
+  });
+
+  it('renders the not-linked status pill', () => {
+    expect(renderCard()).toContain('home.link.status');
+  });
+
+  it('renders each rule in order', () => {
+    const html = renderCard();
+    const positions = ['rule1', 'rule2', 'rule3'].map((rule) => html.indexOf(`home.link.${rule}`));
+    expect(positions.every((position) => position > -1)).toBe(true);
+    expect(positions.toSorted((a, b) => a - b)).toEqual(positions);
+  });
+
+  it('numbers the rules from 1 to 3', () => {
+    expect(countMatches(renderCard(), /aria-hidden="true">[123]<\/span>/g)).toBe(3);
+  });
+
+  it('renders the referral code input with the translated placeholder', () => {
+    expect(renderCard()).toContain('placeholder="home.link.placeholder"');
+  });
+
+  it('limits the referral code input length', () => {
+    expect(renderCard()).toContain('maxLength="32"');
+  });
+
+  it('leaves the submit button enabled while idle', () => {
+    expect(renderCard()).not.toContain('disabled=""');
+  });
+
+  it('does not flag the input as invalid initially', () => {
+    expect(renderCard()).not.toContain('aria-invalid');
   });
 
   it('matches the markup snapshot', () => {

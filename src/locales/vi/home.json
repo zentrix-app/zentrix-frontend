@@ -32,7 +32,8 @@
       "tooltipDate": "{weekday}, {date}",
       "tooltipDelta": "{delta} so với {date}",
       "today": "Hôm nay",
-      "chartHint": "Biểu đồ hoa hồng theo ngày. Rê chuột hoặc dùng phím mũi tên để xem từng ngày"
+      "chartHint": "Biểu đồ hoa hồng theo ngày. Rê chuột hoặc dùng phím mũi tên để xem từng ngày",
+      "empty": "Chưa có dữ liệu hoa hồng trong kỳ"
     },
     "wallet": {
       "title": "Ví",
