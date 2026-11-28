@@ -1,3 +1,4 @@
+import { pruneHierarchy } from '@/lib/tree/hierarchy';
 import type { FilterResult, HierarchyNode, NetworkTreeNode } from './tree-types';
 
 function foldChar(char: string): string {
@@ -32,24 +33,5 @@ export function nodeMatches(node: NetworkTreeNode, needle: string): boolean {
 
 // Prunes the tree to matches plus their ancestor chains
 export function filterHierarchy(roots: HierarchyNode[], needle: string): FilterResult {
-  const matchedIds = new Set<string>();
-  const ancestorIds = new Set<string>();
-
-  function visit(node: HierarchyNode, ancestors: string[]): HierarchyNode | null {
-    const self = nodeMatches(node, needle);
-    if (self) {
-      matchedIds.add(node.id);
-      ancestors.forEach((id) => ancestorIds.add(id));
-    }
-    const path = [...ancestors, node.id];
-    const children = node.children
-      .map((child) => visit(child, path))
-      .filter((child): child is HierarchyNode => child !== null);
-    return self || children.length ? { ...node, children } : null;
-  }
-
-  const filtered = roots
-    .map((root) => visit(root, []))
-    .filter((root): root is HierarchyNode => root !== null);
-  return { roots: filtered, matchedIds, ancestorIds };
+  return pruneHierarchy<NetworkTreeNode>(roots, (node) => nodeMatches(node, needle));
 }

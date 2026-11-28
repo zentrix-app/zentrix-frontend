@@ -1,3 +1,4 @@
+import { buildHierarchyIndex, pruneHierarchy } from '@/lib/tree/hierarchy';
 import { Tier, type TreeNode } from './types';
 
 export interface HierarchyNode extends TreeNode {
@@ -48,34 +49,15 @@ export function attachParents(nodes: TreeNode[], edges: readonly EdgeLike[]): Tr
   return nodes.map((node) => ({ ...node, parentId: node.parentId ?? parentByTarget.get(node.id) }));
 }
 
-function countDescendants(node: HierarchyNode): number {
-  let count = 0;
-  for (const child of node.children) count += 1 + countDescendants(child);
-  node.totalDescendants = count;
-  return count;
-}
-
 export function buildHierarchy(nodes: TreeNode[]): HierarchyBuild {
-  const byId = new Map<string, HierarchyNode>();
   const tierCounts: TierCounts = { [Tier.F0]: 0, [Tier.F1]: 0, [Tier.F2]: 0 };
+  for (const node of nodes) tierCounts[getNodeTier(node)]++;
 
-  for (const node of nodes) {
-    const tier = getNodeTier(node);
-    tierCounts[tier]++;
-    byId.set(node.id, { ...node, children: [], totalDescendants: 0 });
-  }
-
-  const rootNodes: HierarchyNode[] = [];
-  for (const node of nodes) {
-    const current = byId.get(node.id);
-    if (!current) continue;
-    const parent = node.parentId ? byId.get(node.parentId) : undefined;
-    if (parent) parent.children.push(current);
-    else rootNodes.push(current);
-  }
-
-  rootNodes.forEach(countDescendants);
-  return { rootNodes, totalCount: nodes.length, tierCounts };
+  const { roots } = buildHierarchyIndex(nodes, {
+    getId: (node) => node.id,
+    getParentId: (node) => node.parentId
+  });
+  return { rootNodes: roots, totalCount: nodes.length, tierCounts };
 }
 
 function matchesQuery(node: TreeNode, query: string): boolean {
@@ -88,28 +70,11 @@ export function filterHierarchy(roots: HierarchyNode[], searchQuery: string): Hi
   const query = searchQuery.trim().toLowerCase();
   if (!query) return { filteredRoots: roots, matchedNodeIds: new Set(), isFiltering: false };
 
-  const matchedIds = new Set<string>();
-  const ancestorIds = new Set<string>();
-
-  function visit(node: HierarchyNode, ancestors: string[]): HierarchyNode | null {
-    const isSelfMatch = matchesQuery(node, query);
-    if (isSelfMatch) {
-      matchedIds.add(node.id);
-      ancestors.forEach((id) => ancestorIds.add(id));
-    }
-
-    const path = [...ancestors, node.id];
-    const children = node.children
-      .map((child) => visit(child, path))
-      .filter((child): child is HierarchyNode => child !== null);
-
-    return isSelfMatch || children.length > 0 ? { ...node, children } : null;
-  }
-
-  const filteredRoots = roots
-    .map((root) => visit(root, []))
-    .filter((root): root is HierarchyNode => root !== null);
-
+  const {
+    roots: filteredRoots,
+    matchedIds,
+    ancestorIds
+  } = pruneHierarchy<TreeNode>(roots, (node) => matchesQuery(node, query));
   return {
     filteredRoots,
     matchedNodeIds: new Set([...matchedIds, ...ancestorIds]),

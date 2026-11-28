@@ -1,8 +1,8 @@
+import { buildHierarchyIndex } from '@/lib/tree/hierarchy';
 import {
   ROOT_ID,
   UNLINKED_ID,
   type Hierarchy,
-  type HierarchyNode,
   type NetworkTreeNode,
   type TreeData,
   type TreeLabels
@@ -90,28 +90,10 @@ export function buildNodes(data: TreeData, labels: TreeLabels): NetworkTreeNode[
   return nodes;
 }
 
-function countDescendants(node: HierarchyNode): number {
-  node.totalDescendants = node.children.reduce(
-    (sum, child) => sum + 1 + countDescendants(child),
-    0
-  );
-  return node.totalDescendants;
-}
-
 export function buildHierarchy(nodes: NetworkTreeNode[]): Hierarchy {
-  const byId = new Map<string, HierarchyNode>();
-  for (const node of nodes) byId.set(node.id, { ...node, children: [], totalDescendants: 0 });
-
-  const roots: HierarchyNode[] = [];
-  for (const node of nodes) {
-    const self = byId.get(node.id);
-    const parent = node.parentId ? byId.get(node.parentId) : undefined;
-    if (!self) continue;
-    if (parent) parent.children.push(self);
-    else roots.push(self);
-  }
-
-  roots.forEach(countDescendants);
-
+  const { roots, byId } = buildHierarchyIndex(nodes, {
+    getId: (node) => node.id,
+    getParentId: (node) => node.parentId
+  });
   return { roots, byId, total: nodes.length };
 }

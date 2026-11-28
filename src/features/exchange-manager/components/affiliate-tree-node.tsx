@@ -20,7 +20,7 @@ export interface AffiliateTreeNodeProps {
   childCount?: number;
   totalDescendantCount?: number;
   searchQuery?: string;
-  onToggleExpand?: (nodeId: string, e: React.MouseEvent) => void;
+  onToggleExpand?: (nodeId: string, e?: { stopPropagation: () => void }) => void;
   onSelect?: (node: TreeNode) => void;
   className?: string;
 }
@@ -68,7 +68,7 @@ export const AffiliateTreeNode = memo(function AffiliateTreeNode({
           onSelect?.(node);
         } else if (hasChildren && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
           e.preventDefault();
-          onToggleExpand?.(node.id, e as unknown as React.MouseEvent);
+          onToggleExpand?.(node.id, e);
         }
       }}
       className={cn(
