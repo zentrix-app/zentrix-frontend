@@ -87,3 +87,9 @@ describe('Dashboard Skeletons & Anti-CLS Loading Views', () => {
     expect(html).toContain('md:col-span-7');
   });
 });
+
+describe('OverviewLoading markup', () => {
+  it('matches the markup snapshot', () => {
+    expect(renderToStaticMarkup(<OverviewLoading />)).toMatchSnapshot();
+  });
+});

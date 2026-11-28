@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { QUERY_STALE_TIME_MS } from '@/config/constants';
 import { notificationKeys } from '@/lib/query-keys';
 import { notificationService } from './service';
 import { useNotificationStore } from './store';
@@ -17,7 +18,7 @@ export function useNotificationsQuery(_persona?: ViewPersona) {
       syncWithRemote(data?.notifications || []);
       return data;
     },
-    staleTime: 10_000,
+    staleTime: QUERY_STALE_TIME_MS.REALTIME,
     refetchOnMount: true,
     refetchOnWindowFocus: true
   });

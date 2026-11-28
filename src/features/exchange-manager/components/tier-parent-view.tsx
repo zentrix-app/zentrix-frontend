@@ -1,12 +1,11 @@
 'use client';
 
-import React from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Icons } from '@/components/icons';
-import { LeftMetrics } from './left-metrics';
+import { Tier } from '../types';
 import { TransactionTable } from './transaction-table';
 
 const AffiliateTreeDirectory = dynamic(
@@ -20,13 +19,27 @@ const AffiliateTreeDirectory = dynamic(
     ssr: false
   }
 );
+const LeftMetrics = dynamic(() => import('./left-metrics').then((mod) => mod.LeftMetrics), {
+  loading: () => (
+    <div className='flex h-full w-full items-center justify-center p-8'>
+      <Icons.spinner className='size-8 animate-spin text-muted-foreground' />
+    </div>
+  ),
+  ssr: false
+});
+
+const PANEL_SIZES = {
+  TREE: { default: 45, min: 30, max: 60 },
+  DETAIL: { default: 50, min: 30, max: 65 }
+} as const;
+
 interface TierParentViewProps {
   selectedExchangeId: string;
   selectedNodeId: string | undefined;
   selectedNodeLabel: string | undefined;
   onSelectNode: (id: string | undefined, label: string | undefined) => void;
   referralCode: string | null;
-  tier: 'F0' | 'F1';
+  tier: Tier.F0 | Tier.F1;
 }
 
 export function TierParentView({
@@ -45,9 +58,9 @@ export function TierParentView({
         <ResizablePanelGroup direction='horizontal' className='w-full h-full rounded-3xl'>
           {/* Left Panel: Affiliate Tree Directory */}
           <ResizablePanel
-            defaultSize={45}
-            minSize={30}
-            maxSize={60}
+            defaultSize={PANEL_SIZES.TREE.default}
+            minSize={PANEL_SIZES.TREE.min}
+            maxSize={PANEL_SIZES.TREE.max}
             className='relative p-3 flex flex-col h-full'
           >
             <AffiliateTreeDirectory
@@ -66,9 +79,9 @@ export function TierParentView({
 
           {/* Right Panel: Tabs (Realtime Transactions & Node Metrics) */}
           <ResizablePanel
-            defaultSize={50}
-            minSize={30}
-            maxSize={65}
+            defaultSize={PANEL_SIZES.DETAIL.default}
+            minSize={PANEL_SIZES.DETAIL.min}
+            maxSize={PANEL_SIZES.DETAIL.max}
             className='p-3 flex flex-col h-full overflow-hidden bg-background/20'
           >
             <Tabs defaultValue='transactions' className='w-full h-full flex flex-col'>

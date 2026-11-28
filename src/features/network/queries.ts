@@ -1,12 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { networkKeys } from '@/lib/query-keys';
-import {
-  networkService,
-  type LinkReferralPayload,
-  type SetR1Payload,
-  type SetR2Payload
-} from './service';
-import type { BranchOverview, NetworkOverview } from './types';
+import { networkService } from './service';
+import type {
+  BranchOverview,
+  LinkReferralPayload,
+  NetworkOverview,
+  SetR1Payload,
+  SetR2Payload
+} from './types';
 
 export { networkKeys };
 

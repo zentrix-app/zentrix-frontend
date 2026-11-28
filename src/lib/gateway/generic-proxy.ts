@@ -1,9 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ServiceConfig } from './constants';
-import { errorResponse, successResponse } from './response';
-import { AUTH_COOKIES } from '@/lib/auth';
-
-const FORWARDED_HEADERS = ['content-type', 'x-broker-slug', 'x-signature', 'x-timestamp'];
+import { errorResponse } from './response';
+import {
+  buildTargetUrl,
+  buildUpstreamHeaders,
+  hasUnsafePath,
+  mapUpstreamResponse,
+  methodHasBody,
+  readRequestBody,
+  toGatewayErrorResponse
+} from './proxy-helpers';
 
 export type ProxyRouteContext = {
   params: Promise<{ path: string[] }>;
@@ -27,121 +33,24 @@ export function createProxyHandler(config: ServiceConfig): ProxyRouteHandler {
     }
 
     const params = context?.params ? await context.params : undefined;
-    const path = params?.path;
-    if (
-      path &&
-      path.some((seg) => {
-        const raw = seg.toLowerCase();
-        if (raw.includes('..') || raw.includes('%2e') || raw.includes('/') || raw.includes('\\')) {
-          return true;
-        }
-        try {
-          const decoded = decodeURIComponent(seg).toLowerCase();
-          if (decoded.includes('..') || decoded.includes('/') || decoded.includes('\\')) {
-            return true;
-          }
-        } catch {
-          return true;
-        }
-        return false;
-      })
-    ) {
+    if (hasUnsafePath(params?.path)) {
       return errorResponse('Invalid path segment', 400, 'BAD_REQUEST');
     }
-    const pathStr = path ? path.join('/') : '';
-    const searchParams = req.nextUrl.searchParams.toString();
 
-    // Construct upstream backend target URL
-    const prefix = config.prefix ? config.prefix : '';
-    const targetUrl = `${config.baseUrl}${prefix}${pathStr ? `/${pathStr}` : ''}${
-      searchParams ? `?${searchParams}` : ''
-    }`;
-
-    // Build forwarded headers
-    const headers = new Headers();
-    for (const key of FORWARDED_HEADERS) {
-      const value = req.headers.get(key);
-      if (value) headers.set(key, value);
-    }
-
-    // Inject Auth JWT (from Cookie zentrix_access_token or Authorization Header)
-    const accessToken =
-      req.cookies.get(AUTH_COOKIES.ACCESS_TOKEN)?.value ||
-      req.headers.get('authorization')?.replace('Bearer ', '');
-
-    if (accessToken) {
-      headers.set('Authorization', `Bearer ${accessToken}`);
-    }
-
-    // Inject Service API Key if defined
-    if (config.apiKeyHeader && config.apiKey) {
-      headers.set(config.apiKeyHeader, config.apiKey);
-    }
-
-    // Prepare body for non-GET/HEAD methods
-    const hasBody = req.method !== 'GET' && req.method !== 'HEAD';
-    let body: BodyInit | undefined;
-    if (hasBody) {
-      try {
-        const text = await req.text();
-        if (text) body = text;
-      } catch {
-        // Body reading error fallback
-      }
-    }
+    const targetUrl = buildTargetUrl(config, params?.path, req.nextUrl.searchParams.toString());
+    const hasBody = methodHasBody(req.method);
+    const body = hasBody ? await readRequestBody(req) : undefined;
 
     try {
       const upstream = await fetch(targetUrl, {
         method: req.method,
-        headers,
+        headers: buildUpstreamHeaders(req, config),
         body,
         ...(hasBody && ({ duplex: 'half' } as RequestInit))
       });
-
-      const contentType = upstream.headers.get('content-type') ?? '';
-
-      // Non-JSON responses (e.g. raw text, html, blob) are passed through
-      if (!contentType.includes('application/json')) {
-        const text = await upstream.text();
-        return new NextResponse(text, {
-          status: upstream.status,
-          headers: { 'Content-Type': contentType || 'text/plain' }
-        });
-      }
-
-      const json = await upstream.json().catch(() => null);
-
-      if (!upstream.ok) {
-        if (json && typeof json === 'object' && 'success' in json) {
-          return NextResponse.json(json, { status: upstream.status });
-        }
-        const message =
-          json?.message || json?.error || `Upstream service returned status ${upstream.status}`;
-        return errorResponse(message, upstream.status, json?.code, json?.errors);
-      }
-
-      // Check if upstream already formatted response as { success: true/false, ... }
-      if (json && typeof json === 'object') {
-        if ('success' in json) {
-          return NextResponse.json(json, { status: upstream.status });
-        }
-        if ('data' in json && ('code' in json || 'status_code' in json)) {
-          return NextResponse.json(
-            {
-              success: true,
-              data: json.data,
-              message: json.message,
-              ...(json.pagination !== undefined ? { pagination: json.pagination } : {})
-            },
-            { status: upstream.status }
-          );
-        }
-      }
-
-      return successResponse(json, upstream.status);
+      return await mapUpstreamResponse(upstream);
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Gateway Proxy connection error';
-      return errorResponse(message, 502, 'BAD_GATEWAY');
+      return toGatewayErrorResponse(err);
     }
   };
 }

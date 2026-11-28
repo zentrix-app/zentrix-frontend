@@ -1,19 +1,34 @@
-export enum TierEnum {
+import type { z } from 'zod';
+import type { brokerSummarySchema, brokerWalletSchema } from './schema';
+
+export enum Tier {
   F0 = 'F0',
   F1 = 'F1',
   F2 = 'F2'
 }
-export type Tier = TierEnum | 'F0' | 'F1' | 'F2';
-export const Tier = TierEnum;
+/** @deprecated Use `Tier`; kept for existing imports. */
+export { Tier as TierEnum };
 
-export enum PeriodEnum {
+export enum Period {
   DAY = 'day',
   MONTH = 'month',
   QUARTER = 'quarter',
   YEAR = 'year'
 }
-export type Period = PeriodEnum | 'day' | 'month' | 'quarter' | 'year';
-export const Period = PeriodEnum;
+/** @deprecated Use `Period`; kept for existing imports. */
+export { Period as PeriodEnum };
+
+export enum ExchangeCardStatus {
+  ACTIVE = 'active',
+  PENDING = 'pending',
+  REJECTED = 'rejected',
+  NONE = 'none'
+}
+
+export enum BrokerWalletType {
+  TREASURY = 'treasury',
+  RELAY_FUND = 'relay_fund'
+}
 
 export interface ExchangeCard {
   id: string;
@@ -21,44 +36,15 @@ export interface ExchangeCard {
   logo: string;
   bgColor: string;
   accentColor: string;
-  status: 'active' | 'pending' | 'rejected' | 'none';
+  status: ExchangeCardStatus;
   accountsCount: number;
   volumeWeekly: string;
   commissionRate: string;
 }
 
-export interface BrokerWallet {
-  walletId: string;
-  walletType: 'treasury' | 'relay_fund';
-  walletAddress: string;
-  label: string | null;
-  isActive: boolean;
-}
-
-export interface BrokerProfile {
-  brokerId: string;
-  name: string;
-  slug: string;
-  webhookUrl: string | null;
-  refApiUrl: string | null;
-  isActive: boolean;
-  wallets: BrokerWallet[];
-}
-
-export type BrokerSummary = BrokerProfile;
-
-export interface UserTreeNode {
-  id: string;
-  email: string;
-  tier: Tier;
-  rebateRate: number;
-  walletAddress: string | null;
-}
-
-export interface UserTreeEdge {
-  source: string;
-  target: string;
-}
+export type BrokerWallet = z.output<typeof brokerWalletSchema>;
+export type BrokerSummary = z.output<typeof brokerSummarySchema>;
+export type BrokerProfile = BrokerSummary;
 
 export interface BrokersResponse {
   brokers: BrokerSummary[];

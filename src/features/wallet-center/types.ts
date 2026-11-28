@@ -15,27 +15,18 @@ export interface PayoutWallet {
   verified: boolean;
 }
 
-export enum WithdrawalStepKeyEnum {
+export enum WithdrawalStepKey {
   CREATED = 'created',
   BROADCAST = 'broadcast',
   CONFIRMING = 'confirming',
   COMPLETED = 'completed'
 }
-export type WithdrawalStepKey =
-  | WithdrawalStepKeyEnum
-  | 'created'
-  | 'broadcast'
-  | 'confirming'
-  | 'completed';
-export const WithdrawalStepKey = WithdrawalStepKeyEnum;
 
-export enum WithdrawalStepStateEnum {
+export enum WithdrawalStepState {
   DONE = 'done',
   ACTIVE = 'active',
   PENDING = 'pending'
 }
-export type WithdrawalStepState = WithdrawalStepStateEnum | 'done' | 'active' | 'pending';
-export const WithdrawalStepState = WithdrawalStepStateEnum;
 
 export interface WithdrawalStep {
   key: WithdrawalStepKey;
@@ -58,19 +49,12 @@ export interface RunningWithdrawal {
   steps: WithdrawalStep[];
 }
 
-export enum WithdrawalStatusEnum {
+export enum WithdrawalStatus {
   CONFIRMING = 'confirming',
   SUCCESS = 'success',
   FAILED_REFUNDED = 'failedRefunded',
   FAILED_BEFORE_SEND = 'failedBeforeSend'
 }
-export type WithdrawalStatus =
-  | WithdrawalStatusEnum
-  | 'confirming'
-  | 'success'
-  | 'failedRefunded'
-  | 'failedBeforeSend';
-export const WithdrawalStatus = WithdrawalStatusEnum;
 
 export interface WithdrawalRecord {
   id: string;
@@ -83,7 +67,11 @@ export interface WithdrawalRecord {
   txHash: string | null;
 }
 
-export type WithdrawalFilter = 'all' | 'running' | 'failed';
+export enum WithdrawalFilter {
+  ALL = 'all',
+  RUNNING = 'running',
+  FAILED = 'failed'
+}
 
 // Latest broker clawback that hit the available balance
 export interface WalletClawback {
@@ -93,13 +81,11 @@ export interface WalletClawback {
 }
 
 // Why the form cannot create a withdrawal right now
-export enum WithdrawLockEnum {
+export enum WithdrawLock {
   NEGATIVE = 'negative',
   NO_WALLET = 'noWallet',
   UNLINKED = 'unlinked'
 }
-export type WithdrawLock = WithdrawLockEnum | 'negative' | 'noWallet' | 'unlinked';
-export const WithdrawLock = WithdrawLockEnum;
 
 export interface WalletCenterData {
   balances: WalletBalances;
@@ -126,7 +112,9 @@ export interface WalletBalanceDto {
   updatedAt?: string;
 }
 
-export type ChainType = 'EVM';
+export enum ChainType {
+  EVM = 'EVM'
+}
 
 export interface PayoutWalletDto {
   id: string;
@@ -145,19 +133,14 @@ export interface CreatePayoutWalletPayload {
   isDefault?: boolean;
 }
 
-export enum WithdrawalDtoStatusEnum {
+export enum WithdrawalDtoStatus {
   REQUESTED = 'REQUESTED',
   BROADCAST = 'BROADCAST',
   CONFIRMED = 'CONFIRMED',
-  FAILED = 'FAILED'
+  FAILED = 'FAILED',
+  PENDING = 'PENDING',
+  NEEDS_REVIEW = 'NEEDS_REVIEW'
 }
-export type WithdrawalDtoStatus =
-  | WithdrawalDtoStatusEnum
-  | 'REQUESTED'
-  | 'BROADCAST'
-  | 'CONFIRMED'
-  | 'FAILED';
-export const WithdrawalDtoStatus = WithdrawalDtoStatusEnum;
 
 export interface WithdrawalRecordDto {
   id: string;
@@ -169,7 +152,7 @@ export interface WithdrawalRecordDto {
   fee: number;
   netAmount: number;
   currency: string;
-  status: WithdrawalDtoStatus;
+  status?: WithdrawalDtoStatus;
   txHash?: string;
   createdAt: string;
   updatedAt?: string;
@@ -187,7 +170,7 @@ export interface CreateWithdrawalPayload {
 
 export interface CreateWithdrawalResponseDto {
   id: string;
-  status: WithdrawalDtoStatus;
+  status?: WithdrawalDtoStatus;
   amount: number;
   fee: number;
   netAmount: number;

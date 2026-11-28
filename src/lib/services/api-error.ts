@@ -1,0 +1,31 @@
+export interface FieldError {
+  field: string;
+  message: string;
+}
+
+export interface ApiErrorResponse {
+  message: string;
+  statusCode: number;
+  error?: string | { message?: string; code?: string; status?: number; errors?: FieldError[] };
+  errors?: FieldError[];
+}
+
+export class ApiError extends Error {
+  statusCode: number;
+  error?: string;
+  errors?: FieldError[];
+
+  constructor(response: ApiErrorResponse) {
+    const errorMsg = typeof response.error === 'object' ? response.error?.message : response.error;
+    super(response.message || errorMsg || 'An unknown error occurred');
+    this.statusCode = response.statusCode;
+    this.error = errorMsg;
+    this.errors =
+      response.errors || (typeof response.error === 'object' ? response.error?.errors : undefined);
+    this.name = 'ApiError';
+  }
+
+  getFieldError(field: string): string | undefined {
+    return this.errors?.find((e) => e.field === field)?.message;
+  }
+}

@@ -1,12 +1,15 @@
+import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 
 import { cn } from '@/lib/utils';
 
 function Spinner({ className, ...props }: React.ComponentProps<'svg'>) {
+  const t = useTranslations('common');
+
   return (
     <Icons.spinner
       role='status'
-      aria-label='Loading'
+      aria-label={t('loading')}
       className={cn('size-4 animate-spin', className)}
       {...props}
     />

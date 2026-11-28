@@ -67,32 +67,25 @@ export function WalletCard({ data, blockedReason }: WalletCardProps) {
           <ZKv label={t('withdrawnTotal')} value={formatAmount(data.withdrawnTotal)} />
         </div>
         <div className='mt-auto flex flex-col gap-2'>
-          <div className='flex gap-2.5'>
-            {blockedReason ? (
-              <ZButton
-                variant='primary'
-                size='lg'
-                className='flex-1'
-                disabled
-                aria-describedby='wallet-blocked-reason'
-              >
+          {blockedReason ? (
+            <ZButton
+              variant='primary'
+              size='lg'
+              className='w-full'
+              disabled
+              aria-describedby='wallet-blocked-reason'
+            >
+              <Icons.zSend size={16} />
+              {t('withdraw')}
+            </ZButton>
+          ) : (
+            <ZButton asChild variant='primary' size='lg' className='w-full'>
+              <Link href={ROUTES.DASHBOARD.WALLET}>
                 <Icons.zSend size={16} />
                 {t('withdraw')}
-              </ZButton>
-            ) : (
-              <ZButton asChild variant='primary' size='lg' className='flex-1'>
-                <Link href={ROUTES.DASHBOARD.WALLET}>
-                  <Icons.zSend size={16} />
-                  {t('withdraw')}
-                </Link>
-              </ZButton>
-            )}
-            <ZButton asChild size='lg' className='w-12 p-0'>
-              <Link href={ROUTES.DASHBOARD.WALLET} aria-label={t('historyAria')}>
-                <Icons.zClock size={18} />
               </Link>
             </ZButton>
-          </div>
+          )}
           {blockedReason && (
             <p id='wallet-blocked-reason' className='text-z-down-text m-0 text-[12px]'>
               {blockedReason}

@@ -1,14 +1,17 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { parseAsString, parseAsInteger, useQueryStates } from 'nuqs';
+import { parseAsInteger, parseAsString, parseAsStringEnum, useQueryStates } from 'nuqs';
 import { useCurrentTenant } from '@/hooks/use-current-tenant';
 import { useAppUser } from '@/lib/auth';
+import { DEFAULT_QUERY_PERIOD, TIER_LABELS } from './constants';
+import { toTier } from './tier';
+import { Period, Tier } from './types';
 
 export const exchangeSearchParams = {
   exchange: parseAsString.withDefault(''),
   node: parseAsString.withDefault(''),
-  period: parseAsString.withDefault('day'),
+  period: parseAsStringEnum<Period>(Object.values(Period)).withDefault(DEFAULT_QUERY_PERIOD),
   page: parseAsInteger.withDefault(1),
   search: parseAsString.withDefault('')
 };
@@ -29,9 +32,8 @@ export function useExchangeManager() {
   const selectedNodeId = params.node || undefined;
   const [selectedNodeLabel, setSelectedNodeLabel] = useState<string | undefined>(undefined);
 
-  const tier = user?.tier || 'F0';
-  const tierLabel =
-    tier === 'F2' ? 'TRADER (F2)' : tier === 'F1' ? 'SUB-IB (F1)' : 'MASTER IB (F0)';
+  const tier = toTier(user?.tier, Tier.F0);
+  const tierLabel = TIER_LABELS.get(tier) ?? '';
   const referralCode = user?.referralCode || null;
 
   const handleSelectNode = useCallback(

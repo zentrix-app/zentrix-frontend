@@ -1,5 +1,6 @@
 import { describe, expect, it, mock, beforeEach, afterEach } from 'bun:test';
-import { walletService, WalletService } from '@/lib/services/wallet.service';
+import { walletService, WalletService } from '@/features/wallet-center/service';
+import { ChainType, WithdrawalDtoStatus } from '@/features/wallet-center/types';
 import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
 import { GET as walletGet } from '@/app/api/wallet/[...path]/route';
 
@@ -39,7 +40,7 @@ describe('WalletService & BFF Gateway', () => {
               id: 'pw-001',
               address: '0x1234567890123456789012345678901234567890',
               wallet_address: '0x1234567890123456789012345678901234567890',
-              chainType: 'EVM',
+              chainType: ChainType.EVM,
               is_default: false,
               status: 'ACTIVE'
             }),
@@ -130,19 +131,19 @@ describe('WalletService & BFF Gateway', () => {
     expect(wallets.length).toBeGreaterThan(0);
     const defaultWallet = wallets.find((w) => w.isDefault);
     expect(defaultWallet).toBeDefined();
-    expect(defaultWallet?.chainType).toBe('EVM');
+    expect(defaultWallet?.chainType).toBe(ChainType.EVM);
     expect(defaultWallet?.address.startsWith('0x')).toBe(true);
   });
 
   it('createPayoutWallet successfully creates a wallet record', async () => {
     const newWallet = await walletService.createPayoutWallet({
-      chainType: 'EVM',
+      chainType: ChainType.EVM,
       address: '0x1234567890123456789012345678901234567890',
       isDefault: false
     });
     expect(newWallet).toBeDefined();
     expect(newWallet.address).toBe('0x1234567890123456789012345678901234567890');
-    expect(newWallet.chainType).toBe('EVM');
+    expect(newWallet.chainType).toBe(ChainType.EVM);
   });
 
   it('setDefaultPayoutWallet updates default wallet ID', async () => {
@@ -165,7 +166,7 @@ describe('WalletService & BFF Gateway', () => {
       payoutWalletId: 'pw-001'
     });
     expect(response).toBeDefined();
-    expect(response.status).toBe('REQUESTED');
+    expect(response.status).toBe(WithdrawalDtoStatus.REQUESTED);
     expect(response.amount).toBe(500);
   });
 });

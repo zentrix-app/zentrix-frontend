@@ -1,15 +1,14 @@
 import { describe, expect, it, mock, afterEach } from 'bun:test';
 import { NextRequest, NextResponse } from 'next/server';
+import { GET, POST } from '@/app/api/auth/[...path]/route';
 import {
-  GET,
-  POST,
   ACCESS_COOKIE,
   REFRESH_COOKIE,
   PROFILE_COOKIE,
-  BACKEND_AUTH_BASE,
   setAuthCookies,
   clearAuthCookies
-} from '@/app/api/auth/[...path]/route';
+} from '@/app/api/auth/_lib/cookies';
+import { BACKEND_AUTH_BASE } from '@/app/api/auth/_lib/backend';
 import { AuthUser } from '@/lib/auth/types';
 
 const b64url = (v: unknown) => Buffer.from(JSON.stringify(v)).toString('base64url');

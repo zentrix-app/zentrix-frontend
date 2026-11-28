@@ -1,4 +1,12 @@
 import { BaseService, type RequestOptions } from '@/lib/services/base.service';
+import { parseResponse } from '@/lib/services/parse';
+import { EMPTY_OVERVIEW_METRICS, emptyOverviewAnalytics, withAvailableBalance } from './mappers';
+import {
+  exchangeProfitListSchema,
+  exchangeVolumeListSchema,
+  overviewAnalyticsResponseSchema,
+  overviewMetricDataSchema
+} from './schema';
 import type {
   ExchangeProfitItem,
   ExchangeVolumeItem,
@@ -17,38 +25,12 @@ export class AnalyticsService extends BaseService {
    */
   async getOverviewAnalytics(options?: RequestOptions): Promise<OverviewAnalyticsResponse> {
     try {
-      const res = await this.get<any>('/overview', options);
-      if (res && res.metrics) {
-        return {
-          ...res,
-          metrics: {
-            ...res.metrics,
-            totalVolume: Number(res.metrics.totalVolume) || 0,
-            totalVolumeChangePercent: Number(res.metrics.totalVolumeChangePercent) || 0,
-            actualProfit: Number(res.metrics.actualProfit) || 0,
-            actualProfitChangePercent: Number(res.metrics.actualProfitChangePercent) || 0,
-            accumulatedCommissionF0: Number(res.metrics.accumulatedCommissionF0) || 0,
-            f1MembersCount: Number(res.metrics.f1MembersCount) || 0,
-            f2MembersCount: Number(res.metrics.f2MembersCount) || 0,
-            availableBalance: Number(res.metrics.availableBalance) || 0
-          }
-        };
-      }
-      return res;
+      const res = await this.get<unknown>('/overview', options);
+      return withAvailableBalance(
+        parseResponse(overviewAnalyticsResponseSchema, res, 'GET /analytics/overview')
+      );
     } catch {
-      return {
-        metrics: {
-          totalVolume: 0,
-          totalVolumeChangePercent: 0,
-          actualProfit: 0,
-          actualProfitChangePercent: 0,
-          accumulatedCommissionF0: 0,
-          f1MembersCount: 0,
-          f2MembersCount: 0
-        },
-        profitByExchange: [],
-        volumeByExchange: []
-      };
+      return emptyOverviewAnalytics();
     }
   }
 
@@ -57,17 +39,10 @@ export class AnalyticsService extends BaseService {
    */
   async getOverviewMetrics(options?: RequestOptions): Promise<OverviewMetricData> {
     try {
-      return await this.get<OverviewMetricData>('/metrics', options);
+      const res = await this.get<unknown>('/metrics', options);
+      return parseResponse(overviewMetricDataSchema, res, 'GET /analytics/metrics');
     } catch {
-      return {
-        totalVolume: 0,
-        totalVolumeChangePercent: 0,
-        actualProfit: 0,
-        actualProfitChangePercent: 0,
-        accumulatedCommissionF0: 0,
-        f1MembersCount: 0,
-        f2MembersCount: 0
-      };
+      return { ...EMPTY_OVERVIEW_METRICS };
     }
   }
 
@@ -76,7 +51,8 @@ export class AnalyticsService extends BaseService {
    */
   async getProfitByExchange(options?: RequestOptions): Promise<ExchangeProfitItem[]> {
     try {
-      return await this.get<ExchangeProfitItem[]>('/exchanges/profit', options);
+      const res = await this.get<unknown>('/exchanges/profit', options);
+      return parseResponse(exchangeProfitListSchema, res, 'GET /analytics/exchanges/profit');
     } catch {
       return [];
     }
@@ -87,7 +63,8 @@ export class AnalyticsService extends BaseService {
    */
   async getVolumeByExchange(options?: RequestOptions): Promise<ExchangeVolumeItem[]> {
     try {
-      return await this.get<ExchangeVolumeItem[]>('/exchanges/volume', options);
+      const res = await this.get<unknown>('/exchanges/volume', options);
+      return parseResponse(exchangeVolumeListSchema, res, 'GET /analytics/exchanges/volume');
     } catch {
       return [];
     }

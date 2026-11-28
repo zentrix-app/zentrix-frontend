@@ -32,7 +32,8 @@
       "tooltipDate": "{weekday}, {date}",
       "tooltipDelta": "{delta} vs. {date}",
       "today": "Today",
-      "chartHint": "Daily commission chart. Hover or use arrow keys to inspect each day"
+      "chartHint": "Daily commission chart. Hover or use arrow keys to inspect each day",
+      "empty": "No commission data for this period yet"
     },
     "wallet": {
       "title": "Wallet",

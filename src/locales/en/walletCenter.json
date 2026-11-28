@@ -91,6 +91,13 @@
       "viewTx": "View transaction {hash} on BscScan",
       "empty": "No withdrawals"
     },
+    "activityHub": {
+      "ariaLabel": "Financial activity",
+      "tabs": {
+        "withdrawals": "Withdrawal history",
+        "ledger": "Balance ledger"
+      }
+    },
     "negative": {
       "title": "Available balance is negative: {balance} USD",
       "body": "<link>Trade #{ticket}</link> was clawed back {amount} USD (<mono>{reference}</mono>). New rebates cover the {deficit} USD first, then you can withdraw.",
