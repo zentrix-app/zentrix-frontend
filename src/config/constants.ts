@@ -52,3 +52,12 @@ export const PAGINATION_DEFAULTS = {
   PAGE_SIZE: 10,
   PAGE_SIZE_OPTIONS: [10, 20, 50, 100]
 } as const;
+
+export const QUERY_STALE_TIME_MS = {
+  DEFAULT: 60_000,
+  REALTIME: 10_000
+} as const;
+
+export enum ClawbackReason {
+  SCALPING = 'scalping'
+}

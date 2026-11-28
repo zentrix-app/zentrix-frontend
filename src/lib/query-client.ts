@@ -1,10 +1,11 @@
+import { QUERY_STALE_TIME_MS } from '@/config/constants';
 import { QueryClient, defaultShouldDehydrateQuery, isServer } from '@tanstack/react-query';
 
 function makeQueryClient() {
   return new QueryClient({
     defaultOptions: {
       queries: {
-        staleTime: 60 * 1000
+        staleTime: QUERY_STALE_TIME_MS.DEFAULT
       },
       dehydrate: {
         shouldDehydrateQuery: (query) =>
