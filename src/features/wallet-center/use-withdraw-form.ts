@@ -6,10 +6,11 @@ import { toast } from 'sonner';
 import { useStore } from '@tanstack/react-form';
 
 import { useAppForm } from '@/components/ui/tanstack-form';
+import { truncateHex } from '@/lib/format-address';
 import { formatAmount } from '@/lib/format-number';
 
 import { DEFAULT_WITHDRAW_AMOUNT, WITHDRAW_MESSAGES } from './constants';
-import { parseAmount, presetAmount, truncateHex } from './format';
+import { parseAmount, presetAmount } from './format';
 import { useCreateWithdrawal } from './queries';
 import type { PayoutWallet, WithdrawConfig, WithdrawLock } from './types';
 

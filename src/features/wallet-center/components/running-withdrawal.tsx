@@ -13,7 +13,8 @@ import {
   type RunningWithdrawal as RunningWithdrawalData,
   type WithdrawalStep
 } from '../types';
-import { bscTxUrl, truncateHex } from '../format';
+import { truncateHex } from '@/lib/format-address';
+import { bscTxUrl } from '../format';
 
 interface RunningWithdrawalProps {
   withdrawal: RunningWithdrawalData;

@@ -6,7 +6,7 @@ import { Icons } from '@/components/icons';
 import { ZIconTile, zText } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
 
-import { truncateHex } from '../format';
+import { truncateHex } from '@/lib/format-address';
 import type { PayoutWallet } from '../types';
 
 interface PayoutWalletRowProps {

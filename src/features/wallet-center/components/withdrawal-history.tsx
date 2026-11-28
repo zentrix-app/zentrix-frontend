@@ -20,7 +20,8 @@ import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 
 import { WithdrawalFilter, WithdrawalStatus, type WithdrawalRecord } from '../types';
-import { bscTxUrl, truncateHex } from '../format';
+import { truncateHex } from '@/lib/format-address';
+import { bscTxUrl } from '../format';
 
 interface WithdrawalHistoryProps {
   rows: WithdrawalRecord[];
