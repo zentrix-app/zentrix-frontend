@@ -61,3 +61,5 @@ export const QUERY_STALE_TIME_MS = {
 export enum ClawbackReason {
   SCALPING = 'scalping'
 }
+
+export const MAIN_CONTENT_ID = 'main-content';

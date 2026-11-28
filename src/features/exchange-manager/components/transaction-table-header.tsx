@@ -86,6 +86,7 @@ export function TransactionTableHeader({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={t('searchPlaceholder')}
+            aria-label={t('searchPlaceholder')}
             className='w-full h-10 bg-muted/30 hover:bg-muted/40 border border-border/60 pl-10 pr-10 text-xs sm:text-sm font-bold rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/60 transition-all placeholder:text-muted-foreground/50 text-foreground shadow-xs'
           />
           {searchQuery && (

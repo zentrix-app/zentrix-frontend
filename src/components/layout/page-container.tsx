@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 import { MotionMain } from '@/components/zentrix/motion';
 import { Skeleton } from '@/components/ui/skeleton';
+import { MAIN_CONTENT_ID } from '@/config/constants';
 
 function PageSkeleton() {
   return (
@@ -94,9 +95,13 @@ export default function PageContainer({
 
   if (!access) {
     return (
-      <div className='flex flex-1 items-center justify-center p-4 md:px-6'>
+      <main
+        id={MAIN_CONTENT_ID}
+        tabIndex={-1}
+        className='flex flex-1 items-center justify-center p-4 outline-none md:px-6'
+      >
         {accessFallback ?? <div className='text-z-muted text-center text-lg'>{t('noAccess')}</div>}
-      </div>
+      </main>
     );
   }
 
@@ -104,8 +109,10 @@ export default function PageContainer({
 
   return (
     <MotionMain
+      id={MAIN_CONTENT_ID}
+      tabIndex={-1}
       className={cn(
-        'flex w-full max-w-[1360px] flex-col gap-5 px-8 pt-7 pb-14 max-[700px]:px-4 max-[700px]:pt-5 max-[700px]:pb-10',
+        'outline-none flex w-full max-w-[1360px] flex-col gap-5 px-8 pt-7 pb-14 max-[700px]:px-4 max-[700px]:pt-5 max-[700px]:pb-10',
         className
       )}
     >
