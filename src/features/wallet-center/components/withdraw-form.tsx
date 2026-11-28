@@ -23,11 +23,37 @@ import { cn } from '@/lib/utils';
 import { useStore } from '@tanstack/react-form';
 import { useAppForm } from '@/components/ui/tanstack-form';
 
-import type { PayoutWallet, WithdrawConfig, WithdrawLock } from '../types';
-import { formatBalance, parseAmount, presetAmount, truncateHex } from '../format';
-import { DEFAULT_WITHDRAW_AMOUNT, WITHDRAW_FORM_PRESETS } from '../constants';
+import {
+  WithdrawLockEnum,
+  type PayoutWallet,
+  type WithdrawConfig,
+  type WithdrawLock
+} from '../types';
+import {
+  formatBalance,
+  formatInputAmount,
+  maxWithdrawable,
+  parseAmount,
+  presetAmount,
+  truncateHex
+} from '../format';
+import { WithdrawAmountErrorEnum, fractionDigits, withdrawAmountError } from '../schema';
+import { mapWithdrawRequestError } from '../withdraw-errors';
+import {
+  DEFAULT_WITHDRAW_AMOUNT,
+  WITHDRAW_AMOUNT_DECIMALS,
+  WITHDRAW_FORM_PRESETS
+} from '../constants';
 import { useCreateWithdrawal } from '../queries';
+import { createWithdrawAttemptKey } from '../withdraw-attempt-key';
 import { WithdrawSummary } from './withdraw-summary';
+
+// Locks the user resolves in Settings (adding or verifying a payout wallet)
+const SETTINGS_LINK_LOCKS: ReadonlySet<WithdrawLock> = new Set([
+  WithdrawLockEnum.NO_WALLET,
+  WithdrawLockEnum.UNVERIFIED,
+  WithdrawLockEnum.UNLINKED
+]);
 
 interface WithdrawFormProps {
   available: number;
@@ -50,6 +76,8 @@ export function WithdrawForm({
   const t = useTranslations('walletCenter.form');
   const createWithdrawal = useCreateWithdrawal();
   const locked = lock !== null;
+  const attemptKey = React.useState(createWithdrawAttemptKey)[0];
+  const limits = { min: config.minAmount, max: config.maxAmount, available };
 
   const form = useAppForm({
     defaultValues: {
@@ -57,11 +85,13 @@ export function WithdrawForm({
     },
     onSubmit: async ({ value }) => {
       const p = parseAmount(value.raw);
-      if (locked || Number.isNaN(p) || p < config.minAmount || p > available) return;
+      if (locked || withdrawAmountError(value.raw, limits) !== null) return;
       if (!payoutWallet?.address) {
         toast.error('Vui lòng thiết lập ví nhận tiền trước khi rút');
         return;
       }
+      // Reused on retry after an unknown-outcome error so the backend dedupes it
+      const idempotencyKey = attemptKey.keyFor(p, payoutWallet.id ?? payoutWallet.address);
       try {
         await createWithdrawal.mutateAsync({
           tenantId,
@@ -69,8 +99,10 @@ export function WithdrawForm({
           payoutWalletId: payoutWallet.id,
           userWalletId: payoutWallet.id,
           amount: p,
-          walletAddress: payoutWallet.address
+          walletAddress: payoutWallet.address,
+          idempotencyKey
         });
+        attemptKey.reset();
         const receiveAmt = Math.max(0, p - config.networkFee);
         toast.success(t('toastSuccess', { amount: formatAmount(p) }), {
           description: t('toastDescription', {
@@ -80,8 +112,9 @@ export function WithdrawForm({
         });
         form.setFieldValue('raw', '0');
       } catch (err: unknown) {
+        const known = mapWithdrawRequestError(err);
         const msg = err instanceof Error ? err.message : 'Lỗi khi tạo yêu cầu rút tiền';
-        toast.error(msg);
+        toast.error(known ? t(known.key, known.values) : msg);
       }
     }
   });
@@ -93,12 +126,17 @@ export function WithdrawForm({
   const after = available - amount;
 
   // A locked form shows its reason instead of field errors
-  let error: string | null = null;
-  if (locked) error = null;
-  else if (Number.isNaN(parsed) || parsed === 0) error = t('errorEmpty');
-  else if (parsed < config.minAmount)
-    error = t('errorMin', { min: formatAmount(config.minAmount, 0) });
-  else if (parsed > available) error = t('errorMax', { available: formatAmount(available) });
+  const amountError = locked ? null : withdrawAmountError(raw, limits);
+  const maxLabel = formatAmount(config.maxAmount, 0);
+  const errorMessages: Record<WithdrawAmountErrorEnum, () => string> = {
+    [WithdrawAmountErrorEnum.EMPTY]: () => t('errorEmpty'),
+    [WithdrawAmountErrorEnum.PRECISION]: () =>
+      t('errorPrecision', { decimals: WITHDRAW_AMOUNT_DECIMALS }),
+    [WithdrawAmountErrorEnum.MIN]: () => t('errorMin', { min: formatAmount(config.minAmount, 0) }),
+    [WithdrawAmountErrorEnum.LIMIT]: () => t('errorLimit', { max: maxLabel }),
+    [WithdrawAmountErrorEnum.AVAILABLE]: () => t('errorMax', { available: formatAmount(available) })
+  };
+  const error = amountError ? errorMessages[amountError]() : null;
 
   const walletShort = payoutWallet ? truncateHex(payoutWallet.address) : '';
 
@@ -106,9 +144,11 @@ export function WithdrawForm({
     form.setFieldValue('raw', e.target.value.replace(/[^\d.,]/g, ''));
   }
 
+  // Reformat without rounding; over-precise input stays as typed so the error shows
   function handleBlur() {
-    if (!Number.isNaN(parsed)) {
-      form.setFieldValue('raw', formatAmount(parsed));
+    const tooPrecise = fractionDigits(raw.replace(/,/g, '').trim()) > WITHDRAW_AMOUNT_DECIMALS;
+    if (!Number.isNaN(parsed) && !tooPrecise) {
+      form.setFieldValue('raw', formatInputAmount(parsed));
     }
   }
 
@@ -117,7 +157,7 @@ export function WithdrawForm({
   }
 
   function handleMax() {
-    form.setFieldValue('raw', formatAmount(available));
+    form.setFieldValue('raw', formatInputAmount(maxWithdrawable(available, config.maxAmount)));
   }
 
   return (
@@ -152,7 +192,11 @@ export function WithdrawForm({
               autoComplete='off'
               aria-invalid={error ? true : undefined}
               aria-describedby={
-                error ? 'withdraw-amount-error' : locked ? 'withdraw-lock' : undefined
+                error
+                  ? 'withdraw-amount-error withdraw-amount-limit'
+                  : locked
+                    ? 'withdraw-lock'
+                    : 'withdraw-amount-limit'
               }
               onChange={handleChange}
               onBlur={handleBlur}
@@ -192,6 +236,9 @@ export function WithdrawForm({
               {error}
             </div>
           )}
+          <div id='withdraw-amount-limit' className='text-z-muted mt-2 text-[12px]'>
+            {t('limitHint', { max: maxLabel })}
+          </div>
         </div>
         <div>
           <div className={zText.label}>{t('payoutWallet')}</div>
@@ -251,7 +298,7 @@ export function WithdrawForm({
                   {' · '}
                 </>
               )}
-              {lock !== 'negative' && (
+              {SETTINGS_LINK_LOCKS.has(lock) && (
                 <>
                   {lock !== 'unlinked' && ' '}
                   <Link href={ROUTES.DASHBOARD.SETTING} className={cn(zText.link, 'font-semibold')}>

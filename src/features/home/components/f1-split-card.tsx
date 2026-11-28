@@ -35,12 +35,14 @@ export function F1SplitCard({ data }: F1SplitCardProps) {
       <ZCardHeader
         title={t('title')}
         action={
-          <Link
-            href={`${ROUTES.DASHBOARD.TRADES}/${data.sampleTicket}`}
-            className='text-z-primary-text hover:text-z-fg inline-flex items-center gap-1 text-[12px] font-semibold'
-          >
-            {t('sampleTrade')} <Icons.zChevronRight size={14} />
-          </Link>
+          data.sampleTicket ? (
+            <Link
+              href={`${ROUTES.DASHBOARD.TRADES}/${data.sampleTicket}`}
+              className='text-z-primary-text hover:text-z-fg inline-flex items-center gap-1 text-[12px] font-semibold'
+            >
+              {t('sampleTrade')} <Icons.zChevronRight size={14} />
+            </Link>
+          ) : undefined
         }
       />
       <ZCardBody className='gap-[18px]'>

@@ -1,8 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { ROUTES } from '@/config/routes';
-import type { ViewPersona } from '@/lib/view-persona';
-import { PERSONA_NOTIFICATIONS } from './mock';
 import { notificationService } from './service';
 import {
   type Notification,
@@ -105,12 +103,9 @@ export function mapKafkaEventToNotification(
 
 type NotificationState = {
   notifications: Notification[];
-  persona: ViewPersona;
   readIds: string[];
   // Syncs remote notifications while preserving persisted read states
   syncWithRemote: (items: Notification[]) => void;
-  // Swaps in the mock feed of the previewed role (UI-only)
-  seedPersona: (persona: ViewPersona) => void;
   markAsRead: (id: string) => void;
   markAllAsRead: () => void;
   removeNotification: (id: string) => void;
@@ -122,8 +117,7 @@ type NotificationState = {
 export const useNotificationStore = create<NotificationState>()(
   persist(
     (set, get) => ({
-      notifications: PERSONA_NOTIFICATIONS.f0,
-      persona: 'f0',
+      notifications: [],
       readIds: [],
 
       syncWithRemote: (items) => {
@@ -133,17 +127,6 @@ export const useNotificationStore = create<NotificationState>()(
           status: readIds.includes(n.id) ? ('read' as const) : n.status
         }));
         set({ notifications: mapped });
-      },
-
-      seedPersona: (persona) => {
-        if (get().persona === persona && get().notifications.length > 0) return;
-        const { readIds } = get();
-        const fallback = PERSONA_NOTIFICATIONS[persona] || PERSONA_NOTIFICATIONS.f0;
-        const mapped = fallback.map((n) => ({
-          ...n,
-          status: readIds.includes(n.id) ? ('read' as const) : n.status
-        }));
-        set({ persona, notifications: mapped });
       },
 
       markAsRead: (id) => {

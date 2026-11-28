@@ -6,139 +6,119 @@ import { toast } from 'sonner';
 import { DialogClose } from '@/components/ui/dialog';
 import { ZButton, zFieldClass, zText } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
+import { SETTINGS_CONSTANTS } from '../constants';
 import { formatCountdown, truncateHex } from '../format';
+import { useOtpDigits } from '../hooks/use-otp-digits';
+import { CODE_DEAD_ERRORS, PayoutWalletErrorCode } from '../payout-wallet-errors';
 
 interface ChangeWalletOtpStepProps {
   address: string;
   maskedEmail: string;
   onEditAddress: () => void;
-  onVerified: (address: string) => void;
+  // Each resolves to null on success or the mapped backend error
+  onVerify: (code: string) => Promise<PayoutWalletErrorCode | null>;
+  onResend: () => Promise<PayoutWalletErrorCode | null>;
   onClose: () => void;
 }
 
-const OTP_LENGTH = 6;
-const OTP_TTL_SECONDS = 15 * 60;
-const RESEND_AFTER_SECONDS = 60;
-const MAX_ATTEMPTS = 6;
-const MOCK_OTP = '123456';
-const EMPTY_DIGITS: string[] = Array.from({ length: OTP_LENGTH }, () => '');
+const {
+  OTP_LENGTH,
+  OTP_TTL_SECONDS,
+  OTP_MAX_ATTEMPTS,
+  OTP_RESEND_COOLDOWN_SECONDS: RESEND_AFTER_SECONDS
+} = SETTINGS_CONSTANTS;
+
+enum OtpAction {
+  VERIFY = 'verify',
+  RESEND = 'resend'
+}
 
 export function ChangeWalletOtpStep({
   address,
   maskedEmail,
   onEditAddress,
-  onVerified,
+  onVerify,
+  onResend,
   onClose
 }: ChangeWalletOtpStepProps) {
   const t = useTranslations('settingsCenter.walletDialog');
   const inputId = React.useId();
-  const digitRefs = React.useRef<(HTMLInputElement | null)[]>([]);
 
-  const [digits, setDigits] = React.useState<string[]>(EMPTY_DIGITS);
   const [attempts, setAttempts] = React.useState(0);
   const [wrong, setWrong] = React.useState(false);
+  const [deadReason, setDeadReason] = React.useState<PayoutWalletErrorCode | null>(null);
+  const [serverError, setServerError] = React.useState<PayoutWalletErrorCode | null>(null);
+  const [pendingAction, setPendingAction] = React.useState<OtpAction | null>(null);
   const [sentAt, setSentAt] = React.useState(() => Date.now());
   const [now, setNow] = React.useState(() => Date.now());
 
+  const otp = useOtpDigits(() => {
+    setWrong(false);
+    setServerError(null);
+  });
+
+  const busy = pendingAction !== null;
   const elapsed = (now - sentAt) / 1000;
   const remaining = OTP_TTL_SECONDS - elapsed;
-  const expired = remaining <= 0;
-  const locked = attempts >= MAX_ATTEMPTS;
+  const locked = deadReason === PayoutWalletErrorCode.ATTEMPTS_EXCEEDED;
+  const expired = remaining <= 0 || (deadReason !== null && !locked);
   const blocked = locked || expired;
-  const canResend = blocked || elapsed >= RESEND_AFTER_SECONDS;
-  const code = digits.join('');
+  const canResend = !busy && (blocked || elapsed >= RESEND_AFTER_SECONDS);
 
   React.useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(id);
   }, []);
 
-  React.useEffect(() => {
-    digitRefs.current[0]?.focus();
-  }, [sentAt]);
-
-  function focusDigit(index: number): void {
-    const el = digitRefs.current[Math.max(0, Math.min(OTP_LENGTH - 1, index))];
-    el?.focus();
-    el?.select();
-  }
-
-  function fillDigits(start: number, chars: string): void {
-    const next = [...digits];
-    const usable = chars.slice(0, OTP_LENGTH - start);
-    usable.split('').forEach((char, offset) => {
-      next[start + offset] = char;
-    });
-    setDigits(next);
-    setWrong(false);
-    focusDigit(start + usable.length);
-  }
-
-  function handleDigitChange(index: number, value: string): void {
-    const chars = value.replace(/\D/g, '');
-    if (chars.length > 2) {
-      fillDigits(index, chars);
+  async function handleResend(): Promise<void> {
+    setPendingAction(OtpAction.RESEND);
+    const error = await onResend();
+    setPendingAction(null);
+    if (error) {
+      setServerError(error);
       return;
     }
-    const next = [...digits];
-    next[index] = chars.slice(-1);
-    setDigits(next);
-    setWrong(false);
-    if (next[index] && index < OTP_LENGTH - 1) focusDigit(index + 1);
-  }
-
-  function handleDigitKeyDown(index: number, event: React.KeyboardEvent<HTMLInputElement>): void {
-    if (event.key === 'Backspace' && !digits[index] && index > 0) {
-      event.preventDefault();
-      const next = [...digits];
-      next[index - 1] = '';
-      setDigits(next);
-      focusDigit(index - 1);
-    } else if (event.key === 'ArrowLeft') {
-      event.preventDefault();
-      focusDigit(index - 1);
-    } else if (event.key === 'ArrowRight') {
-      event.preventDefault();
-      focusDigit(index + 1);
-    }
-  }
-
-  function handleDigitPaste(event: React.ClipboardEvent<HTMLInputElement>): void {
-    event.preventDefault();
-    const chars = event.clipboardData.getData('text').replace(/\D/g, '');
-    if (chars) fillDigits(0, chars);
-  }
-
-  function handleResend(): void {
     const ts = Date.now();
     setSentAt(ts);
     setNow(ts);
-    setDigits(EMPTY_DIGITS);
+    otp.reset();
     setAttempts(0);
     setWrong(false);
+    setDeadReason(null);
+    setServerError(null);
     toast(t('otp.resent', { email: maskedEmail }));
   }
 
-  function handleVerify(e: React.FormEvent): void {
+  async function handleVerify(e: React.FormEvent): Promise<void> {
     e.preventDefault();
-    if (code.length < OTP_LENGTH || blocked) return;
-    if (code === MOCK_OTP) {
-      onVerified(address);
+    if (otp.code.length < OTP_LENGTH || blocked || busy) return;
+    setPendingAction(OtpAction.VERIFY);
+    const error = await onVerify(otp.code);
+    setPendingAction(null);
+    if (!error) {
       onClose();
       toast.success(t('otp.success'), {
         description: t('otp.successDescription', { address: truncateHex(address) })
       });
       return;
     }
-    setAttempts(attempts + 1);
-    setWrong(true);
-    if (attempts + 1 < MAX_ATTEMPTS) focusDigit(0);
+    if (error === PayoutWalletErrorCode.WRONG_CODE) {
+      setAttempts(attempts + 1);
+      setWrong(true);
+      otp.focusDigit(0);
+    } else if (CODE_DEAD_ERRORS.has(error)) {
+      setDeadReason(error);
+    } else {
+      setServerError(error);
+    }
   }
 
   let otpMessage: string | null = null;
-  if (locked) otpMessage = t('otp.locked', { max: MAX_ATTEMPTS });
+  if (serverError) otpMessage = t(`serverErrors.${serverError}`);
+  else if (locked) otpMessage = t('otp.locked', { max: OTP_MAX_ATTEMPTS });
+  else if (deadReason === PayoutWalletErrorCode.NO_ACTIVE_CODE) otpMessage = t('otp.noActiveCode');
   else if (expired) otpMessage = t('otp.expired');
-  else if (wrong) otpMessage = t('otp.wrong', { count: MAX_ATTEMPTS - attempts });
+  else if (wrong) otpMessage = t('otp.wrong', { count: Math.max(1, OTP_MAX_ATTEMPTS - attempts) });
 
   return (
     <form onSubmit={handleVerify} noValidate>
@@ -158,11 +138,11 @@ export function ChangeWalletOtpStep({
         <fieldset className='m-0 border-0 p-0'>
           <legend className='mb-2 p-0 text-[13px] font-semibold'>{t('otp.legend')}</legend>
           <div className='flex justify-between gap-2'>
-            {digits.map((digit, index) => (
+            {otp.digits.map((digit, index) => (
               <input
                 key={index}
                 ref={(el) => {
-                  digitRefs.current[index] = el;
+                  otp.digitRefs.current[index] = el;
                 }}
                 value={digit}
                 inputMode='numeric'
@@ -171,9 +151,9 @@ export function ChangeWalletOtpStep({
                 aria-invalid={wrong || locked ? true : undefined}
                 aria-describedby={otpMessage ? `${inputId}-otp-msg` : undefined}
                 disabled={blocked}
-                onChange={(event) => handleDigitChange(index, event.target.value)}
-                onKeyDown={(event) => handleDigitKeyDown(index, event)}
-                onPaste={handleDigitPaste}
+                onChange={(event) => otp.handleChange(index, event.target.value)}
+                onKeyDown={(event) => otp.handleKeyDown(index, event)}
+                onPaste={otp.handlePaste}
                 onFocus={(event) => event.target.select()}
                 className={cn(
                   zFieldClass,
@@ -211,23 +191,26 @@ export function ChangeWalletOtpStep({
             onClick={handleResend}
             className={cn(
               zText.link,
-              'cursor-pointer font-semibold disabled:text-z-muted disabled:cursor-not-allowed'
+              'disabled:text-z-muted cursor-pointer font-semibold disabled:cursor-not-allowed'
             )}
           >
-            {canResend
+            {canResend || busy
               ? t('otp.resend')
               : t('otp.resendIn', { seconds: Math.ceil(RESEND_AFTER_SECONDS - elapsed) })}
           </button>
         </div>
-        <div className='text-z-muted text-[11px]'>{t('otp.devHint', { code: MOCK_OTP })}</div>
       </div>
 
       <div className='border-z-line flex justify-end gap-2 border-t px-5 py-4'>
         <DialogClose asChild>
           <ZButton onClick={onClose}>{t('cancel')}</ZButton>
         </DialogClose>
-        <ZButton type='submit' variant='primary' disabled={code.length < OTP_LENGTH || blocked}>
-          {t('otp.verify')}
+        <ZButton
+          type='submit'
+          variant='primary'
+          disabled={otp.code.length < OTP_LENGTH || blocked || busy}
+        >
+          {pendingAction === OtpAction.VERIFY ? t('otp.verifying') : t('otp.verify')}
         </ZButton>
       </div>
     </form>

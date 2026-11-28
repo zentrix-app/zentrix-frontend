@@ -7,7 +7,8 @@ import { Icons } from '@/components/icons';
 import { ZButton, zFieldClass, zText } from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import { formatRate, parseRate } from '../format';
+import { formatRate } from '../format';
+import { parseRate } from '../format';
 import { ShareRow } from './share-row';
 
 // Preview base: every 100 USD the branch receives
@@ -18,7 +19,8 @@ interface R2DealPanelProps {
   draft: number | null;
   presets: number[];
   traderCount: number;
-  onSave: (rate: number) => void;
+  // Resolves once the backend stored the rate; rejects on failure
+  onSave: (rate: number) => Promise<void>;
 }
 
 export function R2DealPanel({
@@ -31,17 +33,25 @@ export function R2DealPanel({
   const t = useTranslations('network.branch.r2');
   const inputId = React.useId();
   const [value, setValue] = React.useState(String(draft ?? current));
+  const [saving, setSaving] = React.useState(false);
 
   const rate = parseRate(value);
   const next = rate ?? current;
   const traderFrom = Math.round(PREVIEW_BASE * current) / 100;
   const traderTo = Math.round(PREVIEW_BASE * next) / 100;
-  const canSave = rate !== null && rate !== current;
+  const canSave = rate !== null && rate !== current && !saving;
 
-  function handleSave(): void {
+  async function handleSave(): Promise<void> {
     if (rate === null) return;
-    onSave(rate);
-    toast.success(t('saved', { rate: formatRate(rate), count: traderCount }));
+    setSaving(true);
+    try {
+      await onSave(rate);
+      toast.success(t('saved', { rate: formatRate(rate), count: traderCount }));
+    } catch {
+      toast.error(t('saveFailed'));
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -105,7 +115,13 @@ export function R2DealPanel({
         <ZButton className='flex-1' onClick={() => setValue(String(current))}>
           {t('cancel')}
         </ZButton>
-        <ZButton variant='primary' className='flex-[2]' disabled={!canSave} onClick={handleSave}>
+        <ZButton
+          variant='primary'
+          className='flex-[2]'
+          disabled={!canSave}
+          aria-busy={saving || undefined}
+          onClick={() => void handleSave()}
+        >
           {rate === null ? t('saveNoRate') : t('save', { rate: formatRate(rate) })}
         </ZButton>
       </div>

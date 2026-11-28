@@ -19,7 +19,7 @@
       "searchPlaceholder": "Search tx hash, trader name...",
       "colTxId": "Tx Hash",
       "colTrader": "Trader",
-      "colVolume": "Volume",
+      "colVolume": "Volume (lots)",
       "colRebate": "Rebate",
       "colTime": "Timestamp",
       "filterDay": "Today",
@@ -66,7 +66,8 @@
       "defaultF2": "Trader F2",
       "agentF1": "Agent F1-{id}",
       "traderF2": "Trader F2-{id}",
-      "saveBtn": "Save"
+      "saveBtn": "Save",
+      "volumeUnit": "lots"
     },
     "referralCard": {
       "title": "Your Referral Code",

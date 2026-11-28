@@ -105,7 +105,8 @@
       "cancel": "Huỷ",
       "save": "Lưu giao kèo {rate}",
       "saveNoRate": "Lưu giao kèo",
-      "saved": "Đã lưu giao kèo R1 {rate} cho {name}"
+      "saved": "Đã lưu giao kèo R1 {rate} cho {name}",
+      "saveFailed": "Chưa lưu được giao kèo R1. Mức cũ vẫn đang áp dụng."
     },
     "history": {
       "title": "Lịch sử R1",
@@ -190,7 +191,8 @@
         "cancel": "Huỷ",
         "save": "Lưu mức chia {rate}",
         "saveNoRate": "Lưu mức chia",
-        "saved": "Đã lưu mức chia {rate} cho cả {count} trader"
+        "saved": "Đã lưu mức chia {rate} cho cả {count} trader",
+        "saveFailed": "Chưa lưu được mức chia R2. Mức cũ vẫn đang áp dụng."
       },
       "history": {
         "title": "Lịch sử R2"

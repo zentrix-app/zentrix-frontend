@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { walletService } from './service';
 import type {
-  CreatePayoutWalletPayload,
   CreateWithdrawalPayload,
   PayoutWalletDto,
+  RegisterPayoutWalletPayload,
+  VerifyPayoutWalletOtpPayload,
   WalletBalanceDto,
   WithdrawalRecordDto
 } from './types';
@@ -43,20 +44,23 @@ export function useWithdrawalsHistory(tenantId?: string, userId?: string) {
   });
 }
 
-export function useCreatePayoutWallet() {
+// Registering (or resending) creates a PENDING_OTP wallet row, so the list changes too
+export function useRegisterPayoutWallet() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (payload: CreatePayoutWalletPayload) => walletService.createPayoutWallet(payload),
+    mutationFn: (payload: RegisterPayoutWalletPayload) =>
+      walletService.registerPayoutWallet(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: walletKeys.wallets() });
     }
   });
 }
 
-export function useSetDefaultPayoutWallet() {
+export function useVerifyPayoutWalletOtp() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (walletId: string) => walletService.setDefaultPayoutWallet(walletId),
+    mutationFn: (payload: VerifyPayoutWalletOtpPayload) =>
+      walletService.verifyPayoutWalletOtp(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: walletKeys.wallets() });
     }

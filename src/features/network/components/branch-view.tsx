@@ -2,7 +2,6 @@
 
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
 import { MotionSwap } from '@/components/zentrix/motion';
 import { ZCard, ZCardBody, ZGrid, zSpan } from '@/components/zentrix/primitives';
 import { useAppUser } from '@/lib/auth';
@@ -46,13 +45,13 @@ export function BranchView({ data: initialData, persona = 'f1' }: BranchViewProp
   const data = remoteData ||
     initialData || {
       stats: { traders: 0, activeTraders: 0, monthLots: 0, branchReceived: 0, youKeep: 0 },
-      root: { initials: 'TL', code: 'LAN2025', lots: 0, branchReceived: 0, youKeep: 0 },
+      root: { initials: 'TL', code: '', lots: 0, branchReceived: 0, youKeep: 0 },
       traders: [],
       r2: 40,
       draftR2: 40,
       r2Presets: [30, 35, 40, 45, 50],
       history: [{ rate: 40, from: '2026-10-01', to: null }],
-      referral: { code: 'LAN2025', linkedThisMonth: 0 }
+      referral: { code: '', linkedThisMonth: 0 }
     };
 
   const [r2, setR2] = React.useState(data.r2);
@@ -80,20 +79,15 @@ export function BranchView({ data: initialData, persona = 'f1' }: BranchViewProp
     void setParams({ node: id ?? '' });
   }
 
+  // Rejections propagate to R2DealPanel, which shows the failure toast
   async function handleSaveR2(rate: number): Promise<void> {
+    await setR2Mutation.mutateAsync({
+      tenantId,
+      f1TenantUserId: tenantUserId,
+      rate: rate.toFixed(2)
+    });
     setR2(rate);
     setHistory((prev) => closeActive(prev, rate));
-    try {
-      await setR2Mutation.mutateAsync({
-        tenantId,
-        f1TenantUserId: tenantUserId,
-        rate: rate.toFixed(2)
-      });
-      toast.success(`Đã lưu tỷ lệ R2: ${rate}%`);
-    } catch (err) {
-      console.error('Failed to save R2 agreement:', err);
-      toast.error('Lỗi lưu tỷ lệ R2 lên hệ thống');
-    }
   }
 
   return (

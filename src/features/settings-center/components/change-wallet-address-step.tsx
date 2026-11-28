@@ -8,10 +8,12 @@ import { ZButton, zFieldClass, zText } from '@/components/zentrix/primitives';
 import { useAppForm } from '@/components/ui/tanstack-form';
 import { cn } from '@/lib/utils';
 import { isBep20Address, truncateHex } from '../format';
+import type { PayoutWalletErrorCode } from '../payout-wallet-errors';
 
 interface ChangeWalletAddressStepProps {
   currentAddress: string | null;
-  onSendCode: (address: string) => void;
+  // Registers the wallet and sends the OTP; resolves to null on success
+  onSendCode: (address: string) => Promise<PayoutWalletErrorCode | null>;
   onCancel: () => void;
 }
 
@@ -32,6 +34,8 @@ export function ChangeWalletAddressStep({
   const t = useTranslations('settingsCenter.walletDialog');
   const inputId = React.useId();
   const [error, setError] = React.useState<AddressError | null>(null);
+  const [serverError, setServerError] = React.useState<PayoutWalletErrorCode | null>(null);
+  const [sending, setSending] = React.useState(false);
 
   const form = useAppForm({
     defaultValues: {
@@ -41,8 +45,11 @@ export function ChangeWalletAddressStep({
       const trimmed = value.address.trim();
       const err = addressErrorOf(trimmed, currentAddress);
       setError(err);
+      setServerError(null);
       if (err) return;
-      onSendCode(trimmed);
+      setSending(true);
+      setServerError(await onSendCode(trimmed));
+      setSending(false);
     }
   });
 
@@ -76,20 +83,26 @@ export function ChangeWalletAddressStep({
                 placeholder='0x…'
                 autoComplete='off'
                 spellCheck={false}
-                aria-invalid={error !== null ? true : undefined}
-                aria-describedby={`${inputId}-${error ? 'error' : 'hint'}`}
+                aria-invalid={error !== null || serverError !== null ? true : undefined}
+                aria-describedby={`${inputId}-${error || serverError ? 'error' : 'hint'}`}
+                disabled={sending}
                 onChange={(e) => {
                   field.handleChange(e.target.value);
                   if (error) setError(null);
+                  if (serverError) setServerError(null);
                 }}
                 onBlur={field.handleBlur}
-                className={cn(zFieldClass, 'font-mono text-[13px]', error && 'border-z-down')}
+                className={cn(
+                  zFieldClass,
+                  'font-mono text-[13px]',
+                  (error || serverError) && 'border-z-down'
+                )}
               />
             )}
           </form.AppField>
-          {error ? (
+          {error || serverError ? (
             <div id={`${inputId}-error`} role='alert' className='text-z-down-text mt-2 text-[12px]'>
-              {t(`errors.${error}`)}
+              {error ? t(`errors.${error}`) : t(`serverErrors.${serverError}`)}
             </div>
           ) : (
             <div id={`${inputId}-hint`} className='text-z-muted mt-2 text-[12px]'>
@@ -107,8 +120,8 @@ export function ChangeWalletAddressStep({
         <DialogClose asChild>
           <ZButton onClick={onCancel}>{t('cancel')}</ZButton>
         </DialogClose>
-        <ZButton type='submit' variant='primary'>
-          <Icons.mail size={16} /> {t('sendCode')}
+        <ZButton type='submit' variant='primary' disabled={sending}>
+          <Icons.mail size={16} /> {sending ? t('sending') : t('sendCode')}
         </ZButton>
       </div>
     </form>

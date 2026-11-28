@@ -1,13 +1,7 @@
 import { describe, expect, it } from 'bun:test';
-import {
-  exchangeKeys,
-  useBrokers,
-  useBrokerMetrics,
-  useBrokerTree,
-  useBrokerTransactions
-} from '@/features/exchange-manager/queries';
+import { exchangeKeys } from '@/features/exchange-manager/queries';
 
-describe('Exchange React Query Keys and Hooks', () => {
+describe('Exchange React Query keys', () => {
   it('generates consistent exchange query keys', () => {
     expect(exchangeKeys.all).toEqual(['brokers']);
     expect(exchangeKeys.list()).toEqual(['brokers', 'list']);
@@ -20,20 +14,26 @@ describe('Exchange React Query Keys and Hooks', () => {
       'F1-X',
       'month'
     ]);
-    expect(exchangeKeys.transactions('exness', 'F2-A', 'day', 'query')).toEqual([
+  });
+
+  it('keys transactions by every filter the request uses, including page', () => {
+    expect(exchangeKeys.transactions('exness', 'F2-A', 'day', 'query', 3)).toEqual([
       'brokers',
       'transactions',
       'exness',
       'F2-A',
       'day',
-      'query'
+      'query',
+      3
     ]);
-  });
-
-  it('exports all standard exchange hooks as functions', () => {
-    expect(typeof useBrokers).toBe('function');
-    expect(typeof useBrokerMetrics).toBe('function');
-    expect(typeof useBrokerTree).toBe('function');
-    expect(typeof useBrokerTransactions).toBe('function');
+    expect(exchangeKeys.transactions('exness', undefined, 'month')).toEqual([
+      'brokers',
+      'transactions',
+      'exness',
+      'root',
+      'month',
+      '',
+      1
+    ]);
   });
 });

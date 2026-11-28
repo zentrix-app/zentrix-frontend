@@ -1,13 +1,39 @@
 import { BaseService, type RequestOptions } from '@/lib/services/base.service';
 import { ACTIVE_TENANT } from '@/config/tenant';
 import type {
-  CreatePayoutWalletPayload,
   CreateWithdrawalPayload,
   CreateWithdrawalResponseDto,
   PayoutWalletDto,
+  PayoutWalletStatus,
+  RegisterPayoutWalletPayload,
+  VerifyPayoutWalletOtpPayload,
   WalletBalanceDto,
   WithdrawalRecordDto
 } from './types';
+import { PayoutWalletStatusEnum } from './types';
+
+// Go encodes an empty slice as null; any other non-array shape is a contract break
+function toArray(raw: any, label: string): any[] {
+  const list = raw && typeof raw === 'object' && 'data' in raw ? raw.data : raw;
+  if (list === null || list === undefined) return [];
+  if (!Array.isArray(list)) throw new Error(`Unexpected ${label} response shape`);
+  return list;
+}
+
+export function mapPayoutWallet(raw: any, fallbackUserId = ''): PayoutWalletDto {
+  const status = (raw.status || PayoutWalletStatusEnum.PENDING_OTP) as PayoutWalletStatus;
+  return {
+    id: raw.id,
+    userId: raw.tenant_user_id || raw.userId || fallbackUserId,
+    chainType: 'EVM',
+    address: raw.wallet_address || raw.address,
+    status,
+    isDefault: Boolean(raw.is_default ?? raw.isDefault),
+    verified: status === PayoutWalletStatusEnum.ACTIVE,
+    createdAt: raw.created_at || raw.createdAt,
+    updatedAt: raw.updated_at || raw.updatedAt
+  };
+}
 
 export class WalletService extends BaseService {
   constructor() {
@@ -23,28 +49,16 @@ export class WalletService extends BaseService {
     tenantUserId: string = '10000000-0000-0000-0000-000000000001',
     options?: RequestOptions
   ): Promise<WalletBalanceDto> {
-    try {
-      const raw = await this.get<any>(`/balances/${tenantId}/${tenantUserId}`, options);
-      return {
-        tenantId: raw.tenant_id || raw.tenantId || tenantId,
-        userId: raw.tenant_user_id || raw.userId || tenantUserId,
-        currency: raw.currency || 'USD',
-        availableBalance: Number(raw.available_balance ?? raw.availableBalance ?? 0),
-        pendingBalance: Number(raw.pending_balance ?? raw.pendingBalance ?? 0),
-        totalWithdrawn: Number(raw.total_withdrawn ?? raw.totalWithdrawn ?? 0),
-        updatedAt: raw.updated_at || raw.updatedAt || new Date().toISOString()
-      };
-    } catch {
-      return {
-        tenantId,
-        userId: tenantUserId,
-        currency: 'USD',
-        availableBalance: 0,
-        pendingBalance: 0,
-        totalWithdrawn: 0,
-        updatedAt: new Date().toISOString()
-      };
-    }
+    const raw = await this.get<any>(`/balances/${tenantId}/${tenantUserId}`, options);
+    return {
+      tenantId: raw.tenant_id || raw.tenantId || tenantId,
+      userId: raw.tenant_user_id || raw.userId || tenantUserId,
+      currency: raw.currency || 'USD',
+      availableBalance: Number(raw.available_balance ?? raw.availableBalance ?? 0),
+      pendingBalance: Number(raw.pending_balance ?? raw.pendingBalance ?? 0),
+      totalWithdrawn: Number(raw.total_withdrawn ?? raw.totalWithdrawn ?? 0),
+      updatedAt: raw.updated_at || raw.updatedAt || new Date().toISOString()
+    };
   }
 
   /**
@@ -56,61 +70,44 @@ export class WalletService extends BaseService {
     tenantUserId: string = '10000000-0000-0000-0000-000000000001',
     options?: RequestOptions
   ): Promise<PayoutWalletDto[]> {
-    try {
-      let raw = await this.get<any>(`/payout-wallets/${tenantId}/${tenantUserId}`, options);
-      if (raw && typeof raw === 'object' && 'data' in raw && Array.isArray(raw.data)) {
-        raw = raw.data;
-      }
-      if (!Array.isArray(raw)) {
-        return [];
-      }
-      return raw.map((w) => ({
-        id: w.id,
-        userId: w.tenant_user_id || w.userId || tenantUserId,
-        chainType: 'EVM',
-        address: w.wallet_address || w.address,
-        isDefault: Boolean(w.is_default ?? w.isDefault),
-        verified: w.status === 'ACTIVE' || w.status === 'verified',
-        createdAt: w.created_at || w.createdAt
-      }));
-    } catch {
-      return [];
-    }
+    const raw = await this.get<any>(`/payout-wallets/${tenantId}/${tenantUserId}`, options);
+    return toArray(raw, 'payout wallets').map((w) => mapPayoutWallet(w, tenantUserId));
   }
 
   /**
-   * Add a new payout wallet
+   * Register a payout wallet (PENDING_OTP) and email a 15-minute OTP; also used to resend
    * Matches Go backend: POST /api/v1/wallet/payout-wallets
    */
-  async createPayoutWallet(
-    payload: CreatePayoutWalletPayload,
+  async registerPayoutWallet(
+    payload: RegisterPayoutWalletPayload,
     options?: RequestOptions
   ): Promise<PayoutWalletDto> {
-    const raw = await this.post<any>('/payout-wallets', payload, options);
-    const data = raw?.data ?? raw;
-    return {
-      id: data.id || 'pw-created',
-      userId: data.tenant_user_id || data.userId || '',
-      chainType: (data.chainType as 'EVM') || 'EVM',
-      address: data.address || data.wallet_address || payload.address,
-      isDefault: Boolean(data.is_default ?? data.isDefault ?? payload.isDefault),
-      verified: data.status === 'ACTIVE' || data.verified || false,
-      createdAt: data.created_at || data.createdAt || new Date().toISOString()
+    const body = {
+      tenant_id: payload.tenantId,
+      tenant_user_id: payload.tenantUserId,
+      wallet_address: payload.walletAddress
     };
+    const raw = await this.post<any>('/payout-wallets', body, options);
+    // Dev-only otp_code in the response is deliberately ignored
+    return mapPayoutWallet(raw?.wallet ?? raw, payload.tenantUserId);
   }
 
   /**
-   * Set single default payout wallet
+   * Verify the emailed OTP; the wallet becomes ACTIVE and default
+   * Matches Go backend: POST /api/v1/wallet/payout-wallets/verify-otp
    */
-  async setDefaultPayoutWallet(
-    walletId: string,
+  async verifyPayoutWalletOtp(
+    payload: VerifyPayoutWalletOtpPayload,
     options?: RequestOptions
-  ): Promise<{ success: boolean; defaultWalletId: string }> {
-    return await this.put<{ success: boolean; defaultWalletId: string }>(
-      `/payout-wallets/${walletId}/default`,
-      undefined,
-      options
-    );
+  ): Promise<PayoutWalletDto> {
+    const body = {
+      tenant_id: payload.tenantId,
+      tenant_user_id: payload.tenantUserId,
+      user_wallet_id: payload.userWalletId,
+      otp_code: payload.otpCode
+    };
+    const raw = await this.post<any>('/payout-wallets/verify-otp', body, options);
+    return mapPayoutWallet(raw?.wallet ?? raw, payload.tenantUserId);
   }
 
   /**
@@ -122,32 +119,24 @@ export class WalletService extends BaseService {
     tenantUserId: string = '10000000-0000-0000-0000-000000000001',
     options?: RequestOptions
   ): Promise<WithdrawalRecordDto[]> {
-    try {
-      let raw = await this.get<any>(`/withdrawals/${tenantId}/${tenantUserId}`, options);
-      if (raw && typeof raw === 'object' && 'data' in raw && Array.isArray(raw.data)) {
-        raw = raw.data;
-      }
-      if (!Array.isArray(raw)) {
-        return [];
-      }
-      return raw.map((item) => ({
-        id: item.id,
-        tenantId: item.tenant_id || item.tenantId || tenantId,
-        userId: item.tenant_user_id || item.userId || tenantUserId,
-        payoutWalletId: item.user_wallet_id || item.payoutWalletId,
-        payoutAddress: item.wallet_address || item.payoutAddress,
-        amount: Number(item.amount || 0),
-        fee: Number(item.fee || 0.2),
-        netAmount: Number(item.receive_amount ?? item.netAmount ?? Number(item.amount || 0) - 0.2),
-        currency: item.currency || 'USD',
-        status: item.status as any,
-        txHash: item.tx_hash || item.txHash,
-        createdAt: item.requested_at || item.created_at || item.createdAt,
-        updatedAt: item.updated_at || item.updatedAt
-      }));
-    } catch {
-      return [];
-    }
+    const raw = await this.get<any>(`/withdrawals/${tenantId}/${tenantUserId}`, options);
+    return toArray(raw, 'withdrawals').map((item) => ({
+      id: item.id,
+      tenantId: item.tenant_id || item.tenantId || tenantId,
+      userId: item.tenant_user_id || item.userId || tenantUserId,
+      payoutWalletId: item.user_wallet_id || item.payoutWalletId,
+      payoutAddress: item.wallet_address || item.payoutAddress,
+      amount: Number(item.amount || 0),
+      fee: Number(item.fee || 0.2),
+      netAmount: Number(item.receive_amount ?? item.netAmount ?? Number(item.amount || 0) - 0.2),
+      currency: item.currency || 'USD',
+      status: item.status,
+      txHash: item.tx_hash || item.txHash,
+      confirmedBlock: item.confirmed_block ?? item.confirmedBlock ?? undefined,
+      failureReason: item.failure_reason || item.failureReason || undefined,
+      createdAt: item.requested_at || item.created_at || item.createdAt,
+      updatedAt: item.updated_at || item.updatedAt
+    }));
   }
 
   /**
@@ -158,13 +147,13 @@ export class WalletService extends BaseService {
     payload: CreateWithdrawalPayload,
     options?: RequestOptions
   ): Promise<CreateWithdrawalResponseDto> {
+    if (!payload.idempotencyKey) throw new Error('idempotencyKey is required');
     const body = {
       tenant_id: payload.tenantId || ACTIVE_TENANT.id,
       tenant_user_id: payload.tenantUserId || '10000000-0000-0000-0000-000000000001',
       user_wallet_id: payload.userWalletId || payload.payoutWalletId,
       amount: String(payload.amount),
-      idempotency_key:
-        payload.idempotencyKey || `wd-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      idempotency_key: payload.idempotencyKey,
       wallet_address: payload.walletAddress || ''
     };
     const res = await this.post<any>('/withdrawals/request', body, options);

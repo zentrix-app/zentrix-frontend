@@ -4,7 +4,9 @@ import { ACTIVE_TENANT } from '@/config/tenant';
 export type ShellReferral =
   | { kind: 'own'; code: string; audience: 'f1' | 'f2' }
   | { kind: 'linked'; code: string; since: string }
-  | { kind: 'unlinked' };
+  | { kind: 'unlinked' }
+  // Real code/status not known yet: render nothing rather than a placeholder code
+  | { kind: 'none' };
 
 export interface ShellPersona {
   name: string;

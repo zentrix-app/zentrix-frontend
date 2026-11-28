@@ -105,7 +105,8 @@
       "cancel": "Cancel",
       "save": "Save {rate} deal",
       "saveNoRate": "Save deal",
-      "saved": "R1 deal of {rate} saved for {name}"
+      "saved": "R1 deal of {rate} saved for {name}",
+      "saveFailed": "Couldn’t save the R1 deal. The previous rate still applies."
     },
     "history": {
       "title": "R1 history",
@@ -190,7 +191,8 @@
         "cancel": "Cancel",
         "save": "Save {rate} share",
         "saveNoRate": "Save share",
-        "saved": "{rate} share saved for all {count} traders"
+        "saved": "{rate} share saved for all {count} traders",
+        "saveFailed": "Couldn’t save the R2 share. The previous rate still applies."
       },
       "history": {
         "title": "R2 history"

@@ -1,14 +1,32 @@
-import { BaseService, type RequestOptions } from '@/lib/services/base.service';
-import type {
-  TradeView,
-  TradeDetail,
-  BranchTradeDetail,
-  OwnTradeDetail,
-  TradeRecipient
+import { ApiError, BaseService, type RequestOptions } from '@/lib/services/base.service';
+import {
+  TradeFetchStatus,
+  type TradeFetchResult,
+  type TradeView,
+  type TradeViewer,
+  type TradeDetail,
+  type BranchTradeDetail,
+  type OwnTradeDetail,
+  type TradeRecipient
 } from './types';
 import type { ViewPersona } from '@/lib/view-persona';
-import { SHELL_PERSONAS } from '@/components/layout/portal-shell-mock';
 import { ACTIVE_TENANT } from '@/config/tenant';
+
+const HTTP_UNAUTHORIZED = 401;
+const NOT_FOUND_STATUSES = new Set([403, 404]);
+
+function toFetchFailure(err: unknown): TradeFetchResult {
+  const statusCode = err instanceof ApiError ? err.statusCode : undefined;
+  if (statusCode === HTTP_UNAUTHORIZED) return { status: TradeFetchStatus.UNAUTHORIZED };
+  // Out-of-scope trades (403) are indistinguishable from missing ones for the viewer
+  if (statusCode && NOT_FOUND_STATUSES.has(statusCode)) {
+    return { status: TradeFetchStatus.NOT_FOUND };
+  }
+  return {
+    status: TradeFetchStatus.ERROR,
+    message: err instanceof Error ? err.message : 'Failed to load trade'
+  };
+}
 
 export class TradesService extends BaseService {
   constructor() {
@@ -17,20 +35,24 @@ export class TradesService extends BaseService {
 
   async getTrade(
     ticket: string,
+    viewer: TradeViewer | null,
     persona: ViewPersona = 'f0',
     options?: RequestOptions
-  ): Promise<TradeView | null> {
-    const shell = SHELL_PERSONAS[persona];
-    const path = shell
-      ? `/trades/${shell.tenantId}/${shell.tenantUserId}/${ticket}`
-      : `/trades/${ticket}`;
+  ): Promise<TradeFetchResult> {
+    if (!viewer) return { status: TradeFetchStatus.UNAUTHORIZED };
+    const safeTicket = encodeURIComponent(ticket);
+    // Without tenant claims (e.g. admin tokens) the backend resolves scope from the token
+    const path =
+      viewer.tenantId && viewer.tenantUserId
+        ? `/trades/${viewer.tenantId}/${viewer.tenantUserId}/${safeTicket}`
+        : `/trades/${safeTicket}`;
 
     try {
       const data = await this.get<any>(path, options);
-      if (!data) return null;
-      return this.transformTradeResponse(data, persona);
-    } catch {
-      return null;
+      if (!data) return { status: TradeFetchStatus.NOT_FOUND };
+      return { status: TradeFetchStatus.OK, trade: this.transformTradeResponse(data, persona) };
+    } catch (err) {
+      return toFetchFailure(err);
     }
   }
 

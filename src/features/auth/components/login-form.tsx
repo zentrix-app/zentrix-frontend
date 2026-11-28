@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { ROUTES } from '@/config/routes';
 import { useAppForm } from '@/components/ui/tanstack-form';
 import { useAppAuth } from '@/lib/auth';
+import { TOTP_CODE_LENGTH } from '@/lib/auth/constants';
 import { useAuthRedirect } from '../hooks';
 import { loginSchema } from '../schema';
 import { startSSOLogin } from '../services/sso.service';
@@ -31,13 +32,14 @@ export function LoginForm() {
   const form = useAppForm({
     defaultValues: {
       email: '',
-      password: ''
+      password: '',
+      totpCode: ''
     },
     onSubmit: async ({ value }) => {
       if (loading) return;
       setLoading(true);
       try {
-        await login({ email: value.email, password: value.password });
+        await login({ email: value.email, password: value.password, totpCode: value.totpCode });
       } finally {
         setLoading(false);
       }
@@ -144,6 +146,39 @@ export function LoginForm() {
                 disabled={loading}
                 value={field.state.value}
                 onChange={(e) => field.handleChange(e.target.value)}
+                onBlur={field.handleBlur}
+              />
+              {field.state.meta.errors?.[0] && (
+                <p className='text-xs text-destructive mt-1.5'>{field.state.meta.errors[0]}</p>
+              )}
+            </div>
+          )}
+        </form.AppField>
+
+        <form.AppField
+          name='totpCode'
+          validators={{
+            onChange: ({ value }) =>
+              loginSchema.shape.totpCode.safeParse(value).success ? undefined : t('totpInvalid')
+          }}
+        >
+          {(field) => (
+            <div className='space-y-2'>
+              <Label htmlFor='totpCode'>{t('totpLabel')}</Label>
+              <Input
+                id='totpCode'
+                type='text'
+                inputMode='numeric'
+                autoComplete='one-time-code'
+                pattern={`\\d{${TOTP_CODE_LENGTH}}`}
+                maxLength={TOTP_CODE_LENGTH}
+                placeholder={t('totpPlaceholder')}
+                required
+                disabled={loading}
+                value={field.state.value}
+                onChange={(e) =>
+                  field.handleChange(e.target.value.replace(/\D/g, '').slice(0, TOTP_CODE_LENGTH))
+                }
                 onBlur={field.handleBlur}
               />
               {field.state.meta.errors?.[0] && (

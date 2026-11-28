@@ -53,7 +53,8 @@ export function AccountCard({ persona, roleLabel, exchange }: AccountCardProps) 
     }
   }
 
-  let referralRow: ReactNode;
+  // Stays empty for kind 'none' (code or link status not known)
+  let referralRow: ReactNode = null;
   if (referral.kind === 'own') {
     referralRow = (
       <ZKv
@@ -83,7 +84,7 @@ export function AccountCard({ persona, roleLabel, exchange }: AccountCardProps) 
         }
       />
     );
-  } else {
+  } else if (referral.kind === 'unlinked') {
     referralRow = (
       <ZKv
         label={t('agent')}

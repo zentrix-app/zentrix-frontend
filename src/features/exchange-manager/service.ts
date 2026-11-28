@@ -1,6 +1,7 @@
 import { BaseService, type RequestOptions } from '@/lib/services/base.service';
 import { ACTIVE_TENANT } from '@/config/tenant';
 import { EXCHANGES_CARDS } from './constants';
+import { isInPeriod } from './period';
 import type {
   BrokerSummary,
   BrokersResponse,
@@ -16,6 +17,28 @@ import type {
   UserTreeEdge,
   UserTreeNode
 } from './types';
+
+// Raw wallet-svc payloads (decimals arrive as JSON strings)
+interface OverviewMetricsBody {
+  metrics?: { totalVolume?: string | number };
+  commission?: {
+    total?: string | number;
+    points?: { date: string; value: string | number }[];
+  };
+}
+
+interface TradeListItemBody {
+  ticket: string;
+  lots: string | number;
+  rebateUsd: string | number;
+  closeTime: string;
+  tradingAccountNumber?: string;
+}
+
+function toNumber(value: unknown): number {
+  const num = Number(value);
+  return Number.isFinite(num) ? num : 0;
+}
 
 export class BrokerService extends BaseService {
   constructor() {
@@ -117,9 +140,10 @@ export class BrokerService extends BaseService {
       if (brokerSlug) params.set('brokerSlug', brokerSlug);
       if (parentId) params.set('parentId', parentId);
 
-      const raw = await this.get<{ nodes: UserTreeNode[]; edges: UserTreeEdge[] }>(
-        `/users/tree?${params.toString()}`
-      );
+      const raw = await this.get<{
+        nodes: UserTreeNode[];
+        edges: UserTreeEdge[];
+      }>(`/users/tree?${params.toString()}`);
 
       const nodes: TreeNode[] = raw.nodes.map((n) => {
         const edge = raw.edges.find((e) => e.target === n.id);
@@ -147,140 +171,95 @@ export class BrokerService extends BaseService {
     }
   }
 
-  /**
-   * Fetch metrics (stats + chart) for a specific node or full tree.
-   */
+  // wallet-svc has no period/broker filter: fixed backend windows, volume in lots
   async getMetrics(
-    brokerSlug: string | null,
-    nodeId: string | undefined,
-    period: Period,
-    options?: RequestOptions,
-    tenantId: string = ACTIVE_TENANT.id,
-    tenantUserId: string = '10000000-0000-0000-0000-000000000001'
+    _brokerSlug: string | null,
+    _nodeId: string | undefined,
+    _period: Period,
+    options: RequestOptions | undefined,
+    tenantId: string,
+    tenantUserId: string
   ): Promise<MetricsResponse> {
-    try {
-      const body = await this.get<any>(
-        `/api/wallet/analytics/overview/${tenantId}/${tenantUserId}`,
-        options
-      );
-      const metrics = body?.data?.metrics || body?.metrics;
-      const comm = body?.data?.commission || body?.commission;
-      if (metrics) {
-        const stats = {
-          volume: Number(metrics.totalVolume) || 0,
-          rebate: Number(comm?.total) || 0,
-          label: 'Total Volume & Commission'
-        };
-        const chart = Array.isArray(comm?.points)
-          ? comm.points.map((p: any) => ({
-              name: p.date,
-              volume: Number(p.value) * 10,
-              profit: Number(p.value)
-            }))
-          : [];
-        return { stats, chart };
-      }
-    } catch {
-      // Non-fatal fallback
-    }
-
-    try {
-      const params = new URLSearchParams({ period });
-      if (brokerSlug) params.set('brokerSlug', brokerSlug);
-      if (nodeId) params.set('nodeId', nodeId);
-      return await this.get<MetricsResponse>(`/users/metrics?${params}`, options);
-    } catch {
-      return {
-        stats: { volume: 0, rebate: 0, label: 'No Data' },
-        chart: []
-      };
-    }
+    const body = await this.get<OverviewMetricsBody>(
+      `/api/wallet/analytics/overview/${tenantId}/${tenantUserId}`,
+      options
+    );
+    const comm = body?.commission;
+    return {
+      stats: {
+        volume: toNumber(body?.metrics?.totalVolume),
+        rebate: toNumber(comm?.total),
+        label: 'Total Volume & Commission'
+      },
+      chart: (comm?.points ?? []).map((p) => ({
+        name: p.date,
+        profit: toNumber(p.value)
+      }))
+    };
   }
 
-  /**
-   * Fetch rebate transactions list + chart data with search & pagination.
-   */
+  // wallet-svc only paginates, so the period filter is applied to closeTime client-side
   async getTransactions(
-    brokerSlug: string | null,
+    _brokerSlug: string | null,
     nodeId: string | undefined,
     period: Period,
-    search?: string,
-    page: number = 1,
-    limit: number = 20,
-    options?: RequestOptions,
-    tenantId: string = ACTIVE_TENANT.id,
-    tenantUserId: string = '10000000-0000-0000-0000-000000000001'
+    search: string | undefined,
+    page: number,
+    limit: number,
+    options: RequestOptions | undefined,
+    tenantId: string,
+    tenantUserId: string,
+    now: Date = new Date()
   ): Promise<TransactionsResponse> {
-    try {
-      const body = await this.get<any>(`/api/wallet/trades/${tenantId}/${tenantUserId}`, options);
-      const trades = body?.data ?? body;
-      if (Array.isArray(trades) && trades.length > 0) {
-        let transactions: Transaction[] = trades.map((t: any) => {
-          const closeDate = t.closeTime ? new Date(t.closeTime) : new Date();
-          const rebate = Number(t.rebateUsd) || 0;
-          const lots = Number(t.lots) || 0;
-          return {
-            id: `TX-${t.ticket}`,
-            userId: t.tradingAccountNumber || 'MT5',
-            userLabel: t.tradingAccountNumber ? `Trader (${t.tradingAccountNumber})` : 'Trader F2',
-            volume: lots * 1000,
-            rebate: rebate,
-            createdAt: closeDate.toISOString().slice(0, 10),
-            quarter: `Q${Math.floor(closeDate.getMonth() / 3) + 1}`,
-            month: closeDate.toLocaleString('en-US', { month: 'short' }),
-            year: closeDate.getFullYear()
-          };
-        });
+    const safePage = Math.max(1, page);
+    const trades = await this.get<TradeListItemBody[]>(
+      `/api/wallet/trades/${tenantId}/${tenantUserId}`,
+      { limit, offset: (safePage - 1) * limit },
+      options
+    );
 
-        if (nodeId) {
-          transactions = transactions.filter(
-            (tx) =>
-              tx.userId === nodeId || tx.userLabel.toLowerCase().includes(nodeId.toLowerCase())
-          );
-        }
-        if (search && search.trim()) {
-          const q = search.trim().toLowerCase();
-          transactions = transactions.filter(
-            (tx) => tx.id.toLowerCase().includes(q) || tx.userLabel.toLowerCase().includes(q)
-          );
-        }
-
-        // Build dynamic chart points from real trade history
-        const dayMap = new Map<string, { volume: number; profit: number }>();
-        for (const tx of transactions) {
-          const dateStr = tx.createdAt;
-          const existing = dayMap.get(dateStr) || { volume: 0, profit: 0 };
-          existing.volume += tx.volume;
-          existing.profit += tx.rebate;
-          dayMap.set(dateStr, existing);
-        }
-
-        const chart = Array.from(dayMap.entries()).map(([name, val]) => ({
-          name,
-          volume: val.volume,
-          profit: val.profit
-        }));
-
-        return { transactions, chart };
-      }
-    } catch {
-      // Non-fatal fallback
-    }
-
-    try {
-      const params = new URLSearchParams({
-        period,
-        page: page.toString(),
-        limit: limit.toString()
+    let transactions: Transaction[] = (Array.isArray(trades) ? trades : [])
+      .filter((t) => isInPeriod(new Date(t.closeTime), period, now))
+      .map((t) => {
+        const closeDate = new Date(t.closeTime);
+        return {
+          id: `TX-${t.ticket}`,
+          userId: t.tradingAccountNumber || '',
+          userLabel: t.tradingAccountNumber ? `Trader (${t.tradingAccountNumber})` : 'Trader',
+          volume: toNumber(t.lots),
+          rebate: toNumber(t.rebateUsd),
+          createdAt: closeDate.toISOString().slice(0, 10),
+          quarter: `Q${Math.floor(closeDate.getMonth() / 3) + 1}`,
+          month: closeDate.toLocaleString('en-US', { month: 'short' }),
+          year: closeDate.getFullYear()
+        };
       });
-      if (brokerSlug) params.set('brokerSlug', brokerSlug);
-      if (nodeId) params.set('nodeId', nodeId);
-      if (search) params.set('search', search);
 
-      return await this.get<TransactionsResponse>(`/rebates?${params.toString()}`, options);
-    } catch {
-      return { transactions: [], chart: [] };
+    if (nodeId) {
+      transactions = transactions.filter(
+        (tx) => tx.userId === nodeId || tx.userLabel.toLowerCase().includes(nodeId.toLowerCase())
+      );
     }
+    if (search && search.trim()) {
+      const q = search.trim().toLowerCase();
+      transactions = transactions.filter(
+        (tx) => tx.id.toLowerCase().includes(q) || tx.userLabel.toLowerCase().includes(q)
+      );
+    }
+
+    const dayMap = new Map<string, { volume: number; profit: number }>();
+    for (const tx of transactions) {
+      const existing = dayMap.get(tx.createdAt) || { volume: 0, profit: 0 };
+      existing.volume += tx.volume;
+      existing.profit += tx.rebate;
+      dayMap.set(tx.createdAt, existing);
+    }
+    const chart = Array.from(dayMap.entries()).map(([name, val]) => ({
+      name,
+      ...val
+    }));
+
+    return { transactions, chart };
   }
 }
 

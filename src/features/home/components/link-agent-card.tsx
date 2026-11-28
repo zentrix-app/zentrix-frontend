@@ -2,6 +2,8 @@
 
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
 import { Icons } from '@/components/icons';
@@ -16,31 +18,31 @@ import {
 } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
 import { useAppForm } from '@/components/ui/tanstack-form';
-
-// UI-only lookup until the link API exists: master IB code vs a valid F1 code
-const MASTER_CODES = new Set(['MINH888']);
-const AGENT_CODES = new Set(['LAN2025']);
-
-type LinkError = 'empty' | 'master' | 'notFound';
-
-const ERROR_KEY: Record<LinkError, string> = {
-  empty: 'errorEmpty',
-  master: 'errorMaster',
-  notFound: 'errorNotFound'
-};
+import { useAuthContext } from '@/lib/auth/auth-context';
+import { useLinkReferral } from '@/features/network/queries';
+import {
+  LINK_ERROR_KEY,
+  LinkReferralErrorEnum,
+  mapLinkReferralError,
+  normalizeReferralCode,
+  syncProfileAfterLink
+} from '../link-referral';
+import { homeKeys } from '../queries';
 
 const RULES = ['rule1', 'rule2', 'rule3'] as const;
 
-function validate(code: string): LinkError | null {
-  if (!code) return 'empty';
-  if (MASTER_CODES.has(code)) return 'master';
-  if (!AGENT_CODES.has(code)) return 'notFound';
-  return null;
+interface LinkAgentCardProps {
+  tenantId?: string;
+  tenantUserId?: string;
 }
 
-export function LinkAgentCard() {
+export function LinkAgentCard({ tenantId, tenantUserId }: LinkAgentCardProps) {
   const t = useTranslations('home.link');
-  const [error, setError] = React.useState<LinkError | null>(null);
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  const { refreshUser } = useAuthContext();
+  const linkReferral = useLinkReferral();
+  const [error, setError] = React.useState<LinkReferralErrorEnum | null>(null);
   const inputId = React.useId();
   const hintId = `${inputId}-hint`;
   const errorId = `${inputId}-error`;
@@ -50,12 +52,24 @@ export function LinkAgentCard() {
       referralCode: ''
     },
     onSubmit: async ({ value }) => {
-      const code = value.referralCode.trim().toUpperCase();
-      const nextError = validate(code);
-      setError(nextError);
-      if (nextError) return;
+      const code = normalizeReferralCode(value.referralCode);
+      if (!code) return setError(LinkReferralErrorEnum.EMPTY);
+      if (!tenantId || !tenantUserId) return setError(LinkReferralErrorEnum.GENERIC);
+      setError(null);
+      try {
+        await linkReferral.mutateAsync({
+          tenantId,
+          tenantUserId,
+          referralCode: code
+        });
+      } catch (err) {
+        setError(mapLinkReferralError(err));
+        return;
+      }
       toast.success(t('success', { code }), { description: t('successDesc') });
       form.reset();
+      void queryClient.invalidateQueries({ queryKey: homeKeys.all });
+      await syncProfileAfterLink({ refreshUser, refreshRoute: () => router.refresh() });
     }
   });
 
@@ -109,14 +123,21 @@ export function LinkAgentCard() {
                 />
               )}
             </form.AppField>
-            <ZButton type='submit' variant='primary' size='lg' className='px-6'>
+            <ZButton
+              type='submit'
+              variant='primary'
+              size='lg'
+              className='px-6'
+              disabled={linkReferral.isPending}
+              aria-busy={linkReferral.isPending || undefined}
+            >
               <Icons.zLink size={16} />
               {t('submit')}
             </ZButton>
           </div>
           {error && (
             <div id={errorId} role='alert' className='text-z-down-text mt-2 text-[12px]'>
-              {t(ERROR_KEY[error])}
+              {t(LINK_ERROR_KEY[error])}
             </div>
           )}
           <div id={hintId} className='text-z-muted mt-2 text-[12px]'>

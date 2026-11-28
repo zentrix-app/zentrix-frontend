@@ -7,7 +7,15 @@ const FORWARDED_HEADERS = ['content-type', 'x-broker-slug', 'x-signature', 'x-ti
 
 let cachedDevAdminToken: { token: string; exp: number } | null = null;
 
+// Dev-only auto auth; NODE_ENV is inlined at build time so production bundles drop it
+export function isDevAutoAuthEnabled(): boolean {
+  if (process.env.NODE_ENV === 'production') return false;
+  return process.env.ENABLE_DEV_AUTO_AUTH === 'true';
+}
+
+// Local admin without TOTP: only works where auth-svc allows a missing admin TOTP secret
 async function getDevAdminToken(): Promise<string | null> {
+  if (!isDevAutoAuthEnabled()) return null;
   const now = Math.floor(Date.now() / 1000);
   if (cachedDevAdminToken && cachedDevAdminToken.exp > now + 60) {
     return cachedDevAdminToken.token;
@@ -104,11 +112,7 @@ export function createProxyHandler(config: ServiceConfig): ProxyRouteHandler {
       req.cookies.get(AUTH_COOKIES.ACCESS_TOKEN)?.value ||
       req.headers.get('authorization')?.replace('Bearer ', '');
 
-    if (
-      !accessToken &&
-      process.env.NODE_ENV !== 'production' &&
-      process.env.ENABLE_DEV_AUTO_AUTH === 'true'
-    ) {
+    if (!accessToken && isDevAutoAuthEnabled()) {
       const devToken = await getDevAdminToken();
       if (devToken) accessToken = devToken;
     }

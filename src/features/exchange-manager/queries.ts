@@ -19,7 +19,8 @@ export const exchangeKeys = {
     brokerSlug: string | null,
     nodeId?: string,
     period: Period = 'day',
-    search: string = ''
+    search: string = '',
+    page: number = 1
   ) =>
     [
       ...exchangeKeys.all,
@@ -27,9 +28,12 @@ export const exchangeKeys = {
       brokerSlug ?? 'all',
       nodeId ?? 'root',
       period,
-      search
+      search,
+      page
     ] as const
 };
+
+export const EXCHANGE_TRANSACTIONS_PAGE_SIZE = 50;
 
 export function useBrokers() {
   return useQuery<BrokersResponse>({
@@ -62,10 +66,10 @@ export function useBrokerMetrics(
         nodeId,
         period,
         { signal },
-        effectiveTenantId,
-        effectiveUserId
+        effectiveTenantId!,
+        effectiveUserId!
       ),
-    enabled: !!brokerSlug && enabled
+    enabled: !!brokerSlug && enabled && !!effectiveTenantId && !!effectiveUserId
   });
 }
 
@@ -96,6 +100,7 @@ export function useBrokerTransactions(
   nodeId?: string,
   period: Period = 'day',
   search: string = '',
+  page: number = 1,
   enabled: boolean = true,
   tenantId?: string,
   tenantUserId?: string
@@ -106,7 +111,7 @@ export function useBrokerTransactions(
 
   return useQuery<TransactionsResponse>({
     queryKey: [
-      ...exchangeKeys.transactions(brokerSlug, nodeId, period, search),
+      ...exchangeKeys.transactions(brokerSlug, nodeId, period, search, page),
       effectiveTenantId ?? 'default',
       effectiveUserId ?? 'me'
     ],
@@ -116,12 +121,12 @@ export function useBrokerTransactions(
         nodeId,
         period,
         search,
-        1,
-        20,
+        page,
+        EXCHANGE_TRANSACTIONS_PAGE_SIZE,
         { signal },
-        effectiveTenantId,
-        effectiveUserId
+        effectiveTenantId!,
+        effectiveUserId!
       ),
-    enabled: !!brokerSlug && enabled
+    enabled: !!brokerSlug && enabled && !!effectiveTenantId && !!effectiveUserId
   });
 }

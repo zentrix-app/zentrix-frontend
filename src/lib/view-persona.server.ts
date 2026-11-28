@@ -2,7 +2,15 @@ import { cookies } from 'next/headers';
 import { AUTH_COOKIES } from '@/lib/auth/constants';
 import { decodeTokenClaims, isTokenExpired, tierFromClaims } from '@/lib/auth/jwt';
 import { ViewPersona, PersonaTier } from './view-persona';
-import type { AuthUser } from '@/lib/auth/types';
+import { ReferralStatus, type AuthUser } from '@/lib/auth/types';
+
+const KNOWN_REFERRAL_STATUSES = new Set<string>([ReferralStatus.LINKED, ReferralStatus.UNLINKED]);
+
+function parseReferralStatus(value: unknown): ReferralStatus | undefined {
+  return typeof value === 'string' && KNOWN_REFERRAL_STATUSES.has(value)
+    ? (value as ReferralStatus)
+    : undefined;
+}
 
 export async function getServerAuthUser(): Promise<AuthUser | null> {
   let token: string | undefined;
@@ -36,8 +44,9 @@ export async function getServerAuthUser(): Promise<AuthUser | null> {
     status: 'active',
     tenantId: claims.tenant_id,
     tenantUserId: claims.tenant_user_id,
-    referralCode: stored.referralCode,
-    referralStatus: stored.referralStatus || 'unlinked'
+    referralCode: stored.referralCode || undefined,
+    // Undefined means unknown; never default to unlinked
+    referralStatus: parseReferralStatus(stored.referralStatus)
   };
 }
 
@@ -47,7 +56,7 @@ export async function getViewPersona(): Promise<ViewPersona> {
 
   if (user.tier === 'F0') return ViewPersona.F0;
   if (user.tier === 'F1') return ViewPersona.F1;
-  return user.referralStatus === 'unlinked' ? ViewPersona.F2_UNLINKED : ViewPersona.F2;
+  return user.referralStatus === ReferralStatus.UNLINKED ? ViewPersona.F2_UNLINKED : ViewPersona.F2;
 }
 
 export async function getServerUserTier(): Promise<PersonaTier> {

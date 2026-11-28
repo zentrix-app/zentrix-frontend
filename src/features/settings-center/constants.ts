@@ -5,6 +5,9 @@
 
 export const SETTINGS_CONSTANTS = {
   OTP_LENGTH: 6,
+  // Mirrors wallet-svc entity.OtpValidityDuration / OtpMaxFailedAttempts
+  OTP_TTL_SECONDS: 15 * 60,
+  OTP_MAX_ATTEMPTS: 5,
   OTP_RESEND_COOLDOWN_SECONDS: 60,
   DEFAULT_PAGE_SIZE: 10,
   MAX_PAGE_SIZE: 50

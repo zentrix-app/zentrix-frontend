@@ -19,7 +19,7 @@
       "searchPlaceholder": "Tìm mã giao dịch, tên người thực hiện...",
       "colTxId": "Mã GD",
       "colTrader": "Người Thực Hiện",
-      "colVolume": "Volume",
+      "colVolume": "Volume (lot)",
       "colRebate": "Rebate",
       "colTime": "Thời Gian",
       "filterDay": "Hôm nay",
@@ -66,7 +66,8 @@
       "defaultF2": "Cá nhân F2",
       "agentF1": "Đại lý F1-{id}",
       "traderF2": "Trader F2-{id}",
-      "saveBtn": "Lưu"
+      "saveBtn": "Lưu",
+      "volumeUnit": "lot"
     },
     "referralCard": {
       "title": "Mã Giới Thiệu Của Bạn",

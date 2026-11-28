@@ -43,9 +43,10 @@ export interface RegisterRequestPayload {
 export interface LoginRequestPayload {
   email: string;
   password: string;
+  totpCode: string;
 }
 
-// `data` of auth-svc POST /auth/login and /auth/token/refresh.
+// `data` of auth-svc POST /auth/admin/login (also carries admin_id, role) and /auth/token/refresh.
 export interface AuthTokenBackendResponse {
   status: boolean;
   access_token: string;
@@ -94,7 +95,7 @@ export function mapBackendUserToAuthUser(
     tenantId,
     tenantUserId,
     referralCode: referralCode || undefined,
-    referralStatus: referralStatus || 'unlinked',
+    referralStatus,
     createdAt: rawUser?.created_at
   };
 }

@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOMServer from 'react-dom/server';
 import { describe, expect, it, mock } from 'bun:test';
 import { LoginForm } from '@/features/auth/components/login-form';
+import { loginSchema } from '@/features/auth/schema';
 import { RegisterForm } from '@/features/auth/components/register-form';
 import { LoginFormSkeleton } from '@/features/auth/components/login-form-skeleton';
 import { RegisterFormSkeleton } from '@/features/auth/components/register-form-skeleton';
@@ -39,6 +40,8 @@ mock.module('next-intl', () => ({
         emailLabel: 'Email',
         emailPlaceholder: 'name@example.com',
         passwordLabel: 'Mật Khẩu',
+        totpLabel: 'Mã xác thực',
+        totpPlaceholder: 'Mã 6 chữ số',
         submit: 'Đăng Nhập',
         submitting: 'Đang đăng nhập...',
         noAccount: 'Chưa có tài khoản?',
@@ -93,6 +96,23 @@ describe('Auth UI Components & Pages', () => {
       expect(html).toContain('type="email"');
       expect(html).toContain('type="password"');
       expect(html).toContain('/auth/sign-up');
+    });
+
+    it('renders a required 6-digit TOTP input', () => {
+      const html = renderWithAuth(<LoginForm />);
+      expect(html).toContain('Mã xác thực');
+      expect(html).toContain('id="totpCode"');
+      expect(html).toContain('autoComplete="one-time-code"');
+      expect(html).toContain('maxLength="6"');
+      expect(html).toContain('inputMode="numeric"');
+    });
+
+    it('loginSchema requires exactly six digits for the TOTP code', () => {
+      const base = { email: 'admin@zentrix.io', password: 'pw' };
+      expect(loginSchema.safeParse({ ...base, totpCode: '123456' }).success).toBe(true);
+      for (const totpCode of ['', '12345', '1234567', '12a456']) {
+        expect(loginSchema.safeParse({ ...base, totpCode }).success).toBe(false);
+      }
     });
   });
 

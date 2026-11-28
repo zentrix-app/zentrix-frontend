@@ -8,14 +8,11 @@ export class NotificationService extends BaseService {
     super('/api/notifications');
   }
 
+  // Errors propagate so callers keep their current state instead of showing stand-in data
   async getNotifications(options?: RequestOptions): Promise<NotificationsResponse> {
-    try {
-      const res = await this.get<NotificationsResponse>('', options);
-      if (res && Array.isArray(res.notifications)) {
-        return res;
-      }
-    } catch {
-      // Non-fatal fallback
+    const res = await this.get<NotificationsResponse>('', options);
+    if (res && Array.isArray(res.notifications)) {
+      return res;
     }
     return { notifications: [], total: 0, unreadCount: 0 };
   }

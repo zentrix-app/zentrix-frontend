@@ -6,7 +6,6 @@ import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { ZIconTile, type ZTone } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
-import { MOCK_NOW } from '../mock';
 import type { Notification, NotificationKind } from '../types';
 
 const KIND_STYLE: Record<NotificationKind, { tone: ZTone; icon: keyof typeof Icons }> = {
@@ -23,11 +22,11 @@ const dayFormat = new Intl.DateTimeFormat('vi-VN', {
   timeZone: 'Asia/Ho_Chi_Minh'
 });
 
-// Relative to the mock clock so SSR and hydration agree
+// Rows render client-side only (store starts empty), so the live clock is safe
 export function useRelativeTime(): (iso: string) => string {
   const t = useTranslations('notificationsCenter.time');
   return (iso) => {
-    const minutes = Math.floor((MOCK_NOW - Date.parse(iso)) / 60_000);
+    const minutes = Math.floor((Date.now() - Date.parse(iso)) / 60_000);
     if (minutes < 1) return t('justNow');
     if (minutes < 60) return t('minutes', { n: minutes });
     if (minutes < 24 * 60) return t('hours', { n: Math.floor(minutes / 60) });

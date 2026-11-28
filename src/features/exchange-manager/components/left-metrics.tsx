@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { Card } from '@/components/ui/card';
 import { cn, formatCurrency } from '@/lib/utils';
+import { formatAmount } from '@/lib/format-number';
 import { useBrokerMetrics, useBrokerTree } from '../queries';
 import { NODE_USER_INFO } from '../mock-users';
 
@@ -179,7 +180,8 @@ export const LeftMetrics = memo(function LeftMetrics({
               {t('volumeSub')}
             </span>
             <h3 className='text-xl sm:text-2xl font-black font-mono text-foreground mt-2 tracking-tight'>
-              {formatCurrency(stats?.volume)}
+              {formatAmount(stats?.volume)}{' '}
+              <span className='text-xs font-bold text-muted-foreground'>{t('volumeUnit')}</span>
             </h3>
           </div>
 

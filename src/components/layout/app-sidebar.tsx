@@ -25,6 +25,7 @@ import { useAppAuth } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 import { type PersonaTier, type ViewPersona } from '@/lib/view-persona';
 import { SHELL_PERSONAS, type ShellReferral } from './portal-shell-mock';
+import { resolveReferral } from './resolve-referral';
 
 const navLinkClass =
   'flex h-10 items-center gap-3 rounded-xl px-3 font-medium text-z-text2 hover:bg-z-hover hover:text-z-fg';
@@ -58,35 +59,13 @@ export default function AppSidebar({ persona }: AppSidebarProps) {
   const email = user?.email || me.email;
   const initials = user?.name ? getInitials(user.name) : me.initials;
 
-  const referral: ShellReferral = React.useMemo(() => {
-    if (user) {
-      if (user.tier === 'F0') {
-        return { kind: 'own', code: user.referralCode || 'MINH888', audience: 'f1' };
-      }
-      if (user.tier === 'F1') {
-        return { kind: 'own', code: user.referralCode || 'LAN2025', audience: 'f2' };
-      }
-      if (user.referralCode && user.referralStatus === 'linked') {
-        return {
-          kind: 'linked',
-          code: user.referralCode,
-          since: user.createdAt?.slice(0, 10) || 'Active'
-        };
-      }
-      return { kind: 'unlinked' };
-    }
-    return me.referral;
-  }, [user, me.referral]);
+  const referral: ShellReferral = React.useMemo(() => resolveReferral(user), [user]);
 
   const unreadCount = useNotificationStore(
     (s) => s.notifications.filter((n) => n.status === 'unread').length
   );
   useNotificationsQuery(persona);
-  const seedPersona = useNotificationStore((s) => s.seedPersona);
   const badgeRef = usePop<HTMLSpanElement>(unreadCount);
-  React.useEffect(() => {
-    seedPersona(persona);
-  }, [persona, seedPersona]);
 
   const groups = allGroups
     .map((group) => ({

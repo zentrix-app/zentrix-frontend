@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 
 import type { RunningWithdrawal as RunningWithdrawalData, WithdrawalStep } from '../types';
 import { bscTxUrl, truncateHex } from '../format';
+import { REQUIRED_BLOCK_CONFIRMATIONS } from '../constants';
 
 interface RunningWithdrawalProps {
   withdrawal: RunningWithdrawalData;
@@ -34,12 +35,18 @@ function StepMarker({ state }: { state: WithdrawalStep['state'] }) {
 
 export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
   const t = useTranslations('walletCenter.running');
-  const { confirmations } = withdrawal;
+  const { confirmations, underReview } = withdrawal;
 
-  function renderHint(step: WithdrawalStep) {
-    if (step.key === 'confirming') {
+  function renderConfirmingHint() {
+    if (underReview) return t('reviewHint');
+    if (confirmations) {
       return t('blocks', { done: confirmations.done, required: confirmations.required });
     }
+    return t('blocksRequired', { required: REQUIRED_BLOCK_CONFIRMATIONS });
+  }
+
+  function renderHint(step: WithdrawalStep) {
+    if (step.key === 'confirming') return renderConfirmingHint();
     if (step.key === 'completed') {
       return t('completedHint');
     }
@@ -66,8 +73,8 @@ export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
       <div className='mb-4 flex flex-wrap items-center justify-between gap-3'>
         <span className='flex items-center gap-2.5'>
           <span className={cn(zText.mono, 'font-bold')}>{withdrawal.code}</span>
-          <ZPill tone='info' dot>
-            {t('status')}
+          <ZPill tone={underReview ? 'warn' : 'info'} dot>
+            {underReview ? t('statusReview') : t('status')}
           </ZPill>
         </span>
         <span className='num font-bold'>

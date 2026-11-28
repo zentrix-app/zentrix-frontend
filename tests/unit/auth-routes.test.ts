@@ -59,11 +59,18 @@ function tokenResponse(access: string, refresh: string, status = 200) {
   );
 }
 
-function loginRequest(email: string, password: string) {
+function loginRequest(email: string, password: string, totpCode = '123456') {
   return new NextRequest('http://localhost:3000/api/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password })
+    body: JSON.stringify({ email, password, totp_code: totpCode })
+  });
+}
+
+function upstreamError(status: number, message: string) {
+  return new Response(JSON.stringify({ status_code: status, message }), {
+    status,
+    headers: { 'Content-Type': 'application/json' }
   });
 }
 
@@ -206,7 +213,7 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
   });
 
   describe('POST /api/auth/[...path]', () => {
-    it('POST login (admin) reads flat tokens, skips /me and sets cookies from token expiry', async () => {
+    it('POST login posts email, password and totp_code to auth-svc /admin/login and skips /me', async () => {
       const calls: string[] = [];
       let capturedBody: Record<string, unknown> = {};
 
@@ -216,13 +223,17 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
         return tokenResponse(adminAccess, adminRefresh);
       });
 
-      const res = await POST(loginRequest(' Admin@Sim.Local ', 'pw'), {
+      const res = await POST(loginRequest(' Admin@Sim.Local ', 'pw', '012345'), {
         params: Promise.resolve({ path: ['login'] })
       });
       const body = await res.json();
 
-      expect(calls).toEqual([`${BACKEND_AUTH_BASE}/login`]);
-      expect(capturedBody).toEqual({ email: 'admin@sim.local', password: 'pw' });
+      expect(calls).toEqual([`${BACKEND_AUTH_BASE}/admin/login`]);
+      expect(capturedBody).toEqual({
+        email: 'admin@sim.local',
+        password: 'pw',
+        totp_code: '012345'
+      });
       expect(res.status).toBe(200);
       expect(body.success).toBe(true);
       expect(body.data.user).toMatchObject({
@@ -236,37 +247,22 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
       expect(res.cookies.get(REFRESH_COOKIE)?.maxAge).toBeGreaterThan(7 * 24 * 3600 - 10);
     });
 
-    it('POST login (user) loads name and email from auth-svc /me', async () => {
-      const calls: string[] = [];
-      setFetch(async (url: string | URL | Request, init?: RequestInit) => {
-        calls.push(url.toString());
-        if (url.toString().endsWith('/me')) {
-          expect(new Headers(init?.headers).get('authorization')).toBe(`Bearer ${userAccess}`);
-          return new Response(
-            JSON.stringify({ data: { id: 42, email: 'trader@zentrix.io', name: 'Trader' } }),
-            { status: 200, headers: { 'Content-Type': 'application/json' } }
-          );
-        }
-        return tokenResponse(userAccess, 'user_refresh');
-      });
+    it('POST login rejects a missing or malformed TOTP code without calling auth-svc', async () => {
+      const fetchMock = setFetch(async () => tokenResponse(adminAccess, adminRefresh));
 
-      const res = await POST(loginRequest('trader@zentrix.io', 'pw'), {
-        params: Promise.resolve({ path: ['login'] })
-      });
-      const body = await res.json();
-
-      expect(calls).toEqual([`${BACKEND_AUTH_BASE}/login`, `${BACKEND_AUTH_BASE}/me`]);
-      expect(body.data.user).toMatchObject({ id: '42', name: 'Trader', tier: 'F1' });
+      for (const code of ['', '12345', '1234567', 'abcdef']) {
+        const res = await POST(loginRequest('admin@sim.local', 'pw', code), {
+          params: Promise.resolve({ path: ['login'] })
+        });
+        const body = await res.json();
+        expect(res.status).toBe(400);
+        expect(body.error.code).toBe('INVALID_INPUT');
+      }
+      expect(fetchMock.mock.calls.length).toBe(0);
     });
 
-    it('POST login returns a generic message on upstream 401', async () => {
-      setFetch(
-        async () =>
-          new Response(JSON.stringify({ status_code: 401, message: 'User not found' }), {
-            status: 401,
-            headers: { 'Content-Type': 'application/json' }
-          })
-      );
+    it('POST login maps every upstream 401 to one generic invalid-credentials error', async () => {
+      setFetch(async () => upstreamError(401, 'User not found'));
 
       const res = await POST(loginRequest('bad@zentrix.io', 'wrong'), {
         params: Promise.resolve({ path: ['login'] })
@@ -274,9 +270,34 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
       const body = await res.json();
 
       expect(res.status).toBe(401);
-      expect(body.error.code).toBe('AUTH_FAILED');
-      expect(body.error.message).toBe('Email hoặc mật khẩu không đúng');
+      expect(body.error.code).toBe('INVALID_CREDENTIALS');
+      expect(body.error.message).toBe('Invalid credentials');
       expect(res.cookies.get(ACCESS_COOKIE)).toBeUndefined();
+    });
+
+    it('POST login maps 403 to account locked', async () => {
+      setFetch(async () => upstreamError(403, 'Account is locked'));
+
+      const res = await POST(loginRequest('admin@sim.local', 'pw'), {
+        params: Promise.resolve({ path: ['login'] })
+      });
+      const body = await res.json();
+
+      expect(res.status).toBe(403);
+      expect(body.error.code).toBe('ACCOUNT_LOCKED');
+    });
+
+    it('POST login hides the upstream message on 410 and other failures', async () => {
+      setFetch(async () => upstreamError(410, 'Password login is disabled'));
+
+      const res = await POST(loginRequest('admin@sim.local', 'pw'), {
+        params: Promise.resolve({ path: ['login'] })
+      });
+      const body = await res.json();
+
+      expect(res.status).toBe(410);
+      expect(body.error.code).toBe('AUTH_FAILED');
+      expect(body.error.message).toBe('Login failed');
     });
 
     it('POST login returns 502 when a 200 response carries no tokens', async () => {

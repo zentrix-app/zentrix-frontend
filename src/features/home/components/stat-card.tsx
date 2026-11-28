@@ -45,7 +45,7 @@ export function StatCard({ label, icon, value, unit, change, comparison, series 
               </div>
             )}
           </div>
-          {series && (
+          {series && series.length > 0 && (
             <div className='shrink-0'>
               <ZSparkline values={series} width={84} />
             </div>

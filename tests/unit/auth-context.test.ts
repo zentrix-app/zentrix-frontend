@@ -12,7 +12,8 @@ import {
   AppAuthHookResult,
   AuthUser,
   mapBackendUserToAuthUser,
-  normalizeTier
+  normalizeTier,
+  loginErrorKey
 } from '@/lib/auth';
 
 // Mock next/navigation
@@ -55,6 +56,8 @@ mock.module('next-intl', () => ({
     const map: Record<string, string> = {
       loginSuccess: 'Đăng nhập thành công!',
       loginFailed: 'Đăng nhập không thành công',
+      invalidCredentials: 'Thông tin đăng nhập không đúng',
+      accountLocked: 'Tài khoản đã bị khóa',
       authConnError: 'Lỗi kết nối máy chủ xác thực',
       registerSuccess: 'Đăng ký tài khoản thành công!',
       registerFailed: 'Đăng ký không thành công',
@@ -152,7 +155,8 @@ describe('Auth Context & Hooks', () => {
 
       const success = await auth.login({
         email: 'trader@zentrix.io',
-        password: 'password123'
+        password: 'password123',
+        totpCode: '123456'
       });
 
       expect(success).toBe(true);
@@ -189,7 +193,8 @@ describe('Auth Context & Hooks', () => {
 
         const success = await auth.login({
           email: 'trader@zentrix.io',
-          password: 'password123'
+          password: 'password123',
+          totpCode: '123456'
         });
 
         expect(success).toBe(true);
@@ -226,7 +231,8 @@ describe('Auth Context & Hooks', () => {
 
         const success = await auth.login({
           email: 'trader@zentrix.io',
-          password: 'password123'
+          password: 'password123',
+          totpCode: '123456'
         });
 
         expect(success).toBe(true);
@@ -237,14 +243,30 @@ describe('Auth Context & Hooks', () => {
       }
     });
 
-    it('login: handles failed login with error message and returns false', async () => {
+    it('login: sends the TOTP code as totp_code to the BFF', async () => {
+      const auth = extractContextMethods();
+      let sentBody: Record<string, unknown> = {};
+      globalThis.fetch = mock(async (_url: string | URL | Request, init?: RequestInit) => {
+        sentBody = JSON.parse(String(init?.body ?? '{}'));
+        return new Response(JSON.stringify({ success: true, data: { user: { id: 'a' } } }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }) as unknown as typeof fetch;
+
+      await auth.login({ email: 'admin@zentrix.io', password: 'pw', totpCode: '654321' });
+
+      expect(sentBody).toEqual({ email: 'admin@zentrix.io', password: 'pw', totp_code: '654321' });
+    });
+
+    it('login: shows one generic message for any credential failure, never the server text', async () => {
       const auth = extractContextMethods();
 
       mockFetch(async () => {
         return new Response(
           JSON.stringify({
             success: false,
-            error: { message: 'Sai mật khẩu tài khoản' }
+            error: { message: 'Sai mật khẩu tài khoản', code: 'INVALID_CREDENTIALS' }
           }),
           { status: 401, headers: { 'Content-Type': 'application/json' } }
         );
@@ -252,14 +274,38 @@ describe('Auth Context & Hooks', () => {
 
       const success = await auth.login({
         email: 'trader@zentrix.io',
-        password: 'wrongpassword'
+        password: 'wrongpassword',
+        totpCode: '123456'
       });
 
       expect(success).toBe(false);
-      expect(toasts.some((t) => t.type === 'error' && t.message === 'Sai mật khẩu tài khoản')).toBe(
-        true
-      );
+      expect(toasts).toContainEqual({ type: 'error', message: 'Thông tin đăng nhập không đúng' });
+      expect(toasts.some((t) => t.message === 'Sai mật khẩu tài khoản')).toBe(false);
       expect(pushedRoutes).not.toContain('/dashboard/overview');
+    });
+
+    it('refreshUser({ referral: true }) asks /me to reload the link status', async () => {
+      const auth = extractContextMethods();
+      const urls: string[] = [];
+      globalThis.fetch = mock(async (url: string | URL | Request) => {
+        urls.push(url.toString());
+        return new Response(JSON.stringify({ success: true, data: { user: { id: 'u' } } }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }) as unknown as typeof fetch;
+
+      await auth.refreshUser({ referral: true });
+      await auth.refreshUser();
+
+      expect(urls).toEqual(['/api/auth/me?refresh=referral', '/api/auth/me']);
+    });
+
+    it('loginErrorKey maps locked accounts and falls back to a generic error', () => {
+      expect(loginErrorKey('INVALID_CREDENTIALS')).toBe('invalidCredentials');
+      expect(loginErrorKey('ACCOUNT_LOCKED')).toBe('accountLocked');
+      expect(loginErrorKey('AUTH_FAILED')).toBe('loginFailed');
+      expect(loginErrorKey(undefined)).toBe('loginFailed');
     });
 
     it('login: handles network exception gracefully and returns false', async () => {
@@ -271,7 +317,8 @@ describe('Auth Context & Hooks', () => {
 
       const success = await auth.login({
         email: 'trader@zentrix.io',
-        password: 'password123'
+        password: 'password123',
+        totpCode: '123456'
       });
 
       expect(success).toBe(false);

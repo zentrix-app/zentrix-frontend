@@ -58,18 +58,19 @@ export interface WalletSummary {
   withdrawnTotal: number;
 }
 
+// Null change/delta fields mean the backend does not provide them yet
 export interface TreeStats {
   volumeLots: number;
-  volumeChangePct: number;
+  volumeChangePct: number | null;
   volumeSeries: number[];
   paidTotal: number;
   paidCurrency: string;
-  paidChangePct: number;
+  paidChangePct: number | null;
   paidSeries: number[];
   members: number;
   f1Count: number;
   f2Count: number;
-  membersDelta: number;
+  membersDelta: number | null;
   membersSeries: number[];
 }
 
@@ -128,9 +129,21 @@ export type ActivityItem =
       trader: string;
       time: ActivityTime;
     }
-  | { id: string; kind: 'linked'; trader: string; agent: string; time: ActivityTime }
+  | {
+      id: string;
+      kind: 'linked';
+      trader: string;
+      agent: string;
+      time: ActivityTime;
+    }
   | { id: string; kind: 'joinedBranch'; trader: string; time: ActivityTime }
-  | { id: string; kind: 'r2Saved'; rate: number; effectiveDate: string; time: ActivityTime }
+  | {
+      id: string;
+      kind: 'r2Saved';
+      rate: number;
+      effectiveDate: string;
+      time: ActivityTime;
+    }
   | {
       id: string;
       kind: 'clawback';
@@ -173,14 +186,14 @@ export interface HomeOverview {
 
 export interface F1BranchStats {
   volumeLots: number;
-  volumeChangePct: number;
+  volumeChangePct: number | null;
   volumeSeries: number[];
   branchTotal: number;
-  branchChangePct: number;
+  branchChangePct: number | null;
   branchSeries: number[];
   traders: number;
-  tradersActive: number;
-  linkedThisMonth: number;
+  tradersActive: number | null;
+  linkedThisMonth: number | null;
   tradersSeries: number[];
 }
 
@@ -251,20 +264,20 @@ export interface RecentTrade {
   closedAt: string;
   rebate: number;
   status: RecentTradeStatus;
-  // Only tickets with mock detail link to the trade page
   detailTicket?: string;
 }
 
 export interface NegativeBalance {
   amount: number;
   currency: string;
-  clawbackId: string;
-  ticket: string;
+  // Latest clawback ticket, when one is in the recent trades
+  ticket?: string;
 }
 
+// received/clawedBack stay undefined until the backend reports them
 export interface F2RebateSummary extends CommissionSummary {
-  received: number;
-  clawedBack: number;
+  received?: number;
+  clawedBack?: number;
 }
 
 export interface F2HomeOverview {
@@ -274,12 +287,13 @@ export interface F2HomeOverview {
   negativeBalance: NegativeBalance | null;
   stats: {
     volumeLots: number;
-    volumeChangePct: number;
+    volumeChangePct: number | null;
     volumeSeries: number[];
     withdrawnTotal: number;
     currency: string;
   };
-  agent: { code: string; since: string };
+  // Null while no endpoint exposes the trader's own F1 link
+  agent: { code: string; since: string } | null;
   accounts: TradingAccount[];
   trades: RecentTrade[];
 }

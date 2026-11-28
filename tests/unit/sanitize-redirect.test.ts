@@ -31,6 +31,30 @@ describe('sanitizeRedirectUrl', () => {
     expect(sanitizeRedirectUrl('\\evil.com')).toBe(ROUTES.DASHBOARD.OVERVIEW);
   });
 
+  it('rejects tab/newline/CR and other control characters that URL parsers strip', () => {
+    expect(sanitizeRedirectUrl('/\t/evil.com')).toBe(ROUTES.DASHBOARD.OVERVIEW);
+    expect(sanitizeRedirectUrl('/\n/evil.com')).toBe(ROUTES.DASHBOARD.OVERVIEW);
+    expect(sanitizeRedirectUrl('/\r/evil.com/login')).toBe(ROUTES.DASHBOARD.OVERVIEW);
+    expect(sanitizeRedirectUrl(decodeURIComponent('/%09/evil.com'))).toBe(
+      ROUTES.DASHBOARD.OVERVIEW
+    );
+    expect(sanitizeRedirectUrl('/\u0000/evil.com')).toBe(ROUTES.DASHBOARD.OVERVIEW);
+    expect(sanitizeRedirectUrl('/\u007f/evil.com')).toBe(ROUTES.DASHBOARD.OVERVIEW);
+    expect(sanitizeRedirectUrl('/ /evil.com')).toBe(ROUTES.DASHBOARD.OVERVIEW);
+  });
+
+  it('rejects paths that become protocol-relative after normalization', () => {
+    expect(sanitizeRedirectUrl('/.//evil.com')).toBe(ROUTES.DASHBOARD.OVERVIEW);
+    expect(sanitizeRedirectUrl('/a/..//evil.com')).toBe(ROUTES.DASHBOARD.OVERVIEW);
+    expect(sanitizeRedirectUrl('/\\/evil.com')).toBe(ROUTES.DASHBOARD.OVERVIEW);
+  });
+
+  it('returns the normalized same-origin path', () => {
+    expect(sanitizeRedirectUrl('/dashboard/./trades')).toBe('/dashboard/trades');
+    expect(sanitizeRedirectUrl('/dashboard/trades#top')).toBe('/dashboard/trades#top');
+    expect(sanitizeRedirectUrl('/%2F%2Fevil.com')).toBe('/%2F%2Fevil.com');
+  });
+
   it('respects custom fallback when provided', () => {
     expect(sanitizeRedirectUrl('https://evil.com', '/custom-fallback')).toBe('/custom-fallback');
   });

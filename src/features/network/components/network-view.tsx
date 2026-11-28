@@ -3,7 +3,6 @@
 import * as React from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
 import { ZCard, ZCardBody, ZCardHeader, ZGrid, ZSegmented } from '@/components/zentrix/primitives';
 import { Icons } from '@/components/icons';
 import { useAppUser } from '@/lib/auth';
@@ -109,20 +108,15 @@ export function NetworkView({ data: initialData, persona = 'f0' }: NetworkViewPr
     void setParams({ node: id ?? '' });
   }
 
+  // Local state changes only after the backend accepted the rate; errors reach the panel
   async function handleSaveR1(agentId: string, rate: number): Promise<void> {
+    await setR1Mutation.mutateAsync({
+      tenantId,
+      f0TenantUserId: tenantUserId,
+      f1TenantUserId: agentId,
+      rate: rate.toFixed(2)
+    });
     setAgents((prev) => prev.map((agent) => (agent.id === agentId ? applyR1(agent, rate) : agent)));
-    try {
-      await setR1Mutation.mutateAsync({
-        tenantId,
-        f0TenantUserId: tenantUserId,
-        f1TenantUserId: agentId,
-        rate: rate.toFixed(2)
-      });
-      toast.success(`Đã lưu tỷ lệ R1: ${rate}%`);
-    } catch (err) {
-      console.error('Failed to save R1 agreement:', err);
-      toast.error('Lỗi lưu giao kèo lên hệ thống');
-    }
   }
 
   return (

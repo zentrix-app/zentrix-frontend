@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { SHELL_PERSONAS } from '@/components/layout/portal-shell-mock';
+import { resolveReferral } from '@/components/layout/resolve-referral';
 import { getCurrentTenant } from '@/config/current-tenant';
 import { ZCard, ZGrid, ZIconTile, ZNote, zText } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
@@ -37,7 +38,8 @@ export async function SettingsView({ persona }: SettingsViewProps) {
     ...me,
     name: user?.name || me.name,
     email: user?.email || me.email,
-    tier: (user?.tier as any) || me.tier
+    tier: (user?.tier as any) || me.tier,
+    referral: resolveReferral(user)
   };
 
   const roleLabel = user?.tier ? `Role: ${user.tier}` : tPersona(persona);
@@ -52,6 +54,7 @@ export async function SettingsView({ persona }: SettingsViewProps) {
         <div className='col-span-12 flex min-w-0 flex-col gap-5 min-[1181px]:col-span-4'>
           <PayoutWalletCard
             wallet={settingsData.payoutWallet}
+            loadFailed={settingsData.payoutWalletError !== null}
             maskedEmail={maskEmail(displayPersona.email)}
           />
           <AccountCard persona={displayPersona} roleLabel={roleLabel} exchange={exchange} />

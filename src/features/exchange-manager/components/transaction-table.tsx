@@ -5,10 +5,14 @@ import { useTranslations } from 'next-intl';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Icons } from '@/components/icons';
 import { cn, formatCurrency } from '@/lib/utils';
+import { formatAmount } from '@/lib/format-number';
 import type { Transaction, Period } from '../types';
 import { useBrokerTransactions } from '../queries';
 import { useExchangeParams } from '../hooks';
 import { useExchangeRealtimeStore } from '../store';
+
+// The simulated feed fabricates trades, so it is never offered in production builds
+const SIMULATOR_ENABLED = process.env.NODE_ENV !== 'production';
 
 interface TransactionTableProps {
   selectedExchangeId: string;
@@ -20,6 +24,7 @@ export function TransactionTable({ selectedExchangeId, selectedNodeId }: Transac
   const [params, setParams] = useExchangeParams();
   const period = (params.period as Period) || 'day';
   const searchQuery = params.search || '';
+  const page = params.page || 1;
 
   // Zustand Realtime Store subscription
   const realtimeTransactions = useExchangeRealtimeStore((state) => state.realtimeTransactions);
@@ -33,7 +38,8 @@ export function TransactionTable({ selectedExchangeId, selectedNodeId }: Transac
     brokerSlug,
     selectedNodeId,
     period,
-    searchQuery
+    searchQuery,
+    page
   );
 
   // Simulated WebSocket feed generator for testing real-time stream performance
@@ -41,8 +47,8 @@ export function TransactionTable({ selectedExchangeId, selectedNodeId }: Transac
     if (!isSimulating) return;
 
     const interval = setInterval(() => {
-      const randomVol = Math.floor(Math.random() * 50000) + 1000;
-      const randomRebate = Math.floor(randomVol * 0.01);
+      const randomVol = Math.round(Math.random() * 500) / 100 + 0.01;
+      const randomRebate = Math.round(randomVol * 800) / 100;
       const traderAccounts = [
         'Trader Long (MT5-882190)',
         'Trader Duyên (MT5-991204)',
@@ -115,25 +121,27 @@ export function TransactionTable({ selectedExchangeId, selectedNodeId }: Transac
                 </span>
 
                 {/* Live Feed Status Switch Badge */}
-                <button
-                  type='button'
-                  onClick={() => setIsSimulating(!isSimulating)}
-                  className={cn(
-                    'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider transition-all cursor-pointer',
-                    isSimulating
-                      ? 'bg-primary/20 text-primary border border-primary/40 shadow-sm shadow-primary/20 animate-pulse'
-                      : 'bg-muted/40 text-muted-foreground border border-border/50 hover:border-primary/40 hover:text-foreground'
-                  )}
-                  title={t('realtimeToggleTitle')}
-                >
-                  <span
+                {SIMULATOR_ENABLED && (
+                  <button
+                    type='button'
+                    onClick={() => setIsSimulating(!isSimulating)}
                     className={cn(
-                      'size-1.5 rounded-full',
-                      isSimulating ? 'bg-primary animate-ping' : 'bg-muted-foreground/60'
+                      'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider transition-all cursor-pointer',
+                      isSimulating
+                        ? 'bg-primary/20 text-primary border border-primary/40 shadow-sm shadow-primary/20 animate-pulse'
+                        : 'bg-muted/40 text-muted-foreground border border-border/50 hover:border-primary/40 hover:text-foreground'
                     )}
-                  />
-                  {isSimulating ? 'LIVE' : 'REALTIME'}
-                </button>
+                    title={t('realtimeToggleTitle')}
+                  >
+                    <span
+                      className={cn(
+                        'size-1.5 rounded-full',
+                        isSimulating ? 'bg-primary animate-ping' : 'bg-muted-foreground/60'
+                      )}
+                    />
+                    {isSimulating ? 'LIVE' : 'REALTIME'}
+                  </button>
+                )}
               </CardTitle>
             </div>
           </div>
@@ -264,7 +272,7 @@ export function TransactionTable({ selectedExchangeId, selectedNodeId }: Transac
                       {tx.userLabel}
                     </td>
                     <td className='py-2.5 px-3.5 text-right font-mono font-bold text-foreground whitespace-nowrap'>
-                      {formatCurrency(tx.volume)}
+                      {formatAmount(tx.volume)}
                     </td>
                     <td className='py-2.5 px-3.5 text-right font-mono font-black text-primary whitespace-nowrap'>
                       {formatCurrency(tx.rebate)}

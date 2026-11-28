@@ -94,3 +94,22 @@ export interface OwnTradeDetail extends TradeBase {
 }
 
 export type TradeView = TradeDetail | BranchTradeDetail | OwnTradeDetail;
+
+// Tenant identity of the signed-in viewer; trades are always fetched in the caller's own scope
+export interface TradeViewer {
+  tenantId?: string;
+  tenantUserId?: string;
+}
+
+export enum TradeFetchStatus {
+  OK = 'ok',
+  NOT_FOUND = 'notFound',
+  UNAUTHORIZED = 'unauthorized',
+  ERROR = 'error'
+}
+
+export type TradeFetchResult =
+  | { status: TradeFetchStatus.OK; trade: TradeView }
+  | { status: TradeFetchStatus.NOT_FOUND }
+  | { status: TradeFetchStatus.UNAUTHORIZED }
+  | { status: TradeFetchStatus.ERROR; message: string };

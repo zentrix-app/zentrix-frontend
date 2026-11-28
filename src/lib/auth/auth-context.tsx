@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { AuthUser, LoginRequestPayload, RegisterRequestPayload } from './types';
 import { sanitizeRedirectUrl } from './redirect';
+import { LoginErrorCode, PROFILE_REFRESH } from './constants';
 import { ROUTES } from '@/config/routes';
 
 export interface AuthContextType {
@@ -15,7 +16,24 @@ export interface AuthContextType {
   login: (payload: LoginRequestPayload) => Promise<boolean>;
   register: (payload: RegisterRequestPayload) => Promise<boolean>;
   logout: () => Promise<void>;
-  refreshUser: () => Promise<void>;
+  refreshUser: (options?: RefreshUserOptions) => Promise<void>;
+}
+
+export interface RefreshUserOptions {
+  // Reload the referral link status from wallet-svc (e.g. right after linking)
+  referral?: boolean;
+}
+
+// i18n keys (auth.notifications) per BFF login error code; anything else is generic
+const LOGIN_ERROR_KEYS = new Map<string, 'invalidCredentials' | 'accountLocked'>([
+  [LoginErrorCode.INVALID_CREDENTIALS, 'invalidCredentials'],
+  [LoginErrorCode.ACCOUNT_LOCKED, 'accountLocked']
+]);
+
+export function loginErrorKey(
+  code: unknown
+): 'invalidCredentials' | 'accountLocked' | 'loginFailed' {
+  return (typeof code === 'string' && LOGIN_ERROR_KEYS.get(code)) || 'loginFailed';
 }
 
 export const AuthContext = createContext<AuthContextType | null>(null);
@@ -26,14 +44,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const t = useTranslations('auth.notifications');
 
-  const refreshUser = useCallback(async () => {
+  const refreshUser = useCallback(async (options?: RefreshUserOptions) => {
+    const meUrl = options?.referral
+      ? `/api/auth/me?${PROFILE_REFRESH.PARAM}=${PROFILE_REFRESH.REFERRAL}`
+      : '/api/auth/me';
     try {
-      let res = await fetch('/api/auth/me');
+      let res = await fetch(meUrl);
       if (res.status === 401) {
         // Attempt token recovery via refresh token before clearing user session
         const refreshRes = await fetch('/api/auth/refresh', { method: 'POST' }).catch(() => null);
         if (refreshRes && refreshRes.ok) {
-          res = await fetch('/api/auth/me');
+          res = await fetch(meUrl);
         }
       }
       if (res.ok) {
@@ -84,12 +105,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify({
+          email: payload.email,
+          password: payload.password,
+          totp_code: payload.totpCode
+        })
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data || data.success === false) {
-        const errorMsg = data?.error?.message || data?.message || t('loginFailed');
-        toast.error(errorMsg);
+        toast.error(t(loginErrorKey(data?.error?.code)));
         return false;
       }
       setUser(data.data.user);

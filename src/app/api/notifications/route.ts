@@ -1,115 +1,77 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { AUTH_COOKIES } from '@/lib/auth';
-import { ACTIVE_TENANT } from '@/config/tenant';
+import { decodeTokenClaims, isTokenExpired } from '@/lib/auth/jwt';
 import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
-import { successResponse } from '@/lib/gateway/response';
-import { ROUTES } from '@/config/routes';
+import { errorResponse, successResponse } from '@/lib/gateway/response';
 import type { InAppNotification } from '@/features/notifications/types';
-import { NotificationKindEnum } from '@/features/notifications/types';
+import {
+  listFromEnvelope,
+  mapTrade,
+  mapUserNotification,
+  mapWithdrawal,
+  type TradeDto,
+  type UserNotificationDto,
+  type WithdrawalDto
+} from './mappers';
 
-export async function GET(req: NextRequest): Promise<NextResponse> {
+const UPSTREAM_TIMEOUT_MS = 3000;
+const WALLET_ITEMS_LIMIT = 5;
+
+function readToken(req: NextRequest): string | undefined {
   const authHeader = req.headers.get('authorization');
-  const token =
+  return (
     req.cookies.get(AUTH_COOKIES.ACCESS_TOKEN)?.value ||
-    (authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : undefined);
-  const tenantId = ACTIVE_TENANT.id;
-  const defaultUserId = '10000000-0000-0000-0000-000000000001';
+    (authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : undefined)
+  );
+}
 
-  const notifications: InAppNotification[] = [];
+async function fetchList<T>(url: string, headers: HeadersInit): Promise<T[]> {
+  const res = await fetch(url, {
+    headers,
+    signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
+  }).catch(() => null);
+  if (!res || !res.ok) return [];
+  return listFromEnvelope<T>(await res.json().catch(() => null));
+}
 
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json'
-  };
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
+// Aggregates only the caller's own data; tenant ids come from the access token
+export async function GET(req: NextRequest): Promise<NextResponse> {
+  const token = readToken(req);
+  const claims = decodeTokenClaims(token);
+  if (!token || !claims || isTokenExpired(claims)) {
+    return errorResponse('Authentication required', 401, 'UNAUTHORIZED');
   }
 
+  const headers = {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${token}`
+  };
   const notifUrl = SERVICE_CONFIGS.NOTIFICATION.baseUrl;
   const walletUrl = SERVICE_CONFIGS.WALLET.baseUrl;
+  const { tenant_id: tenantId, tenant_user_id: tenantUserId } = claims;
+  const hasMembership = Boolean(tenantId && tenantUserId);
 
-  try {
-    // 1. Fetch persisted user notifications from notification-svc DB
-    const dbNotifRes = await fetch(`${notifUrl}/api/v1/notifications`, {
-      headers,
-      signal: AbortSignal.timeout(3000)
-    }).catch(() => null);
+  const [userNotifs, withdrawals, trades] = await Promise.all([
+    fetchList<UserNotificationDto>(`${notifUrl}/api/v1/notifications`, headers),
+    hasMembership
+      ? fetchList<WithdrawalDto>(
+          `${walletUrl}/api/v1/wallet/withdrawals?limit=${WALLET_ITEMS_LIMIT}`,
+          headers
+        )
+      : Promise.resolve([]),
+    hasMembership
+      ? fetchList<TradeDto>(
+          `${walletUrl}/api/v1/wallet/trades/${encodeURIComponent(String(tenantId))}/${encodeURIComponent(String(tenantUserId))}?limit=${WALLET_ITEMS_LIMIT}`,
+          headers
+        )
+      : Promise.resolve([])
+  ]);
 
-    if (dbNotifRes && dbNotifRes.ok) {
-      const dbJson = await dbNotifRes.json().catch(() => null);
-      const items = Array.isArray(dbJson?.data) ? dbJson.data : Array.isArray(dbJson) ? dbJson : [];
-      for (const n of items) {
-        notifications.push({
-          id: n.id,
-          kind: (n.metadata?.kind as NotificationKindEnum) || NotificationKindEnum.SYSTEM,
-          title: n.title,
-          body: n.message,
-          status: n.status === 'READ' ? 'read' : 'unread',
-          createdAt: n.created_at || new Date().toISOString(),
-          href: n.topic === 'withdrawals-status-updated' ? ROUTES.DASHBOARD.WALLET : undefined
-        });
-      }
-    }
-
-    // 2. Fetch real withdrawals
-    const wdRes = await fetch(`${walletUrl}/api/v1/wallet/withdrawals?tenantId=${tenantId}`, {
-      headers,
-      signal: AbortSignal.timeout(3000)
-    }).catch(() => null);
-
-    if (wdRes && wdRes.ok) {
-      const wdJson = await wdRes.json().catch(() => null);
-      const items = Array.isArray(wdJson?.data) ? wdJson.data : Array.isArray(wdJson) ? wdJson : [];
-      for (const w of items.slice(0, 5)) {
-        const isConfirmed = w.status === 'CONFIRMED' || w.status === 'SUCCESS';
-        notifications.push({
-          id: `wd-${w.id}`,
-          kind: NotificationKindEnum.WITHDRAWAL,
-          title: isConfirmed
-            ? `Rút ${Number(w.amount || 0).toFixed(2)} ${w.asset || 'USDT'} thành công`
-            : `Lệnh rút ${Number(w.amount || 0).toFixed(2)} ${w.asset || 'USDT'} đang xử lý`,
-          body: `Mã lệnh: WD-${w.id} · ${isConfirmed ? 'Đã giải ngân on-chain' : 'Đang chờ xử lý'}`,
-          status: 'unread',
-          createdAt: w.created_at || w.createdAt || new Date().toISOString(),
-          href: ROUTES.DASHBOARD.WALLET
-        });
-      }
-    }
-
-    // 2. Fetch real trades / rebates
-    const tradesRes = await fetch(
-      `${walletUrl}/api/v1/wallet/trades/${tenantId}/${defaultUserId}`,
-      {
-        headers,
-        signal: AbortSignal.timeout(3000)
-      }
-    ).catch(() => null);
-
-    if (tradesRes && tradesRes.ok) {
-      const tradesJson = await tradesRes.json().catch(() => null);
-      const trades = Array.isArray(tradesJson?.data)
-        ? tradesJson.data
-        : Array.isArray(tradesJson)
-          ? tradesJson
-          : [];
-      for (const t of trades.slice(0, 5)) {
-        const rebate = Number(t.rebateUsd || 0);
-        notifications.push({
-          id: `trade-${t.ticket}`,
-          kind: NotificationKindEnum.COMMISSION,
-          title: `Hoa hồng +${rebate.toFixed(2)} USD`,
-          body: `Lệnh #${t.ticket} · ${t.tradingAccountNumber || 'MT5'} (${Number(t.lots || 0)} lot)`,
-          status: 'unread',
-          createdAt: t.closeTime || new Date().toISOString(),
-          href: `${ROUTES.DASHBOARD.TRADES}/${t.ticket}`
-        });
-      }
-    }
-  } catch {
-    // Non-fatal aggregation
-  }
-
-  // Sort descending by date
-  notifications.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  const notifications: InAppNotification[] = [
+    ...userNotifs.map(mapUserNotification),
+    ...withdrawals.slice(0, WALLET_ITEMS_LIMIT).map(mapWithdrawal),
+    ...trades.slice(0, WALLET_ITEMS_LIMIT).map(mapTrade)
+  ].toSorted((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
 
   return successResponse({
     notifications,

@@ -1,8 +1,10 @@
 import { z } from 'zod';
+import { TOTP_CODE_PATTERN } from '@/lib/auth/constants';
 
 export const loginSchema = z.object({
   email: z.string().trim().min(1, 'Email is required').email('Invalid email address'),
-  password: z.string().min(1, 'Password is required')
+  password: z.string().min(1, 'Password is required'),
+  totpCode: z.string().trim().regex(TOTP_CODE_PATTERN, 'Enter the 6-digit code')
 });
 
 export type LoginFormValues = z.infer<typeof loginSchema>;

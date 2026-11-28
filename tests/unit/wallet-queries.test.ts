@@ -4,8 +4,8 @@ import {
   useWalletBalances,
   usePayoutWallets,
   useWithdrawalsHistory,
-  useCreatePayoutWallet,
-  useSetDefaultPayoutWallet,
+  useRegisterPayoutWallet,
+  useVerifyPayoutWalletOtp,
   useCreateWithdrawal
 } from '@/features/wallet-center/queries';
 
@@ -20,6 +20,8 @@ describe('Wallet React Query Keys and Hooks', () => {
     ]);
     expect(walletKeys.balances()).toEqual(['wallet', 'balances', 'default', 'me']);
     expect(walletKeys.wallets()).toEqual(['wallet', 'payout-wallets']);
+    // Mutations invalidate the bare key, which must prefix every tenant-scoped key
+    expect(walletKeys.wallets('t-1', 'tu-1').slice(0, 2)).toEqual([...walletKeys.wallets()]);
     expect(walletKeys.withdrawals()).toEqual(['wallet', 'withdrawals']);
   });
 
@@ -27,8 +29,8 @@ describe('Wallet React Query Keys and Hooks', () => {
     expect(typeof useWalletBalances).toBe('function');
     expect(typeof usePayoutWallets).toBe('function');
     expect(typeof useWithdrawalsHistory).toBe('function');
-    expect(typeof useCreatePayoutWallet).toBe('function');
-    expect(typeof useSetDefaultPayoutWallet).toBe('function');
+    expect(typeof useRegisterPayoutWallet).toBe('function');
+    expect(typeof useVerifyPayoutWalletOtp).toBe('function');
     expect(typeof useCreateWithdrawal).toBe('function');
   });
 });
