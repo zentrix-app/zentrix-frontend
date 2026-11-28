@@ -13,6 +13,7 @@ import {
   ZTd,
   ZTh,
   zText,
+  type ZSpan,
   type ZTone
 } from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
@@ -23,6 +24,7 @@ import { bscTxUrl, truncateHex } from '../format';
 
 interface WithdrawalHistoryProps {
   rows: WithdrawalRecord[];
+  span?: ZSpan;
 }
 
 const STATUS_TONE: Record<WithdrawalStatus, ZTone> = {
@@ -38,7 +40,7 @@ const FILTER_MATCH: Record<WithdrawalFilter, (status: WithdrawalStatus) => boole
   failed: (status) => status === 'failedRefunded' || status === 'failedBeforeSend'
 };
 
-export function WithdrawalHistory({ rows }: WithdrawalHistoryProps) {
+export function WithdrawalHistory({ rows, span = 8 }: WithdrawalHistoryProps) {
   const t = useTranslations('walletCenter.history');
   const [filter, setFilter] = React.useState<WithdrawalFilter>('all');
 
@@ -49,7 +51,7 @@ export function WithdrawalHistory({ rows }: WithdrawalHistoryProps) {
   }));
 
   return (
-    <ZCard span={8} aria-label={t('ariaLabel')}>
+    <ZCard span={span} aria-label={t('ariaLabel')}>
       <ZCardHeader
         title={t('title')}
         action={

@@ -5,7 +5,15 @@ import { useTranslations } from 'next-intl';
 import { MotionSwap } from '@/components/zentrix/motion';
 
 import { Icons } from '@/components/icons';
-import { ZCard, ZCardHeader, ZSegmented, ZTable, ZTd, ZTh } from '@/components/zentrix/primitives';
+import {
+  ZCard,
+  ZCardHeader,
+  ZSegmented,
+  ZTable,
+  ZTd,
+  ZTh,
+  type ZSpan
+} from '@/components/zentrix/primitives';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 
@@ -20,6 +28,7 @@ import type {
 interface BalanceLedgerProps {
   entries: LedgerEntry[];
   incomeKind: IncomeKind;
+  span?: ZSpan;
 }
 
 type LedgerItem =
@@ -55,7 +64,7 @@ function changeClass(value: number): string {
   return 'text-z-muted';
 }
 
-export function BalanceLedger({ entries, incomeKind }: BalanceLedgerProps) {
+export function BalanceLedger({ entries, incomeKind, span = 8 }: BalanceLedgerProps) {
   const t = useTranslations('settingsCenter.ledger');
   const [filter, setFilter] = React.useState<LedgerFilter>('all');
   const [expanded, setExpanded] = React.useState<Set<string>>(() => new Set());
@@ -150,7 +159,7 @@ export function BalanceLedger({ entries, incomeKind }: BalanceLedgerProps) {
   }
 
   return (
-    <ZCard span={8} aria-label={t('title')}>
+    <ZCard span={span} aria-label={t('title')}>
       <ZCardHeader
         title={t('title')}
         action={

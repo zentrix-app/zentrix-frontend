@@ -27,12 +27,22 @@ import type { PayoutWallet, WithdrawConfig, WithdrawLock } from '../types';
 import { formatBalance, parseAmount, presetAmount, truncateHex } from '../format';
 import { DEFAULT_WITHDRAW_AMOUNT, WITHDRAW_FORM_PRESETS } from '../constants';
 import { useCreateWithdrawal } from '../queries';
+import dynamic from 'next/dynamic';
 import { WithdrawSummary } from './withdraw-summary';
+
+const ChangeWalletDialog = dynamic(
+  () =>
+    import('@/features/settings-center/components/change-wallet-dialog').then(
+      (mod) => mod.ChangeWalletDialog
+    ),
+  { ssr: false }
+);
 
 interface WithdrawFormProps {
   available: number;
   config: WithdrawConfig;
   payoutWallet: PayoutWallet | null;
+  maskedEmail?: string;
   tenantId?: string;
   tenantUserId?: string;
   // Set when withdrawing is not possible yet; the whole form is disabled
@@ -43,6 +53,7 @@ export function WithdrawForm({
   available,
   config,
   payoutWallet,
+  maskedEmail,
   tenantId,
   tenantUserId,
   lock
@@ -51,6 +62,15 @@ export function WithdrawForm({
   const createWithdrawal = useCreateWithdrawal();
   const locked = lock !== null;
 
+  const [walletDialogOpen, setWalletDialogOpen] = React.useState(false);
+  const [activeWallet, setActiveWallet] = React.useState<PayoutWallet | null>(payoutWallet);
+
+  React.useEffect(() => {
+    setActiveWallet(payoutWallet);
+  }, [payoutWallet]);
+
+  const currentWallet = activeWallet ?? payoutWallet;
+
   const form = useAppForm({
     defaultValues: {
       raw: formatAmount(lock ? 0 : DEFAULT_WITHDRAW_AMOUNT)
@@ -58,7 +78,7 @@ export function WithdrawForm({
     onSubmit: async ({ value }) => {
       const p = parseAmount(value.raw);
       if (locked || Number.isNaN(p) || p < config.minAmount || p > available) return;
-      if (!payoutWallet?.address) {
+      if (!currentWallet?.address) {
         toast.error('Vui lòng thiết lập ví nhận tiền trước khi rút');
         return;
       }
@@ -66,16 +86,16 @@ export function WithdrawForm({
         await createWithdrawal.mutateAsync({
           tenantId,
           tenantUserId,
-          payoutWalletId: payoutWallet.id,
-          userWalletId: payoutWallet.id,
+          payoutWalletId: currentWallet.id,
+          userWalletId: currentWallet.id,
           amount: p,
-          walletAddress: payoutWallet.address
+          walletAddress: currentWallet.address
         });
         const receiveAmt = Math.max(0, p - config.networkFee);
         toast.success(t('toastSuccess', { amount: formatAmount(p) }), {
           description: t('toastDescription', {
             receive: formatAmount(receiveAmt),
-            wallet: payoutWallet ? truncateHex(payoutWallet.address) : ''
+            wallet: currentWallet ? truncateHex(currentWallet.address) : ''
           })
         });
         form.setFieldValue('raw', '0');
@@ -196,12 +216,12 @@ export function WithdrawForm({
         <div>
           <div className={zText.label}>{t('payoutWallet')}</div>
           <div className='border-z-line bg-z-sunken flex items-center gap-3 rounded-[14px] border px-3.5 py-3'>
-            <ZIconTile tone={payoutWallet ? 'pri' : 'neu'} size='sm'>
+            <ZIconTile tone={currentWallet ? 'pri' : 'neu'} size='sm'>
               <Icons.zWallet size={16} />
             </ZIconTile>
             <span className='min-w-0 flex-1'>
-              {payoutWallet ? (
-                <span className={cn(zText.mono, 'block font-bold')} title={payoutWallet.address}>
+              {currentWallet ? (
+                <span className={cn(zText.mono, 'block font-bold')} title={currentWallet.address}>
                   {walletShort}
                 </span>
               ) : (
@@ -209,12 +229,16 @@ export function WithdrawForm({
               )}
               <span className='text-z-muted text-[11px]'>{t('network')}</span>
             </span>
-            <Link
-              href={ROUTES.DASHBOARD.SETTING}
-              className={cn(zText.link, 'text-[12px] font-semibold')}
+            <button
+              type='button'
+              onClick={() => setWalletDialogOpen(true)}
+              className={cn(
+                zText.link,
+                'cursor-pointer border-0 bg-transparent p-0 text-[12px] font-semibold'
+              )}
             >
-              {payoutWallet ? t('change') : t('addWallet')}
-            </Link>
+              {currentWallet ? t('change') : t('addWallet')}
+            </button>
           </div>
         </div>
         <WithdrawSummary
@@ -281,6 +305,20 @@ export function WithdrawForm({
           <span>{t('note')}</span>
         </div>
       </ZCardBody>
+      <ChangeWalletDialog
+        open={walletDialogOpen}
+        onOpenChange={setWalletDialogOpen}
+        currentAddress={currentWallet?.address ?? null}
+        maskedEmail={maskedEmail || 'u•••r@zentrix.io'}
+        onVerified={(newAddress) => {
+          setActiveWallet({
+            id: currentWallet?.id ?? 'wallet-default',
+            address: newAddress,
+            verified: true
+          });
+          toast.success('Đã cập nhật ví nhận tiền');
+        }}
+      />
     </ZCard>
   );
 }

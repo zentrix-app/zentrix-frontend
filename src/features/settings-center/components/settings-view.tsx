@@ -9,11 +9,7 @@ import { ROUTES } from '@/config/routes';
 import type { ViewPersona } from '@/lib/view-persona';
 import { getServerAuthUser } from '@/lib/view-persona.server';
 
-import { settingsCenterService } from '../service';
-import { maskEmail } from '../format';
 import { AccountCard } from './account-card';
-import { BalanceLedger } from './balance-ledger';
-import { PayoutWalletCard } from './payout-wallet-card';
 
 interface SettingsViewProps {
   persona: ViewPersona;
@@ -28,7 +24,6 @@ export async function SettingsView({ persona }: SettingsViewProps) {
     initial: tenant.exchange.name.charAt(0).toLowerCase()
   };
   const user = await getServerAuthUser();
-  const settingsData = await settingsCenterService.getSettings(persona);
 
   const userName = user?.name || user?.email?.split('@')[0] || 'User';
   const userEmail = user?.email || 'user@zentrix.io';
@@ -62,13 +57,10 @@ export async function SettingsView({ persona }: SettingsViewProps) {
   return (
     <PageContainer pageEyebrow={t('eyebrow', { exchange: exchange.name, role: roleLabel })}>
       <ZGrid>
-        <BalanceLedger entries={settingsData.ledger} incomeKind={settingsData.incomeKind} />
-        <div className='col-span-12 flex min-w-0 flex-col gap-5 min-[1181px]:col-span-4'>
-          <PayoutWalletCard
-            wallet={settingsData.payoutWallet}
-            maskedEmail={maskEmail(displayPersona.email)}
-          />
+        <div className='col-span-12 flex min-w-0 flex-col gap-5 min-[1181px]:col-span-7'>
           <AccountCard persona={displayPersona} roleLabel={roleLabel} exchange={exchange} />
+        </div>
+        <div className='col-span-12 flex min-w-0 flex-col gap-5 min-[1181px]:col-span-5'>
           <ZCard>
             <Link
               href={ROUTES.DASHBOARD.NOTIFICATIONS}

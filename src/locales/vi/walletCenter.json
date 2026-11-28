@@ -91,6 +91,13 @@
       "viewTx": "Xem giao dịch {hash} trên BscScan",
       "empty": "Không có lệnh rút nào"
     },
+    "activityHub": {
+      "ariaLabel": "Lịch sử tài chính",
+      "tabs": {
+        "withdrawals": "Lịch sử rút tiền",
+        "ledger": "Biến động số dư"
+      }
+    },
     "negative": {
       "title": "Số dư khả dụng đang âm {balance} USD",
       "body": "<link>Lệnh #{ticket}</link> bị sàn thu hồi {amount} USD (<mono>{reference}</mono>). Hoàn phí mới sẽ bù {deficit} USD trước, sau đó mới rút được.",

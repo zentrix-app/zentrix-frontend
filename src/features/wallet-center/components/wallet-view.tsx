@@ -20,9 +20,10 @@ import type {
 import { formatWithdrawalCode } from '../format';
 import { WITHDRAW_CONFIG } from '../constants';
 import { usePayoutWallets, useWalletBalances, useWithdrawalsHistory } from '../queries';
+import { maskEmail } from '@/features/settings-center/format';
 import { BalanceCard } from './balance-card';
 import { StatementButton } from './statement-button';
-import { WithdrawalHistory } from './withdrawal-history';
+import { FinancialActivityHub } from './financial-activity-hub';
 import { WithdrawForm } from './withdraw-form';
 
 interface WalletViewProps {
@@ -126,12 +127,10 @@ export function WalletView({ persona }: WalletViewProps) {
     return null;
   }
 
+  const maskedEmail = maskEmail(user?.email || 'user@zentrix.io');
+
   return (
-    <PageContainer
-      pageEyebrow={t('eyebrow')}
-      pageTitle={t('title')}
-      pageHeaderAction={<StatementButton />}
-    >
+    <PageContainer pageEyebrow={t('eyebrow')} pageHeaderAction={<StatementButton />}>
       <ZGrid>
         <BalanceCard
           balances={balances}
@@ -143,11 +142,16 @@ export function WalletView({ persona }: WalletViewProps) {
           available={balances.available}
           config={WITHDRAW_CONFIG}
           payoutWallet={payoutWallet}
+          maskedEmail={maskedEmail}
           tenantId={tenantId}
           tenantUserId={tenantUserId}
           lock={computeWithdrawLock()}
         />
-        <WithdrawalHistory rows={history} />
+        <FinancialActivityHub
+          withdrawals={history}
+          ledgerEntries={[]}
+          incomeKind={persona === 'f2' || persona === 'f2-unlinked' ? 'rebate' : 'commission'}
+        />
       </ZGrid>
     </PageContainer>
   );
