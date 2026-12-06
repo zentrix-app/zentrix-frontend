@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
@@ -14,6 +15,7 @@ import {
 } from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
+import { buildTraderTradesHref } from '../format';
 import type { UnlinkedTrader } from '../types';
 
 interface SelectionHintCardProps {
@@ -70,10 +72,19 @@ export function SelectionHintCard({ trader }: SelectionHintCardProps) {
           <Icons.zInfo size={14} className='mt-px shrink-0' />
           <span>{t('unlinkedDescription', { name: trader.name })}</span>
         </div>
-        <ZButton onClick={() => toast.success(t('reminded', { name: trader.name }))}>
-          <Icons.zSend size={16} />
-          {t('remind')}
-        </ZButton>
+        <div className='flex flex-wrap items-center justify-between gap-2'>
+          <ZButton onClick={() => toast.success(t('reminded', { name: trader.name }))}>
+            <Icons.zSend size={16} />
+            {t('remind')}
+          </ZButton>
+          <Link
+            href={buildTraderTradesHref(trader.id)}
+            className={cn(zText.link, 'inline-flex items-center gap-1 text-[12px] font-semibold')}
+          >
+            {t('viewTrades')}
+            <Icons.arrowRight size={14} />
+          </Link>
+        </div>
       </ZCardBody>
     </ZCard>
   );

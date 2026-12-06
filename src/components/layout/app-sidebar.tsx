@@ -7,7 +7,7 @@ import { SidebarNav } from '@/components/layout/sidebar/sidebar-nav';
 import { SidebarReferralCard } from '@/components/layout/sidebar/sidebar-referral-card';
 import { SidebarUserMenu } from '@/components/layout/sidebar/sidebar-user-menu';
 import { useShellReferral } from '@/components/layout/sidebar/shell-referral';
-import { ROUTES } from '@/config/routes';
+import { getDefaultDashboardRoute } from '@/config/routes';
 import { useAppAuth } from '@/lib/auth';
 import {
   parsePersonaTier,
@@ -50,8 +50,16 @@ export default function AppSidebar({ persona, initialUser }: AppSidebarProps) {
       aria-label={t('sidebarLabel')}
       className='border-z-line-soft bg-z-side flex shrink-0 grow-0 basis-[252px] flex-col gap-4 border-r px-4 py-5 max-[900px]:basis-full max-[900px]:border-r-0 max-[900px]:border-b min-[901px]:sticky min-[901px]:top-0 min-[901px]:h-screen min-[901px]:overflow-y-auto'
     >
-      <div className='flex items-center px-1.5'>
-        <Logo href={ROUTES.DASHBOARD.OVERVIEW} />
+      <div className='flex items-center justify-between gap-2 px-1.5'>
+        <Logo href={getDefaultDashboardRoute(tier)} />
+        <SidebarUserMenu
+          compact
+          name={name}
+          email={email}
+          initials={getInitials(name)}
+          tier={tier}
+          onSignOut={() => signOut()}
+        />
       </div>
 
       <SidebarNav tier={tier} />

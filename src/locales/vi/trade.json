@@ -123,6 +123,7 @@
       "title": "Giao dịch",
       "description": "Danh sách lệnh đóng và thu hồi gần đây trong phạm vi của bạn.",
       "ticket": "Ticket",
+      "trader": "Người đặt lệnh",
       "symbol": "Cặp giao dịch",
       "account": "Tài khoản MT5",
       "volume": "Khối lượng",
@@ -130,7 +131,26 @@
       "closedAt": "Đóng lệnh",
       "typeTrade": "Giao dịch",
       "typeClawback": "Thu hồi",
-      "viewDetail": "Chi tiết"
+      "typeAll": "Tất cả",
+      "viewDetail": "Chi tiết",
+      "searchPlaceholder": "Tìm ticket, cặp, tài khoản, tên...",
+      "searchAria": "Tìm kiếm giao dịch",
+      "filterMemberAria": "Lọc theo người dùng",
+      "filterAgentAria": "Lọc theo nhánh F1",
+      "allMembers": "Tất cả người dùng",
+      "allAgents": "Tất cả nhánh F1",
+      "filterTypeAria": "Loại giao dịch",
+      "resetFilters": "Xóa bộ lọc",
+      "emptyFiltered": "Không có giao dịch nào khớp bộ lọc hiện tại.",
+      "filteringFor": "Đang lọc theo",
+      "backToNetwork": "Quay lại nhánh",
+      "summaryLine": "{count} lệnh · {lots} lot · {rebate} USD",
+      "tierSelf": "Bạn",
+      "tierF1": "F1",
+      "tierF2": "F2",
+      "tierUnlinked": "Chưa liên kết",
+      "unknownTrader": "Tài khoản {account}",
+      "branchPrefix": "Nhánh {name}"
     }
   }
 }

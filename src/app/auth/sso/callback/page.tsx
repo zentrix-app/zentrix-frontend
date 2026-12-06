@@ -4,7 +4,7 @@ import React, { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { ROUTES } from '@/config/routes';
+import { DEFAULT_AUTH_REDIRECT, ROUTES } from '@/config/routes';
 import { verifySSOCallback } from '@/features/auth/services/sso.service';
 import { Icons } from '@/components/icons';
 import { Button } from '@/components/ui/button';
@@ -48,7 +48,7 @@ function SSOCallbackHandler() {
         await verifySSOCallback(code as string, state as string);
         toast.success(t('notifications.loginSuccess'));
         // Use full page reload to refresh cookies and Server Components
-        window.location.href = ROUTES.DASHBOARD.OVERVIEW;
+        window.location.href = DEFAULT_AUTH_REDIRECT;
       } catch (err) {
         const msg = err instanceof Error ? err.message : t('login.ssoFailed');
         setErrorMsg(msg);

@@ -38,13 +38,14 @@ describe('Dashboard Skeletons & Anti-CLS Loading Views', () => {
     expect(html).toContain('data-testid="content"');
   });
 
-  it('renders OverviewLoading with 12-col grid and card silhouettes', () => {
+  it('renders OverviewLoading with full-canvas AI intelligence skeletons', () => {
     const html = renderToStaticMarkup(<OverviewLoading />);
     expect(html).toContain('data-slot="page-shell-skeleton"');
     expect(html).toContain('grid grid-cols-12 gap-5');
     expect(html).toContain('col-span-12');
-    expect(html).toContain('min-[1181px]:col-span-8');
-    expect(html).toContain('min-[1181px]:col-span-4');
+    expect(html).toContain('min-[1181px]:col-span-7');
+    expect(html).toContain('min-[1181px]:col-span-5');
+    expect(html).toContain('min-[1181px]:col-span-6');
   });
 
   it('renders TradeDetailLoading with summary strip and money flow', () => {
@@ -53,11 +54,12 @@ describe('Dashboard Skeletons & Anti-CLS Loading Views', () => {
     expect(html).toContain('grid grid-cols-12 gap-5');
   });
 
-  it('renders WalletLoading with 8-col balance, 4-col form, and 8-col history', () => {
+  it('renders WalletLoading with 7-col balance hub, 5-col quick form, and 12-col history', () => {
     const html = renderToStaticMarkup(<WalletLoading />);
     expect(html).toContain('data-slot="page-shell-skeleton"');
-    expect(html).toContain('min-[1181px]:col-span-8');
-    expect(html).toContain('min-[1181px]:col-span-4');
+    expect(html).toContain('min-[1181px]:col-span-7');
+    expect(html).toContain('min-[1181px]:col-span-5');
+    expect(html).toContain('min-[1181px]:col-span-12');
   });
 
   it('renders NetworkLoading with 5-metric strip and network tree', () => {

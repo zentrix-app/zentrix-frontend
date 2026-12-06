@@ -45,6 +45,14 @@ export const DesignIcons = {
       <rect x='3' y='16' width='7' height='5' rx='1.5' />
     </>
   ),
+  zAiAgent: createIcon(
+    'ZAiAgent',
+    <>
+      <path d='M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z' />
+      <path d='M5 17l.9 2.1L8 20l-2.1.9L5 23l-.9-2.1L2 20l2.1-.9z' />
+      <path d='M19 15l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z' />
+    </>
+  ),
   zNetwork: createIcon(
     'ZNetwork',
     <>

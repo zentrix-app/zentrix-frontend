@@ -11,22 +11,23 @@ import { cn } from '@/lib/utils';
 import { formatBalance } from '../format';
 import { WithdrawLock } from '../types';
 
-// Locks the user resolves in Settings (adding or verifying a payout wallet)
-const SETTINGS_LINK_LOCKS: ReadonlySet<WithdrawLock> = new Set([
+// Locks resolved directly via the in-place wallet verification dialog
+const WALLET_DIALOG_LOCKS: ReadonlySet<WithdrawLock> = new Set([
   WithdrawLock.NO_WALLET,
-  WithdrawLock.UNVERIFIED,
-  WithdrawLock.UNLINKED
+  WithdrawLock.UNVERIFIED
 ]);
 
 interface WithdrawLockNoteProps {
   lock: WithdrawLock;
   available: number;
+  onOpenWalletDialog?: () => void;
 }
 
-export function WithdrawLockNote({ lock, available }: WithdrawLockNoteProps) {
+export function WithdrawLockNote({ lock, available, onOpenWalletDialog }: WithdrawLockNoteProps) {
   const t = useTranslations('walletCenter.form');
   const isNegative = lock === WithdrawLock.NEGATIVE;
   const isUnlinked = lock === WithdrawLock.UNLINKED;
+  const canOpenWalletDialog = WALLET_DIALOG_LOCKS.has(lock) && Boolean(onOpenWalletDialog);
 
   return (
     <ZNote
@@ -46,20 +47,26 @@ export function WithdrawLockNote({ lock, available }: WithdrawLockNoteProps) {
           <>
             {' '}
             <Link
-              href={`${ROUTES.DASHBOARD.OVERVIEW}#link-agent`}
+              href={`${ROUTES.DASHBOARD.TRADES}#link-agent`}
               className={cn(zText.link, 'font-semibold')}
             >
               {t('lock.linkAgent')}
             </Link>
-            {' · '}
           </>
         )}
-        {SETTINGS_LINK_LOCKS.has(lock) && (
+        {canOpenWalletDialog && (
           <>
-            {!isUnlinked && ' '}
-            <Link href={ROUTES.DASHBOARD.SETTING} className={cn(zText.link, 'font-semibold')}>
-              {t('lock.settingsLink')}
-            </Link>
+            {' '}
+            <button
+              type='button'
+              onClick={onOpenWalletDialog}
+              className={cn(
+                zText.link,
+                'cursor-pointer border-0 bg-transparent p-0 text-inherit font-semibold'
+              )}
+            >
+              {t('addWallet')}
+            </button>
           </>
         )}
       </span>

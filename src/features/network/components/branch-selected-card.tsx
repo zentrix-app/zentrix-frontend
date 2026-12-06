@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { ZAvatar, ZCard, ZCardBody, ZPill, zText } from '@/components/zentrix/primitives';
-import { ROUTES } from '@/config/routes';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
+import { buildTraderTradesHref } from '../format';
 import type { BranchTrader } from '../types';
 
 interface BranchSelectedCardProps {
@@ -87,15 +87,13 @@ export function BranchSelectedCard({ trader, onClose }: BranchSelectedCardProps)
               {t('idle')}
             </ZPill>
           )}
-          {trader.tradeId && (
-            <Link
-              href={`${ROUTES.DASHBOARD.TRADES}/${trader.tradeId}`}
-              className={cn(zText.link, 'inline-flex items-center gap-1 text-[12px] font-semibold')}
-            >
-              {t('viewTrades')}
-              <Icons.arrowRight size={14} />
-            </Link>
-          )}
+          <Link
+            href={buildTraderTradesHref(trader.id)}
+            className={cn(zText.link, 'inline-flex items-center gap-1 text-[12px] font-semibold')}
+          >
+            {t('viewTrades')}
+            <Icons.arrowRight size={14} />
+          </Link>
         </div>
       </ZCardBody>
     </ZCard>

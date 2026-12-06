@@ -4,7 +4,7 @@ import PageContainer from '@/components/layout/page-container';
 import { getCurrentTenant } from '@/config/current-tenant';
 import { ZButton } from '@/components/zentrix/primitives';
 import type { ViewPersona } from '@/lib/view-persona';
-import { BranchInviteButton } from './branch-invite-button';
+import { BranchReferralButton } from './branch-referral-button';
 import { BranchStats } from './branch-stats';
 import { BranchView } from './branch-view';
 import { getNetworkViewer } from '../server/network-viewer';
@@ -23,6 +23,7 @@ export async function BranchPage({ persona = 'f1' }: BranchPageProps) {
     networkService.getBranchOverview(tenantId, tenantUserId, authOptions)
   ]);
   const tenant = getCurrentTenant();
+  const referralCode = data.referral.code || user.referralCode || null;
 
   return (
     <PageContainer
@@ -34,11 +35,11 @@ export async function BranchPage({ persona = 'f1' }: BranchPageProps) {
             <Icons.zDownload size={16} />
             {t('actions.export')}
           </ZButton>
-          <BranchInviteButton code={data.referral.code || user.referralCode || null} />
+          <BranchReferralButton code={referralCode} />
         </>
       }
     >
-      <BranchStats stats={data.stats} />
+      <BranchStats stats={data.stats} linkedThisMonth={data.referral.linkedThisMonth} />
       <BranchView data={data} persona={persona} />
     </PageContainer>
   );

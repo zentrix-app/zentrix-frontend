@@ -15,21 +15,36 @@ mock.module('next/link', () => ({
 const { WithdrawForm } = await import('@/features/wallet-center/components/withdraw-form');
 const { WithdrawAmountField } =
   await import('@/features/wallet-center/components/withdraw-amount-field');
-const { WithdrawLock } = await import('@/features/wallet-center');
+const { BalanceCard, AutoWithdrawSection, WithdrawLock } = await import('@/features/wallet-center');
 
-const CONFIG = { minAmount: 10, maxAmount: 5000, networkFee: 0.2 };
+const CONFIG: React.ComponentProps<typeof WithdrawForm>['config'] = {
+  minAmount: 10,
+  networkFee: 0.2
+};
 const WALLET = { id: 'pw-1', address: `0x${'ab'.repeat(20)}`, verified: true };
 
 interface RenderOptions {
   available?: number;
-  config?: typeof CONFIG;
+  config?: React.ComponentProps<typeof WithdrawForm>['config'];
   lock?: React.ComponentProps<typeof WithdrawForm>['lock'];
+  initialAmount?: number;
 }
 
-function renderForm({ available = 5000, config = CONFIG, lock = null }: RenderOptions = {}) {
+function renderForm({
+  available = 5000,
+  config = CONFIG,
+  lock = null,
+  initialAmount
+}: RenderOptions = {}) {
   return renderToStaticMarkup(
     <QueryClientProvider client={new QueryClient()}>
-      <WithdrawForm available={available} config={config} payoutWallet={WALLET} lock={lock} />
+      <WithdrawForm
+        available={available}
+        config={config}
+        payoutWallet={WALLET}
+        lock={lock}
+        initialAmount={initialAmount}
+      />
     </QueryClientProvider>
   );
 }
@@ -41,38 +56,40 @@ function submitButtonTag(html: string): string {
 }
 
 describe('WithdrawForm validation and submit state', () => {
-  it('enables submit when the default amount is within limits', () => {
-    const html = renderForm({ available: 5000 });
-    expect(submitButtonTag(html)).not.toContain('disabled=""');
+  it('starts empty with submit disabled and without an error alert on initial load', () => {
+    const html = renderForm({ available: 4820 });
+    expect(html).not.toContain('role="alert"');
+    expect(html).toContain('walletCenter.form.submitEmpty');
+    expect(submitButtonTag(html)).toContain('disabled=""');
   });
 
-  it('shows the formatted amount on the enabled submit label', () => {
-    const html = renderForm({ available: 5000 });
-    expect(html).toContain('walletCenter.form.submit{&quot;amount&quot;:&quot;1,000.00&quot;}');
+  it('enables submit when an amount within available balance is provided', () => {
+    const html = renderForm({ available: 4820, initialAmount: 4820 });
+    expect(submitButtonTag(html)).not.toContain('disabled=""');
+    expect(html).toContain('walletCenter.form.submit{&quot;amount&quot;:&quot;4,820.00&quot;}');
   });
 
   it('shows the max error and disables submit when amount exceeds available', () => {
-    const html = renderForm({ available: 500 });
+    const html = renderForm({ available: 500, initialAmount: 1000 });
     expect(html).toContain('walletCenter.form.errorMax{&quot;available&quot;:&quot;500.00&quot;}');
-  });
-
-  it('disables submit when amount exceeds available', () => {
-    const html = renderForm({ available: 500 });
     expect(submitButtonTag(html)).toContain('disabled=""');
   });
 
   it('shows the min error when amount is below the minimum', () => {
-    const html = renderForm({ config: { minAmount: 2000, maxAmount: 5000, networkFee: 0.2 } });
+    const html = renderForm({
+      config: { minAmount: 2000, networkFee: 0.2 },
+      initialAmount: 1000
+    });
     expect(html).toContain('walletCenter.form.errorMin{&quot;min&quot;:&quot;2,000&quot;}');
   });
 
   it('marks the amount input invalid while an error is shown', () => {
-    const html = renderForm({ available: 500 });
+    const html = renderForm({ available: 500, initialAmount: 1000 });
     expect(html).toContain('aria-invalid="true"');
   });
 
   it('does not render an error alert for a valid amount', () => {
-    const html = renderForm({ available: 5000 });
+    const html = renderForm({ available: 5000, initialAmount: 1000 });
     expect(html).not.toContain('role="alert"');
   });
 
@@ -99,6 +116,64 @@ describe('WithdrawForm validation and submit state', () => {
 
   it('shows the verified pill only for a verified payout wallet', () => {
     expect(renderForm()).toContain('walletCenter.form.verified');
+  });
+
+  it('omits the duplicated withdrawal amount row from the summary', () => {
+    const html = renderForm();
+    expect(html).not.toContain('walletCenter.form.summaryAmount');
+    expect(html).toContain('walletCenter.form.summaryFee');
+    expect(html).toContain('walletCenter.form.summaryAfter');
+    expect(html).toContain('walletCenter.form.summaryReceive');
+  });
+
+  it('renders an inline add-wallet button instead of a settings link when wallet is missing', () => {
+    const html = renderForm({ lock: WithdrawLock.NO_WALLET });
+    expect(html).toContain('walletCenter.form.addWallet');
+    expect(html).not.toContain('walletCenter.form.lock.settingsLink');
+  });
+});
+
+describe('BalanceCard hub layout', () => {
+  it('renders wallet row and auto-withdraw switch inside BalanceCard without idle placeholder', () => {
+    const html = renderToStaticMarkup(
+      <QueryClientProvider client={new QueryClient()}>
+        <BalanceCard
+          balances={{ available: 1200, processing: 0, withdrawn: 300 }}
+          payoutWallet={WALLET}
+        />
+      </QueryClientProvider>
+    );
+    expect(html).not.toContain('walletCenter.idle');
+    expect(html).not.toContain('walletCenter.balance.rules');
+    expect(html).toContain('walletCenter.form.payoutWallet');
+    expect(html).toContain('walletCenter.autoWithdraw.title');
+  });
+});
+
+describe('AutoWithdrawSection', () => {
+  it('renders the >= 100 USDT rule and prompts for wallet verification when unverified', () => {
+    const html = renderToStaticMarkup(
+      <QueryClientProvider client={new QueryClient()}>
+        <AutoWithdrawSection payoutWallet={null} />
+      </QueryClientProvider>
+    );
+    expect(html).toContain('walletCenter.autoWithdraw.title');
+    expect(html).toContain(
+      'walletCenter.autoWithdraw.description{&quot;threshold&quot;:&quot;100&quot;}'
+    );
+    expect(html).toContain('walletCenter.autoWithdraw.requiresWallet');
+    expect(html).toContain('role="switch"');
+    expect(html).toContain('disabled=""');
+  });
+
+  it('hides the wallet verification warning when payout wallet is verified', () => {
+    const html = renderToStaticMarkup(
+      <QueryClientProvider client={new QueryClient()}>
+        <AutoWithdrawSection payoutWallet={WALLET} />
+      </QueryClientProvider>
+    );
+    expect(html).not.toContain('walletCenter.autoWithdraw.requiresWallet');
+    expect(html).toContain('role="switch"');
   });
 });
 

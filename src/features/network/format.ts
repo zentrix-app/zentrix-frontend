@@ -1,3 +1,4 @@
+import { ROUTES } from '@/config/routes';
 import { formatAmount, formatPercent } from '@/lib/format-number';
 
 // yyyy-mm-dd → dd/mm/yyyy (or dd/mm without the year)
@@ -50,4 +51,14 @@ export function foldText(value: string): string {
     .replace(/Đ/g, 'D')
     .toLowerCase()
     .trim();
+}
+
+export function buildTraderTradesHref(traderId: string): string {
+  const params = new URLSearchParams({ traderId });
+  return `${ROUTES.DASHBOARD.TRADES}?${params.toString()}`;
+}
+
+export function buildAgentTradesHref(agentId: string): string {
+  const params = new URLSearchParams({ agentId });
+  return `${ROUTES.DASHBOARD.TRADES}?${params.toString()}`;
 }

@@ -18,6 +18,9 @@ import {
   type WithdrawalRecordDto
 } from '@/features/wallet-center/types';
 import { walletService } from '@/features/wallet-center/service';
+import { normalizeAutoWithdrawConfig } from '@/features/wallet-center/normalizers';
+import { isUnsupportedEndpointError } from '@/features/wallet-center/queries';
+import { ApiError } from '@/lib/services/base.service';
 import { ResponseSchemaError } from '@/lib/services/parse';
 
 const CREATED_AT = '2026-03-04T08:09:00Z';
@@ -171,5 +174,42 @@ describe('wallet-center service response validation', () => {
     } finally {
       globalThis.fetch = origFetch;
     }
+  });
+});
+
+describe('auto-withdraw config normalization and endpoint guard', () => {
+  it('normalizes snake_case payloads and falls back to 100 USDT threshold', () => {
+    expect(
+      normalizeAutoWithdrawConfig({
+        is_enabled: true,
+        min_threshold: '100',
+        user_wallet_id: 'pw-1'
+      })
+    ).toEqual({
+      enabled: true,
+      threshold: 100,
+      payoutWalletId: 'pw-1',
+      updatedAt: undefined
+    });
+
+    expect(normalizeAutoWithdrawConfig({})).toEqual({
+      enabled: false,
+      threshold: 100,
+      payoutWalletId: undefined,
+      updatedAt: undefined
+    });
+  });
+
+  it('recognizes 404/405/501 ApiErrors as unsupported backend endpoints', () => {
+    expect(
+      isUnsupportedEndpointError(new ApiError({ statusCode: 404, message: 'Not Found' }))
+    ).toBe(true);
+    expect(isUnsupportedEndpointError(new ApiError({ statusCode: 501, message: 'Not Impl' }))).toBe(
+      true
+    );
+    expect(isUnsupportedEndpointError(new ApiError({ statusCode: 500, message: 'Boom' }))).toBe(
+      false
+    );
+    expect(isUnsupportedEndpointError(new Error('network'))).toBe(false);
   });
 });

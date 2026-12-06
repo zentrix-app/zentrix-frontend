@@ -53,6 +53,7 @@ export function WithdrawAmountField({
             'disabled:cursor-not-allowed disabled:opacity-60'
           )}
           value={raw}
+          placeholder='0.00'
           disabled={locked}
           inputMode='decimal'
           autoComplete='off'

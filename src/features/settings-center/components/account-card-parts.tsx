@@ -79,7 +79,7 @@ function UnlinkedReferralRow() {
           <span className='text-z-muted'>{t('unlinked')}</span>
           {' · '}
           <Link
-            href={`${ROUTES.DASHBOARD.OVERVIEW}#link-agent`}
+            href={`${ROUTES.DASHBOARD.TRADES}#link-agent`}
             className={cn(zText.link, 'font-semibold')}
           >
             {t('linkAgent')}

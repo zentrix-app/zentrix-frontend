@@ -8,3 +8,4 @@ export * from './components/balance-card';
 export { RunningWithdrawal as RunningWithdrawalCard } from './components/running-withdrawal';
 export * from './components/withdrawal-history';
 export * from './components/withdraw-form';
+export * from './components/auto-withdraw-section';

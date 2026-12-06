@@ -17,7 +17,11 @@ export const QUERY_KEYS = {
     withdrawals: (tenantId?: string, userId?: string) =>
       tenantId
         ? ([...QUERY_KEYS.wallet.all, 'withdrawals', tenantId, userId ?? 'me'] as const)
-        : ([...QUERY_KEYS.wallet.all, 'withdrawals'] as const)
+        : ([...QUERY_KEYS.wallet.all, 'withdrawals'] as const),
+    autoWithdraw: (tenantId?: string, userId?: string) =>
+      tenantId
+        ? ([...QUERY_KEYS.wallet.all, 'auto-withdraw', tenantId, userId ?? 'me'] as const)
+        : ([...QUERY_KEYS.wallet.all, 'auto-withdraw'] as const)
   },
 
   network: {
@@ -90,6 +94,19 @@ export const QUERY_KEYS = {
     all: ['home'] as const,
     overview: (tier: string, tenantId?: string, userId?: string) =>
       [...QUERY_KEYS.home.all, 'overview', tier, tenantId ?? 'default', userId ?? 'me'] as const
+  },
+
+  ai: {
+    all: ['ai'] as const,
+    briefing: (tier: string, period: string, tenantId?: string, userId?: string) =>
+      [
+        ...QUERY_KEYS.ai.all,
+        'briefing',
+        tier,
+        period,
+        tenantId ?? 'default',
+        userId ?? 'me'
+      ] as const
   }
 } as const;
 

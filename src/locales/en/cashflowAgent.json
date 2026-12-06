@@ -1,0 +1,185 @@
+{
+  "cashflowAgent": {
+    "meta": {
+      "title": "AI Cashflow",
+      "description": "Clawback leakage audit, R1/R2 deal margin optimizer, churn radar, and cashflow forecast"
+    },
+    "header": {
+      "downlineTitle": "Downline Cashflow Intelligence",
+      "downlineDescription": "Detect clawback leakage, optimize R1/R2 deal margins, catch cooling branches, and project monthly rebates.",
+      "personalTitle": "Personal Cashflow Intelligence",
+      "personalDescription": "Track rebate velocity, clawback exposure by symbol, and withdrawal liquidity.",
+      "refresh": "Refresh"
+    },
+    "periods": {
+      "ariaLabel": "Select analysis window",
+      "7d": "7 days",
+      "30d": "30 days",
+      "90d": "90 days"
+    },
+    "health": {
+      "healthy": "Healthy · {score}/100",
+      "watch": "Watch · {score}/100",
+      "critical": "Critical · {score}/100"
+    },
+    "briefing": {
+      "title": "Executive Cashflow Briefing",
+      "sourceAi": "AI Backend",
+      "sourceLive": "Live Data Engine",
+      "healthLabel": "Health",
+      "netPositiveTag": "Positive flow",
+      "netNegativeTag": "Negative flow",
+      "momentumTag": "7D vs prior 7D: {pct}%",
+      "headlineDownline": "{active}/{branches} downline branches are active with {commission} {currency} in commissions. Current run-rate projects {projected} {currency} over 30 days.",
+      "headlinePersonal": "Your account recorded {commission} {currency} in rebates, projecting {projected} {currency} over 30 days at current velocity."
+    },
+    "summary": {
+      "netCashflow": "Current Net Cashflow",
+      "projected30d": "Projected 30D Run-Rate",
+      "dailyRunRateHint": "Avg {amount}/day",
+      "downlineCommission": "Downline Commission",
+      "personalRebate": "Personal Rebate",
+      "volumeLotsHint": "Across {lots} traded lots",
+      "clawbackLoss": "Clawback Leakage",
+      "clawbackRateHint": "{rate}% gross erosion",
+      "availableBalance": "Available Balance",
+      "pendingHint": "{amount} pending payout",
+      "withdrawnHint": "{amount} withdrawn"
+    },
+    "playbook": {
+      "sectionTitle": "Dollar-Quantified Action Playbook",
+      "count": "{count} actions",
+      "defaultCta": "Inspect now",
+      "auditClawbackCta": "Audit clawbacks",
+      "inspectTradesCta": "Inspect trades",
+      "openNetworkCta": "Open network",
+      "adjustDealCta": "Adjust deal",
+      "openWalletCta": "Check wallet"
+    },
+    "insights": {
+      "askCta": "Ask AI",
+      "askPrompt": "Analyze root causes and recommended actions for: {topic}",
+      "negativeBalanceTitle": "Negative available balance",
+      "negativeBalanceSummary": "Available balance is -{amount} {currency} due to clawbacks. Audit affected trades before requesting payouts.",
+      "clawbackTitle": "{amount} {currency} lost to Clawbacks ({rate}%)",
+      "clawbackSummary": "{count} trade(s) suffered commission clawbacks, concentrated in {symbol}. Review trading behavior immediately.",
+      "churnTitle": "{name} dropped {drop}% ({atRisk} {currency} at risk)",
+      "churnSummary": "Last 7 days of commissions fell sharply compared to the prior 7 days. Follow up to prevent branch churn.",
+      "unlinkedTitle": "{count} unlinked F2 trader(s) outside tree",
+      "unlinkedSummary": "These traders have no assigned upline agent yet and represent unplaced rebate flow.",
+      "dealInefficientTitle": "{name} holds {rate}% R1 with only {lots} lots",
+      "dealInefficientSummary": "Deal split is high relative to volume delivered. Use the simulator below to model retained margin.",
+      "concentrationTitle": "{share}% revenue concentration in {name}",
+      "concentrationSummary": "Over two-thirds of downline flow depends on one branch — diversify volume across secondary branches.",
+      "topBranchTitle": "Top cashflow contributor: {name}",
+      "topBranchSummary": "{name} leads with {amount} {currency} commission across {lots} traded lots.",
+      "personalSummaryTitle": "Personal rebate cashflow summary",
+      "personalSummaryBody": "You have accumulated {commission} {currency} in rebates with {available} {currency} ready to withdraw.",
+      "pendingLiquidityTitle": "Liquidity queued in payout pipeline",
+      "pendingLiquiditySummary": "{pending} {currency} is pending on-chain payout compared to {available} {currency} available."
+    },
+    "categories": {
+      "concentration": "Branch Concentration",
+      "commissionSplit": "R1/R2 Deal Margin",
+      "withdrawalLiquidity": "Wallet Liquidity",
+      "negativeBalance": "Balance Alert",
+      "personalPerformance": "Personal Performance",
+      "idleNetwork": "Network Coverage",
+      "clawbackErosion": "Clawback Leakage",
+      "churnRisk": "Churn Risk"
+    },
+    "dealMargin": {
+      "title": "Deal Margin & What-If Optimizer",
+      "f0Badge": "R1 Simulator (F0 → F1)",
+      "f1Badge": "R2 Simulator (F1 → F2)",
+      "simulatingBranch": "Simulating deal for branch: {name}",
+      "simulatingR2": "Simulating branch-wide R2 trader share",
+      "currentRateLabel": "(Current: {rate}%)",
+      "projectedDelta": "Projected retained delta",
+      "sliderAria": "Adjust simulated deal rate",
+      "keptMarginHint": "You retain {pct}% of gross flow on this deal configuration",
+      "applyOnNetwork": "Apply on Network",
+      "colMargin": "Kept Margin",
+      "colStatus": "Efficiency",
+      "flags": {
+        "topPerformer": "Top Driver",
+        "highRateLowVol": "High Rate · Low Vol",
+        "noDeal": "No Deal",
+        "balanced": "Balanced"
+      }
+    },
+    "clawback": {
+      "title": "Clawback Leakage Monitor",
+      "cleanTitle": "Zero clawback leakage detected",
+      "cleanDesc": "100% of tracked rebates in recent trades are clean with no broker clawbacks.",
+      "totalLostLabel": "Total clawed-back rebate",
+      "affectedCount": "Affected trades",
+      "bySymbolTitle": "Highest-leakage symbols",
+      "tradesUnit": "trades",
+      "offendersTitle": "Top clawback sources",
+      "viewAllCta": "View all clawback trades"
+    },
+    "churn": {
+      "title": "Churn & Momentum Decay (7D vs Prior 7D)",
+      "count": "{count} signals",
+      "healthyTitle": "Network momentum is steady",
+      "healthyDesc": "No downline branches or traders dropped significantly compared to the prior week.",
+      "unlinkedName": "{count} unlinked F2 trader(s)",
+      "desc": {
+        "cooling": "Last 7D: {recent} {currency} vs prior 7D: {prior} {currency} (-{drop}%)",
+        "silent": "Zero recent trading activity recorded in this window",
+        "unlinked": "Waiting for upline assignment in agent tree"
+      },
+      "cta": {
+        "cooling": "Inspect trades",
+        "silent": "Open branch",
+        "unlinked": "Assign branch"
+      }
+    },
+    "symbols": {
+      "title": "Cashflow Mix by Instrument",
+      "subtitle": "{count} symbols",
+      "emptyTitle": "No symbol cashflow data yet",
+      "emptyDesc": "Once downline trades close, volume and net rebate distribution by symbol will appear here.",
+      "colSymbol": "Symbol",
+      "colLots": "Volume (Lots)",
+      "colNet": "Net Rebate",
+      "colShare": "Share"
+    },
+    "branches": {
+      "emptyTitle": "No downline branches yet",
+      "emptyDesc": "Once F1 agents or F2 traders join your tree, deal margins and branch analytics will appear here.",
+      "colBranch": "Branch",
+      "colVolume": "Volume (Lots)",
+      "colCommission": "Commission",
+      "analyzeCta": "Ask AI",
+      "analyzePrompt": "Analyze cashflow, clawback exposure, and deal margin for branch {name}"
+    },
+    "prompts": {
+      "clawbackLabel": "Clawback audit",
+      "clawbackText": "Analyze clawback trades and highest-leakage symbols in detail",
+      "topBranchesLabel": "Top contributors",
+      "topBranchesText": "Which downline branches contribute the largest cashflow?",
+      "riskLabel": "Churn & risks",
+      "riskText": "Are there any cooling branches, idle accounts, or balance risks?",
+      "liquidityLabel": "Payout liquidity",
+      "liquidityText": "Check available balance and pending payout withdrawals",
+      "personalSummaryLabel": "Cashflow summary",
+      "personalSummaryText": "Summarize my rebates, clawbacks, and 30-day projected run-rate"
+    },
+    "chat": {
+      "openDrawerCta": "Ask AI",
+      "title": "Cashflow AI Analyst",
+      "branchFocus": "Branch: {name}",
+      "reset": "Reset",
+      "readyTitle": "Context-aware analyst ready",
+      "quickPromptsTitle": "Quick prompts",
+      "emptyHint": "Pick a quick prompt below or ask directly about clawbacks, R1/R2 deal margins, or cooling branches.",
+      "thinking": "AI is analyzing cashflow data…",
+      "placeholder": "Ask about clawbacks, R1/R2 margins, cooling branches…",
+      "send": "Send",
+      "errorToast": "Unable to reach the AI Agent. Please try again."
+    },
+    "loadError": "Unable to load cashflow intelligence briefing. Please try again."
+  }
+}

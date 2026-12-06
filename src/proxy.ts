@@ -7,7 +7,7 @@ import {
   applyRefreshedTokens,
   attemptSilentTokenRefresh
 } from '@/lib/proxy/token-refresh';
-import { ROUTES } from '@/config/routes';
+import { DEFAULT_AUTH_REDIRECT, getDefaultDashboardRoute, ROUTES } from '@/config/routes';
 
 export { ACCESS_TOKEN_COOKIE, REFRESH_TOKEN_COOKIE };
 
@@ -15,7 +15,8 @@ const PROTECTED_API_PREFIXES = [
   '/api/wallet',
   '/api/payout',
   '/api/analytics',
-  '/api/notifications'
+  '/api/notifications',
+  '/api/ai'
 ] as const;
 
 const BEARER_PREFIX = 'Bearer ';
@@ -78,21 +79,27 @@ export async function proxy(req: NextRequest) {
     // Role-based route guard: F2 traders cannot access the affiliate network / tree page
     const tier = tierFromClaims(decodeTokenClaims(accessToken));
     if (pathname.startsWith(ROUTES.DASHBOARD.NETWORK) && tier === F2_TIER) {
-      return redirectTo(ROUTES.DASHBOARD.OVERVIEW)();
+      return redirectTo(ROUTES.DASHBOARD.TRADES)();
     }
   }
 
   // 3. Redirect authenticated users away from /auth routes to dashboard
   if (pathname.startsWith(ROUTES.AUTH.ROOT)) {
-    if (isAccessValid) return redirectTo(ROUTES.DASHBOARD.OVERVIEW)();
-    const recovered = await recoverSession(refreshToken, redirectTo(ROUTES.DASHBOARD.OVERVIEW));
+    if (isAccessValid) {
+      const tier = tierFromClaims(decodeTokenClaims(accessToken));
+      return redirectTo(getDefaultDashboardRoute(tier))();
+    }
+    const recovered = await recoverSession(refreshToken, redirectTo(DEFAULT_AUTH_REDIRECT));
     if (recovered) return recovered;
   }
 
-  // 4. Redirect root to /dashboard/overview or /auth/sign-in
+  // 4. Redirect root to role default dashboard or /auth/sign-in
   if (pathname === ROUTES.HOME) {
-    if (isAccessValid) return redirectTo(ROUTES.DASHBOARD.OVERVIEW)();
-    const recovered = await recoverSession(refreshToken, redirectTo(ROUTES.DASHBOARD.OVERVIEW));
+    if (isAccessValid) {
+      const tier = tierFromClaims(decodeTokenClaims(accessToken));
+      return redirectTo(getDefaultDashboardRoute(tier))();
+    }
+    const recovered = await recoverSession(refreshToken, redirectTo(DEFAULT_AUTH_REDIRECT));
     return recovered ?? redirectTo(ROUTES.AUTH.SIGN_IN)();
   }
 

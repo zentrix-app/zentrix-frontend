@@ -6,8 +6,8 @@ export interface WalletBalances {
 
 export interface WithdrawConfig {
   minAmount: number;
-  // Gross per-request limit
-  maxAmount: number;
+  // Optional gross per-request limit (undefined = uncapped, bounded by available balance)
+  maxAmount?: number;
   networkFee: number;
 }
 
@@ -213,4 +213,20 @@ export interface CreateWithdrawalResponseDto {
   netAmount: number;
   payoutWalletId: string;
   createdAt: string;
+}
+
+export interface AutoWithdrawConfig {
+  enabled: boolean;
+  // Minimum available balance (USDT) that triggers sweeping the entire balance to the payout wallet
+  threshold: number;
+  payoutWalletId?: string;
+  updatedAt?: string;
+}
+
+export interface UpdateAutoWithdrawPayload {
+  tenantId: string;
+  tenantUserId: string;
+  enabled: boolean;
+  threshold: number;
+  payoutWalletId?: string;
 }

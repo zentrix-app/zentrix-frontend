@@ -9,8 +9,20 @@ export const DEFAULT_TRADE_TICKET = '88812345';
 
 export const TRADE_CONSTANTS = {
   DEFAULT_PAGE_SIZE: 20,
+  LEDGER_PAGE_SIZE: 100,
   DEFAULT_TICKET: DEFAULT_TRADE_TICKET
 } as const;
+
+export const TRADE_QUERY_KEYS = {
+  TRADER_ID: 'traderId',
+  AGENT_ID: 'agentId',
+  ACCOUNT: 'account',
+  TYPE: 'type',
+  QUERY: 'q'
+} as const;
+
+export const TRADE_FILTER_ALL = 'ALL';
+export const SELF_MEMBER_ID = 'self';
 
 export const TRADE_TYPE_CLAWBACK = 'CLAWBACK';
 

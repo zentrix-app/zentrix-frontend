@@ -7,18 +7,19 @@ import { formatDay, formatRate } from '../format';
 interface R1HistoryProps {
   entries: R1HistoryEntry[];
   title?: string;
+  hideTitle?: boolean;
 }
 
 function sameYear(a: string, b: string): boolean {
   return a.slice(0, 4) === b.slice(0, 4);
 }
 
-export function R1History({ entries, title }: R1HistoryProps) {
+export function R1History({ entries, title, hideTitle = false }: R1HistoryProps) {
   const t = useTranslations('network.history');
 
   return (
     <div>
-      <div className={zText.label}>{title ?? t('title')}</div>
+      {!hideTitle && <div className={zText.label}>{title ?? t('title')}</div>}
       {entries.length === 0 && <div className='text-z-muted text-[11px]'>{t('empty')}</div>}
       {entries.map((entry) => {
         const active = entry.to === null;

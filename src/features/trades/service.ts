@@ -7,6 +7,7 @@ import { tradeDtoSchema, tradeListDtoSchema } from './schema';
 import {
   TradeFetchStatus,
   type TradeFetchResult,
+  type TradeListQueryFilters,
   type TradesListFetchResult,
   type TradeViewer
 } from './types';
@@ -60,7 +61,8 @@ export class TradesService extends BaseService {
   async listTrades(
     viewer: TradeViewer | null,
     limit: number = TRADE_CONSTANTS.DEFAULT_PAGE_SIZE,
-    options?: RequestOptions
+    options?: RequestOptions,
+    filters?: TradeListQueryFilters
   ): Promise<TradesListFetchResult> {
     if (!viewer) return { status: TradeFetchStatus.UNAUTHORIZED };
     const path =
@@ -68,8 +70,15 @@ export class TradesService extends BaseService {
         ? `/trades/${encodeURIComponent(viewer.tenantId)}/${encodeURIComponent(viewer.tenantUserId)}`
         : '/trades';
 
+    const params: Record<string, string | number | boolean | undefined> = {
+      limit,
+      ...(filters?.traderId ? { traderId: filters.traderId } : {}),
+      ...(filters?.agentId ? { agentId: filters.agentId } : {}),
+      ...(filters?.account ? { account: filters.account } : {})
+    };
+
     try {
-      const data = await this.get<unknown>(path, { limit }, options);
+      const data = await this.get<unknown>(path, params, options);
       if (!data) return { status: TradeFetchStatus.OK, trades: [] };
       const items = parseResponse(tradeListDtoSchema, data, 'trades list');
       return { status: TradeFetchStatus.OK, trades: items.map(mapTradeListItem) };

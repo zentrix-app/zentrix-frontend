@@ -6,13 +6,19 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import { Icons } from '@/components/icons';
-import { ZButton, ZCard, ZCardBody, ZCardHeader, ZPill } from '@/components/zentrix/primitives';
+import {
+  ZButton,
+  ZCard,
+  ZCardBody,
+  ZCardHeader,
+  ZPill,
+  type ZSpan
+} from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
 
 import { UNKNOWN_VALUE, WITHDRAW_MESSAGES } from '../constants';
 import { useWithdrawForm } from '../use-withdraw-form';
 import type { PayoutWallet, WithdrawConfig, WithdrawLock } from '../types';
-import { PayoutWalletRow } from './payout-wallet-row';
 import { WithdrawAmountField } from './withdraw-amount-field';
 import { WithdrawLockNote } from './withdraw-lock-note';
 import { WithdrawSummary } from './withdraw-summary';
@@ -34,6 +40,9 @@ interface WithdrawFormProps {
   tenantUserId?: string;
   // Set when withdrawing is not possible yet; the whole form is disabled
   lock: WithdrawLock | null;
+  initialAmount?: number;
+  onOpenWalletDialog?: () => void;
+  span?: ZSpan;
 }
 
 export function WithdrawForm({
@@ -43,21 +52,42 @@ export function WithdrawForm({
   maskedEmail,
   tenantId,
   tenantUserId,
-  lock
+  lock,
+  initialAmount,
+  onOpenWalletDialog,
+  span = 5
 }: WithdrawFormProps) {
   const t = useTranslations('walletCenter.form');
   const [walletDialogOpen, setWalletDialogOpen] = React.useState(false);
-  const state = useWithdrawForm({ available, config, payoutWallet, tenantId, tenantUserId, lock });
+  const openWalletDialog = onOpenWalletDialog ?? (() => setWalletDialogOpen(true));
+  const state = useWithdrawForm({
+    available,
+    config,
+    payoutWallet,
+    tenantId,
+    tenantUserId,
+    lock,
+    initialAmount
+  });
   const { locked, error } = state;
 
   function submitLabel(): string {
     if (state.isPending) return WITHDRAW_MESSAGES.SUBMITTING;
     if (locked) return t('submitLocked');
+    if (state.amount <= 0) return t('submitEmpty');
     return t('submit', { amount: formatAmount(state.amount) });
   }
 
+  const limitHint =
+    config.maxAmount !== undefined
+      ? t('limitHint', {
+          min: formatAmount(config.minAmount, 0),
+          max: formatAmount(config.maxAmount, 0)
+        })
+      : t('minHint', { min: formatAmount(config.minAmount, 0) });
+
   return (
-    <ZCard span={4} aria-label={t('ariaLabel')} className='row-span-2'>
+    <ZCard span={span} aria-label={t('ariaLabel')}>
       <ZCardHeader
         title={t('title')}
         action={
@@ -73,25 +103,29 @@ export function WithdrawForm({
           raw={state.raw}
           error={error}
           locked={locked}
-          hint={t('limitHint', { max: formatAmount(config.maxAmount, 0) })}
+          hint={limitHint}
           onChange={state.onChange}
           onBlur={state.onBlur}
           onPreset={state.onPreset}
           onMax={state.onMax}
         />
-        <PayoutWalletRow wallet={payoutWallet} onChangeClick={() => setWalletDialogOpen(true)} />
         <WithdrawSummary
-          amount={state.amount}
           networkFee={config.networkFee}
           receive={state.receive}
           after={state.after}
         />
-        {lock && <WithdrawLockNote lock={lock} available={available} />}
+        {lock && (
+          <WithdrawLockNote
+            lock={lock}
+            available={available}
+            onOpenWalletDialog={openWalletDialog}
+          />
+        )}
         <ZButton
           variant='primary'
           size='lg'
           className='w-full'
-          disabled={locked || error !== null || state.isPending}
+          disabled={locked || !state.canSubmit || state.isPending}
           aria-describedby={locked ? 'withdraw-lock' : undefined}
           onClick={() => state.form.handleSubmit()}
         >
@@ -102,14 +136,16 @@ export function WithdrawForm({
           <span>{t('note')}</span>
         </div>
       </ZCardBody>
-      <ChangeWalletDialog
-        open={walletDialogOpen}
-        onOpenChange={setWalletDialogOpen}
-        currentAddress={payoutWallet?.address ?? null}
-        maskedEmail={maskedEmail || UNKNOWN_VALUE}
-        // Wallet queries are invalidated on verify, so the ACTIVE wallet arrives from the API
-        onVerified={() => toast.success(WITHDRAW_MESSAGES.WALLET_UPDATED)}
-      />
+      {!onOpenWalletDialog && (
+        <ChangeWalletDialog
+          open={walletDialogOpen}
+          onOpenChange={setWalletDialogOpen}
+          currentAddress={payoutWallet?.address ?? null}
+          maskedEmail={maskedEmail || UNKNOWN_VALUE}
+          // Wallet queries are invalidated on verify, so the ACTIVE wallet arrives from the API
+          onVerified={() => toast.success(WITHDRAW_MESSAGES.WALLET_UPDATED)}
+        />
+      )}
     </ZCard>
   );
 }

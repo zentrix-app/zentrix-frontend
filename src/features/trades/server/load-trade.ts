@@ -1,12 +1,17 @@
 import { notFound, redirect } from 'next/navigation';
 import { ROUTES } from '@/config/routes';
+import { networkService } from '@/features/network/service';
 import { getServerAuthRequestOptions } from '@/lib/services/server-auth';
+import { tierOfPersona } from '@/lib/view-persona';
 import { getServerAuthUser, getViewPersona } from '@/lib/view-persona.server';
 import { TRADE_CONSTANTS } from '../constants';
+import { buildMemberDirectory, enrichTradesWithMembers } from '../ledger';
 import { tradesService } from '../service';
 import {
   TradeFetchStatus,
   type TradeFetchResult,
+  type TradeListItem,
+  type TradeMemberOption,
   type TradesListFetchResult,
   type TradeView
 } from '../types';
@@ -30,6 +35,50 @@ export async function fetchTradesListForViewer(
     getServerAuthRequestOptions()
   ]);
   return tradesService.listTrades(user, limit, authOptions);
+}
+
+export type TradesLedgerLoadResult =
+  | {
+      status: TradeFetchStatus.OK;
+      trades: TradeListItem[];
+      members: TradeMemberOption[];
+      showTraderColumn: boolean;
+    }
+  | { status: TradeFetchStatus.UNAUTHORIZED }
+  | { status: TradeFetchStatus.ERROR; message: string };
+
+// Fetches recent trades plus optional downline directory for F0/F1 agency attribution
+export async function fetchTradesLedgerContext(
+  limit: number = TRADE_CONSTANTS.LEDGER_PAGE_SIZE
+): Promise<TradesLedgerLoadResult> {
+  const [persona, user, authOptions] = await Promise.all([
+    getViewPersona(),
+    getServerAuthUser(),
+    getServerAuthRequestOptions()
+  ]);
+
+  const showTraderColumn = tierOfPersona(persona) !== 'F2';
+  const canLoadTree = showTraderColumn && Boolean(user?.tenantId && user?.tenantUserId);
+
+  const [tradesResult, tree] = await Promise.all([
+    tradesService.listTrades(user, limit, authOptions),
+    canLoadTree
+      ? networkService
+          .getDownlineTree(user!.tenantId!, user!.tenantUserId!, authOptions)
+          .catch(() => null)
+      : Promise.resolve(null)
+  ]);
+
+  if (tradesResult.status !== TradeFetchStatus.OK) return tradesResult;
+
+  const directory = buildMemberDirectory(tree);
+  const { trades, members } = enrichTradesWithMembers(tradesResult.trades, directory);
+  return {
+    status: TradeFetchStatus.OK,
+    trades,
+    members,
+    showTraderColumn
+  };
 }
 
 export function redirectToSignIn(returnPath: string): never {

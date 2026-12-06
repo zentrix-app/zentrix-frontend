@@ -1,0 +1,365 @@
+import React from 'react';
+import { afterEach, describe, expect, it, mock } from 'bun:test';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { echoTranslator } from '../helpers/element-tree';
+import { renderAsync } from '../helpers/render-async';
+import {
+  buildMemberDirectory,
+  buildTradesFilterSearchParams,
+  enrichTradesWithMembers,
+  filterTrades,
+  parseTradesLedgerFilters,
+  summarizeFilteredTrades
+} from '@/features/trades/ledger';
+import { mapTradeListItem } from '@/features/trades/mappers';
+import {
+  TradeMemberTierEnum,
+  TradeTypeFilterEnum,
+  type TradeListItem
+} from '@/features/trades/types';
+import { buildAgentTradesHref, buildTraderTradesHref } from '@/features/network/format';
+
+function richTranslator(namespace?: string) {
+  const t = echoTranslator(namespace);
+  return Object.assign(t, {
+    rich: (key: string, params?: Record<string, unknown>) =>
+      t(
+        key,
+        Object.fromEntries(Object.entries(params ?? {}).filter(([, v]) => typeof v !== 'function'))
+      )
+  });
+}
+
+mock.module('next-intl', () => ({ useTranslations: richTranslator }));
+mock.module('next-intl/server', () => ({
+  getLocale: async () => 'en',
+  getFormatter: async () => ({
+    dateTime: (value: Date | number) => new Date(value).toISOString(),
+    number: (value: number) => String(value),
+    list: (values: string[]) => values.join(', ')
+  }),
+  getTranslations: async (namespace?: string) => richTranslator(namespace)
+}));
+
+const { TradesListView } = await import('@/features/trades');
+const { BranchSelectedCard } = await import('@/features/network/components/branch-selected-card');
+const { BranchTradersTable } = await import('@/features/network/components/branch-traders-table');
+const { AgentDetailCard } = await import('@/features/network/components/agent-detail-card');
+const { TraderPanel } = await import('@/features/network/components/trader-panel');
+const { SelectionHintCard } = await import('@/features/network/components/selection-hint-card');
+
+const SAMPLE_TREE = {
+  downlines: [
+    {
+      id: 'f1-lan',
+      role: 'F1',
+      user_name: 'Lan Pham',
+      user_email: 'lan@example.com'
+    },
+    {
+      id: 'f2-hoa',
+      role: 'F2',
+      parent_tenant_user_id: 'f1-lan',
+      user_name: 'Hoa Nguyen',
+      account_number: '51234567'
+    },
+    {
+      id: 'f2-minh',
+      role: 'F2',
+      parent_tenant_user_id: 'f1-lan',
+      user_name: 'Minh Tran',
+      account_number: '59999999'
+    }
+  ],
+  unlinked: [
+    {
+      id: 'unl-nam',
+      user_name: 'Nam Le',
+      account_number: '58888888'
+    }
+  ]
+};
+
+const SAMPLE_TRADES: TradeListItem[] = [
+  {
+    ticket: '1001',
+    symbol: 'XAUUSD',
+    lots: 1.5,
+    type: 'TRADE',
+    rebateUsd: 15,
+    status: 'PROCESSED',
+    closeTime: '2026-10-20T12:00:00Z',
+    tradingAccountNumber: '51234567'
+  },
+  {
+    ticket: '1002',
+    symbol: 'EURUSD',
+    lots: 0.5,
+    type: 'CLAWBACK',
+    rebateUsd: -4.25,
+    status: 'PROCESSED',
+    closeTime: '2026-10-21T12:00:00Z',
+    tradingAccountNumber: '59999999'
+  },
+  {
+    ticket: '1003',
+    symbol: 'BTCUSD',
+    lots: 2.0,
+    type: 'TRADE',
+    rebateUsd: 30,
+    status: 'PROCESSED',
+    closeTime: '2026-10-22T12:00:00Z',
+    tradingAccountNumber: '58888888'
+  }
+];
+
+describe('trades ledger enrichment and filtering', () => {
+  afterEach(() => mock.restore());
+
+  it('builds a member directory and enriches trades by tradingAccountNumber', () => {
+    const directory = buildMemberDirectory(SAMPLE_TREE);
+    const { trades, members } = enrichTradesWithMembers(SAMPLE_TRADES, directory);
+
+    expect(members.map((m) => m.id)).toEqual(['f1-lan', 'f2-hoa', 'f2-minh', 'unl-nam']);
+    expect(trades[0]).toMatchObject({
+      traderId: 'f2-hoa',
+      traderName: 'Hoa Nguyen',
+      traderTier: TradeMemberTierEnum.F2,
+      agentId: 'f1-lan',
+      agentName: 'Lan Pham'
+    });
+    expect(trades[2]).toMatchObject({
+      traderId: 'unl-nam',
+      traderName: 'Nam Le',
+      traderTier: TradeMemberTierEnum.UNLINKED
+    });
+  });
+
+  it('filters trades by traderId, agentId, type, and search query', () => {
+    const directory = buildMemberDirectory(SAMPLE_TREE);
+    const { trades } = enrichTradesWithMembers(SAMPLE_TRADES, directory);
+
+    expect(
+      filterTrades(trades, {
+        traderId: 'f2-hoa',
+        agentId: '',
+        account: '',
+        type: TradeTypeFilterEnum.ALL,
+        query: ''
+      }).map((t) => t.ticket)
+    ).toEqual(['1001']);
+
+    expect(
+      filterTrades(trades, {
+        traderId: '',
+        agentId: 'f1-lan',
+        account: '',
+        type: TradeTypeFilterEnum.CLAWBACK,
+        query: ''
+      }).map((t) => t.ticket)
+    ).toEqual(['1002']);
+
+    expect(
+      filterTrades(trades, {
+        traderId: '',
+        agentId: '',
+        account: '',
+        type: TradeTypeFilterEnum.ALL,
+        query: 'Nam Le'
+      }).map((t) => t.ticket)
+    ).toEqual(['1003']);
+  });
+
+  it('parses and serializes URL filter query parameters', () => {
+    const parsed = parseTradesLedgerFilters({
+      traderId: 'f2-hoa',
+      type: 'clawback',
+      q: 'XAU'
+    });
+    expect(parsed).toEqual({
+      traderId: 'f2-hoa',
+      agentId: '',
+      account: '',
+      type: TradeTypeFilterEnum.CLAWBACK,
+      query: 'XAU'
+    });
+
+    const params = buildTradesFilterSearchParams(parsed);
+    expect(params.toString()).toBe('traderId=f2-hoa&type=CLAWBACK&q=XAU');
+  });
+
+  it('summarizes filtered trades totals accurately', () => {
+    expect(summarizeFilteredTrades(SAMPLE_TRADES)).toEqual({
+      count: 3,
+      totalLots: 4,
+      totalRebateUsd: 40.75,
+      clawbackCount: 1
+    });
+  });
+
+  it('maps optional snake_case and camelCase trader metadata on trade list DTOs', () => {
+    const mapped = mapTradeListItem({
+      ticket: '999',
+      symbol: 'XAUUSD',
+      lots: '1',
+      type: 'TRADE',
+      rebateUsd: '10',
+      status: 'PROCESSED',
+      closeTime: '2026-10-22T12:00:00Z',
+      tradingAccountNumber: '51234567',
+      trader_id: 'f2-hoa',
+      trader_name: 'Hoa Nguyen',
+      trader_role: 'F2',
+      agent_id: 'f1-lan',
+      agent_name: 'Lan Pham'
+    });
+
+    expect(mapped).toMatchObject({
+      traderId: 'f2-hoa',
+      traderName: 'Hoa Nguyen',
+      traderTier: TradeMemberTierEnum.F2,
+      agentId: 'f1-lan',
+      agentName: 'Lan Pham'
+    });
+  });
+});
+
+describe('TradesListView agency ledger UI', () => {
+  it('renders trader attribution column and pre-filtered banner for agency scopes', async () => {
+    const directory = buildMemberDirectory(SAMPLE_TREE);
+    const { trades, members } = enrichTradesWithMembers(SAMPLE_TRADES, directory);
+
+    const html = await renderAsync(
+      <TradesListView
+        trades={trades}
+        members={members}
+        showTraderColumn
+        initialFilters={{ traderId: 'f2-hoa' }}
+      />
+    );
+
+    expect(html).toContain('trade.list.trader');
+    expect(html).toContain('Hoa Nguyen');
+    expect(html).toContain('trade.list.filteringFor');
+    expect(html).toContain('trade.list.backToNetwork');
+    expect(html).toContain('trade.list.resetFilters');
+    expect(html).toContain('#1001');
+    expect(html).not.toContain('#1002');
+    expect(html).not.toContain('#1003');
+  });
+
+  it('keeps the reset button slot mounted without layout shift when no filter is active', async () => {
+    const directory = buildMemberDirectory(SAMPLE_TREE);
+    const { trades, members } = enrichTradesWithMembers(SAMPLE_TRADES, directory);
+
+    const html = await renderAsync(
+      <TradesListView trades={trades} members={members} showTraderColumn />
+    );
+
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).toContain('pointer-events-none opacity-0');
+    expect(html).toContain('trade.list.resetFilters');
+  });
+
+  it('renders empty filtered state when no trades match', async () => {
+    const directory = buildMemberDirectory(SAMPLE_TREE);
+    const { trades, members } = enrichTradesWithMembers(SAMPLE_TRADES, directory);
+
+    const html = await renderAsync(
+      <TradesListView
+        trades={trades}
+        members={members}
+        showTraderColumn
+        initialFilters={{ query: 'NONEXISTENT' }}
+      />
+    );
+
+    expect(html).toContain('trade.list.emptyFiltered');
+  });
+});
+
+describe('Network member trade filter links', () => {
+  it('links F1 BranchSelectedCard and BranchTradersTable to filtered trades by traderId', () => {
+    const trader = {
+      id: 'f2-hoa',
+      name: 'Hoa Nguyen',
+      initials: 'HN',
+      tone: 3 as const,
+      lots: 4,
+      branchReceived: 20,
+      traderReceived: 8,
+      youKeep: 12,
+      hasTrades: true,
+      isNew: false,
+      tradeId: null,
+      email: 'hoa@example.com',
+      account: '51234567'
+    };
+
+    const selectedHtml = renderToStaticMarkup(
+      <BranchSelectedCard trader={trader} onClose={() => {}} />
+    );
+    const tableHtml = renderToStaticMarkup(<BranchTradersTable traders={[trader]} total={1} />);
+
+    expect(selectedHtml).toContain(`href="${buildTraderTradesHref('f2-hoa')}"`);
+    expect(tableHtml).toContain(`href="${buildTraderTradesHref('f2-hoa')}"`);
+  });
+
+  it('links F0 AgentDetailCard, TraderPanel, and SelectionHintCard to filtered trades', () => {
+    const agent = {
+      id: 'f1-lan',
+      name: 'Lan Pham',
+      shortName: 'Pham',
+      initials: 'LP',
+      tone: 2 as const,
+      code: 'LAN2025',
+      email: 'lan@example.com',
+      joinedAt: '2026-02-03',
+      lots: 12,
+      r1: 70,
+      draftR1: 70,
+      branchPaid: 100,
+      agentReceived: 70,
+      youKeep: 30,
+      r2: 40,
+      traderCount: 1,
+      traders: [
+        {
+          id: 'f2-hoa',
+          name: 'Hoa Nguyen',
+          initials: 'HN',
+          tone: 3 as const,
+          lots: 4,
+          received: 12,
+          isNew: false,
+          tradeId: 'tr-f2hoa',
+          email: 'hoa@example.com',
+          account: '51234567'
+        }
+      ],
+      history: []
+    };
+
+    const unlinked = {
+      id: 'unl-nam',
+      name: 'Nam Le',
+      initials: 'NL',
+      tone: 4 as const,
+      lots: 2,
+      youKeep: 20,
+      isNew: false,
+      email: 'nam@example.com',
+      account: '58888888'
+    };
+
+    const agentHtml = renderToStaticMarkup(
+      <AgentDetailCard agent={agent} presets={[60, 70, 80]} onSaveR1={async () => {}} />
+    );
+    const panelHtml = renderToStaticMarkup(<TraderPanel agent={agent} />);
+    const hintHtml = renderToStaticMarkup(<SelectionHintCard trader={unlinked} />);
+
+    expect(agentHtml).toContain(`href="${buildAgentTradesHref('f1-lan')}"`);
+    expect(panelHtml).toContain(`href="${buildTraderTradesHref('f2-hoa')}"`);
+    expect(hintHtml).toContain(`href="${buildTraderTradesHref('unl-nam')}"`);
+  });
+});

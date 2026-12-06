@@ -1,0 +1,46 @@
+'use client';
+
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { QUERY_KEYS } from '@/lib/query-keys';
+import { useAppAuth } from '@/lib/auth';
+import { tierOfPersona, type ViewPersona } from '@/lib/view-persona';
+import type { CashflowPeriod } from './enums';
+import { cashflowAgentService } from './service';
+import type { CashflowChatMessage, CashflowChatRequest } from './types';
+
+export function useCashflowBriefingQuery(
+  persona: ViewPersona,
+  period: CashflowPeriod,
+  locale: string
+) {
+  const { user } = useAppAuth();
+  const tier = tierOfPersona(persona);
+  const tenantId = user?.tenantId;
+  const tenantUserId = user?.tenantUserId;
+
+  return useQuery({
+    queryKey: QUERY_KEYS.ai.briefing(tier, period, tenantId, tenantUserId),
+    queryFn: ({ signal }) => {
+      if (!tenantId || !tenantUserId) {
+        throw new Error('Missing authenticated tenant context');
+      }
+      return cashflowAgentService.getBriefing(
+        {
+          tenantId,
+          tenantUserId,
+          tier,
+          period,
+          locale
+        },
+        { signal }
+      );
+    },
+    enabled: Boolean(tenantId && tenantUserId)
+  });
+}
+
+export function useCashflowChatMutation() {
+  return useMutation<CashflowChatMessage, Error, CashflowChatRequest>({
+    mutationFn: (request) => cashflowAgentService.sendChat(request)
+  });
+}
