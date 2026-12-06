@@ -44,12 +44,6 @@ export const navGroups: NavGroup[] = [
     labelKey: 'navMain',
     items: [
       {
-        title: 'Overview',
-        titleKey: 'nav.overview',
-        url: ROUTES.DASHBOARD.OVERVIEW,
-        icon: 'zOverview'
-      },
-      {
         title: 'Agent network',
         titleKey: 'nav.network',
         titleKeyByTier: { F1: 'nav.branch' },
@@ -64,7 +58,13 @@ export const navGroups: NavGroup[] = [
         url: ROUTES.DASHBOARD.TRADES,
         icon: 'zTrades'
       },
-      { title: 'Wallet', titleKey: 'nav.wallet', url: ROUTES.DASHBOARD.WALLET, icon: 'zWallet' }
+      { title: 'Wallet', titleKey: 'nav.wallet', url: ROUTES.DASHBOARD.WALLET, icon: 'zWallet' },
+      {
+        title: 'AI Cashflow',
+        titleKey: 'nav.aiCashflow',
+        url: ROUTES.DASHBOARD.OVERVIEW,
+        icon: 'zAiAgent'
+      }
     ]
   },
   {
@@ -78,12 +78,6 @@ export const navGroups: NavGroup[] = [
         url: ROUTES.DASHBOARD.NOTIFICATIONS,
         icon: 'zBell',
         kind: 'notifications'
-      },
-      {
-        title: 'Settings',
-        titleKey: 'nav.settings',
-        url: ROUTES.DASHBOARD.SETTING,
-        icon: 'zSettings'
       }
     ]
   }

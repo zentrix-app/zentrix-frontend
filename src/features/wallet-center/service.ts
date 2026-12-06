@@ -2,12 +2,14 @@ import type { z } from 'zod';
 import { BaseService, type RequestOptions } from '@/lib/services/base.service';
 import { parseResponse } from '@/lib/services/parse';
 import {
+  normalizeAutoWithdrawConfig,
   normalizeBalance,
   normalizeCreatedWithdrawal,
   normalizePayoutWallet,
   normalizeWithdrawal
 } from './normalizers';
 import {
+  autoWithdrawWireSchema,
   balanceWireSchema,
   createWithdrawalWireSchema,
   payoutWalletEnvelopeWireSchema,
@@ -16,10 +18,12 @@ import {
   type PayoutWalletWire
 } from './schema';
 import type {
+  AutoWithdrawConfig,
   CreateWithdrawalPayload,
   CreateWithdrawalResponseDto,
   PayoutWalletDto,
   RegisterPayoutWalletPayload,
+  UpdateAutoWithdrawPayload,
   VerifyPayoutWalletOtpPayload,
   WalletBalanceDto,
   WithdrawalRecordDto
@@ -130,6 +134,38 @@ export class WalletService extends BaseService {
     const raw = await this.post<unknown>('/withdrawals/request', body, options);
     const wire = parseResponse(createWithdrawalWireSchema, raw, 'create withdrawal');
     return normalizeCreatedWithdrawal(wire, payload.payoutWalletId, nowIso());
+  }
+
+  /** GET /api/v1/wallet/auto-withdraw/:tenantId/:tenantUserId */
+  async getAutoWithdrawConfig(
+    tenantId: string,
+    tenantUserId: string,
+    options?: RequestOptions
+  ): Promise<AutoWithdrawConfig> {
+    const raw = await this.get<unknown>(`/auto-withdraw/${tenantId}/${tenantUserId}`, options);
+    const wire = parseResponse(autoWithdrawWireSchema, unwrapData(raw), 'auto withdraw config');
+    return normalizeAutoWithdrawConfig(wire);
+  }
+
+  /** PUT /api/v1/wallet/auto-withdraw */
+  async updateAutoWithdrawConfig(
+    payload: UpdateAutoWithdrawPayload,
+    options?: RequestOptions
+  ): Promise<AutoWithdrawConfig> {
+    const body = {
+      tenant_id: payload.tenantId,
+      tenant_user_id: payload.tenantUserId,
+      enabled: payload.enabled,
+      threshold: payload.threshold,
+      ...(payload.payoutWalletId ? { user_wallet_id: payload.payoutWalletId } : {})
+    };
+    const raw = await this.put<unknown>('/auto-withdraw', body, options);
+    const wire = parseResponse(
+      autoWithdrawWireSchema,
+      unwrapData(raw),
+      'update auto withdraw config'
+    );
+    return normalizeAutoWithdrawConfig(wire);
   }
 }
 

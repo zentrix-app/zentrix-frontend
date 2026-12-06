@@ -7,6 +7,7 @@
     "navOther": "Khác",
     "nav": {
       "overview": "Tổng quan",
+      "aiCashflow": "AI Dòng tiền",
       "network": "Mạng lưới đại lý",
       "trades": "Giao dịch & hoa hồng",
       "wallet": "Ví & rút tiền",
@@ -24,6 +25,7 @@
     "referral": {
       "title": "Mã giới thiệu của bạn",
       "copy": "Sao chép",
+      "copiedShort": "Đã chép",
       "copyAria": "Sao chép mã",
       "copied": "Đã sao chép mã giới thiệu",
       "hintF1": "Gửi cho đại lý F1 để họ vào cây của bạn.",

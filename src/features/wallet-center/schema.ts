@@ -1,10 +1,6 @@
 import { z } from 'zod';
 import { ChainType, PayoutWalletStatus, WithdrawalDtoStatus } from './types';
-import {
-  DEFAULT_MIN_WITHDRAW_AMOUNT,
-  MAX_WITHDRAW_AMOUNT,
-  WITHDRAW_AMOUNT_DECIMALS
-} from './constants';
+import { DEFAULT_MIN_WITHDRAW_AMOUNT, WITHDRAW_AMOUNT_DECIMALS } from './constants';
 
 export const EVM_ADDRESS_REGEX = /^0x[a-fA-F0-9]{40}$/;
 export const MIN_WITHDRAWAL_AMOUNT = DEFAULT_MIN_WITHDRAW_AMOUNT;
@@ -16,7 +12,6 @@ export const WALLET_ERROR_KEYS = {
   ADDRESS_INVALID: 'wallet.validation.addressInvalid',
   AMOUNT_INVALID: 'wallet.validation.amountInvalid',
   AMOUNT_MIN: 'wallet.validation.amountMin',
-  AMOUNT_MAX: 'wallet.validation.amountMax',
   AMOUNT_PRECISION: 'wallet.validation.amountPrecision',
   WALLET_REQUIRED: 'wallet.validation.walletRequired'
 } as const;
@@ -36,7 +31,6 @@ export const withdrawalSchema = z.object({
   amount: z
     .number({ message: WALLET_ERROR_KEYS.AMOUNT_INVALID })
     .min(MIN_WITHDRAWAL_AMOUNT, WALLET_ERROR_KEYS.AMOUNT_MIN)
-    .max(MAX_WITHDRAW_AMOUNT, WALLET_ERROR_KEYS.AMOUNT_MAX)
     .refine((n) => fractionDigits(String(n)) <= WITHDRAW_AMOUNT_DECIMALS, {
       message: WALLET_ERROR_KEYS.AMOUNT_PRECISION
     }),
@@ -61,15 +55,17 @@ export enum WithdrawAmountErrorEnum {
 
 export interface WithdrawAmountLimits {
   min: number;
-  max: number;
+  max?: number;
   available: number;
 }
 
 // Raw amount input ("1,000.5") -> number; issue messages are WithdrawAmountErrorEnum values
 export function withdrawAmountInputSchema({ min, max, available }: WithdrawAmountLimits) {
+  const hasCap = max !== undefined;
+  const upperBound = hasCap ? Math.min(max, available) : available;
   // The tighter upper bound is reported first
   const upperError =
-    available < max ? WithdrawAmountErrorEnum.AVAILABLE : WithdrawAmountErrorEnum.LIMIT;
+    hasCap && max <= available ? WithdrawAmountErrorEnum.LIMIT : WithdrawAmountErrorEnum.AVAILABLE;
   return z
     .string()
     .transform((raw) => raw.replace(/,/g, '').trim())
@@ -83,7 +79,7 @@ export function withdrawAmountInputSchema({ min, max, available }: WithdrawAmoun
     })
     .transform(Number)
     .refine((n) => n >= min, { message: WithdrawAmountErrorEnum.MIN, abort: true })
-    .refine((n) => n <= Math.min(max, available), { message: upperError });
+    .refine((n) => n <= upperBound, { message: upperError });
 }
 
 export function withdrawAmountError(
@@ -187,7 +183,20 @@ export const createWithdrawalWireSchema = z.looseObject({
   created_at: looseText
 });
 
+export const autoWithdrawWireSchema = z.looseObject({
+  enabled: z.boolean().nullish(),
+  is_enabled: z.boolean().nullish(),
+  threshold: looseNumber,
+  min_threshold: looseNumber,
+  minThreshold: looseNumber,
+  user_wallet_id: looseText,
+  payoutWalletId: looseText,
+  updated_at: looseText,
+  updatedAt: looseText
+});
+
 export type BalanceWire = z.infer<typeof balanceWireSchema>;
 export type PayoutWalletWire = z.infer<typeof payoutWalletWireSchema>;
 export type WithdrawalWire = z.infer<typeof withdrawalWireSchema>;
 export type CreateWithdrawalWire = z.infer<typeof createWithdrawalWireSchema>;
+export type AutoWithdrawWire = z.infer<typeof autoWithdrawWireSchema>;

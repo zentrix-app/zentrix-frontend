@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { AuthUser, LoginRequestPayload, RegisterRequestPayload } from './types';
 import { sanitizeRedirectUrl } from './redirect';
-import { ROUTES } from '@/config/routes';
+import { getDefaultDashboardRoute, ROUTES } from '@/config/routes';
 import { getQueryClient } from '@/lib/query-client';
 import { scheduleHardNavigation } from './hard-navigate';
 import { useSessionRefresh } from './use-session-refresh';
@@ -51,7 +51,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         typeof window !== 'undefined'
           ? new URLSearchParams(window.location.search).get('redirect_url')
           : null;
-      const targetUrl = sanitizeRedirectUrl(rawRedirectUrl, ROUTES.DASHBOARD.OVERVIEW);
+      const defaultRoute = getDefaultDashboardRoute(data.data?.user?.tier);
+      const targetUrl = sanitizeRedirectUrl(rawRedirectUrl, defaultRoute);
       router.push(targetUrl);
       router.refresh();
       scheduleHardNavigation('assign', targetUrl, LOGIN_HARD_NAV_DELAY_MS);
@@ -80,7 +81,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       setUser(data.data.user);
       toast.success(t('registerSuccess'));
-      router.push(ROUTES.DASHBOARD.OVERVIEW);
+      router.push(getDefaultDashboardRoute(data.data?.user?.tier));
       return true;
     } catch {
       toast.error(t('serverConnError'));

@@ -18,7 +18,7 @@ import { ROUTES } from '@/config/routes';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import type { BranchTrader } from '../types';
-import { foldText } from '../format';
+import { buildTraderTradesHref, foldText } from '../format';
 
 interface BranchTradersTableProps {
   traders: BranchTrader[];
@@ -63,20 +63,16 @@ export function BranchTradersTable({ traders, total }: BranchTradersTableProps) 
           </thead>
           <tbody>
             {visible.map((tr) => (
-              <tr key={tr.id} className={cn(tr.tradeId && 'relative')}>
+              <tr key={tr.id} className='relative'>
                 <ZTd>
                   <span className='flex min-w-0 items-center gap-2.5'>
                     <ZAvatar initials={tr.initials} tone={tr.tone} size='sm' />
-                    {tr.tradeId ? (
-                      <Link
-                        href={`${ROUTES.DASHBOARD.TRADES}/${tr.tradeId}`}
-                        className="text-z-fg hover:text-z-fg text-[13px] font-medium after:absolute after:inset-0 after:content-['']"
-                      >
-                        {tr.name}
-                      </Link>
-                    ) : (
-                      <span className='text-[13px] font-medium'>{tr.name}</span>
-                    )}
+                    <Link
+                      href={buildTraderTradesHref(tr.id)}
+                      className="text-z-fg hover:text-z-fg text-[13px] font-medium after:absolute after:inset-0 after:content-['']"
+                    >
+                      {tr.name}
+                    </Link>
                     {tr.isNew && (
                       <ZPill tone='info' className='h-5 text-[11px]'>
                         {t('new')}

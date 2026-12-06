@@ -1,20 +1,17 @@
 'use client';
 
 import * as React from 'react';
-import { useTranslations } from 'next-intl';
 import { MotionSwap } from '@/components/zentrix/motion';
-import { ZCard, ZCardBody, ZGrid, zSpan } from '@/components/zentrix/primitives';
+import { ZGrid, zSpan } from '@/components/zentrix/primitives';
 import { useAppUser } from '@/lib/auth';
 import type { ViewPersona } from '@/lib/view-persona';
 import { cn } from '@/lib/utils';
 import type { BranchOverview, R2HistoryEntry } from '../types';
 import { useNetworkParams } from '../hooks';
 import { useBranchOverview, useSetR2 } from '../queries';
-import { BranchReferralCard } from './branch-referral-card';
+import { BranchR2Card } from './branch-r2-card';
 import { BranchSelectedCard } from './branch-selected-card';
 import { BranchTradersCard } from './branch-traders-card';
-import { R1History } from './r1-history';
-import { R2DealPanel } from './r2-deal-panel';
 
 interface BranchViewProps {
   // Server-loaded snapshot; the client query only refreshes it
@@ -32,7 +29,6 @@ function closeActive(history: R2HistoryEntry[], rate: number): R2HistoryEntry[] 
 }
 
 export function BranchView({ data: initialData, persona: _persona = 'f1' }: BranchViewProps) {
-  const t = useTranslations('network.branch');
   const { user } = useAppUser();
 
   const tenantId = user?.tenantId;
@@ -85,28 +81,19 @@ export function BranchView({ data: initialData, persona: _persona = 'f1' }: Bran
         onSelect={handleSelect}
       />
       <div className={cn(zSpan(4), 'flex min-w-0 flex-col gap-5 self-start')}>
+        <BranchR2Card
+          rate={r2}
+          draft={data.draftR2}
+          presets={data.r2Presets}
+          traderCount={data.stats.traders}
+          history={history}
+          onSave={handleSaveR2}
+        />
         {selected && (
           <MotionSwap swapKey={selected.id}>
             <BranchSelectedCard trader={selected} onClose={() => handleSelect(null)} />
           </MotionSwap>
         )}
-        <ZCard aria-label={t('r2.label')}>
-          <ZCardBody className='gap-[18px] p-6'>
-            <R2DealPanel
-              rate={r2}
-              draft={data.draftR2}
-              presets={data.r2Presets}
-              traderCount={data.stats.traders}
-              onSave={handleSaveR2}
-            />
-          </ZCardBody>
-        </ZCard>
-        <ZCard aria-label={t('history.title')}>
-          <ZCardBody className='p-6'>
-            <R1History entries={history} title={t('history.title')} />
-          </ZCardBody>
-        </ZCard>
-        <BranchReferralCard referral={data.referral} />
       </div>
     </ZGrid>
   );

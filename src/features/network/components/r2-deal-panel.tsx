@@ -59,7 +59,7 @@ export function R2DealPanel({
   return (
     <>
       <div>
-        <div className='flex items-baseline justify-between gap-3'>
+        <div className='flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1'>
           <label className={cn(zText.label, 'm-0')} htmlFor={inputId}>
             {t('label')}
           </label>

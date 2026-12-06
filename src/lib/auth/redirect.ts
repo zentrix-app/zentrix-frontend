@@ -1,4 +1,4 @@
-import { ROUTES } from '@/config/routes';
+import { DEFAULT_AUTH_REDIRECT } from '@/config/routes';
 
 // Placeholder origin used only to resolve relative paths; never navigated to.
 const SANITIZE_BASE_ORIGIN = 'http://redirect.invalid';
@@ -21,7 +21,7 @@ function isProtocolRelative(path: string): boolean {
 // Returns a normalized same-origin path, or the fallback for anything that could leave the origin
 export function sanitizeRedirectUrl(
   rawUrl?: string | null,
-  fallback: string = ROUTES.DASHBOARD.OVERVIEW
+  fallback: string = DEFAULT_AUTH_REDIRECT
 ): string {
   if (
     !rawUrl ||

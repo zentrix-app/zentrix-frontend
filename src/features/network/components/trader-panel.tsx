@@ -4,6 +4,7 @@ import { ZAvatar, ZBar, ZPill, zText } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
+import { buildTraderTradesHref } from '../format';
 import type { F1Agent } from '../types';
 
 const ROW_COLS = 'grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_90px] gap-3';
@@ -36,7 +37,7 @@ export function TraderPanel({ agent }: TraderPanelProps) {
       {agent.traders.slice(0, PANEL_ROWS).map((tr) => (
         <Link
           key={tr.id}
-          href={`${ROUTES.DASHBOARD.TRADES}/${tr.tradeId}`}
+          href={buildTraderTradesHref(tr.id)}
           className={cn(
             ROW_COLS,
             'text-z-fg hover:bg-z-surface hover:text-z-fg items-center rounded-xl px-3 py-2.5'

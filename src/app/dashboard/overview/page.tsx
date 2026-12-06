@@ -1,14 +1,10 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
-
-import { HomeView } from '@/features/home/components/home-view';
-import { HomeViewF1 } from '@/features/home/components/home-view-f1';
-import { HomeViewF2 } from '@/features/home/components/home-view-f2';
-import { HomeViewF2Unlinked } from '@/features/home/components/home-view-f2-unlinked';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { CashflowAgentView } from '@/features/cashflow-agent';
 import { getViewPersona } from '@/lib/view-persona.server';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('home.meta');
+  const t = await getTranslations('cashflowAgent.meta');
   return {
     title: t('title'),
     description: t('description')
@@ -16,9 +12,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function OverviewPage() {
-  const persona = await getViewPersona();
-  if (persona === 'f1') return <HomeViewF1 persona={persona} />;
-  if (persona === 'f2') return <HomeViewF2 persona={persona} />;
-  if (persona === 'f2-unlinked') return <HomeViewF2Unlinked persona={persona} />;
-  return <HomeView persona={persona} />;
+  const [persona, locale] = await Promise.all([getViewPersona(), getLocale()]);
+  return <CashflowAgentView persona={persona} locale={locale} />;
 }

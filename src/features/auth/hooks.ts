@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { sanitizeRedirectUrl } from '@/lib/auth/redirect';
-import { ROUTES } from '@/config/routes';
+import { DEFAULT_AUTH_REDIRECT } from '@/config/routes';
 import { getStoredReferralCode, saveReferralCode } from './services/sso.service';
 
 export function useAuthRedirect() {
@@ -11,7 +11,7 @@ export function useAuthRedirect() {
   const searchParams = useSearchParams();
 
   const rawRedirect = searchParams?.get('redirect_url');
-  const redirectTarget = sanitizeRedirectUrl(rawRedirect, ROUTES.DASHBOARD.OVERVIEW);
+  const redirectTarget = sanitizeRedirectUrl(rawRedirect, DEFAULT_AUTH_REDIRECT);
 
   const redirectToTarget = useCallback(
     (customTarget?: string) => {

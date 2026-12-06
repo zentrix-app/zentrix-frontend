@@ -1,9 +1,11 @@
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { Icons } from '@/components/icons';
 import { ZAvatar, ZCard, ZCardBody, zText } from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import type { F1Agent } from '../types';
-import { formatDay } from '../format';
+import { buildAgentTradesHref, formatDay } from '../format';
 import { R1DealPanel } from './r1-deal-panel';
 import { R1History } from './r1-history';
 
@@ -64,6 +66,15 @@ export function AgentDetailCard({ agent, presets, onSaveR1 }: AgentDetailCardPro
         <R1DealPanel key={agent.id} agent={agent} presets={presets} onSave={onSaveR1} />
         <div className='bg-z-line-soft h-px' />
         <R1History entries={agent.history} />
+        <div className='flex justify-end pt-1'>
+          <Link
+            href={buildAgentTradesHref(agent.id)}
+            className={cn(zText.link, 'inline-flex items-center gap-1 text-[12px] font-semibold')}
+          >
+            {t('viewTrades')}
+            <Icons.arrowRight size={14} />
+          </Link>
+        </div>
       </ZCardBody>
     </ZCard>
   );

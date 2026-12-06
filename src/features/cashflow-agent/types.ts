@@ -1,0 +1,188 @@
+import type { PersonaTier } from '@/lib/view-persona';
+import type {
+  CashflowDataSource,
+  CashflowHealthStatus,
+  CashflowPeriod,
+  ChatMessageRole,
+  ChatTone,
+  ChurnSignalType,
+  DealEfficiencyFlag,
+  InsightCategory,
+  InsightSeverity
+} from './enums';
+
+export interface CashflowSummaryMetrics {
+  totalCommission: number;
+  grossCommission: number;
+  clawbackLoss: number;
+  clawbackRatePercent: number;
+  totalVolumeLots: number;
+  availableBalance: number;
+  pendingPayout: number;
+  withdrawnTotal: number;
+  netCashflow: number;
+  dailyRunRateUsd: number;
+  projected30dUsd: number;
+  momentumPct: number | null;
+  activeBranchesCount: number;
+  unlinkedCount: number;
+  currency: string;
+}
+
+export interface ActionPlaybookItem {
+  id: string;
+  severity: InsightSeverity;
+  category: InsightCategory;
+  titleKey: string;
+  summaryKey: string;
+  params: Record<string, string | number>;
+  customTitle?: string;
+  customSummary?: string;
+  impactUsd?: number;
+  metricValue?: string;
+  href?: string;
+  actionLabelKey?: string;
+  branchId?: string;
+  branchName?: string;
+}
+
+export interface DownlineCashflowNode {
+  id: string;
+  name: string;
+  code: string;
+  role: string;
+  volumeLots: number;
+  commissionUsd: number;
+  clawbackUsd: number;
+  sharePercent: number;
+  r1Rate: number | null;
+  r2Rate: number | null;
+  spreadMarginPct: number | null;
+  efficiencyFlag: DealEfficiencyFlag;
+  health: CashflowHealthStatus;
+  subMemberCount: number;
+}
+
+export interface SymbolClawbackItem {
+  symbol: string;
+  clawbackUsd: number;
+  grossUsd: number;
+  erosionPercent: number;
+  clawbackCount: number;
+  href: string;
+}
+
+export interface ClawbackOffenderItem {
+  id: string;
+  name: string;
+  branchName?: string;
+  clawbackUsd: number;
+  clawbackCount: number;
+  href: string;
+}
+
+export interface ClawbackAnalysis {
+  totalLossUsd: number;
+  grossUsd: number;
+  ratePercent: number;
+  affectedTradesCount: number;
+  bySymbol: SymbolClawbackItem[];
+  offenders: ClawbackOffenderItem[];
+}
+
+export interface ChurnSignalItem {
+  id: string;
+  name: string;
+  type: ChurnSignalType;
+  recent7dUsd: number;
+  prior7dUsd: number;
+  dropPercent: number | null;
+  atRiskUsd: number;
+  href: string;
+}
+
+export interface SymbolMixItem {
+  symbol: string;
+  lots: number;
+  netRebateUsd: number;
+  clawbackUsd: number;
+  sharePercent: number;
+  tradesCount: number;
+  href: string;
+}
+
+export interface CashflowPromptPreset {
+  id: string;
+  labelKey: string;
+  promptKey: string;
+  customLabel?: string;
+  customPrompt?: string;
+}
+
+export interface CashflowBriefing {
+  generatedAt: string;
+  period: CashflowPeriod;
+  tier: PersonaTier;
+  source: CashflowDataSource;
+  healthScore: number;
+  healthStatus: CashflowHealthStatus;
+  headlineKey: string;
+  headlineParams: Record<string, string | number>;
+  customHeadline?: string;
+  summary: CashflowSummaryMetrics;
+  playbook: ActionPlaybookItem[];
+  branches: DownlineCashflowNode[];
+  clawback: ClawbackAnalysis;
+  churnSignals: ChurnSignalItem[];
+  symbolMix: SymbolMixItem[];
+  viewerR2Rate: number | null;
+  suggestedPrompts: CashflowPromptPreset[];
+}
+
+export interface ChatHighlight {
+  label: string;
+  value: string;
+  tone: ChatTone;
+}
+
+export interface ChatTableRow {
+  cells: string[];
+  tone?: ChatTone;
+}
+
+export interface ChatTable {
+  title: string;
+  columns: string[];
+  rows: ChatTableRow[];
+}
+
+export interface CashflowChatMessage {
+  id: string;
+  role: ChatMessageRole;
+  content: string;
+  createdAt: string;
+  source?: CashflowDataSource;
+  highlights?: ChatHighlight[];
+  table?: ChatTable;
+  followUps?: string[];
+}
+
+export interface CashflowBriefingRequest {
+  tenantId: string;
+  tenantUserId: string;
+  tier: PersonaTier;
+  period: CashflowPeriod;
+  locale: string;
+}
+
+export interface CashflowChatRequest {
+  tenantId: string;
+  tenantUserId: string;
+  tier: PersonaTier;
+  period: CashflowPeriod;
+  locale: string;
+  message: string;
+  branchId?: string;
+  briefing: CashflowBriefing;
+  history: Array<{ role: ChatMessageRole; content: string }>;
+}

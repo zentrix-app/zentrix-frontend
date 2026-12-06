@@ -60,7 +60,17 @@ export const tradeListItemDtoSchema = z.looseObject({
   rebateUsd: looseNumberSchema,
   status: z.string().nullish(),
   closeTime: z.string().nullish(),
-  tradingAccountNumber: z.union([z.string(), z.number()]).transform(String).nullish()
+  tradingAccountNumber: z.union([z.string(), z.number()]).transform(String).nullish(),
+  traderId: z.union([z.string(), z.number()]).transform(String).nullish(),
+  trader_id: z.union([z.string(), z.number()]).transform(String).nullish(),
+  traderName: z.string().nullish(),
+  trader_name: z.string().nullish(),
+  traderRole: z.string().nullish(),
+  trader_role: z.string().nullish(),
+  agentId: z.union([z.string(), z.number()]).transform(String).nullish(),
+  agent_id: z.union([z.string(), z.number()]).transform(String).nullish(),
+  agentName: z.string().nullish(),
+  agent_name: z.string().nullish()
 });
 
 export const tradeListDtoSchema = z.array(tradeListItemDtoSchema);

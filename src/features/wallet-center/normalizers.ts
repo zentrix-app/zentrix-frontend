@@ -1,8 +1,15 @@
-import { DEFAULT_CURRENCY } from './constants';
-import type { BalanceWire, CreateWithdrawalWire, PayoutWalletWire, WithdrawalWire } from './schema';
+import { DEFAULT_AUTO_WITHDRAW_THRESHOLD, DEFAULT_CURRENCY } from './constants';
+import type {
+  AutoWithdrawWire,
+  BalanceWire,
+  CreateWithdrawalWire,
+  PayoutWalletWire,
+  WithdrawalWire
+} from './schema';
 import {
   ChainType,
   PayoutWalletStatus,
+  type AutoWithdrawConfig,
   type CreateWithdrawalResponseDto,
   type PayoutWalletDto,
   type WalletBalanceDto,
@@ -92,5 +99,18 @@ export function normalizeCreatedWithdrawal(
     netAmount: Number(wire.receive_amount ?? wire.netAmount),
     payoutWalletId: wire.user_wallet_id || fallbackWalletId || '',
     createdAt: wire.requested_at || wire.created_at || nowIso
+  };
+}
+
+export function normalizeAutoWithdrawConfig(wire: AutoWithdrawWire): AutoWithdrawConfig {
+  const rawThreshold = Number(wire.threshold ?? wire.min_threshold ?? wire.minThreshold);
+  return {
+    enabled: Boolean(wire.enabled ?? wire.is_enabled ?? false),
+    threshold:
+      Number.isFinite(rawThreshold) && rawThreshold > 0
+        ? rawThreshold
+        : DEFAULT_AUTO_WITHDRAW_THRESHOLD,
+    payoutWalletId: wire.user_wallet_id || wire.payoutWalletId || undefined,
+    updatedAt: wire.updated_at || wire.updatedAt || undefined
   };
 }

@@ -13,8 +13,7 @@
     "balance": {
       "ariaLabel": "Balance",
       "available": "Available balance",
-      "unit": "USD",
-      "rules": "Minimum withdrawal {min} USDT · flat network fee {fee}",
+      "unit": "USDT",
       "processing": "Processing",
       "withdrawn": "Withdrawn"
     },
@@ -42,36 +41,35 @@
       "amount": "Amount",
       "unit": "USDT",
       "max": "Max",
-      "payoutWallet": "Receiving wallet",
-      "network": "BNB Smart Chain · BEP-20",
+      "payoutWallet": "Receiving wallet (BEP-20)",
       "change": "Change",
-      "summaryAmount": "Withdrawal amount",
       "summaryFee": "Network fee",
       "summaryReceive": "You receive",
-      "summaryReceiveValue": "{amount} USDT",
+      "summaryValue": "{amount} USDT",
       "summaryAfter": "Available after withdrawal",
       "submit": "Withdraw {amount} USDT",
-      "note": "Usually done in 1–3 minutes. If the chain reports an error, the funds return to Available automatically.",
+      "submitEmpty": "Withdraw USDT",
+      "note": "Processed in 1–3 min · chain errors refund automatically.",
       "errorEmpty": "Enter an amount to withdraw",
       "errorMin": "Minimum is {min} USDT",
       "errorMax": "Exceeds your available balance ({available} USDT)",
       "toastSuccess": "Withdrawal of {amount} USDT created",
       "toastDescription": "You will receive {receive} USDT at {wallet}.",
-      "noWallet": "No receiving wallet yet",
+      "noWallet": "No BEP-20 wallet yet",
       "addWallet": "Add wallet",
       "submitLocked": "Withdrawals unavailable",
       "lock": {
-        "loadFailed": "Couldn't load your balance or wallet. Withdrawals are paused until it loads.",
-        "negative": "Balance is negative ({balance} USDT). New rebates cover it first.",
+        "loadFailed": "Couldn't load wallet data. Please try again.",
+        "negative": "Balance is negative — new rebates cover it first.",
         "noWallet": "Add and verify a BEP-20 wallet to withdraw.",
-        "unverified": "Your payout wallet is waiting for email OTP verification.",
+        "unverified": "Your payout wallet is awaiting email OTP verification.",
         "unlinked": "No agent linked and no receiving wallet yet.",
-        "settingsLink": "Open Settings",
         "linkAgent": "Enter agent code"
       },
       "errorLimit": "Exceeds the per-withdrawal limit of {max} USDT",
       "errorPrecision": "Use at most {decimals} decimal places",
-      "limitHint": "Up to {max} USDT per withdrawal"
+      "limitHint": "Min {min} – max {max} USDT per withdrawal",
+      "minHint": "Minimum {min} USDT"
     },
     "history": {
       "ariaLabel": "Withdrawal history",
@@ -103,27 +101,28 @@
         "dailyLimit": "Daily payout limit reached, refunded. Please retry after 00:00 UTC."
       }
     },
-    "activityHub": {
-      "ariaLabel": "Financial activity",
-      "tabs": {
-        "withdrawals": "Withdrawal history",
-        "ledger": "Balance ledger"
-      }
-    },
     "negative": {
-      "title": "Available balance is negative: {balance} USD",
-      "body": "<link>Trade #{ticket}</link> was clawed back {amount} USD (<mono>{reference}</mono>). New rebates cover the {deficit} USD first, then you can withdraw.",
-      "bodyGeneric": "A broker clawback was deducted from your balance. New rebates cover the {deficit} USD first, then you can withdraw.",
+      "title": "Available balance is negative: {balance} USDT",
+      "body": "<link>Trade #{ticket}</link> was clawed back {amount} USDT (<mono>{reference}</mono>). New rebates cover the {deficit} USDT first, then you can withdraw.",
+      "bodyGeneric": "A broker clawback was deducted from your balance. New rebates cover the {deficit} USDT first, then you can withdraw.",
       "pendingSafe": "Withdrawals already in progress are not affected."
-    },
-    "idle": {
-      "title": "No withdrawal in progress",
-      "description": "When you create a withdrawal, its confirmation progress on BNB Chain shows up here."
     },
     "loadError": {
       "title": "Couldn't load this data",
       "description": "Nothing changed in your account. Check your connection and try again.",
       "retry": "Try again"
+    },
+    "autoWithdraw": {
+      "ariaLabel": "Toggle automatic withdrawal to wallet",
+      "title": "Auto-withdraw to wallet",
+      "description": "Automatically withdraws your full balance to your BEP-20 wallet at ≥ {threshold} USDT.",
+      "active": "Active",
+      "comingSoon": "Coming soon",
+      "requiresWallet": "Add and verify a BEP-20 wallet first to enable.",
+      "retry": "Retry",
+      "toastEnabled": "Auto-withdraw enabled at ≥ {threshold} USDT",
+      "toastDisabled": "Auto-withdraw disabled",
+      "toastError": "Couldn't update auto-withdraw settings"
     }
   }
 }

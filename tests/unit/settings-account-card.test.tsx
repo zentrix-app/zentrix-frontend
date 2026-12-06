@@ -67,9 +67,9 @@ describe('AccountCard referral row', () => {
     expect(html).not.toContain('settingsCenter.account.copy');
   });
 
-  it('links to the overview link-agent anchor when unlinked', () => {
+  it('links to the trades link-agent anchor when unlinked', () => {
     const html = renderCard(REFERRALS.unlinked!);
-    expect(html).toContain('#link-agent');
+    expect(html).toContain('/dashboard/trades#link-agent');
     expect(html).toContain('settingsCenter.account.unlinked');
   });
 

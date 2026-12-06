@@ -1,16 +1,25 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ApiError } from '@/lib/services/base.service';
 import { walletKeys } from '@/lib/query-keys';
 import { walletService } from './service';
 import type {
+  AutoWithdrawConfig,
   CreateWithdrawalPayload,
   PayoutWalletDto,
   RegisterPayoutWalletPayload,
+  UpdateAutoWithdrawPayload,
   VerifyPayoutWalletOtpPayload,
   WalletBalanceDto,
   WithdrawalRecordDto
 } from './types';
 
 export { walletKeys };
+
+const UNSUPPORTED_ENDPOINT_STATUSES: ReadonlySet<number> = new Set([404, 405, 501]);
+
+export function isUnsupportedEndpointError(error: unknown): boolean {
+  return error instanceof ApiError && UNSUPPORTED_ENDPOINT_STATUSES.has(error.statusCode);
+}
 
 // Queries are disabled until both ids are known, so this only guards direct calls
 function requireIds(tenantId?: string, userId?: string): [string, string] {
@@ -74,6 +83,31 @@ export function useCreateWithdrawal() {
     mutationFn: (payload: CreateWithdrawalPayload) => walletService.createWithdrawal(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: walletKeys.all });
+    }
+  });
+}
+
+export function useAutoWithdrawConfig(tenantId?: string, userId?: string) {
+  return useQuery<AutoWithdrawConfig>({
+    queryKey: walletKeys.autoWithdraw(tenantId, userId),
+    queryFn: ({ signal }) =>
+      walletService.getAutoWithdrawConfig(...requireIds(tenantId, userId), { signal }),
+    enabled: Boolean(tenantId && userId),
+    retry: (failureCount, error) => !isUnsupportedEndpointError(error) && failureCount < 2
+  });
+}
+
+export function useUpdateAutoWithdrawConfig() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: UpdateAutoWithdrawPayload) =>
+      walletService.updateAutoWithdrawConfig(payload),
+    onSuccess: (updated, payload) => {
+      queryClient.setQueryData(
+        walletKeys.autoWithdraw(payload.tenantId, payload.tenantUserId),
+        updated
+      );
+      void queryClient.invalidateQueries({ queryKey: walletKeys.autoWithdraw() });
     }
   });
 }

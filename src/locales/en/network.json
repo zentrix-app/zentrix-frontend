@@ -82,7 +82,8 @@
       "monthLots": "Lots this month",
       "branchPaid": "Paid to branch",
       "agentReceives": "{name} gets",
-      "youKeep": "You keep"
+      "youKeep": "You keep",
+      "viewTrades": "View branch trades"
     },
     "selection": {
       "ariaLabel": "Selection details",
@@ -93,7 +94,8 @@
       "youKeep": "You keep 100%",
       "unlinkedDescription": "{name} hasn’t entered an F1 code yet, so you keep the full exchange rebate. Remind them to enter one to share it with an agent.",
       "remind": "Send reminder",
-      "reminded": "Reminder sent to {name}"
+      "reminded": "Reminder sent to {name}",
+      "viewTrades": "View trades"
     },
     "r1": {
       "label": "R1 deal",
@@ -132,6 +134,7 @@
       "stats": {
         "ariaLabel": "Branch figures",
         "traders": "Traders",
+        "linkedThisMonth": "+{count} this month",
         "activeTraders": "Trading",
         "monthLots": "Lots this month",
         "branchReceived": "Branch receives",
@@ -183,17 +186,20 @@
         "viewTrades": "View trades"
       },
       "r2": {
-        "label": "Trader share (R2)",
+        "tabsAria": "R2 share options",
+        "tabDeal": "R2 share",
+        "tabHistory": "R2 history",
+        "label": "Branch-wide share (R2)",
         "current": "currently {rate}",
         "none": "no deal yet",
         "previewTitle": "Per {base} USD the branch receives",
         "traderReceives": "Trader gets",
         "youKeep": "You keep",
-        "note": "Applies to all {count} traders, for trades closed after saving.",
+        "note": "Applies branch-wide ({count, plural, one {# trader} other {# traders}}), for trades closed after saving.",
         "cancel": "Cancel",
         "save": "Save {rate} share",
         "saveNoRate": "Save share",
-        "saved": "{rate} share saved for all {count} traders",
+        "saved": "{rate} branch-wide share saved for {count, plural, one {# trader} other {# traders}}",
         "saveFailed": "Couldn’t save the R2 share. The previous rate still applies."
       },
       "history": {
@@ -201,12 +207,9 @@
       },
       "referral": {
         "title": "Referral code",
-        "copy": "Copy",
+        "copyAria": "Copy referral code {code}",
         "copied": "Code {code} copied",
-        "copyFailed": "Couldn't copy, please try again",
-        "description": "Traders enter this code to join your branch.",
-        "linkedThisMonth": "Linked this month",
-        "linkedCount": "+{count}"
+        "copyFailed": "Couldn't copy, please try again"
       }
     }
   }

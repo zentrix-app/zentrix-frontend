@@ -22,15 +22,16 @@ export function formatInputAmount(value: number): string {
   return formatAmount(value, Math.max(DISPLAY_DECIMALS, fraction.length));
 }
 
-// Largest amount one request may take: min(available, per-withdrawal limit), floored to 6 dp
-export function maxWithdrawable(available: number, maxAmount: number): number {
-  const cap = Math.max(0, Math.min(available, maxAmount));
+// Largest amount one request may take: min(available, optional cap), floored to 6 dp
+export function maxWithdrawable(available: number, maxAmount?: number): number {
+  const cap =
+    maxAmount === undefined ? Math.max(0, available) : Math.max(0, Math.min(available, maxAmount));
   return Math.floor(Number((cap * AMOUNT_SCALE).toFixed(2))) / AMOUNT_SCALE;
 }
 
-// Percentage of balance, floored to whole cents
-export function presetAmount(available: number, percent: number): number {
-  return Math.floor((Math.round(available * 100) * percent) / 100) / 100;
+// Percentage of withdrawable balance, floored to whole cents
+export function presetAmount(maxAmount: number, percent: number): number {
+  return Math.floor((Math.round(Math.max(0, maxAmount) * 100) * percent) / 100) / 100;
 }
 
 export function formatBalance(value: number): string {

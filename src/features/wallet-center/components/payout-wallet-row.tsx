@@ -18,33 +18,35 @@ export function PayoutWalletRow({ wallet, onChangeClick }: PayoutWalletRowProps)
   const t = useTranslations('walletCenter.form');
 
   return (
-    <div>
-      <div className={zText.label}>{t('payoutWallet')}</div>
-      <div className='border-z-line bg-z-sunken flex items-center gap-3 rounded-[14px] border px-3.5 py-3'>
-        <ZIconTile tone={wallet ? 'pri' : 'neu'} size='sm'>
-          <Icons.zWallet size={16} />
-        </ZIconTile>
-        <span className='min-w-0 flex-1'>
-          {wallet ? (
-            <span className={cn(zText.mono, 'block font-bold')} title={wallet.address}>
-              {truncateHex(wallet.address)}
-            </span>
-          ) : (
-            <span className='text-z-text2 block font-semibold'>{t('noWallet')}</span>
-          )}
-          <span className='text-z-muted text-[11px]'>{t('network')}</span>
-        </span>
-        <button
-          type='button'
-          onClick={onChangeClick}
-          className={cn(
-            zText.link,
-            'cursor-pointer border-0 bg-transparent p-0 text-[12px] font-semibold'
-          )}
-        >
-          {wallet ? t('change') : t('addWallet')}
-        </button>
+    <div className='border-z-line bg-z-sunken flex items-center gap-3 rounded-[14px] border px-4 py-3'>
+      <ZIconTile tone={wallet ? 'pri' : 'neu'} size='sm'>
+        <Icons.zWallet size={16} />
+      </ZIconTile>
+      <div className='min-w-0 flex-1'>
+        <div className='text-z-muted text-[11px] font-medium'>{t('payoutWallet')}</div>
+        {wallet ? (
+          <span
+            className={cn(zText.mono, 'mt-0.5 block truncate text-[13px] font-bold')}
+            title={wallet.address}
+          >
+            {truncateHex(wallet.address)}
+          </span>
+        ) : (
+          <span className='text-z-text2 mt-0.5 block text-[13px] font-semibold'>
+            {t('noWallet')}
+          </span>
+        )}
       </div>
+      <button
+        type='button'
+        onClick={onChangeClick}
+        className={cn(
+          zText.link,
+          'shrink-0 cursor-pointer border-0 bg-transparent p-0 text-[12px] font-semibold'
+        )}
+      >
+        {wallet ? t('change') : t('addWallet')}
+      </button>
     </div>
   );
 }

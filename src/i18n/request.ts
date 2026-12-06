@@ -7,6 +7,7 @@ export const DOMAIN_NAMESPACES = [
   'auth',
   'portal',
   'home',
+  'cashflowAgent',
   'network',
   'exchange',
   'trade',

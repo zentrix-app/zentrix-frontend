@@ -117,6 +117,19 @@ export type TradeFetchResult =
   | { status: TradeFetchStatus.UNAUTHORIZED }
   | { status: TradeFetchStatus.ERROR; message: string };
 
+export enum TradeTypeFilterEnum {
+  ALL = 'ALL',
+  TRADE = 'TRADE',
+  CLAWBACK = 'CLAWBACK'
+}
+
+export enum TradeMemberTierEnum {
+  SELF = 'SELF',
+  F1 = 'F1',
+  F2 = 'F2',
+  UNLINKED = 'UNLINKED'
+}
+
 export interface TradeListItem {
   ticket: string;
   symbol: string;
@@ -126,6 +139,34 @@ export interface TradeListItem {
   status: string;
   closeTime: string;
   tradingAccountNumber: string;
+  traderId?: string;
+  traderName?: string;
+  traderTier?: TradeMemberTierEnum;
+  agentId?: string;
+  agentName?: string;
+}
+
+export interface TradeMemberOption {
+  id: string;
+  name: string;
+  tier: TradeMemberTierEnum;
+  accountNumber?: string;
+  parentAgentId?: string;
+  parentAgentName?: string;
+}
+
+export interface TradesLedgerFilters {
+  traderId: string;
+  agentId: string;
+  account: string;
+  type: TradeTypeFilterEnum;
+  query: string;
+}
+
+export interface TradeListQueryFilters {
+  traderId?: string;
+  agentId?: string;
+  account?: string;
 }
 
 export type TradesListFetchResult =

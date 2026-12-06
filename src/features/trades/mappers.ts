@@ -10,6 +10,7 @@ import {
 } from './constants';
 import type { TradeClawbackDto, TradeDto, TradeListItemDto, TradeRecipientDto } from './schema';
 import {
+  TradeMemberTierEnum,
   TradeScopeEnum,
   type AvatarTone,
   type BranchTradeDetail,
@@ -20,6 +21,30 @@ import {
   type TradeRecipient,
   type TradeView
 } from './types';
+
+const ROLE_TO_TIER_MAP: ReadonlyMap<string, TradeMemberTierEnum> = new Map([
+  ['SELF', TradeMemberTierEnum.SELF],
+  ['OWN', TradeMemberTierEnum.SELF],
+  ['F0', TradeMemberTierEnum.SELF],
+  ['F1', TradeMemberTierEnum.F1],
+  ['AGENT', TradeMemberTierEnum.F1],
+  ['F2', TradeMemberTierEnum.F2],
+  ['TRADER', TradeMemberTierEnum.F2],
+  ['UNLINKED', TradeMemberTierEnum.UNLINKED]
+]);
+
+function normalizeMemberTier(raw?: string | null): TradeMemberTierEnum | undefined {
+  if (!raw) return undefined;
+  return ROLE_TO_TIER_MAP.get(raw.trim().toUpperCase());
+}
+
+function firstNonEmpty(...values: Array<string | null | undefined>): string | undefined {
+  for (const val of values) {
+    const trimmed = val?.trim();
+    if (trimmed) return trimmed;
+  }
+  return undefined;
+}
 
 type LooseNumber = number | string | null | undefined;
 
@@ -113,7 +138,7 @@ export function mapTradeDto(dto: TradeDto, persona: ViewPersona): TradeView {
 }
 
 export function mapTradeListItem(dto: TradeListItemDto): TradeListItem {
-  return {
+  const item: TradeListItem = {
     ticket: dto.ticket,
     symbol: dto.symbol || NO_ACCOUNT_PLACEHOLDER,
     lots: num(dto.lots),
@@ -123,4 +148,18 @@ export function mapTradeListItem(dto: TradeListItemDto): TradeListItem {
     closeTime: dto.closeTime || '',
     tradingAccountNumber: dto.tradingAccountNumber || NO_ACCOUNT_PLACEHOLDER
   };
+
+  const traderId = firstNonEmpty(dto.traderId, dto.trader_id);
+  const traderName = firstNonEmpty(dto.traderName, dto.trader_name);
+  const traderTier = normalizeMemberTier(firstNonEmpty(dto.traderRole, dto.trader_role));
+  const agentId = firstNonEmpty(dto.agentId, dto.agent_id);
+  const agentName = firstNonEmpty(dto.agentName, dto.agent_name);
+
+  if (traderId) item.traderId = traderId;
+  if (traderName) item.traderName = traderName;
+  if (traderTier) item.traderTier = traderTier;
+  if (agentId) item.agentId = agentId;
+  if (agentName) item.agentName = agentName;
+
+  return item;
 }
