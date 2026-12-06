@@ -59,6 +59,7 @@ Desktop.ini
 # AI Tools & Rules (local/editor specific)
 .cursorrules
 memory-bank/
+.agents
 .claude/
 
 # Python cache
