@@ -7,14 +7,6 @@ import { echoTranslator } from '../helpers/element-tree';
 
 mock.module('next-intl', () => ({ useTranslations: echoTranslator }));
 
-const redirectCalls: string[] = [];
-mock.module('next/navigation', () => ({
-  redirect: (target: string) => {
-    redirectCalls.push(target);
-    throw new Error(`NEXT_REDIRECT:${target}`);
-  }
-}));
-
 const { SidebarUserMenu } = await import('@/components/layout/sidebar/sidebar-user-menu');
 const { default: SettingsPage } = await import('@/app/dashboard/setting/page');
 
@@ -25,9 +17,15 @@ describe('Settings page retirement and mobile user menu', () => {
   });
 
   it('redirects /dashboard/setting to the default auth route', () => {
-    redirectCalls.length = 0;
-    expect(() => SettingsPage()).toThrow(`NEXT_REDIRECT:${DEFAULT_AUTH_REDIRECT}`);
-    expect(redirectCalls).toEqual([DEFAULT_AUTH_REDIRECT]);
+    let thrown: unknown;
+    try {
+      SettingsPage();
+    } catch (err) {
+      thrown = err;
+    }
+    expect(thrown).toMatchObject({
+      digest: expect.stringContaining(`NEXT_REDIRECT;replace;${DEFAULT_AUTH_REDIRECT}`)
+    });
   });
 
   it('renders SidebarUserMenu for both mobile compact and desktop breakpoints', () => {
