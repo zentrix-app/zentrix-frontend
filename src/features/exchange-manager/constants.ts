@@ -3,9 +3,9 @@
  * Conforms to AGENTS.md Rules 10 (Constant Extraction) & 15 (Enum Priority)
  */
 
-import { ExchangeCardStatus, Period, Tier } from './types';
+import { Period, Tier } from './types';
 
-export type { ExchangeCard, Period, Tier } from './types';
+export type { Period, Tier } from './types';
 
 export const EXCHANGE_CONSTANTS = {
   DEFAULT_PERIOD: 'month' as const,
@@ -23,10 +23,6 @@ export const WALLET_ENDPOINTS = {
   TRADES: '/api/wallet/trades'
 } as const;
 
-export const LEGACY_ENDPOINTS = {
-  TREE: '/users/tree'
-} as const;
-
 export const DEFAULT_TRADER_LABEL = 'Trader';
 export const TRANSACTION_ID_PREFIX = 'TX-';
 export const MONTHS_PER_QUARTER = 3;
@@ -35,20 +31,6 @@ export const ISO_DATE_LENGTH = 10;
 export const METRICS_LABEL = {
   OVERVIEW: 'Total Volume & Commission'
 } as const;
-
-export const BROKER_CARD_DEFAULTS = {
-  BG_COLOR: 'from-primary/10 to-primary/5',
-  ACCENT_COLOR: 'text-primary border-primary/30 shadow-primary/10',
-  // Broker API has no account count, weekly volume or commission yet
-  ACCOUNTS_COUNT: null,
-  VOLUME_WEEKLY: '—',
-  COMMISSION_RATE: '—'
-} as const;
-
-export const BROKER_CARD_STATUS_BY_ACTIVE = new Map<boolean, ExchangeCardStatus>([
-  [true, ExchangeCardStatus.ACTIVE],
-  [false, ExchangeCardStatus.NONE]
-]);
 
 export const TIER_BY_VALUE: ReadonlyMap<string, Tier> = new Map(
   Object.values(Tier).map((tier) => [tier, tier])

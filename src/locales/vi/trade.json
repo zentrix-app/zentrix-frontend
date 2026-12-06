@@ -118,6 +118,19 @@
       "heading": "Chưa có giao dịch được tính hoàn phí",
       "body": "Lệnh chỉ được chia hoàn phí sau khi bạn liên kết đại lý F1.",
       "cta": "Nhập mã đại lý"
+    },
+    "list": {
+      "title": "Giao dịch",
+      "description": "Danh sách lệnh đóng và thu hồi gần đây trong phạm vi của bạn.",
+      "ticket": "Ticket",
+      "symbol": "Cặp giao dịch",
+      "account": "Tài khoản MT5",
+      "volume": "Khối lượng",
+      "rebate": "Hoàn phí",
+      "closedAt": "Đóng lệnh",
+      "typeTrade": "Giao dịch",
+      "typeClawback": "Thu hồi",
+      "viewDetail": "Chi tiết"
     }
   }
 }

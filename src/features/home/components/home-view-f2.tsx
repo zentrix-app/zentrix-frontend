@@ -17,7 +17,6 @@ import { CommissionCard } from './commission-card';
 import { HomeErrorState } from './home-error-state';
 import { HomeSkeleton } from './home-skeleton';
 import { NegativeBalanceAlert } from './negative-balance-alert';
-import { PeriodSwitch } from './period-switch';
 import { RecentTradesTable } from './recent-trades-table';
 import { StatCard } from './stat-card';
 import { TradingAccountsCard } from './trading-accounts-card';
@@ -49,7 +48,6 @@ export function HomeViewF2({ persona: _persona = 'f2' }: HomeViewF2Props) {
         weekday: t(`weekdays.${greeting.weekday}`),
         date: greeting.date
       })}
-      pageHeaderAction={<PeriodSwitch />}
     >
       <ZGrid>
         {data.negativeBalance && <NegativeBalanceAlert data={data.negativeBalance} />}

@@ -14,9 +14,7 @@ export { ACCESS_TOKEN_COOKIE, REFRESH_TOKEN_COOKIE };
 const PROTECTED_API_PREFIXES = [
   '/api/wallet',
   '/api/payout',
-  '/api/broker',
   '/api/analytics',
-  '/api/stream',
   '/api/notifications'
 ] as const;
 

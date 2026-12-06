@@ -21,10 +21,6 @@ function readTenantCode(body: JsonBody): string {
   ).trim();
 }
 
-function readReferralCode(body: JsonBody): string | undefined {
-  return body?.referral_code ? String(body.referral_code).trim() : undefined;
-}
-
 function isSafeRedirect(redirectURI: string, origin: string): boolean {
   const isRelative =
     redirectURI.startsWith('/') && !redirectURI.startsWith('//') && !redirectURI.includes('\\');
@@ -54,8 +50,7 @@ export async function handleSsoAuthorize(req: NextRequest): Promise<NextResponse
 
   const { res: upstreamRes, json } = await postJson(backendUrl(BACKEND_PATHS.SSO_AUTHORIZE), {
     tenant_code: readTenantCode(body),
-    redirect_uri: redirectURI,
-    referral_code: readReferralCode(body)
+    redirect_uri: redirectURI
   });
 
   if (!upstreamRes.ok) {
@@ -85,8 +80,7 @@ export async function handleSsoCallback(req: NextRequest): Promise<NextResponse>
     tenant_code: readTenantCode(body),
     code,
     state,
-    login_ticket: loginTicket,
-    referral_code: readReferralCode(body)
+    login_ticket: loginTicket
   });
 
   if (!upstreamRes.ok) {

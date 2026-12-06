@@ -23,13 +23,6 @@ export const SERVICE_CONFIGS: Record<string, ServiceConfig> = {
     apiKeyHeader: 'X-Analytics-API-Key',
     apiKey: process.env.ANALYTICS_SERVICE_API_KEY
   },
-  BROKER: {
-    name: 'Broker & Exchange Management Service',
-    baseUrl: process.env.BROKER_SERVICE_URL ?? DEFAULT_BACKEND_URL,
-    prefix: '/api/v1/brokers',
-    apiKeyHeader: 'X-Broker-API-Key',
-    apiKey: process.env.BROKER_SERVICE_API_KEY
-  },
   WALLET: {
     name: 'Wallet & Payout-Wallet Service',
     baseUrl: process.env.WALLET_SERVICE_URL ?? DEFAULT_BACKEND_URL,
@@ -43,13 +36,6 @@ export const SERVICE_CONFIGS: Record<string, ServiceConfig> = {
     prefix: '/api/v1/payouts',
     apiKeyHeader: 'X-Payout-API-Key',
     apiKey: process.env.PAYOUT_SERVICE_API_KEY
-  },
-  STREAM: {
-    name: 'Real-time Event Stream Service',
-    baseUrl: process.env.STREAM_SERVICE_URL ?? DEFAULT_BACKEND_URL,
-    prefix: '/api/v1/stream',
-    apiKeyHeader: 'X-Stream-API-Key',
-    apiKey: process.env.STREAM_SERVICE_API_KEY
   },
   NOTIFICATION: {
     name: 'Notification Service',

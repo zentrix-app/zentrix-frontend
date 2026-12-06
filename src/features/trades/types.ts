@@ -116,3 +116,19 @@ export type TradeFetchResult =
   | { status: TradeFetchStatus.NOT_FOUND }
   | { status: TradeFetchStatus.UNAUTHORIZED }
   | { status: TradeFetchStatus.ERROR; message: string };
+
+export interface TradeListItem {
+  ticket: string;
+  symbol: string;
+  lots: number;
+  type: string;
+  rebateUsd: number;
+  status: string;
+  closeTime: string;
+  tradingAccountNumber: string;
+}
+
+export type TradesListFetchResult =
+  | { status: TradeFetchStatus.OK; trades: TradeListItem[] }
+  | { status: TradeFetchStatus.UNAUTHORIZED }
+  | { status: TradeFetchStatus.ERROR; message: string };

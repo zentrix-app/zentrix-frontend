@@ -1,10 +1,15 @@
 import { ApiError, BaseService, type RequestOptions } from '@/lib/services/base.service';
 import { parseResponse } from '@/lib/services/parse';
 import { ViewPersona } from '@/lib/view-persona';
-import { TRADES_API_BASE_PATH } from './constants';
-import { mapTradeDto } from './mappers';
-import { tradeDtoSchema } from './schema';
-import { TradeFetchStatus, type TradeFetchResult, type TradeViewer } from './types';
+import { TRADE_CONSTANTS, TRADES_API_BASE_PATH } from './constants';
+import { mapTradeDto, mapTradeListItem } from './mappers';
+import { tradeDtoSchema, tradeListDtoSchema } from './schema';
+import {
+  TradeFetchStatus,
+  type TradeFetchResult,
+  type TradesListFetchResult,
+  type TradeViewer
+} from './types';
 
 const HTTP_UNAUTHORIZED = 401;
 const NOT_FOUND_STATUSES = new Set([403, 404]);
@@ -49,6 +54,32 @@ export class TradesService extends BaseService {
       return { status: TradeFetchStatus.OK, trade };
     } catch (err) {
       return toFetchFailure(err);
+    }
+  }
+
+  async listTrades(
+    viewer: TradeViewer | null,
+    limit: number = TRADE_CONSTANTS.DEFAULT_PAGE_SIZE,
+    options?: RequestOptions
+  ): Promise<TradesListFetchResult> {
+    if (!viewer) return { status: TradeFetchStatus.UNAUTHORIZED };
+    const path =
+      viewer.tenantId && viewer.tenantUserId
+        ? `/trades/${encodeURIComponent(viewer.tenantId)}/${encodeURIComponent(viewer.tenantUserId)}`
+        : '/trades';
+
+    try {
+      const data = await this.get<unknown>(path, { limit }, options);
+      if (!data) return { status: TradeFetchStatus.OK, trades: [] };
+      const items = parseResponse(tradeListDtoSchema, data, 'trades list');
+      return { status: TradeFetchStatus.OK, trades: items.map(mapTradeListItem) };
+    } catch (err) {
+      const statusCode = err instanceof ApiError ? err.statusCode : undefined;
+      if (statusCode === HTTP_UNAUTHORIZED) return { status: TradeFetchStatus.UNAUTHORIZED };
+      return {
+        status: TradeFetchStatus.ERROR,
+        message: err instanceof Error ? err.message : LOAD_FAILED_MESSAGE
+      };
     }
   }
 }

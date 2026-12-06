@@ -87,6 +87,24 @@ export interface MemberSelection {
   counts: { f1: number; f2: number };
 }
 
+/** Collects `rootId` and all descendant node ids in the tree. */
+export function collectSubtreeIds(nodes: TreeNode[] | undefined, rootId: string): Set<string> {
+  const ids = new Set<string>([rootId]);
+  if (!nodes || nodes.length === 0) return ids;
+
+  let added = true;
+  while (added) {
+    added = false;
+    for (const node of nodes) {
+      if (node.parentId && ids.has(node.parentId) && !ids.has(node.id)) {
+        ids.add(node.id);
+        added = true;
+      }
+    }
+  }
+  return ids;
+}
+
 /** Members shown under the active node: F0 sees everyone, an F1 sees its own traders. */
 export function selectMembers(
   nodes: TreeNode[] | undefined,
@@ -95,16 +113,17 @@ export function selectMembers(
   const empty: MemberSelection = { descendants: [], counts: { f1: 0, f2: 0 } };
   if (!nodes) return empty;
 
-  if (activeNodeId === Tier.F0) {
+  const activeNode = nodes.find((node) => node.id === activeNodeId);
+  if (activeNodeId === Tier.F0 || activeNode?.type === Tier.F0) {
     return {
-      descendants: nodes.filter((node) => node.id !== Tier.F0),
+      descendants: nodes.filter((node) => node.id !== activeNodeId && node.id !== Tier.F0),
       counts: {
         f1: nodes.filter((node) => node.type === Tier.F1).length,
         f2: nodes.filter((node) => node.type === Tier.F2).length
       }
     };
   }
-  if (activeNodeId.startsWith(Tier.F1)) {
+  if (activeNodeId.startsWith(Tier.F1) || activeNode?.type === Tier.F1) {
     const children = nodes.filter((node) => node.parentId === activeNodeId);
     return {
       descendants: children,

@@ -1,5 +1,7 @@
 'use client';
 
+import * as React from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 
 import PageContainer from '@/components/layout/page-container';
@@ -8,19 +10,22 @@ import { useAppUser } from '@/lib/auth';
 import { ViewPersona } from '@/lib/view-persona';
 import { IncomeKind } from '@/features/settings-center/types';
 import { maskEmail } from '@/features/settings-center/format';
+import { PayoutStatus } from '@/features/payout/types';
+import { usePayoutStatus } from '@/features/payout/queries';
 
 import { UNKNOWN_VALUE, WITHDRAW_CONFIG } from '../constants';
 import {
   computeWithdrawLock,
+  findRunningWithdrawal,
+  mergePayoutStatus,
   toPayoutWallet,
   toRunningWithdrawal,
   toWalletBalances,
   toWithdrawalHistory
 } from '../mappers';
-import { usePayoutWallets, useWalletBalances, useWithdrawalsHistory } from '../queries';
+import { usePayoutWallets, useWalletBalances, useWithdrawalsHistory, walletKeys } from '../queries';
 import { BalanceCard } from './balance-card';
 import { FinancialActivityHub } from './financial-activity-hub';
-import { StatementButton } from './statement-button';
 import { WalletLoadError } from './wallet-load-error';
 import { WithdrawForm } from './withdraw-form';
 
@@ -31,6 +36,11 @@ interface WalletViewProps {
 const REBATE_PERSONAS: ReadonlySet<ViewPersona> = new Set([
   ViewPersona.F2,
   ViewPersona.F2_UNLINKED
+]);
+
+const TERMINAL_PAYOUT_STATUSES: ReadonlySet<PayoutStatus> = new Set([
+  PayoutStatus.CONFIRMED,
+  PayoutStatus.FAILED
 ]);
 
 export function WalletView({ persona }: WalletViewProps) {
@@ -45,10 +55,22 @@ export function WalletView({ persona }: WalletViewProps) {
   const walletsQuery = usePayoutWallets(tenantId, tenantUserId);
   const historyQuery = useWithdrawalsHistory(tenantId, tenantUserId);
 
+  const activeWithdrawal = findRunningWithdrawal(historyQuery.data);
+  const payoutQuery = usePayoutStatus(activeWithdrawal?.id ?? '', Boolean(activeWithdrawal?.id));
+  const mergedHistory = mergePayoutStatus(historyQuery.data, payoutQuery.data);
+
+  const queryClient = useQueryClient();
+  const payoutStatus = payoutQuery.data?.status;
+  React.useEffect(() => {
+    if (payoutStatus && TERMINAL_PAYOUT_STATUSES.has(payoutStatus)) {
+      void queryClient.invalidateQueries({ queryKey: walletKeys.all });
+    }
+  }, [payoutStatus, queryClient]);
+
   const balances = toWalletBalances(balanceQuery.data);
   const payoutWallet = toPayoutWallet(walletsQuery.data);
-  const history = toWithdrawalHistory(historyQuery.data);
-  const running = toRunningWithdrawal(historyQuery.data);
+  const history = toWithdrawalHistory(mergedHistory);
+  const running = toRunningWithdrawal(mergedHistory);
 
   const lock = computeWithdrawLock({
     loadFailed: balanceQuery.isError || walletsQuery.isError,
@@ -61,7 +83,7 @@ export function WalletView({ persona }: WalletViewProps) {
   const maskedEmail = user?.email ? maskEmail(user.email) : UNKNOWN_VALUE;
 
   return (
-    <PageContainer pageEyebrow={t('eyebrow')} pageHeaderAction={<StatementButton />}>
+    <PageContainer pageEyebrow={t('eyebrow')}>
       <ZGrid>
         {balanceQuery.isError ? (
           <WalletLoadError span={8} onRetry={() => balanceQuery.refetch()} />

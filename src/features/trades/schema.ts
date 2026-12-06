@@ -52,6 +52,20 @@ export const tradeDtoSchema = z.looseObject({
   balanceAfterClawback: looseNumberSchema
 });
 
+export const tradeListItemDtoSchema = z.looseObject({
+  ticket: z.union([z.string(), z.number()]).transform(String),
+  symbol: z.string().nullish(),
+  lots: looseNumberSchema,
+  type: z.string().nullish(),
+  rebateUsd: looseNumberSchema,
+  status: z.string().nullish(),
+  closeTime: z.string().nullish(),
+  tradingAccountNumber: z.union([z.string(), z.number()]).transform(String).nullish()
+});
+
+export const tradeListDtoSchema = z.array(tradeListItemDtoSchema);
+
 export type TradeDto = z.infer<typeof tradeDtoSchema>;
+export type TradeListItemDto = z.infer<typeof tradeListItemDtoSchema>;
 export type TradeRecipientDto = z.infer<typeof recipientDtoSchema>;
 export type TradeClawbackDto = z.infer<typeof clawbackDtoSchema>;

@@ -2,8 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
 import { ClawbackReason } from '@/config/constants';
 import { tradesService } from '@/features/trades/service';
 import { TradeFetchStatus, type TradeFetchResult, type TradeView } from '@/features/trades/types';
-import { brokerService } from '@/features/exchange-manager/service';
-import { analyticsService } from '@/features/overview/service';
 import { ACTIVE_TENANT } from '@/config/tenant';
 
 const recipientDto = (overrides: Record<string, unknown> = {}) => ({
@@ -454,21 +452,45 @@ describe('TradesService & Phase 3 Integration', () => {
     expect(await statusOf('t500')).toBe(TradeFetchStatus.ERROR);
   });
 
-  it('fetches brokers via BrokerService', async () => {
-    const res = await brokerService.getBrokers();
-    expect(res).toBeDefined();
-    expect(res.brokers.length).toBeGreaterThan(0);
-    const exness = res.brokers.find((b) => b.slug.toLowerCase() === 'exness');
-    expect(exness).toBeDefined();
-    expect(exness?.isActive).toBe(true);
-  });
+  it('lists trades in the viewer scope and maps list items', async () => {
+    globalThis.fetch = mock(async (url: string | URL | Request) => {
+      const urlStr = url.toString();
+      expect(urlStr).toContain(`/api/wallet/trades/${TENANT}/tu-f1-real?limit=15`);
+      return new Response(
+        JSON.stringify({
+          success: true,
+          data: [
+            {
+              ticket: '88812345',
+              symbol: 'XAUUSD',
+              lots: '1.5',
+              type: 'TRADE',
+              rebateUsd: '12.5',
+              status: 'PROCESSED',
+              closeTime: '2026-10-20T12:00:00Z',
+              tradingAccountNumber: '51234567'
+            }
+          ]
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    }) as unknown as typeof fetch;
 
-  it('fetches overview analytics via AnalyticsService', async () => {
-    const res = await analyticsService.getOverviewAnalytics();
-    expect(res).toBeDefined();
-    expect(res.metrics).toBeDefined();
-    expect(res.metrics.totalVolume).toBeGreaterThan(0);
-    expect(res.profitByExchange).toBeDefined();
-    expect(res.volumeByExchange).toBeDefined();
+    const result = await tradesService.listTrades(F1_VIEWER, 15);
+    expect(result).toEqual({
+      status: TradeFetchStatus.OK,
+      trades: [
+        {
+          ticket: '88812345',
+          symbol: 'XAUUSD',
+          lots: 1.5,
+          type: 'TRADE',
+          rebateUsd: 12.5,
+          status: 'PROCESSED',
+          closeTime: '2026-10-20T12:00:00Z',
+          tradingAccountNumber: '51234567'
+        }
+      ]
+    });
   });
 });

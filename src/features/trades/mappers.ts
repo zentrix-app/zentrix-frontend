@@ -8,7 +8,7 @@ import {
   NO_ACCOUNT_PLACEHOLDER,
   SCOPE_BY_PERSONA
 } from './constants';
-import type { TradeClawbackDto, TradeDto, TradeRecipientDto } from './schema';
+import type { TradeClawbackDto, TradeDto, TradeListItemDto, TradeRecipientDto } from './schema';
 import {
   TradeScopeEnum,
   type AvatarTone,
@@ -16,6 +16,7 @@ import {
   type OwnTradeDetail,
   type TradeClawback,
   type TradeDetail,
+  type TradeListItem,
   type TradeRecipient,
   type TradeView
 } from './types';
@@ -109,4 +110,17 @@ const SCOPE_MAPPERS: Record<TradeScopeEnum, (dto: TradeDto, base: BaseFields) =>
 export function mapTradeDto(dto: TradeDto, persona: ViewPersona): TradeView {
   const scope = dto.scope || SCOPE_BY_PERSONA.get(persona) || FALLBACK_TRADE_SCOPE;
   return SCOPE_MAPPERS[scope](dto, mapBase(dto));
+}
+
+export function mapTradeListItem(dto: TradeListItemDto): TradeListItem {
+  return {
+    ticket: dto.ticket,
+    symbol: dto.symbol || NO_ACCOUNT_PLACEHOLDER,
+    lots: num(dto.lots),
+    type: dto.type || 'TRADE',
+    rebateUsd: num(dto.rebateUsd),
+    status: dto.status || DEFAULT_TRADE_STATUS,
+    closeTime: dto.closeTime || '',
+    tradingAccountNumber: dto.tradingAccountNumber || NO_ACCOUNT_PLACEHOLDER
+  };
 }

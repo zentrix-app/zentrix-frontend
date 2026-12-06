@@ -118,6 +118,19 @@
       "heading": "No rebated trades yet",
       "body": "Trades earn rebates only after you link an F1 agent.",
       "cta": "Enter agent code"
+    },
+    "list": {
+      "title": "Trades",
+      "description": "Recent closed trades and clawbacks in your scope.",
+      "ticket": "Ticket",
+      "symbol": "Symbol",
+      "account": "MT5 account",
+      "volume": "Volume",
+      "rebate": "Rebate",
+      "closedAt": "Closed",
+      "typeTrade": "Trade",
+      "typeClawback": "Clawback",
+      "viewDetail": "Details"
     }
   }
 }

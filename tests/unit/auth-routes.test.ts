@@ -277,11 +277,11 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
       const body = await res.json();
 
       expect(calls).toContain(`${BACKEND_AUTH_BASE}/sso/callback`);
-      expect(capturedBody).toMatchObject({
+      expect(capturedBody).toEqual({
         tenant_code: 'binance',
         code: 'auth_code_123',
-        login_ticket: 'ticket_xyz',
-        referral_code: 'REF123'
+        state: 'state_abc',
+        login_ticket: 'ticket_xyz'
       });
       expect(res.status).toBe(200);
       expect(body.success).toBe(true);

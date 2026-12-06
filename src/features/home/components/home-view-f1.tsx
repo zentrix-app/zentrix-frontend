@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
-import { ZButton, ZGrid } from '@/components/zentrix/primitives';
+import { ZGrid } from '@/components/zentrix/primitives';
 import { formatAmount, formatPercent } from '@/lib/format-number';
 import type { ViewPersona } from '@/lib/view-persona';
 import { useHomeViewer } from '../hooks';
@@ -16,7 +16,6 @@ import { CommissionCard } from './commission-card';
 import { F1SplitCard } from './f1-split-card';
 import { HomeErrorState } from './home-error-state';
 import { HomeSkeleton } from './home-skeleton';
-import { PeriodSwitch } from './period-switch';
 import { StatCard } from './stat-card';
 import { TopTradersTable } from './top-traders-table';
 import { WalletCard } from './wallet-card';
@@ -44,15 +43,6 @@ export function HomeViewF1({ persona: _persona = 'f1' }: HomeViewF1Props) {
         weekday: t(`weekdays.${greeting.weekday}`),
         date: greeting.date
       })}
-      pageHeaderAction={
-        <>
-          <PeriodSwitch />
-          <ZButton>
-            <Icons.zDownload size={16} />
-            {t('exportReport')}
-          </ZButton>
-        </>
-      }
     >
       <ZGrid>
         <CommissionCard

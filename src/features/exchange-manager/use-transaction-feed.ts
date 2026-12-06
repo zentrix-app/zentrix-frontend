@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
+import { collectSubtreeIds } from './affiliate-tree';
 import {
   DEFAULT_QUERY_PERIOD,
   TRANSACTION_SIMULATION,
   TRANSACTION_SIMULATOR_ENABLED
 } from './constants';
 import { useExchangeParams } from './hooks';
-import { useBrokerTransactions } from './queries';
+import { useBrokerTransactions, useBrokerTree } from './queries';
 import { useExchangeRealtimeStore } from './store';
 import { createSimulatedTransaction } from './transaction-simulation';
-import { filterBySearch } from './transaction-mappers';
+import { filterByNode, filterBySearch } from './transaction-mappers';
 import type { Period } from './types';
 
 /** Historical transactions merged with the realtime buffer, plus period/search URL state. */
@@ -22,12 +23,22 @@ export function useTransactionFeed(selectedExchangeId: string, selectedNodeId?: 
   const addTransaction = useExchangeRealtimeStore((state) => state.addTransaction);
   const [isSimulating, setIsSimulating] = useState(false);
 
+  const { data: treeData } = useBrokerTree(selectedExchangeId || null);
+  const allowedNodeIds = useMemo(
+    () => (selectedNodeId ? collectSubtreeIds(treeData?.nodes, selectedNodeId) : undefined),
+    [treeData?.nodes, selectedNodeId]
+  );
+
   const { data, isLoading, isError } = useBrokerTransactions(
     selectedExchangeId || null,
     selectedNodeId,
     period,
     searchQuery,
-    page
+    page,
+    true,
+    undefined,
+    undefined,
+    allowedNodeIds
   );
 
   useEffect(() => {
@@ -43,11 +54,9 @@ export function useTransactionFeed(selectedExchangeId: string, selectedNodeId?: 
     const historical = data?.transactions || [];
     if (!realtimeTransactions.length) return historical;
 
-    const forNode = selectedNodeId
-      ? realtimeTransactions.filter((tx) => tx.userId === selectedNodeId)
-      : realtimeTransactions;
+    const forNode = filterByNode(realtimeTransactions, selectedNodeId, allowedNodeIds);
     return [...filterBySearch(forNode, searchQuery), ...historical];
-  }, [data?.transactions, realtimeTransactions, selectedNodeId, searchQuery]);
+  }, [data?.transactions, realtimeTransactions, selectedNodeId, allowedNodeIds, searchQuery]);
 
   return {
     period,

@@ -35,6 +35,11 @@ export function getStoredReferralCode(): string | null {
   return sessionStorage.getItem(SSO_STORAGE_KEYS.REFERRAL_CODE) || null;
 }
 
+export function clearStoredReferralCode(): void {
+  if (typeof window === 'undefined') return;
+  sessionStorage.removeItem(SSO_STORAGE_KEYS.REFERRAL_CODE);
+}
+
 /**
  * Initiates the Broker SSO flow by requesting authorization URL and redirecting.
  */
@@ -54,8 +59,7 @@ export async function startSSOLogin(
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       tenant_code: tenantCode,
-      redirect_uri: redirectUri,
-      referral_code: activeReferral || undefined
+      redirect_uri: redirectUri
     })
   });
 
@@ -85,7 +89,6 @@ export async function verifySSOCallback(code: string, state: string): Promise<SS
   const loginTicket = sessionStorage.getItem(SSO_STORAGE_KEYS.LOGIN_TICKET) || '';
   const tenantCode =
     sessionStorage.getItem(SSO_STORAGE_KEYS.TENANT) || process.env.NEXT_PUBLIC_APP_TENANT || 'sim';
-  const referralCode = getStoredReferralCode() || undefined;
 
   const res = await fetch('/api/auth/sso/callback', {
     method: 'POST',
@@ -94,8 +97,7 @@ export async function verifySSOCallback(code: string, state: string): Promise<SS
       tenant_code: tenantCode,
       code,
       state,
-      login_ticket: loginTicket,
-      referral_code: referralCode
+      login_ticket: loginTicket
     })
   });
 
@@ -104,11 +106,10 @@ export async function verifySSOCallback(code: string, state: string): Promise<SS
     throw new Error(err?.message || 'Failed to verify broker authentication');
   }
 
-  // Clean up session storage after successful exchange
+  // Keep REFERRAL_CODE until LinkAgentForm consumes it via /api/wallet/tree/link
   sessionStorage.removeItem(SSO_STORAGE_KEYS.LOGIN_TICKET);
   sessionStorage.removeItem(SSO_STORAGE_KEYS.STATE);
   sessionStorage.removeItem(SSO_STORAGE_KEYS.TENANT);
-  sessionStorage.removeItem(SSO_STORAGE_KEYS.REFERRAL_CODE);
 
   const json = await res.json();
   return json?.data ?? json;

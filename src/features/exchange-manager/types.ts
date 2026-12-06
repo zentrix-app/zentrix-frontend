@@ -1,6 +1,3 @@
-import type { z } from 'zod';
-import type { brokerSummarySchema, brokerWalletSchema } from './schema';
-
 export enum Tier {
   F0 = 'F0',
   F1 = 'F1',
@@ -40,15 +37,6 @@ export interface ExchangeCard {
   accountsCount: number | null;
   volumeWeekly: string;
   commissionRate: string;
-}
-
-export type BrokerWallet = z.output<typeof brokerWalletSchema>;
-export type BrokerSummary = z.output<typeof brokerSummarySchema>;
-export type BrokerProfile = BrokerSummary;
-
-export interface BrokersResponse {
-  brokers: BrokerSummary[];
-  exchangesCards: ExchangeCard[];
 }
 
 export interface TreeNode {
@@ -96,6 +84,7 @@ export interface MetricsResponse {
 export interface Transaction {
   id: string;
   userId: string;
+  tenantUserId?: string;
   userLabel: string;
   // Lots traded
   volume: number;

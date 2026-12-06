@@ -29,6 +29,7 @@ function mapTradeToTransaction(trade: TradeDto, closeDate: Date): Transaction {
   return {
     id: `${TRANSACTION_ID_PREFIX}${trade.ticket}`,
     userId: account ?? '',
+    tenantUserId: trade.tenant_user_id ?? undefined,
     userLabel: account ? `Trader (${account})` : DEFAULT_TRADER_LABEL,
     volume: toNumber(trade.lots),
     rebate: toNumber(trade.rebateUsd),
@@ -53,11 +54,19 @@ export function mapTrades(
   });
 }
 
-export function filterByNode(transactions: Transaction[], nodeId?: string): Transaction[] {
+export function filterByNode(
+  transactions: Transaction[],
+  nodeId?: string,
+  allowedNodeIds?: ReadonlySet<string>
+): Transaction[] {
   if (!nodeId) return transactions;
+  const targetIds = allowedNodeIds && allowedNodeIds.size > 0 ? allowedNodeIds : new Set([nodeId]);
   const needle = nodeId.toLowerCase();
   return transactions.filter(
-    (tx) => tx.userId === nodeId || tx.userLabel.toLowerCase().includes(needle)
+    (tx) =>
+      (tx.tenantUserId && targetIds.has(tx.tenantUserId)) ||
+      tx.userId === nodeId ||
+      tx.userLabel.toLowerCase().includes(needle)
   );
 }
 

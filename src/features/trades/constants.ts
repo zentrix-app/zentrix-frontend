@@ -8,9 +8,11 @@ import { RecipientRoleEnum, TradeScopeEnum, TradeStatusEnum } from './types';
 export const DEFAULT_TRADE_TICKET = '88812345';
 
 export const TRADE_CONSTANTS = {
-  DEFAULT_PAGE_SIZE: 10,
+  DEFAULT_PAGE_SIZE: 20,
   DEFAULT_TICKET: DEFAULT_TRADE_TICKET
 } as const;
+
+export const TRADE_TYPE_CLAWBACK = 'CLAWBACK';
 
 export const TRADES_API_BASE_PATH = '/api/wallet';
 
