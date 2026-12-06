@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import {
   attachParents,
   buildHierarchy,
+  collectSubtreeIds,
   filterHierarchy,
   getDefaultExpandedIds,
   selectMembers
@@ -126,6 +127,11 @@ describe('affiliate tree helpers', () => {
     expect(selectMembers(NODES, 'F2').descendants).toEqual([]);
     expect(selectMembers(undefined, 'F0').counts).toEqual({ f1: 0, f2: 0 });
   });
+
+  it('collects subtree node ids from a root node', () => {
+    expect([...collectSubtreeIds(NODES, 'F1-X')].toSorted()).toEqual(['F1-X', 'F2-A', 'F2-B']);
+    expect([...collectSubtreeIds(NODES, 'F2-A')]).toEqual(['F2-A']);
+  });
 });
 
 describe('transaction helpers', () => {
@@ -138,6 +144,13 @@ describe('transaction helpers', () => {
     expect(filterByNode(list, undefined)).toBe(list);
     expect(filterByNode(list, '882190').map((t) => t.id)).toEqual(['TX-1']);
     expect(filterByNode(list, 'f2').map((t) => t.id)).toEqual(['TX-2']);
+    const withTenantUser = [
+      { ...tx('TX-10', '882190', 'Trader'), tenantUserId: 'f2-uuid-1' },
+      { ...tx('TX-11', '882191', 'Trader'), tenantUserId: 'f2-uuid-2' }
+    ];
+    expect(
+      filterByNode(withTenantUser, 'f1-uuid', new Set(['f1-uuid', 'f2-uuid-1'])).map((t) => t.id)
+    ).toEqual(['TX-10']);
     expect(filterBySearch(list, '  tx-2 ').map((t) => t.id)).toEqual(['TX-2']);
     expect(filterBySearch(list, '   ')).toBe(list);
   });

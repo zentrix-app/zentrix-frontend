@@ -1,11 +1,8 @@
-import type { AnalyticsOverviewDto, LegacyTreeDto, WalletTreeDto } from './schema';
-import { BROKER_CARD_DEFAULTS, BROKER_CARD_STATUS_BY_ACTIVE, METRICS_LABEL } from './constants';
+import type { AnalyticsOverviewDto, WalletTreeDto } from './schema';
+import { METRICS_LABEL } from './constants';
 import { toTier } from './tier';
 import {
-  ExchangeCardStatus,
   Tier,
-  type BrokerSummary,
-  type ExchangeCard,
   type MetricsResponse,
   type TreeEdge,
   type TreeNode,
@@ -14,20 +11,6 @@ import {
 
 export function buildEdgeId(source: string, target: string): string {
   return `edge-${source}-${target}`;
-}
-
-export function toExchangeCard(broker: BrokerSummary): ExchangeCard {
-  return {
-    id: broker.slug,
-    name: broker.name,
-    logo: broker.name.charAt(0).toUpperCase(),
-    bgColor: BROKER_CARD_DEFAULTS.BG_COLOR,
-    accentColor: BROKER_CARD_DEFAULTS.ACCENT_COLOR,
-    status: BROKER_CARD_STATUS_BY_ACTIVE.get(broker.isActive) ?? ExchangeCardStatus.NONE,
-    accountsCount: BROKER_CARD_DEFAULTS.ACCOUNTS_COUNT,
-    volumeWeekly: BROKER_CARD_DEFAULTS.VOLUME_WEEKLY,
-    commissionRate: BROKER_CARD_DEFAULTS.COMMISSION_RATE
-  };
 }
 
 /** API share when present; undefined hides it instead of inventing a rate. */
@@ -40,11 +23,12 @@ function toRebateRate(value: string | number | null | undefined): number | undef
 export function mapWalletTree(dto: WalletTreeDto): TreeResponse {
   const { viewer } = dto;
   const viewerTier = toTier(viewer.role, Tier.F0);
+  const viewerEmail = viewer.user_email ?? '';
   const nodes: TreeNode[] = [
     {
       id: viewer.id,
-      label: viewer.user_name || viewer.user_email,
-      email: viewer.user_email,
+      label: viewer.user_name || viewerEmail || viewer.id,
+      email: viewerEmail,
       type: viewerTier,
       tier: viewerTier,
       tierLabel: viewerTier,
@@ -58,10 +42,11 @@ export function mapWalletTree(dto: WalletTreeDto): TreeResponse {
   for (const downline of dto.downlines ?? []) {
     const tier = toTier(downline.role, Tier.F1);
     const parentId = downline.parent_tenant_user_id ?? undefined;
+    const downlineEmail = downline.user_email ?? '';
     nodes.push({
       id: downline.id,
-      label: downline.user_name || downline.user_email,
-      email: downline.user_email,
+      label: downline.user_name || downlineEmail || downline.id,
+      email: downlineEmail,
       type: tier,
       tier,
       tierLabel: tier,
@@ -74,29 +59,6 @@ export function mapWalletTree(dto: WalletTreeDto): TreeResponse {
       edges.push({ id: buildEdgeId(parentId, downline.id), source: parentId, target: downline.id });
     }
   }
-
-  return { nodes, edges };
-}
-
-export function mapLegacyTree(dto: LegacyTreeDto): TreeResponse {
-  const parentByTarget = new Map<string, string>();
-  for (const edge of dto.edges) {
-    if (!parentByTarget.has(edge.target)) parentByTarget.set(edge.target, edge.source);
-  }
-
-  const nodes = dto.nodes.map<TreeNode>((node) => {
-    const tierLabel = toTier(node.tier?.toUpperCase(), Tier.F2);
-    return {
-      ...node,
-      tier: tierLabel,
-      tierLabel,
-      type: tierLabel,
-      label: node.email,
-      volume: 0,
-      parentId: parentByTarget.get(node.id)
-    };
-  });
-  const edges = dto.edges.map((edge) => ({ ...edge, id: buildEdgeId(edge.source, edge.target) }));
 
   return { nodes, edges };
 }

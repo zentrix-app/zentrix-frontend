@@ -68,8 +68,7 @@ describe('auth route characterization', () => {
     expect(res.status).toBe(200);
     expect(JSON.parse(String((f.mock.calls[0]![1] as RequestInit).body))).toEqual({
       tenant_code: 'acme',
-      redirect_uri: 'http://localhost:9/cb',
-      referral_code: 'R1'
+      redirect_uri: 'http://localhost:9/cb'
     });
   });
 

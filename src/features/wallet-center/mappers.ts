@@ -1,5 +1,6 @@
 import { UNKNOWN_VALUE, WALLET_DISPLAY_LOCALE } from './constants';
 import { formatWithdrawalCode } from './format';
+import { PayoutStatus, type PayoutDetailDto } from '@/features/payout/types';
 import {
   PayoutWalletStatus,
   WithdrawLock,
@@ -17,6 +18,15 @@ import {
   type WithdrawalStep
 } from './types';
 import { mapRefundReason } from './withdraw-errors';
+
+const PAYOUT_TO_WITHDRAWAL_STATUS = new Map<PayoutStatus, WithdrawalDtoStatus>([
+  [PayoutStatus.REQUESTED, WithdrawalDtoStatus.REQUESTED],
+  [PayoutStatus.PENDING, WithdrawalDtoStatus.PENDING],
+  [PayoutStatus.BROADCAST, WithdrawalDtoStatus.BROADCAST],
+  [PayoutStatus.CONFIRMED, WithdrawalDtoStatus.CONFIRMED],
+  [PayoutStatus.FAILED, WithdrawalDtoStatus.FAILED],
+  [PayoutStatus.NEEDS_REVIEW, WithdrawalDtoStatus.NEEDS_REVIEW]
+]);
 
 const RUNNING_STATUSES: ReadonlySet<WithdrawalDtoStatus | undefined> = new Set([
   WithdrawalDtoStatus.REQUESTED,
@@ -93,6 +103,26 @@ export function findRunningWithdrawal(
   dtos: WithdrawalRecordDto[] | undefined
 ): WithdrawalRecordDto | undefined {
   return (dtos ?? []).find((w) => RUNNING_STATUSES.has(w.status));
+}
+
+/** Merges live payout-svc status/txHash into the matching withdrawal record. */
+export function mergePayoutStatus(
+  dtos: WithdrawalRecordDto[] | undefined,
+  payout: PayoutDetailDto | undefined
+): WithdrawalRecordDto[] | undefined {
+  if (!dtos || !payout?.withdrawalId) return dtos;
+  const mappedStatus = PAYOUT_TO_WITHDRAWAL_STATUS.get(payout.status);
+  return dtos.map((item) =>
+    item.id === payout.withdrawalId
+      ? {
+          ...item,
+          ...(mappedStatus ? { status: mappedStatus } : {}),
+          ...(payout.txHash ? { txHash: payout.txHash } : {}),
+          ...(payout.confirmedBlock !== undefined ? { confirmedBlock: payout.confirmedBlock } : {}),
+          ...(payout.errorReason ? { failureReason: payout.errorReason } : {})
+        }
+      : item
+  );
 }
 
 function buildSteps(w: WithdrawalRecordDto): WithdrawalStep[] {

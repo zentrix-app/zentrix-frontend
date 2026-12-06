@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import {
-  payoutKeys,
-  usePayoutStatus,
-  useHotWalletBalance,
-  useRetryPayout
-} from '@/features/payout/queries';
+import { payoutKeys, usePayoutStatus, useHotWalletBalance } from '@/features/payout/queries';
 
 describe('Payout React Query Keys and Hooks', () => {
   it('generates consistent payout query keys', () => {
@@ -16,6 +11,5 @@ describe('Payout React Query Keys and Hooks', () => {
   it('exports all standard payout hooks as functions', () => {
     expect(typeof usePayoutStatus).toBe('function');
     expect(typeof useHotWalletBalance).toBe('function');
-    expect(typeof useRetryPayout).toBe('function');
   });
 });

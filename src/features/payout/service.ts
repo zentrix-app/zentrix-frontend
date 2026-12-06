@@ -1,12 +1,8 @@
 import { BaseService, type RequestOptions } from '@/lib/services/base.service';
 import { parseResponse } from '@/lib/services/parse';
-import { toHotWalletBalance } from './mappers';
-import {
-  hotWalletBalanceDtoSchema,
-  payoutDetailDtoSchema,
-  retryPayoutResponseDtoSchema
-} from './schema';
-import type { HotWalletBalanceDto, PayoutDetailDto, RetryPayoutResponseDto } from './types';
+import { toHotWalletBalance, toPayoutDetail } from './mappers';
+import { hotWalletBalanceDtoSchema, payoutDetailWireSchema } from './schema';
+import type { HotWalletBalanceDto, PayoutDetailDto } from './types';
 
 export class PayoutService extends BaseService {
   constructor() {
@@ -19,7 +15,8 @@ export class PayoutService extends BaseService {
    */
   async getPayoutStatus(withdrawalId: string, options?: RequestOptions): Promise<PayoutDetailDto> {
     const res = await this.get<unknown>(`/${withdrawalId}`, options);
-    return parseResponse(payoutDetailDtoSchema, res, 'GET /payouts/:id');
+    const wire = parseResponse(payoutDetailWireSchema, unwrapData(res), 'GET /payouts/:id');
+    return toPayoutDetail(wire);
   }
 
   /**
@@ -34,17 +31,6 @@ export class PayoutService extends BaseService {
       'GET /payouts/hot-wallet/balance'
     );
     return toHotWalletBalance(dto);
-  }
-
-  /**
-   * Admin retry for a failed payout
-   */
-  async retryPayout(
-    withdrawalId: string,
-    options?: RequestOptions
-  ): Promise<RetryPayoutResponseDto> {
-    const res = await this.post<unknown>(`/${withdrawalId}/retry`, {}, options);
-    return parseResponse(retryPayoutResponseDtoSchema, res, 'POST /payouts/:id/retry');
   }
 }
 

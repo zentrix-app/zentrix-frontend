@@ -7,13 +7,7 @@ import {
   EXCHANGE_TRANSACTIONS_PAGE_SIZE
 } from './constants';
 import { brokerService, type TenantScope } from './service';
-import type {
-  BrokersResponse,
-  MetricsResponse,
-  Period,
-  TreeResponse,
-  TransactionsResponse
-} from './types';
+import type { MetricsResponse, Period, TreeResponse, TransactionsResponse } from './types';
 
 export { exchangeKeys };
 
@@ -28,13 +22,6 @@ function useTenantScope(tenantId?: string, tenantUserId?: string): TenantScope |
 
 function scopeKey(scope: TenantScope | null): string[] {
   return scope ? [scope.tenantId, scope.tenantUserId] : [];
-}
-
-export function useBrokers() {
-  return useQuery<BrokersResponse>({
-    queryKey: exchangeKeys.list(),
-    queryFn: ({ signal }) => brokerService.getBrokers({ signal })
-  });
 }
 
 export function useBrokerMetrics(
@@ -78,7 +65,8 @@ export function useBrokerTransactions(
   page: number = DEFAULT_TRANSACTIONS_PAGE,
   enabled: boolean = true,
   tenantId?: string,
-  tenantUserId?: string
+  tenantUserId?: string,
+  allowedNodeIds?: ReadonlySet<string>
 ) {
   const scope = useTenantScope(tenantId, tenantUserId);
 
@@ -96,7 +84,9 @@ export function useBrokerTransactions(
         page,
         EXCHANGE_TRANSACTIONS_PAGE_SIZE,
         { signal },
-        scope!
+        scope!,
+        undefined,
+        allowedNodeIds
       ),
     enabled: !!brokerSlug && enabled && !!scope
   });

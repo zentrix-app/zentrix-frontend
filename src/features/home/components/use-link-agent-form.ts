@@ -5,6 +5,10 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import { useAppForm } from '@/components/ui/tanstack-form';
+import {
+  clearStoredReferralCode,
+  getStoredReferralCode
+} from '@/features/auth/services/sso.service';
 import { useLinkReferral } from '@/features/network/queries';
 import { useAppAuth } from '@/lib/auth';
 import {
@@ -33,6 +37,7 @@ export function useLinkAgentForm() {
       setError(mapLinkReferralError(err));
       return;
     }
+    clearStoredReferralCode();
     toast.success(t('success', { code }), { description: t('successDesc') });
     form.reset();
     await refreshUser?.();
@@ -48,6 +53,13 @@ export function useLinkAgentForm() {
       await linkCode(code);
     }
   });
+
+  React.useEffect(() => {
+    const stored = getStoredReferralCode();
+    if (stored && !form.state.values.referralCode) {
+      form.setFieldValue('referralCode', stored);
+    }
+  }, [form]);
 
   return {
     form,

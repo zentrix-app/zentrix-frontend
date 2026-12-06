@@ -32,7 +32,7 @@ mock.module('next-intl/server', () => ({
   }
 }));
 
-const { TradeDetailView, TradesEmptyView } = await import('@/features/trades');
+const { TradeDetailView, TradesEmptyView, TradesListView } = await import('@/features/trades');
 const { tradesService } = await import('@/features/trades/service');
 const { default: TradeDetailPage } = await import('@/app/dashboard/trades/[ticket]/page');
 
@@ -109,6 +109,30 @@ describe('TradesEmptyView', () => {
     const html = await renderAsync(<TradesEmptyView />);
     expect(html).toContain('trade.empty.heading');
     expect(html).toContain('#link-agent');
+  });
+});
+
+describe('TradesListView', () => {
+  it('renders rows linking to each trade ticket detail page', async () => {
+    const html = await renderAsync(
+      <TradesListView
+        trades={[
+          {
+            ticket: '88812345',
+            symbol: 'XAUUSD',
+            lots: 1.5,
+            type: 'TRADE',
+            rebateUsd: 12.5,
+            status: 'PROCESSED',
+            closeTime: '2026-10-20T12:00:00Z',
+            tradingAccountNumber: '51234567'
+          }
+        ]}
+      />
+    );
+    expect(html).toContain('#88812345');
+    expect(html).toContain('/dashboard/trades/88812345');
+    expect(html).toContain('XAUUSD');
   });
 });
 

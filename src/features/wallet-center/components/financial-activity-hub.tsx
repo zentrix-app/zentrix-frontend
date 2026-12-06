@@ -33,6 +33,9 @@ export function FinancialActivityHub({
   const t = useTranslations('walletCenter.activityHub');
   const [tab, setTab] = React.useState<ActivityTab>('withdrawals');
 
+  const hasLedger = ledgerEntries.length > 0;
+  const activeTab: ActivityTab = hasLedger ? tab : 'withdrawals';
+
   const tabOptions: { value: ActivityTab; label: string }[] = [
     { value: 'withdrawals', label: t('tabs.withdrawals') },
     { value: 'ledger', label: t('tabs.ledger') }
@@ -40,18 +43,20 @@ export function FinancialActivityHub({
 
   return (
     <div className='col-span-12 min-[1181px]:col-span-8 flex flex-col gap-3'>
-      <div className='flex items-center justify-between'>
-        <ZSegmented
-          value={tab}
-          onValueChange={(val) => setTab(val as ActivityTab)}
-          options={tabOptions}
-          ariaLabel={t('ariaLabel')}
-        />
-      </div>
-      <MotionSwap swapKey={tab}>
-        {tab === 'withdrawals' && withdrawalsFailed ? (
+      {hasLedger && (
+        <div className='flex items-center justify-between'>
+          <ZSegmented
+            value={activeTab}
+            onValueChange={(val) => setTab(val as ActivityTab)}
+            options={tabOptions}
+            ariaLabel={t('ariaLabel')}
+          />
+        </div>
+      )}
+      <MotionSwap swapKey={activeTab}>
+        {activeTab === 'withdrawals' && withdrawalsFailed ? (
           <WalletLoadError span={12} onRetry={onRetryWithdrawals} />
-        ) : tab === 'withdrawals' ? (
+        ) : activeTab === 'withdrawals' ? (
           <WithdrawalHistory rows={withdrawals} span={12} />
         ) : (
           <BalanceLedger entries={ledgerEntries} incomeKind={incomeKind} span={12} />

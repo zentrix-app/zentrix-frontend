@@ -14,7 +14,6 @@ import { ActivityFeed } from './activity-feed';
 import { HomeErrorState } from './home-error-state';
 import { HomeSkeleton } from './home-skeleton';
 import { LinkAgentCard } from './link-agent-card';
-import { PeriodSwitch } from './period-switch';
 import { StatCard } from './stat-card';
 
 interface HomeViewF2UnlinkedProps {
@@ -42,7 +41,6 @@ export function HomeViewF2Unlinked({ persona: _persona = 'f2-unlinked' }: HomeVi
         weekday: t(`weekdays.${greeting.weekday}`),
         date: greeting.date
       })}
-      pageHeaderAction={<PeriodSwitch />}
     >
       <ZGrid>
         <LinkAgentCard />

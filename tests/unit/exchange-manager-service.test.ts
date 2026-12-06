@@ -78,47 +78,6 @@ describe('brokerService characterization', () => {
     globalThis.fetch = origFetch;
   });
 
-  describe('getBrokers', () => {
-    it('maps active brokers to exchange cards', async () => {
-      mockRoutes([
-        [
-          '/api/broker',
-          () =>
-            json([
-              { brokerId: 'b1', name: 'exness', slug: 'exness', isActive: true, wallets: [] },
-              { name: 'Binance', slug: 'binance', isActive: false }
-            ])
-        ]
-      ]);
-
-      const res = await brokerService.getBrokers();
-
-      expect(res.brokers).toHaveLength(2);
-      expect(res.exchangesCards).toEqual([
-        {
-          id: 'exness',
-          name: 'exness',
-          logo: 'E',
-          bgColor: 'from-primary/10 to-primary/5',
-          accentColor: 'text-primary border-primary/30 shadow-primary/10',
-          status: 'active',
-          accountsCount: null,
-          volumeWeekly: '—',
-          commissionRate: '—'
-        },
-        expect.objectContaining({ id: 'binance', logo: 'B', status: 'none' })
-      ]);
-    });
-
-    it('returns empty collections for an empty list or a failing request', async () => {
-      mockRoutes([['/api/broker', () => json([])]]);
-      expect(await brokerService.getBrokers()).toEqual({ brokers: [], exchangesCards: [] });
-
-      mockRoutes([['/api/broker', failure]]);
-      expect(await brokerService.getBrokers()).toEqual({ brokers: [], exchangesCards: [] });
-    });
-  });
-
   describe('getTree', () => {
     it('builds nodes and edges from the wallet tree endpoint', async () => {
       const calls = mockRoutes([
@@ -166,60 +125,27 @@ describe('brokerService characterization', () => {
       ]);
     });
 
-    it('defaults a missing role to F0 for the viewer and F1 for downlines', async () => {
+    it('defaults a missing role to F0 for the viewer and F1 for downlines and tolerates omitted user_email', async () => {
       mockRoutes([
         [
           '/api/wallet/tree/',
           () =>
             json({
-              viewer: { id: 'v', user_email: 'v@x.io' },
-              downlines: [{ id: 'd', user_email: 'd@x.io', parent_tenant_user_id: 'v' }]
+              viewer: { id: 'v' },
+              downlines: [{ id: 'd', user_name: 'Downline D', parent_tenant_user_id: 'v' }]
             })
         ]
       ]);
 
       const res = await brokerService.getTree('exness', undefined, undefined, SCOPE);
 
-      expect(res.nodes.map((n) => [n.type, n.rebateRate])).toEqual([
-        [Tier.F0, undefined],
-        [Tier.F1, undefined]
+      expect(res.nodes.map((n) => [n.type, n.label, n.email, n.rebateRate])).toEqual([
+        [Tier.F0, 'v', '', undefined],
+        [Tier.F1, 'Downline D', '', undefined]
       ]);
     });
 
-    it('falls back to the legacy tree endpoint when the wallet tree fails', async () => {
-      const calls = mockRoutes([
-        ['/api/wallet/tree/', failure],
-        [
-          '/api/broker/users/tree',
-          () =>
-            json({
-              nodes: [
-                { id: 'a', email: 'a@x.io', tier: 'F1', rebateRate: 70, walletAddress: null },
-                { id: 'b', email: 'b@x.io', tier: 'F2', rebateRate: 40, walletAddress: '0x1' }
-              ],
-              edges: [{ source: 'a', target: 'b' }]
-            })
-        ]
-      ]);
-
-      const res = await brokerService.getTree('exness', 'a', undefined, SCOPE);
-
-      expect(calls[1]).toBe('/api/broker/users/tree?brokerSlug=exness&parentId=a');
-      expect(res.edges).toEqual([{ id: 'edge-a-b', source: 'a', target: 'b' }]);
-      expect(res.nodes).toEqual([
-        expect.objectContaining({
-          id: 'a',
-          label: 'a@x.io',
-          type: 'F1',
-          tierLabel: 'F1',
-          volume: 0,
-          parentId: undefined
-        }),
-        expect.objectContaining({ id: 'b', type: 'F2', parentId: 'a', walletAddress: '0x1' })
-      ]);
-    });
-
-    it('returns an empty tree when every source fails', async () => {
+    it('returns an empty tree when the wallet tree request fails', async () => {
       mockRoutes([]);
       expect(await brokerService.getTree(null, undefined, undefined, SCOPE)).toEqual({
         nodes: [],
