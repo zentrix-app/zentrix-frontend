@@ -1,139 +1,203 @@
-# Zentrix Admin Dashboard
+# Zentrix Frontend Portal
 
-> Production-ready White-Label Multi-Tenant Admin Dashboard built with Next.js 16 (App Router), Tailwind CSS v4, React 19, and TypeScript.
+> Production-ready White-Label Multi-Tenant Rebate Portal built with Next.js 16 (App Router), React 19, Tailwind CSS v4, TypeScript, and OpenNext for Cloudflare Workers.
 
 ---
 
-## 🚀 Overview & Multi-Tenant Architecture
+## Overview & Multi-Tenant Architecture
 
-Zentrix is engineered as a **White-Label, Multi-Tenant Platform** where each broker / crypto exchange partner runs on an independent domain with its own branding, color palette (OKLCH CSS variables), logos, and direct exchange management workflow.
+Zentrix is engineered as a **White-Label, Multi-Tenant Platform** where each broker / exchange partner runs on an independent domain with its own branding, OKLCH color palette, logo, and direct exchange management workflow.
 
 ### Key Capabilities
 
-- **Independent Tenant Builds:** Build and deploy standalone bundles per exchange domain (e.g. `binance.zentrix.io`, `okx.zentrix.io`) with zero cross-tenant code or asset leakage.
-- **Direct Exchange Flow:** The Exchange Manager page (`/dashboard/exchange-manager`) bypasses the selector and directly loads the current tenant's exchange details.
-- **Native Go Auth (BFF):** Native Go Auth via Next.js 16 Route Handlers BFF and secure `httpOnly` cookies (`zentrix_access_token`, `zentrix_refresh_token`). Zero third-party auth vendor dependencies.
+- **Independent Tenant Builds:** Build and deploy standalone Cloudflare Workers bundles per exchange domain (e.g. `binance.zentrix.io`, `okx.zentrix.io`) with zero cross-tenant asset leakage.
+- **Direct Exchange Flow:** `/dashboard/exchange-manager` loads the active tenant's exchange configuration directly.
+- **Native Go Auth (BFF):** Authentication runs through Next.js 16 Route Handlers (`src/app/api/auth/*`) using secure `httpOnly` cookies (`zentrix_access_token`, `zentrix_refresh_token`) and `src/proxy.ts` route protection.
+- **PWA & i18n:** Manifest/service worker support and `next-intl` (`en` / `vi`) verified on every build (`i18n:check`).
 
 ---
 
-## 🛠️ Dynamic White-Label & Multi-Tenant Architecture
+## Architecture & Operational Flows
 
-The system operates from a **single dynamic source of truth**:
-- **Default (Unassigned):** Completely defaults to **Zentrix** brand, logo, and theme tokens.
-- **Dynamic Exchange Mode:** Can dynamically follow any trading partner/exchange by supplying environment variables during build or deployment, with zero static record mapping required.
+### 1. End-User OIDC Broker SSO Login & Session Flow
 
-### 1. View Active Dynamic Configuration
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User as Trader / Agent
+    participant Browser as Browser UI
+    participant BFF as Next.js BFF (/api/auth/*)
+    participant Broker as Broker OIDC IdP (zentrix-broker)
+    participant GoBE as zentrix-backend-go (:8080)
 
-To inspect the current active tenant and exchange status:
+    User->>Browser: Click Sign In (/auth/sign-in)
+    Browser->>BFF: Initiate SSO authorize request
+    BFF->>GoBE: /api/v1/auth/sso/authorize
+    GoBE-->>Browser: Redirect to Broker OIDC /authorize (Auth Code + PKCE)
+    User->>Broker: Authenticate broker account
+    Broker-->>Browser: Redirect /auth/sso/callback?code=...&state=...
+    Browser->>BFF: Exchange authorization code
+    BFF->>GoBE: /api/v1/auth/sso/callback
+    GoBE-->>BFF: RS256 access_token & refresh_token
+    BFF-->>Browser: Set httpOnly cookies & redirect /dashboard/overview
+```
+
+### 2. Two-Tier BFF Gateway & Client Data Layer
+
+Browser code talks only to same-origin `/api/*` endpoints. Server-side handlers forward requests to `zentrix-backend-go` (`SERVICE_CONFIGS` in `src/lib/gateway/constants.ts`) and keep upstream URLs/API keys off the client.
+
+```mermaid
+flowchart TD
+    subgraph Browser["Client (React 19 + TanStack Query v5)"]
+        Pages["Dashboard Routes\noverview | trades | network |\nwallet | exchange-manager |\nnotifications | setting"]
+        Services["Feature Services\nsrc/features/*/"]
+        Pages --> Services
+    end
+
+    subgraph BFF["Next.js 16 BFF Proxy (src/app/api/)"]
+        AuthAPI["/api/auth/[...path]"]
+        WalletAPI["/api/wallet/[...path]"]
+        PayoutAPI["/api/payout/[...path]"]
+        AnalyticsAPI["/api/analytics/[...path]"]
+        NotiAPI["/api/notifications (+ [...path])\nAggregation & copy mapping"]
+        AiAPI["/api/ai/[...path]"]
+    end
+
+    subgraph Upstream["zentrix-backend-go (:8080)"]
+        AuthSvc["/api/v1/auth"]
+        WalletSvc["/api/v1/wallet"]
+        PayoutSvc["/api/v1/payouts"]
+        AnalyticsSvc["/api/v1/analytics"]
+        NotiSvc["/api/v1/notifications"]
+        AiSvc["/api/v1/ai"]
+    end
+
+    Services --> AuthAPI & WalletAPI & PayoutAPI & AnalyticsAPI & NotiAPI & AiAPI
+    AuthAPI --> AuthSvc
+    WalletAPI --> WalletSvc
+    PayoutAPI --> PayoutSvc
+    AnalyticsAPI --> AnalyticsSvc
+    NotiAPI --> NotiSvc
+    AiAPI --> AiSvc
+```
+
+### 3. White-Label Build & Cloudflare Edge Deployment
+
+```mermaid
+flowchart LR
+    Env["Tenant Env Vars\n(APP_TENANT, NEXT_PUBLIC_*)"] --> Check["prebuild: bun run i18n:check"]
+    Check --> Build["next build"]
+    Build --> OpenNext["opennextjs-cloudflare build"]
+    OpenNext --> Deploy["Cloudflare Workers\n(staging / production)"]
+```
+
+---
+
+## Dynamic White-Label Configuration
+
+The portal operates from a **single dynamic source of truth**:
+- **Default (Unassigned):** Uses **Zentrix** branding, logo, and theme tokens.
+- **Dynamic Exchange Mode:** Supply environment variables at build/deploy time to brand the bundle for any partner exchange.
 
 ```bash
+# Inspect active tenant resolution
 bun run tenant:list
-```
 
-### 2. Configure an Exchange Instance
-
-To configure the portal for an exchange (e.g. `bybit`, `binance`, `okx`), configure the environment variables in `.env.local` or your deployment platform:
-
-```env
-# Exchange identifier & names
-NEXT_PUBLIC_APP_TENANT="bybit"
-NEXT_PUBLIC_EXCHANGE_NAME="Bybit"
-NEXT_PUBLIC_APP_NAME="Zentrix Bybit"
-
-# Brand theme accent (Hex or OKLCH format)
-NEXT_PUBLIC_PRIMARY_COLOR="#00FF7F"
-```
-
-#### Core OKLCH Tokens (`theme` property)
-
-The theme accent dynamically injects into the root CSS variables:
-
-| Token Property      | Role / Usage                                                                  |
-| :------------------ | :---------------------------------------------------------------------------- |
-| `primaryColor`      | Main brand accent color for primary buttons, active tabs, highlighted borders |
-| `primaryForeground` | High-contrast text/icon color layered over `--primary`                        |
-
-### 3. Validate Tenant Configurations
-
-To verify that the default and resolved configurations satisfy the TypeScript schema:
-
-```bash
+# Validate tenant schema configurations
 bun run tenant:validate
 ```
 
+Example `.env.local`:
+
+```env
+NEXT_PUBLIC_APP_TENANT="bybit"
+NEXT_PUBLIC_EXCHANGE_NAME="Bybit"
+NEXT_PUBLIC_APP_NAME="Zentrix Bybit"
+NEXT_PUBLIC_PRIMARY_COLOR="#00FF7F"
+BACKEND_API_URL="http://localhost:8080"
+```
+
+| Token Property | Role / Usage |
+|---|---|
+| `primaryColor` | Main brand accent for primary buttons, active tabs, and highlighted borders |
+| `primaryForeground` | High-contrast text/icon color layered over `--primary` |
+
 ---
 
-## 💻 Development & Build Workflows
+## Routes & Project Structure
 
-### Running Local Development by Tenant
+- **Auth routes:** `/auth/sign-in`, `/auth/sign-up`, `/auth/sso/callback`
+- **Dashboard routes:** `/dashboard/overview`, `/dashboard/trades`, `/dashboard/trades/[ticket]`, `/dashboard/network`, `/dashboard/wallet`, `/dashboard/exchange-manager`, `/dashboard/notifications`, `/dashboard/setting`
+- **BFF API routes:** `/api/auth/[...path]`, `/api/wallet/[...path]`, `/api/payout/[...path]`, `/api/analytics/[...path]`, `/api/notifications` & `/api/notifications/[...path]`, `/api/ai/[...path]`
 
-Run the development server scoped to a specific exchange configuration:
+```text
+src/
+├── proxy.ts                # Next.js 16 route protection & session handling
+├── app/                    # App Router pages (auth, dashboard, offline) & BFF api/
+├── config/                 # Tenant resolver, routes, nav-config, theme config
+├── features/               # auth, cashflow-agent, exchange-manager, home, network, notifications, payout, settings-center, trades, wallet-center
+├── components/             # Shared UI primitives & layout components
+├── hooks/                  # Theme, tenant, mobile, nav, PWA install hooks
+├── i18n/ & locales/        # next-intl setup (en / vi)
+└── lib/                    # auth, gateway, proxy, services, tree helpers, query client
+tests/                      # Unit tests (bun test) & Playwright E2E smoke tests
+scripts/                    # tenant-cli, i18n-check, generate-pwa-icons, capture-screenshots
+```
+
+---
+
+## Development & Build Workflows
 
 ```bash
 # Default tenant
 bun run dev
 
-# Run as Binance tenant
+# Scoped to a specific tenant
 APP_TENANT=binance bun run dev
-
-# Run as OKX tenant
-APP_TENANT=okx bun run dev
-```
-
-### Building Standalone Production Bundles
-
-Build an isolated production artifact for each exchange domain:
-
-```bash
-# Production build for default domain
-APP_TENANT=default bun run build
-
-# Production build for binance.zentrix.io
-APP_TENANT=binance bun run build
-
-# Production build for okx.zentrix.io
 APP_TENANT=okx bun run build
+
+# Full local verification pipeline
+bun run verify
 ```
 
 ---
 
-## 🔐 Authentication Architecture
+## Tech Stack
 
-The application uses an **Auth Abstraction Layer** at `src/lib/auth/`:
-
-- **`useAppUser()`**: Returns unified `AuthUser` data (email, tier, linked exchanges metadata).
-- **`useAppAuth()`**: Returns user ID and `signOut` helper.
-- **Native Go Auth Integration**: Authentication runs via Next.js Route Handlers BFF with secure `httpOnly` cookies (`zentrix_access_token`). The UI layer remains fully decoupled from specific auth providers through the `AuthUser` abstraction.
-
----
-
-## 📦 Project Tech Stack
-
-- **Framework:** Next.js 16 (App Router with Turbopack)
-- **UI & Styling:** Tailwind CSS v4, shadcn/ui (New York style, OKLCH variables)
-- **State Management:** TanStack React Query v5, Nuqs, Zustand
-- **Forms & Validation:** TanStack Form, Zod
-- **Testing:** Bun Test (`bun test`)
-- **Package Manager:** Bun
+- **Framework:** Next.js 16 (App Router, Turbopack), React 19, TypeScript
+- **UI & Styling:** Tailwind CSS v4, Radix UI / shadcn/ui (OKLCH variables), GSAP
+- **Data & Forms:** TanStack React Query v5, TanStack Form, Nuqs, Zustand, Zod
+- **Deployment:** `@opennextjs/cloudflare` + Wrangler (Cloudflare Workers)
+- **Quality & Testing:** Bun Test, Playwright E2E, `oxlint`, `oxfmt`, `knip`
 
 ---
 
-## 📜 Available Scripts
+## Available Scripts
 
-| Command                         | Description                                              |
-| ------------------------------- | -------------------------------------------------------- |
-| `bun run dev`                   | Start development server                                 |
-| `APP_TENANT=<id> bun run dev`   | Start dev server for a specific tenant                   |
-| `bun run build`                 | Build Next.js production bundle                          |
-| `APP_TENANT=<id> bun run build` | Build standalone production bundle for a specific tenant |
-| `bun run tenant:list`           | Show active dynamic tenant and exchange status           |
-| `bun run tenant:create <id>`    | Show configuration help for an exchange                  |
-| `bun run tenant:validate`       | Validate tenant schema configurations                    |
-| `bun test`                      | Run unit tests suite (124+ unit tests)                   |
-| `bun run typecheck`             | Run TypeScript compiler type checking                    |
-| `bun run lint`                  | Run oxlint code linter                                   |
-| `bun run lint:strict`           | Run linter denying any warnings                          |
-| `bun run format`                | Format code with oxfmt (`src`, `tests`)                  |
-| `bun run format:check`          | Check code formatting with oxfmt                         |
-| `bun run deploy:staging`        | Build & Deploy OpenNext bundle to Cloudflare Staging     |
-| `bun run deploy:production`     | Build & Deploy OpenNext bundle to Cloudflare Production  |
+| Command | Description |
+|---|---|
+| `bun run dev` | Start development server |
+| `bun run build` | Run `i18n:check` (`prebuild`) and build Next.js production bundle |
+| `bun run start` | Start Node production server |
+| `bun test` | Run unit test suite |
+| `bun run typecheck` | Run TypeScript compiler check (`tsc --noEmit`) |
+| `bun run lint` / `lint:strict` | Run `oxlint` (or deny warnings) |
+| `bun run format` / `format:check` | Format or verify formatting with `oxfmt` (`src`, `tests`) |
+| `bun run i18n:check` | Validate `en` / `vi` locale key parity |
+| `bun run deadcode` | Run `knip` unused file/export analysis |
+| `bun run verify` | Run `typecheck`, `lint:strict`, `format:check`, `test`, `i18n:check`, and `deadcode` |
+| `bun run tenant:list` / `create` / `env` / `validate` | Manage & validate dynamic tenant configs |
+| `bun run icons:generate` | Generate PWA icons |
+| `bun run screenshots:capture` | Capture UI screenshots |
+| `bun run preview` | Build & preview OpenNext bundle locally |
+| `bun run deploy:staging` / `deploy:production` | Build & deploy OpenNext bundle to Cloudflare |
+| `bun run cf-typegen` | Generate Cloudflare Worker binding types |
+
+---
+
+## CI/CD & Related Documentation
+
+- **Workflows:** `.github/workflows/ci.yml`, `deploy-cloudflare.yml`, `merge-forward-feat.yml`, `merge-forward-reusable.yml`
+- [API Gateway & Client Service Architecture](docs/api-architecture.md)
+- [Product Spec](docs/spec.md)
+- [Design System](DESIGN.md)
