@@ -1,3 +1,4 @@
+import { SERVICE_CONFIGS, type ServiceConfig } from '@/lib/gateway/constants';
 import { buildUrl } from './build-url';
 import { handleServiceResponse } from './handle-response';
 import { executeSingleFlightRefresh } from './refresh';
@@ -42,6 +43,52 @@ function bodyOptions(method: string, body: unknown, options?: RequestOptions): R
   };
 }
 
+const SERVER_DIRECT_GATEWAY_PREFIXES: ReadonlyArray<{
+  gatewayPrefix: string;
+  config: ServiceConfig;
+  envKey: string;
+}> = [
+  { gatewayPrefix: '/api/wallet', config: SERVICE_CONFIGS.WALLET, envKey: 'WALLET_SERVICE_URL' },
+  {
+    gatewayPrefix: '/api/analytics',
+    config: SERVICE_CONFIGS.ANALYTICS,
+    envKey: 'ANALYTICS_SERVICE_URL'
+  },
+  { gatewayPrefix: '/api/payout', config: SERVICE_CONFIGS.PAYOUT, envKey: 'PAYOUT_SERVICE_URL' }
+];
+
+function resolveServerGatewayRequest(url: string, headers: Headers): string {
+  if (typeof window !== 'undefined') return url;
+
+  let pathnameAndQuery = url;
+  if (url.startsWith('http://') || url.startsWith('https://')) {
+    try {
+      const parsed = new URL(url);
+      pathnameAndQuery = `${parsed.pathname}${parsed.search}`;
+    } catch {
+      return url;
+    }
+  }
+
+  for (const { gatewayPrefix, config, envKey } of SERVER_DIRECT_GATEWAY_PREFIXES) {
+    if (!process.env.BACKEND_API_URL && !process.env[envKey]) continue;
+    if (
+      pathnameAndQuery === gatewayPrefix ||
+      pathnameAndQuery.startsWith(`${gatewayPrefix}/`) ||
+      pathnameAndQuery.startsWith(`${gatewayPrefix}?`)
+    ) {
+      const suffix = pathnameAndQuery.slice(gatewayPrefix.length);
+      if (config.apiKeyHeader && config.apiKey && !headers.has(config.apiKeyHeader)) {
+        headers.set(config.apiKeyHeader, config.apiKey);
+      }
+      const baseUrl = process.env[envKey] ?? process.env.BACKEND_API_URL ?? config.baseUrl;
+      return `${baseUrl}${config.prefix ?? ''}${suffix}`;
+    }
+  }
+
+  return url;
+}
+
 /**
  * BaseService class for routing Client requests to Next.js API Gateway endpoints (/api/*)
  * Microservice features inherit from this class and pass their respective domain prefix.
@@ -67,11 +114,12 @@ export class BaseService {
     isRetry: boolean = false,
     isPaginated: boolean = false
   ): Promise<T> {
-    const url = buildUrl(this.baseURL, endpoint, options?.params);
+    const rawUrl = buildUrl(this.baseURL, endpoint, options?.params);
     const { params: _params, headers: extraHeaders, ...init } = options ?? {};
     const headers = new Headers(extraHeaders);
     if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
 
+    const url = resolveServerGatewayRequest(rawUrl, headers);
     const res = await fetch(url, { ...init, headers });
 
     if (
