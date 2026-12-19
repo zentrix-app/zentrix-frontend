@@ -3,12 +3,9 @@
 import * as React from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
 import { ZCard, ZCardBody, ZCardHeader, ZGrid, ZSegmented } from '@/components/zentrix/primitives';
 import { Icons } from '@/components/icons';
 import { useAppUser } from '@/lib/auth';
-import { SHELL_PERSONAS } from '@/components/layout/portal-shell-mock';
-import { ACTIVE_TENANT } from '@/config/tenant';
 import type { ViewPersona } from '@/lib/view-persona';
 import type { F1Agent, NetworkOverview } from '../types';
 import { useNetworkParams } from '../hooks';
@@ -33,7 +30,8 @@ const NetworkTree = dynamic(() => import('./network-tree').then((mod) => mod.Net
 type TreeView = 'diagram' | 'list';
 
 interface NetworkViewProps {
-  data?: NetworkOverview;
+  // Server-loaded snapshot; the client query only refreshes it
+  data: NetworkOverview;
   persona?: ViewPersona;
 }
 
@@ -49,25 +47,15 @@ function applyR1(agent: F1Agent, rate: number): F1Agent {
   };
 }
 
-export function NetworkView({ data: initialData, persona = 'f0' }: NetworkViewProps) {
+export function NetworkView({ data: initialData, persona: _persona = 'f0' }: NetworkViewProps) {
   const t = useTranslations('network.tree');
   const { user } = useAppUser();
-  const personaMeta = SHELL_PERSONAS[persona] || SHELL_PERSONAS.f0;
 
-  const tenantId = user?.tenantId || personaMeta?.tenantId || ACTIVE_TENANT.id;
-  const tenantUserId =
-    user?.tenantUserId || personaMeta?.tenantUserId || '10000000-0000-0000-0000-000000000001';
+  const tenantId = user?.tenantId;
+  const tenantUserId = user?.tenantUserId;
 
   const { data: remoteData } = useNetworkOverview(tenantId, tenantUserId);
-  const data = remoteData ||
-    initialData || {
-      stats: { members: 0, f1Agents: 0, f2Traders: 0, unlinked: 0, monthLots: 0 },
-      root: { initials: 'MN', lots: 0, kept: 0 },
-      agents: [],
-      unlinked: [],
-      r1Presets: [60, 65, 70, 75, 80],
-      defaultAgentId: ''
-    };
+  const data = remoteData ?? initialData;
 
   const [agents, setAgents] = React.useState<F1Agent[]>(data.agents);
   const [view, setView] = React.useState<TreeView>('diagram');
@@ -109,20 +97,16 @@ export function NetworkView({ data: initialData, persona = 'f0' }: NetworkViewPr
     void setParams({ node: id ?? '' });
   }
 
+  // Local state changes only after the backend accepted the rate; errors reach the panel
   async function handleSaveR1(agentId: string, rate: number): Promise<void> {
+    if (!tenantId || !tenantUserId) throw new Error('Missing tenant scope');
+    await setR1Mutation.mutateAsync({
+      tenantId,
+      f0TenantUserId: tenantUserId,
+      f1TenantUserId: agentId,
+      rate: rate.toFixed(2)
+    });
     setAgents((prev) => prev.map((agent) => (agent.id === agentId ? applyR1(agent, rate) : agent)));
-    try {
-      await setR1Mutation.mutateAsync({
-        tenantId,
-        f0TenantUserId: tenantUserId,
-        f1TenantUserId: agentId,
-        rate: rate.toFixed(2)
-      });
-      toast.success(`Đã lưu tỷ lệ R1: ${rate}%`);
-    } catch (err) {
-      console.error('Failed to save R1 agreement:', err);
-      toast.error('Lỗi lưu giao kèo lên hệ thống');
-    }
   }
 
   return (

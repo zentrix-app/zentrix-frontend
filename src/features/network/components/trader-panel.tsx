@@ -4,6 +4,7 @@ import { ZAvatar, ZBar, ZPill, zText } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
+import { buildTraderTradesHref } from '../format';
 import type { F1Agent } from '../types';
 
 const ROW_COLS = 'grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_90px] gap-3';
@@ -24,7 +25,9 @@ export function TraderPanel({ agent }: TraderPanelProps) {
         <span className='text-[13px] font-semibold'>
           {t('title', { count: agent.traderCount, name: agent.name })}
         </span>
-        <span className='text-z-muted text-[11px]'>{t('meta', { rate: agent.r2 })}</span>
+        <span className='text-z-muted text-[11px]'>
+          {agent.r2 === null ? t('metaNoDeal') : t('meta', { rate: agent.r2 })}
+        </span>
       </div>
       <div className={cn(ROW_COLS, 'text-z-muted px-3 pb-1.5 text-[11px]')}>
         <span>{t('trader')}</span>
@@ -34,7 +37,7 @@ export function TraderPanel({ agent }: TraderPanelProps) {
       {agent.traders.slice(0, PANEL_ROWS).map((tr) => (
         <Link
           key={tr.id}
-          href={`${ROUTES.DASHBOARD.TRADES}/${tr.tradeId}`}
+          href={buildTraderTradesHref(tr.id)}
           className={cn(
             ROW_COLS,
             'text-z-fg hover:bg-z-surface hover:text-z-fg items-center rounded-xl px-3 py-2.5'

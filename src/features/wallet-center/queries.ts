@@ -1,62 +1,76 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ApiError } from '@/lib/services/base.service';
+import { walletKeys } from '@/lib/query-keys';
 import { walletService } from './service';
 import type {
-  CreatePayoutWalletPayload,
+  AutoWithdrawConfig,
   CreateWithdrawalPayload,
   PayoutWalletDto,
+  RegisterPayoutWalletPayload,
+  UpdateAutoWithdrawPayload,
+  VerifyPayoutWalletOtpPayload,
   WalletBalanceDto,
   WithdrawalRecordDto
 } from './types';
 
-export const walletKeys = {
-  all: ['wallet'] as const,
-  balances: (tenantId?: string, userId?: string) =>
-    [...walletKeys.all, 'balances', tenantId ?? 'default', userId ?? 'me'] as const,
-  wallets: (tenantId?: string, userId?: string) =>
-    tenantId
-      ? ([...walletKeys.all, 'payout-wallets', tenantId, userId ?? 'me'] as const)
-      : ([...walletKeys.all, 'payout-wallets'] as const),
-  withdrawals: (tenantId?: string, userId?: string) =>
-    tenantId
-      ? ([...walletKeys.all, 'withdrawals', tenantId, userId ?? 'me'] as const)
-      : ([...walletKeys.all, 'withdrawals'] as const)
-};
+export { walletKeys };
+
+const UNSUPPORTED_ENDPOINT_STATUSES: ReadonlySet<number> = new Set([404, 405, 501]);
+
+export function isUnsupportedEndpointError(error: unknown): boolean {
+  return error instanceof ApiError && UNSUPPORTED_ENDPOINT_STATUSES.has(error.statusCode);
+}
+
+// Queries are disabled until both ids are known, so this only guards direct calls
+function requireIds(tenantId?: string, userId?: string): [string, string] {
+  if (!tenantId || !userId) throw new Error('Signed-in tenant ids are required');
+  return [tenantId, userId];
+}
 
 export function useWalletBalances(tenantId?: string, userId?: string) {
   return useQuery<WalletBalanceDto>({
     queryKey: walletKeys.balances(tenantId, userId),
-    queryFn: ({ signal }) => walletService.getBalances(tenantId, userId, { signal })
+    queryFn: ({ signal }) => walletService.getBalances(...requireIds(tenantId, userId), { signal }),
+    // Wait for the signed-in user's ids instead of calling with blanks
+    enabled: Boolean(tenantId && userId)
   });
 }
 
 export function usePayoutWallets(tenantId?: string, userId?: string) {
   return useQuery<PayoutWalletDto[]>({
     queryKey: walletKeys.wallets(tenantId, userId),
-    queryFn: ({ signal }) => walletService.getPayoutWallets(tenantId, userId, { signal })
+    queryFn: ({ signal }) =>
+      walletService.getPayoutWallets(...requireIds(tenantId, userId), { signal }),
+    enabled: Boolean(tenantId && userId)
   });
 }
 
 export function useWithdrawalsHistory(tenantId?: string, userId?: string) {
   return useQuery<WithdrawalRecordDto[]>({
     queryKey: walletKeys.withdrawals(tenantId, userId),
-    queryFn: ({ signal }) => walletService.getWithdrawals(tenantId, userId, { signal })
+    queryFn: ({ signal }) =>
+      walletService.getWithdrawals(...requireIds(tenantId, userId), { signal }),
+    enabled: Boolean(tenantId && userId)
   });
 }
 
-export function useCreatePayoutWallet() {
+// Registering (or resending) creates a PENDING_OTP wallet row, so the list changes too
+export function useRegisterPayoutWallet() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (payload: CreatePayoutWalletPayload) => walletService.createPayoutWallet(payload),
+    mutationFn: (payload: RegisterPayoutWalletPayload) =>
+      walletService.registerPayoutWallet(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: walletKeys.wallets() });
     }
   });
 }
 
-export function useSetDefaultPayoutWallet() {
+export function useVerifyPayoutWalletOtp() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (walletId: string) => walletService.setDefaultPayoutWallet(walletId),
+    mutationFn: (payload: VerifyPayoutWalletOtpPayload) =>
+      walletService.verifyPayoutWalletOtp(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: walletKeys.wallets() });
     }
@@ -69,6 +83,31 @@ export function useCreateWithdrawal() {
     mutationFn: (payload: CreateWithdrawalPayload) => walletService.createWithdrawal(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: walletKeys.all });
+    }
+  });
+}
+
+export function useAutoWithdrawConfig(tenantId?: string, userId?: string) {
+  return useQuery<AutoWithdrawConfig>({
+    queryKey: walletKeys.autoWithdraw(tenantId, userId),
+    queryFn: ({ signal }) =>
+      walletService.getAutoWithdrawConfig(...requireIds(tenantId, userId), { signal }),
+    enabled: Boolean(tenantId && userId),
+    retry: (failureCount, error) => !isUnsupportedEndpointError(error) && failureCount < 2
+  });
+}
+
+export function useUpdateAutoWithdrawConfig() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: UpdateAutoWithdrawPayload) =>
+      walletService.updateAutoWithdrawConfig(payload),
+    onSuccess: (updated, payload) => {
+      queryClient.setQueryData(
+        walletKeys.autoWithdraw(payload.tenantId, payload.tenantUserId),
+        updated
+      );
+      void queryClient.invalidateQueries({ queryKey: walletKeys.autoWithdraw() });
     }
   });
 }

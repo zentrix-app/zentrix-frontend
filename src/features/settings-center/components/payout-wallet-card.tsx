@@ -24,14 +24,23 @@ const ChangeWalletDialog = dynamic(
 
 interface PayoutWalletCardProps {
   wallet: PayoutWallet | null;
+  // Wallet list failed to load: show an error instead of "no wallet"
+  loadFailed?: boolean;
+  onRetry?: () => void;
   maskedEmail: string;
 }
 
-export function PayoutWalletCard({ wallet, maskedEmail }: PayoutWalletCardProps) {
+export function PayoutWalletCard({
+  wallet,
+  loadFailed = false,
+  onRetry,
+  maskedEmail
+}: PayoutWalletCardProps) {
   const t = useTranslations('settingsCenter.wallet');
   const [open, setOpen] = React.useState(false);
-  // UI-only: a verified address replaces the mock one locally
-  const [current, setCurrent] = React.useState<PayoutWallet | null>(wallet);
+  // Backend-confirmed wallet (verify-otp response) shown until the prop refreshes
+  const [verifiedWallet, setVerifiedWallet] = React.useState<PayoutWallet | null>(null);
+  const current = verifiedWallet ?? wallet;
 
   return (
     <ZCard aria-label={t('title')}>
@@ -46,7 +55,23 @@ export function PayoutWalletCard({ wallet, maskedEmail }: PayoutWalletCardProps)
         }
       />
       <ZCardBody className='gap-4'>
-        {current ? (
+        {loadFailed && !verifiedWallet ? (
+          <div
+            role='alert'
+            className='border-z-line bg-z-sunken flex flex-col items-center gap-2 rounded-[14px] border border-dashed px-4 py-6 text-center'
+          >
+            <ZIconTile tone='neu'>
+              <Icons.alertCircle size={18} />
+            </ZIconTile>
+            <span className='text-[13px] font-semibold'>{t('loadErrorTitle')}</span>
+            <span className='text-z-muted text-[12px]'>{t('loadErrorDescription')}</span>
+            {onRetry && (
+              <ZButton className='mt-1' onClick={onRetry}>
+                {t('retry')}
+              </ZButton>
+            )}
+          </div>
+        ) : current ? (
           <>
             <div className='border-z-line bg-z-sunken rounded-[14px] border px-3.5 py-3'>
               <div className='text-z-muted text-[11px]'>{t('network')}</div>
@@ -79,7 +104,7 @@ export function PayoutWalletCard({ wallet, maskedEmail }: PayoutWalletCardProps)
         onOpenChange={setOpen}
         currentAddress={current?.address ?? null}
         maskedEmail={maskedEmail}
-        onVerified={(address) => setCurrent({ address, verified: true })}
+        onVerified={setVerifiedWallet}
       />
     </ZCard>
   );

@@ -19,6 +19,7 @@ export interface AppAuthHookResult {
   isLoaded: boolean;
   isSignedIn: boolean;
   isAuthenticated: boolean;
+  refreshUser: () => Promise<void>;
 }
 
 export function useAppUser(): AppUserHookResult {
@@ -31,7 +32,8 @@ export function useAppUser(): AppUserHookResult {
 }
 
 export function useAppAuth(): AppAuthHookResult {
-  const { user, login, register, logout, isLoading, isAuthenticated } = useAuthContext();
+  const { user, login, register, logout, isLoading, isAuthenticated, refreshUser } =
+    useAuthContext();
   return {
     userId: user?.id,
     user,
@@ -41,6 +43,7 @@ export function useAppAuth(): AppAuthHookResult {
     signOut: logout,
     isLoaded: !isLoading,
     isSignedIn: isAuthenticated,
-    isAuthenticated
+    isAuthenticated,
+    refreshUser
   };
 }

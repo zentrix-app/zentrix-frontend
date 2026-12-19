@@ -31,15 +31,20 @@ export function NegativeBalanceAlert({ data }: NegativeBalanceAlertProps) {
           {t('title', { amount: formatSigned(data.amount), currency: data.currency })}
         </span>
         <span className='text-z-text2 text-[12px]'>
-          {t.rich('body', {
-            ticket: data.ticket,
-            id: data.clawbackId,
-            mono: (chunks) => <span className='font-mono'>{chunks}</span>
-          })}
+          {data.ticket
+            ? t.rich('body', {
+                ticket: data.ticket,
+                mono: (chunks) => <span className='font-mono'>{chunks}</span>
+              })
+            : t('bodyNoTicket')}
         </span>
       </span>
       <ZButton asChild size='sm'>
-        <Link href={`${ROUTES.DASHBOARD.TRADES}/${data.ticket}`}>{t('cta')}</Link>
+        <Link
+          href={data.ticket ? `${ROUTES.DASHBOARD.TRADES}/${data.ticket}` : ROUTES.DASHBOARD.TRADES}
+        >
+          {t('cta')}
+        </Link>
       </ZButton>
     </div>
   );

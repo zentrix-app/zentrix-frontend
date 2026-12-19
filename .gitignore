@@ -59,8 +59,13 @@ Desktop.ini
 # AI Tools & Rules (local/editor specific)
 .cursorrules
 memory-bank/
+.agents
 .claude/
 
 # Python cache
 __pycache__/
 *.pyc
+
+# Playwright artifacts
+/test-results/
+/playwright-report/

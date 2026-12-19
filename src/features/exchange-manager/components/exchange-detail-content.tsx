@@ -1,8 +1,9 @@
+import { Tier } from '../types';
 import { TierChildrenView } from './tier-children-view';
 import { TierParentView } from './tier-parent-view';
 
 interface ExchangeDetailContentProps {
-  tier: 'F0' | 'F1' | 'F2';
+  tier: Tier;
   selectedExchangeId: string;
   referralCode: string | null;
   selectedNodeId: string | undefined;
@@ -18,7 +19,7 @@ export function ExchangeDetailContent({
   onSelectNode,
   selectedNodeLabel
 }: ExchangeDetailContentProps) {
-  if (tier === 'F2') {
+  if (tier === Tier.F2) {
     return (
       <TierChildrenView
         selectedExchangeId={selectedExchangeId}

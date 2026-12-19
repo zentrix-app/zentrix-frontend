@@ -17,25 +17,34 @@ const PREVIEW_BASE = 1000;
 interface R1DealPanelProps {
   agent: F1Agent;
   presets: number[];
-  onSave: (agentId: string, rate: number) => void;
+  // Resolves once the backend stored the rate; rejects on failure
+  onSave: (agentId: string, rate: number) => Promise<void>;
 }
 
 export function R1DealPanel({ agent, presets, onSave }: R1DealPanelProps) {
   const t = useTranslations('network.r1');
   const inputId = React.useId();
   const [draft, setDraft] = React.useState(String(agent.draftR1 ?? agent.r1 ?? ''));
+  const [saving, setSaving] = React.useState(false);
 
   const rate = parseRate(draft);
   const current = agent.r1 ?? 0;
   const next = rate ?? current;
   const agentFrom = Math.round(PREVIEW_BASE * current) / 100;
   const agentTo = Math.round(PREVIEW_BASE * next) / 100;
-  const canSave = rate !== null && rate !== agent.r1;
+  const canSave = rate !== null && rate !== agent.r1 && !saving;
 
-  function handleSave(): void {
+  async function handleSave(): Promise<void> {
     if (rate === null) return;
-    onSave(agent.id, rate);
-    toast.success(t('saved', { rate: formatPercent(rate), name: agent.name }));
+    setSaving(true);
+    try {
+      await onSave(agent.id, rate);
+      toast.success(t('saved', { rate: formatPercent(rate), name: agent.name }));
+    } catch {
+      toast.error(t('saveFailed'));
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -106,7 +115,13 @@ export function R1DealPanel({ agent, presets, onSave }: R1DealPanelProps) {
         <ZButton className='flex-1' onClick={() => setDraft(String(agent.r1 ?? ''))}>
           {t('cancel')}
         </ZButton>
-        <ZButton variant='primary' className='flex-[2]' disabled={!canSave} onClick={handleSave}>
+        <ZButton
+          variant='primary'
+          className='flex-[2]'
+          disabled={!canSave}
+          aria-busy={saving || undefined}
+          onClick={() => void handleSave()}
+        >
           {rate === null ? t('saveNoRate') : t('save', { rate: formatPercent(rate) })}
         </ZButton>
       </div>

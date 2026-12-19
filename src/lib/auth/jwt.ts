@@ -4,7 +4,6 @@ import { normalizeTier, UserTier } from './types';
 export interface ZentrixTokenClaims {
   sub?: string;
   user_id?: number;
-  admin_id?: string;
   tenant_id?: string;
   tenant_user_id?: string;
   role?: string;
@@ -70,22 +69,17 @@ export function isValidToken(token: string | undefined | null): boolean {
   if (!isValidJwtStructure(token)) return false;
   const claims = decodeTokenClaims(token);
   if (!claims) return false;
-  if (!claims.sub && claims.user_id == null && !claims.admin_id) return false;
+  if (!claims.sub && claims.user_id == null) return false;
   return !isTokenExpired(claims);
 }
 
-export function isAdminToken(claims: ZentrixTokenClaims | null): boolean {
-  return !!claims?.token_type?.startsWith('admin');
-}
-
-// Admins get the widest nav (F0); users follow their F0/F1/F2 role claim.
+// End-users follow their F0/F1/F2 role claim.
 export function tierFromClaims(claims: ZentrixTokenClaims | null): UserTier {
-  return isAdminToken(claims) ? 'F0' : normalizeTier(claims?.role);
+  return normalizeTier(claims?.role);
 }
 
 export function subjectFromClaims(claims: ZentrixTokenClaims | null): string {
   if (!claims) return '';
-  if (isAdminToken(claims)) return claims.admin_id || claims.sub || '';
   return claims.user_id != null ? String(claims.user_id) : claims.sub || '';
 }
 

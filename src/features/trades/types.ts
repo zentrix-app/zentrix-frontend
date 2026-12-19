@@ -1,3 +1,5 @@
+import { ClawbackReason } from '@/config/constants';
+
 export enum TradeStatusEnum {
   SETTLED = 'settled',
   PARTIAL_CLAWBACK = 'partialClawback',
@@ -6,7 +8,7 @@ export enum TradeStatusEnum {
 export type TradeStatus = TradeStatusEnum | 'settled' | 'partialClawback' | 'fullClawback';
 export const TradeStatus = TradeStatusEnum;
 
-export type ClawbackReason = 'scalping';
+export { ClawbackReason };
 
 // self = the signed-in user; trader = the account that placed the trade
 export enum RecipientRoleEnum {
@@ -69,7 +71,8 @@ export interface TradeDetail extends TradeBase {
   scope: 'exchange';
   commission: number;
   // Split rates applied by the statement: R1 = branch share, R2 = trader share within branch
-  splitRates: { r1: number; r2: number };
+  // null when the statement carries no deal rate
+  splitRates: { r1: number | null; r2: number | null };
   // Ordered F0 → F1 → ...; index 0 is the signed-in agent, the rest form the downline branch
   recipients: TradeRecipient[];
 }
@@ -79,7 +82,7 @@ export interface BranchTradeDetail extends TradeBase {
   scope: 'branch';
   branchAmount: number;
   // R2: trader share of the branch, set by the F1
-  traderRate: number;
+  traderRate: number | null;
   // Index 0 is the signed-in F1, then the trader
   recipients: TradeRecipient[];
 }
@@ -94,3 +97,79 @@ export interface OwnTradeDetail extends TradeBase {
 }
 
 export type TradeView = TradeDetail | BranchTradeDetail | OwnTradeDetail;
+
+// Tenant identity of the signed-in viewer; trades are always fetched in the caller's own scope
+export interface TradeViewer {
+  tenantId?: string;
+  tenantUserId?: string;
+}
+
+export enum TradeFetchStatus {
+  OK = 'ok',
+  NOT_FOUND = 'notFound',
+  UNAUTHORIZED = 'unauthorized',
+  ERROR = 'error'
+}
+
+export type TradeFetchResult =
+  | { status: TradeFetchStatus.OK; trade: TradeView }
+  | { status: TradeFetchStatus.NOT_FOUND }
+  | { status: TradeFetchStatus.UNAUTHORIZED }
+  | { status: TradeFetchStatus.ERROR; message: string };
+
+export enum TradeTypeFilterEnum {
+  ALL = 'ALL',
+  TRADE = 'TRADE',
+  CLAWBACK = 'CLAWBACK'
+}
+
+export enum TradeMemberTierEnum {
+  SELF = 'SELF',
+  F1 = 'F1',
+  F2 = 'F2',
+  UNLINKED = 'UNLINKED'
+}
+
+export interface TradeListItem {
+  ticket: string;
+  symbol: string;
+  lots: number;
+  type: string;
+  rebateUsd: number;
+  status: string;
+  closeTime: string;
+  tradingAccountNumber: string;
+  traderId?: string;
+  traderName?: string;
+  traderTier?: TradeMemberTierEnum;
+  agentId?: string;
+  agentName?: string;
+}
+
+export interface TradeMemberOption {
+  id: string;
+  name: string;
+  tier: TradeMemberTierEnum;
+  accountNumber?: string;
+  parentAgentId?: string;
+  parentAgentName?: string;
+}
+
+export interface TradesLedgerFilters {
+  traderId: string;
+  agentId: string;
+  account: string;
+  type: TradeTypeFilterEnum;
+  query: string;
+}
+
+export interface TradeListQueryFilters {
+  traderId?: string;
+  agentId?: string;
+  account?: string;
+}
+
+export type TradesListFetchResult =
+  | { status: TradeFetchStatus.OK; trades: TradeListItem[] }
+  | { status: TradeFetchStatus.UNAUTHORIZED }
+  | { status: TradeFetchStatus.ERROR; message: string };

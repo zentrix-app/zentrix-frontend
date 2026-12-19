@@ -1,25 +1,27 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { walletKeys } from '@/features/wallet-center/queries';
+import { useQuery } from '@tanstack/react-query';
+import { payoutKeys } from '@/lib/query-keys';
 import { PAYOUT_CONSTANTS } from './constants';
 import { payoutService } from './service';
-import { HotWalletBalanceDto, PayoutDetailDto, RetryPayoutResponseDto } from './types';
+import { PayoutStatus, type HotWalletBalanceDto, type PayoutDetailDto } from './types';
 
-export const payoutKeys = {
-  all: ['payout'] as const,
-  detail: (withdrawalId: string) => [...payoutKeys.all, 'detail', withdrawalId] as const,
-  hotWallet: () => [...payoutKeys.all, 'hot-wallet'] as const
-};
+const POLLING_STATUSES: ReadonlySet<PayoutStatus> = new Set([
+  PayoutStatus.PENDING,
+  PayoutStatus.SIGNING,
+  PayoutStatus.BROADCAST,
+  PayoutStatus.REQUESTED
+]);
+
+export { payoutKeys };
 
 export function usePayoutStatus(withdrawalId: string, enabled: boolean = true) {
   return useQuery<PayoutDetailDto>({
     queryKey: payoutKeys.detail(withdrawalId),
     queryFn: ({ signal }) => payoutService.getPayoutStatus(withdrawalId, { signal }),
     enabled: enabled && !!withdrawalId,
+    retry: false,
     refetchInterval: (query) => {
       const status = query.state.data?.status;
-      return status === 'BROADCAST' || status === 'REQUESTED'
-        ? PAYOUT_CONSTANTS.REFETCH_INTERVAL_MS
-        : false;
+      return status && POLLING_STATUSES.has(status) ? PAYOUT_CONSTANTS.REFETCH_INTERVAL_MS : false;
     }
   });
 }
@@ -29,16 +31,5 @@ export function useHotWalletBalance(enabled: boolean = true) {
     queryKey: payoutKeys.hotWallet(),
     queryFn: ({ signal }) => payoutService.getHotWalletBalance({ signal }),
     enabled
-  });
-}
-
-export function useRetryPayout() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (withdrawalId: string) => payoutService.retryPayout(withdrawalId),
-    onSuccess: (_: RetryPayoutResponseDto, withdrawalId: string) => {
-      queryClient.invalidateQueries({ queryKey: payoutKeys.detail(withdrawalId) });
-      queryClient.invalidateQueries({ queryKey: walletKeys.all });
-    }
   });
 }

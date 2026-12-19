@@ -2,13 +2,12 @@ import { getTranslations } from 'next-intl/server';
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { getCurrentTenant } from '@/config/current-tenant';
-import { ACTIVE_TENANT } from '@/config/tenant';
 import { ZButton } from '@/components/zentrix/primitives';
-import { getServerAuthUser } from '@/lib/view-persona.server';
 import type { ViewPersona } from '@/lib/view-persona';
-import { BranchInviteButton } from './branch-invite-button';
+import { BranchReferralButton } from './branch-referral-button';
 import { BranchStats } from './branch-stats';
 import { BranchView } from './branch-view';
+import { getNetworkViewer } from '../server/network-viewer';
 import { networkService } from '../service';
 
 interface BranchPageProps {
@@ -17,15 +16,14 @@ interface BranchPageProps {
 
 // F1 "my branch" page: own F2 traders, common R2 deal and referral code
 export async function BranchPage({ persona = 'f1' }: BranchPageProps) {
-  const user = await getServerAuthUser();
-  const tenantId = user?.tenantId || ACTIVE_TENANT.id;
-  const tenantUserId = user?.tenantUserId || '10000000-0000-0000-0000-000000000002';
+  const { user, tenantId, tenantUserId, authOptions } = await getNetworkViewer();
 
   const [t, data] = await Promise.all([
     getTranslations('network.branch'),
-    networkService.getBranchOverview(tenantId, tenantUserId)
+    networkService.getBranchOverview(tenantId, tenantUserId, authOptions)
   ]);
   const tenant = getCurrentTenant();
+  const referralCode = data.referral.code || user.referralCode || null;
 
   return (
     <PageContainer
@@ -37,11 +35,11 @@ export async function BranchPage({ persona = 'f1' }: BranchPageProps) {
             <Icons.zDownload size={16} />
             {t('actions.export')}
           </ZButton>
-          <BranchInviteButton code={data.referral.code} />
+          <BranchReferralButton code={referralCode} />
         </>
       }
     >
-      <BranchStats stats={data.stats} />
+      <BranchStats stats={data.stats} linkedThisMonth={data.referral.linkedThisMonth} />
       <BranchView data={data} persona={persona} />
     </PageContainer>
   );

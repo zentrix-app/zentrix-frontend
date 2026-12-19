@@ -7,11 +7,10 @@ import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ROUTES } from '@/config/routes';
+import { CENTER_MAX_VISIBLE } from '../constants';
 import { useNotificationStore } from '../store';
 import { useNotificationsQuery } from '../queries';
 import { NotificationRow } from './notification-row';
-
-const MAX_VISIBLE = 5;
 
 export interface NotificationCenterProps {
   // Custom trigger; receives the unread count
@@ -30,7 +29,7 @@ export function NotificationCenter({
   const { notifications, markAsRead, markAllAsRead, unreadCount } = useNotificationStore();
   const [open, setOpen] = React.useState(false);
   const count = unreadCount();
-  const visibleNotifications = notifications.slice(0, MAX_VISIBLE);
+  const visibleNotifications = notifications.slice(0, CENTER_MAX_VISIBLE);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>

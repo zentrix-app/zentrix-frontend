@@ -13,43 +13,59 @@ import {
   ZTd,
   ZTh,
   zText,
+  type ZSpan,
   type ZTone
 } from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 
-import type { WithdrawalFilter, WithdrawalRecord, WithdrawalStatus } from '../types';
-import { bscTxUrl, truncateHex } from '../format';
+import { WithdrawalFilter, WithdrawalStatus, type WithdrawalRecord } from '../types';
+import { truncateHex } from '@/lib/format-address';
+import { bscTxUrl } from '../format';
 
 interface WithdrawalHistoryProps {
   rows: WithdrawalRecord[];
+  span?: ZSpan;
 }
 
 const STATUS_TONE: Record<WithdrawalStatus, ZTone> = {
-  confirming: 'info',
-  success: 'up',
-  failedRefunded: 'down',
-  failedBeforeSend: 'down'
+  [WithdrawalStatus.CONFIRMING]: 'info',
+  [WithdrawalStatus.UNDER_REVIEW]: 'warn',
+  [WithdrawalStatus.SUCCESS]: 'up',
+  [WithdrawalStatus.FAILED_REFUNDED]: 'down',
+  [WithdrawalStatus.FAILED_BEFORE_SEND]: 'down'
 };
+
+const FAILED_STATUSES: ReadonlySet<WithdrawalStatus> = new Set([
+  WithdrawalStatus.FAILED_REFUNDED,
+  WithdrawalStatus.FAILED_BEFORE_SEND
+]);
+
+const RUNNING_STATUSES: ReadonlySet<WithdrawalStatus> = new Set([
+  WithdrawalStatus.CONFIRMING,
+  WithdrawalStatus.UNDER_REVIEW
+]);
 
 const FILTER_MATCH: Record<WithdrawalFilter, (status: WithdrawalStatus) => boolean> = {
-  all: () => true,
-  running: (status) => status === 'confirming',
-  failed: (status) => status === 'failedRefunded' || status === 'failedBeforeSend'
+  [WithdrawalFilter.ALL]: () => true,
+  [WithdrawalFilter.RUNNING]: (status) => RUNNING_STATUSES.has(status),
+  [WithdrawalFilter.FAILED]: (status) => FAILED_STATUSES.has(status)
 };
 
-export function WithdrawalHistory({ rows }: WithdrawalHistoryProps) {
+const FILTER_VALUES = Object.values(WithdrawalFilter);
+
+export function WithdrawalHistory({ rows, span = 8 }: WithdrawalHistoryProps) {
   const t = useTranslations('walletCenter.history');
-  const [filter, setFilter] = React.useState<WithdrawalFilter>('all');
+  const [filter, setFilter] = React.useState<WithdrawalFilter>(WithdrawalFilter.ALL);
 
   const visible = rows.filter((row) => FILTER_MATCH[filter](row.status));
-  const options = (['all', 'running', 'failed'] as const).map((value) => ({
+  const options = FILTER_VALUES.map((value) => ({
     value,
     label: t(`filters.${value}`)
   }));
 
   return (
-    <ZCard span={8} aria-label={t('ariaLabel')}>
+    <ZCard span={span} aria-label={t('ariaLabel')}>
       <ZCardHeader
         title={t('title')}
         action={
@@ -86,11 +102,15 @@ export function WithdrawalHistory({ rows }: WithdrawalHistoryProps) {
                 </ZTd>
                 <ZTd>
                   <ZPill tone={STATUS_TONE[row.status]} dot>
-                    {t(`status.${row.status}`, {
-                      done: row.confirmations?.done ?? 0,
-                      required: row.confirmations?.required ?? 0
-                    })}
+                    {row.confirmations
+                      ? t(`status.${row.status}`, { ...row.confirmations })
+                      : t(`status.${row.status}`)}
                   </ZPill>
+                  {row.refundReason && (
+                    <div className='text-z-muted mt-1 text-[11px]'>
+                      {t(`refundReason.${row.refundReason}`)}
+                    </div>
+                  )}
                 </ZTd>
                 <ZTd className={cn(zText.mono, 'text-z-muted')}>
                   {row.txHash ? (

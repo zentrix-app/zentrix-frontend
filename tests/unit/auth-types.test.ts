@@ -19,7 +19,7 @@ describe('Auth Types & Tier Normalizer', () => {
     expect(normalizeTier(undefined)).toBe('F2');
   });
 
-  it('maps backend user with fallback name and unlinked referral status', () => {
+  it('maps backend user with fallback name and leaves unknown referral status undefined', () => {
     const user = mapBackendUserToAuthUser({
       public_id: 'usr_unlinked',
       email: 'unlinked@zentrix.io'
@@ -30,6 +30,6 @@ describe('Auth Types & Tier Normalizer', () => {
     expect(user.email).toBe('unlinked@zentrix.io');
     expect(user.tier).toBe('F2');
     expect(user.status).toBe('active');
-    expect(user.referralStatus).toBe('unlinked');
+    expect(user.referralStatus).toBeUndefined();
   });
 });

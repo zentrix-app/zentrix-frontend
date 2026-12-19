@@ -20,7 +20,7 @@ export default async function NetworkPage() {
   const persona = await getViewPersona();
   const tier = tierOfPersona(persona);
   // Traders have no tree page
-  if (tier === 'F2') redirect(ROUTES.DASHBOARD.OVERVIEW);
+  if (tier === 'F2') redirect(ROUTES.DASHBOARD.TRADES);
   if (tier === 'F1') return <BranchPage persona={persona} />;
 
   return <NetworkOverviewPage persona={persona} />;

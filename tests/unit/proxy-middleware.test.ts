@@ -119,7 +119,7 @@ describe('Proxy Middleware (src/proxy.ts)', () => {
       expect(res.headers.get('location')).toBe('http://localhost:3000/auth/sign-in');
     });
 
-    it('redirects / to /dashboard/overview when authenticated', async () => {
+    it('redirects / to /dashboard/network when authenticated as F1', async () => {
       const validJwt = createMockJwt();
       const req = new NextRequest('http://localhost:3000/', {
         headers: {
@@ -129,7 +129,7 @@ describe('Proxy Middleware (src/proxy.ts)', () => {
       const res = await proxy(req);
 
       expect(res.status).toBe(307);
-      expect(res.headers.get('location')).toBe('http://localhost:3000/dashboard/overview');
+      expect(res.headers.get('location')).toBe('http://localhost:3000/dashboard/network');
     });
 
     it('redirects / to /auth/sign-in when token is dummy "dev"', async () => {
@@ -146,7 +146,7 @@ describe('Proxy Middleware (src/proxy.ts)', () => {
   });
 
   describe('Auth Route Redirection for Authenticated Users', () => {
-    it('redirects /auth/sign-in to /dashboard/overview when user is already authenticated', async () => {
+    it('redirects /auth/sign-in to /dashboard/network when user is already authenticated', async () => {
       const validJwt = createMockJwt();
       const req = new NextRequest('http://localhost:3000/auth/sign-in', {
         headers: {
@@ -156,7 +156,7 @@ describe('Proxy Middleware (src/proxy.ts)', () => {
       const res = await proxy(req);
 
       expect(res.status).toBe(307);
-      expect(res.headers.get('location')).toBe('http://localhost:3000/dashboard/overview');
+      expect(res.headers.get('location')).toBe('http://localhost:3000/dashboard/network');
     });
 
     it('does not redirect away from /auth/sign-in when token is dummy "dev"', async () => {

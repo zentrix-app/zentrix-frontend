@@ -19,6 +19,7 @@
     "markRead": "Đánh dấu đã đọc",
     "empty": "Không có thông báo nào ở mục này",
     "emptyUnread": "Bạn đã đọc hết thông báo",
+    "loadError": "Không tải được thông báo. Vui lòng thử lại.",
     "group": {
       "today": "Hôm nay",
       "yesterday": "Hôm qua"

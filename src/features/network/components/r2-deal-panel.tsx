@@ -7,22 +7,25 @@ import { Icons } from '@/components/icons';
 import { ZButton, zFieldClass, zText } from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import { formatRate, parseRate } from '../format';
+import { formatRate } from '../format';
+import { parseRate } from '../format';
 import { ShareRow } from './share-row';
 
 // Preview base: every 100 USD the branch receives
 const PREVIEW_BASE = 100;
 
 interface R2DealPanelProps {
-  rate: number;
+  // Null when no R2 deal is set yet
+  rate: number | null;
   draft: number | null;
   presets: number[];
   traderCount: number;
-  onSave: (rate: number) => void;
+  // Resolves once the backend stored the rate; rejects on failure
+  onSave: (rate: number) => Promise<void>;
 }
 
 export function R2DealPanel({
-  rate: current,
+  rate: currentRate,
   draft,
   presets,
   traderCount,
@@ -30,29 +33,38 @@ export function R2DealPanel({
 }: R2DealPanelProps) {
   const t = useTranslations('network.branch.r2');
   const inputId = React.useId();
-  const [value, setValue] = React.useState(String(draft ?? current));
+  const [value, setValue] = React.useState(String(draft ?? currentRate ?? ''));
+  const [saving, setSaving] = React.useState(false);
 
   const rate = parseRate(value);
+  const current = currentRate ?? 0;
   const next = rate ?? current;
   const traderFrom = Math.round(PREVIEW_BASE * current) / 100;
   const traderTo = Math.round(PREVIEW_BASE * next) / 100;
-  const canSave = rate !== null && rate !== current;
+  const canSave = rate !== null && rate !== currentRate && !saving;
 
-  function handleSave(): void {
+  async function handleSave(): Promise<void> {
     if (rate === null) return;
-    onSave(rate);
-    toast.success(t('saved', { rate: formatRate(rate), count: traderCount }));
+    setSaving(true);
+    try {
+      await onSave(rate);
+      toast.success(t('saved', { rate: formatRate(rate), count: traderCount }));
+    } catch {
+      toast.error(t('saveFailed'));
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
     <>
       <div>
-        <div className='flex items-baseline justify-between gap-3'>
+        <div className='flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1'>
           <label className={cn(zText.label, 'm-0')} htmlFor={inputId}>
             {t('label')}
           </label>
           <span className='text-z-muted text-[11px] whitespace-nowrap'>
-            {t('current', { rate: formatRate(current) })}
+            {currentRate === null ? t('none') : t('current', { rate: formatRate(currentRate) })}
           </span>
         </div>
         <div className='relative mt-2'>
@@ -102,10 +114,16 @@ export function R2DealPanel({
         <span>{t('note', { count: traderCount })}</span>
       </div>
       <div className='flex gap-2.5'>
-        <ZButton className='flex-1' onClick={() => setValue(String(current))}>
+        <ZButton className='flex-1' onClick={() => setValue(String(currentRate ?? ''))}>
           {t('cancel')}
         </ZButton>
-        <ZButton variant='primary' className='flex-[2]' disabled={!canSave} onClick={handleSave}>
+        <ZButton
+          variant='primary'
+          className='flex-[2]'
+          disabled={!canSave}
+          aria-busy={saving || undefined}
+          onClick={() => void handleSave()}
+        >
           {rate === null ? t('saveNoRate') : t('save', { rate: formatRate(rate) })}
         </ZButton>
       </div>

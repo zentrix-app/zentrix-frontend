@@ -1,123 +1,95 @@
-import { BaseService, type RequestOptions } from '@/lib/services/base.service';
-import type {
-  TradeView,
-  TradeDetail,
-  BranchTradeDetail,
-  OwnTradeDetail,
-  TradeRecipient
+import { ApiError, BaseService, type RequestOptions } from '@/lib/services/base.service';
+import { parseResponse } from '@/lib/services/parse';
+import { ViewPersona } from '@/lib/view-persona';
+import { TRADE_CONSTANTS, TRADES_API_BASE_PATH } from './constants';
+import { mapTradeDto, mapTradeListItem } from './mappers';
+import { tradeDtoSchema, tradeListDtoSchema } from './schema';
+import {
+  TradeFetchStatus,
+  type TradeFetchResult,
+  type TradeListQueryFilters,
+  type TradesListFetchResult,
+  type TradeViewer
 } from './types';
-import type { ViewPersona } from '@/lib/view-persona';
-import { SHELL_PERSONAS } from '@/components/layout/portal-shell-mock';
-import { ACTIVE_TENANT } from '@/config/tenant';
+
+const HTTP_UNAUTHORIZED = 401;
+const NOT_FOUND_STATUSES = new Set([403, 404]);
+const LOAD_FAILED_MESSAGE = 'Failed to load trade';
+
+function toFetchFailure(err: unknown): TradeFetchResult {
+  const statusCode = err instanceof ApiError ? err.statusCode : undefined;
+  if (statusCode === HTTP_UNAUTHORIZED) return { status: TradeFetchStatus.UNAUTHORIZED };
+  // Out-of-scope trades (403) are indistinguishable from missing ones for the viewer
+  if (statusCode && NOT_FOUND_STATUSES.has(statusCode)) {
+    return { status: TradeFetchStatus.NOT_FOUND };
+  }
+  return {
+    status: TradeFetchStatus.ERROR,
+    message: err instanceof Error ? err.message : LOAD_FAILED_MESSAGE
+  };
+}
 
 export class TradesService extends BaseService {
   constructor() {
-    super('/api/wallet');
+    super(TRADES_API_BASE_PATH);
   }
 
   async getTrade(
     ticket: string,
-    persona: ViewPersona = 'f0',
+    viewer: TradeViewer | null,
+    persona: ViewPersona = ViewPersona.F0,
     options?: RequestOptions
-  ): Promise<TradeView | null> {
-    const shell = SHELL_PERSONAS[persona];
-    const path = shell
-      ? `/trades/${shell.tenantId}/${shell.tenantUserId}/${ticket}`
-      : `/trades/${ticket}`;
+  ): Promise<TradeFetchResult> {
+    if (!viewer) return { status: TradeFetchStatus.UNAUTHORIZED };
+    const safeTicket = encodeURIComponent(ticket);
+    // Without tenant claims the backend resolves scope from the token
+    const path =
+      viewer.tenantId && viewer.tenantUserId
+        ? `/trades/${encodeURIComponent(viewer.tenantId)}/${encodeURIComponent(viewer.tenantUserId)}/${safeTicket}`
+        : `/trades/${safeTicket}`;
 
     try {
-      const data = await this.get<any>(path, options);
-      if (!data) return null;
-      return this.transformTradeResponse(data, persona);
-    } catch {
-      return null;
+      const data = await this.get<unknown>(path, options);
+      if (!data) return { status: TradeFetchStatus.NOT_FOUND };
+      const trade = mapTradeDto(parseResponse(tradeDtoSchema, data, 'trade detail'), persona);
+      return { status: TradeFetchStatus.OK, trade };
+    } catch (err) {
+      return toFetchFailure(err);
     }
   }
 
-  private transformTradeResponse(raw: any, persona: ViewPersona): TradeView {
-    const scope =
-      raw.scope || (persona === 'f0' ? 'exchange' : persona === 'f1' ? 'branch' : 'own');
-    const base = {
-      ticket: raw.ticket,
-      symbol: raw.symbol,
-      volume: Number(raw.volume) || 0,
-      mt5Account: raw.mt5Account || 'MT5-882190',
-      broker: raw.broker || ACTIVE_TENANT.name,
-      brokerUrl: raw.brokerUrl || '',
-      currency: raw.currency || 'USD',
-      status: raw.status || 'settled',
-      closedAt: raw.closedAt,
-      statementAt: raw.statementAt,
-      clawback: raw.clawback
-        ? {
-            ratePercent: Number(raw.clawback.ratePercent) || 0,
-            amount: Number(raw.clawback.amount) || 0,
-            reason: raw.clawback.reason || 'scalping',
-            reference: raw.clawback.reference,
-            at: raw.clawback.at
-          }
-        : null
+  async listTrades(
+    viewer: TradeViewer | null,
+    limit: number = TRADE_CONSTANTS.DEFAULT_PAGE_SIZE,
+    options?: RequestOptions,
+    filters?: TradeListQueryFilters
+  ): Promise<TradesListFetchResult> {
+    if (!viewer) return { status: TradeFetchStatus.UNAUTHORIZED };
+    const path =
+      viewer.tenantId && viewer.tenantUserId
+        ? `/trades/${encodeURIComponent(viewer.tenantId)}/${encodeURIComponent(viewer.tenantUserId)}`
+        : '/trades';
+
+    const params: Record<string, string | number | boolean | undefined> = {
+      limit,
+      ...(filters?.traderId ? { traderId: filters.traderId } : {}),
+      ...(filters?.agentId ? { agentId: filters.agentId } : {}),
+      ...(filters?.account ? { account: filters.account } : {})
     };
 
-    if (scope === 'exchange') {
-      const recipients: TradeRecipient[] = (raw.recipients || []).map((r: any) => ({
-        id: r.id,
-        name: r.name,
-        shortName: r.shortName,
-        initials: r.initials,
-        avatarTone: r.avatarTone,
-        level: r.level,
-        role: r.role,
-        sharePercent: Number(r.sharePercent) || 0,
-        original: Number(r.original) || 0,
-        clawback: Number(r.clawback) || 0
-      }));
-
-      const detail: TradeDetail = {
-        ...base,
-        scope: 'exchange',
-        commission: Number(raw.commission) || 0,
-        splitRates: {
-          r1: Number(raw.splitRates?.r1) || 70,
-          r2: Number(raw.splitRates?.r2) || 40
-        },
-        recipients
+    try {
+      const data = await this.get<unknown>(path, params, options);
+      if (!data) return { status: TradeFetchStatus.OK, trades: [] };
+      const items = parseResponse(tradeListDtoSchema, data, 'trades list');
+      return { status: TradeFetchStatus.OK, trades: items.map(mapTradeListItem) };
+    } catch (err) {
+      const statusCode = err instanceof ApiError ? err.statusCode : undefined;
+      if (statusCode === HTTP_UNAUTHORIZED) return { status: TradeFetchStatus.UNAUTHORIZED };
+      return {
+        status: TradeFetchStatus.ERROR,
+        message: err instanceof Error ? err.message : LOAD_FAILED_MESSAGE
       };
-      return detail;
     }
-
-    if (scope === 'branch') {
-      const recipients: TradeRecipient[] = (raw.recipients || []).map((r: any) => ({
-        id: r.id,
-        name: r.name,
-        shortName: r.shortName,
-        initials: r.initials,
-        avatarTone: r.avatarTone,
-        level: r.level,
-        role: r.role,
-        sharePercent: Number(r.sharePercent) || 0,
-        original: Number(r.original) || 0,
-        clawback: Number(r.clawback) || 0
-      }));
-
-      const branchDetail: BranchTradeDetail = {
-        ...base,
-        scope: 'branch',
-        branchAmount: Number(raw.branchAmount) || 0,
-        traderRate: Number(raw.traderRate) || 40,
-        recipients
-      };
-      return branchDetail;
-    }
-
-    const ownDetail: OwnTradeDetail = {
-      ...base,
-      scope: 'own',
-      rebate: Number(raw.rebate) || 0,
-      rebateClawback: Number(raw.rebateClawback) || 0,
-      balanceAfterClawback: Number(raw.balanceAfterClawback) || 0
-    };
-    return ownDetail;
   }
 }
 

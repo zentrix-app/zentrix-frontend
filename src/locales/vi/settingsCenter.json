@@ -8,8 +8,8 @@
       "eyebrow": "{exchange} · {role}",
       "title": "Cài đặt",
       "notifications": {
-        "title": "Kênh nhận thông báo",
-        "description": "Bật hoặc tắt email, Telegram trong trang Thông báo"
+        "title": "Thông báo",
+        "description": "Cấu hình Telegram & Email"
       },
       "walletNote": "Rút tiền và lịch sử rút nằm ở trang <link>Ví & rút tiền</link>."
     },
@@ -33,9 +33,9 @@
       "columns": {
         "time": "Thời gian",
         "type": "Loại",
-        "change": "Thay đổi khả dụng",
-        "availableAfter": "Khả dụng sau",
-        "processingAfter": "Đang xử lý sau"
+        "change": "Biến động",
+        "availableAfter": "Khả dụng",
+        "processingAfter": "Đang xử lý"
       },
       "processingNote": "Đang xử lý {amount}",
       "gap": {
@@ -56,11 +56,14 @@
       "title": "Ví nhận tiền",
       "verified": "Đã xác thực",
       "network": "BNB Smart Chain · BEP-20",
-      "otpEmail": "Email nhận OTP",
+      "otpEmail": "Email OTP",
       "change": "Đổi ví",
       "add": "Thêm ví",
       "emptyTitle": "Chưa có ví nhận tiền",
-      "emptyDescription": "Thêm ví USDT BEP-20 và xác thực qua email để rút tiền."
+      "emptyDescription": "Thêm ví USDT BEP-20 và xác thực qua email để rút tiền.",
+      "loadErrorTitle": "Không tải được ví nhận tiền",
+      "loadErrorDescription": "Chưa có gì thay đổi. Vui lòng thử lại sau.",
+      "retry": "Thử lại"
     },
     "walletDialog": {
       "changeTitle": "Đổi ví nhận tiền",
@@ -76,8 +79,19 @@
         "format": "Địa chỉ không hợp lệ · cần 0x và 40 ký tự hex",
         "same": "Đây là ví bạn đang dùng"
       },
+      "serverErrors": {
+        "wrongCode": "Mã không đúng. Kiểm tra email rồi thử lại.",
+        "expired": "Mã đã hết hạn, bấm để nhận mã mới.",
+        "attemptsExceeded": "Nhập sai quá nhiều lần, mã đã bị hủy. Bấm Gửi lại mã để nhận mã mới.",
+        "noActiveCode": "Mã không còn hiệu lực. Bấm Gửi lại mã để nhận mã mới.",
+        "invalidAddress": "Địa chỉ không hợp lệ · cần 0x và 40 ký tự hex",
+        "emailNotVerified": "Email tài khoản chưa được xác thực nên chưa thể gửi mã.",
+        "noSession": "Phiên đăng nhập đã hết hạn. Đăng nhập lại rồi thử lại.",
+        "unknown": "Đã có lỗi xảy ra. Chưa có gì thay đổi, vui lòng thử lại."
+      },
       "cancel": "Huỷ",
       "sendCode": "Gửi mã",
+      "sending": "Đang gửi…",
       "otp": {
         "title": "Xác thực ví mới",
         "description": "Mã 6 số đã gửi tới {email}",
@@ -87,13 +101,14 @@
         "wrong": "Mã không đúng · còn {count} lần thử",
         "locked": "Sai {max} lần, mã đã bị huỷ. Bấm Gửi lại mã để nhận mã mới.",
         "expired": "Mã đã hết hạn, bấm Gửi lại mã để nhận mã mới.",
+        "noActiveCode": "Mã không còn hiệu lực. Bấm Gửi lại mã để nhận mã mới.",
         "expiresIn": "Hết hạn sau",
         "expiredShort": "Mã đã hết hạn",
         "resend": "Gửi lại mã",
         "resendIn": "Gửi lại mã sau {seconds} giây",
         "resent": "Đã gửi mã mới tới {email}",
-        "devHint": "Mã thử: {code}",
         "verify": "Xác thực",
+        "verifying": "Đang xác thực…",
         "success": "Đã xác thực ví mới",
         "successDescription": "Lệnh rút tiếp theo sẽ gửi về {address}."
       }

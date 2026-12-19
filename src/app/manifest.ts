@@ -1,10 +1,10 @@
 import type { MetadataRoute } from 'next';
 import { getCurrentTenant } from '@/config/current-tenant';
-import { ROUTES } from '@/config/routes';
+import { DEFAULT_AUTH_REDIRECT, ROUTES } from '@/config/routes';
 
 export default function manifest(): MetadataRoute.Manifest {
   const tenant = getCurrentTenant();
-  const brandName = tenant?.brand?.name || 'Zentrix Admin';
+  const brandName = tenant?.brand?.name || 'Zentrix';
   const description =
     tenant?.brand?.meta?.description || 'Automated Rebate Platform - Safe & Transparent';
 
@@ -12,7 +12,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: brandName,
     short_name: brandName.replace(' Admin', '').replace(' Portal', ''),
     description,
-    start_url: ROUTES.DASHBOARD.OVERVIEW,
+    start_url: DEFAULT_AUTH_REDIRECT,
     display: 'standalone',
     display_override: ['window-controls-overlay', 'standalone', 'minimal-ui'],
     background_color: '#0a1117',
@@ -56,8 +56,8 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       {
-        name: 'Overview',
-        url: ROUTES.DASHBOARD.OVERVIEW,
+        name: 'Network',
+        url: DEFAULT_AUTH_REDIRECT,
         icons: [{ src: '/assets/icons/icon-192x192.png', sizes: '192x192' }]
       },
       {

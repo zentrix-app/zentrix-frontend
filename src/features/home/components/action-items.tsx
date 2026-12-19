@@ -9,7 +9,7 @@ import {
   ZCardBody,
   ZCardHeader,
   ZIconTile,
-  ZPill,
+  zCountBadge,
   type ZTone
 } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
@@ -98,30 +98,43 @@ const ACTION_ITEM_BUILDERS = {
 export function ActionItems({ items }: ActionItemsProps) {
   const t = useTranslations('home');
 
-  const rows = items.map((item): ActionRow => {
-    const builder = ACTION_ITEM_BUILDERS[item.kind] as (
-      item: ActionItem,
-      t: TranslationFn
-    ) => ActionRow;
-    return builder(item, t);
-  });
+  const rows = items
+    .filter((item): item is ActionItem =>
+      Boolean(item && item.kind && item.kind in ACTION_ITEM_BUILDERS)
+    )
+    .map((item): ActionRow => {
+      const builder = ACTION_ITEM_BUILDERS[item.kind] as (
+        item: ActionItem,
+        t: TranslationFn
+      ) => ActionRow;
+      return builder(item, t);
+    });
 
   return (
     <ZCard span={4} aria-label={t('actions.title')} className='min-h-[340px]'>
-      <ZCardHeader title={t('actions.title')} action={<ZPill tone='warn'>{items.length}</ZPill>} />
+      <ZCardHeader
+        title={t('actions.title')}
+        action={<span className={zCountBadge}>{items.length}</span>}
+      />
       <ZCardBody className='gap-2.5'>
-        {rows.map((row) => (
-          <div key={row.id} className='bg-z-sunken flex items-center gap-3 rounded-[14px] p-3'>
-            <ZIconTile tone={row.tone}>{row.icon}</ZIconTile>
-            <span className='min-w-0 flex-1'>
-              <span className='block text-[13px] font-semibold'>{row.title}</span>
-              <span className='text-z-muted text-[11px]'>{row.description}</span>
-            </span>
-            <ZButton asChild size='sm'>
-              <Link href={row.href}>{row.cta}</Link>
-            </ZButton>
+        {rows.length === 0 ? (
+          <div className='flex h-[200px] items-center justify-center text-center'>
+            <p className='text-z-muted text-sm'>Không có việc tồn đọng</p>
           </div>
-        ))}
+        ) : (
+          rows.map((row) => (
+            <div key={row.id} className='bg-z-sunken flex items-center gap-3 rounded-[14px] p-3'>
+              <ZIconTile tone={row.tone}>{row.icon}</ZIconTile>
+              <span className='min-w-0 flex-1'>
+                <span className='block text-[13px] font-semibold'>{row.title}</span>
+                <span className='text-z-muted text-[11px]'>{row.description}</span>
+              </span>
+              <ZButton asChild size='sm'>
+                <Link href={row.href}>{row.cta}</Link>
+              </ZButton>
+            </div>
+          ))
+        )}
       </ZCardBody>
     </ZCard>
   );

@@ -1,5 +1,8 @@
 import { BaseService, type RequestOptions } from '@/lib/services/base.service';
-import type { HotWalletBalanceDto, PayoutDetailDto, RetryPayoutResponseDto } from './types';
+import { parseResponse } from '@/lib/services/parse';
+import { toHotWalletBalance, toPayoutDetail } from './mappers';
+import { hotWalletBalanceDtoSchema, payoutDetailWireSchema } from './schema';
+import type { HotWalletBalanceDto, PayoutDetailDto } from './types';
 
 export class PayoutService extends BaseService {
   constructor() {
@@ -11,7 +14,9 @@ export class PayoutService extends BaseService {
    * Matches Go backend: GET /api/v1/payouts/:withdrawal_id
    */
   async getPayoutStatus(withdrawalId: string, options?: RequestOptions): Promise<PayoutDetailDto> {
-    return await this.get<PayoutDetailDto>(`/${withdrawalId}`, options);
+    const res = await this.get<unknown>(`/${withdrawalId}`, options);
+    const wire = parseResponse(payoutDetailWireSchema, unwrapData(res), 'GET /payouts/:id');
+    return toPayoutDetail(wire);
   }
 
   /**
@@ -19,30 +24,19 @@ export class PayoutService extends BaseService {
    * Matches Go backend: GET /api/v1/payouts/hot-wallet/balance
    */
   async getHotWalletBalance(options?: RequestOptions): Promise<HotWalletBalanceDto> {
-    const res = await this.get<any>('/hot-wallet/balance', options);
-    const data = res?.data ?? res;
-    const addr =
-      typeof data.address === 'string' && data.address.startsWith('0x')
-        ? data.address
-        : '0x0000000000000000000000000000000000000000';
-    return {
-      chainType: 'EVM',
-      address: addr,
-      balance: Number(data.balance ?? data.token_usdt ?? 0),
-      currency: data.currency || 'USDT',
-      updatedAt: data.updated_at || new Date().toISOString()
-    };
+    const res = await this.get<unknown>('/hot-wallet/balance', options);
+    const dto = parseResponse(
+      hotWalletBalanceDtoSchema,
+      unwrapData(res),
+      'GET /payouts/hot-wallet/balance'
+    );
+    return toHotWalletBalance(dto);
   }
+}
 
-  /**
-   * Admin retry for a failed payout
-   */
-  async retryPayout(
-    withdrawalId: string,
-    options?: RequestOptions
-  ): Promise<RetryPayoutResponseDto> {
-    return await this.post<RetryPayoutResponseDto>(`/${withdrawalId}/retry`, {}, options);
-  }
+function unwrapData(res: unknown): unknown {
+  if (typeof res === 'object' && res !== null && 'data' in res && res.data != null) return res.data;
+  return res;
 }
 
 export const payoutService = new PayoutService();

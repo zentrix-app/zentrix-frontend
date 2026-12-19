@@ -7,6 +7,7 @@
     "navOther": "Other",
     "nav": {
       "overview": "Overview",
+      "aiCashflow": "AI Cashflow",
       "network": "Agent network",
       "trades": "Trades & commission",
       "wallet": "Wallet & withdrawals",
@@ -24,6 +25,7 @@
     "referral": {
       "title": "Your referral code",
       "copy": "Copy",
+      "copiedShort": "Copied",
       "copyAria": "Copy code",
       "copied": "Referral code copied",
       "hintF1": "Send it to F1 agents so they join your tree.",
@@ -32,7 +34,9 @@
     "search": {
       "aria": "Search",
       "placeholder": "Search traders, tickets, wallets…",
-      "shortcut": "Ctrl K"
+      "shortcut": "Ctrl K",
+      "goTo": "Go to {name}",
+      "noResults": "No results found"
     },
     "notificationsAria": "Notifications, {count} unread",
     "logout": "Sign out",

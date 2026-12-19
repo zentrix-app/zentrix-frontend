@@ -1,7 +1,8 @@
 export const SSO_STORAGE_KEYS = {
   LOGIN_TICKET: 'zentrix_sso_ticket',
   STATE: 'zentrix_sso_state',
-  TENANT: 'zentrix_sso_tenant'
+  TENANT: 'zentrix_sso_tenant',
+  REFERRAL_CODE: 'zentrix_sso_referral_code'
 } as const;
 
 export interface SSOAuthorizeResponse {
@@ -21,12 +22,37 @@ export interface SSOCallbackResponse {
   };
 }
 
+export function saveReferralCode(code: string): void {
+  if (typeof window === 'undefined') return;
+  const cleaned = code.trim().toUpperCase();
+  if (cleaned) {
+    sessionStorage.setItem(SSO_STORAGE_KEYS.REFERRAL_CODE, cleaned);
+  }
+}
+
+export function getStoredReferralCode(): string | null {
+  if (typeof window === 'undefined') return null;
+  return sessionStorage.getItem(SSO_STORAGE_KEYS.REFERRAL_CODE) || null;
+}
+
+export function clearStoredReferralCode(): void {
+  if (typeof window === 'undefined') return;
+  sessionStorage.removeItem(SSO_STORAGE_KEYS.REFERRAL_CODE);
+}
+
 /**
  * Initiates the Broker SSO flow by requesting authorization URL and redirecting.
  */
-export async function startSSOLogin(customTenantCode?: string): Promise<void> {
+export async function startSSOLogin(
+  customTenantCode?: string,
+  referralCode?: string
+): Promise<void> {
   const tenantCode = customTenantCode || process.env.NEXT_PUBLIC_APP_TENANT || 'sim';
   const redirectUri = `${window.location.origin}/auth/sso/callback`;
+  const activeReferral = referralCode || getStoredReferralCode();
+  if (activeReferral) {
+    saveReferralCode(activeReferral);
+  }
 
   const res = await fetch('/api/auth/sso/authorize', {
     method: 'POST',
@@ -80,7 +106,7 @@ export async function verifySSOCallback(code: string, state: string): Promise<SS
     throw new Error(err?.message || 'Failed to verify broker authentication');
   }
 
-  // Clean up session storage after successful exchange
+  // Keep REFERRAL_CODE until LinkAgentForm consumes it via /api/wallet/tree/link
   sessionStorage.removeItem(SSO_STORAGE_KEYS.LOGIN_TICKET);
   sessionStorage.removeItem(SSO_STORAGE_KEYS.STATE);
   sessionStorage.removeItem(SSO_STORAGE_KEYS.TENANT);

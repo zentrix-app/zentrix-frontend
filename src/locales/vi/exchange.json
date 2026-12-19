@@ -19,7 +19,7 @@
       "searchPlaceholder": "Tìm mã giao dịch, tên người thực hiện...",
       "colTxId": "Mã GD",
       "colTrader": "Người Thực Hiện",
-      "colVolume": "Volume",
+      "colVolume": "Volume (lot)",
       "colRebate": "Rebate",
       "colTime": "Thời Gian",
       "filterDay": "Hôm nay",
@@ -30,7 +30,9 @@
       "noSearchFound": "Không tìm thấy kết quả tìm kiếm",
       "noTransactionsPeriod": "Không có giao dịch nào phát sinh",
       "noSearchFoundDesc": "Không có giao dịch nào khớp với từ khóa: \"{query}\"",
-      "noTransactionsPeriodDesc": "Chưa phát sinh giao dịch mới trong khoảng thời gian này."
+      "noTransactionsPeriodDesc": "Chưa phát sinh giao dịch mới trong khoảng thời gian này.",
+      "loadError": "Không tải được giao dịch",
+      "loadErrorDesc": "Vui lòng thử lại sau ít phút."
     },
     "affiliateTree": {
       "title": "Cây Phân Cấp Đại Lý",
@@ -59,14 +61,15 @@
       "actualProfit": "LỢI NHUẬN THỰC TẾ",
       "f1ShareConfig": "Thiết lập Tỷ lệ Chiết khấu (F1)",
       "profitShareLabel": "Lợi nhuận chia sẻ:",
-      "shareUpdatedToast": "Đã cập nhật tỷ lệ chiết khấu của {name} thành {share}%!",
+      "noDealYet": "Chưa có giao kèo",
       "descendantMembersLabel": "Số thành viên nhánh dưới:",
       "defaultF0": "Tổng Đại Lý F0",
       "defaultF1": "Đại Lý F1",
       "defaultF2": "Cá nhân F2",
       "agentF1": "Đại lý F1-{id}",
       "traderF2": "Trader F2-{id}",
-      "saveBtn": "Lưu"
+      "volumeUnit": "lot",
+      "loadError": "Không tải được số liệu. Vui lòng thử lại."
     },
     "referralCard": {
       "title": "Mã Giới Thiệu Của Bạn",

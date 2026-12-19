@@ -2,10 +2,41 @@
  * Trades Feature Constants
  * Conforms to AGENTS.md Rules 10 (Constant Extraction) & 15 (Enum Priority)
  */
+import { ViewPersona } from '@/lib/view-persona';
+import { RecipientRoleEnum, TradeScopeEnum, TradeStatusEnum } from './types';
 
 export const DEFAULT_TRADE_TICKET = '88812345';
 
 export const TRADE_CONSTANTS = {
-  DEFAULT_PAGE_SIZE: 10,
+  DEFAULT_PAGE_SIZE: 20,
+  LEDGER_PAGE_SIZE: 100,
   DEFAULT_TICKET: DEFAULT_TRADE_TICKET
 } as const;
+
+export const TRADE_QUERY_KEYS = {
+  TRADER_ID: 'traderId',
+  AGENT_ID: 'agentId',
+  ACCOUNT: 'account',
+  TYPE: 'type',
+  QUERY: 'q'
+} as const;
+
+export const TRADE_FILTER_ALL = 'ALL';
+export const SELF_MEMBER_ID = 'self';
+
+export const TRADE_TYPE_CLAWBACK = 'CLAWBACK';
+
+export const TRADES_API_BASE_PATH = '/api/wallet';
+
+// Shown when the statement has no trading account
+export const NO_ACCOUNT_PLACEHOLDER = '—';
+export const DEFAULT_TRADE_CURRENCY = 'USD';
+export const DEFAULT_TRADE_STATUS = TradeStatusEnum.SETTLED;
+
+export const SCOPE_BY_PERSONA: ReadonlyMap<ViewPersona, TradeScopeEnum> = new Map([
+  [ViewPersona.F0, TradeScopeEnum.EXCHANGE],
+  [ViewPersona.F1, TradeScopeEnum.BRANCH]
+]);
+export const FALLBACK_TRADE_SCOPE = TradeScopeEnum.OWN;
+
+export const TRADER_ROLE = RecipientRoleEnum.TRADER;

@@ -63,6 +63,7 @@
     "traders": {
       "title": "{count} trader của {name}",
       "meta": "R2 chung {rate}% · sắp theo lot",
+      "metaNoDeal": "Chưa có giao kèo R2 · sắp theo lot",
       "trader": "Trader",
       "lot": "Lot",
       "received": "Trader nhận",
@@ -81,7 +82,8 @@
       "monthLots": "Lot tháng này",
       "branchPaid": "Sàn trả nhánh",
       "agentReceives": "{name} nhận",
-      "youKeep": "Bạn giữ"
+      "youKeep": "Bạn giữ",
+      "viewTrades": "Xem giao dịch nhánh"
     },
     "selection": {
       "ariaLabel": "Chi tiết lựa chọn",
@@ -92,7 +94,8 @@
       "youKeep": "Bạn giữ 100%",
       "unlinkedDescription": "{name} chưa nhập mã F1 nào, nên bạn giữ toàn bộ hoa hồng sàn trả. Nhắc trader nhập mã để chia cho đại lý.",
       "remind": "Gửi nhắc",
-      "reminded": "Đã gửi nhắc tới {name}"
+      "reminded": "Đã gửi nhắc tới {name}",
+      "viewTrades": "Xem giao dịch"
     },
     "r1": {
       "label": "Giao kèo R1",
@@ -105,7 +108,8 @@
       "cancel": "Huỷ",
       "save": "Lưu giao kèo {rate}",
       "saveNoRate": "Lưu giao kèo",
-      "saved": "Đã lưu giao kèo R1 {rate} cho {name}"
+      "saved": "Đã lưu giao kèo R1 {rate} cho {name}",
+      "saveFailed": "Chưa lưu được giao kèo R1. Mức cũ vẫn đang áp dụng."
     },
     "history": {
       "title": "Lịch sử R1",
@@ -130,6 +134,7 @@
       "stats": {
         "ariaLabel": "Số liệu nhánh",
         "traders": "Trader",
+        "linkedThisMonth": "+{count} tháng này",
         "activeTraders": "Có lệnh",
         "monthLots": "Lot tháng này",
         "branchReceived": "Nhánh nhận",
@@ -181,28 +186,30 @@
         "viewTrades": "Xem giao dịch"
       },
       "r2": {
-        "label": "Mức chia cho trader (R2)",
+        "tabsAria": "Tuỳ chọn mức chia R2",
+        "tabDeal": "Mức chia R2",
+        "tabHistory": "Lịch sử R2",
+        "label": "Mức chia chung cả nhánh (R2)",
         "current": "đang áp dụng {rate}",
+        "none": "chưa có giao kèo",
         "previewTitle": "Mỗi {base} USD nhánh nhận",
         "traderReceives": "Trader nhận",
         "youKeep": "Bạn giữ",
-        "note": "Áp dụng cho cả {count} trader, với lệnh đóng sau lúc lưu.",
+        "note": "Áp dụng chung cho toàn bộ nhánh ({count} trader), với lệnh đóng sau lúc lưu.",
         "cancel": "Huỷ",
         "save": "Lưu mức chia {rate}",
         "saveNoRate": "Lưu mức chia",
-        "saved": "Đã lưu mức chia {rate} cho cả {count} trader"
+        "saved": "Đã lưu mức chia {rate} cho toàn bộ nhánh ({count} trader)",
+        "saveFailed": "Chưa lưu được mức chia R2. Mức cũ vẫn đang áp dụng."
       },
       "history": {
         "title": "Lịch sử R2"
       },
       "referral": {
         "title": "Mã giới thiệu",
-        "copy": "Sao chép",
+        "copyAria": "Sao chép mã giới thiệu {code}",
         "copied": "Đã sao chép mã {code}",
-        "copyFailed": "Không sao chép được, hãy thử lại",
-        "description": "Trader nhập mã này để vào nhánh của bạn.",
-        "linkedThisMonth": "Liên kết tháng này",
-        "linkedCount": "+{count}"
+        "copyFailed": "Không sao chép được, hãy thử lại"
       }
     }
   }

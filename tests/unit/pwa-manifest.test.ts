@@ -18,9 +18,9 @@ describe('PWA Manifest & Multi-tenant Synchronization', () => {
     delete process.env.NEXT_PUBLIC_APP_TENANT;
     const result = manifest();
 
-    expect(result.name).toBe('Zentrix Admin');
+    expect(result.name).toBe('Zentrix');
     expect(result.short_name).toBe('Zentrix');
-    expect(result.start_url).toBe('/dashboard/overview');
+    expect(result.start_url).toBe('/dashboard/network');
     expect(result.display).toBe('standalone');
     expect(result.background_color).toBe('#0a1117');
     expect(result.theme_color).toBe('#0a1117');

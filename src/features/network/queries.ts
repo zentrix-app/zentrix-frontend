@@ -1,39 +1,30 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  networkService,
-  type LinkReferralPayload,
-  type SetR1Payload,
-  type SetR2Payload
-} from './service';
-import type { BranchOverview, NetworkOverview } from './types';
+import { networkKeys } from '@/lib/query-keys';
+import { networkService } from './service';
+import type {
+  BranchOverview,
+  LinkReferralPayload,
+  NetworkOverview,
+  SetR1Payload,
+  SetR2Payload
+} from './types';
 
-export const networkKeys = {
-  all: ['network'] as const,
-  overview: (tenantId?: string, userId?: string) =>
-    tenantId
-      ? ([...networkKeys.all, 'overview', tenantId, userId ?? 'me'] as const)
-      : ([...networkKeys.all, 'overview'] as const),
-  branch: (tenantId?: string, userId?: string) =>
-    tenantId
-      ? ([...networkKeys.all, 'branch', tenantId, userId ?? 'me'] as const)
-      : ([...networkKeys.all, 'branch'] as const),
-  history: (tenantId?: string, parentId?: string) =>
-    tenantId
-      ? ([...networkKeys.all, 'history', tenantId, parentId ?? 'me'] as const)
-      : ([...networkKeys.all, 'history'] as const)
-};
+export { networkKeys };
 
+// Enabled only once the signed-in user's ids are known; no seed fallback
 export function useNetworkOverview(tenantId?: string, f0Id?: string) {
   return useQuery<NetworkOverview>({
     queryKey: networkKeys.overview(tenantId, f0Id),
-    queryFn: ({ signal }) => networkService.getNetworkOverview(tenantId, f0Id, { signal })
+    queryFn: ({ signal }) => networkService.getNetworkOverview(tenantId!, f0Id!, { signal }),
+    enabled: !!tenantId && !!f0Id
   });
 }
 
 export function useBranchOverview(tenantId?: string, f1Id?: string) {
   return useQuery<BranchOverview>({
     queryKey: networkKeys.branch(tenantId, f1Id),
-    queryFn: ({ signal }) => networkService.getBranchOverview(tenantId, f1Id, { signal })
+    queryFn: ({ signal }) => networkService.getBranchOverview(tenantId!, f1Id!, { signal }),
+    enabled: !!tenantId && !!f1Id
   });
 }
 

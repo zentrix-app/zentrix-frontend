@@ -23,13 +23,6 @@ export const SERVICE_CONFIGS: Record<string, ServiceConfig> = {
     apiKeyHeader: 'X-Analytics-API-Key',
     apiKey: process.env.ANALYTICS_SERVICE_API_KEY
   },
-  BROKER: {
-    name: 'Broker & Exchange Management Service',
-    baseUrl: process.env.BROKER_SERVICE_URL ?? DEFAULT_BACKEND_URL,
-    prefix: '/api/v1/brokers',
-    apiKeyHeader: 'X-Broker-API-Key',
-    apiKey: process.env.BROKER_SERVICE_API_KEY
-  },
   WALLET: {
     name: 'Wallet & Payout-Wallet Service',
     baseUrl: process.env.WALLET_SERVICE_URL ?? DEFAULT_BACKEND_URL,
@@ -44,18 +37,18 @@ export const SERVICE_CONFIGS: Record<string, ServiceConfig> = {
     apiKeyHeader: 'X-Payout-API-Key',
     apiKey: process.env.PAYOUT_SERVICE_API_KEY
   },
-  STREAM: {
-    name: 'Real-time Event Stream Service',
-    baseUrl: process.env.STREAM_SERVICE_URL ?? DEFAULT_BACKEND_URL,
-    prefix: '/api/v1/stream',
-    apiKeyHeader: 'X-Stream-API-Key',
-    apiKey: process.env.STREAM_SERVICE_API_KEY
-  },
   NOTIFICATION: {
     name: 'Notification Service',
     baseUrl: process.env.NOTIFICATION_SERVICE_URL ?? DEFAULT_BACKEND_URL,
     prefix: '/api/v1/notifications',
     apiKeyHeader: 'X-Notification-API-Key',
     apiKey: process.env.NOTIFICATION_SERVICE_API_KEY
+  },
+  AI: {
+    name: 'AI Cashflow Intelligence Service',
+    baseUrl: process.env.AI_SERVICE_URL ?? DEFAULT_BACKEND_URL,
+    prefix: '/api/v1/ai',
+    apiKeyHeader: 'X-AI-API-Key',
+    apiKey: process.env.AI_SERVICE_API_KEY
   }
 };

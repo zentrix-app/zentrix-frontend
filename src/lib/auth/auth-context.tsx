@@ -1,12 +1,18 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, { createContext, useContext } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { AuthUser, LoginRequestPayload, RegisterRequestPayload } from './types';
 import { sanitizeRedirectUrl } from './redirect';
-import { ROUTES } from '@/config/routes';
+import { getDefaultDashboardRoute, ROUTES } from '@/config/routes';
+import { getQueryClient } from '@/lib/query-client';
+import { scheduleHardNavigation } from './hard-navigate';
+import { useSessionRefresh } from './use-session-refresh';
+
+const LOGIN_HARD_NAV_DELAY_MS = 300;
+const LOGOUT_HARD_NAV_DELAY_MS = 150;
 
 export interface AuthContextType {
   user: AuthUser | null;
@@ -21,62 +27,9 @@ export interface AuthContextType {
 export const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const { user, setUser, isLoading, setIsLoading, refreshUser } = useSessionRefresh();
   const router = useRouter();
   const t = useTranslations('auth.notifications');
-
-  const refreshUser = useCallback(async () => {
-    try {
-      let res = await fetch('/api/auth/me');
-      if (res.status === 401) {
-        // Attempt token recovery via refresh token before clearing user session
-        const refreshRes = await fetch('/api/auth/refresh', { method: 'POST' }).catch(() => null);
-        if (refreshRes && refreshRes.ok) {
-          res = await fetch('/api/auth/me');
-        }
-      }
-      if (res.ok) {
-        const data = await res.json().catch(() => null);
-        if (data?.data?.user) {
-          setUser(data.data.user);
-          return;
-        }
-      }
-      setUser(null);
-    } catch {
-      setUser(null);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    refreshUser();
-
-    // Proactive background silent refresh every 10 minutes to keep session active while working
-    const interval = setInterval(
-      async () => {
-        try {
-          const refreshRes = await fetch('/api/auth/refresh', { method: 'POST' });
-          if (refreshRes.ok) {
-            const meRes = await fetch('/api/auth/me');
-            if (meRes.ok) {
-              const data = await meRes.json().catch(() => null);
-              if (data?.data?.user) {
-                setUser(data.data.user);
-              }
-            }
-          }
-        } catch {
-          // Background refresh failure handled gracefully
-        }
-      },
-      10 * 60 * 1000
-    );
-
-    return () => clearInterval(interval);
-  }, [refreshUser]);
 
   const login = async (payload: LoginRequestPayload): Promise<boolean> => {
     setIsLoading(true);
@@ -98,22 +51,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         typeof window !== 'undefined'
           ? new URLSearchParams(window.location.search).get('redirect_url')
           : null;
-      const targetUrl = sanitizeRedirectUrl(rawRedirectUrl, ROUTES.DASHBOARD.OVERVIEW);
+      const defaultRoute = getDefaultDashboardRoute(data.data?.user?.tier);
+      const targetUrl = sanitizeRedirectUrl(rawRedirectUrl, defaultRoute);
       router.push(targetUrl);
       router.refresh();
-      if (typeof window !== 'undefined') {
-        setTimeout(() => {
-          try {
-            if (typeof window.location.assign === 'function') {
-              window.location.assign(targetUrl);
-            } else {
-              window.location.href = targetUrl;
-            }
-          } catch {
-            // Ignore in non-browser testing environments
-          }
-        }, 300);
-      }
+      scheduleHardNavigation('assign', targetUrl, LOGIN_HARD_NAV_DELAY_MS);
       return true;
     } catch {
       toast.error(t('authConnError'));
@@ -139,7 +81,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       setUser(data.data.user);
       toast.success(t('registerSuccess'));
-      router.push(ROUTES.DASHBOARD.OVERVIEW);
+      router.push(getDefaultDashboardRoute(data.data?.user?.tier));
       return true;
     } catch {
       toast.error(t('serverConnError'));
@@ -156,10 +98,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Ignore logout network failure to clear client state
     } finally {
+      try {
+        getQueryClient().clear();
+      } catch {
+        // Safe fallback in test or non-browser environments
+      }
       setUser(null);
       setIsLoading(false);
       toast.success(t('logoutSuccess'));
       router.push(ROUTES.AUTH.SIGN_IN);
+      scheduleHardNavigation('replace', ROUTES.AUTH.SIGN_IN, LOGOUT_HARD_NAV_DELAY_MS);
     }
   };
 

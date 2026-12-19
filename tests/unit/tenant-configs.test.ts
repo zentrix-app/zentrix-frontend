@@ -7,7 +7,7 @@ describe('Tenant Configurations & Dynamic Resolution', () => {
     const config = resolveTenantConfig('default');
     expect(config.id).toBe('default');
     expect(isTenantConfig(config)).toBe(true);
-    expect(config.brand.name).toBe('Zentrix Admin');
+    expect(config.brand.name).toBe('Zentrix');
     expect(config.exchange.id).toBe('zentrix');
     expect(config.exchange.name).toBe('Zentrix');
     expect(isTenantConfig(DEFAULT_TENANT_CONFIG)).toBe(true);

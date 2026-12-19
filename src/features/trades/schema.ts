@@ -1,0 +1,81 @@
+import { z } from 'zod';
+import { ClawbackReason } from '@/config/constants';
+import { RecipientRoleEnum, TradeScopeEnum, TradeStatusEnum } from './types';
+
+// The backend serialises decimals as numbers or strings; mappers coerce with Number()
+const looseNumberSchema = z.union([z.number(), z.string()]).nullish();
+
+const clawbackDtoSchema = z.looseObject({
+  ratePercent: looseNumberSchema,
+  amount: looseNumberSchema,
+  reason: z.enum(ClawbackReason).nullish().catch(undefined),
+  reference: z.string(),
+  at: z.string()
+});
+
+const recipientDtoSchema = z.looseObject({
+  id: z.string(),
+  name: z.string(),
+  shortName: z.string(),
+  initials: z.string(),
+  avatarTone: z.number(),
+  level: z.string(),
+  role: z.enum(RecipientRoleEnum),
+  sharePercent: looseNumberSchema,
+  original: looseNumberSchema,
+  clawback: looseNumberSchema
+});
+
+export const tradeDtoSchema = z.looseObject({
+  scope: z.enum(TradeScopeEnum).nullish().catch(undefined),
+  ticket: z.string(),
+  symbol: z.string(),
+  volume: looseNumberSchema,
+  mt5Account: z.string().nullish(),
+  broker: z.string().nullish(),
+  brokerUrl: z.string().nullish(),
+  currency: z.string().nullish(),
+  status: z.enum(TradeStatusEnum).nullish().catch(undefined),
+  closedAt: z.string(),
+  statementAt: z.string(),
+  clawback: clawbackDtoSchema.nullish(),
+  // exchange scope
+  commission: looseNumberSchema,
+  splitRates: z.looseObject({ r1: looseNumberSchema, r2: looseNumberSchema }).nullish(),
+  recipients: z.array(recipientDtoSchema).nullish(),
+  // branch scope
+  branchAmount: looseNumberSchema,
+  traderRate: looseNumberSchema,
+  // own scope
+  rebate: looseNumberSchema,
+  rebateClawback: looseNumberSchema,
+  balanceAfterClawback: looseNumberSchema
+});
+
+export const tradeListItemDtoSchema = z.looseObject({
+  ticket: z.union([z.string(), z.number()]).transform(String),
+  symbol: z.string().nullish(),
+  lots: looseNumberSchema,
+  type: z.string().nullish(),
+  rebateUsd: looseNumberSchema,
+  status: z.string().nullish(),
+  closeTime: z.string().nullish(),
+  tradingAccountNumber: z.union([z.string(), z.number()]).transform(String).nullish(),
+  traderId: z.union([z.string(), z.number()]).transform(String).nullish(),
+  trader_id: z.union([z.string(), z.number()]).transform(String).nullish(),
+  traderName: z.string().nullish(),
+  trader_name: z.string().nullish(),
+  traderRole: z.string().nullish(),
+  trader_role: z.string().nullish(),
+  agentId: z.union([z.string(), z.number()]).transform(String).nullish(),
+  agent_id: z.union([z.string(), z.number()]).transform(String).nullish(),
+  agentName: z.string().nullish(),
+  agent_name: z.string().nullish()
+});
+
+export const tradeListDtoSchema = z.array(tradeListItemDtoSchema);
+
+export type TradeDto = z.infer<typeof tradeDtoSchema>;
+export type TradeListItemDto = z.infer<typeof tradeListItemDtoSchema>;
+export type TradeRecipientDto = z.infer<typeof recipientDtoSchema>;
+export type TradeClawbackDto = z.infer<typeof clawbackDtoSchema>;

@@ -1,50 +1,49 @@
 import type { NotificationStatus, NotificationAction } from '@/components/ui/notification-card';
 
-export enum NotificationKindEnum {
+/**
+ * String-enum members plus their raw values, so persisted/JSON data and test fixtures
+ * can use plain strings while code compares against the enum.
+ */
+export type EnumValue<E extends string> = E | `${E}`;
+
+export enum NotificationKind {
   COMMISSION = 'commission',
   CLAWBACK = 'clawback',
   WITHDRAWAL = 'withdrawal',
   NETWORK = 'network',
   SYSTEM = 'system'
 }
-export type NotificationKind =
-  | NotificationKindEnum
-  | 'commission'
-  | 'clawback'
-  | 'withdrawal'
-  | 'network'
-  | 'system';
-export const NotificationKind = NotificationKindEnum;
+export { NotificationKind as NotificationKindEnum };
 
-export enum KafkaNotificationTopicEnum {
+export enum KafkaNotificationTopic {
   BROKER_REBATE_EVENTS = 'broker.rebate-events',
   WITHDRAWALS_REQUESTED = 'withdrawals-requested',
   WITHDRAWALS_STATUS_UPDATED = 'withdrawals-status-updated',
   NOTIFICATION_EVENTS = 'notification-events'
 }
-export type KafkaNotificationTopic =
-  | KafkaNotificationTopicEnum
-  | 'broker.rebate-events'
-  | 'withdrawals-requested'
-  | 'withdrawals-status-updated'
-  | 'notification-events';
-export const KafkaNotificationTopic = KafkaNotificationTopicEnum;
+export { KafkaNotificationTopic as KafkaNotificationTopicEnum };
 
-export enum NotificationChannelEnum {
+export enum NotificationChannel {
   EMAIL = 'email',
   TELEGRAM = 'telegram',
   PUSH = 'push'
 }
-export type NotificationChannel = NotificationChannelEnum | 'email' | 'telegram' | 'push';
-export const NotificationChannel = NotificationChannelEnum;
+export { NotificationChannel as NotificationChannelEnum };
+
+/** Delivery channels exposed in the preferences card (UI-only until the API exists). */
+export enum PreferenceChannel {
+  WEB = 'web',
+  EMAIL = 'email',
+  TELEGRAM = 'telegram'
+}
 
 export type KafkaNotificationPayload = {
-  topic: KafkaNotificationTopic;
+  topic: EnumValue<KafkaNotificationTopic>;
   eventId: string;
   recipientId: string;
   title: string;
   message: string;
-  channel?: NotificationChannel;
+  channel?: EnumValue<NotificationChannel>;
   metadata?: Record<string, unknown>;
   timestamp?: string;
 };
@@ -55,7 +54,7 @@ export interface InAppNotification {
   body: string;
   status: NotificationStatus;
   createdAt: string;
-  kind?: NotificationKind;
+  kind?: EnumValue<NotificationKind>;
   href?: string;
   actions?: NotificationAction[];
 }

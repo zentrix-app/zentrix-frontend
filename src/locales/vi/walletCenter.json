@@ -13,8 +13,7 @@
     "balance": {
       "ariaLabel": "Số dư",
       "available": "Số dư khả dụng",
-      "unit": "USD",
-      "rules": "Rút tối thiểu {min} USDT · phí mạng cố định {fee}",
+      "unit": "USDT",
       "processing": "Đang xử lý",
       "withdrawn": "Đã rút"
     },
@@ -30,7 +29,10 @@
         "completed": "Hoàn tất"
       },
       "blocks": "{done}/{required} block",
-      "completedHint": "tiền vào ví của bạn"
+      "completedHint": "tiền vào ví của bạn",
+      "statusReview": "Đang kiểm tra",
+      "reviewHint": "Admin đang kiểm tra trước khi hoàn tất",
+      "blocksRequired": "Cần {required} block xác nhận"
     },
     "form": {
       "ariaLabel": "Rút USDT",
@@ -39,31 +41,35 @@
       "amount": "Số tiền",
       "unit": "USDT",
       "max": "Tối đa",
-      "payoutWallet": "Ví nhận",
-      "network": "BNB Smart Chain · BEP-20",
+      "payoutWallet": "Ví nhận (BEP-20)",
       "change": "Đổi",
-      "summaryAmount": "Số tiền rút",
       "summaryFee": "Phí mạng",
       "summaryReceive": "Bạn nhận",
-      "summaryReceiveValue": "{amount} USDT",
+      "summaryValue": "{amount} USDT",
       "summaryAfter": "Khả dụng sau khi rút",
       "submit": "Rút {amount} USDT",
-      "note": "Thường xong trong 1–3 phút. Nếu chain báo lỗi, tiền tự về lại Khả dụng.",
+      "submitEmpty": "Rút USDT",
+      "note": "Xử lý 1–3 phút · lỗi chain tự hoàn tiền.",
       "errorEmpty": "Nhập số tiền muốn rút",
       "errorMin": "Tối thiểu {min} USDT",
       "errorMax": "Vượt quá số dư khả dụng ({available} USDT)",
       "toastSuccess": "Đã tạo lệnh rút {amount} USDT",
       "toastDescription": "Bạn sẽ nhận {receive} USDT về ví {wallet}.",
-      "noWallet": "Chưa có ví nhận",
+      "noWallet": "Chưa có ví BEP-20",
       "addWallet": "Thêm ví",
       "submitLocked": "Chưa rút được",
       "lock": {
-        "negative": "Số dư đang âm ({balance} USDT). Hoàn phí mới sẽ bù phần âm trước.",
-        "noWallet": "Thêm và xác thực ví BEP-20 để rút tiền.",
+        "loadFailed": "Không tải được dữ liệu ví. Vui lòng thử lại.",
+        "negative": "Số dư đang âm — hoàn phí mới sẽ bù trước.",
+        "noWallet": "Cần thêm và xác thực ví BEP-20 để rút tiền.",
+        "unverified": "Ví đang chờ xác thực OTP qua email.",
         "unlinked": "Chưa liên kết đại lý và chưa có ví nhận.",
-        "settingsLink": "Mở Cài đặt",
         "linkAgent": "Nhập mã đại lý"
-      }
+      },
+      "errorLimit": "Vượt hạn mức {max} USDT cho mỗi lệnh rút",
+      "errorPrecision": "Chỉ nhập tối đa {decimals} chữ số thập phân",
+      "limitHint": "Tối thiểu {min} – tối đa {max} USDT mỗi lệnh",
+      "minHint": "Rút tối thiểu {min} USDT"
     },
     "history": {
       "ariaLabel": "Lịch sử rút tiền",
@@ -83,23 +89,40 @@
         "tx": "Giao dịch"
       },
       "status": {
-        "confirming": "Đang xác nhận · {done}/{required}",
+        "confirming": "Đang xác nhận",
+        "underReview": "Đang kiểm tra",
         "success": "Thành công",
         "failedRefunded": "Thất bại · đã hoàn",
         "failedBeforeSend": "Lỗi trước khi gửi · đã hoàn"
       },
       "viewTx": "Xem giao dịch {hash} trên BscScan",
-      "empty": "Không có lệnh rút nào"
+      "empty": "Không có lệnh rút nào",
+      "refundReason": {
+        "dailyLimit": "Đã chạm hạn mức chi trả trong ngày, tiền đã hoàn. Vui lòng thử lại sau 00:00 UTC."
+      }
     },
     "negative": {
-      "title": "Số dư khả dụng đang âm {balance} USD",
-      "body": "<link>Lệnh #{ticket}</link> bị sàn thu hồi {amount} USD (<mono>{reference}</mono>). Hoàn phí mới sẽ bù {deficit} USD trước, sau đó mới rút được.",
-      "bodyGeneric": "Một khoản sàn thu hồi đã trừ vào số dư. Hoàn phí mới sẽ bù {deficit} USD trước, sau đó mới rút được.",
+      "title": "Số dư khả dụng đang âm {balance} USDT",
+      "body": "<link>Lệnh #{ticket}</link> bị sàn thu hồi {amount} USDT (<mono>{reference}</mono>). Hoàn phí mới sẽ bù {deficit} USDT trước, sau đó mới rút được.",
+      "bodyGeneric": "Một khoản sàn thu hồi đã trừ vào số dư. Hoàn phí mới sẽ bù {deficit} USDT trước, sau đó mới rút được.",
       "pendingSafe": "Lệnh rút đang chạy (nếu có) không bị ảnh hưởng."
     },
-    "idle": {
-      "title": "Không có lệnh rút nào đang chạy",
-      "description": "Khi bạn tạo lệnh rút, tiến trình xác nhận trên BNB Chain sẽ hiện ở đây."
+    "loadError": {
+      "title": "Không tải được dữ liệu",
+      "description": "Tài khoản của bạn không thay đổi. Kiểm tra kết nối rồi thử lại.",
+      "retry": "Thử lại"
+    },
+    "autoWithdraw": {
+      "ariaLabel": "Bật hoặc tắt tự động rút về ví",
+      "title": "Tự động rút về ví",
+      "description": "Khi số dư ≥ {threshold} USDT, tự động rút hết về ví BEP-20.",
+      "active": "Đang bật",
+      "comingSoon": "Sắp ra mắt",
+      "requiresWallet": "Cần thêm và xác thực ví BEP-20 trước khi bật.",
+      "retry": "Thử tải lại",
+      "toastEnabled": "Đã bật tự động rút khi số dư ≥ {threshold} USDT",
+      "toastDisabled": "Đã tắt tự động rút về ví",
+      "toastError": "Không cập nhật được cài đặt tự động rút"
     }
   }
 }

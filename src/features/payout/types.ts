@@ -1,16 +1,27 @@
-export enum PayoutStatusEnum {
+import type { z } from 'zod';
+import type { hotWalletBalanceDtoSchema, payoutDetailWireSchema } from './schema';
+
+export enum PayoutStatus {
+  PENDING = 'PENDING',
+  SIGNING = 'SIGNING',
   REQUESTED = 'REQUESTED',
   BROADCAST = 'BROADCAST',
   CONFIRMED = 'CONFIRMED',
-  FAILED = 'FAILED'
+  FAILED = 'FAILED',
+  NEEDS_REVIEW = 'NEEDS_REVIEW'
 }
-export type PayoutStatus = PayoutStatusEnum | 'REQUESTED' | 'BROADCAST' | 'CONFIRMED' | 'FAILED';
-export const PayoutStatus = PayoutStatusEnum;
+
+export enum PayoutChainType {
+  EVM = 'EVM'
+}
+
+export type PayoutDetailWire = z.output<typeof payoutDetailWireSchema>;
+export type HotWalletBalanceRaw = z.output<typeof hotWalletBalanceDtoSchema>;
 
 export interface PayoutDetailDto {
   withdrawalId: string;
-  tenantId: string;
-  tenantUserId: string;
+  tenantId?: string;
+  tenantUserId?: string;
   toAddress: string;
   receiveAmount: number;
   currency: string;
@@ -18,20 +29,18 @@ export interface PayoutDetailDto {
   status: PayoutStatus;
   broadcastAt?: string;
   confirmedAt?: string;
+  confirmedBlock?: number;
   errorReason?: string;
-  updatedAt: string;
+  updatedAt?: string;
 }
 
 export interface HotWalletBalanceDto {
-  chainType: 'EVM';
+  chainType: PayoutChainType;
+  network?: string;
   address: string;
   balance: number;
+  nativeGasBnb?: number;
+  trackedCount?: number;
   currency: string;
   updatedAt: string;
-}
-
-export interface RetryPayoutResponseDto {
-  message: string;
-  status: PayoutStatus;
-  withdrawalId: string;
 }

@@ -7,7 +7,8 @@ import { ZButton } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
 
 interface BranchInviteButtonProps {
-  code: string;
+  // Null while the real referral code is unknown; the action is disabled then
+  code: string | null;
 }
 
 // Copies the sign-up link carrying the F1 referral code
@@ -15,6 +16,7 @@ export function BranchInviteButton({ code }: BranchInviteButtonProps) {
   const t = useTranslations('network.branch.actions');
 
   async function handleInvite(): Promise<void> {
+    if (!code) return;
     const link = `${window.location.origin}${ROUTES.AUTH.SIGN_UP}?ref=${encodeURIComponent(code)}`;
     try {
       await navigator.clipboard.writeText(link);
@@ -25,7 +27,7 @@ export function BranchInviteButton({ code }: BranchInviteButtonProps) {
   }
 
   return (
-    <ZButton variant='primary' onClick={handleInvite}>
+    <ZButton variant='primary' onClick={handleInvite} disabled={!code}>
       <Icons.zUserPlus size={16} />
       {t('invite')}
     </ZButton>

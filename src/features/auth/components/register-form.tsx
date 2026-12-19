@@ -2,56 +2,61 @@
 
 import React, { useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
-import { useAppAuth } from '@/lib/auth';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Icons } from '@/components/icons';
-import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { ROUTES } from '@/config/routes';
-import { useAppForm } from '@/components/ui/tanstack-form';
-import { registerSchema } from '../schema';
+import { useAppAuth } from '@/lib/auth';
+import { useTenant } from '@/hooks/use-current-tenant';
+import { useAuthRedirect, useReferralCapture } from '../hooks';
+import { startSSOLogin } from '../services/sso.service';
+import { toast } from 'sonner';
 
 export function RegisterForm() {
   const t = useTranslations('auth.register');
-  const { register } = useAppAuth();
-  const searchParams = useSearchParams();
-
-  const initialRef = searchParams?.get('ref') || searchParams?.get('referral') || '';
-  const [loading, setLoading] = useState(false);
-  const [hasRefFromUrl, setHasRefFromUrl] = useState(Boolean(initialRef));
-
-  const form = useAppForm({
-    defaultValues: {
-      name: '',
-      email: '',
-      password: '',
-      referralCode: initialRef ? initialRef.toUpperCase() : ''
-    },
-    onSubmit: async ({ value }) => {
-      if (!value.name || !value.email || !value.password) return;
-      setLoading(true);
-      try {
-        await register({
-          name: value.name,
-          email: value.email,
-          password: value.password,
-          referralCode: value.referralCode.trim() || undefined
-        });
-      } finally {
-        setLoading(false);
-      }
-    }
-  });
+  const tenant = useTenant();
+  const { isAuthenticated } = useAppAuth();
+  const { redirectToTarget } = useAuthRedirect();
+  const referralCode = useReferralCapture();
+  const [isSSOLoading, setIsSSOLoading] = useState(false);
 
   useEffect(() => {
-    const ref = searchParams?.get('ref') || searchParams?.get('referral');
-    if (ref) {
-      form.setFieldValue('referralCode', ref.toUpperCase());
-      setHasRefFromUrl(true);
+    if (isAuthenticated) {
+      redirectToTarget();
     }
-  }, [searchParams, form]);
+  }, [isAuthenticated, redirectToTarget]);
+
+  const handleSSO = async () => {
+    if (isSSOLoading) return;
+    setIsSSOLoading(true);
+    try {
+      await startSSOLogin(undefined, referralCode ?? undefined);
+    } catch (err) {
+      setIsSSOLoading(false);
+      const msg = err instanceof Error ? err.message : t('ssoFailed');
+      toast.error(msg);
+    }
+  };
+
+  const brandName = tenant?.brand?.name || 'Broker';
+
+  const benefits = [
+    {
+      icon: Icons.zTrades,
+      title: t('benefit1Title'),
+      desc: t('benefit1Desc')
+    },
+    {
+      icon: Icons.zNetwork,
+      title: t('benefit2Title'),
+      desc: t('benefit2Desc')
+    },
+    {
+      icon: Icons.zWallet,
+      title: t('benefit3Title'),
+      desc: t('benefit3Desc')
+    }
+  ];
 
   return (
     <div className='grid gap-6 w-full max-w-sm'>
@@ -60,141 +65,58 @@ export function RegisterForm() {
         <p className='text-sm text-muted-foreground'>{t('subtitle')}</p>
       </div>
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          form.handleSubmit();
-        }}
-        className='space-y-4'
-      >
-        <form.AppField
-          name='name'
-          validators={{
-            onChange: ({ value }) => {
-              const res = registerSchema.shape.name.safeParse(value);
-              return res.success ? undefined : res.error.issues[0]?.message;
-            }
-          }}
+      {referralCode && (
+        <div
+          data-slot='referral-badge'
+          className='flex items-center gap-2 rounded-lg border border-z-primary/30 bg-z-primary/10 px-3.5 py-2.5 text-xs font-medium text-z-primary-text'
         >
-          {(field) => (
-            <div className='space-y-2'>
-              <Label htmlFor='name'>{t('nameLabel')}</Label>
-              <Input
-                id='name'
-                type='text'
-                placeholder={t('namePlaceholder')}
-                required
-                disabled={loading}
-                value={field.state.value}
-                onChange={(e) => field.handleChange(e.target.value)}
-                onBlur={field.handleBlur}
-              />
-              {field.state.meta.errors?.[0] && (
-                <p className='text-xs text-destructive mt-1.5'>{field.state.meta.errors[0]}</p>
-              )}
-            </div>
-          )}
-        </form.AppField>
+          <Icons.sparkles className='size-4 shrink-0 text-z-primary' />
+          <span>{t('referredBy', { code: referralCode })}</span>
+        </div>
+      )}
 
-        <form.AppField
-          name='email'
-          validators={{
-            onChange: ({ value }) => {
-              const res = registerSchema.shape.email.safeParse(value);
-              return res.success ? undefined : res.error.issues[0]?.message;
-            }
-          }}
-        >
-          {(field) => (
-            <div className='space-y-2'>
-              <Label htmlFor='email'>{t('emailLabel')}</Label>
-              <Input
-                id='email'
-                type='email'
-                placeholder={t('emailPlaceholder')}
-                required
-                disabled={loading}
-                value={field.state.value}
-                onChange={(e) => field.handleChange(e.target.value)}
-                onBlur={field.handleBlur}
-              />
-              {field.state.meta.errors?.[0] && (
-                <p className='text-xs text-destructive mt-1.5'>{field.state.meta.errors[0]}</p>
-              )}
-            </div>
-          )}
-        </form.AppField>
-
-        <form.AppField
-          name='password'
-          validators={{
-            onChange: ({ value }) => {
-              const res = registerSchema.shape.password.safeParse(value);
-              return res.success ? undefined : res.error.issues[0]?.message;
-            }
-          }}
-        >
-          {(field) => (
-            <div className='space-y-2'>
-              <Label htmlFor='password'>{t('passwordLabel')}</Label>
-              <Input
-                id='password'
-                type='password'
-                placeholder={t('passwordPlaceholder')}
-                required
-                disabled={loading}
-                value={field.state.value}
-                onChange={(e) => field.handleChange(e.target.value)}
-                onBlur={field.handleBlur}
-              />
-              {field.state.meta.errors?.[0] && (
-                <p className='text-xs text-destructive mt-1.5'>{field.state.meta.errors[0]}</p>
-              )}
-            </div>
-          )}
-        </form.AppField>
-
-        <form.AppField name='referralCode'>
-          {(field) => (
-            <div className='space-y-2'>
-              <div className='flex items-center justify-between'>
-                <Label htmlFor='referralCode'>{t('referralLabel')}</Label>
-                {hasRefFromUrl && (
-                  <span className='text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded font-mono font-medium'>
-                    {t('autoFilledRef')}
-                  </span>
-                )}
+      <div className='space-y-3 rounded-lg border border-border bg-card/50 p-4'>
+        {benefits.map((item, idx) => {
+          const Icon = item.icon;
+          return (
+            <div key={idx} className='flex items-start gap-3'>
+              <div className='rounded-md bg-z-surface2 p-1.5 text-z-primary shrink-0 mt-0.5 border border-z-line2'>
+                <Icon className='size-4' />
               </div>
-              <Input
-                id='referralCode'
-                type='text'
-                placeholder={t('referralPlaceholder')}
-                disabled={loading || hasRefFromUrl}
-                value={field.state.value}
-                onChange={(e) => field.handleChange(e.target.value.toUpperCase())}
-                onBlur={field.handleBlur}
-                className='font-mono uppercase'
-              />
+              <div className='space-y-0.5'>
+                <p className='text-xs font-semibold text-foreground'>{item.title}</p>
+                <p className='text-[11px] text-muted-foreground leading-normal'>{item.desc}</p>
+              </div>
             </div>
-          )}
-        </form.AppField>
+          );
+        })}
+      </div>
 
-        <form.Subscribe selector={(state) => [state.isSubmitting] as const}>
-          {([isSubmitting]) => (
-            <Button type='submit' className='w-full' disabled={loading || isSubmitting}>
-              {(loading || isSubmitting) && <Icons.spinner className='mr-2 h-4 w-4 animate-spin' />}
-              {loading || isSubmitting ? t('submitting') : t('submit')}
-            </Button>
+      <div className='space-y-2'>
+        <Button
+          type='button'
+          variant='default'
+          size='lg'
+          className='w-full font-semibold shadow-sm text-sm'
+          disabled={isSSOLoading}
+          onClick={handleSSO}
+        >
+          {isSSOLoading ? (
+            <Icons.spinner className='mr-2 size-4 animate-spin' />
+          ) : (
+            <Icons.zShieldCheck className='mr-2 size-4' />
           )}
-        </form.Subscribe>
-      </form>
+          {isSSOLoading
+            ? t('ssoRedirecting', { brand: brandName })
+            : t('ssoSubmit', { brand: brandName })}
+        </Button>
+      </div>
 
-      <div className='text-center text-sm text-muted-foreground'>
+      <div className='text-center text-sm text-muted-foreground pt-2 border-t border-border'>
         {t('hasAccount')}{' '}
         <Link
           href={ROUTES.AUTH.SIGN_IN}
-          className='underline underline-offset-4 hover:text-primary font-medium'
+          className='underline underline-offset-4 hover:text-primary font-medium text-foreground'
         >
           {t('loginNow')}
         </Link>

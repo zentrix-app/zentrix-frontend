@@ -1,157 +1,145 @@
 'use client';
 
 import * as React from 'react';
+import dynamic from 'next/dynamic';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
+import { toast } from 'sonner';
 
 import PageContainer from '@/components/layout/page-container';
-import { ZGrid } from '@/components/zentrix/primitives';
-import { SHELL_PERSONAS } from '@/components/layout/portal-shell-mock';
-import { ACTIVE_TENANT } from '@/config/tenant';
+import { ZCard, ZCardBody, ZGrid } from '@/components/zentrix/primitives';
 import { useAppUser } from '@/lib/auth';
-import type { ViewPersona } from '@/lib/view-persona';
+import { ViewPersona } from '@/lib/view-persona';
+import { maskEmail } from '@/features/settings-center/format';
+import { PayoutStatus } from '@/features/payout/types';
+import { usePayoutStatus } from '@/features/payout/queries';
 
-import type {
-  PayoutWallet,
-  RunningWithdrawal as RunningWithdrawalData,
-  WalletBalances,
-  WithdrawLock,
-  WithdrawalRecord,
-  WithdrawalStatus
-} from '../types';
-import { formatWithdrawalCode } from '../format';
-import { WITHDRAW_CONFIG } from '../constants';
-import { usePayoutWallets, useWalletBalances, useWithdrawalsHistory } from '../queries';
+import { UNKNOWN_VALUE, WITHDRAW_CONFIG, WITHDRAW_MESSAGES } from '../constants';
+import {
+  computeWithdrawLock,
+  findRunningWithdrawal,
+  mergePayoutStatus,
+  toPayoutWallet,
+  toRunningWithdrawal,
+  toWalletBalances,
+  toWithdrawalHistory
+} from '../mappers';
+import { usePayoutWallets, useWalletBalances, useWithdrawalsHistory, walletKeys } from '../queries';
 import { BalanceCard } from './balance-card';
-import { StatementButton } from './statement-button';
-import { WithdrawalHistory } from './withdrawal-history';
+import { NegativeBalanceAlert } from './negative-balance-alert';
+import { RunningWithdrawal } from './running-withdrawal';
+import { WalletLoadError } from './wallet-load-error';
 import { WithdrawForm } from './withdraw-form';
+import { WithdrawalHistory } from './withdrawal-history';
+
+const ChangeWalletDialog = dynamic(
+  () =>
+    import('@/features/settings-center/components/change-wallet-dialog').then(
+      (mod) => mod.ChangeWalletDialog
+    ),
+  { ssr: false }
+);
 
 interface WalletViewProps {
   persona: ViewPersona;
 }
 
+const TERMINAL_PAYOUT_STATUSES: ReadonlySet<PayoutStatus> = new Set([
+  PayoutStatus.CONFIRMED,
+  PayoutStatus.FAILED
+]);
+
 export function WalletView({ persona }: WalletViewProps) {
   const t = useTranslations('walletCenter.page');
   const { user } = useAppUser();
-  const personaMeta = SHELL_PERSONAS[persona];
 
-  const tenantId = user?.tenantId || personaMeta?.tenantId || ACTIVE_TENANT.id;
-  const tenantUserId =
-    user?.tenantUserId || personaMeta?.tenantUserId || '10000000-0000-0000-0000-000000000001';
+  // Signed-in user's own ids; queries stay disabled until both are known
+  const tenantId = user?.tenantId;
+  const tenantUserId = user?.tenantUserId;
 
-  const { data: balanceData } = useWalletBalances(tenantId, tenantUserId);
-  const { data: payoutWallets } = usePayoutWallets(tenantId, tenantUserId);
-  const { data: withdrawalHistory } = useWithdrawalsHistory(tenantId, tenantUserId);
+  const balanceQuery = useWalletBalances(tenantId, tenantUserId);
+  const walletsQuery = usePayoutWallets(tenantId, tenantUserId);
+  const historyQuery = useWithdrawalsHistory(tenantId, tenantUserId);
 
-  const balances: WalletBalances = {
-    available: balanceData?.availableBalance ?? 0,
-    processing: balanceData?.pendingBalance ?? 0,
-    withdrawn: balanceData?.totalWithdrawn ?? 0
-  };
+  const activeWithdrawal = findRunningWithdrawal(historyQuery.data);
+  const payoutQuery = usePayoutStatus(activeWithdrawal?.id ?? '', Boolean(activeWithdrawal?.id));
+  const mergedHistory = mergePayoutStatus(historyQuery.data, payoutQuery.data);
 
-  const defaultWallet = payoutWallets?.find((w) => w.isDefault) || payoutWallets?.[0];
-  const payoutWallet: PayoutWallet | null = defaultWallet
-    ? {
-        id: defaultWallet.id,
-        address: defaultWallet.address,
-        verified: defaultWallet.verified ?? true
-      }
-    : null;
+  const queryClient = useQueryClient();
+  const payoutStatus = payoutQuery.data?.status;
+  React.useEffect(() => {
+    if (payoutStatus && TERMINAL_PAYOUT_STATUSES.has(payoutStatus)) {
+      void queryClient.invalidateQueries({ queryKey: walletKeys.all });
+    }
+  }, [payoutStatus, queryClient]);
 
-  const history: WithdrawalRecord[] = (withdrawalHistory || []).map((w, index) => {
-    let status: WithdrawalStatus = 'success';
-    if (w.status === 'CONFIRMED') status = 'success';
-    else if (w.status === 'FAILED') status = 'failedRefunded';
-    else status = 'confirming';
+  const balances = toWalletBalances(balanceQuery.data);
+  const payoutWallet = toPayoutWallet(walletsQuery.data);
+  const history = toWithdrawalHistory(mergedHistory);
+  const running = toRunningWithdrawal(mergedHistory);
 
-    const id = w.id || `wd-${index}`;
-    return {
-      id,
-      code: formatWithdrawalCode(id),
-      createdAt: new Intl.DateTimeFormat('vi-VN', {
-        dateStyle: 'short',
-        timeStyle: 'short'
-      }).format(new Date(w.createdAt)),
-      amount: w.amount,
-      received: w.netAmount,
-      status,
-      txHash: w.txHash ?? null
-    };
+  const lock = computeWithdrawLock({
+    loadFailed: balanceQuery.isError || walletsQuery.isError,
+    available: balances.available,
+    payoutWallet,
+    wallets: walletsQuery.data,
+    agentLinked: persona !== ViewPersona.F2_UNLINKED
   });
 
-  const pendingItem = (withdrawalHistory || []).find(
-    (w) =>
-      w.status === 'REQUESTED' ||
-      w.status === 'BROADCAST' ||
-      (w.status as string) === 'PENDING' ||
-      (w.status as string) === 'NEEDS_REVIEW'
-  );
-
-  const running: RunningWithdrawalData | null = pendingItem
-    ? {
-        code: formatWithdrawalCode(pendingItem.id),
-        amount: pendingItem.amount,
-        received: pendingItem.netAmount,
-        confirmations: {
-          done: pendingItem.status === 'BROADCAST' ? 6 : 1,
-          required: 15
-        },
-        steps: [
-          {
-            key: 'created',
-            state: 'done',
-            time: new Intl.DateTimeFormat('vi-VN', { timeStyle: 'short' }).format(
-              new Date(pendingItem.createdAt)
-            )
-          },
-          {
-            key: 'broadcast',
-            state: pendingItem.status === 'BROADCAST' ? 'done' : 'active',
-            txHash: pendingItem.txHash
-          },
-          {
-            key: 'confirming',
-            state: pendingItem.status === 'BROADCAST' ? 'active' : 'pending'
-          },
-          {
-            key: 'completed',
-            state: 'pending'
-          }
-        ]
-      }
-    : null;
-
-  const isAgentLinked = persona !== 'f2-unlinked';
-  function computeWithdrawLock(): WithdrawLock | null {
-    if (balances.available < 0) return 'negative';
-    if (running !== null) return null; // already handled by running status
-    if (!payoutWallet) return isAgentLinked ? 'noWallet' : 'unlinked';
-    return null;
-  }
+  const maskedEmail = user?.email ? maskEmail(user.email) : UNKNOWN_VALUE;
+  const [walletDialogOpen, setWalletDialogOpen] = React.useState(false);
 
   return (
-    <PageContainer
-      pageEyebrow={t('eyebrow')}
-      pageTitle={t('title')}
-      pageHeaderAction={<StatementButton />}
-    >
+    <PageContainer pageEyebrow={t('eyebrow')}>
       <ZGrid>
-        <BalanceCard
-          balances={balances}
-          config={WITHDRAW_CONFIG}
-          running={running}
-          lastClawback={null}
-        />
+        {balanceQuery.isError ? (
+          <WalletLoadError span={7} onRetry={() => balanceQuery.refetch()} />
+        ) : (
+          <BalanceCard
+            balances={balances}
+            payoutWallet={payoutWallet}
+            tenantId={tenantId}
+            tenantUserId={tenantUserId}
+            onChangeWalletClick={() => setWalletDialogOpen(true)}
+            span={7}
+          />
+        )}
         <WithdrawForm
           available={balances.available}
           config={WITHDRAW_CONFIG}
           payoutWallet={payoutWallet}
+          maskedEmail={maskedEmail}
           tenantId={tenantId}
           tenantUserId={tenantUserId}
-          lock={computeWithdrawLock()}
+          lock={lock}
+          onOpenWalletDialog={() => setWalletDialogOpen(true)}
+          span={5}
         />
-        <WithdrawalHistory rows={history} />
+        {balances.available < 0 && (
+          <div className='col-span-12'>
+            <NegativeBalanceAlert balance={balances.available} clawback={null} />
+          </div>
+        )}
+        {running && (
+          <ZCard span={12}>
+            <ZCardBody className='p-5'>
+              <RunningWithdrawal withdrawal={running} />
+            </ZCardBody>
+          </ZCard>
+        )}
+        {historyQuery.isError ? (
+          <WalletLoadError span={12} onRetry={() => historyQuery.refetch()} />
+        ) : (
+          <WithdrawalHistory rows={history} span={12} />
+        )}
       </ZGrid>
+      <ChangeWalletDialog
+        open={walletDialogOpen}
+        onOpenChange={setWalletDialogOpen}
+        currentAddress={payoutWallet?.address ?? null}
+        maskedEmail={maskedEmail}
+        onVerified={() => toast.success(WITHDRAW_MESSAGES.WALLET_UPDATED)}
+      />
     </PageContainer>
   );
 }
