@@ -62,7 +62,7 @@ export const navGroups: NavGroup[] = [
       {
         title: 'AI Cashflow',
         titleKey: 'nav.aiCashflow',
-        url: ROUTES.DASHBOARD.OVERVIEW,
+        url: ROUTES.DASHBOARD.AI_CASHFLOW,
         icon: 'zAiAgent'
       }
     ]

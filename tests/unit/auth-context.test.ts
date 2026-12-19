@@ -159,7 +159,7 @@ describe('Auth Context & Hooks', () => {
       expect(toasts.some((t) => t.type === 'success' && t.message.includes('thành công'))).toBe(
         true
       );
-      expect(pushedRoutes).toContain('/dashboard/network');
+      expect(pushedRoutes).toContain('/dashboard/trades');
     });
 
     it('login: redirects to valid internal redirect_url when provided in query param', async () => {
@@ -230,7 +230,7 @@ describe('Auth Context & Hooks', () => {
         });
 
         expect(success).toBe(true);
-        expect(pushedRoutes).toContain('/dashboard/network');
+        expect(pushedRoutes).toContain('/dashboard/trades');
         expect(pushedRoutes).not.toContain('//evil.com/phish');
       } finally {
         globalThis.window = originalWindow;
@@ -259,7 +259,7 @@ describe('Auth Context & Hooks', () => {
       expect(toasts.some((t) => t.type === 'error' && t.message === 'Sai mật khẩu tài khoản')).toBe(
         true
       );
-      expect(pushedRoutes).not.toContain('/dashboard/network');
+      expect(pushedRoutes).not.toContain('/dashboard/trades');
     });
 
     it('login: handles network exception gracefully and returns false', async () => {
