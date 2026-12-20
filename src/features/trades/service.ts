@@ -1,11 +1,13 @@
 import { ApiError, BaseService, type RequestOptions } from '@/lib/services/base.service';
 import { parseResponse } from '@/lib/services/parse';
+import type { PaginationMeta } from '@/lib/services/service-types';
 import { ViewPersona } from '@/lib/view-persona';
 import { TRADE_CONSTANTS, TRADES_API_BASE_PATH } from './constants';
 import { mapTradeDto, mapTradeListItem } from './mappers';
 import { tradeDtoSchema, tradeListDtoSchema } from './schema';
 import {
   TradeFetchStatus,
+  TradeTypeFilterEnum,
   type TradeFetchResult,
   type TradeListQueryFilters,
   type TradesListFetchResult,
@@ -70,8 +72,13 @@ export class TradesService extends BaseService {
         ? `/trades/${encodeURIComponent(viewer.tenantId)}/${encodeURIComponent(viewer.tenantUserId)}`
         : '/trades';
 
+    const pageSize = filters?.pageSize ?? limit;
     const params: Record<string, string | number | boolean | undefined> = {
-      limit,
+      ...(filters?.page !== undefined
+        ? { page: filters.page, page_size: pageSize }
+        : { limit: pageSize }),
+      ...(filters?.type && filters.type !== TradeTypeFilterEnum.ALL ? { type: filters.type } : {}),
+      ...(filters?.query?.trim() ? { search: filters.query.trim() } : {}),
       ...(filters?.traderId ? { traderId: filters.traderId } : {}),
       ...(filters?.agentId ? { agentId: filters.agentId } : {}),
       ...(filters?.account ? { account: filters.account } : {})
@@ -80,8 +87,16 @@ export class TradesService extends BaseService {
     try {
       const data = await this.get<unknown>(path, params, options);
       if (!data) return { status: TradeFetchStatus.OK, trades: [] };
+      const pagination =
+        typeof data === 'object' && data !== null && 'pagination' in data
+          ? (data as { pagination?: PaginationMeta }).pagination
+          : undefined;
       const items = parseResponse(tradeListDtoSchema, data, 'trades list');
-      return { status: TradeFetchStatus.OK, trades: items.map(mapTradeListItem) };
+      return {
+        status: TradeFetchStatus.OK,
+        trades: items.map(mapTradeListItem),
+        ...(pagination ? { pagination } : {})
+      };
     } catch (err) {
       const statusCode = err instanceof ApiError ? err.statusCode : undefined;
       if (statusCode === HTTP_UNAUTHORIZED) return { status: TradeFetchStatus.UNAUTHORIZED };

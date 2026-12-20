@@ -61,5 +61,10 @@
     "installed": "Cài đặt ứng dụng thành công!",
     "installTitle": "Cài đặt {brand} về máy",
     "installApp": "Cài đặt App"
+  },
+  "pagination": {
+    "summary": "Trang {page} / {totalPages} · {totalItems} mục",
+    "previous": "Trước",
+    "next": "Sau"
   }
 }

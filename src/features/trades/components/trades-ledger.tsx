@@ -4,6 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
+import { ZPagination } from '@/components/zentrix/pagination';
 import {
   ZButton,
   ZCardHeader,
@@ -16,9 +17,10 @@ import {
 import { ROUTES } from '@/config/routes';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import { DEFAULT_TRADE_CURRENCY, TRADE_TYPE_CLAWBACK } from '../constants';
+import { DEFAULT_TRADE_CURRENCY, TRADE_QUERY_KEYS, TRADE_TYPE_CLAWBACK } from '../constants';
 import { formatTradeDateTime } from '../format';
 import { buildTradesFilterSearchParams, filterTrades, summarizeFilteredTrades } from '../ledger';
+import type { PaginationMeta } from '@/lib/services/service-types';
 import {
   TradeMemberTierEnum,
   TradeTypeFilterEnum,
@@ -41,6 +43,7 @@ interface TradesLedgerProps {
   members?: TradeMemberOption[];
   initialFilters?: Partial<LedgerFiltersState>;
   showTraderColumn?: boolean;
+  pagination?: PaginationMeta;
 }
 
 function syncBrowserUrl(next: LedgerFiltersState): void {
@@ -54,7 +57,8 @@ export function TradesLedger({
   trades,
   members = [],
   initialFilters,
-  showTraderColumn = false
+  showTraderColumn = false,
+  pagination
 }: TradesLedgerProps) {
   const t = useTranslations('trade.list');
 
@@ -274,6 +278,15 @@ export function TradesLedger({
           )}
         </tbody>
       </ZTable>
+      <ZPagination
+        pagination={pagination}
+        getHref={(targetPage) => {
+          const qs = buildTradesFilterSearchParams(filters);
+          if (targetPage > 1) qs.set(TRADE_QUERY_KEYS.PAGE, String(targetPage));
+          const queryStr = qs.toString();
+          return queryStr ? `${ROUTES.DASHBOARD.TRADES}?${queryStr}` : ROUTES.DASHBOARD.TRADES;
+        }}
+      />
     </div>
   );
 }

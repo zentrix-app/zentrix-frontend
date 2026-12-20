@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '@/lib/services/base.service';
+import type { PaginatedResult } from '@/lib/services/service-types';
 import { walletKeys } from '@/lib/query-keys';
 import { walletService } from './service';
 import type {
@@ -50,6 +51,24 @@ export function useWithdrawalsHistory(tenantId?: string, userId?: string) {
     queryKey: walletKeys.withdrawals(tenantId, userId),
     queryFn: ({ signal }) =>
       walletService.getWithdrawals(...requireIds(tenantId, userId), { signal }),
+    enabled: Boolean(tenantId && userId)
+  });
+}
+
+export function useWithdrawalsHistoryPaginated(
+  tenantId?: string,
+  userId?: string,
+  page: number = 1,
+  pageSize: number = 10
+) {
+  return useQuery<PaginatedResult<WithdrawalRecordDto>>({
+    queryKey: walletKeys.withdrawals(tenantId, userId, page),
+    queryFn: ({ signal }) =>
+      walletService.getWithdrawalsPaginated(
+        ...requireIds(tenantId, userId),
+        { page, pageSize },
+        { signal }
+      ),
     enabled: Boolean(tenantId && userId)
   });
 }

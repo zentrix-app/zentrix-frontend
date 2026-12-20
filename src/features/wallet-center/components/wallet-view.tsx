@@ -24,7 +24,12 @@ import {
   toWalletBalances,
   toWithdrawalHistory
 } from '../mappers';
-import { usePayoutWallets, useWalletBalances, useWithdrawalsHistory, walletKeys } from '../queries';
+import {
+  usePayoutWallets,
+  useWalletBalances,
+  useWithdrawalsHistoryPaginated,
+  walletKeys
+} from '../queries';
 import { BalanceCard } from './balance-card';
 import { NegativeBalanceAlert } from './negative-balance-alert';
 import { RunningWithdrawal } from './running-withdrawal';
@@ -57,13 +62,16 @@ export function WalletView({ persona }: WalletViewProps) {
   const tenantId = user?.tenantId;
   const tenantUserId = user?.tenantUserId;
 
+  const [historyPage, setHistoryPage] = React.useState(1);
+
   const balanceQuery = useWalletBalances(tenantId, tenantUserId);
   const walletsQuery = usePayoutWallets(tenantId, tenantUserId);
-  const historyQuery = useWithdrawalsHistory(tenantId, tenantUserId);
+  const historyQuery = useWithdrawalsHistoryPaginated(tenantId, tenantUserId, historyPage, 10);
 
-  const activeWithdrawal = findRunningWithdrawal(historyQuery.data);
+  const historyRows = historyQuery.data?.data;
+  const activeWithdrawal = findRunningWithdrawal(historyRows);
   const payoutQuery = usePayoutStatus(activeWithdrawal?.id ?? '', Boolean(activeWithdrawal?.id));
-  const mergedHistory = mergePayoutStatus(historyQuery.data, payoutQuery.data);
+  const mergedHistory = mergePayoutStatus(historyRows, payoutQuery.data);
 
   const queryClient = useQueryClient();
   const payoutStatus = payoutQuery.data?.status;
@@ -130,7 +138,12 @@ export function WalletView({ persona }: WalletViewProps) {
         {historyQuery.isError ? (
           <WalletLoadError span={12} onRetry={() => historyQuery.refetch()} />
         ) : (
-          <WithdrawalHistory rows={history} span={12} />
+          <WithdrawalHistory
+            rows={history}
+            pagination={historyQuery.data?.pagination}
+            onPageChange={setHistoryPage}
+            span={12}
+          />
         )}
       </ZGrid>
       <ChangeWalletDialog

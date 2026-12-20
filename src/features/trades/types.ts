@@ -1,4 +1,5 @@
 import { ClawbackReason } from '@/config/constants';
+import type { PaginationMeta } from '@/lib/services/service-types';
 
 export enum TradeStatusEnum {
   SETTLED = 'settled',
@@ -167,9 +168,13 @@ export interface TradeListQueryFilters {
   traderId?: string;
   agentId?: string;
   account?: string;
+  page?: number;
+  pageSize?: number;
+  type?: TradeTypeFilterEnum;
+  query?: string;
 }
 
 export type TradesListFetchResult =
-  | { status: TradeFetchStatus.OK; trades: TradeListItem[] }
+  | { status: TradeFetchStatus.OK; trades: TradeListItem[]; pagination?: PaginationMeta }
   | { status: TradeFetchStatus.UNAUTHORIZED }
   | { status: TradeFetchStatus.ERROR; message: string };

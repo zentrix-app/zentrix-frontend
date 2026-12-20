@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import { BaseService, type RequestOptions } from '@/lib/services/base.service';
 import { parseResponse } from '@/lib/services/parse';
+import type { PaginatedResult } from '@/lib/services/service-types';
 import {
   normalizeAutoWithdrawConfig,
   normalizeBalance,
@@ -115,6 +116,28 @@ export class WalletService extends BaseService {
     const raw = await this.get<unknown>(`/withdrawals/${tenantId}/${tenantUserId}`, options);
     const wires = parseList(withdrawalListWireSchema, raw, 'withdrawals');
     return wires.map((wire) => normalizeWithdrawal(wire, { tenantId, tenantUserId }));
+  }
+
+  /** GET /api/v1/wallet/withdrawals/:tenantId/:tenantUserId (paginated) */
+  async getWithdrawalsPaginated(
+    tenantId: string,
+    tenantUserId: string,
+    pagination: { page: number; pageSize?: number },
+    options?: RequestOptions
+  ): Promise<PaginatedResult<WithdrawalRecordDto>> {
+    const res = await this.getPaginated<unknown>(
+      `/withdrawals/${tenantId}/${tenantUserId}`,
+      {
+        page: pagination.page,
+        page_size: pagination.pageSize ?? 20
+      },
+      options
+    );
+    const wires = parseList(withdrawalListWireSchema, res.data, 'withdrawals');
+    return {
+      data: wires.map((wire) => normalizeWithdrawal(wire, { tenantId, tenantUserId })),
+      pagination: res.pagination
+    };
   }
 
   /** POST /api/v1/wallet/withdrawals/request */
