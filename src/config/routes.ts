@@ -9,7 +9,7 @@ export const ROUTES = {
   },
   DASHBOARD: {
     ROOT: '/dashboard',
-    OVERVIEW: '/dashboard/overview',
+    AI_CASHFLOW: '/dashboard/ai-cashflow',
     EXCHANGE_MANAGER: '/dashboard/exchange-manager',
     SETTING: '/dashboard/setting',
     NETWORK: '/dashboard/network',
@@ -19,12 +19,12 @@ export const ROUTES = {
   }
 } as const;
 
-export const DEFAULT_AUTH_REDIRECT = ROUTES.DASHBOARD.NETWORK;
+export const DEFAULT_AUTH_REDIRECT = ROUTES.DASHBOARD.TRADES;
 export const DEFAULT_UNAUTH_REDIRECT = ROUTES.AUTH.SIGN_IN;
 
 const DEFAULT_ROUTE_BY_TIER: Record<PersonaTierEnum, string> = {
-  [PersonaTierEnum.F0]: ROUTES.DASHBOARD.NETWORK,
-  [PersonaTierEnum.F1]: ROUTES.DASHBOARD.NETWORK,
+  [PersonaTierEnum.F0]: ROUTES.DASHBOARD.TRADES,
+  [PersonaTierEnum.F1]: ROUTES.DASHBOARD.TRADES,
   [PersonaTierEnum.F2]: ROUTES.DASHBOARD.TRADES
 };
 

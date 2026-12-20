@@ -13,7 +13,7 @@ const SSO_TIMEOUT_MS = 30_000;
 
 test.describe('smoke', () => {
   test('redirects an anonymous visitor from the dashboard to sign-in', async ({ page }) => {
-    await page.goto(ROUTES.DASHBOARD.OVERVIEW);
+    await page.goto(ROUTES.DASHBOARD.AI_CASHFLOW);
 
     await expect(page).toHaveURL(new RegExp(`${ROUTES.AUTH.SIGN_IN}`));
   });
@@ -40,7 +40,7 @@ test.describe('smoke', () => {
       .fill(SSO_PASSWORD ?? '');
     await page.locator(SSO_SUBMIT_SELECTOR).first().click();
 
-    await expect(page).toHaveURL(new RegExp(ROUTES.DASHBOARD.OVERVIEW), {
+    await expect(page).toHaveURL(new RegExp(ROUTES.DASHBOARD.TRADES), {
       timeout: SSO_TIMEOUT_MS
     });
   });

@@ -4,6 +4,7 @@ import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { ZButton, ZCard, ZCardBody } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
+import type { PaginationMeta } from '@/lib/services/service-types';
 import type { TradeListItem, TradeMemberOption, TradesLedgerFilters } from '../types';
 import { TradesLedger } from './trades-ledger';
 
@@ -12,13 +13,15 @@ interface TradesListViewProps {
   members?: TradeMemberOption[];
   initialFilters?: Partial<TradesLedgerFilters>;
   showTraderColumn?: boolean;
+  pagination?: PaginationMeta;
 }
 
 export async function TradesListView({
   trades,
   members = [],
   initialFilters,
-  showTraderColumn = false
+  showTraderColumn = false,
+  pagination
 }: TradesListViewProps) {
   const t = await getTranslations('trade.list');
 
@@ -44,6 +47,7 @@ export async function TradesListView({
             members={members}
             initialFilters={initialFilters}
             showTraderColumn={showTraderColumn}
+            pagination={pagination}
           />
         </ZCardBody>
       </ZCard>

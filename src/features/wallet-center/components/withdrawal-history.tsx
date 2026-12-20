@@ -3,6 +3,8 @@
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
 import { MotionSwap } from '@/components/zentrix/motion';
+import { ZPagination } from '@/components/zentrix/pagination';
+import type { PaginationMeta } from '@/lib/services/service-types';
 
 import {
   ZCard,
@@ -25,6 +27,8 @@ import { bscTxUrl } from '../format';
 
 interface WithdrawalHistoryProps {
   rows: WithdrawalRecord[];
+  pagination?: PaginationMeta;
+  onPageChange?: (page: number) => void;
   span?: ZSpan;
 }
 
@@ -54,7 +58,12 @@ const FILTER_MATCH: Record<WithdrawalFilter, (status: WithdrawalStatus) => boole
 
 const FILTER_VALUES = Object.values(WithdrawalFilter);
 
-export function WithdrawalHistory({ rows, span = 8 }: WithdrawalHistoryProps) {
+export function WithdrawalHistory({
+  rows,
+  pagination,
+  onPageChange,
+  span = 8
+}: WithdrawalHistoryProps) {
   const t = useTranslations('walletCenter.history');
   const [filter, setFilter] = React.useState<WithdrawalFilter>(WithdrawalFilter.ALL);
 
@@ -138,6 +147,7 @@ export function WithdrawalHistory({ rows, span = 8 }: WithdrawalHistoryProps) {
             )}
           </tbody>
         </ZTable>
+        <ZPagination pagination={pagination} onPageChange={onPageChange} className='px-0' />
       </MotionSwap>
     </ZCard>
   );

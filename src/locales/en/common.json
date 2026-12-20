@@ -61,5 +61,10 @@
     "installed": "Application installed successfully!",
     "installTitle": "Install {brand} to device",
     "installApp": "Install App"
+  },
+  "pagination": {
+    "summary": "Page {page} of {totalPages} · {totalItems} items",
+    "previous": "Previous",
+    "next": "Next"
   }
 }

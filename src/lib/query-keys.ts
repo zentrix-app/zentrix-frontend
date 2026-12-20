@@ -14,9 +14,15 @@ export const QUERY_KEYS = {
       tenantId
         ? ([...QUERY_KEYS.wallet.all, 'payout-wallets', tenantId, userId ?? 'me'] as const)
         : ([...QUERY_KEYS.wallet.all, 'payout-wallets'] as const),
-    withdrawals: (tenantId?: string, userId?: string) =>
+    withdrawals: (tenantId?: string, userId?: string, page?: number) =>
       tenantId
-        ? ([...QUERY_KEYS.wallet.all, 'withdrawals', tenantId, userId ?? 'me'] as const)
+        ? ([
+            ...QUERY_KEYS.wallet.all,
+            'withdrawals',
+            tenantId,
+            userId ?? 'me',
+            ...(page !== undefined ? [page] : [])
+          ] as const)
         : ([...QUERY_KEYS.wallet.all, 'withdrawals'] as const),
     autoWithdraw: (tenantId?: string, userId?: string) =>
       tenantId

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PageShellSkeleton } from '@/components/layout/page-container';
-import OverviewLoading from '@/app/dashboard/overview/loading';
+import AiCashflowLoading from '@/app/dashboard/ai-cashflow/loading';
 import TradeDetailLoading from '@/app/dashboard/trades/[ticket]/loading';
 import WalletLoading from '@/app/dashboard/wallet/loading';
 import NetworkLoading from '@/app/dashboard/network/loading';
@@ -38,8 +38,8 @@ describe('Dashboard Skeletons & Anti-CLS Loading Views', () => {
     expect(html).toContain('data-testid="content"');
   });
 
-  it('renders OverviewLoading with full-canvas AI intelligence skeletons', () => {
-    const html = renderToStaticMarkup(<OverviewLoading />);
+  it('renders AiCashflowLoading with full-canvas AI intelligence skeletons', () => {
+    const html = renderToStaticMarkup(<AiCashflowLoading />);
     expect(html).toContain('data-slot="page-shell-skeleton"');
     expect(html).toContain('grid grid-cols-12 gap-5');
     expect(html).toContain('col-span-12');
@@ -92,6 +92,6 @@ describe('Dashboard Skeletons & Anti-CLS Loading Views', () => {
 
 describe('OverviewLoading markup', () => {
   it('matches the markup snapshot', () => {
-    expect(renderToStaticMarkup(<OverviewLoading />)).toMatchSnapshot();
+    expect(renderToStaticMarkup(<AiCashflowLoading />)).toMatchSnapshot();
   });
 });

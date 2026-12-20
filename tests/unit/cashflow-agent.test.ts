@@ -19,22 +19,22 @@ import { WithdrawalDtoStatus } from '@/features/wallet-center/types';
 import { PersonaTierEnum } from '@/lib/view-persona';
 
 describe('Navigation order and role-based default route', () => {
-  it('places AI Cashflow (overview route) at the bottom of the Main nav list', () => {
+  it('places AI Cashflow (ai-cashflow route) at the bottom of the Main nav list', () => {
     const mainGroup = navGroups.find((g) => g.labelKey === 'navMain');
     expect(mainGroup).toBeDefined();
     const items = mainGroup?.items ?? [];
     expect(items[0]?.url).toBe(ROUTES.DASHBOARD.NETWORK);
-    expect(items[items.length - 1]?.url).toBe(ROUTES.DASHBOARD.OVERVIEW);
+    expect(items[items.length - 1]?.url).toBe(ROUTES.DASHBOARD.AI_CASHFLOW);
     expect(items[items.length - 1]?.titleKey).toBe('nav.aiCashflow');
     expect(items[items.length - 1]?.icon).toBe('zAiAgent');
   });
 
-  it('resolves F0/F1 default route to network and F2 to trades', () => {
-    expect(DEFAULT_AUTH_REDIRECT).toBe(ROUTES.DASHBOARD.NETWORK);
-    expect(getDefaultDashboardRoute(PersonaTierEnum.F0)).toBe(ROUTES.DASHBOARD.NETWORK);
-    expect(getDefaultDashboardRoute(PersonaTierEnum.F1)).toBe(ROUTES.DASHBOARD.NETWORK);
+  it('resolves default route to trades for all tiers', () => {
+    expect(DEFAULT_AUTH_REDIRECT).toBe(ROUTES.DASHBOARD.TRADES);
+    expect(getDefaultDashboardRoute(PersonaTierEnum.F0)).toBe(ROUTES.DASHBOARD.TRADES);
+    expect(getDefaultDashboardRoute(PersonaTierEnum.F1)).toBe(ROUTES.DASHBOARD.TRADES);
     expect(getDefaultDashboardRoute(PersonaTierEnum.F2)).toBe(ROUTES.DASHBOARD.TRADES);
-    expect(getDefaultDashboardRoute(undefined)).toBe(ROUTES.DASHBOARD.NETWORK);
+    expect(getDefaultDashboardRoute(undefined)).toBe(ROUTES.DASHBOARD.TRADES);
   });
 });
 

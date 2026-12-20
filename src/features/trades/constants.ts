@@ -18,7 +18,8 @@ export const TRADE_QUERY_KEYS = {
   AGENT_ID: 'agentId',
   ACCOUNT: 'account',
   TYPE: 'type',
-  QUERY: 'q'
+  QUERY: 'q',
+  PAGE: 'page'
 } as const;
 
 export const TRADE_FILTER_ALL = 'ALL';

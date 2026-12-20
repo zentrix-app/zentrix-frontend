@@ -1,6 +1,7 @@
 import { ROUTES } from '@/config/routes';
 import { TradesEmptyView } from '@/features/trades/components/trades-empty-view';
 import { TradesListView } from '@/features/trades/components/trades-list-view';
+import { TRADE_CONSTANTS, TRADE_QUERY_KEYS } from '@/features/trades/constants';
 import { parseTradesLedgerFilters } from '@/features/trades/ledger';
 import { fetchTradesLedgerContext, redirectToSignIn } from '@/features/trades/server/load-trade';
 import { TradeFetchStatus } from '@/features/trades/types';
@@ -11,18 +12,24 @@ interface TradesPageProps {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }
 
+function parsePageParam(raw?: Record<string, string | string[] | undefined>): number {
+  const val = raw?.[TRADE_QUERY_KEYS.PAGE];
+  const str = Array.isArray(val) ? val[0] : val;
+  const parsed = Number.parseInt(str ?? '', 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+}
+
 export default async function TradesPage({ searchParams }: TradesPageProps) {
   const persona = await getViewPersona();
   if (persona === ViewPersona.F2_UNLINKED) return <TradesEmptyView showLinkForm />;
 
-  const [resolvedParams, result] = await Promise.all([
-    searchParams ?? Promise.resolve(undefined),
-    fetchTradesLedgerContext()
-  ]);
+  const resolvedParams = searchParams ? await searchParams : undefined;
+  const page = parsePageParam(resolvedParams);
+  const result = await fetchTradesLedgerContext(TRADE_CONSTANTS.DEFAULT_PAGE_SIZE, page);
 
   if (result.status === TradeFetchStatus.UNAUTHORIZED) redirectToSignIn(ROUTES.DASHBOARD.TRADES);
   if (result.status === TradeFetchStatus.ERROR) throw new Error(result.message);
-  if (result.trades.length === 0) return <TradesEmptyView />;
+  if (result.trades.length === 0 && page === 1) return <TradesEmptyView />;
 
   const initialFilters = parseTradesLedgerFilters(resolvedParams);
 
@@ -32,6 +39,7 @@ export default async function TradesPage({ searchParams }: TradesPageProps) {
       members={result.members}
       initialFilters={initialFilters}
       showTraderColumn={result.showTraderColumn}
+      pagination={result.pagination}
     />
   );
 }

@@ -146,7 +146,7 @@ export function ActivityFeed({ items, emptyHint }: ActivityFeedProps) {
         action={
           items.length > 0 && (
             <Link
-              href={ROUTES.DASHBOARD.OVERVIEW}
+              href={ROUTES.DASHBOARD.AI_CASHFLOW}
               className='text-z-primary-text hover:text-z-fg text-[12px] font-semibold'
             >
               {t('activity.all')}
