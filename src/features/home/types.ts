@@ -32,7 +32,8 @@ export interface CommissionPoint {
 export interface CommissionSummary {
   total: number;
   currency: string;
-  changePct: number;
+  // Null when the previous period had no commission to compare with
+  changePct: number | null;
   today: number;
   avgPerDay: number;
   points: CommissionPoint[];
@@ -86,14 +87,13 @@ export interface CommissionSplit {
 export type ActionItem =
   | { id: string; kind: 'unlinked'; count: number; keepPct: number }
   | { id: string; kind: 'idleTraders'; count: number }
-  | { id: string; kind: 'invite'; code: string; linkedThisMonth: number }
+  | { id: string; kind: 'invite'; code: string; linkedThisMonth: number | null }
   | {
       id: string;
       kind: 'clawback';
       amount: number;
       currency: string;
       ticket: string;
-      reason: ClawbackReason;
     }
   | {
       id: string;

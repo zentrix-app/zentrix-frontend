@@ -6,10 +6,9 @@ import { toast } from 'sonner';
 
 import { Icons } from '@/components/icons';
 import { Card } from '@/components/ui/card';
-import { formatCurrency } from '@/lib/utils';
-import { formatAmount } from '@/lib/format-number';
 import { selectMembers } from '../affiliate-tree';
 import { DEFAULT_QUERY_PERIOD, PLACEHOLDER_EMAIL } from '../constants';
+import { formatLots, formatRebate } from '../format';
 import { useBrokerMetrics, useBrokerTree } from '../queries';
 import { Tier } from '../types';
 import { DescendantMembersList } from './descendant-members-list';
@@ -24,8 +23,6 @@ interface LeftMetricsProps {
   onSelectNode?: (id: string | undefined, label: string | undefined) => void;
   referralCode: string | null;
 }
-
-const EMPTY_VALUE = '—';
 
 const DEFAULT_NAME_KEYS: ReadonlyMap<Tier, 'defaultF0' | 'defaultF1' | 'defaultF2'> = new Map([
   [Tier.F0, 'defaultF0'],
@@ -120,7 +117,7 @@ export const LeftMetrics = memo(function LeftMetrics({
               {t('volumeSub')}
             </span>
             <h3 className='text-xl sm:text-2xl font-black font-mono text-foreground mt-2 tracking-tight'>
-              {stats ? formatAmount(stats.volume) : EMPTY_VALUE}{' '}
+              {formatLots(stats?.volume ?? null)}{' '}
               <span className='text-xs font-bold text-muted-foreground'>{t('volumeUnit')}</span>
             </h3>
           </div>
@@ -131,7 +128,7 @@ export const LeftMetrics = memo(function LeftMetrics({
             </span>
             <div className='h-[10px]' />
             <h3 className='text-xl sm:text-2xl font-black font-mono text-primary mt-2 tracking-tight'>
-              {stats ? formatCurrency(stats.rebate) : EMPTY_VALUE}
+              {formatRebate(stats?.rebate ?? null)}
             </h3>
           </div>
         </div>

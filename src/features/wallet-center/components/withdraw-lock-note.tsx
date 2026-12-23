@@ -17,6 +17,11 @@ const WALLET_DIALOG_LOCKS: ReadonlySet<WithdrawLock> = new Set([
   WithdrawLock.UNVERIFIED
 ]);
 
+const DANGER_LOCKS: ReadonlySet<WithdrawLock> = new Set([
+  WithdrawLock.NEGATIVE,
+  WithdrawLock.FROZEN
+]);
+
 interface WithdrawLockNoteProps {
   lock: WithdrawLock;
   available: number;
@@ -25,7 +30,7 @@ interface WithdrawLockNoteProps {
 
 export function WithdrawLockNote({ lock, available, onOpenWalletDialog }: WithdrawLockNoteProps) {
   const t = useTranslations('walletCenter.form');
-  const isNegative = lock === WithdrawLock.NEGATIVE;
+  const isDanger = DANGER_LOCKS.has(lock);
   const isUnlinked = lock === WithdrawLock.UNLINKED;
   const canOpenWalletDialog = WALLET_DIALOG_LOCKS.has(lock) && Boolean(onOpenWalletDialog);
 
@@ -34,12 +39,12 @@ export function WithdrawLockNote({ lock, available, onOpenWalletDialog }: Withdr
       id='withdraw-lock'
       className={cn(
         'text-z-text2',
-        isNegative ? 'border-z-down-soft bg-z-down-soft' : 'border-z-warn-soft bg-z-warn-soft'
+        isDanger ? 'border-z-down-soft bg-z-down-soft' : 'border-z-warn-soft bg-z-warn-soft'
       )}
     >
       <Icons.zInfo
         size={14}
-        className={cn('mt-0.5 shrink-0', isNegative ? 'text-z-down' : 'text-z-warn')}
+        className={cn('mt-0.5 shrink-0', isDanger ? 'text-z-down' : 'text-z-warn')}
       />
       <span className='min-w-0'>
         {t(`lock.${lock}`, { balance: formatBalance(available) })}

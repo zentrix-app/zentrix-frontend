@@ -1,7 +1,6 @@
 import { DEFAULT_CURRENCY } from './constants';
 import {
   buildGreeting,
-  findInviteAction,
   mapActions,
   mapCommission,
   mapSplitPart,
@@ -34,13 +33,17 @@ const greetingOf = (dto: OverviewDto | null) => buildGreeting(new Date(), dto?.u
 const volumeChangeOf = (m: MetricsDto) =>
   toNullableNumber(m.totalVolumeChangePercent ?? m.volumeChangePct);
 
+// Without any split amount there is no trade to show as a sample
+const sampleTicketOf = (dto: OverviewDto | null) =>
+  toNumber(dto?.split?.total) === 0 ? '' : (dto?.split?.sampleTicket ?? '');
+
 function mapF0Split(dto: OverviewDto | null): CommissionSplit {
   const split = dto?.split;
   const you = mapSplitPart(split?.you);
   return {
     total: toNumber(split?.total),
     currency: split?.currency || DEFAULT_CURRENCY,
-    sampleTicket: split?.sampleTicket ?? '',
+    sampleTicket: sampleTicketOf(dto),
     you: { amount: you.amount, pct: you.pct },
     f1: mapSplitPart(split?.f1),
     f2: mapSplitPart(split?.f2)
@@ -53,7 +56,7 @@ function mapF1Split(dto: OverviewDto | null): F1BranchSplit {
   return {
     total: toNumber(split?.total),
     currency: split?.currency || DEFAULT_CURRENCY,
-    sampleTicket: split?.sampleTicket ?? '',
+    sampleTicket: sampleTicketOf(dto),
     // Null means no R2 deal yet
     r2Rate: toNullableNumber(split?.r2Rate),
     you: { amount: you.amount, pct: you.pct },
@@ -95,7 +98,7 @@ export function mapF1Overview(dto: OverviewDto | null, balance: BalancesDto): F1
   const m = metricsOf(dto);
   const split = mapF1Split(dto);
   const actions = mapActions(dto?.actions);
-  const invite = findInviteAction(actions);
+  const invite = actions.find((action) => action.kind === 'invite');
   return {
     greeting: greetingOf(dto),
     commission: mapCommission(dto?.commission),
@@ -109,7 +112,7 @@ export function mapF1Overview(dto: OverviewDto | null, balance: BalancesDto): F1
       branchSeries: [],
       traders: toCount(m.f2MembersCount),
       tradersActive: null,
-      linkedThisMonth: invite ? invite.linkedThisMonth : null,
+      linkedThisMonth: invite?.linkedThisMonth ?? null,
       tradersSeries: []
     },
     split,
@@ -140,7 +143,7 @@ export function mapF2Overview(
       currency: wallet.currency
     },
     agent: null,
-    accounts: [],
+    accounts: null,
     trades: mapRecentTrades(trades)
   };
 }

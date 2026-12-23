@@ -24,18 +24,21 @@ export interface LinkReferralPayload {
 
 export type NetworkAvatarTone = 1 | 2 | 3 | 4 | 5;
 
+// In every figure below null means the API gives this viewer no value; it renders as '—'
+
 export interface NetworkStats {
   members: number;
   f1Agents: number;
   f2Traders: number;
   unlinked: number;
-  monthLots: number;
+  // All-time lots of every member, not of a month
+  totalLots: number | null;
 }
 
 export interface NetworkRoot {
   initials: string;
-  lots: number;
-  kept: number;
+  lots: number | null;
+  kept: number | null;
 }
 
 export interface NetworkTrader {
@@ -43,10 +46,9 @@ export interface NetworkTrader {
   name: string;
   initials: string;
   tone: NetworkAvatarTone;
-  lots: number;
-  received: number;
+  lots: number | null;
+  received: number | null;
   isNew: boolean;
-  tradeId: string;
   email: string;
   // Exchange trading account number
   account: string;
@@ -58,8 +60,8 @@ export interface UnlinkedTrader {
   name: string;
   initials: string;
   tone: NetworkAvatarTone;
-  lots: number;
-  youKeep: number;
+  lots: number | null;
+  youKeep: number | null;
   isNew: boolean;
   email: string;
   account: string;
@@ -81,14 +83,16 @@ export interface F1Agent {
   code: string;
   email: string;
   joinedAt: string;
-  lots: number;
+  lots: number | null;
   // Active R1 share in percent; null when no deal is set yet
   r1: number | null;
   // Rate pre-filled in the deal editor, if any
   draftR1: number | null;
-  branchPaid: number;
-  agentReceived: number;
-  youKeep: number;
+  // Gross rebate of the branch; no wallet-svc field yet
+  branchPaid: number | null;
+  agentReceived: number | null;
+  // The F0's cut of this branch; no wallet-svc field yet
+  youKeep: number | null;
   // Active R2 share in percent; null when no deal is set yet
   r2: number | null;
   traderCount: number;
@@ -110,9 +114,9 @@ export interface NetworkOverview {
 export interface BranchStats {
   traders: number;
   activeTraders: number;
-  monthLots: number;
-  branchReceived: number;
-  youKeep: number;
+  totalLots: number | null;
+  branchReceived: number | null;
+  youKeep: number | null;
 }
 
 export interface BranchTrader {
@@ -120,14 +124,12 @@ export interface BranchTrader {
   name: string;
   initials: string;
   tone: NetworkAvatarTone;
-  lots: number;
-  branchReceived: number;
-  traderReceived: number;
-  youKeep: number;
+  lots: number | null;
+  branchReceived: number | null;
+  traderReceived: number | null;
+  youKeep: number | null;
   hasTrades: boolean;
   isNew: boolean;
-  // Trade detail link target; null when there is no trade to open
-  tradeId: string | null;
   email: string;
   account: string;
 }
@@ -136,9 +138,9 @@ export interface BranchTrader {
 export interface BranchRoot {
   initials: string;
   code: string;
-  lots: number;
-  branchReceived: number;
-  youKeep: number;
+  lots: number | null;
+  branchReceived: number | null;
+  youKeep: number | null;
 }
 
 export type R2HistoryEntry = R1HistoryEntry;

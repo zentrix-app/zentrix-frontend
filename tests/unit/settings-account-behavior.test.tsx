@@ -1,3 +1,4 @@
+import { SessionAccess } from '@/lib/auth/session-access';
 import React from 'react';
 import { describe, expect, it, mock } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -32,6 +33,7 @@ const AUTH_VALUE = {
   user: null,
   isLoading: false,
   isAuthenticated: false,
+  access: SessionAccess.ACTIVE,
   login: async () => true,
   register: async () => true,
   logout: noop,

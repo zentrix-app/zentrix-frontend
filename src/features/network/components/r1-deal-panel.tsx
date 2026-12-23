@@ -102,14 +102,14 @@ export function R1DealPanel({ agent, presets, onSave }: R1DealPanelProps) {
           to={PREVIEW_BASE - agentTo}
         />
         <ShareRow
-          label={t('agentReceives', { name: agent.shortName })}
+          label={t('branchReceives', { name: agent.shortName })}
           from={agentFrom}
           to={agentTo}
         />
       </div>
       <div className='text-z-muted flex gap-2 text-[11px]'>
         <Icons.zInfo size={14} className='shrink-0' />
-        <span>{t('note', { name: agent.shortName })}</span>
+        <span>{t('note')}</span>
       </div>
       <div className='flex gap-2.5'>
         <ZButton className='flex-1' onClick={() => setDraft(String(agent.r1 ?? ''))}>

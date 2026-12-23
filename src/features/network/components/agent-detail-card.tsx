@@ -2,10 +2,9 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { ZAvatar, ZCard, ZCardBody, zText } from '@/components/zentrix/primitives';
-import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import type { F1Agent } from '../types';
-import { buildAgentTradesHref, formatDay } from '../format';
+import { buildAgentTradesHref, formatDay, formatMetric } from '../format';
 import { R1DealPanel } from './r1-deal-panel';
 import { R1History } from './r1-history';
 
@@ -17,7 +16,7 @@ interface AgentDetailCardProps {
 
 interface StatTileProps {
   label: string;
-  value: number;
+  value: number | null;
   highlight?: boolean;
 }
 
@@ -28,7 +27,7 @@ function StatTile({ label, value, highlight }: StatTileProps) {
         {label}
       </div>
       <div className={cn('num text-[17px] font-bold', highlight && 'text-z-primary-text')}>
-        {formatAmount(value)}
+        {formatMetric(value)}
       </div>
     </div>
   );
@@ -54,7 +53,7 @@ export function AgentDetailCard({ agent, presets, onSaveR1 }: AgentDetailCardPro
           </div>
         </div>
         <div className='grid grid-cols-2 gap-2.5'>
-          <StatTile label={t('monthLots')} value={agent.lots} />
+          <StatTile label={t('totalLots')} value={agent.lots} />
           <StatTile label={t('branchPaid')} value={agent.branchPaid} />
           <StatTile
             label={t('agentReceives', { name: agent.shortName })}

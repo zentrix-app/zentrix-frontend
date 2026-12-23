@@ -9,6 +9,7 @@ export interface NotificationRequestContext {
   // Absent when the token carries no tenant membership
   tenantId?: string;
   userId?: string;
+  role?: string;
 }
 
 export function extractToken(req: NextRequest): string | undefined {
@@ -34,6 +35,7 @@ export function resolveNotificationContext(req: NextRequest): NotificationReques
   return {
     headers: buildUpstreamHeaders(token),
     tenantId: claims.tenant_id || undefined,
-    userId: claims.tenant_user_id || undefined
+    userId: claims.tenant_user_id || undefined,
+    role: claims.role || undefined
   };
 }

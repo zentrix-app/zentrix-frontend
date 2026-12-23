@@ -5,15 +5,13 @@ import type { DownlineTreeDto } from '@/features/network/schema';
 import { PersonaTierEnum, type PersonaTier } from '@/lib/view-persona';
 import {
   CHURN_DROP_WARN_PERCENT,
-  DAYS_IN_MONTH,
   DAYS_IN_WEEK,
   MS_PER_DAY,
-  PERIOD_DAYS_MAP,
   TOP_CHURN_SIGNALS_LIMIT,
   TOP_OFFENDERS_LIMIT,
   TOP_SYMBOLS_LIMIT
 } from './constants';
-import { CashflowPeriod, ChurnSignalType } from './enums';
+import { ChurnSignalType } from './enums';
 import type {
   ChurnSignalItem,
   ClawbackAnalysis,
@@ -36,6 +34,43 @@ function buildTradesHref(params: Record<string, string>): string {
   return query ? `${ROUTES.DASHBOARD.TRADES}?${query}` : ROUTES.DASHBOARD.TRADES;
 }
 
+interface OffenderTotals {
+  id: string;
+  name: string;
+  branchName?: string;
+  clawbackUsd: number;
+  grossUsd: number;
+  clawbackCount: number;
+}
+
+// Totals of the F1 branch (for F0) or the trader (for F1) a trade belongs to
+function offenderOf(
+  trade: TradeListItem,
+  tier: PersonaTier,
+  symbol: string,
+  totals: Map<string, OffenderTotals>
+): OffenderTotals {
+  const isF0 = tier === PersonaTierEnum.F0;
+  const id =
+    (isF0 ? trade.agentId || trade.traderId : trade.traderId) ||
+    trade.tradingAccountNumber ||
+    symbol;
+  const known = totals.get(id);
+  if (known) return known;
+  const created: OffenderTotals = {
+    id,
+    name: (isF0 ? trade.agentName || trade.traderName : trade.traderName) || id,
+    branchName: trade.agentName,
+    clawbackUsd: 0,
+    grossUsd: 0,
+    clawbackCount: 0
+  };
+  totals.set(id, created);
+  return created;
+}
+
+// rebateUsd is the gross rebate for F0, the branch's part for F1 and the own part for F2,
+// so ratios here only compare amounts taken from the same trades.
 export function analyzeClawbacks(trades: TradeListItem[], tier: PersonaTier): ClawbackAnalysis {
   let grossUsd = 0;
   let totalLossUsd = 0;
@@ -45,14 +80,14 @@ export function analyzeClawbacks(trades: TradeListItem[], tier: PersonaTier): Cl
     string,
     { grossUsd: number; clawbackUsd: number; clawbackCount: number }
   >();
-  const offenderMap = new Map<
-    string,
-    { id: string; name: string; branchName?: string; clawbackUsd: number; clawbackCount: number }
-  >();
+  const offenderMap = new Map<string, OffenderTotals>();
 
   for (const trade of trades) {
     const symbol = (trade.symbol || 'OTHER').toUpperCase();
     const symEntry = symbolMap.get(symbol) ?? { grossUsd: 0, clawbackUsd: 0, clawbackCount: 0 };
+
+    const offender =
+      tier === PersonaTierEnum.F2 ? null : offenderOf(trade, tier, symbol, offenderMap);
 
     if (isClawbackTrade(trade)) {
       const loss = Math.abs(trade.rebateUsd);
@@ -60,29 +95,14 @@ export function analyzeClawbacks(trades: TradeListItem[], tier: PersonaTier): Cl
       affectedTradesCount += 1;
       symEntry.clawbackUsd += loss;
       symEntry.clawbackCount += 1;
-
-      if (tier !== PersonaTierEnum.F2) {
-        const offenderId =
-          (tier === PersonaTierEnum.F0 ? trade.agentId || trade.traderId : trade.traderId) ||
-          trade.tradingAccountNumber ||
-          symbol;
-        const offenderName =
-          (tier === PersonaTierEnum.F0 ? trade.agentName || trade.traderName : trade.traderName) ||
-          offenderId;
-        const existing = offenderMap.get(offenderId) ?? {
-          id: offenderId,
-          name: offenderName,
-          branchName: trade.agentName,
-          clawbackUsd: 0,
-          clawbackCount: 0
-        };
-        existing.clawbackUsd += loss;
-        existing.clawbackCount += 1;
-        offenderMap.set(offenderId, existing);
+      if (offender) {
+        offender.clawbackUsd += loss;
+        offender.clawbackCount += 1;
       }
     } else if (trade.rebateUsd > 0) {
       grossUsd += trade.rebateUsd;
       symEntry.grossUsd += trade.rebateUsd;
+      if (offender) offender.grossUsd += trade.rebateUsd;
     }
 
     symbolMap.set(symbol, symEntry);
@@ -108,9 +128,11 @@ export function analyzeClawbacks(trades: TradeListItem[], tier: PersonaTier): Cl
     .slice(0, TOP_SYMBOLS_LIMIT);
 
   const offenders = Array.from(offenderMap.values())
+    .filter((item) => item.clawbackCount > 0)
     .map((item) => ({
       ...item,
       clawbackUsd: Number(item.clawbackUsd.toFixed(2)),
+      grossUsd: Number(item.grossUsd.toFixed(2)),
       href: buildTradesHref({
         [TRADE_QUERY_KEYS.TYPE]: TRADE_TYPE_CLAWBACK,
         [tier === PersonaTierEnum.F0 ? TRADE_QUERY_KEYS.AGENT_ID : TRADE_QUERY_KEYS.TRADER_ID]:
@@ -284,39 +306,20 @@ export function analyzeChurnSignals(params: {
   return signals.toSorted((a, b) => b.atRiskUsd - a.atRiskUsd).slice(0, TOP_CHURN_SIGNALS_LIMIT);
 }
 
-export function computeVelocityMetrics(params: {
-  trades: TradeListItem[];
-  period: CashflowPeriod;
-  totalCommission: number;
-  nowIso: string;
-}): { dailyRunRateUsd: number; projected30dUsd: number; momentumPct: number | null } {
-  const { trades, period, totalCommission, nowIso } = params;
+/** Rebate of the last 7 days against the 7 before; null when there is nothing to compare with. */
+export function computeMomentum(trades: TradeListItem[], nowIso: string): number | null {
   const nowMs = Date.parse(nowIso);
   const recentStartMs = nowMs - DAYS_IN_WEEK * MS_PER_DAY;
   const priorStartMs = nowMs - DAYS_IN_WEEK * 2 * MS_PER_DAY;
-
   let recent7d = 0;
   let prior7d = 0;
-  const activeDayKeys = new Set<string>();
 
   for (const trade of trades) {
-    if (!trade.closeTime) continue;
     const closeMs = Date.parse(trade.closeTime);
-    if (!Number.isFinite(closeMs)) continue;
-    activeDayKeys.add(trade.closeTime.slice(0, 10));
-
-    if (!isClawbackTrade(trade)) {
-      if (closeMs >= recentStartMs) recent7d += trade.rebateUsd;
-      else if (closeMs >= priorStartMs) prior7d += trade.rebateUsd;
-    }
+    if (!Number.isFinite(closeMs) || isClawbackTrade(trade)) continue;
+    if (closeMs >= recentStartMs) recent7d += trade.rebateUsd;
+    else if (closeMs >= priorStartMs) prior7d += trade.rebateUsd;
   }
 
-  const periodDays = PERIOD_DAYS_MAP[period];
-  const divisor = Math.max(1, Math.min(periodDays, activeDayKeys.size || periodDays));
-  const dailyRunRateUsd = Number((totalCommission / divisor).toFixed(2));
-  const projected30dUsd = Number((dailyRunRateUsd * DAYS_IN_MONTH).toFixed(2));
-  const momentumPct =
-    prior7d > 0 ? Number((((recent7d - prior7d) / prior7d) * 100).toFixed(1)) : null;
-
-  return { dailyRunRateUsd, projected30dUsd, momentumPct };
+  return prior7d > 0 ? Number((((recent7d - prior7d) / prior7d) * 100).toFixed(1)) : null;
 }

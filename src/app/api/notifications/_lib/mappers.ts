@@ -1,6 +1,7 @@
-import { ROUTES } from '@/config/routes';
+import { ROUTES, tradeDetailHref } from '@/config/routes';
 import type { InAppNotification } from '@/features/notifications/types';
 import { NotificationKindEnum } from '@/features/notifications/types';
+import { formatWithdrawalCode } from '@/features/wallet-center/format';
 import { WITHDRAWAL_COPY, WithdrawalStatusEnum } from './withdrawal-copy';
 
 const WITHDRAWAL_STATUS_TOPIC = 'withdrawals-status-updated';
@@ -85,14 +86,22 @@ export function mapWithdrawal(w: RawWithdrawal): InAppNotification {
     id: `wd-${w.id}`,
     kind: NotificationKindEnum.WITHDRAWAL,
     title: copy.title(toFixed2(w.amount), w.asset || DEFAULT_ASSET),
-    body: `Mã lệnh: WD-${w.id} · ${copy.detail}`,
+    body: `Mã lệnh: ${formatWithdrawalCode(w.id)} · ${copy.detail}`,
     status: 'unread',
     createdAt: w.created_at || w.createdAt || EPOCH_ISO,
     href: ROUTES.DASHBOARD.WALLET
   };
 }
 
-export function mapTrade(t: RawTrade): InAppNotification {
+// rebateUsd is the gross rebate for F0, the branch's part for F1 and the own part for F2
+const DEFAULT_TRADE_TITLES = { commission: 'Hoa hồng', clawback: 'Sàn thu hồi' };
+const TRADE_TITLES_BY_ROLE: ReadonlyMap<string, typeof DEFAULT_TRADE_TITLES> = new Map([
+  ['F0', { commission: 'Sàn trả hoa hồng', clawback: 'Sàn thu hồi' }],
+  ['F1', { commission: 'Nhánh nhận hoa hồng', clawback: 'Nhánh bị thu hồi' }]
+]);
+
+export function mapTrade(t: RawTrade, role?: string): InAppNotification {
+  const titles = TRADE_TITLES_BY_ROLE.get(role?.toUpperCase() ?? '') ?? DEFAULT_TRADE_TITLES;
   const rebate = Number(t.rebateUsd) || 0;
   const type = t.type || TRADE_TYPE;
   const clawback = type === CLAWBACK_TYPE;
@@ -101,13 +110,13 @@ export function mapTrade(t: RawTrade): InAppNotification {
     id: `trade-${type}-${t.ticket}`,
     kind: clawback ? NotificationKindEnum.CLAWBACK : NotificationKindEnum.COMMISSION,
     title: clawback
-      ? `Sàn thu hồi ${toFixed2(rebate)} USD`
-      : `Hoa hồng ${rebate >= 0 ? '+' : ''}${toFixed2(rebate)} USD`,
+      ? `${titles.clawback} ${toFixed2(rebate)} USD`
+      : `${titles.commission} ${rebate >= 0 ? '+' : ''}${toFixed2(rebate)} USD`,
     body: clawback
       ? `Lệnh #${t.ticket} · ${account}`
       : `Lệnh #${t.ticket} · ${account} (${Number(t.lots) || 0} lot)`,
     status: 'unread',
     createdAt: t.closeTime || EPOCH_ISO,
-    href: `${ROUTES.DASHBOARD.TRADES}/${t.ticket}`
+    href: tradeDetailHref(t.ticket)
   };
 }

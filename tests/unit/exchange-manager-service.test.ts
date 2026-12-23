@@ -31,7 +31,13 @@ const SCOPE = { tenantId: 'tenant-1', tenantUserId: VIEWER_ID };
 const END_OF_2026 = new Date(2026, 11, 31, 23, 0, 0);
 
 const walletTree = {
-  viewer: { id: VIEWER_ID, user_name: 'Master IB', user_email: 'f0@zentrix.io', role: 'F0' },
+  viewer: {
+    id: VIEWER_ID,
+    user_name: 'Master IB',
+    user_email: 'f0@zentrix.io',
+    role: 'F0',
+    total_lots: '7.48'
+  },
   downlines: [
     {
       id: F1_ID,
@@ -39,7 +45,8 @@ const walletTree = {
       user_email: 'f1@zentrix.io',
       role: 'F1',
       parent_tenant_user_id: VIEWER_ID,
-      rebate_rate: '70'
+      rebate_rate: '70',
+      total_lots: '0'
     },
     {
       id: F2_ID,
@@ -95,7 +102,7 @@ describe('brokerService characterization', () => {
           type: 'F0',
           tier: 'F0',
           tierLabel: 'F0',
-          volume: 0,
+          volume: 7.48,
           rebateRate: undefined,
           walletAddress: null
         },
@@ -116,6 +123,7 @@ describe('brokerService characterization', () => {
           label: 'Trader Long',
           type: 'F2',
           parentId: F1_ID,
+          volume: null,
           rebateRate: undefined
         })
       ]);
@@ -193,7 +201,7 @@ describe('brokerService characterization', () => {
       ]);
 
       expect(await loadMetrics()).toEqual({
-        stats: { volume: 5, rebate: 0, label: 'Total Volume & Commission' },
+        stats: { volume: 5, rebate: null, label: 'Total Volume & Commission' },
         chart: []
       });
     });
@@ -249,8 +257,8 @@ describe('brokerService characterization', () => {
           id: 'TX-1003',
           userId: '',
           userLabel: 'Trader',
-          volume: 0,
-          rebate: 0,
+          volume: null,
+          rebate: null,
           createdAt: '2026-08-02',
           quarter: 'Q3',
           month: 'Aug',

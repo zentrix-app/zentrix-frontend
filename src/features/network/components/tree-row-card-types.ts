@@ -4,7 +4,7 @@ import type { HierarchyNode } from '../tree';
 export interface TreeTotals {
   agents: number;
   traders: number;
-  unlinkedLots: number;
+  unlinkedLots: number | null;
 }
 
 export type NodeOfKind<K extends HierarchyNode['kind']> = Extract<HierarchyNode, { kind: K }>;

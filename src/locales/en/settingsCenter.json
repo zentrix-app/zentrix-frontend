@@ -7,10 +7,6 @@
     "page": {
       "eyebrow": "{exchange} · {role}",
       "title": "Settings",
-      "notifications": {
-        "title": "Notifications",
-        "description": "Telegram & Email settings"
-      },
       "walletNote": "Withdrawals and their history live on <link>Wallet & withdrawals</link>."
     },
     "ledger": {

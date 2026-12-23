@@ -44,11 +44,7 @@ export function HomeView({ persona: _persona = 'f0' }: HomeViewProps) {
       })}
     >
       <ZGrid>
-        <CommissionCard
-          data={data.commission}
-          month={greeting.month}
-          previousMonth={greeting.previousMonth}
-        />
+        <CommissionCard data={data.commission} />
         <WalletCard data={data.wallet} />
         <StatCard
           label={t('stats.volume')}
@@ -56,7 +52,7 @@ export function HomeView({ persona: _persona = 'f0' }: HomeViewProps) {
           value={formatAmount(stats.volumeLots)}
           unit={t('stats.lot')}
           change={stats.volumeChangePct === null ? undefined : formatPercent(stats.volumeChangePct)}
-          comparison={stats.volumeChangePct === null ? undefined : comparison}
+          comparison={stats.volumeChangePct === null ? t('last30Days') : t('vsPrevious30Days')}
           series={stats.volumeSeries}
         />
         <StatCard

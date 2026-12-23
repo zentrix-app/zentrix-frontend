@@ -13,7 +13,6 @@ export interface ActivationDeps {
   toggle: (id: string) => void;
   revealMore: (parentId: string, count: number) => void;
   focusRow: (id: string | undefined) => void;
-  remind: (count: number) => void;
 }
 
 function activateMore(row: MoreRow, deps: ActivationDeps): void {
@@ -42,9 +41,8 @@ function activateNode(row: NodeRow, deps: ActivationDeps): void {
   if (node.kind === 'agent' && row.expandable) deps.setOpen(node.id, true);
 }
 
-/** Runs the primary action of a row (select, toggle, reveal more, remind). */
+/** Runs the primary action of a row (select, toggle, reveal more). */
 export function activateRow(row: TreeRow, deps: ActivationDeps): void {
   if (row.type === 'more') activateMore(row, deps);
-  else if (row.type === 'remind') deps.remind(row.count);
   else activateNode(row, deps);
 }

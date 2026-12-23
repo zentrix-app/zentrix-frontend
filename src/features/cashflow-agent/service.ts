@@ -1,14 +1,12 @@
 import { OVERVIEW_PARSE_CONTEXT } from '@/features/home/constants';
 import { overviewResponseSchema, type OverviewDto } from '@/features/home/schema';
-import { toRate } from '@/features/network/mappers';
 import type { DownlineTreeDto } from '@/features/network/schema';
-import { networkService } from '@/features/network/service';
+import { networkService, resolveDeal } from '@/features/network/service';
 import type { NetworkOverview } from '@/features/network/types';
 import { buildMemberDirectory, enrichTradesWithMembers } from '@/features/trades/ledger';
 import { tradesService } from '@/features/trades/service';
-import { TradeFetchStatus, type TradeListItem } from '@/features/trades/types';
+import { TradeFetchStatus } from '@/features/trades/types';
 import { walletService } from '@/features/wallet-center/service';
-import type { WalletBalanceDto, WithdrawalRecordDto } from '@/features/wallet-center/types';
 import { ApiError, BaseService, type RequestOptions } from '@/lib/services/base.service';
 import { parseResponse } from '@/lib/services/parse';
 import { PersonaTierEnum, type PersonaTier } from '@/lib/view-persona';
@@ -198,69 +196,49 @@ export class CashflowAgentService extends BaseService {
     super(AI_API_BASE_PATH);
   }
 
-  private async fetchOverviewSafe(
+  private async fetchOverview(
     tenantId: string,
     tenantUserId: string,
     options?: RequestOptions
-  ): Promise<OverviewDto | null> {
+  ): Promise<OverviewDto> {
     const res = await fetch(
       `${ANALYTICS_OVERVIEW_PATH}/${tenantId}/${tenantUserId}`,
       options?.signal ? { signal: options.signal } : undefined
-    ).catch(() => null);
-    if (!res?.ok) return null;
+    );
+    if (!res.ok) throw new ApiError({ statusCode: res.status, message: 'Overview unavailable' });
     const json = await res.json().catch(() => null);
     const payload = json && typeof json === 'object' && 'data' in json ? json.data : json;
-    return parseResponse(overviewResponseSchema, payload, OVERVIEW_PARSE_CONTEXT);
+    const overview = parseResponse(overviewResponseSchema, payload, OVERVIEW_PARSE_CONTEXT);
+    if (!overview?.commission) throw new Error(`Empty ${OVERVIEW_PARSE_CONTEXT}`);
+    return overview;
   }
 
+  // Any failed source fails the briefing: a missing part would show as a zero
   private async buildLiveBriefing(
     request: CashflowBriefingRequest,
     options?: RequestOptions
   ): Promise<CashflowBriefing> {
     const { tenantId, tenantUserId, tier, period } = request;
 
-    const [
-      treeResult,
-      networkOverviewResult,
-      r2Result,
-      overviewResult,
-      balanceResult,
-      withdrawalsResult,
-      tradesResult
-    ] = await Promise.allSettled([
-      tier === PersonaTierEnum.F2
-        ? Promise.resolve<DownlineTreeDto | null>(null)
-        : networkService.getDownlineTree(tenantId, tenantUserId, options),
-      tier === PersonaTierEnum.F0
-        ? networkService.getNetworkOverview(tenantId, tenantUserId, options)
-        : Promise.resolve<NetworkOverview | null>(null),
-      tier === PersonaTierEnum.F1
-        ? networkService.getCurrentR2(tenantId, tenantUserId, options)
-        : Promise.resolve(null),
-      this.fetchOverviewSafe(tenantId, tenantUserId, options),
-      walletService.getBalances(tenantId, tenantUserId, options),
-      walletService.getWithdrawals(tenantId, tenantUserId, options),
-      tradesService.listTrades({ tenantId, tenantUserId }, INTEL_TRADES_SAMPLE_LIMIT, options)
-    ]);
+    const [tree, networkOverview, r2Deal, overview, balance, withdrawals, tradesResult] =
+      await Promise.all([
+        tier === PersonaTierEnum.F2
+          ? Promise.resolve<DownlineTreeDto | null>(null)
+          : networkService.getDownlineTree(tenantId, tenantUserId, options),
+        tier === PersonaTierEnum.F0
+          ? networkService.getNetworkOverview(tenantId, tenantUserId, options)
+          : Promise.resolve<NetworkOverview | null>(null),
+        tier === PersonaTierEnum.F1
+          ? resolveDeal(networkService.getCurrentR2(tenantId, tenantUserId, options))
+          : Promise.resolve(null),
+        this.fetchOverview(tenantId, tenantUserId, options),
+        walletService.getBalances(tenantId, tenantUserId, options),
+        walletService.getWithdrawals(tenantId, tenantUserId, options),
+        tradesService.listTrades({ tenantId, tenantUserId }, INTEL_TRADES_SAMPLE_LIMIT, options)
+      ]);
+    if (tradesResult.status !== TradeFetchStatus.OK) throw new Error('Trades unavailable');
 
-    const tree = treeResult.status === 'fulfilled' ? treeResult.value : null;
-    const networkOverview =
-      networkOverviewResult.status === 'fulfilled' ? networkOverviewResult.value : null;
-    const viewerR2Rate =
-      r2Result.status === 'fulfilled' ? toRate(r2Result.value?.rate, null) : null;
-    const overview = overviewResult.status === 'fulfilled' ? overviewResult.value : null;
-    const balance: WalletBalanceDto | null =
-      balanceResult.status === 'fulfilled' ? balanceResult.value : null;
-    const withdrawals: WithdrawalRecordDto[] =
-      withdrawalsResult.status === 'fulfilled' ? withdrawalsResult.value : [];
-
-    let trades: TradeListItem[] = [];
-    if (tradesResult.status === 'fulfilled' && tradesResult.value.status === TradeFetchStatus.OK) {
-      trades = enrichTradesWithMembers(
-        tradesResult.value.trades,
-        buildMemberDirectory(tree)
-      ).trades;
-    }
+    const { trades } = enrichTradesWithMembers(tradesResult.trades, buildMemberDirectory(tree));
 
     return synthesizeCashflowBriefing({
       tier,
@@ -268,7 +246,7 @@ export class CashflowAgentService extends BaseService {
       nowIso: new Date().toISOString(),
       tree,
       networkOverview,
-      viewerR2Rate,
+      viewerR2Rate: r2Deal?.rate ?? null,
       overview,
       balance,
       withdrawals,

@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { DEFAULT_AUTH_REDIRECT, ROUTES } from '@/config/routes';
+import { reasonFromOAuthError, SsoErrorReason, ssoReasonOf } from '@/features/auth/sso-error';
 import { verifySSOCallback } from '@/features/auth/services/sso.service';
 import { Icons } from '@/components/icons';
 import { Button } from '@/components/ui/button';
@@ -16,7 +17,7 @@ function SSOCallbackHandler() {
   const searchParams = useSearchParams();
   const t = useTranslations('auth');
   const tenant = useTenant();
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [errorReason, setErrorReason] = useState<SsoErrorReason | null>(null);
   const isProcessingRef = React.useRef(false);
 
   const brandName = tenant?.brand?.name || 'Zentrix';
@@ -26,15 +27,15 @@ function SSOCallbackHandler() {
     const code = searchParams.get('code');
     const state = searchParams.get('state');
     const error = searchParams.get('error');
-    const errorDescription = searchParams.get('error_description');
 
     if (error) {
-      setErrorMsg(errorDescription || error || t('login.ssoFailed'));
+      // The query is attacker-controlled, so its text is never shown
+      setErrorReason(reasonFromOAuthError(error));
       return;
     }
 
     if (!code || !state) {
-      setErrorMsg(t('login.ssoFailed'));
+      setErrorReason(SsoErrorReason.EXPIRED);
       return;
     }
 
@@ -45,21 +46,21 @@ function SSOCallbackHandler() {
 
     async function handleExchange() {
       try {
-        await verifySSOCallback(code as string, state as string);
+        await verifySSOCallback(code as string, state as string, searchParams.get('iss'));
         toast.success(t('notifications.loginSuccess'));
         // Use full page reload to refresh cookies and Server Components
         window.location.href = DEFAULT_AUTH_REDIRECT;
       } catch (err) {
-        const msg = err instanceof Error ? err.message : t('login.ssoFailed');
-        setErrorMsg(msg);
-        toast.error(msg);
+        const reason = ssoReasonOf(err);
+        setErrorReason(reason);
+        toast.error(t(`ssoErrors.${reason}`));
       }
     }
 
     void handleExchange();
   }, [searchParams, router, t]);
 
-  if (errorMsg) {
+  if (errorReason) {
     return (
       <div className='flex min-h-screen flex-col items-center justify-center p-4 text-center'>
         <div className='bg-z-card border-z-line w-full max-w-md rounded-2xl border p-6 shadow-lg'>
@@ -67,7 +68,7 @@ function SSOCallbackHandler() {
             <Icons.warning size={24} />
           </div>
           <h2 className='text-lg font-bold'>{t('login.ssoFailed')}</h2>
-          <p className='text-z-muted mt-2 text-sm'>{errorMsg}</p>
+          <p className='text-z-muted mt-2 text-sm'>{t(`ssoErrors.${errorReason}`)}</p>
           <Button asChild className='mt-6 w-full' variant='default'>
             <Link href={ROUTES.AUTH.SIGN_IN}>{t('login.ssoRetry')}</Link>
           </Button>

@@ -10,7 +10,6 @@ export const ROUTES = {
   DASHBOARD: {
     ROOT: '/dashboard',
     AI_CASHFLOW: '/dashboard/ai-cashflow',
-    EXCHANGE_MANAGER: '/dashboard/exchange-manager',
     SETTING: '/dashboard/setting',
     NETWORK: '/dashboard/network',
     TRADES: '/dashboard/trades',
@@ -18,6 +17,10 @@ export const ROUTES = {
     NOTIFICATIONS: '/dashboard/notifications'
   }
 } as const;
+
+/** Tickets are free text from the broker, so they must be encoded in links. */
+export const tradeDetailHref = (ticket: string | number): string =>
+  `${ROUTES.DASHBOARD.TRADES}/${encodeURIComponent(ticket)}`;
 
 export const DEFAULT_AUTH_REDIRECT = ROUTES.DASHBOARD.TRADES;
 export const DEFAULT_UNAUTH_REDIRECT = ROUTES.AUTH.SIGN_IN;

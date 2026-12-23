@@ -1,5 +1,6 @@
 'use client';
 
+import { requestLogout } from '@/lib/services/refresh';
 import React, { useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
@@ -9,11 +10,13 @@ import { ROUTES } from '@/config/routes';
 import { useAppAuth } from '@/lib/auth';
 import { useTenant } from '@/hooks/use-current-tenant';
 import { useAuthRedirect, useReferralCapture } from '../hooks';
+import { ssoReasonOf } from '../sso-error';
 import { startSSOLogin } from '../services/sso.service';
 import { toast } from 'sonner';
 
 export function LoginForm() {
   const t = useTranslations('auth.login');
+  const tError = useTranslations('auth.ssoErrors');
   const tenant = useTenant();
   const { isAuthenticated } = useAppAuth();
   const { redirectToTarget } = useAuthRedirect();
@@ -33,9 +36,8 @@ export function LoginForm() {
       await startSSOLogin(undefined, referralCode ?? undefined);
     } catch (err) {
       setIsSSOLoading(false);
-      void fetch('/api/auth/logout', { method: 'POST' }).catch(() => null);
-      const msg = err instanceof Error ? err.message : t('ssoFailed');
-      toast.error(msg);
+      void requestLogout().catch(() => null);
+      toast.error(tError(ssoReasonOf(err)));
     }
   };
 

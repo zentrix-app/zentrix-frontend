@@ -1,8 +1,9 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { cn, formatCurrency } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import { DEFAULT_NODE_ID_SUFFIX, NODE_ID_SEPARATOR, PLACEHOLDER_EMAIL } from '../constants';
+import { formatLots } from '../format';
 import { Tier, type TreeNode } from '../types';
 import { getMemberBadgeStyle } from './tier-styles';
 
@@ -98,7 +99,7 @@ export function DescendantMembersList({
                   {member.type}
                 </span>
                 <span className='text-[10px] font-bold font-mono text-foreground mt-1 leading-none'>
-                  {formatCurrency(member.volume)}
+                  {formatLots(member.volume)} {t('volumeUnit')}
                 </span>
               </div>
             </button>

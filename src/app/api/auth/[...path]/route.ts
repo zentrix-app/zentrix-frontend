@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { rejectForeignRequest } from '@/lib/gateway/request-guard';
 import { errorResponse } from '@/lib/gateway/response';
+import { ProfileRefusedError } from '../_lib/backend';
 import { clearAuthCookies } from '../_lib/cookies';
 import { handleSsoAuthorize, handleSsoCallback } from '../_lib/sso';
 import { handleLogout, handleMe, handleRefresh } from '../_lib/session';
@@ -11,6 +13,9 @@ const SSO_ACTION = 'sso';
 
 const notFound = (suffix: string) =>
   errorResponse(`Endpoint not found: /api/auth/${suffix}`, 404, 'NOT_FOUND');
+
+const refusedResponse = ({ status }: ProfileRefusedError) =>
+  errorResponse('Tài khoản hoặc phiên đăng nhập không còn hiệu lực', status, 'SESSION_REFUSED');
 
 const notSupported = (message: string) => errorResponse(message, 501, 'NOT_SUPPORTED');
 
@@ -40,6 +45,9 @@ const SSO_HANDLERS = new Map<string, Handler>([
 ]);
 
 export async function POST(req: NextRequest, context: RouteContext): Promise<NextResponse> {
+  const refused = rejectForeignRequest(req);
+  if (refused) return refused;
+
   const { path } = await context.params;
   const action = path?.[0] || '';
 
@@ -52,7 +60,12 @@ export async function POST(req: NextRequest, context: RouteContext): Promise<Nex
 
     const handler = POST_HANDLERS.get(action);
     return handler ? await handler(req) : notFound(action);
-  } catch {
+  } catch (err) {
+    if (err instanceof ProfileRefusedError) {
+      const res = refusedResponse(err);
+      clearAuthCookies(res);
+      return res;
+    }
     return errorResponse('Lỗi máy chủ nội bộ', 500, 'INTERNAL_SERVER_ERROR');
   }
 }
@@ -60,5 +73,12 @@ export async function POST(req: NextRequest, context: RouteContext): Promise<Nex
 export async function GET(req: NextRequest, context: RouteContext): Promise<NextResponse> {
   const { path } = await context.params;
   const action = path?.[0] || '';
-  return action === 'me' ? handleMe(req) : notFound(action);
+  if (action !== 'me') return notFound(action);
+  try {
+    return await handleMe(req);
+  } catch (err) {
+    // Keeps the cookies: a parallel request may have just replaced them
+    if (err instanceof ProfileRefusedError) return refusedResponse(err);
+    throw err;
+  }
 }

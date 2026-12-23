@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'bun:test';
 import {
   computeWithdrawLock,
-  findRunningWithdrawal,
+  findRunningWithdrawals,
   mapWithdrawalStatus,
   toPayoutWallet as selectPayoutWallet,
-  toRunningWithdrawal,
+  toRunningWithdrawals,
   toWithdrawalRecord
 } from '@/features/wallet-center/mappers';
 import {
@@ -177,20 +177,20 @@ describe('running withdrawal', () => {
       WithdrawalDtoStatus.BROADCAST,
       WithdrawalDtoStatus.NEEDS_REVIEW
     ]) {
-      expect(findRunningWithdrawal([withdrawal(status)])?.status).toBe(status);
+      expect(findRunningWithdrawals([withdrawal(status)])).toHaveLength(1);
     }
-    expect(findRunningWithdrawal([withdrawal(WithdrawalDtoStatus.CONFIRMED)])).toBeUndefined();
+    expect(findRunningWithdrawals([withdrawal(WithdrawalDtoStatus.CONFIRMED)])).toEqual([]);
   });
 
   it('does not fabricate a confirmation count', () => {
-    const running = toRunningWithdrawal([
+    const [running] = toRunningWithdrawals([
       withdrawal(WithdrawalDtoStatus.BROADCAST, { txHash: '0x1' })
     ]);
     expect(running?.confirmations).toBeUndefined();
   });
 
   it('marks broadcast done and confirming active once sent', () => {
-    const running = toRunningWithdrawal([
+    const [running] = toRunningWithdrawals([
       withdrawal(WithdrawalDtoStatus.BROADCAST, { txHash: '0x1' })
     ]);
     expect(running?.underReview).toBe(false);
@@ -203,13 +203,13 @@ describe('running withdrawal', () => {
   });
 
   it('keeps broadcast active while PENDING without a tx hash', () => {
-    const running = toRunningWithdrawal([withdrawal(WithdrawalDtoStatus.PENDING)]);
+    const [running] = toRunningWithdrawals([withdrawal(WithdrawalDtoStatus.PENDING)]);
     expect(running?.steps[1].state).toBe(WithdrawalStepState.ACTIVE);
     expect(running?.steps[2].state).toBe(WithdrawalStepState.PENDING);
   });
 
   it('flags NEEDS_REVIEW and shows broadcast done when a tx hash exists', () => {
-    const running = toRunningWithdrawal([
+    const [running] = toRunningWithdrawals([
       withdrawal(WithdrawalDtoStatus.NEEDS_REVIEW, { txHash: '0x1' })
     ]);
     expect(running?.underReview).toBe(true);
@@ -218,7 +218,7 @@ describe('running withdrawal', () => {
   });
 
   it('returns null without a running withdrawal', () => {
-    expect(toRunningWithdrawal(undefined)).toBeNull();
-    expect(toRunningWithdrawal([withdrawal(WithdrawalDtoStatus.CONFIRMED)])).toBeNull();
+    expect(toRunningWithdrawals(undefined)).toEqual([]);
+    expect(toRunningWithdrawals([withdrawal(WithdrawalDtoStatus.CONFIRMED)])).toEqual([]);
   });
 });

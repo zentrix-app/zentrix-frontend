@@ -4,17 +4,13 @@ import {
   MONTHS_PER_QUARTER,
   TRANSACTION_ID_PREFIX
 } from './constants';
+import { toNumberOrNull } from './format';
 import { isInPeriod } from './period';
 import type { TradeDto } from './schema';
 import type { ChartDataPoint, Period, Transaction } from './types';
 
 const MONTH_FORMAT_OPTIONS: Intl.DateTimeFormatOptions = { month: 'short' };
 const MONTH_LOCALE = 'en-US';
-
-function toNumber(value: unknown): number {
-  const num = Number(value);
-  return Number.isFinite(num) ? num : 0;
-}
 
 function toCloseDate(trade: TradeDto): Date | null {
   if (trade.closeTime == null) return null;
@@ -31,8 +27,8 @@ function mapTradeToTransaction(trade: TradeDto, closeDate: Date): Transaction {
     userId: account ?? '',
     tenantUserId: trade.tenant_user_id ?? undefined,
     userLabel: account ? `Trader (${account})` : DEFAULT_TRADER_LABEL,
-    volume: toNumber(trade.lots),
-    rebate: toNumber(trade.rebateUsd),
+    volume: toNumberOrNull(trade.lots),
+    rebate: toNumberOrNull(trade.rebateUsd),
     createdAt: closeDate.toISOString().slice(0, ISO_DATE_LENGTH),
     quarter: `Q${Math.floor(closeDate.getMonth() / MONTHS_PER_QUARTER) + 1}`,
     month: closeDate.toLocaleString(MONTH_LOCALE, MONTH_FORMAT_OPTIONS),
@@ -83,8 +79,8 @@ export function buildDailyChart(transactions: Transaction[]): ChartDataPoint[] {
   const byDay = new Map<string, Required<ChartDataPoint>>();
   for (const tx of transactions) {
     const point = byDay.get(tx.createdAt) ?? { name: tx.createdAt, volume: 0, profit: 0 };
-    point.volume += tx.volume;
-    point.profit += tx.rebate;
+    point.volume += tx.volume ?? 0;
+    point.profit += tx.rebate ?? 0;
     byDay.set(tx.createdAt, point);
   }
   return Array.from(byDay.values());

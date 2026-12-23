@@ -27,6 +27,12 @@ import {
 } from './schema';
 import type { F1HomeOverview, F2HomeOverview, F2UnlinkedHomeOverview, HomeOverview } from './types';
 
+// An empty body must fail too, or it would show as zero balances and totals
+function requirePayload<T>(payload: T | null, context: string): T {
+  if (payload === null) throw new Error(`Empty ${context}`);
+  return payload;
+}
+
 // Errors propagate so the views show an error state instead of invented figures
 export class HomeService extends BaseService {
   constructor() {
@@ -37,12 +43,15 @@ export class HomeService extends BaseService {
     tenantId: string,
     tenantUserId: string,
     options?: RequestOptions
-  ): Promise<OverviewDto | null> {
+  ): Promise<OverviewDto> {
     const raw = await this.get<unknown>(
       `${OVERVIEW_ENDPOINT}/${tenantId}/${tenantUserId}`,
       options
     );
-    return parseResponse(overviewResponseSchema, raw, OVERVIEW_PARSE_CONTEXT);
+    return requirePayload(
+      parseResponse(overviewResponseSchema, raw, OVERVIEW_PARSE_CONTEXT),
+      OVERVIEW_PARSE_CONTEXT
+    );
   }
 
   private async getBalance(
@@ -54,7 +63,10 @@ export class HomeService extends BaseService {
       `${BALANCES_ENDPOINT}/${tenantId}/${tenantUserId}`,
       options
     );
-    return parseResponse(balancesResponseSchema, raw, BALANCES_PARSE_CONTEXT);
+    return requirePayload(
+      parseResponse(balancesResponseSchema, raw, BALANCES_PARSE_CONTEXT),
+      BALANCES_PARSE_CONTEXT
+    );
   }
 
   private async getTrades(

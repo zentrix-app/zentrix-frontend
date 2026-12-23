@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Icons } from '@/components/icons';
 import { ZCard, ZCardBody, ZIconTile, ZNote, zText } from '@/components/zentrix/primitives';
-import { ROUTES } from '@/config/routes';
+import { ROUTES, tradeDetailHref } from '@/config/routes';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import type { TradeView } from '../types';
@@ -14,6 +14,8 @@ interface ClawbackExplainerProps {
 export async function ClawbackExplainer({ trade }: ClawbackExplainerProps) {
   const t = await getTranslations('trade.explainer');
   const own = trade.scope === 'own' ? trade : null;
+  // The holding-time rule is only named when the backend gives it as the reason
+  const knownReason = Boolean(trade.clawback?.reason);
 
   return (
     <ZCard aria-label={t('ariaLabel')} className='border-z-warn-soft'>
@@ -26,12 +28,12 @@ export async function ClawbackExplainer({ trade }: ClawbackExplainerProps) {
         </div>
         <p className='text-z-text2 m-0 text-[12px]'>
           {own
-            ? t('bodyOwn', {
+            ? t(knownReason ? 'bodyOwn' : 'bodyOwnNoReason', {
                 broker: trade.broker,
                 amount: formatAmount(own.rebateClawback),
                 currency: trade.currency
               })
-            : t('body', { broker: trade.broker })}
+            : t(knownReason ? 'body' : 'bodyNoReason', { broker: trade.broker })}
         </p>
         {own && own.balanceAfterClawback < 0 && (
           <ZNote className='border-z-down-soft bg-z-down-soft text-z-text2'>
@@ -51,7 +53,7 @@ export async function ClawbackExplainer({ trade }: ClawbackExplainerProps) {
           </ZNote>
         )}
         <Link
-          href={`${ROUTES.DASHBOARD.TRADES}/${trade.ticket}`}
+          href={tradeDetailHref(trade.ticket)}
           className={cn(zText.link, 'text-[12px] font-semibold')}
         >
           {t('rulesLink')}

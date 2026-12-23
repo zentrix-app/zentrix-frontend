@@ -46,6 +46,26 @@
       "minutes": "{count} phút trước",
       "hours": "{count} giờ trước",
       "days": "{count} ngày trước"
+    },
+    "notAvailableYet": "Chưa hỗ trợ",
+    "session": {
+      "locked": {
+        "title": "Tài khoản đang bị khóa",
+        "description": "Tài khoản của bạn hoặc sàn này đang bị tạm khóa, nên chưa xem được dữ liệu. Vui lòng liên hệ bộ phận hỗ trợ.",
+        "action": "Đăng xuất"
+      },
+      "ended": {
+        "title": "Phiên đăng nhập đã kết thúc",
+        "description": "Vui lòng đăng nhập lại để tiếp tục.",
+        "action": "Đăng nhập lại"
+      }
+    },
+    "loadErrors": {
+      "sessionEnded": "Phiên đăng nhập đã kết thúc. Vui lòng đăng nhập lại.",
+      "refused": "Tài khoản của bạn không được phép xem hoặc làm việc này.",
+      "rateLimited": "Bạn thao tác quá nhanh. Vui lòng đợi một lát rồi thử lại.",
+      "unavailable": "Dịch vụ đang gián đoạn. Vui lòng thử lại sau.",
+      "generic": "Không tải được dữ liệu. Vui lòng thử lại."
     }
   },
   "nav": {

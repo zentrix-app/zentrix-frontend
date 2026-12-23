@@ -1,4 +1,6 @@
 import { SERVICE_CONFIGS, type ServiceConfig } from '@/lib/gateway/constants';
+import { buildTargetUrlFromEncoded } from '@/lib/gateway/target-url';
+import { ApiError } from './api-error';
 import { buildUrl } from './build-url';
 import { handleServiceResponse } from './handle-response';
 import { executeSingleFlightRefresh } from './refresh';
@@ -16,6 +18,7 @@ export type {
 
 const OPTIONS_OBJECT_KEYS = ['headers', 'signal', 'method', 'next', 'cache'] as const;
 const AUTH_PATH_FRAGMENT = '/api/auth/';
+const HTTP_BAD_REQUEST = 400;
 const HTTP_UNAUTHORIZED = 401;
 
 type ParamsOrOptions = Record<string, unknown> | RequestOptions;
@@ -57,6 +60,13 @@ const SERVER_DIRECT_GATEWAY_PREFIXES: ReadonlyArray<{
   { gatewayPrefix: '/api/payout', config: SERVICE_CONFIGS.PAYOUT, envKey: 'PAYOUT_SERVICE_URL' }
 ];
 
+function splitQuery(pathAndQuery: string): { path: string; query: string } {
+  const at = pathAndQuery.indexOf('?');
+  return at < 0
+    ? { path: pathAndQuery, query: '' }
+    : { path: pathAndQuery.slice(0, at), query: pathAndQuery.slice(at + 1) };
+}
+
 function resolveServerGatewayRequest(url: string, headers: Headers): string {
   if (typeof window !== 'undefined') return url;
 
@@ -82,7 +92,12 @@ function resolveServerGatewayRequest(url: string, headers: Headers): string {
         headers.set(config.apiKeyHeader, config.apiKey);
       }
       const baseUrl = process.env[envKey] ?? process.env.BACKEND_API_URL ?? config.baseUrl;
-      return `${baseUrl}${config.prefix ?? ''}${suffix}`;
+      const { path, query } = splitQuery(suffix);
+      const target = buildTargetUrlFromEncoded({ ...config, baseUrl }, path, query);
+      // Pages carry the service key, so they get the same path check as the public gateway
+      if (!target)
+        throw new ApiError({ statusCode: HTTP_BAD_REQUEST, message: 'Invalid path segment' });
+      return target;
     }
   }
 

@@ -8,6 +8,18 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 const isClawback = (t: TradeItemDto) => t.type === BackendTradeTypeEnum.CLAWBACK;
 
+// wallet-svc transaction statuses whose commission is not posted yet
+const UNSETTLED_STATUS: ReadonlyMap<string, RecentTradeStatusEnum> = new Map([
+  ['PENDING', RecentTradeStatusEnum.PENDING],
+  ['FAILED', RecentTradeStatusEnum.FAILED]
+]);
+
+function toRecentStatus(t: TradeItemDto): RecentTradeStatusEnum {
+  const unsettled = UNSETTLED_STATUS.get((t.status ?? '').toUpperCase());
+  if (unsettled) return unsettled;
+  return isClawback(t) ? RecentTradeStatusEnum.CLAWBACK : RecentTradeStatusEnum.RECEIVED;
+}
+
 // Balance endpoint wins; overview metrics only fill gaps
 export function mapWallet(dto: OverviewDto | null, balance: BalancesDto): WalletSummary {
   const metrics = dto ? selectMetrics(dto) : undefined;
@@ -38,7 +50,7 @@ export function mapRecentTrades(items: TradeItemDto[] | null): RecentTrade[] {
       lots: clawback ? undefined : toNumber(t.lots),
       closedAt: formatCloseTime(t.closeTime),
       rebate: toNumber(t.rebateUsd),
-      status: clawback ? RecentTradeStatusEnum.CLAWBACK : RecentTradeStatusEnum.RECEIVED,
+      status: toRecentStatus(t),
       detailTicket: ticket || undefined
     };
   });

@@ -39,8 +39,7 @@ export function flattenVisible(roots: HierarchyNode[], options: FlattenOptions):
       options.paging && (node.kind === 'agent' || node.kind === 'branchRoot' || isGroup);
     const visible = paged ? node.children.slice(0, limit) : node.children;
     const hasMore = paged && visible.length < node.children.length;
-    const hasRemind = isGroup && options.canRemind;
-    const size = visible.length + (hasMore ? 1 : 0) + (hasRemind ? 1 : 0);
+    const size = visible.length + (hasMore ? 1 : 0);
     // Children inherit our rails plus ours, which continues while we have siblings below
     const childRails = place ? [...rails, { show: !place.last, dashed: place.dashed }] : rails;
 
@@ -65,16 +64,6 @@ export function flattenVisible(roots: HierarchyNode[], options: FlattenOptions):
         shown: visible.length,
         total: node.children.length,
         next: Math.min(PAGE_STEP, node.children.length - visible.length)
-      });
-    }
-    if (hasRemind) {
-      rows.push({
-        ...base,
-        type: 'remind',
-        id: `${node.id}::remind`,
-        elbow: { last: true, dashed: true },
-        posInSet: size,
-        count: node.children.length
       });
     }
   }

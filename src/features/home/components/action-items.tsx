@@ -12,7 +12,7 @@ import {
   zCountBadge,
   type ZTone
 } from '@/components/zentrix/primitives';
-import { ROUTES } from '@/config/routes';
+import { ROUTES, tradeDetailHref } from '@/config/routes';
 import { formatAmount, formatPercent, formatSigned } from '@/lib/format-number';
 import type { ActionItem } from '../types';
 
@@ -59,7 +59,7 @@ const ACTION_ITEM_BUILDERS = {
     tone: 'pri',
     icon: <Icons.zUserPlus size={18} />,
     title: t('actions.inviteTitle', { code: item.code }),
-    description: t('actions.inviteDesc', { count: item.linkedThisMonth }),
+    description: t('actions.inviteDesc'),
     cta: t('actions.view'),
     href: ROUTES.DASHBOARD.NETWORK
   }),
@@ -71,12 +71,9 @@ const ACTION_ITEM_BUILDERS = {
       amount: formatSigned(item.amount),
       currency: item.currency
     }),
-    description: t('actions.clawbackDesc', {
-      ticket: item.ticket,
-      reason: t(`reasons.${item.reason}`)
-    }),
+    description: t('actions.clawbackDesc', { ticket: item.ticket }),
     cta: t('actions.details'),
-    href: `${ROUTES.DASHBOARD.TRADES}/${item.ticket}`
+    href: tradeDetailHref(item.ticket)
   }),
   withdrawal: (item: Extract<ActionItem, { kind: 'withdrawal' }>, t: TranslationFn): ActionRow => ({
     id: item.id,

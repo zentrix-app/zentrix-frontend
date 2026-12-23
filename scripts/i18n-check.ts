@@ -1,7 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { DOMAIN_NAMESPACES } from '../src/i18n/namespaces';
+import { loadUsageIssues } from './i18n-usage';
 
-const LOCALES_DIR = path.resolve(__dirname, '../src/locales');
+const SRC_DIR = path.resolve(__dirname, '../src');
+const LOCALES_DIR = path.join(SRC_DIR, 'locales');
 const VI_DIR = path.join(LOCALES_DIR, 'vi');
 const EN_DIR = path.join(LOCALES_DIR, 'en');
 
@@ -46,7 +49,7 @@ function collectKeys(
   return { keys, emptyKeys };
 }
 
-function checkParity() {
+function checkParity(): boolean {
   console.log('\n🌐 [i18n Parity & Key Consistency Check]');
   console.log('---------------------------------------------------------');
 
@@ -128,7 +131,7 @@ function checkParity() {
   if (issues.length === 0) {
     console.log('✅ 100% key parity between English and Vietnamese!');
     console.log('✨ All namespace dictionaries are fully aligned.\n');
-    process.exit(0);
+    return true;
   }
 
   console.error(`\n⚠️  Found ${issues.length} i18n issue(s):\n`);
@@ -144,7 +147,23 @@ function checkParity() {
   }
 
   console.error('\nPlease ensure all translation keys are mirrored across locales.\n');
-  process.exit(1);
+  return false;
 }
 
-checkParity();
+/** A namespace or key used in code must exist in the files the app loads. */
+function checkUsage(): boolean {
+  const { issues, checkedCalls, skippedCalls } = loadUsageIssues(
+    SRC_DIR,
+    VI_DIR,
+    DOMAIN_NAMESPACES
+  );
+  console.log(
+    `Checked ${checkedCalls} translation calls in code (${skippedCalls} with a computed key skipped).`
+  );
+  for (const issue of issues) console.error(`  - [Not in locales] ${issue}`);
+  if (issues.length === 0) console.log('✅ Every key used in code exists.\n');
+  return issues.length === 0;
+}
+
+const results = [checkParity(), checkUsage()];
+process.exit(results.every(Boolean) ? 0 : 1);

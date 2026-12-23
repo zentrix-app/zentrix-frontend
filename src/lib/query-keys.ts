@@ -24,6 +24,8 @@ export const QUERY_KEYS = {
             ...(page !== undefined ? [page] : [])
           ] as const)
         : ([...QUERY_KEYS.wallet.all, 'withdrawals'] as const),
+    limits: (tenantId?: string) =>
+      [...QUERY_KEYS.wallet.all, 'limits', tenantId ?? 'default'] as const,
     autoWithdraw: (tenantId?: string, userId?: string) =>
       tenantId
         ? ([...QUERY_KEYS.wallet.all, 'auto-withdraw', tenantId, userId ?? 'me'] as const)
@@ -104,12 +106,13 @@ export const QUERY_KEYS = {
 
   ai: {
     all: ['ai'] as const,
-    briefing: (tier: string, period: string, tenantId?: string, userId?: string) =>
+    briefing: (tier: string, period: string, locale: string, tenantId?: string, userId?: string) =>
       [
         ...QUERY_KEYS.ai.all,
         'briefing',
         tier,
         period,
+        locale,
         tenantId ?? 'default',
         userId ?? 'me'
       ] as const

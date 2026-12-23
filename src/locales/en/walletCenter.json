@@ -32,7 +32,9 @@
       "completedHint": "funds arrive in your wallet",
       "statusReview": "Under review",
       "reviewHint": "Being checked by an admin before it settles",
-      "blocksRequired": "Needs {required} block confirmations"
+      "blocksRequired": "Needs {required} block confirmations",
+      "statusApproval": "Awaiting approval",
+      "approvalHint": "Waiting for an admin to approve; your funds are held"
     },
     "form": {
       "ariaLabel": "Withdraw USDT",
@@ -64,12 +66,24 @@
         "noWallet": "Add and verify a BEP-20 wallet to withdraw.",
         "unverified": "Your payout wallet is awaiting email OTP verification.",
         "unlinked": "No agent linked and no receiving wallet yet.",
-        "linkAgent": "Enter agent code"
+        "linkAgent": "Enter agent code",
+        "frozen": "Your wallet is frozen, so you can't withdraw. Your balance is unchanged. Please contact support."
       },
       "errorLimit": "Exceeds the per-withdrawal limit of {max} USDT",
       "errorPrecision": "Use at most {decimals} decimal places",
       "limitHint": "Min {min} – max {max} USDT per withdrawal",
-      "minHint": "Minimum {min} USDT"
+      "minHint": "Minimum {min} USDT",
+      "approvalNotice": "Withdrawals above {threshold} USDT need manual approval. Your funds will be held until an admin approves; if it is rejected, they are refunded.",
+      "toastApproval": "It is waiting for admin approval before it is sent.",
+      "errorFrozen": "Your wallet is frozen, so withdrawals are blocked. Please contact support.",
+      "errorDisabled": "Withdrawals are temporarily paused. Please try again later.",
+      "errorNegative": "Your balance is negative, so withdrawals are blocked for now.",
+      "approvalNoticeDaily": "Your withdrawals over 24 hours are added together. When the total goes above {threshold} USDT, an admin must approve; you have {remaining} USDT left without approval. Your funds are held until then and refunded if it is rejected.",
+      "limitsUnknown": "Couldn't load the withdrawal limits. Your withdrawal may need admin approval.",
+      "limitsLoading": "Loading withdrawal limits. Your withdrawal may need admin approval.",
+      "limitsRetry": "Try again",
+      "toastRefunded": "Your earlier withdrawal failed and was refunded",
+      "toastRefundedDescription": "No new withdrawal was created. To try again, submit it once more."
     },
     "history": {
       "ariaLabel": "Withdrawal history",
@@ -93,13 +107,15 @@
         "underReview": "Under review",
         "success": "Completed",
         "failedRefunded": "Failed · refunded",
-        "failedBeforeSend": "Error before sending · refunded"
+        "failedBeforeSend": "Error before sending · refunded",
+        "pendingApproval": "Awaiting approval"
       },
       "viewTx": "View transaction {hash} on BscScan",
       "empty": "No withdrawals",
       "refundReason": {
         "dailyLimit": "Daily payout limit reached, refunded. Please retry after 00:00 UTC."
-      }
+      },
+      "auto": "Auto"
     },
     "negative": {
       "title": "Available balance is negative: {balance} USDT",
@@ -122,7 +138,11 @@
       "retry": "Retry",
       "toastEnabled": "Auto-withdraw enabled at ≥ {threshold} USDT",
       "toastDisabled": "Auto-withdraw disabled",
-      "toastError": "Couldn't update auto-withdraw settings"
+      "toastError": "Couldn't update auto-withdraw settings",
+      "paused": "Paused",
+      "unavailable": "Auto-withdraw is temporarily turned off by the platform. Your settings are kept; you can still withdraw manually.",
+      "lastError": "Last automatic withdrawal failed: {reason}",
+      "unknownReason": "unknown error"
     }
   }
 }

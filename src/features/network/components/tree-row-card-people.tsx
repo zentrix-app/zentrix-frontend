@@ -1,9 +1,8 @@
 import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { ZAvatar, ZPill } from '@/components/zentrix/primitives';
-import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import { formatR1 } from '../format';
+import { formatMetric, formatR1 } from '../format';
 import { Chevron, Highlight, MatchedKey, Metric, cardBase, selectable } from './tree-widgets';
 import type { CardCommonProps, NodeOfKind, TreeTotals } from './tree-row-card-types';
 
@@ -43,7 +42,7 @@ export function AgentCard({
         className='hidden @min-[480px]:flex'
       />
       <Metric value={formatR1(agent.r1)} label={t('r1')} className='hidden @min-[400px]:flex' />
-      <Metric value={formatAmount(agent.lots)} label={t('lot')} />
+      <Metric value={formatMetric(agent.lots)} label={t('lot')} />
     </div>
   );
 }
@@ -74,7 +73,7 @@ export function GroupCard({ node, totals, expanded, onToggle }: GroupCardProps) 
         </span>
         <span className='text-z-text2 block truncate text-[11px]'>{t('groupMeta')}</span>
       </span>
-      <Metric value={formatAmount(totals.unlinkedLots)} label={t('lot')} />
+      <Metric value={formatMetric(totals.unlinkedLots)} label={t('lot')} />
     </div>
   );
 }
@@ -86,14 +85,14 @@ function TraderMetrics({ node }: { node: TraderNode }) {
   if (node.kind === 'branchTrader') {
     return (
       <>
-        <Metric value={formatAmount(node.trader.lots)} label={t('lot')} />
+        <Metric value={formatMetric(node.trader.lots)} label={t('lot')} />
         <Metric
-          value={formatAmount(node.trader.traderReceived)}
+          value={formatMetric(node.trader.traderReceived)}
           label={t('traderReceives')}
           className='hidden w-[84px] @min-[480px]:flex'
         />
         <Metric
-          value={formatAmount(node.trader.youKeep)}
+          value={formatMetric(node.trader.youKeep)}
           label={t('youKeep')}
           className='hidden w-[84px] @min-[400px]:flex'
         />
@@ -103,11 +102,11 @@ function TraderMetrics({ node }: { node: TraderNode }) {
   return (
     <>
       <Metric
-        value={formatAmount(node.kind === 'trader' ? node.trader.received : node.trader.youKeep)}
+        value={formatMetric(node.kind === 'trader' ? node.trader.received : node.trader.youKeep)}
         label={node.kind === 'trader' ? t('traderReceives') : t('youKeep')}
         className='hidden w-[84px] @min-[400px]:flex'
       />
-      <Metric value={formatAmount(node.trader.lots)} label={t('lot')} />
+      <Metric value={formatMetric(node.trader.lots)} label={t('lot')} />
     </>
   );
 }

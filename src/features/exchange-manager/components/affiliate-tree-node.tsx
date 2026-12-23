@@ -29,12 +29,6 @@ const INDENT_PX = 20;
 const BASE_PADDING_PX = 8;
 const GUIDE_LINE_OFFSET_PX = 4;
 
-const VOLUME_FORMAT = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
-  maximumFractionDigits: 0
-});
-
 export const AffiliateTreeNode = memo(function AffiliateTreeNode({
   node,
   level = 0,
@@ -50,7 +44,6 @@ export const AffiliateTreeNode = memo(function AffiliateTreeNode({
   const t = useTranslations('exchange.affiliateTree');
   const tier = getNodeTier(node);
   const config = TIER_STYLES[tier];
-  const formattedVolume = VOLUME_FORMAT.format(node.volume ?? 0);
 
   const displayLabel = node.label || node.email || node.id;
   const hasDistinctEmail = !!node.email && node.email !== displayLabel;
@@ -176,7 +169,6 @@ export const AffiliateTreeNode = memo(function AffiliateTreeNode({
         hasChildren={hasChildren}
         childCount={childCount}
         badgeClass={config.badgeClass}
-        formattedVolume={formattedVolume}
       />
     </div>
   );

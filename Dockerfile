@@ -65,6 +65,7 @@ COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 # Run as non-root user
 USER node
 
+# Required at run time: -e APP_ORIGIN=https://<public host>; without it every POST returns 503 (see README)
 EXPOSE 3000
 
 CMD ["node", "server.js"]

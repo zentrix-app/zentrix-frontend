@@ -32,7 +32,9 @@
       "completedHint": "tiền vào ví của bạn",
       "statusReview": "Đang kiểm tra",
       "reviewHint": "Admin đang kiểm tra trước khi hoàn tất",
-      "blocksRequired": "Cần {required} block xác nhận"
+      "blocksRequired": "Cần {required} block xác nhận",
+      "statusApproval": "Chờ duyệt",
+      "approvalHint": "Chờ Admin duyệt, tiền của bạn đang được giữ"
     },
     "form": {
       "ariaLabel": "Rút USDT",
@@ -64,12 +66,24 @@
         "noWallet": "Cần thêm và xác thực ví BEP-20 để rút tiền.",
         "unverified": "Ví đang chờ xác thực OTP qua email.",
         "unlinked": "Chưa liên kết đại lý và chưa có ví nhận.",
-        "linkAgent": "Nhập mã đại lý"
+        "linkAgent": "Nhập mã đại lý",
+        "frozen": "Ví đang bị khóa nên bạn chưa thể rút tiền. Số dư vẫn giữ nguyên. Vui lòng liên hệ hỗ trợ."
       },
       "errorLimit": "Vượt hạn mức {max} USDT cho mỗi lệnh rút",
       "errorPrecision": "Chỉ nhập tối đa {decimals} chữ số thập phân",
       "limitHint": "Tối thiểu {min} – tối đa {max} USDT mỗi lệnh",
-      "minHint": "Rút tối thiểu {min} USDT"
+      "minHint": "Rút tối thiểu {min} USDT",
+      "approvalNotice": "Lệnh rút trên {threshold} USDT cần duyệt thủ công. Tiền sẽ được giữ đến khi Admin duyệt; nếu bị từ chối, tiền được hoàn lại.",
+      "toastApproval": "Lệnh đang chờ Admin duyệt trước khi gửi.",
+      "errorFrozen": "Ví đang bị khóa nên không thể rút tiền. Vui lòng liên hệ hỗ trợ.",
+      "errorDisabled": "Tính năng rút tiền đang tạm dừng. Vui lòng thử lại sau.",
+      "errorNegative": "Số dư đang âm nên chưa thể rút tiền.",
+      "approvalNoticeDaily": "Các lệnh rút trong 24 giờ được cộng dồn. Khi tổng vượt {threshold} USDT, lệnh cần Admin duyệt; hiện bạn còn {remaining} USDT không cần duyệt. Tiền được giữ đến khi duyệt và hoàn lại nếu bị từ chối.",
+      "limitsUnknown": "Không tải được hạn mức rút. Lệnh của bạn có thể cần Admin duyệt.",
+      "limitsLoading": "Đang tải hạn mức rút. Lệnh có thể cần Admin duyệt.",
+      "limitsRetry": "Thử lại",
+      "toastRefunded": "Lệnh rút trước đó đã thất bại và được hoàn tiền",
+      "toastRefundedDescription": "Chưa có lệnh mới nào được tạo. Nếu vẫn muốn rút, hãy bấm rút lại."
     },
     "history": {
       "ariaLabel": "Lịch sử rút tiền",
@@ -93,13 +107,15 @@
         "underReview": "Đang kiểm tra",
         "success": "Thành công",
         "failedRefunded": "Thất bại · đã hoàn",
-        "failedBeforeSend": "Lỗi trước khi gửi · đã hoàn"
+        "failedBeforeSend": "Lỗi trước khi gửi · đã hoàn",
+        "pendingApproval": "Chờ duyệt"
       },
       "viewTx": "Xem giao dịch {hash} trên BscScan",
       "empty": "Không có lệnh rút nào",
       "refundReason": {
         "dailyLimit": "Đã chạm hạn mức chi trả trong ngày, tiền đã hoàn. Vui lòng thử lại sau 00:00 UTC."
-      }
+      },
+      "auto": "Tự động"
     },
     "negative": {
       "title": "Số dư khả dụng đang âm {balance} USDT",
@@ -122,7 +138,11 @@
       "retry": "Thử tải lại",
       "toastEnabled": "Đã bật tự động rút khi số dư ≥ {threshold} USDT",
       "toastDisabled": "Đã tắt tự động rút về ví",
-      "toastError": "Không cập nhật được cài đặt tự động rút"
+      "toastError": "Không cập nhật được cài đặt tự động rút",
+      "paused": "Tạm dừng",
+      "unavailable": "Hệ thống đang tạm tắt tự động rút. Cài đặt của bạn vẫn được giữ, bạn vẫn có thể rút thủ công.",
+      "lastError": "Lần tự động rút gần nhất không thành công: {reason}",
+      "unknownReason": "lỗi không xác định"
     }
   }
 }

@@ -2,9 +2,8 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { ZAvatar, ZBar, ZPill, zText } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
-import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import { buildTraderTradesHref } from '../format';
+import { buildTraderTradesHref, formatMetric } from '../format';
 import type { F1Agent } from '../types';
 
 const ROW_COLS = 'grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_90px] gap-3';
@@ -17,7 +16,7 @@ interface TraderPanelProps {
 
 export function TraderPanel({ agent }: TraderPanelProps) {
   const t = useTranslations('network.traders');
-  const maxLots = Math.max(0, ...agent.traders.map((tr) => tr.lots));
+  const maxLots = Math.max(0, ...agent.traders.map((tr) => tr.lots ?? 0));
 
   return (
     <div className='border-z-primary-line bg-z-primary-softer rounded-2xl border p-2'>
@@ -55,15 +54,15 @@ export function TraderPanel({ agent }: TraderPanelProps) {
           <span className='flex items-center gap-2'>
             <ZBar
               className='flex-1'
-              value={maxLots > 0 ? Math.floor((tr.lots / maxLots) * 100) : 0}
+              value={maxLots > 0 ? Math.floor(((tr.lots ?? 0) / maxLots) * 100) : 0}
               color='var(--z-info)'
             />
             <span className='num text-z-muted w-12 text-right text-[11px]'>
-              {formatAmount(tr.lots)}
+              {formatMetric(tr.lots)}
             </span>
           </span>
           <span className='num text-right text-[12px] font-semibold'>
-            {formatAmount(tr.received)}
+            {formatMetric(tr.received)}
           </span>
         </Link>
       ))}

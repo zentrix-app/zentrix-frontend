@@ -7,6 +7,7 @@ import { Icons } from '@/components/icons';
 import { Switch } from '@/components/ui/switch';
 import { ZIconTile, ZPill, zText } from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
+import { loadErrorReason, LoadErrorReason } from '@/lib/services/load-error';
 import { cn } from '@/lib/utils';
 
 import { DEFAULT_AUTO_WITHDRAW_THRESHOLD } from '../constants';
@@ -16,6 +17,7 @@ import {
   useUpdateAutoWithdrawConfig
 } from '../queries';
 import type { PayoutWallet } from '../types';
+import { mapWithdrawRequestError } from '../withdraw-errors';
 
 interface AutoWithdrawSectionProps {
   payoutWallet: PayoutWallet | null;
@@ -29,6 +31,8 @@ export function AutoWithdrawSection({
   tenantUserId
 }: AutoWithdrawSectionProps) {
   const t = useTranslations('walletCenter.autoWithdraw');
+  const tForm = useTranslations('walletCenter.form');
+  const tCommon = useTranslations('common');
   const configQuery = useAutoWithdrawConfig(tenantId, tenantUserId);
   const updateConfig = useUpdateAutoWithdrawConfig();
 
@@ -36,6 +40,10 @@ export function AutoWithdrawSection({
   const loadFailed = configQuery.isError && !backendUnsupported;
   const enabled = configQuery.data?.enabled ?? false;
   const threshold = configQuery.data?.threshold ?? DEFAULT_AUTO_WITHDRAW_THRESHOLD;
+  // Only an explicit false from the backend means the platform switched it off
+  const switchedOff = configQuery.data?.available === false;
+  const lastError = configQuery.data?.lastError;
+  const knownError = lastError ? mapWithdrawRequestError(new Error(lastError)) : null;
   const walletVerified = Boolean(payoutWallet?.verified);
   const idsReady = Boolean(tenantId && tenantUserId);
 
@@ -43,9 +51,17 @@ export function AutoWithdrawSection({
     !idsReady ||
     !walletVerified ||
     backendUnsupported ||
+    switchedOff ||
     loadFailed ||
     configQuery.isLoading ||
     updateConfig.isPending;
+
+  function failureText(err: unknown): string {
+    const known = mapWithdrawRequestError(err);
+    if (known) return tForm(known.key, known.values);
+    const reason = loadErrorReason(err);
+    return reason === LoadErrorReason.GENERIC ? t('toastError') : tCommon(`loadErrors.${reason}`);
+  }
 
   async function handleToggle(nextEnabled: boolean): Promise<void> {
     if (!tenantId || !tenantUserId || !payoutWallet?.verified) return;
@@ -59,8 +75,7 @@ export function AutoWithdrawSection({
       });
       toast.success(nextEnabled ? t('toastEnabled', { threshold }) : t('toastDisabled'));
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : t('toastError');
-      toast.error(message);
+      toast.error(failureText(err));
     }
   }
 
@@ -72,9 +87,9 @@ export function AutoWithdrawSection({
       <div className='min-w-0 flex-1'>
         <div className='flex flex-wrap items-center gap-2'>
           <span className='text-[13px] font-semibold'>{t('title')}</span>
-          {backendUnsupported ? (
+          {backendUnsupported || switchedOff ? (
             <ZPill tone='neu' className='h-5 text-[11px]'>
-              {t('comingSoon')}
+              {backendUnsupported ? t('comingSoon') : t('paused')}
             </ZPill>
           ) : (
             enabled && (
@@ -87,6 +102,14 @@ export function AutoWithdrawSection({
         <p className='text-z-muted m-0 mt-0.5 text-[11px]'>
           {t('description', { threshold: formatAmount(threshold, 0) })}
         </p>
+        {switchedOff && <p className='text-z-warn-text m-0 mt-1 text-[11px]'>{t('unavailable')}</p>}
+        {lastError && (
+          <p className='text-z-warn-text m-0 mt-1 text-[11px] break-words'>
+            {t('lastError', {
+              reason: knownError ? tForm(knownError.key, knownError.values) : t('unknownReason')
+            })}
+          </p>
+        )}
         {!walletVerified && (
           <p className='text-z-warn-text m-0 mt-1 text-[11px]'>{t('requiresWallet')}</p>
         )}

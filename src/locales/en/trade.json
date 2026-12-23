@@ -78,14 +78,12 @@
       "statementTitle": "Commission recorded in statement",
       "statementDetail": "{time} · {amount} {currency}, split by R1 {r1} · R2 {r2}",
       "clawbackTitle": "Broker clawed back {rate}%",
-      "clawbackDetail": "{time} · {amount} {currency} · reason: {reason}",
-      "notifiedTitle": "Notified {count, plural, one {# person} other {# people}}",
-      "notifiedDetail": "{names} received an in-app notification and an email",
+      "clawbackDetail": "{time} · {amount} {currency}",
       "statementDetailBranch": "{time} · branch received {amount} {currency}, trader share R2 {r2}",
       "statementDetailOwn": "{time} · rebate of {amount} {currency} to you",
-      "clawbackDetailBranch": "{time} · branch deducted {amount} {currency} · reason: {reason}",
-      "clawbackDetailOwn": "{time} · you were deducted {amount} {currency} · reason: {reason}",
-      "notifiedTitleOwn": "You were notified"
+      "clawbackDetailBranch": "{time} · branch deducted {amount} {currency}",
+      "clawbackDetailOwn": "{time} · you were deducted {amount} {currency}",
+      "clawbackReason": "reason: {reason}"
     },
     "reasons": {
       "scalping": "scalping (held under 1 minute)"
@@ -97,7 +95,9 @@
       "rulesLink": "Read the clawback rules",
       "bodyOwn": "{broker} pays no commission on trades held under 1 minute, so this rebate was cut by {amount} {currency}.",
       "negativeBalance": "Your available balance is now <strong>{balance} {currency}</strong>. New rebates cover it before you can withdraw.",
-      "walletLink": "View wallet"
+      "walletLink": "View wallet",
+      "bodyNoReason": "{broker} recalled the commission of this trade. Everyone gives back the same share they received, so no one covers for anyone else.",
+      "bodyOwnNoReason": "{broker} recalled the commission of this trade, so {amount} {currency} was taken from its rebate."
     },
     "rebate": {
       "title": "Rebate for this trade",
@@ -144,13 +144,17 @@
       "emptyFiltered": "No trades match the current filters.",
       "filteringFor": "Filtering by",
       "backToNetwork": "Back to network",
-      "summaryLine": "{count} trades · {lots} lots · {rebate} USD",
+      "summaryLine": "This page: {count} trades · {lots} lots · {rebate} USD",
       "tierSelf": "You",
       "tierF1": "F1",
       "tierF2": "F2",
       "tierUnlinked": "Unlinked",
       "unknownTrader": "Account {account}",
-      "branchPrefix": "{name}'s branch"
+      "branchPrefix": "{name}'s branch",
+      "rebateGross": "Broker rebate",
+      "rebateBranch": "Branch receives",
+      "rebatePending": "Pending",
+      "rebateFailed": "Not settled"
     }
   }
 }

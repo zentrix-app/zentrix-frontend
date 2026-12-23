@@ -4,7 +4,12 @@ export interface ServiceConfig {
   prefix?: string;
   apiKeyHeader?: string;
   apiKey?: string;
+  /** Marks path segments holding an id chosen by the broker, which may contain more characters. */
+  isBrokerId?: (path: string[], index: number) => boolean;
 }
+
+// Ticket positions in trades/:ticket and trades/:tenantId/:tenantUserId/:ticket
+const TICKET_POSITIONS: ReadonlySet<number> = new Set([1, 3]);
 
 const DEFAULT_BACKEND_URL = process.env.BACKEND_API_URL ?? 'http://localhost:8080';
 
@@ -28,7 +33,9 @@ export const SERVICE_CONFIGS: Record<string, ServiceConfig> = {
     baseUrl: process.env.WALLET_SERVICE_URL ?? DEFAULT_BACKEND_URL,
     prefix: '/api/v1/wallet',
     apiKeyHeader: 'X-Wallet-API-Key',
-    apiKey: process.env.WALLET_SERVICE_API_KEY
+    apiKey: process.env.WALLET_SERVICE_API_KEY,
+    isBrokerId: (path, index) =>
+      path[0] === 'trades' && index === path.length - 1 && TICKET_POSITIONS.has(index)
   },
   PAYOUT: {
     name: 'EVM Payout Service',

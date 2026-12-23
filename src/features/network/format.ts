@@ -1,8 +1,17 @@
 import { ROUTES } from '@/config/routes';
 import { formatAmount, formatPercent } from '@/lib/format-number';
+import { MISSING_VALUE } from './constants';
+
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+// '—' when the API has no value for this viewer; a real zero stays 0.00
+export function formatMetric(value: number | null): string {
+  return value === null ? MISSING_VALUE : formatAmount(value);
+}
 
 // yyyy-mm-dd → dd/mm/yyyy (or dd/mm without the year)
 export function formatDay(iso: string, withYear = true): string {
+  if (!ISO_DAY.test(iso)) return MISSING_VALUE;
   const [y, m, d] = iso.split('-');
   return withYear ? `${d}/${m}/${y}` : `${d}/${m}`;
 }

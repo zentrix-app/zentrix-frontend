@@ -43,7 +43,8 @@ export interface TreeNode {
   id: string;
   type: Tier;
   label: string;
-  volume: number;
+  // Lots; null when the API sends none
+  volume: number | null;
   parentId?: string;
   email?: string;
   tier?: Tier;
@@ -64,8 +65,8 @@ export interface TreeResponse {
 }
 
 export interface StatsData {
-  volume: number;
-  rebate: number;
+  volume: number | null;
+  rebate: number | null;
   label: string;
 }
 
@@ -87,8 +88,8 @@ export interface Transaction {
   tenantUserId?: string;
   userLabel: string;
   // Lots traded
-  volume: number;
-  rebate: number;
+  volume: number | null;
+  rebate: number | null;
   createdAt: string;
   quarter: string;
   month: string;

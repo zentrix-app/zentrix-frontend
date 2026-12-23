@@ -45,8 +45,7 @@ function useVisibleRows(
   hierarchy: Hierarchy,
   filter: FilterResult | null,
   state: { expanded: Set<string>; limits: Record<string, number> },
-  pageFirst: number,
-  unlinkedCount: number
+  pageFirst: number
 ): TreeRow[] {
   const { expanded, limits } = state;
   return React.useMemo(
@@ -55,10 +54,9 @@ function useVisibleRows(
         expanded,
         limits,
         pageFirst,
-        paging: !filter,
-        canRemind: !filter && unlinkedCount > 0
+        paging: !filter
       }),
-    [filter, hierarchy, expanded, limits, pageFirst, unlinkedCount]
+    [filter, hierarchy, expanded, limits, pageFirst]
   );
 }
 
@@ -98,7 +96,7 @@ export function useNetworkTree({ data, selectedId, onSelect, listRef }: UseNetwo
     () => (needle ? filterHierarchy(hierarchy.roots, needle) : null),
     [hierarchy, needle]
   );
-  const rows = useVisibleRows(hierarchy, filter, expansion, pageFirst, unlinkedCount);
+  const rows = useVisibleRows(hierarchy, filter, expansion, pageFirst);
 
   const totals: TreeTotals = React.useMemo(() => computeTotals(data), [data]);
   const allExpandable = React.useMemo(() => expandableIds(hierarchy.roots), [hierarchy]);

@@ -1,5 +1,6 @@
 'use client';
 
+import { requestLogout } from '@/lib/services/refresh';
 import React, { createContext, useContext } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -9,6 +10,7 @@ import { sanitizeRedirectUrl } from './redirect';
 import { getDefaultDashboardRoute, ROUTES } from '@/config/routes';
 import { getQueryClient } from '@/lib/query-client';
 import { scheduleHardNavigation } from './hard-navigate';
+import type { SessionAccess } from './session-access';
 import { useSessionRefresh } from './use-session-refresh';
 
 const LOGIN_HARD_NAV_DELAY_MS = 300;
@@ -18,6 +20,7 @@ export interface AuthContextType {
   user: AuthUser | null;
   isLoading: boolean;
   isAuthenticated: boolean;
+  access: SessionAccess;
   login: (payload: LoginRequestPayload) => Promise<boolean>;
   register: (payload: RegisterRequestPayload) => Promise<boolean>;
   logout: () => Promise<void>;
@@ -27,7 +30,8 @@ export interface AuthContextType {
 export const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const { user, setUser, isLoading, setIsLoading, refreshUser } = useSessionRefresh();
+  const { user, setUser, startSession, isLoading, setIsLoading, access, refreshUser } =
+    useSessionRefresh();
   const router = useRouter();
   const t = useTranslations('auth.notifications');
 
@@ -45,7 +49,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         toast.error(errorMsg);
         return false;
       }
-      setUser(data.data.user);
+      startSession(data.data.user);
       toast.success(t('loginSuccess'));
       const rawRedirectUrl =
         typeof window !== 'undefined'
@@ -79,7 +83,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         toast.error(errorMsg);
         return false;
       }
-      setUser(data.data.user);
+      startSession(data.data.user);
       toast.success(t('registerSuccess'));
       router.push(getDefaultDashboardRoute(data.data?.user?.tier));
       return true;
@@ -94,21 +98,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = async () => {
     setIsLoading(true);
     try {
-      await fetch('/api/auth/logout', { method: 'POST' });
+      await requestLogout();
     } catch {
-      // Ignore logout network failure to clear client state
-    } finally {
-      try {
-        getQueryClient().clear();
-      } catch {
-        // Safe fallback in test or non-browser environments
-      }
-      setUser(null);
+      // The httpOnly cookies are still there, so the user is not signed out
       setIsLoading(false);
-      toast.success(t('logoutSuccess'));
-      router.push(ROUTES.AUTH.SIGN_IN);
-      scheduleHardNavigation('replace', ROUTES.AUTH.SIGN_IN, LOGOUT_HARD_NAV_DELAY_MS);
+      toast.error(t('logoutFailed'));
+      return;
     }
+    try {
+      getQueryClient().clear();
+    } catch {
+      // Safe fallback in test or non-browser environments
+    }
+    setUser(null);
+    setIsLoading(false);
+    toast.success(t('logoutSuccess'));
+    router.push(ROUTES.AUTH.SIGN_IN);
+    scheduleHardNavigation('replace', ROUTES.AUTH.SIGN_IN, LOGOUT_HARD_NAV_DELAY_MS);
   };
 
   return (
@@ -117,6 +123,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         isLoading,
         isAuthenticated: !!user,
+        access,
         login,
         register,
         logout,

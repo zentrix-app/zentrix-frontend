@@ -13,10 +13,19 @@ import {
 } from '@/features/cashflow-agent/enums';
 import { cashflowAgentService } from '@/features/cashflow-agent/service';
 import { synthesizeCashflowBriefing } from '@/features/cashflow-agent/synthesizer';
+import type { OverviewDto } from '@/features/home/schema';
 import type { NetworkOverview } from '@/features/network/types';
 import type { TradeListItem } from '@/features/trades/types';
 import { WithdrawalDtoStatus } from '@/features/wallet-center/types';
 import { PersonaTierEnum } from '@/lib/view-persona';
+
+const node = (id: string, user_name: string) => ({
+  id,
+  role: 'F2' as const,
+  user_name,
+  total_commission: '20',
+  total_lots: '1'
+});
 
 describe('Navigation order and role-based default route', () => {
   it('places AI Cashflow (ai-cashflow route) at the bottom of the Main nav list', () => {
@@ -133,7 +142,17 @@ describe('synthesizeCashflowBriefing 4-pillar intelligence', () => {
         unlinked: [{ id: 'u-1', role: 'F2', user_name: 'Orphan Trader' }]
       },
       networkOverview,
-      overview: null,
+      overview: {
+        commission: {
+          total: 80,
+          currency: 'USD',
+          changePct: 0,
+          today: 0,
+          avgPerDay: 10,
+          points: Array.from({ length: 8 }, () => ({}))
+        },
+        metrics: { totalVolume: 77 }
+      } as unknown as OverviewDto,
       balance: {
         tenantId: 't1',
         userId: 'u1',
@@ -175,10 +194,51 @@ describe('synthesizeCashflowBriefing 4-pillar intelligence', () => {
     ).toBe(true);
 
     expect(briefing.symbolMix[0]?.symbol).toBe('XAUUSD');
-    expect(briefing.summary.projected30dUsd).toBeGreaterThan(0);
+    // The viewer's own 8-day commission, never the branches' totals or the trades
+    expect(briefing.summary).toMatchObject({
+      totalCommission: 80,
+      commissionDays: 8,
+      dailyRunRateUsd: 10,
+      projected30dUsd: 300,
+      totalVolumeLots: 77
+    });
     expect(briefing.playbook.some((p) => p.category === InsightCategory.CLAWBACK_EROSION)).toBe(
       true
     );
+  });
+
+  it('compares branch clawbacks with rebates of the same trades, not with commission', () => {
+    // F1 view: rebateUsd is the branch part, total_commission only the trader's own part
+    const trade = (over: Partial<TradeListItem>): TradeListItem => ({
+      ...sampleTrades[0],
+      agentId: undefined,
+      agentName: undefined,
+      rebateUsd: 100,
+      ...over
+    });
+    const { branches, clawback } = synthesizeCashflowBriefing({
+      tier: PersonaTierEnum.F1,
+      period: CashflowPeriod.THIRTY_DAYS,
+      nowIso: '2026-12-06T10:00:00.000Z',
+      tree: {
+        viewer: { user_name: 'Alpha Desk' },
+        downlines: [node('f2-1', 'Trader One'), node('f2-2', 'Trader Two')],
+        unlinked: []
+      },
+      overview: null,
+      balance: null,
+      withdrawals: [],
+      trades: [
+        trade({ ticket: '1' }),
+        trade({ ticket: '2', type: 'CLAWBACK', rebateUsd: -10 }),
+        trade({ ticket: '3', traderId: 'f2-2', traderName: 'Trader Two' }),
+        trade({ ticket: '4', traderId: 'f2-2', type: 'CLAWBACK', rebateUsd: -30 })
+      ]
+    });
+    const health = new Map(branches.map((b) => [b.id, b.health]));
+    expect(health.get('f2-1')).toBe(CashflowHealthStatus.HEALTHY);
+    expect(health.get('f2-2')).toBe(CashflowHealthStatus.CRITICAL);
+    expect(clawback).toMatchObject({ grossUsd: 200, totalLossUsd: 40, ratePercent: 20 });
   });
 
   it('flags critical health when available balance is negative', () => {
@@ -339,11 +399,25 @@ describe('CashflowAgentService backend & fallback', () => {
     expect(result.customHeadline).toBe('All branches growing smoothly.');
   });
 
-  it('falls back to live synthesis when AI backend returns 404', async () => {
+  const briefingWith = (failing: string | null, commission: unknown) => {
     globalThis.fetch = mock(async (url: string | URL | Request) => {
       const target = url.toString();
       if (target.includes('/api/ai/cashflow/briefing')) {
         return new Response(JSON.stringify({ message: 'Not Found' }), { status: 404 });
+      }
+      if (failing && target.includes(failing)) {
+        return new Response(JSON.stringify({ message: 'down' }), { status: 500 });
+      }
+      if (target.includes('/agreements/r2/')) {
+        return new Response(JSON.stringify({ message: 'no deal' }), { status: 404 });
+      }
+      if (target.includes('/analytics/overview/')) {
+        return new Response(JSON.stringify({ commission, metrics: { totalVolume: '5' } }), {
+          status: 200
+        });
+      }
+      if (target.includes('/withdrawals')) {
+        return new Response(JSON.stringify([]), { status: 200 });
       }
       if (target.includes('/api/wallet/balances/')) {
         return new Response(
@@ -368,16 +442,34 @@ describe('CashflowAgentService backend & fallback', () => {
       });
     }) as unknown as typeof fetch;
 
-    const result = await cashflowAgentService.getBriefing({
+    return cashflowAgentService.getBriefing({
       tenantId: 't1',
       tenantUserId: 'u1',
       tier: PersonaTierEnum.F1,
       period: CashflowPeriod.THIRTY_DAYS,
       locale: 'vi'
     });
+  };
+
+  it('falls back to live synthesis when AI backend returns 404', async () => {
+    const result = await briefingWith(null, { total: '0', avgPerDay: '0', points: [] });
 
     expect(result.source).toBe(CashflowDataSource.LIVE_SYNTHESIS);
     expect(result.summary.availableBalance).toBe(320);
     expect(result.summary.pendingPayout).toBe(80);
+    // A real zero stays zero
+    expect(result.summary.totalCommission).toBe(0);
+    expect(result.summary.totalVolumeLots).toBe(5);
+  });
+
+  it.each(['/analytics/overview/', '/balances/', '/withdrawals', '/trades/', '/tree/', '/r2/'])(
+    'fails instead of showing zeros when %s is down',
+    async (path) => {
+      await expect(briefingWith(path, { total: 1, points: [] })).rejects.toThrow();
+    }
+  );
+
+  it('fails when the overview carries no commission', async () => {
+    await expect(briefingWith(null, null)).rejects.toThrow('Empty');
   });
 });

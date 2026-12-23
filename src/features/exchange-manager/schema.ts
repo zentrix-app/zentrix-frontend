@@ -5,7 +5,9 @@ const walletTreeMemberSchema = z.looseObject({
   user_name: z.string().nullish(),
   user_email: z.string().nullish(),
   role: z.string().nullish(),
-  rebate_rate: z.union([z.string(), z.number()]).nullish()
+  rebate_rate: z.union([z.string(), z.number()]).nullish(),
+  // Lots; an F1's already include their traders
+  total_lots: z.union([z.string(), z.number()]).nullish()
 });
 
 const walletTreeDownlineSchema = walletTreeMemberSchema.extend({

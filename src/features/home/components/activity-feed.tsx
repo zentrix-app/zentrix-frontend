@@ -10,7 +10,7 @@ import {
   ZIconTile,
   type ZTone
 } from '@/components/zentrix/primitives';
-import { ROUTES } from '@/config/routes';
+import { ROUTES, tradeDetailHref } from '@/config/routes';
 import { formatAmount, formatPercent, formatSigned } from '@/lib/format-number';
 import type { ActivityItem } from '../types';
 
@@ -77,7 +77,7 @@ const ACTIVITY_ROW_BUILDERS = {
       ticket: item.ticket,
       reason: t(`reasons.${item.reason}`)
     }),
-    href: `${ROUTES.DASHBOARD.TRADES}/${item.ticket}`
+    href: tradeDetailHref(item.ticket)
   }),
   withdrawal: (
     item: Extract<ActivityItem, { kind: 'withdrawal' }>,
