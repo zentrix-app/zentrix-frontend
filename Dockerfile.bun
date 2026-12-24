@@ -60,6 +60,7 @@ COPY --from=builder --chown=bun:bun /app/.next/static ./.next/static
 # Run as non-root user
 USER bun
 
+# Required at run time: -e APP_ORIGIN=https://<public host>; without it every POST returns 503 (see README)
 EXPOSE 3000
 
 CMD ["bun", "server.js"]

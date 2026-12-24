@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { getCurrentTenant } from '@/config/current-tenant';
-import { DEFAULT_AUTH_REDIRECT, ROUTES } from '@/config/routes';
+import { DEFAULT_AUTH_REDIRECT } from '@/config/routes';
 
 export default function manifest(): MetadataRoute.Manifest {
   const tenant = getCurrentTenant();
@@ -56,13 +56,8 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       {
-        name: 'Network',
+        name: 'Trades',
         url: DEFAULT_AUTH_REDIRECT,
-        icons: [{ src: '/assets/icons/icon-192x192.png', sizes: '192x192' }]
-      },
-      {
-        name: 'Exchange Manager',
-        url: ROUTES.DASHBOARD.EXCHANGE_MANAGER,
         icons: [{ src: '/assets/icons/icon-192x192.png', sizes: '192x192' }]
       }
     ]

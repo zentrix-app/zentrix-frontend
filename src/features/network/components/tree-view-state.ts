@@ -1,3 +1,4 @@
+import { sumMetrics } from '../mappers';
 import { PAGE_STEP, ROOT_ID, type Hierarchy, type TreeData } from '../tree';
 import type { TreeTotals } from './tree-row-card';
 
@@ -26,7 +27,7 @@ export function computeTotals(data: TreeData): TreeTotals {
     ? {
         agents: data.agents.length,
         traders: data.agents.reduce((sum, a) => sum + a.traders.length, 0),
-        unlinkedLots: data.unlinked.reduce((sum, u) => sum + u.lots, 0)
+        unlinkedLots: sumMetrics(data.unlinked.map((trader) => trader.lots))
       }
     : { agents: 0, traders: data.traders.length, unlinkedLots: 0 };
 }

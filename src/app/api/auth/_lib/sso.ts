@@ -1,4 +1,5 @@
 import type { NextRequest, NextResponse } from 'next/server';
+import { isAppOrigin } from '@/lib/gateway/request-guard';
 import { errorResponse, successResponse } from '@/lib/gateway/response';
 import type { AuthTokenBackendResponse } from '@/lib/auth/types';
 import { decodeTokenClaims } from '@/lib/auth/jwt';
@@ -7,7 +8,6 @@ import { clearAuthCookies, setSessionCookies } from './cookies';
 import { buildProfile } from './profile';
 
 const DEFAULT_TENANT_CODE = 'sim';
-const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1']);
 
 type JsonBody = Record<string, unknown> | null | undefined;
 
@@ -21,13 +21,12 @@ function readTenantCode(body: JsonBody): string {
   ).trim();
 }
 
-function isSafeRedirect(redirectURI: string, origin: string): boolean {
+function isSafeRedirect(redirectURI: string): boolean {
   const isRelative =
     redirectURI.startsWith('/') && !redirectURI.startsWith('//') && !redirectURI.includes('\\');
   if (isRelative) return true;
   try {
-    const parsed = new URL(redirectURI);
-    return parsed.origin === origin || LOCAL_HOSTNAMES.has(parsed.hostname);
+    return isAppOrigin(new URL(redirectURI).origin);
   } catch {
     return false;
   }
@@ -40,7 +39,7 @@ export async function handleSsoAuthorize(req: NextRequest): Promise<NextResponse
   if (!redirectURI) {
     return errorResponse('redirect_uri is required', 400, 'BAD_REQUEST');
   }
-  if (!isSafeRedirect(redirectURI, req.nextUrl.origin)) {
+  if (!isSafeRedirect(redirectURI)) {
     return errorResponse(
       'Invalid redirect_uri: open redirect or untrusted domain detected',
       400,
@@ -57,7 +56,9 @@ export async function handleSsoAuthorize(req: NextRequest): Promise<NextResponse
     const msg = json?.message || 'SSO authorization request failed';
     return errorResponse(msg, upstreamRes.status, 'SSO_FAILED');
   }
-  return successResponse(json?.data ?? json);
+  // Named fields only, so an upstream change can never put a token in this body
+  const { authorization_url, login_ticket } = json?.data ?? json ?? {};
+  return successResponse({ authorization_url, login_ticket });
 }
 
 function failWithClearedCookies(message: string, status: number, code: string): NextResponse {
@@ -71,6 +72,7 @@ export async function handleSsoCallback(req: NextRequest): Promise<NextResponse>
   const code = String(body?.code || '').trim();
   const state = String(body?.state || '').trim();
   const loginTicket = String(body?.login_ticket || '').trim();
+  const iss = String(body?.iss || '');
 
   if (!code || !state || !loginTicket) {
     return errorResponse('code, state and login_ticket are required', 400, 'BAD_REQUEST');
@@ -80,7 +82,8 @@ export async function handleSsoCallback(req: NextRequest): Promise<NextResponse>
     tenant_code: readTenantCode(body),
     code,
     state,
-    login_ticket: loginTicket
+    login_ticket: loginTicket,
+    ...(iss ? { iss } : {})
   });
 
   if (!upstreamRes.ok) {

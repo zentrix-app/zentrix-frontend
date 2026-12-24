@@ -31,9 +31,11 @@ export enum TradingAccountStatus {
 export enum RecentTradeStatusEnum {
   RECEIVED = 'received',
   CLAWBACK = 'clawback',
-  PARTIAL_CLAWBACK = 'partialClawback'
+  PARTIAL_CLAWBACK = 'partialClawback',
+  PENDING = 'pending',
+  FAILED = 'failed'
 }
-export type RecentTradeStatus = RecentTradeStatusEnum | 'received' | 'clawback' | 'partialClawback';
+export type RecentTradeStatus = `${RecentTradeStatusEnum}`;
 export const RecentTradeStatus = RecentTradeStatusEnum;
 
 /** Action kinds the backend may send that the UI knows how to render. */

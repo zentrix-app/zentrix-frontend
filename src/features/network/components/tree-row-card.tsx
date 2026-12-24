@@ -1,5 +1,5 @@
 import type { TreeRow } from '../tree';
-import { MoreCard, RemindCard } from './tree-row-card-pager';
+import { MoreCard } from './tree-row-card-pager';
 import { AgentCard, GroupCard, TraderCard } from './tree-row-card-people';
 import { BranchRootCard, RootCard } from './tree-row-card-roots';
 import type { TreeTotals } from './tree-row-card-types';
@@ -17,7 +17,6 @@ export interface RowCardProps {
 
 export function RowCard({ row, totals, selected, needle, onToggle }: RowCardProps) {
   if (row.type === 'more') return <MoreCard row={row} />;
-  if (row.type === 'remind') return <RemindCard row={row} />;
 
   const { node, expandable, expanded } = row;
   const toggle = () => onToggle(node.id);

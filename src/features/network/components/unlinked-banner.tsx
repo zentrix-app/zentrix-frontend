@@ -1,8 +1,8 @@
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { useCurrentTenant } from '@/hooks/use-current-tenant';
-import { ZButton, ZIconTile } from '@/components/zentrix/primitives';
+import { ZIconTile } from '@/components/zentrix/primitives';
+import { UnavailableButton } from '@/components/zentrix/unavailable-button';
 
 interface UnlinkedBannerProps {
   count: number;
@@ -23,9 +23,7 @@ export function UnlinkedBanner({ count }: UnlinkedBannerProps) {
           {t('description', { exchange: tenant.exchange.name })}
         </span>
       </span>
-      <ZButton size='sm' onClick={() => toast.success(t('reminded', { count }))}>
-        {t('remind')}
-      </ZButton>
+      <UnavailableButton size='sm'>{t('remind')}</UnavailableButton>
     </div>
   );
 }

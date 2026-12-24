@@ -12,7 +12,9 @@ import type {
 } from './enums';
 
 export interface CashflowSummaryMetrics {
+  // The viewer's own commission; live synthesis only knows the last `commissionDays` days
   totalCommission: number;
+  commissionDays?: number;
   grossCommission: number;
   clawbackLoss: number;
   clawbackRatePercent: number;
@@ -77,6 +79,8 @@ export interface ClawbackOffenderItem {
   name: string;
   branchName?: string;
   clawbackUsd: number;
+  // Same basis as clawbackUsd; set only by live synthesis
+  grossUsd?: number;
   clawbackCount: number;
   href: string;
 }

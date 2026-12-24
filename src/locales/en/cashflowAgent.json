@@ -37,14 +37,15 @@
       "netCashflow": "Current Net Cashflow",
       "projected30d": "Projected 30D Run-Rate",
       "dailyRunRateHint": "Avg {amount}/day",
-      "downlineCommission": "Downline Commission",
+      "downlineCommission": "Your commission",
       "personalRebate": "Personal Rebate",
       "volumeLotsHint": "Across {lots} traded lots",
       "clawbackLoss": "Clawback Leakage",
-      "clawbackRateHint": "{rate}% gross erosion",
+      "clawbackRateHint": "{rate}% of the amount before clawbacks",
       "availableBalance": "Available Balance",
       "pendingHint": "{amount} pending payout",
-      "withdrawnHint": "{amount} withdrawn"
+      "withdrawnHint": "{amount} withdrawn",
+      "commissionDaysHint": "Over the last {days} days"
     },
     "playbook": {
       "sectionTitle": "Dollar-Quantified Action Playbook",
@@ -63,16 +64,16 @@
       "negativeBalanceSummary": "Available balance is -{amount} {currency} due to clawbacks. Audit affected trades before requesting payouts.",
       "clawbackTitle": "{amount} {currency} lost to Clawbacks ({rate}%)",
       "clawbackSummary": "{count} trade(s) suffered commission clawbacks, concentrated in {symbol}. Review trading behavior immediately.",
-      "churnTitle": "{name} dropped {drop}% ({atRisk} {currency} at risk)",
+      "churnTitle": "{unit, select, trader {Trader {name}} other {{name}'s branch}} dropped {drop}% ({atRisk} {currency} at risk)",
       "churnSummary": "Last 7 days of commissions fell sharply compared to the prior 7 days. Follow up to prevent branch churn.",
       "unlinkedTitle": "{count} unlinked F2 trader(s) outside tree",
       "unlinkedSummary": "These traders have no assigned upline agent yet and represent unplaced rebate flow.",
-      "dealInefficientTitle": "{name} holds {rate}% R1 with only {lots} lots",
+      "dealInefficientTitle": "{name}'s branch has {rate}% R1 with only {lots} lots",
       "dealInefficientSummary": "Deal split is high relative to volume delivered. Use the simulator below to model retained margin.",
-      "concentrationTitle": "{share}% revenue concentration in {name}",
-      "concentrationSummary": "Over two-thirds of downline flow depends on one branch — diversify volume across secondary branches.",
-      "topBranchTitle": "Top cashflow contributor: {name}",
-      "topBranchSummary": "{name} leads with {amount} {currency} commission across {lots} traded lots.",
+      "concentrationTitle": "{share}% revenue concentration in {unit, select, trader {trader {name}} other {{name}'s branch}}",
+      "concentrationSummary": "Most downline flow depends on one {unit, select, trader {trader} other {branch}}; diversify volume across the others.",
+      "topBranchTitle": "Top cashflow contributor: {unit, select, trader {trader {name}} other {{name}'s branch}}",
+      "topBranchSummary": "{unit, select, trader {Trader {name}} other {{name}'s branch}} received {amount} {currency} commission{unit, select, trader {} other { for the agent and traders together}}, across {lots} traded lots.",
       "personalSummaryTitle": "Personal rebate cashflow summary",
       "personalSummaryBody": "You have accumulated {commission} {currency} in rebates with {available} {currency} ready to withdraw.",
       "pendingLiquidityTitle": "Liquidity queued in payout pipeline",
@@ -153,7 +154,8 @@
       "colVolume": "Volume (Lots)",
       "colCommission": "Commission",
       "analyzeCta": "Ask AI",
-      "analyzePrompt": "Analyze cashflow, clawback exposure, and deal margin for branch {name}"
+      "analyzePrompt": "Analyze cashflow, clawback exposure, and deal margin for branch {name}",
+      "colBranchCommission": "Branch commission"
     },
     "prompts": {
       "clawbackLabel": "Clawback audit",
@@ -178,8 +180,16 @@
       "thinking": "AI is analyzing cashflow data…",
       "placeholder": "Ask about clawbacks, R1/R2 margins, cooling branches…",
       "send": "Send",
-      "errorToast": "Unable to reach the AI Agent. Please try again."
+      "errorToasts": {
+        "disabled": "AI Cashflow is currently turned off.",
+        "rateLimited": "You're asking too fast. Please wait a minute and try again.",
+        "generic": "Unable to reach the AI Agent. Please try again."
+      }
     },
-    "loadError": "Unable to load cashflow intelligence briefing. Please try again."
+    "loadErrors": {
+      "disabled": "AI Cashflow is currently turned off for your account. Please try again later.",
+      "rateLimited": "Too many requests. Please wait a minute and try again.",
+      "generic": "Unable to load cashflow intelligence briefing. Please try again."
+    }
   }
 }

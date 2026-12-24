@@ -45,11 +45,7 @@ export function HomeViewF1({ persona: _persona = 'f1' }: HomeViewF1Props) {
       })}
     >
       <ZGrid>
-        <CommissionCard
-          data={data.commission}
-          month={greeting.month}
-          previousMonth={greeting.previousMonth}
-        />
+        <CommissionCard data={data.commission} />
         <WalletCard data={data.wallet} />
         <StatCard
           label={t('f1.stats.volume')}
@@ -57,7 +53,7 @@ export function HomeViewF1({ persona: _persona = 'f1' }: HomeViewF1Props) {
           value={formatAmount(stats.volumeLots)}
           unit={t('stats.lot')}
           change={stats.volumeChangePct === null ? undefined : formatPercent(stats.volumeChangePct)}
-          comparison={stats.volumeChangePct === null ? undefined : comparison}
+          comparison={stats.volumeChangePct === null ? t('last30Days') : t('vsPrevious30Days')}
           series={stats.volumeSeries}
         />
         <StatCard
@@ -79,11 +75,15 @@ export function HomeViewF1({ persona: _persona = 'f1' }: HomeViewF1Props) {
               : t('f1.stats.tradersActive', { count: stats.tradersActive })
           }
           change={
+            stats.linkedThisMonth
+              ? t('stats.peopleDelta', { count: stats.linkedThisMonth })
+              : undefined
+          }
+          comparison={
             stats.linkedThisMonth === null
               ? undefined
-              : t('stats.peopleDelta', { count: stats.linkedThisMonth })
+              : t('f1.stats.linkedThisMonth', { count: stats.linkedThisMonth })
           }
-          comparison={stats.linkedThisMonth === null ? undefined : t('f1.stats.linkedThisMonth')}
           series={stats.tradersSeries}
         />
         <F1SplitCard data={data.split} />

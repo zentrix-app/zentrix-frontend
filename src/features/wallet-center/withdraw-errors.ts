@@ -4,19 +4,43 @@ import { WithdrawalRefundReason } from './types';
 
 export enum WithdrawRequestErrorEnum {
   LIMIT = 'limit',
-  PRECISION = 'precision'
+  PRECISION = 'precision',
+  FROZEN = 'frozen',
+  DISABLED = 'disabled',
+  NEGATIVE = 'negative',
+  NO_WALLET = 'noWallet'
 }
 
 // i18n key (walletCenter.form) and values for a known backend rejection
 export interface WithdrawRequestErrorMessage {
   code: WithdrawRequestErrorEnum;
-  key: 'errorLimit' | 'errorPrecision';
+  key:
+    | 'errorLimit'
+    | 'errorPrecision'
+    | 'errorFrozen'
+    | 'errorDisabled'
+    | 'errorNegative'
+    | 'lock.noWallet';
   values: Record<string, string | number>;
 }
 
 // wallet-svc RequestWithdrawal error messages (ErrWithdrawalAboveMax, ErrWithdrawalPrecision)
 const LIMIT_PATTERN = /exceeds the per-withdrawal limit of ([\d.]+) USDT/i;
 const PRECISION_PATTERN = /must have at most \d+ decimal places/i;
+
+// Rejections without values: ErrWalletFrozen, ErrWithdrawalsDisabled, ErrNegativeBalanceBlock, ErrPayoutWalletNotActive
+const PLAIN_REJECTIONS: ReadonlyArray<[RegExp, Omit<WithdrawRequestErrorMessage, 'values'>]> = [
+  [/wallet account is frozen/i, { code: WithdrawRequestErrorEnum.FROZEN, key: 'errorFrozen' }],
+  [
+    /withdrawals are temporarily disabled/i,
+    { code: WithdrawRequestErrorEnum.DISABLED, key: 'errorDisabled' }
+  ],
+  [
+    /negative balance blocks withdrawals/i,
+    { code: WithdrawRequestErrorEnum.NEGATIVE, key: 'errorNegative' }
+  ],
+  [/payout wallet not found/i, { code: WithdrawRequestErrorEnum.NO_WALLET, key: 'lock.noWallet' }]
+];
 
 // payout-svc refund reasons -> display reason
 const REFUND_REASON_PATTERNS: ReadonlyArray<[RegExp, WithdrawalRefundReason]> = [
@@ -41,6 +65,8 @@ export function mapWithdrawRequestError(error: unknown): WithdrawRequestErrorMes
         values: { decimals: WITHDRAW_AMOUNT_DECIMALS }
       };
     }
+    const plain = PLAIN_REJECTIONS.find(([pattern]) => pattern.test(text));
+    if (plain) return { ...plain[1], values: {} };
   }
   return null;
 }

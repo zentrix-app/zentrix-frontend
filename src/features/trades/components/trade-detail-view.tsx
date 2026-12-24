@@ -68,12 +68,14 @@ export async function TradeDetailView({ trade }: TradeDetailViewProps) {
       pageHeaderAction={
         <>
           <CopyLinkButton />
-          <ZButton asChild>
-            <a href={trade.brokerUrl} target='_blank' rel='noreferrer'>
-              <Icons.zExternal size={16} />
-              {t('actions.openOnBroker', { broker: trade.broker })}
-            </a>
-          </ZButton>
+          {trade.brokerUrl && (
+            <ZButton asChild>
+              <a href={trade.brokerUrl} target='_blank' rel='noreferrer'>
+                <Icons.zExternal size={16} />
+                {t('actions.openOnBroker', { broker: trade.broker })}
+              </a>
+            </ZButton>
+          )}
         </>
       }
     >

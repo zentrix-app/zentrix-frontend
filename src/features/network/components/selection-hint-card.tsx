@@ -2,20 +2,18 @@
 
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import {
   ZAvatar,
-  ZButton,
   ZCard,
   ZCardBody,
   ZIconTile,
   ZPill,
   zText
 } from '@/components/zentrix/primitives';
-import { formatAmount } from '@/lib/format-number';
+import { UnavailableButton } from '@/components/zentrix/unavailable-button';
 import { cn } from '@/lib/utils';
-import { buildTraderTradesHref } from '../format';
+import { buildTraderTradesHref, formatMetric } from '../format';
 import type { UnlinkedTrader } from '../types';
 
 interface SelectionHintCardProps {
@@ -58,13 +56,13 @@ export function SelectionHintCard({ trader }: SelectionHintCardProps) {
         </div>
         <div className='grid grid-cols-2 gap-2.5'>
           <div className='bg-z-sunken rounded-[14px] p-3'>
-            <div className='text-z-muted text-[11px]'>{t('monthLots')}</div>
-            <div className='num text-[17px] font-bold'>{formatAmount(trader.lots)}</div>
+            <div className='text-z-muted text-[11px]'>{t('totalLots')}</div>
+            <div className='num text-[17px] font-bold'>{formatMetric(trader.lots)}</div>
           </div>
           <div className='bg-z-primary-soft rounded-[14px] p-3'>
             <div className='text-z-primary-text text-[11px]'>{t('youKeep')}</div>
             <div className='num text-z-primary-text text-[17px] font-bold'>
-              {formatAmount(trader.youKeep)}
+              {formatMetric(trader.youKeep)}
             </div>
           </div>
         </div>
@@ -73,10 +71,10 @@ export function SelectionHintCard({ trader }: SelectionHintCardProps) {
           <span>{t('unlinkedDescription', { name: trader.name })}</span>
         </div>
         <div className='flex flex-wrap items-center justify-between gap-2'>
-          <ZButton onClick={() => toast.success(t('reminded', { name: trader.name }))}>
+          <UnavailableButton>
             <Icons.zSend size={16} />
             {t('remind')}
-          </ZButton>
+          </UnavailableButton>
           <Link
             href={buildTraderTradesHref(trader.id)}
             className={cn(zText.link, 'inline-flex items-center gap-1 text-[12px] font-semibold')}

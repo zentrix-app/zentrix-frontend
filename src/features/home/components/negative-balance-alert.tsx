@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 
 import { Icons } from '@/components/icons';
 import { ZButton, ZIconTile, zSpan } from '@/components/zentrix/primitives';
-import { ROUTES } from '@/config/routes';
+import { ROUTES, tradeDetailHref } from '@/config/routes';
 import { formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import type { NegativeBalance } from '../types';
@@ -40,9 +40,7 @@ export function NegativeBalanceAlert({ data }: NegativeBalanceAlertProps) {
         </span>
       </span>
       <ZButton asChild size='sm'>
-        <Link
-          href={data.ticket ? `${ROUTES.DASHBOARD.TRADES}/${data.ticket}` : ROUTES.DASHBOARD.TRADES}
-        >
+        <Link href={data.ticket ? tradeDetailHref(data.ticket) : ROUTES.DASHBOARD.TRADES}>
           {t('cta')}
         </Link>
       </ZButton>

@@ -3,19 +3,22 @@ import {
   FALLBACK_NETWORK_ROOT_INITIALS,
   FALLBACK_TRADER_INITIALS,
   F1_AVATAR_TONE,
+  MISSING_VALUE,
   R1_PRESETS,
-  SHORT_ID_LENGTH,
-  TRADE_ID_PREFIX,
   TRADER_TONE_OFFSET,
   UNLINKED_AVATAR_TONE
 } from './constants';
 import {
+  byLotsDesc,
   getInitials,
   getShortName,
   groupHistoryByChild,
+  isRecent,
   mapHistoryEntry,
   orMissing,
+  sumMetrics,
   toIsoDate,
+  toMetric,
   withActiveDealFallback
 } from './mappers';
 import type { AgreementHistoryItemDto, DownlineTreeDto, TreeNodeDto } from './schema';
@@ -32,6 +35,7 @@ export interface AgentRates {
   // Null when no deal exists yet ("no deal yet")
   r1: number | null;
   r2: number | null;
+  r1Since?: string | null;
 }
 
 export interface NetworkOverviewInput {
@@ -39,7 +43,7 @@ export interface NetworkOverviewInput {
   history: AgreementHistoryItemDto[];
   /** Resolved R1/R2 per F1 id; missing ids have no deal yet. */
   ratesByAgent: ReadonlyMap<string, AgentRates>;
-  /** ISO timestamp used when the backend omits creation dates. */
+  /** ISO timestamp that "new" is measured against. */
   now: string;
 }
 
@@ -57,17 +61,16 @@ function groupBy<T, K>(items: T[], keyOf: (item: T) => K | null | undefined): Ma
   return groups;
 }
 
-function mapTrader(node: TreeNodeDto, index: number): NetworkTrader {
+function mapTrader(node: TreeNodeDto, index: number, now: string): NetworkTrader {
   const name = node.user_name || `Trader ${index + 1}`;
   return {
     id: node.id,
     name,
     initials: getInitials(node.user_name || FALLBACK_TRADER_INITIALS),
     tone: (((index + TRADER_TONE_OFFSET) % AVATAR_TONE_COUNT) + 1) as NetworkAvatarTone,
-    lots: Number(node.total_lots) || 0,
-    received: Number(node.total_commission) || 0,
-    isNew: false,
-    tradeId: `${TRADE_ID_PREFIX}${node.id.slice(0, SHORT_ID_LENGTH)}`,
+    lots: toMetric(node.total_lots),
+    received: toMetric(node.total_commission),
+    isNew: isRecent(node.linked_at, now),
     email: orMissing(node.user_email),
     account: orMissing(node.account_number)
   };
@@ -81,10 +84,10 @@ function mapAgent(
   rates: AgentRates,
   now: string
 ): F1Agent {
-  const traders = traderNodes.map(mapTrader);
+  const traders = traderNodes
+    .map((trader, position) => mapTrader(trader, position, now))
+    .toSorted(byLotsDesc);
   const name = node.user_name || `Agent F1 (${index + 1})`;
-  const received = Number(node.total_commission) || 0;
-  const createdAt = toIsoDate(node.created_at || now);
   return {
     id: node.id,
     name,
@@ -93,30 +96,31 @@ function mapAgent(
     tone: F1_AVATAR_TONE,
     code: orMissing(node.referral_code),
     email: orMissing(node.user_email),
-    joinedAt: createdAt,
-    lots: Number(node.total_lots) || traders.reduce((sum, t) => sum + t.lots, 0),
+    joinedAt: node.linked_at ? toIsoDate(node.linked_at) : MISSING_VALUE,
+    // total_lots of an F1 already includes their traders
+    lots: toMetric(node.total_lots),
     r1: rates.r1,
     draftR1: rates.r1,
-    branchPaid: received,
-    agentReceived: received,
-    youKeep: 0,
+    branchPaid: toMetric(node.branch_rebate),
+    agentReceived: toMetric(node.total_commission),
+    youKeep: toMetric(node.viewer_commission),
     r2: rates.r2,
     traderCount: traders.length,
     traders,
-    history: withActiveDealFallback(history.map(mapHistoryEntry), rates.r1, createdAt)
+    history: withActiveDealFallback(history.map(mapHistoryEntry), rates.r1, rates.r1Since)
   };
 }
 
-function mapUnlinked(node: TreeNodeDto, index: number): UnlinkedTrader {
+function mapUnlinked(node: TreeNodeDto, index: number, now: string): UnlinkedTrader {
   const name = node.user_name || `Unlinked Trader ${index + 1}`;
   return {
     id: node.id,
     name,
     initials: getInitials(name),
     tone: UNLINKED_AVATAR_TONE,
-    lots: 0,
-    youKeep: 0,
-    isNew: false,
+    lots: toMetric(node.total_lots),
+    youKeep: toMetric(node.viewer_commission),
+    isNew: isRecent(node.created_at, now),
     email: orMissing(node.user_email),
     account: orMissing(node.account_number)
   };
@@ -145,7 +149,14 @@ export function mapNetworkOverview({
       now
     )
   );
-  const unlinked = (tree.unlinked ?? []).map(mapUnlinked);
+  const unlinked = (tree.unlinked ?? [])
+    .map((node, index) => mapUnlinked(node, index, now))
+    .toSorted(byLotsDesc);
+  const totalLots = sumMetrics([
+    toMetric(tree.viewer?.total_lots),
+    ...agents.map((agent) => agent.lots),
+    ...unlinked.map((trader) => trader.lots)
+  ]);
 
   return {
     stats: {
@@ -153,12 +164,12 @@ export function mapNetworkOverview({
       f1Agents: f1Nodes.length,
       f2Traders: f2Nodes.length,
       unlinked: unlinked.length,
-      monthLots: 0
+      totalLots
     },
     root: {
       initials: getInitials(tree.viewer?.user_name || FALLBACK_NETWORK_ROOT_INITIALS),
-      lots: 0,
-      kept: 0
+      lots: totalLots,
+      kept: toMetric(tree.viewer?.total_commission)
     },
     agents,
     unlinked,

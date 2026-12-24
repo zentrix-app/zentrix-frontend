@@ -15,7 +15,8 @@ import {
 } from './types';
 
 const HTTP_UNAUTHORIZED = 401;
-const NOT_FOUND_STATUSES = new Set([403, 404]);
+// 400: the ticket holds a character the gateway refuses, so no page exists for it
+const NOT_FOUND_STATUSES = new Set([400, 403, 404]);
 const LOAD_FAILED_MESSAGE = 'Failed to load trade';
 
 function toFetchFailure(err: unknown): TradeFetchResult {
@@ -27,7 +28,8 @@ function toFetchFailure(err: unknown): TradeFetchResult {
   }
   return {
     status: TradeFetchStatus.ERROR,
-    message: err instanceof Error ? err.message : LOAD_FAILED_MESSAGE
+    message: err instanceof Error ? err.message : LOAD_FAILED_MESSAGE,
+    statusCode
   };
 }
 
@@ -102,7 +104,8 @@ export class TradesService extends BaseService {
       if (statusCode === HTTP_UNAUTHORIZED) return { status: TradeFetchStatus.UNAUTHORIZED };
       return {
         status: TradeFetchStatus.ERROR,
-        message: err instanceof Error ? err.message : LOAD_FAILED_MESSAGE
+        message: err instanceof Error ? err.message : LOAD_FAILED_MESSAGE,
+        statusCode
       };
     }
   }

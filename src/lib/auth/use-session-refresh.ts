@@ -1,11 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { executeSingleFlightRefresh } from '@/lib/services/refresh';
+import { accessFromStatus, SessionAccess } from './session-access';
 import type { AuthUser } from './types';
 
 const BACKGROUND_REFRESH_INTERVAL_MS = 10 * 60 * 1000;
 const ME_ENDPOINT = '/api/auth/me';
-const REFRESH_ENDPOINT = '/api/auth/refresh';
 const HTTP_UNAUTHORIZED = 401;
 
 /**
@@ -15,17 +16,24 @@ const HTTP_UNAUTHORIZED = 401;
 export function useSessionRefresh() {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [access, setAccess] = useState(SessionAccess.ACTIVE);
+
+  /** A new sign-in also lifts the refusal that the sign-in page got from /me. */
+  const startSession = useCallback((next: AuthUser) => {
+    setUser(next);
+    setAccess(SessionAccess.ACTIVE);
+  }, []);
 
   const refreshUser = useCallback(async () => {
     try {
       let res = await fetch(ME_ENDPOINT);
       if (res.status === HTTP_UNAUTHORIZED) {
         // Attempt token recovery via refresh token before clearing user session
-        const refreshRes = await fetch(REFRESH_ENDPOINT, { method: 'POST' }).catch(() => null);
-        if (refreshRes && refreshRes.ok) {
-          res = await fetch(ME_ENDPOINT);
-        }
+        await executeSingleFlightRefresh();
+        // Asked again even then: another tab may have just replaced the cookies
+        res = await fetch(ME_ENDPOINT);
       }
+      setAccess(accessFromStatus(res.status));
       if (res.ok) {
         const data = await res.json().catch(() => null);
         if (data?.data?.user) {
@@ -46,9 +54,9 @@ export function useSessionRefresh() {
 
     const interval = setInterval(async () => {
       try {
-        const refreshRes = await fetch(REFRESH_ENDPOINT, { method: 'POST' });
-        if (refreshRes.ok) {
+        if (await executeSingleFlightRefresh()) {
           const meRes = await fetch(ME_ENDPOINT);
+          setAccess(accessFromStatus(meRes.status));
           if (meRes.ok) {
             const data = await meRes.json().catch(() => null);
             if (data?.data?.user) {
@@ -64,5 +72,5 @@ export function useSessionRefresh() {
     return () => clearInterval(interval);
   }, [refreshUser]);
 
-  return { user, setUser, isLoading, setIsLoading, refreshUser };
+  return { user, setUser, startSession, isLoading, setIsLoading, access, refreshUser };
 }

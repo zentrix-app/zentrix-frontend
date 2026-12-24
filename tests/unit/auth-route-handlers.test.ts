@@ -25,7 +25,11 @@ const post = (path: string[], body?: unknown, cookies?: string) =>
   POST(
     new NextRequest(`http://localhost:3000/api/auth/${path.join('/')}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...(cookies ? { cookie: cookies } : {}) },
+      headers: {
+        'Content-Type': 'application/json',
+        origin: 'http://localhost:3000',
+        ...(cookies ? { cookie: cookies } : {})
+      },
       body: body === undefined ? undefined : JSON.stringify(body)
     }),
     { params: Promise.resolve({ path }) }
@@ -141,7 +145,7 @@ describe('auth route characterization', () => {
     setFetch(async () => {
       throw new Error('down');
     });
-    const res = await post(['logout'], undefined, `${AUTH_COOKIES.REFRESH_TOKEN}=${refresh}`);
+    const res = await post(['logout'], undefined, `${AUTH_COOKIES.REFRESH_TOKEN}=signed-out`);
     expect(res.status).toBe(200);
     expect((await res.json()).data.message).toBe('Đăng xuất thành công');
   });
@@ -174,18 +178,18 @@ describe('auth route characterization', () => {
     expect(res.cookies.get(AUTH_COOKIES.ACCESS_TOKEN)?.maxAge).toBe(0);
   });
 
-  it('GET me with expired access and failed refresh clears cookies', async () => {
+  it('GET me with expired access and refused refresh keeps cookies a parallel request may have replaced', async () => {
     setFetch(async () => json({}, 401));
     const res = await get(
       ['me'],
       `${AUTH_COOKIES.ACCESS_TOKEN}=${expiredAccess}; ${AUTH_COOKIES.REFRESH_TOKEN}=${refresh}`
     );
     expect(res.status).toBe(401);
-    expect(res.cookies.get(AUTH_COOKIES.REFRESH_TOKEN)?.maxAge).toBe(0);
+    expect(res.cookies.get(AUTH_COOKIES.REFRESH_TOKEN)).toBeUndefined();
   });
 
-  it('GET me returns cached profile without hitting backend when it matches the token', async () => {
-    const f = setFetch(async () => json({}));
+  it('GET me uses the cached profile only while auth-svc is down', async () => {
+    const f = setFetch(async () => json({}, 503));
     const cached = {
       id: '7',
       email: 'a@b.c',
@@ -199,11 +203,33 @@ describe('auth route characterization', () => {
       `${AUTH_COOKIES.ACCESS_TOKEN}=${access}; ${AUTH_COOKIES.USER_PROFILE}=${encodeURIComponent(JSON.stringify(cached))}`
     );
     expect(res.status).toBe(200);
-    expect(f).not.toHaveBeenCalled();
+    expect(f).toHaveBeenCalledTimes(1);
     expect((await res.json()).data.user.email).toBe('a@b.c');
+
+    // A suspension wins over the cached profile
+    setFetch(async () => json({}, 403));
+    const locked = await get(
+      ['me'],
+      `${AUTH_COOKIES.ACCESS_TOKEN}=${access}; ${AUTH_COOKIES.USER_PROFILE}=${encodeURIComponent(JSON.stringify(cached))}`
+    );
+    expect(locked.status).toBe(403);
   });
 
-  it('GET me refetches profile and re-sets cookies when no cache exists', async () => {
+  it.each([401, 403])('GET me passes on a %d of auth-svc', async (status) => {
+    setFetch(async () => json({ message: 'Account is locked' }, status));
+    const res = await get(['me'], `${AUTH_COOKIES.ACCESS_TOKEN}=${access}`);
+    expect(res.status).toBe(status);
+    expect((await res.json()).error.code).toBe('SESSION_REFUSED');
+    expect(res.cookies.get(AUTH_COOKIES.ACCESS_TOKEN)).toBeUndefined();
+  });
+
+  it('GET me still answers from the token when auth-svc is down', async () => {
+    setFetch(async () => json({}, 500));
+    const res = await get(['me'], `${AUTH_COOKIES.ACCESS_TOKEN}=${access}`);
+    expect(res.status).toBe(200);
+  });
+
+  it('GET me refetches the profile and stores only its cookie when no cache exists', async () => {
     setFetch(async () => json({ data: { email: 'fresh@x.y', role: 'F1' } }));
     const res = await get(
       ['me'],
@@ -212,6 +238,6 @@ describe('auth route characterization', () => {
     expect(res.status).toBe(200);
     expect((await res.json()).data.user.email).toBe('fresh@x.y');
     expect(res.cookies.get(AUTH_COOKIES.USER_PROFILE)?.httpOnly).toBe(true);
-    expect(res.cookies.get(AUTH_COOKIES.ACCESS_TOKEN)?.value).toBe(access);
+    expect(res.cookies.get(AUTH_COOKIES.ACCESS_TOKEN)).toBeUndefined();
   });
 });

@@ -43,7 +43,12 @@ function StepMarker({ state }: { state: WithdrawalStep['state'] }) {
 
 export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
   const t = useTranslations('walletCenter.running');
-  const { confirmations, underReview } = withdrawal;
+  const { confirmations, underReview, awaitingApproval } = withdrawal;
+
+  function statusLabel(): string {
+    if (awaitingApproval) return t('statusApproval');
+    return underReview ? t('statusReview') : t('status');
+  }
 
   function renderConfirmingHint() {
     if (underReview) return t('reviewHint');
@@ -58,6 +63,7 @@ export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
     if (step.key === WithdrawalStepKey.COMPLETED) {
       return t('completedHint');
     }
+    if (awaitingApproval && step.key === WithdrawalStepKey.BROADCAST) return t('approvalHint');
     if (!step.txHash) return step.time;
 
     return (
@@ -81,8 +87,8 @@ export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
       <div className='mb-4 flex flex-wrap items-center justify-between gap-3'>
         <span className='flex items-center gap-2.5'>
           <span className={cn(zText.mono, 'font-bold')}>{withdrawal.code}</span>
-          <ZPill tone={underReview ? 'warn' : 'info'} dot>
-            {underReview ? t('statusReview') : t('status')}
+          <ZPill tone={underReview || awaitingApproval ? 'warn' : 'info'} dot>
+            {statusLabel()}
           </ZPill>
         </span>
         <span className='num font-bold'>

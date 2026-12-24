@@ -10,6 +10,7 @@ import { ZSegmented } from '@/components/zentrix/segmented';
 import { useAppAuth } from '@/lib/auth';
 import { PersonaTierEnum, tierOfPersona, type ViewPersona } from '@/lib/view-persona';
 import { DEFAULT_LOCALE, PERIOD_OPTIONS } from '../constants';
+import { cashflowErrorKind } from '../errors';
 import { CashflowDataSource, CashflowPeriod, ChatMessageRole } from '../enums';
 import { useCashflowBriefingQuery, useCashflowChatMutation } from '../queries';
 import type { CashflowChatMessage, DownlineCashflowNode } from '../types';
@@ -85,8 +86,8 @@ export function CashflowAgentView({ persona, locale = DEFAULT_LOCALE }: Cashflow
         onSuccess: (reply) => {
           setMessages((prev) => [...prev, reply]);
         },
-        onError: () => {
-          toast.error(t('chat.errorToast'));
+        onError: (error) => {
+          toast.error(t(`chat.errorToasts.${cashflowErrorKind(error)}`));
         }
       }
     );
@@ -115,7 +116,12 @@ export function CashflowAgentView({ persona, locale = DEFAULT_LOCALE }: Cashflow
   const hasTenantContext = Boolean(user?.tenantId && user?.tenantUserId);
 
   if (briefingQuery.isError || (!isAuthLoading && !hasTenantContext)) {
-    return <CashflowAgentError onRetry={() => void briefingQuery.refetch()} />;
+    return (
+      <CashflowAgentError
+        error={briefingQuery.error}
+        onRetry={() => void briefingQuery.refetch()}
+      />
+    );
   }
   if (!briefingQuery.data) return <CashflowAgentSkeleton />;
 

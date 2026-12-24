@@ -15,6 +15,8 @@ export const HOME_CHART_DEFAULTS = {
 } as const;
 
 export const DEFAULT_CURRENCY = 'USD';
+// Shown when no endpoint gives the value
+export const MISSING_VALUE = '—';
 // Payouts are USDT on BNB Smart Chain (user-spec §5, §6)
 export const HOME_PAYOUT_NETWORK = 'USDT · BEP-20';
 export const DEFAULT_AVATAR_TONE = 1;

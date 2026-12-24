@@ -50,7 +50,8 @@ export interface F2HomeOverview {
   };
   // Null while no endpoint exposes the trader's own F1 link
   agent: { code: string; since: string } | null;
-  accounts: TradingAccount[];
+  // Null while no endpoint lists the trader's accounts
+  accounts: TradingAccount[] | null;
   trades: RecentTrade[];
 }
 

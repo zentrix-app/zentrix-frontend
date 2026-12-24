@@ -1,13 +1,15 @@
-import { BaseService, type RequestOptions } from '@/lib/services/base.service';
+import { overviewResponseSchema } from '@/features/home/schema';
+import { ApiError, BaseService, type RequestOptions } from '@/lib/services/base.service';
 import { parseResponse, parseResponseOr } from '@/lib/services/parse';
 import { z } from 'zod';
-import { mapBranchOverview } from './branch-mappers';
+import { mapBranchOverview, mapKeptByTrader, type KeptByTrader } from './branch-mappers';
 import { toRate } from './mappers';
 import { mapNetworkOverview, type AgentRates } from './network-mappers';
 import {
   AgreementDtoSchema,
   AgreementHistoryDtoSchema,
   DownlineTreeDtoSchema,
+  type AgreementDto,
   type AgreementHistoryItemDto,
   type DownlineTreeDto
 } from './schema';
@@ -21,6 +23,26 @@ import type {
 } from './types';
 
 const MutationAckSchema = z.unknown();
+const HTTP_NOT_FOUND = 404;
+
+interface ActiveDeal {
+  // Null renders as "no deal yet"; never substitute a made-up rate
+  rate: number | null;
+  since: string | null;
+}
+
+/** 404 means no deal yet; any other failure propagates instead of passing for "no deal". */
+export async function resolveDeal(request: Promise<AgreementDto | null>): Promise<ActiveDeal> {
+  try {
+    const deal = await request;
+    return { rate: toRate(deal?.rate, null), since: deal?.effective_from ?? null };
+  } catch (err) {
+    if (err instanceof ApiError && err.statusCode === HTTP_NOT_FOUND) {
+      return { rate: null, since: null };
+    }
+    throw err;
+  }
+}
 
 export class NetworkService extends BaseService {
   constructor() {
@@ -103,32 +125,17 @@ export class NetworkService extends BaseService {
     }
   }
 
-  // Null renders as "no deal yet"; never substitute a made-up rate
-  private async resolveR2(
+  /** Only the overview splits the F1's share per trader; without it those figures stay unknown. */
+  private async getKeptByTrader(
     tenantId: string,
     f1Id: string,
     options?: RequestOptions
-  ): Promise<number | null> {
+  ): Promise<KeptByTrader> {
     try {
-      return toRate((await this.getCurrentR2(tenantId, f1Id, options))?.rate, null);
+      const raw = await this.get<unknown>(`/analytics/overview/${tenantId}/${f1Id}`, options);
+      return mapKeptByTrader(parseResponse(overviewResponseSchema, raw, 'branch overview'));
     } catch {
-      return null;
-    }
-  }
-
-  // Null renders as "no deal yet"; never substitute a made-up rate
-  private async resolveR1(
-    tenantId: string,
-    f0Id: string,
-    f1Id: string,
-    history: AgreementHistoryItemDto[],
-    options?: RequestOptions
-  ): Promise<number | null> {
-    try {
-      return toRate((await this.getCurrentR1(tenantId, f0Id, f1Id, options))?.rate, null);
-    } catch {
-      const matched = history.find((item) => item.child_tenant_user_id === f1Id);
-      return toRate(matched?.rate, null);
+      return new Map();
     }
   }
 
@@ -136,17 +143,16 @@ export class NetworkService extends BaseService {
     tenantId: string,
     f0Id: string,
     tree: DownlineTreeDto,
-    history: AgreementHistoryItemDto[],
     options?: RequestOptions
   ): Promise<Map<string, AgentRates>> {
     const f1Nodes = (tree.downlines ?? []).filter((node) => node.role === NetworkRole.F1);
     const entries = await Promise.all(
       f1Nodes.map(async (node): Promise<[string, AgentRates]> => {
         const [r1, r2] = await Promise.all([
-          this.resolveR1(tenantId, f0Id, node.id, history, options),
-          this.resolveR2(tenantId, node.id, options)
+          resolveDeal(this.getCurrentR1(tenantId, f0Id, node.id, options)),
+          resolveDeal(this.getCurrentR2(tenantId, node.id, options))
         ]);
-        return [node.id, { r1, r2 }];
+        return [node.id, { r1: r1.rate, r1Since: r1.since, r2: r2.rate }];
       })
     );
     return new Map(entries);
@@ -160,13 +166,7 @@ export class NetworkService extends BaseService {
   ): Promise<NetworkOverview> {
     const tree = await this.getDownlineTree(tenantId, f0TenantUserId, options);
     const history = await this.getHistoryOrEmpty(tenantId, f0TenantUserId, options);
-    const ratesByAgent = await this.resolveAgentRates(
-      tenantId,
-      f0TenantUserId,
-      tree,
-      history,
-      options
-    );
+    const ratesByAgent = await this.resolveAgentRates(tenantId, f0TenantUserId, tree, options);
     return mapNetworkOverview({ tree, history, ratesByAgent, now: new Date().toISOString() });
   }
 
@@ -176,9 +176,19 @@ export class NetworkService extends BaseService {
     options?: RequestOptions
   ): Promise<BranchOverview> {
     const tree = await this.getDownlineTree(tenantId, f1TenantUserId, options);
-    const r2 = await this.resolveR2(tenantId, f1TenantUserId, options);
-    const history = await this.getHistoryOrEmpty(tenantId, f1TenantUserId, options);
-    return mapBranchOverview({ tree, history, r2, now: new Date().toISOString() });
+    const [deal, history, keptByTrader] = await Promise.all([
+      resolveDeal(this.getCurrentR2(tenantId, f1TenantUserId, options)),
+      this.getHistoryOrEmpty(tenantId, f1TenantUserId, options),
+      this.getKeptByTrader(tenantId, f1TenantUserId, options)
+    ]);
+    return mapBranchOverview({
+      tree,
+      history,
+      r2: deal.rate,
+      r2Since: deal.since,
+      keptByTrader,
+      now: new Date().toISOString()
+    });
   }
 }
 

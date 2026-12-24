@@ -7,7 +7,8 @@ import {
   normalizeBalance,
   normalizeCreatedWithdrawal,
   normalizePayoutWallet,
-  normalizeWithdrawal
+  normalizeWithdrawal,
+  normalizeWithdrawalLimits
 } from './normalizers';
 import {
   autoWithdrawWireSchema,
@@ -15,6 +16,7 @@ import {
   createWithdrawalWireSchema,
   payoutWalletEnvelopeWireSchema,
   payoutWalletListWireSchema,
+  withdrawalLimitsWireSchema,
   withdrawalListWireSchema,
   type PayoutWalletWire
 } from './schema';
@@ -27,7 +29,8 @@ import type {
   UpdateAutoWithdrawPayload,
   VerifyPayoutWalletOtpPayload,
   WalletBalanceDto,
-  WithdrawalRecordDto
+  WithdrawalRecordDto,
+  WithdrawConfig
 } from './types';
 
 const nowIso = () => new Date().toISOString();
@@ -105,6 +108,13 @@ export class WalletService extends BaseService {
     };
     const raw = await this.post<unknown>('/payout-wallets/verify-otp', body, options);
     return normalizePayoutWallet(unwrapWallet(raw, 'verify payout wallet'), payload.tenantUserId);
+  }
+
+  /** GET /api/v1/wallet/withdrawals/limits */
+  async getWithdrawalLimits(options?: RequestOptions): Promise<WithdrawConfig> {
+    const raw = await this.get<unknown>('/withdrawals/limits', options);
+    const wire = parseResponse(withdrawalLimitsWireSchema, unwrapData(raw), 'withdrawal limits');
+    return normalizeWithdrawalLimits(wire);
   }
 
   /** GET /api/v1/wallet/withdrawals/:tenantId/:tenantUserId */

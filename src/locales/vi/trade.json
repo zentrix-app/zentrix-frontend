@@ -78,14 +78,12 @@
       "statementTitle": "Sao kê ghi nhận hoa hồng",
       "statementDetail": "{time} · {amount} {currency}, chia theo R1 {r1} · R2 {r2}",
       "clawbackTitle": "Sàn thu hồi {rate}%",
-      "clawbackDetail": "{time} · {amount} {currency} · lý do: {reason}",
-      "notifiedTitle": "Đã báo cho {count} người",
-      "notifiedDetail": "{names} nhận thông báo và email",
+      "clawbackDetail": "{time} · {amount} {currency}",
       "statementDetailBranch": "{time} · nhánh nhận {amount} {currency}, chia cho trader R2 {r2}",
       "statementDetailOwn": "{time} · hoàn phí {amount} {currency} cho bạn",
-      "clawbackDetailBranch": "{time} · nhánh bị trừ {amount} {currency} · lý do: {reason}",
-      "clawbackDetailOwn": "{time} · bạn bị trừ {amount} {currency} · lý do: {reason}",
-      "notifiedTitleOwn": "Đã báo cho bạn"
+      "clawbackDetailBranch": "{time} · nhánh bị trừ {amount} {currency}",
+      "clawbackDetailOwn": "{time} · bạn bị trừ {amount} {currency}",
+      "clawbackReason": "lý do: {reason}"
     },
     "reasons": {
       "scalping": "scalping (giữ lệnh dưới 1 phút)"
@@ -97,7 +95,9 @@
       "rulesLink": "Đọc quy tắc thu hồi",
       "bodyOwn": "{broker} không trả hoa hồng cho lệnh giữ dưới 1 phút, nên hoàn phí lệnh này bị trừ {amount} {currency}.",
       "negativeBalance": "Số dư khả dụng còn <strong>{balance} {currency}</strong>. Hoàn phí mới sẽ bù phần âm trước khi rút được.",
-      "walletLink": "Xem ví"
+      "walletLink": "Xem ví",
+      "bodyNoReason": "{broker} đã thu hồi hoa hồng của lệnh này. Phần bị thu hồi được trừ theo đúng tỷ lệ mỗi người đã nhận, nên không ai chịu thay ai.",
+      "bodyOwnNoReason": "{broker} đã thu hồi hoa hồng của lệnh này, nên hoàn phí bị trừ {amount} {currency}."
     },
     "rebate": {
       "title": "Hoàn phí của lệnh này",
@@ -144,13 +144,17 @@
       "emptyFiltered": "Không có giao dịch nào khớp bộ lọc hiện tại.",
       "filteringFor": "Đang lọc theo",
       "backToNetwork": "Quay lại nhánh",
-      "summaryLine": "{count} lệnh · {lots} lot · {rebate} USD",
+      "summaryLine": "Trang này: {count} lệnh · {lots} lot · {rebate} USD",
       "tierSelf": "Bạn",
       "tierF1": "F1",
       "tierF2": "F2",
       "tierUnlinked": "Chưa liên kết",
       "unknownTrader": "Tài khoản {account}",
-      "branchPrefix": "Nhánh {name}"
+      "branchPrefix": "Nhánh {name}",
+      "rebateGross": "Sàn trả",
+      "rebateBranch": "Nhánh nhận",
+      "rebatePending": "Đang chờ chia",
+      "rebateFailed": "Chưa chia được"
     }
   }
 }

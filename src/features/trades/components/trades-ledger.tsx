@@ -14,10 +14,17 @@ import {
   ZTh,
   zText
 } from '@/components/zentrix/primitives';
-import { ROUTES } from '@/config/routes';
+import { ROUTES, tradeDetailHref } from '@/config/routes';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import { DEFAULT_TRADE_CURRENCY, TRADE_QUERY_KEYS, TRADE_TYPE_CLAWBACK } from '../constants';
+import {
+  DEFAULT_TRADE_CURRENCY,
+  FALLBACK_TRADE_SCOPE,
+  REBATE_LABEL_KEY,
+  TRADE_QUERY_KEYS,
+  TRADE_TYPE_CLAWBACK,
+  UNSETTLED_LABEL_KEY
+} from '../constants';
 import { formatTradeDateTime } from '../format';
 import { buildTradesFilterSearchParams, filterTrades, summarizeFilteredTrades } from '../ledger';
 import type { PaginationMeta } from '@/lib/services/service-types';
@@ -26,6 +33,7 @@ import {
   TradeTypeFilterEnum,
   type TradeListItem,
   type TradeMemberOption,
+  type TradeScopeEnum,
   type TradesLedgerFilters as LedgerFiltersState
 } from '../types';
 import { TIER_LABEL_KEY, TIER_PILL_TONE, TradesLedgerFilters } from './trades-ledger-filters';
@@ -43,6 +51,7 @@ interface TradesLedgerProps {
   members?: TradeMemberOption[];
   initialFilters?: Partial<LedgerFiltersState>;
   showTraderColumn?: boolean;
+  scope?: TradeScopeEnum;
   pagination?: PaginationMeta;
 }
 
@@ -58,6 +67,7 @@ export function TradesLedger({
   members = [],
   initialFilters,
   showTraderColumn = false,
+  scope = FALLBACK_TRADE_SCOPE,
   pagination
 }: TradesLedgerProps) {
   const t = useTranslations('trade.list');
@@ -178,7 +188,7 @@ export function TradesLedger({
             <ZTh>{t('symbol')}</ZTh>
             <ZTh>{t('account')}</ZTh>
             <ZTh align='right'>{t('volume')}</ZTh>
-            <ZTh align='right'>{t('rebate')}</ZTh>
+            <ZTh align='right'>{t(REBATE_LABEL_KEY[scope])}</ZTh>
             <ZTh>{t('closedAt')}</ZTh>
             <ZTh align='right' />
           </tr>
@@ -191,13 +201,14 @@ export function TradesLedger({
               ? (TIER_PILL_TONE.get(item.traderTier) ?? 'neu')
               : 'neu';
 
+            // Before the split is posted, F1 and F2 get 0 that is not a real amount
+            const pendingKey =
+              item.rebateUsd === 0 ? UNSETTLED_LABEL_KEY.get(item.status.toUpperCase()) : undefined;
+
             return (
               <tr key={`${item.type}-${item.ticket}`}>
                 <ZTd className={cn(zText.mono, 'font-semibold')}>
-                  <Link
-                    href={`${ROUTES.DASHBOARD.TRADES}/${encodeURIComponent(item.ticket)}`}
-                    className={zText.link}
-                  >
+                  <Link href={tradeDetailHref(item.ticket)} className={zText.link}>
                     {`#${item.ticket}`}
                   </Link>
                 </ZTd>
@@ -247,14 +258,20 @@ export function TradesLedger({
                     isClawback ? 'text-z-down-text' : 'text-z-up-text'
                   )}
                 >
-                  {formatSigned(item.rebateUsd)} {DEFAULT_TRADE_CURRENCY}
+                  {pendingKey ? (
+                    <span className='text-z-muted font-normal'>{t(pendingKey)}</span>
+                  ) : (
+                    <>
+                      {formatSigned(item.rebateUsd)} {DEFAULT_TRADE_CURRENCY}
+                    </>
+                  )}
                 </ZTd>
                 <ZTd className='text-z-muted'>
                   {item.closeTime ? formatTradeDateTime(item.closeTime) : '—'}
                 </ZTd>
                 <ZTd align='right'>
                   <ZButton asChild size='sm'>
-                    <Link href={`${ROUTES.DASHBOARD.TRADES}/${encodeURIComponent(item.ticket)}`}>
+                    <Link href={tradeDetailHref(item.ticket)}>
                       {t('viewDetail')}
                       <Icons.zChevronRight size={14} />
                     </Link>

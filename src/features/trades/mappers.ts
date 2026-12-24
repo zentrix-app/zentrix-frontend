@@ -1,4 +1,3 @@
-import { ClawbackReason } from '@/config/constants';
 import { ACTIVE_TENANT } from '@/config/tenant';
 import type { ViewPersona } from '@/lib/view-persona';
 import {
@@ -60,12 +59,23 @@ function rate(value: LooseNumber): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
+const HTTP_PROTOCOLS: ReadonlySet<string> = new Set(['http:', 'https:']);
+
+function httpUrlOrNull(value: string | null | undefined): string | null {
+  if (!value) return null;
+  try {
+    return HTTP_PROTOCOLS.has(new URL(value).protocol) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
 function mapClawback(dto: TradeClawbackDto | null | undefined): TradeClawback | null {
   if (!dto) return null;
   return {
     ratePercent: num(dto.ratePercent),
     amount: num(dto.amount),
-    reason: dto.reason || ClawbackReason.SCALPING,
+    reason: dto.reason ?? null,
     reference: dto.reference,
     at: dto.at
   };
@@ -93,7 +103,7 @@ function mapBase(dto: TradeDto) {
     volume: num(dto.volume),
     mt5Account: dto.mt5Account || NO_ACCOUNT_PLACEHOLDER,
     broker: dto.broker || ACTIVE_TENANT.name,
-    brokerUrl: dto.brokerUrl || '',
+    brokerUrl: httpUrlOrNull(dto.brokerUrl),
     currency: dto.currency || DEFAULT_TRADE_CURRENCY,
     status: dto.status || DEFAULT_TRADE_STATUS,
     closedAt: dto.closedAt,

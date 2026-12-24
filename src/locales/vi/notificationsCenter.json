@@ -37,9 +37,9 @@
       "email": "Email",
       "emailHint": "Hoa hồng, thu hồi và rút tiền",
       "telegram": "Telegram",
-      "telegramHint": "Chưa kết nối",
-      "saved": "Đã lưu cài đặt thông báo"
+      "telegramHint": "Chưa kết nối"
     },
-    "tip": "Thông báo được lưu 90 ngày. Bấm vào để xem chi tiết."
+    "tip": "Bấm vào thông báo để xem chi tiết.",
+    "markAllFailed": "Chưa lưu được trạng thái đã đọc. Vui lòng thử lại."
   }
 }

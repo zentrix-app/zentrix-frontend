@@ -10,7 +10,13 @@ const F2_B = 'f2b00000-0000-0000-0000-000000000004';
 const UNLINKED = 'unl00000-0000-0000-0000-000000000005';
 
 const TREE = {
-  viewer: { id: F0, user_name: 'Minh Nguyen', created_at: '2026-01-02T00:00:00Z' },
+  viewer: {
+    id: F0,
+    user_name: 'Minh Nguyen',
+    created_at: '2026-01-02T00:00:00Z',
+    total_lots: '1.5',
+    total_commission: '820.4'
+  },
   downlines: [
     {
       id: F1_A,
@@ -18,11 +24,12 @@ const TREE = {
       user_name: 'Lan Tran Pham',
       user_email: 'lan@example.com',
       referral_code: 'LAN2025',
-      created_at: '2026-02-03T10:00:00Z',
+      created_at: '2026-01-15T10:00:00Z',
+      linked_at: '2026-02-03T10:00:00Z',
       total_lots: '12.5',
       total_commission: 300
     },
-    { id: F1_B, role: 'F1', user_id: 7 },
+    { id: F1_B, role: 'F1', user_id: 7, total_lots: '0', total_commission: '0' },
     {
       id: F2_A,
       role: 'F2',
@@ -35,7 +42,10 @@ const TREE = {
     },
     { id: F2_B, role: 'F2', parent_tenant_user_id: F1_A, user_id: 42 }
   ],
-  unlinked: [{ id: UNLINKED, user_name: 'Stray Trader' }, { id: 'abcdef123456' }]
+  unlinked: [
+    { id: UNLINKED, user_name: 'Stray Trader', total_lots: '2' },
+    { id: 'abcdef123456', total_lots: '1' }
+  ]
 };
 
 const HISTORY = [
@@ -85,9 +95,10 @@ describe('network service characterization', () => {
       f1Agents: 2,
       f2Traders: 2,
       unlinked: 2,
-      monthLots: 0
+      // Own 1.5 + F1s 12.5 and 0 (their traders included) + unlinked 3
+      totalLots: 17
     });
-    expect(overview.root).toEqual({ initials: 'MN', lots: 0, kept: 0 });
+    expect(overview.root).toEqual({ initials: 'MN', lots: 17, kept: 820.4 });
     expect(overview.r1Presets).toEqual([60, 65, 70, 75, 80]);
     expect(overview.defaultAgentId).toBe(F1_A);
 
@@ -104,9 +115,9 @@ describe('network service characterization', () => {
       lots: 12.5,
       r1: 75,
       draftR1: 75,
-      branchPaid: 300,
+      branchPaid: null,
       agentReceived: 300,
-      youKeep: 0,
+      youKeep: null,
       r2: 35,
       traderCount: 2
     });
@@ -122,7 +133,6 @@ describe('network service characterization', () => {
       lots: 4,
       received: 25.5,
       isNew: false,
-      tradeId: 'tr-f2a000',
       email: 'hoa@example.com',
       account: 'MT5-111'
     });
@@ -132,8 +142,8 @@ describe('network service characterization', () => {
       tone: 4,
       email: '—',
       account: '—',
-      lots: 0,
-      received: 0
+      lots: null,
+      received: null
     });
 
     // F1 without any endpoint data: no R1 deal yet, so no invented rate or history
@@ -147,7 +157,9 @@ describe('network service characterization', () => {
       draftR1: null,
       r2: null,
       traderCount: 0,
-      lots: 0
+      joinedAt: '—',
+      lots: 0,
+      agentReceived: 0
     });
     expect(agentB.history).toEqual([]);
 
@@ -156,8 +168,8 @@ describe('network service characterization', () => {
       name: 'Stray Trader',
       initials: 'ST',
       tone: 4,
-      lots: 0,
-      youKeep: 0,
+      lots: 2,
+      youKeep: null,
       isNew: false,
       email: '—',
       account: '—'
@@ -168,7 +180,7 @@ describe('network service characterization', () => {
     });
   });
 
-  it('falls back to history rate for R1 when the R1 endpoint fails', async () => {
+  it('shows no deal, not an old rate, when no R1 or R2 is active', async () => {
     mockRoutes({
       '/tree/': () => json(TREE),
       '/agreements/history/': () => json(HISTORY)
@@ -176,8 +188,43 @@ describe('network service characterization', () => {
 
     const overview = await service.getNetworkOverview(TENANT, F0);
 
-    expect(overview.agents[0].r1).toBe(65);
+    expect(overview.agents[0].r1).toBeNull();
     expect(overview.agents[0].r2).toBeNull();
+  });
+
+  it.each(['r1', 'r2'])('fails when the %s rate cannot be read', async (rate) => {
+    mockRoutes({
+      '/tree/': () => json(TREE),
+      '/agreements/history/': () => json(HISTORY),
+      [`/agreements/${rate}/`]: () => json({ message: 'boom' }, 500)
+    });
+    await expect(service.getNetworkOverview(TENANT, F0)).rejects.toThrow('boom');
+  });
+
+  it('shows the F0 figures of a branch and an unlinked trader when the API sends them', async () => {
+    const [agent, ...rest] = TREE.downlines;
+    mockRoutes({
+      '/tree/': () =>
+        json({
+          ...TREE,
+          downlines: [{ ...agent, branch_rebate: '500.5', viewer_commission: '0' }, ...rest],
+          unlinked: [{ id: UNLINKED, viewer_commission: '12' }]
+        })
+    });
+    const { agents, unlinked } = await service.getNetworkOverview(TENANT, F0);
+    expect(agents[0]).toMatchObject({ branchPaid: 500.5, youKeep: 0 });
+    expect(agents[1]).toMatchObject({ branchPaid: null, youKeep: null });
+    expect(unlinked[0].youKeep).toBe(12);
+  });
+
+  it('gives no total when one part of it is unknown', async () => {
+    mockRoutes({
+      '/tree/': () => json({ ...TREE, unlinked: [{ id: UNLINKED }] })
+    });
+    const overview = await service.getNetworkOverview(TENANT, F0);
+    expect(overview.stats.totalLots).toBeNull();
+    expect(overview.root.lots).toBeNull();
+    expect(overview.unlinked[0].lots).toBeNull();
   });
 
   it('tolerates a failing or malformed history endpoint', async () => {
@@ -206,9 +253,25 @@ describe('network service characterization', () => {
     mockRoutes({
       '/tree/': () =>
         json({
-          viewer: { id: F1_A, user_name: 'Lan Tran', referral_code: 'LAN2025' },
-          downlines: [TREE.downlines[2], TREE.downlines[3]]
+          viewer: {
+            id: F1_A,
+            user_name: 'Lan Tran',
+            referral_code: 'LAN2025',
+            total_lots: '9',
+            total_commission: '40'
+          },
+          downlines: [
+            { ...TREE.downlines[2], linked_at: new Date().toISOString() },
+            {
+              ...TREE.downlines[3],
+              linked_at: '2026-01-05T00:00:00Z',
+              total_lots: '0',
+              total_commission: '0'
+            }
+          ]
         }),
+      '/analytics/overview/': () =>
+        json({ topTraders: [{ id: F2_A, keepAmount: '30', traderAmount: '25.5' }] }),
       '/agreements/history/': () => json([{ rate: '45', effective_from: '2026-05-01T00:00:00Z' }]),
       '/agreements/r2/': () => json({ rate: '45' })
     });
@@ -217,42 +280,72 @@ describe('network service characterization', () => {
 
     expect(branch.stats).toEqual({
       traders: 2,
-      activeTraders: 2,
-      monthLots: 0,
-      branchReceived: 0,
-      youKeep: 0
+      activeTraders: 1,
+      totalLots: 9,
+      branchReceived: 65.5,
+      youKeep: 40
     });
     expect(branch.root).toEqual({
       initials: 'LT',
       code: 'LAN2025',
-      lots: 0,
-      branchReceived: 0,
-      youKeep: 0
+      lots: 9,
+      branchReceived: 65.5,
+      youKeep: 40
     });
     expect(branch.r2).toBe(45);
     expect(branch.draftR2).toBe(45);
     expect(branch.r2Presets).toEqual([30, 35, 40, 45, 50]);
     expect(branch.history).toEqual([{ rate: 45, from: '2026-05-01', to: null }]);
-    expect(branch.referral).toEqual({ code: 'LAN2025', linkedThisMonth: 2 });
+    expect(branch.referral).toEqual({ code: 'LAN2025', linkedThisMonth: 1 });
     expect(branch.traders[0]).toEqual({
       id: F2_A,
       name: 'Hoa',
       initials: 'HO',
       tone: 3,
-      lots: 0,
-      branchReceived: 0,
-      traderReceived: 0,
-      youKeep: 0,
-      hasTrades: false,
-      isNew: false,
-      tradeId: null,
+      lots: 4,
+      branchReceived: 55.5,
+      traderReceived: 25.5,
+      youKeep: 30,
+      hasTrades: true,
+      isNew: true,
       email: 'hoa@example.com',
       account: 'MT5-111'
     });
     expect(branch.traders[1]).toMatchObject({
       name: 'Trader 2',
       email: '—',
-      account: '—'
+      account: '—',
+      lots: 0,
+      traderReceived: 0,
+      youKeep: null,
+      hasTrades: false,
+      isNew: false
+    });
+  });
+
+  it('ignores F0-only fields on the branch page', async () => {
+    const leaked = { ...TREE.downlines[2], branch_rebate: '777', viewer_commission: '888' };
+    mockRoutes({ '/tree/': () => json({ viewer: { id: F1_A }, downlines: [leaked] }) });
+    const text = JSON.stringify(await service.getBranchOverview(TENANT, F1_A));
+    expect(text).not.toContain('777');
+    expect(text).not.toContain('888');
+  });
+
+  it('keeps the branch page without the per-trader split', async () => {
+    mockRoutes({
+      '/tree/': () =>
+        json({
+          viewer: { id: F1_A, total_lots: '4', total_commission: '40' },
+          downlines: [TREE.downlines[2]]
+        }),
+      '/analytics/overview/': () => json({ message: 'down' }, 500)
+    });
+    const branch = await service.getBranchOverview(TENANT, F1_A);
+    expect(branch.stats.youKeep).toBe(40);
+    expect(branch.traders[0]).toMatchObject({
+      traderReceived: 25.5,
+      youKeep: null,
+      branchReceived: null
     });
   });
 

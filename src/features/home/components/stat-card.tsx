@@ -1,9 +1,10 @@
 import * as React from 'react';
 import { AutoCount } from '@/components/zentrix/motion';
 
-import { ZCard, ZCardBody, ZIconTile, ZPill, zText } from '@/components/zentrix/primitives';
+import { ZCard, ZCardBody, ZIconTile, zText } from '@/components/zentrix/primitives';
 import { ZSparkline } from '@/components/zentrix/sparkline';
 import { cn } from '@/lib/utils';
+import { TrendPill } from './trend-pill';
 
 interface StatCardProps {
   label: string;
@@ -36,11 +37,7 @@ export function StatCard({ label, icon, value, unit, change, comparison, series 
             </div>
             {(change || comparison) && (
               <div className='mt-1.5 flex min-h-[22px] flex-wrap items-center gap-1.5 text-[12px]'>
-                {change && (
-                  <ZPill tone='up' className='h-[22px]'>
-                    ▲ {change}
-                  </ZPill>
-                )}
+                {change && <TrendPill text={change} className='h-[22px]' />}
                 {comparison && <span className='text-z-muted whitespace-nowrap'>{comparison}</span>}
               </div>
             )}

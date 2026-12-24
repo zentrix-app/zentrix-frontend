@@ -1,8 +1,8 @@
 import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
-import { cn, formatCurrency } from '@/lib/utils';
-import { formatAmount } from '@/lib/format-number';
+import { cn } from '@/lib/utils';
 import { LIVE_TRANSACTION_PREFIX, TRANSACTION_SKELETON_ROWS } from '../constants';
+import { formatLots, formatRebate } from '../format';
 import type { Transaction } from '../types';
 
 const SKELETON_CELLS = [
@@ -84,10 +84,10 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
         {tx.userLabel}
       </td>
       <td className='py-2.5 px-3.5 text-right font-mono font-bold text-foreground whitespace-nowrap'>
-        {formatAmount(tx.volume)}
+        {formatLots(tx.volume)}
       </td>
       <td className='py-2.5 px-3.5 text-right font-mono font-black text-primary whitespace-nowrap'>
-        {formatCurrency(tx.rebate)}
+        {formatRebate(tx.rebate)}
       </td>
       <td className='py-2.5 px-3.5 text-center font-mono text-[11px] font-bold text-muted-foreground whitespace-nowrap'>
         {tx.createdAt}

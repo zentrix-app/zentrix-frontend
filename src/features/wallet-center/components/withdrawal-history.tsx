@@ -33,6 +33,7 @@ interface WithdrawalHistoryProps {
 }
 
 const STATUS_TONE: Record<WithdrawalStatus, ZTone> = {
+  [WithdrawalStatus.PENDING_APPROVAL]: 'warn',
   [WithdrawalStatus.CONFIRMING]: 'info',
   [WithdrawalStatus.UNDER_REVIEW]: 'warn',
   [WithdrawalStatus.SUCCESS]: 'up',
@@ -46,6 +47,7 @@ const FAILED_STATUSES: ReadonlySet<WithdrawalStatus> = new Set([
 ]);
 
 const RUNNING_STATUSES: ReadonlySet<WithdrawalStatus> = new Set([
+  WithdrawalStatus.PENDING_APPROVAL,
   WithdrawalStatus.CONFIRMING,
   WithdrawalStatus.UNDER_REVIEW
 ]);
@@ -101,7 +103,14 @@ export function WithdrawalHistory({
           <tbody>
             {visible.map((row, idx) => (
               <tr key={row.id ? `${row.id}-${row.status}` : `${row.code}-${idx}`}>
-                <ZTd className={cn(zText.mono, 'font-bold')}>{row.code}</ZTd>
+                <ZTd className={cn(zText.mono, 'font-bold')}>
+                  {row.code}
+                  {row.isAuto && (
+                    <ZPill tone='neu' className='ml-2 h-5 text-[11px]'>
+                      {t('auto')}
+                    </ZPill>
+                  )}
+                </ZTd>
                 <ZTd className='num text-z-muted'>{row.createdAt}</ZTd>
                 <ZTd align='right' className='font-bold'>
                   {formatAmount(row.amount)}

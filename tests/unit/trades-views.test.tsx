@@ -1,4 +1,5 @@
 import React from 'react';
+import type { TradeClawback } from '@/features/trades/types';
 import { afterEach, describe, expect, it, mock, spyOn } from 'bun:test';
 import { echoTranslator } from '../helpers/element-tree';
 import { renderAsync } from '../helpers/render-async';
@@ -58,6 +59,25 @@ describe('TradeDetailView', () => {
   it('links the broker button to the broker url in a new tab', async () => {
     const html = await renderAsync(<TradeDetailView trade={buildExchangeTrade()} />);
     expect(html).toContain('href="https://broker.example/trades/88812345"');
+  });
+
+  it('hides the broker button without a broker url', async () => {
+    const html = await renderAsync(
+      <TradeDetailView trade={buildExchangeTrade({ brokerUrl: null })} />
+    );
+    expect(html).not.toContain('trade.actions.openOnBroker');
+    expect(html).not.toContain('target="_blank"');
+  });
+
+  it('does not name a clawback rule the backend did not give', async () => {
+    const render = (clawback: TradeClawback) =>
+      renderAsync(
+        <TradeDetailView trade={buildExchangeTrade({ status: 'partialClawback', clawback })} />
+      );
+    expect(await render(SCALPING_CLAWBACK)).toContain('trade.explainer.body{');
+    const html = await render({ ...SCALPING_CLAWBACK, reason: null });
+    expect(html).toContain('trade.explainer.bodyNoReason{');
+    expect(html).not.toContain('trade.reasons.scalping');
   });
 
   it('shows the trader name in the breadcrumb for an exchange scope trade', async () => {

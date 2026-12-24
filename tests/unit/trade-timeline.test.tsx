@@ -20,11 +20,11 @@ const render = (trade: Parameters<typeof TradeTimeline>[0]['trade']) =>
   renderAsync(<TradeTimeline trade={trade} />);
 
 describe('TradeTimeline', () => {
-  it('renders closed, statement and notified steps for an exchange trade', async () => {
+  it('renders closed and statement steps for an exchange trade', async () => {
     const html = await render(buildExchangeTrade());
     expect(html).toContain('trade.timeline.closedTitle');
     expect(html).toContain('trade.timeline.statementDetail{');
-    expect(html).toContain('trade.timeline.notifiedTitle{');
+    expect(html).not.toContain('notified');
     expect(html).not.toContain('clawbackTitle');
   });
 
@@ -34,10 +34,9 @@ describe('TradeTimeline', () => {
     expect(html).not.toContain('70%');
   });
 
-  it('uses the own-scope statement and notified copy', async () => {
+  it('uses the own-scope statement copy', async () => {
     const html = await render(buildOwnTrade());
     expect(html).toContain('trade.timeline.statementDetailOwn');
-    expect(html).toContain('trade.timeline.notifiedTitleOwn');
   });
 
   it('adds the clawback step with its reference', async () => {

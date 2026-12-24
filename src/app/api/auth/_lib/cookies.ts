@@ -7,8 +7,8 @@ export const ACCESS_COOKIE = AUTH_COOKIES.ACCESS_TOKEN;
 export const REFRESH_COOKIE = AUTH_COOKIES.REFRESH_TOKEN;
 export const PROFILE_COOKIE = AUTH_COOKIES.USER_PROFILE;
 
-export const DEFAULT_ACCESS_MAX_AGE = AUTH_EXPIRY.ACCESS_TOKEN_MAX_AGE;
-export const DEFAULT_REFRESH_MAX_AGE = AUTH_EXPIRY.REFRESH_TOKEN_MAX_AGE;
+const DEFAULT_ACCESS_MAX_AGE = AUTH_EXPIRY.ACCESS_TOKEN_MAX_AGE;
+const DEFAULT_REFRESH_MAX_AGE = AUTH_EXPIRY.REFRESH_TOKEN_MAX_AGE;
 
 const COOKIE_PATH = '/';
 const COOKIE_SAME_SITE = 'lax' as const;
@@ -37,12 +37,17 @@ export function setAuthCookies(
   res.cookies.set(REFRESH_COOKIE, refreshToken, { ...base, maxAge: refreshExpiresIn });
 
   if (userProfile) {
-    // Only read server-side by GET /api/auth/me
-    res.cookies.set(PROFILE_COOKIE, JSON.stringify(userProfile), {
-      ...base,
-      maxAge: refreshExpiresIn
-    });
+    setProfileCookie(res, userProfile, refreshExpiresIn);
   }
+}
+
+/** Only read server-side by GET /api/auth/me. */
+export function setProfileCookie(
+  res: NextResponse,
+  userProfile: AuthUser,
+  maxAge: number = DEFAULT_REFRESH_MAX_AGE
+) {
+  res.cookies.set(PROFILE_COOKIE, JSON.stringify(userProfile), { ...baseCookieOptions(), maxAge });
 }
 
 export function clearAuthCookies(res: NextResponse) {

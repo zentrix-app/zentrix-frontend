@@ -37,9 +37,9 @@
       "email": "Email",
       "emailHint": "Commission, clawbacks and withdrawals",
       "telegram": "Telegram",
-      "telegramHint": "Not connected",
-      "saved": "Notification settings saved"
+      "telegramHint": "Not connected"
     },
-    "tip": "Notifications are kept for 90 days. Click one to see details."
+    "tip": "Click a notification to see details.",
+    "markAllFailed": "Could not save the read status. Please try again."
   }
 }

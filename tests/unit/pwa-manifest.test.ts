@@ -49,6 +49,12 @@ describe('PWA Manifest & Multi-tenant Synchronization', () => {
     expect(iconMaskable?.src).toBe('/assets/icons/icon-512x512-maskable.png');
   });
 
+  it('offers shortcuts only to pages in the menu', () => {
+    expect(manifest().shortcuts?.map((s) => [s.name, s.url])).toEqual([
+      ['Trades', '/dashboard/trades']
+    ]);
+  });
+
   it('dynamically adapts manifest brand name for Binance tenant', () => {
     process.env.NEXT_PUBLIC_APP_TENANT = 'binance';
     const result = manifest();

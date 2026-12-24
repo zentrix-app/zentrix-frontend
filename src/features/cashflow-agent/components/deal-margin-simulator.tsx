@@ -189,7 +189,9 @@ export function DealMarginSimulator({
               <ZTh align='right'>{isF0 ? 'R1' : 'R2'}</ZTh>
               <ZTh align='right'>{t('dealMargin.colMargin')}</ZTh>
               <ZTh align='right'>{t('branches.colVolume')}</ZTh>
-              <ZTh align='right'>{t('branches.colCommission')}</ZTh>
+              <ZTh align='right'>
+                {t(isF0 ? 'branches.colBranchCommission' : 'branches.colCommission')}
+              </ZTh>
               <ZTh>{t('dealMargin.colStatus')}</ZTh>
             </tr>
           </thead>

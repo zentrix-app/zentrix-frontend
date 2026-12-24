@@ -42,12 +42,8 @@ function paramsOf(html: string, key: string): Params {
 }
 
 describe('TradeTimeline exchange scope', () => {
-  it('lists closed, statement, notified in order', async () => {
-    expect(stepOrder(await render(buildExchangeTrade()))).toEqual([
-      'closed',
-      'statement',
-      'notified'
-    ]);
+  it('lists closed and statement, and no notice that was never sent', async () => {
+    expect(stepOrder(await render(buildExchangeTrade()))).toEqual(['closed', 'statement']);
   });
 
   it('shows commission and both split rates in the statement detail', async () => {
@@ -71,17 +67,9 @@ describe('TradeTimeline exchange scope', () => {
     });
   });
 
-  it('notifies every recipient, naming the viewer as you', async () => {
-    const html = await render(buildExchangeTrade());
-    expect(paramsOf(html, 'trade.timeline.notifiedTitle')).toEqual({ count: 2 });
-    expect(paramsOf(html, 'trade.timeline.notifiedDetail')).toEqual({
-      names: 'trade.you, Tran Thi Trader'
-    });
-  });
-
-  it('inserts the clawback step between statement and notified', async () => {
+  it('inserts the clawback step after the statement', async () => {
     const html = await render(buildExchangeTrade(CLAWBACK_ON_STATEMENT));
-    expect(stepOrder(html)).toEqual(['closed', 'statement', 'clawback', 'notified']);
+    expect(stepOrder(html)).toEqual(['closed', 'statement', 'clawback']);
   });
 
   it('formats the clawback rate, negative amount, reason and reference', async () => {
@@ -90,7 +78,9 @@ describe('TradeTimeline exchange scope', () => {
     expect(paramsOf(html, 'trade.timeline.clawbackDetail')).toEqual({
       time: '08/11 07:00',
       amount: '−100.00',
-      currency: 'USD',
+      currency: 'USD'
+    });
+    expect(paramsOf(html, 'trade.timeline.clawbackReason')).toEqual({
       reason: 'trade.reasons.scalping'
     });
     expect(html).toContain('CB-1');
@@ -98,12 +88,8 @@ describe('TradeTimeline exchange scope', () => {
 });
 
 describe('TradeTimeline branch scope', () => {
-  it('lists closed, statement, notified in order', async () => {
-    expect(stepOrder(await render(buildBranchTrade()))).toEqual([
-      'closed',
-      'statement',
-      'notified'
-    ]);
+  it('lists closed and statement, and no notice that was never sent', async () => {
+    expect(stepOrder(await render(buildBranchTrade()))).toEqual(['closed', 'statement']);
   });
 
   it('shows the branch amount and trader rate without the exchange split', async () => {
@@ -122,23 +108,16 @@ describe('TradeTimeline branch scope', () => {
     expect(html).not.toContain('statementDetailOwn');
   });
 
-  it('notifies the viewer and the trader', async () => {
-    const html = await render(buildBranchTrade());
-    expect(paramsOf(html, 'trade.timeline.notifiedDetail')).toEqual({
-      names: 'trade.you, Tran Thi Trader'
-    });
-  });
-
   it('adds a branch-scoped clawback step', async () => {
     const html = await render(buildBranchTrade(CLAWBACK_ON_STATEMENT));
-    expect(stepOrder(html)).toEqual(['closed', 'statement', 'clawback', 'notified']);
+    expect(stepOrder(html)).toEqual(['closed', 'statement', 'clawback']);
     expect(html).toContain('trade.timeline.clawbackDetailBranch');
   });
 });
 
 describe('TradeTimeline own scope', () => {
-  it('lists closed, statement, notified in order', async () => {
-    expect(stepOrder(await render(buildOwnTrade()))).toEqual(['closed', 'statement', 'notified']);
+  it('lists closed and statement, and no notice that was never sent', async () => {
+    expect(stepOrder(await render(buildOwnTrade()))).toEqual(['closed', 'statement']);
   });
 
   it('shows only the viewer rebate in the statement detail', async () => {
@@ -150,14 +129,9 @@ describe('TradeTimeline own scope', () => {
     });
   });
 
-  it('notifies only the viewer', async () => {
-    const html = await render(buildOwnTrade());
-    expect(paramsOf(html, 'trade.timeline.notifiedDetail')).toEqual({ names: 'trade.you' });
-  });
-
   it('adds an own-scoped clawback step', async () => {
     const html = await render(buildOwnTrade(CLAWBACK_ON_STATEMENT));
-    expect(stepOrder(html)).toEqual(['closed', 'statement', 'clawback', 'notified']);
+    expect(stepOrder(html)).toEqual(['closed', 'statement', 'clawback']);
     expect(html).toContain('trade.timeline.clawbackDetailOwn');
   });
 });
@@ -168,15 +142,9 @@ describe('TradeTimeline minimal trades', () => {
     expect(paramsOf(html, 'trade.timeline.statementDetail').amount).toBe('0.00');
   });
 
-  it('renders a single notified person for an exchange trade without a downline', async () => {
-    const [self] = buildExchangeTrade().recipients;
-    const html = await render(buildExchangeTrade({ recipients: [self!] }));
-    expect(paramsOf(html, 'trade.timeline.notifiedTitle')).toEqual({ count: 1 });
-  });
-
-  it('keeps the three base steps with no recipients and no clawback', async () => {
+  it('keeps the two base steps with no recipients and no clawback', async () => {
     const html = await render(buildExchangeTrade({ recipients: [] }));
-    expect(stepOrder(html)).toEqual(['closed', 'statement', 'notified']);
+    expect(stepOrder(html)).toEqual(['closed', 'statement']);
   });
 
   it('omits the clawback step when the clawback is null', async () => {

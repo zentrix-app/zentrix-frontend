@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { ZCard, ZPill, zText } from '@/components/zentrix/primitives';
-import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
+import { formatMetric } from '../format';
 import type { BranchStats as BranchStatsData } from '../types';
 import { AutoCount } from '@/components/zentrix/motion';
 
@@ -15,9 +15,9 @@ export async function BranchStats({ stats, linkedThisMonth }: BranchStatsProps) 
   const items = [
     { key: 'traders', value: String(stats.traders) },
     { key: 'activeTraders', value: String(stats.activeTraders) },
-    { key: 'monthLots', value: formatAmount(stats.monthLots) },
-    { key: 'branchReceived', value: formatAmount(stats.branchReceived) },
-    { key: 'youKeep', value: formatAmount(stats.youKeep), highlight: true }
+    { key: 'totalLots', value: formatMetric(stats.totalLots) },
+    { key: 'branchReceived', value: formatMetric(stats.branchReceived) },
+    { key: 'youKeep', value: formatMetric(stats.youKeep), highlight: true }
   ] as const;
 
   return (

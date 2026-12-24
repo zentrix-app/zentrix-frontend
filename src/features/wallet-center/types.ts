@@ -8,7 +8,18 @@ export interface WithdrawConfig {
   minAmount: number;
   // Optional gross per-request limit (undefined = uncapped, bounded by available balance)
   maxAmount?: number;
+  // Withdrawals in 24 hours above this total wait for an admin (undefined = no manual approval)
+  approvalThreshold?: number;
+  // What is left of that total for this user (undefined = the backend did not say)
+  autoApproveRemaining?: number;
   networkFee: number;
+}
+
+// Whether WithdrawConfig holds the backend's limits or only defaults
+export enum LimitsState {
+  READY = 'ready',
+  LOADING = 'loading',
+  FAILED = 'failed'
 }
 
 export interface PayoutWallet {
@@ -50,10 +61,12 @@ export interface RunningWithdrawal {
   // Backend exposes no live block count, so this stays undefined until it does
   confirmations?: Confirmations;
   underReview: boolean;
+  awaitingApproval: boolean;
   steps: WithdrawalStep[];
 }
 
 export enum WithdrawalStatus {
+  PENDING_APPROVAL = 'pendingApproval',
   CONFIRMING = 'confirming',
   UNDER_REVIEW = 'underReview',
   SUCCESS = 'success',
@@ -76,6 +89,8 @@ export interface WithdrawalRecord {
   txHash: string | null;
   // Known backend refund reason, shown next to a failed status
   refundReason?: WithdrawalRefundReason;
+  // Created by the auto-withdraw worker, not by the user
+  isAuto?: boolean;
 }
 
 export enum WithdrawalFilter {
@@ -94,6 +109,7 @@ export interface WalletClawback {
 // Why the form cannot create a withdrawal right now
 export enum WithdrawLock {
   LOAD_FAILED = 'loadFailed',
+  FROZEN = 'frozen',
   NEGATIVE = 'negative',
   NO_WALLET = 'noWallet',
   UNVERIFIED = 'unverified',
@@ -115,6 +131,12 @@ export interface WalletCenterData {
 // DTOs & Service Contracts
 // ---------------------------------------------------------------------------
 
+// Mirrors wallet-svc entity.WalletStatus*
+export enum WalletAccountStatus {
+  ACTIVE = 'ACTIVE',
+  FROZEN = 'FROZEN'
+}
+
 export interface WalletBalanceDto {
   tenantId: string;
   userId: string;
@@ -122,6 +144,7 @@ export interface WalletBalanceDto {
   availableBalance: number;
   pendingBalance: number;
   totalWithdrawn: number;
+  status?: WalletAccountStatus;
   updatedAt?: string;
 }
 
@@ -167,11 +190,18 @@ export interface VerifyPayoutWalletOtpPayload {
 // Mirrors wallet-svc contracts.WithdrawalStatus*
 export enum WithdrawalDtoStatus {
   REQUESTED = 'REQUESTED',
+  // Held for an admin's approval; payout-svc does not know it yet
+  PENDING_APPROVAL = 'PENDING_APPROVAL',
   PENDING = 'PENDING',
   BROADCAST = 'BROADCAST',
   CONFIRMED = 'CONFIRMED',
   FAILED = 'FAILED',
   NEEDS_REVIEW = 'NEEDS_REVIEW'
+}
+
+export enum WithdrawalSource {
+  MANUAL = 'MANUAL',
+  AUTO = 'AUTO'
 }
 
 export interface WithdrawalRecordDto {
@@ -190,6 +220,7 @@ export interface WithdrawalRecordDto {
   confirmedBlock?: number;
   // Raw backend reason when FAILED (e.g. payout-svc daily limit)
   failureReason?: string;
+  source?: WithdrawalSource;
   createdAt: string;
   updatedAt?: string;
 }
@@ -221,6 +252,10 @@ export interface AutoWithdrawConfig {
   threshold: number;
   payoutWalletId?: string;
   updatedAt?: string;
+  // False while the platform has auto-withdraw switched off
+  available: boolean;
+  // Raw backend reason of the latest refused attempt
+  lastError?: string;
 }
 
 export interface UpdateAutoWithdrawPayload {

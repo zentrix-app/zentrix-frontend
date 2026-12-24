@@ -1,4 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  mutationOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient
+} from '@tanstack/react-query';
 import { ApiError } from '@/lib/services/base.service';
 import type { PaginatedResult } from '@/lib/services/service-types';
 import { walletKeys } from '@/lib/query-keys';
@@ -11,7 +17,8 @@ import type {
   UpdateAutoWithdrawPayload,
   VerifyPayoutWalletOtpPayload,
   WalletBalanceDto,
-  WithdrawalRecordDto
+  WithdrawalRecordDto,
+  WithdrawConfig
 } from './types';
 
 export { walletKeys };
@@ -43,6 +50,15 @@ export function usePayoutWallets(tenantId?: string, userId?: string) {
     queryFn: ({ signal }) =>
       walletService.getPayoutWallets(...requireIds(tenantId, userId), { signal }),
     enabled: Boolean(tenantId && userId)
+  });
+}
+
+export function useWithdrawalLimits(tenantId?: string) {
+  return useQuery<WithdrawConfig>({
+    queryKey: walletKeys.limits(tenantId),
+    queryFn: ({ signal }) => walletService.getWithdrawalLimits({ signal }),
+    enabled: Boolean(tenantId),
+    retry: (failureCount, error) => !isUnsupportedEndpointError(error) && failureCount < 2
   });
 }
 
@@ -96,14 +112,18 @@ export function useVerifyPayoutWalletOtp() {
   });
 }
 
-export function useCreateWithdrawal() {
-  const queryClient = useQueryClient();
-  return useMutation({
+// Refreshes after errors too: a timed-out request may still have held the money
+export function createWithdrawalMutation(queryClient: QueryClient) {
+  return mutationOptions({
     mutationFn: (payload: CreateWithdrawalPayload) => walletService.createWithdrawal(payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: walletKeys.all });
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: walletKeys.all });
     }
   });
+}
+
+export function useCreateWithdrawal() {
+  return useMutation(createWithdrawalMutation(useQueryClient()));
 }
 
 export function useAutoWithdrawConfig(tenantId?: string, userId?: string) {

@@ -227,9 +227,10 @@ export function summarizeFilteredTrades(trades: TradeListItem[]): FilteredTrades
   let clawbackCount = 0;
 
   for (const item of trades) {
-    totalLots += item.lots;
     totalRebateUsd += item.rebateUsd;
+    // A clawback adds no volume of its own
     if (item.type === TRADE_TYPE_CLAWBACK) clawbackCount += 1;
+    else totalLots += item.lots;
   }
 
   return {

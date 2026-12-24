@@ -211,12 +211,57 @@ describe('HomeService overview characterization', () => {
     await expect(homeService.getOverviewF2Unlinked(TENANT, USER)).rejects.toThrow();
   });
 
-  it('maps a null gateway payload to zero values', async () => {
+  it('fails on a null gateway payload instead of showing zeros', async () => {
     respondWith({ success: true, data: null });
+
+    await expect(homeService.getOverviewF0(TENANT, USER)).rejects.toThrow('Empty');
+    await expect(homeService.getOverviewF2Unlinked(TENANT, USER)).rejects.toThrow('Empty');
+  });
+
+  it('gives no change when the previous period had no commission', async () => {
+    const points = [
+      { date: '01', weekday: 'mon', value: 15, previousDate: '31', previousValue: 0 }
+    ];
+    respondWith({
+      ...OVERVIEW_FIXTURE,
+      commission: { ...OVERVIEW_FIXTURE.commission, changePct: 100, points }
+    });
 
     const data = await homeService.getOverviewF0(TENANT, USER);
 
-    expect(data.wallet.balance).toBe(0);
-    expect(data.topAgents).toEqual([]);
+    expect(data.commission.changePct).toBeNull();
+    expect(data.commission.total).toBe(1000);
+  });
+
+  it('keeps omitted overview fields unknown instead of filling them', async () => {
+    respondWith({
+      metrics: { totalVolume: '3' },
+      commission: { total: '1', points: [{ value: 1, previousValue: 1 }] },
+      topAgents: [{ id: 'a1', name: 'Lan' }],
+      split: { total: '5', you: { amount: '5', pct: '100' } },
+      actions: [{ id: 'invite', kind: 'invite', code: 'C' }]
+    });
+    const f0 = await homeService.getOverviewF0(TENANT, USER);
+    expect(f0.stats.volumeChangePct).toBeNull();
+    expect(f0.commission.changePct).toBeNull();
+    expect(f0.topAgents[0].r1Rate).toBeNull();
+    expect(f0.split.sampleTicket).toBe('');
+    const f1 = await homeService.getOverviewF1(TENANT, USER);
+    expect(f1.split.r2Rate).toBeNull();
+    expect(f1.stats.linkedThisMonth).toBeNull();
+  });
+
+  it('keeps a real zero of new links', async () => {
+    respondWith({ actions: [{ id: 'i', kind: 'invite', code: 'C', linkedThisMonth: 0 }] });
+    expect((await homeService.getOverviewF1(TENANT, USER)).stats.linkedThisMonth).toBe(0);
+  });
+
+  it('offers no sample trade when nothing was split', async () => {
+    const part = { amount: 0, pct: 0, count: 0 };
+    const split = { total: 0, currency: 'USD', sampleTicket: '88812345', you: part, traders: part };
+    respondWith({ ...OVERVIEW_FIXTURE, split });
+
+    expect((await homeService.getOverviewF0(TENANT, USER)).split.sampleTicket).toBe('');
+    expect((await homeService.getOverviewF1(TENANT, USER)).split.sampleTicket).toBe('');
   });
 });

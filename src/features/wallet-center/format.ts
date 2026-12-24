@@ -1,6 +1,9 @@
 import { BLOCKCHAIN_EXPLORERS } from '@/config/constants';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { WITHDRAW_AMOUNT_DECIMALS } from './constants';
+import type { WithdrawConfig } from './types';
+
+type ApprovalLimits = Pick<WithdrawConfig, 'approvalThreshold' | 'autoApproveRemaining'>;
 
 const DISPLAY_DECIMALS = 2;
 const AMOUNT_SCALE = 10 ** WITHDRAW_AMOUNT_DECIMALS;
@@ -32,6 +35,20 @@ export function maxWithdrawable(available: number, maxAmount?: number): number {
 // Percentage of withdrawable balance, floored to whole cents
 export function presetAmount(maxAmount: number, percent: number): number {
   return Math.floor((Math.round(Math.max(0, maxAmount) * 100) * percent) / 100) / 100;
+}
+
+// Limits print without decimals unless they have some: 1,000 / 1,234.56
+export function formatLimit(value: number): string {
+  return Number.isInteger(value) ? formatAmount(value, 0) : formatInputAmount(value);
+}
+
+// Same rule as wallet-svc: strictly above what is left of the 24-hour total
+export function needsApproval(
+  amount: number,
+  { autoApproveRemaining, approvalThreshold }: ApprovalLimits
+): boolean {
+  const limit = autoApproveRemaining ?? approvalThreshold;
+  return limit !== undefined && amount > limit;
 }
 
 export function formatBalance(value: number): string {

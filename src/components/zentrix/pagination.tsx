@@ -15,7 +15,7 @@ interface ZPaginationProps {
 }
 
 export function ZPagination({ pagination, onPageChange, getHref, className }: ZPaginationProps) {
-  const t = useTranslations('common.pagination');
+  const t = useTranslations('pagination');
 
   if (!pagination || pagination.total_pages <= 1) return null;
 

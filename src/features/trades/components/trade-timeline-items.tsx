@@ -16,11 +16,6 @@ export interface TimelineItem {
 
 export type TimelineTranslator = (key: string, values?: Record<string, string | number>) => string;
 
-export interface TimelineContext {
-  t: TimelineTranslator;
-  formatList: (names: string[]) => string;
-}
-
 const ICON_PROPS = { size: 15 };
 const NO_RATE = '—';
 
@@ -60,11 +55,6 @@ function getStatementDetail(trade: TradeView, t: TimelineTranslator): string {
   });
 }
 
-function getNotifiedNames(trade: TradeView, t: TimelineTranslator): string[] {
-  if (trade.scope === 'own') return [t('you')];
-  return trade.recipients.map((r) => (r.role === 'self' ? t('you') : r.name));
-}
-
 function buildClosedItem(trade: TradeView, t: TimelineTranslator): TimelineItem {
   return {
     key: 'closed',
@@ -98,36 +88,24 @@ function buildClawbackItem(trade: TradeView, t: TimelineTranslator): TimelineIte
     tone: 'down',
     icon: <Icons.zUndo {...ICON_PROPS} />,
     title: t('timeline.clawbackTitle', { rate: clawback.ratePercent }),
-    detail: t(CLAWBACK_DETAIL_KEY[trade.scope], {
-      time: formatTradeDateTime(clawback.at, false),
-      amount: formatSigned(-clawback.amount),
-      currency: trade.currency,
-      reason: t(`reasons.${clawback.reason}`)
-    }),
+    detail: [
+      t(CLAWBACK_DETAIL_KEY[trade.scope], {
+        time: formatTradeDateTime(clawback.at, false),
+        amount: formatSigned(-clawback.amount),
+        currency: trade.currency
+      }),
+      clawback.reason && t('timeline.clawbackReason', { reason: t(`reasons.${clawback.reason}`) })
+    ]
+      .filter(Boolean)
+      .join(' · '),
     reference: clawback.reference
   };
 }
 
-function buildNotifiedItem(trade: TradeView, { t, formatList }: TimelineContext): TimelineItem {
-  const names = getNotifiedNames(trade, t);
-  return {
-    key: 'notified',
-    tone: 'neu',
-    icon: <Icons.zBell {...ICON_PROPS} />,
-    title:
-      trade.scope === 'own'
-        ? t('timeline.notifiedTitleOwn')
-        : t('timeline.notifiedTitle', { count: names.length }),
-    detail: t('timeline.notifiedDetail', { names: formatList(names) })
-  };
-}
-
-export function buildTimelineItems(trade: TradeView, ctx: TimelineContext): TimelineItem[] {
-  const { t } = ctx;
+export function buildTimelineItems(trade: TradeView, t: TimelineTranslator): TimelineItem[] {
   return [
     buildClosedItem(trade, t),
     buildStatementItem(trade, t),
-    buildClawbackItem(trade, t),
-    buildNotifiedItem(trade, ctx)
+    buildClawbackItem(trade, t)
   ].filter((item): item is TimelineItem => item !== null);
 }

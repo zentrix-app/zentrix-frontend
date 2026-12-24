@@ -16,7 +16,7 @@
       "f1Agents": "F1 agents",
       "f2Traders": "F2 traders",
       "unlinked": "Unlinked",
-      "monthLots": "Lots this month"
+      "totalLots": "Members' total lots"
     },
     "tree": {
       "ariaLabel": "Agent tree",
@@ -49,7 +49,6 @@
       "groupMeta": "No F1 code yet · you keep 100%",
       "more": "Show {count} more",
       "moreMeta": "{shown}/{total}",
-      "remind": "Remind all {count} traders",
       "emptyTitle": "No one found",
       "emptyDescription": "No agent or trader matches “{query}”."
     },
@@ -73,13 +72,12 @@
     "unlinked": {
       "title": "{count} unlinked traders",
       "description": "They signed up under your {exchange} account but haven't entered an F1 code yet. You keep 100%.",
-      "remind": "Send reminder",
-      "reminded": "Reminder sent to {count} traders"
+      "remind": "Send reminder"
     },
     "detail": {
       "ariaLabel": "{name} details",
       "meta": "F1 · code <mono>{code}</mono> · joined {date}",
-      "monthLots": "Lots this month",
+      "totalLots": "Total lots",
       "branchPaid": "Paid to branch",
       "agentReceives": "{name} gets",
       "youKeep": "You keep",
@@ -90,11 +88,10 @@
       "emptyTitle": "No agent selected",
       "emptyDescription": "Pick an F1 agent in the tree to see their figures and R1 deal.",
       "unlinkedPill": "Unlinked",
-      "monthLots": "Lots this month",
+      "totalLots": "Total lots",
       "youKeep": "You keep 100%",
       "unlinkedDescription": "{name} hasn’t entered an F1 code yet, so you keep the full exchange rebate. Remind them to enter one to share it with an agent.",
       "remind": "Send reminder",
-      "reminded": "Reminder sent to {name}",
       "viewTrades": "View trades"
     },
     "r1": {
@@ -103,13 +100,13 @@
       "none": "no deal yet",
       "previewTitle": "Per {base} USD the exchange pays {name}'s branch",
       "youKeep": "You keep",
-      "agentReceives": "{name} gets",
-      "note": "Only applies to trades closed after saving. {name} is notified right away.",
+      "note": "Only applies to trades closed after saving.",
       "cancel": "Cancel",
       "save": "Save {rate} deal",
       "saveNoRate": "Save deal",
       "saved": "R1 deal of {rate} saved for {name}",
-      "saveFailed": "Couldn’t save the R1 deal. The previous rate still applies."
+      "saveFailed": "Couldn’t save the R1 deal. The previous rate still applies.",
+      "branchReceives": "{name}'s branch gets"
     },
     "history": {
       "title": "R1 history",
@@ -136,7 +133,7 @@
         "traders": "Traders",
         "linkedThisMonth": "+{count} this month",
         "activeTraders": "Trading",
-        "monthLots": "Lots this month",
+        "totalLots": "Total lots",
         "branchReceived": "Branch receives",
         "youKeep": "You keep"
       },
@@ -177,7 +174,7 @@
         "close": "Deselect",
         "new": "New",
         "account": "Account <mono>{account}</mono>",
-        "lots": "Lots this month",
+        "lots": "Total lots",
         "branchReceived": "Branch receives",
         "traderReceived": "Trader gets",
         "youKeep": "You keep",

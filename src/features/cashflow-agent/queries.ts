@@ -5,6 +5,7 @@ import { QUERY_KEYS } from '@/lib/query-keys';
 import { useAppAuth } from '@/lib/auth';
 import { tierOfPersona, type ViewPersona } from '@/lib/view-persona';
 import type { CashflowPeriod } from './enums';
+import { shouldRetryCashflow } from './errors';
 import { cashflowAgentService } from './service';
 import type { CashflowChatMessage, CashflowChatRequest } from './types';
 
@@ -19,7 +20,7 @@ export function useCashflowBriefingQuery(
   const tenantUserId = user?.tenantUserId;
 
   return useQuery({
-    queryKey: QUERY_KEYS.ai.briefing(tier, period, tenantId, tenantUserId),
+    queryKey: QUERY_KEYS.ai.briefing(tier, period, locale, tenantId, tenantUserId),
     queryFn: ({ signal }) => {
       if (!tenantId || !tenantUserId) {
         throw new Error('Missing authenticated tenant context');
@@ -35,7 +36,8 @@ export function useCashflowBriefingQuery(
         { signal }
       );
     },
-    enabled: Boolean(tenantId && tenantUserId)
+    enabled: Boolean(tenantId && tenantUserId),
+    retry: shouldRetryCashflow
   });
 }
 

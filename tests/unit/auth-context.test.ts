@@ -376,6 +376,14 @@ describe('Auth Context & Hooks', () => {
       expect(pushedRoutes).toContain('/auth/sign-in');
     });
 
+    it('logout: does not claim success when the server refuses', async () => {
+      const auth = extractContextMethods();
+      mockFetch(async () => new Response('{}', { status: 403 }));
+      await auth.logout();
+      expect(toasts).toEqual([{ type: 'error', message: 'logoutFailed' }]);
+      expect(pushedRoutes).toEqual([]);
+    });
+
     it('refreshUser: hydrates user state from /api/auth/me', async () => {
       const auth = extractContextMethods();
       const mockUserData: AuthUser = {
