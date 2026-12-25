@@ -36,7 +36,7 @@ export function BranchTradersTable({ traders, total }: BranchTradersTableProps) 
   return (
     <div>
       <div className='relative w-[240px] max-[700px]:w-full'>
-        <span className='text-z-muted pointer-events-none absolute top-[11px] left-[13px]'>
+        <span className='text-z-muted pointer-events-none absolute inset-y-0 left-[13px] flex items-center'>
           <Icons.zSearch size={16} />
         </span>
         <input

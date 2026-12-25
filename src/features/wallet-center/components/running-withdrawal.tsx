@@ -16,6 +16,7 @@ import {
 import { truncateHex } from '@/lib/format-address';
 import { bscTxUrl } from '../format';
 import { REQUIRED_BLOCK_CONFIRMATIONS } from '../constants';
+import { TOUCH_TARGET } from '@/lib/touch-target';
 
 interface RunningWithdrawalProps {
   withdrawal: RunningWithdrawalData;
@@ -74,7 +75,7 @@ export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
           target='_blank'
           rel='noopener noreferrer'
           aria-label={t('viewTx', { hash: truncateHex(step.txHash) })}
-          className={cn(zText.mono, zText.link)}
+          className={cn(TOUCH_TARGET, zText.mono, zText.link)}
         >
           {truncateHex(step.txHash)}
         </a>

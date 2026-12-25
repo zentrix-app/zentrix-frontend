@@ -5,6 +5,8 @@ import { ZPill, type ZTone } from '@/components/zentrix/primitives';
 import { truncateHex } from '@/lib/format-address';
 import { bscTxUrl } from '../format';
 import { WithdrawalStatus, type WithdrawalRecord } from '../types';
+import { TOUCH_TARGET } from '@/lib/touch-target';
+import { cn } from '@/lib/utils';
 
 const STATUS_TONE: Record<WithdrawalStatus, ZTone> = {
   [WithdrawalStatus.PENDING_APPROVAL]: 'warn',
@@ -52,7 +54,7 @@ export function WithdrawalTxLink({ hash, className }: { hash: string; className?
       target='_blank'
       rel='noopener noreferrer'
       aria-label={t('viewTx', { hash: truncateHex(hash) })}
-      className={className}
+      className={cn(TOUCH_TARGET, className)}
     >
       {truncateHex(hash)}
     </a>

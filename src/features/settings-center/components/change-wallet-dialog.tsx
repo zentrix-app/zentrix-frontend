@@ -19,6 +19,8 @@ import type { PayoutWallet } from '../types';
 import { PayoutWalletErrorCode, toPayoutWalletErrorCode } from '../payout-wallet-errors';
 import { ChangeWalletAddressStep } from './change-wallet-address-step';
 import { ChangeWalletOtpStep } from './change-wallet-otp-step';
+import { TOUCH_TARGET } from '@/lib/touch-target';
+import { cn } from '@/lib/utils';
 
 export interface ChangeWalletDialogProps {
   open: boolean;
@@ -118,7 +120,10 @@ export function ChangeWalletDialog({
           </div>
           <DialogClose
             aria-label={t('close')}
-            className='text-z-muted hover:bg-z-hover hover:text-z-fg focus-visible:outline-z-primary inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[10px] focus-visible:outline-2'
+            className={cn(
+              TOUCH_TARGET,
+              'text-z-muted hover:bg-z-hover hover:text-z-fg focus-visible:outline-z-primary inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[10px] focus-visible:outline-2'
+            )}
           >
             <Icons.close size={18} />
           </DialogClose>

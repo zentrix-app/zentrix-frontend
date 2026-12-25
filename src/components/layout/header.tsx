@@ -13,6 +13,8 @@ import { getDefaultDashboardRoute } from '@/config/routes';
 import { NotificationCenter } from '@/features/notifications/components/notification-center';
 import { ThemeToggle } from './theme-toggle';
 import { LanguageSwitcher } from './language-switcher';
+import { TOUCH_TARGET } from '@/lib/touch-target';
+import { cn } from '@/lib/utils';
 
 export default function Header(props: ShellUserProps) {
   const t = useTranslations('portal');
@@ -21,7 +23,10 @@ export default function Header(props: ShellUserProps) {
 
   return (
     <header className='border-z-line-soft flex min-h-[68px] items-center gap-3 border-b px-8 py-3 max-[900px]:sticky max-[900px]:top-0 max-[900px]:z-30 max-[900px]:min-h-14 max-[900px]:gap-2 max-[900px]:bg-z-bg max-[900px]:pt-[calc(0.375rem+env(safe-area-inset-top))] max-[900px]:pb-1.5 max-[700px]:px-4'>
-      <Logo href={getDefaultDashboardRoute(tier)} className='min-[901px]:hidden' />
+      <Logo
+        href={getDefaultDashboardRoute(tier)}
+        className={cn(TOUCH_TARGET, 'min-w-0 min-[901px]:hidden [&_img]:h-6 [&_img]:object-left')}
+      />
       <div className='relative max-w-[420px] flex-[1_1_280px] max-[900px]:hidden'>
         <span className='text-z-muted absolute top-[11px] left-[13px]'>
           <Icons.zSearch size={16} />
@@ -44,7 +49,7 @@ export default function Header(props: ShellUserProps) {
       <ZIconButton
         aria-label={t('search.aria')}
         onClick={() => query.toggle()}
-        className='size-11 min-[901px]:hidden'
+        className='size-11 shrink-0 min-[901px]:hidden'
       >
         <Icons.zSearch size={18} />
       </ZIconButton>

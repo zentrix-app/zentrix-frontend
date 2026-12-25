@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 
 import { cn } from '@/lib/utils';
+import { TOUCH_TARGET } from '@/lib/touch-target';
 
 function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot='dialog' {...props} />;
@@ -83,6 +84,7 @@ function DialogContent({
         {children}
         <DialogPrimitive.Close
           className={cn(
+            TOUCH_TARGET,
             "ring-offset-background focus:ring-ring data-[state=open]:bg-accent data-[state=open]:text-muted-foreground absolute rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
             placementClass.close
           )}

@@ -6,6 +6,7 @@ import { CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { PERIOD_FILTERS, TRANSACTION_SIMULATOR_ENABLED } from '../constants';
 import type { Period } from '../types';
+import { TOUCH_TARGET } from '@/lib/touch-target';
 
 interface TransactionTableHeaderProps {
   period: Period;
@@ -42,6 +43,7 @@ export function TransactionTableHeader({
                   type='button'
                   onClick={onToggleSimulation}
                   className={cn(
+                    TOUCH_TARGET,
                     'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider transition-all cursor-pointer',
                     isSimulating
                       ? 'bg-primary/20 text-primary border border-primary/40 shadow-sm shadow-primary/20 animate-pulse'
@@ -68,7 +70,8 @@ export function TransactionTableHeader({
               key={value}
               onClick={() => onPeriodChange(value)}
               className={cn(
-                'px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all duration-200',
+                TOUCH_TARGET,
+                'px-2.5 max-[400px]:px-2 py-1 rounded-lg text-[11px] font-extrabold transition-all duration-200',
                 period === value
                   ? 'bg-primary text-primary-foreground shadow-sm'
                   : 'text-muted-foreground hover:text-foreground hover:bg-muted/40'
@@ -89,13 +92,16 @@ export function TransactionTableHeader({
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={t('searchPlaceholder')}
             aria-label={t('searchPlaceholder')}
-            className='w-full h-10 bg-muted/30 hover:bg-muted/40 border border-border/60 pl-10 pr-10 text-xs sm:text-sm pointer-coarse:text-base font-bold rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/60 transition-all placeholder:text-muted-foreground/50 text-foreground shadow-xs'
+            className='w-full h-10 pointer-coarse:min-h-11 bg-muted/30 hover:bg-muted/40 border border-border/60 pl-10 pr-10 text-xs sm:text-sm pointer-coarse:text-base font-bold rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/60 transition-all placeholder:text-muted-foreground/50 text-foreground shadow-xs'
           />
           {searchQuery && (
             <button
               type='button'
               onClick={() => onSearchChange('')}
-              className='absolute right-3 p-1 text-muted-foreground/60 hover:text-foreground rounded-lg transition-colors'
+              className={cn(
+                TOUCH_TARGET,
+                'absolute right-3 p-1 text-muted-foreground/60 hover:text-foreground rounded-lg transition-colors'
+              )}
             >
               <Icons.close className='size-4' />
             </button>

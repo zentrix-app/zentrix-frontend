@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 
 import { truncateHex } from '@/lib/format-address';
 import type { PayoutWallet } from '../types';
+import { TOUCH_TARGET } from '@/lib/touch-target';
 
 interface PayoutWalletRowProps {
   wallet: PayoutWallet | null;
@@ -41,6 +42,7 @@ export function PayoutWalletRow({ wallet, onChangeClick }: PayoutWalletRowProps)
         type='button'
         onClick={onChangeClick}
         className={cn(
+          TOUCH_TARGET,
           zText.link,
           'shrink-0 cursor-pointer border-0 bg-transparent p-0 text-[12px] font-semibold'
         )}
