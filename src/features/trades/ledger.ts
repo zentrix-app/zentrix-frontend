@@ -58,9 +58,7 @@ const VALID_TYPE_FILTERS: ReadonlyMap<string, TradeTypeFilterEnum> = new Map([
   [TradeTypeFilterEnum.CLAWBACK, TradeTypeFilterEnum.CLAWBACK]
 ]);
 
-const TICKET_PATTERN = /^\d+$/;
-// Currency, metal and crypto pairs, with an optional broker suffix such as XAUUSD.m
-const SYMBOL_PATTERN = /^[A-Z]{3}(USDT?|EUR|JPY|GBP|CHF|CAD|AUD|NZD)[A-Z0-9.]*$/i;
+const UUID_PATTERN = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 export function parseTypeFilter(raw: string): TradeTypeFilterEnum | null {
   return VALID_TYPE_FILTERS.get(raw.trim().toUpperCase()) ?? null;
@@ -73,12 +71,16 @@ export function hasActiveTradesFilters(filters: TradesLedgerFilters): boolean {
   );
 }
 
-/** The part of the ledger filters wallet-svc can apply; names and accounts it cannot look up. */
-export function toTradeListQuery({ type, query }: TradesLedgerFilters): TradeListQueryFilters {
-  const text = query.trim();
-  if (TICKET_PATTERN.test(text)) return { type, search: text };
-  if (SYMBOL_PATTERN.test(text)) return { type, symbol: text };
-  return { type };
+/** Ledger filters as wallet-svc takes them; it refuses the whole request for a malformed id. */
+export function toTradeListQuery(filters: TradesLedgerFilters): TradeListQueryFilters {
+  const memberId = (id: string) => (UUID_PATTERN.test(id) ? id : undefined);
+  return {
+    type: filters.type,
+    traderId: memberId(filters.traderId),
+    agentId: memberId(filters.agentId),
+    account: filters.account || undefined,
+    search: filters.query.trim() || undefined
+  };
 }
 
 function readParam(value: string | string[] | undefined): string {

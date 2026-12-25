@@ -5,7 +5,12 @@ import { EXPORT_PAGE_SIZE, fetchAllPages } from '@/lib/services/fetch-all-pages'
 import type { PaginatedResult } from '@/lib/services/service-types';
 import { NO_ACCOUNT_PLACEHOLDER, REBATE_LABEL_KEY, TRADE_TYPE_CLAWBACK } from './constants';
 import { formatTradeDateTime } from './format';
-import { enrichTradesWithMembers, filterTrades, unsettledLabelKey } from './ledger';
+import {
+  enrichTradesWithMembers,
+  filterTrades,
+  toTradeListQuery,
+  unsettledLabelKey
+} from './ledger';
 import { tradesService } from './service';
 import {
   TradeFetchStatus,
@@ -22,13 +27,13 @@ type Translate = (key: string) => string;
 
 async function loadPage(
   viewer: AuthUser,
-  type: TradesLedgerFilters['type'],
+  filters: TradesLedgerFilters,
   page: number
 ): Promise<PaginatedResult<TradeListItem>> {
   const result = await tradesService.listTrades(viewer, EXPORT_PAGE_SIZE, undefined, {
+    ...toTradeListQuery(filters),
     page,
-    pageSize: EXPORT_PAGE_SIZE,
-    type
+    pageSize: EXPORT_PAGE_SIZE
   });
   if (result.status === TradeFetchStatus.OK && result.pagination) {
     return { data: result.trades, pagination: result.pagination };
@@ -53,7 +58,7 @@ export async function loadTradesForExport(
     members.flatMap((member) => (member.accountNumber ? [[member.accountNumber, member]] : []))
   );
   const trades = await fetchAllPages(
-    (page) => loadPage(viewer, filters.type, page),
+    (page) => loadPage(viewer, filters, page),
     (item) => `${item.type}-${item.ticket}`
   );
   const enriched = enrichTradesWithMembers(trades, { members, byId, byAccount });
