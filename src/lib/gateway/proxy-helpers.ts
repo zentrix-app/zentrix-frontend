@@ -5,8 +5,6 @@ import { AUTH_COOKIES } from '@/lib/auth';
 
 const FORWARDED_HEADERS = ['content-type', 'x-broker-slug', 'x-signature', 'x-timestamp'];
 const BODYLESS_METHODS = new Set(['GET', 'HEAD']);
-const RAW_FORBIDDEN_TOKENS = ['..', '%2e', '/', '\\'];
-const DECODED_FORBIDDEN_TOKENS = ['..', '/', '\\'];
 const JSON_CONTENT_TYPE = 'application/json';
 const DEFAULT_CONTENT_TYPE = 'text/plain';
 const DEFAULT_PROXY_ERROR = 'Gateway Proxy connection error';
@@ -22,27 +20,6 @@ interface UpstreamPayload {
 }
 
 type JsonBody = UpstreamPayload | null;
-
-const includesAny = (value: string, tokens: string[]): boolean =>
-  tokens.some((token) => value.includes(token));
-
-function isUnsafeSegment(segment: string): boolean {
-  if (includesAny(segment.toLowerCase(), RAW_FORBIDDEN_TOKENS)) return true;
-  try {
-    return includesAny(decodeURIComponent(segment).toLowerCase(), DECODED_FORBIDDEN_TOKENS);
-  } catch {
-    return true;
-  }
-}
-
-export const hasUnsafePath = (path?: string[]): boolean => !!path && path.some(isUnsafeSegment);
-
-export function buildTargetUrl(config: ServiceConfig, path: string[] | undefined, query: string) {
-  const pathStr = path ? path.join('/') : '';
-  return `${config.baseUrl}${config.prefix ?? ''}${pathStr ? `/${pathStr}` : ''}${
-    query ? `?${query}` : ''
-  }`;
-}
 
 export function buildUpstreamHeaders(req: NextRequest, config: ServiceConfig): Headers {
   const headers = new Headers();

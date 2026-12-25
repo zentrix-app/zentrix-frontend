@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { ChainType, PayoutWalletStatus, WithdrawalDtoStatus } from './types';
+import {
+  ChainType,
+  PayoutWalletStatus,
+  WalletAccountStatus,
+  WithdrawalDtoStatus,
+  WithdrawalSource
+} from './types';
 import { DEFAULT_MIN_WITHDRAW_AMOUNT, WITHDRAW_AMOUNT_DECIMALS } from './constants';
 
 export const EVM_ADDRESS_REGEX = /^0x[a-fA-F0-9]{40}$/;
@@ -112,6 +118,7 @@ export const balanceWireSchema = z.looseObject({
   pendingBalance: looseNumber,
   total_withdrawn: looseNumber,
   totalWithdrawn: looseNumber,
+  status: z.enum(WalletAccountStatus).nullish().catch(undefined),
   updated_at: looseText,
   updatedAt: looseText
 });
@@ -162,6 +169,7 @@ export const withdrawalWireSchema = z.looseObject({
   confirmedBlock: looseNumber,
   failure_reason: looseText,
   failureReason: looseText,
+  source: z.enum(WithdrawalSource).nullish().catch(undefined),
   requested_at: looseText,
   created_at: looseText,
   createdAt: looseText,
@@ -183,6 +191,21 @@ export const createWithdrawalWireSchema = z.looseObject({
   created_at: looseText
 });
 
+// Every limit is required: a partial answer must not loosen the form
+const requiredAmount = z
+  .union([z.number(), z.string().min(1)])
+  .transform(Number)
+  .pipe(z.number().nonnegative());
+
+export const withdrawalLimitsWireSchema = z.object({
+  min_amount: requiredAmount,
+  max_amount: requiredAmount,
+  approval_threshold: requiredAmount,
+  // Null when approval is off, missing on older backends
+  auto_approve_remaining: requiredAmount.nullish(),
+  fee: requiredAmount
+});
+
 export const autoWithdrawWireSchema = z.looseObject({
   enabled: z.boolean().nullish(),
   is_enabled: z.boolean().nullish(),
@@ -192,11 +215,14 @@ export const autoWithdrawWireSchema = z.looseObject({
   user_wallet_id: looseText,
   payoutWalletId: looseText,
   updated_at: looseText,
-  updatedAt: looseText
+  updatedAt: looseText,
+  available: z.boolean().nullish(),
+  last_error: looseText
 });
 
 export type BalanceWire = z.infer<typeof balanceWireSchema>;
 export type PayoutWalletWire = z.infer<typeof payoutWalletWireSchema>;
 export type WithdrawalWire = z.infer<typeof withdrawalWireSchema>;
 export type CreateWithdrawalWire = z.infer<typeof createWithdrawalWireSchema>;
+export type WithdrawalLimitsWire = z.infer<typeof withdrawalLimitsWireSchema>;
 export type AutoWithdrawWire = z.infer<typeof autoWithdrawWireSchema>;

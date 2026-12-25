@@ -10,8 +10,12 @@ export interface ApiErrorResponse {
   errors?: FieldError[];
 }
 
+export const API_ERROR_DIGEST_PREFIX = 'API_ERROR_';
+
 export class ApiError extends Error {
   statusCode: number;
+  // The only part of a server component error that production sends to the browser
+  digest: string;
   error?: string;
   errors?: FieldError[];
 
@@ -19,6 +23,7 @@ export class ApiError extends Error {
     const errorMsg = typeof response.error === 'object' ? response.error?.message : response.error;
     super(response.message || errorMsg || 'An unknown error occurred');
     this.statusCode = response.statusCode;
+    this.digest = `${API_ERROR_DIGEST_PREFIX}${response.statusCode}`;
     this.error = errorMsg;
     this.errors =
       response.errors || (typeof response.error === 'object' ? response.error?.errors : undefined);

@@ -10,12 +10,20 @@ import { truncateHex } from '@/lib/format-address';
 import { formatAmount } from '@/lib/format-number';
 
 import { WITHDRAW_AMOUNT_DECIMALS, WITHDRAW_MESSAGES } from './constants';
-import { formatInputAmount, maxWithdrawable, parseAmount, presetAmount } from './format';
+import {
+  formatInputAmount,
+  formatLimit,
+  maxWithdrawable,
+  needsApproval,
+  parseAmount,
+  presetAmount
+} from './format';
 import { useCreateWithdrawal } from './queries';
 import { WithdrawAmountErrorEnum, fractionDigits, withdrawAmountError } from './schema';
 import type { PayoutWallet, WithdrawConfig, WithdrawLock } from './types';
 import { createWithdrawAttemptKey } from './withdraw-attempt-key';
 import { mapWithdrawRequestError } from './withdraw-errors';
+import { submitWithdrawAttempt, WithdrawOutcomeEnum } from './withdraw-submission';
 
 interface UseWithdrawFormParams {
   available: number;
@@ -56,24 +64,35 @@ export function useWithdrawForm({
         toast.error(WITHDRAW_MESSAGES.WALLET_REQUIRED);
         return;
       }
-      // Reused on retry after an unknown-outcome error so the backend dedupes it
-      const idempotencyKey = attemptKey.keyFor(requested, payoutWallet.id);
       try {
-        await createWithdrawal.mutateAsync({
-          tenantId,
-          tenantUserId,
-          payoutWalletId: payoutWallet.id,
-          userWalletId: payoutWallet.id,
+        const outcome = await submitWithdrawAttempt({
           amount: requested,
-          walletAddress: payoutWallet.address,
-          idempotencyKey
+          walletId: payoutWallet.id,
+          attemptKey,
+          create: (idempotencyKey) =>
+            createWithdrawal.mutateAsync({
+              tenantId,
+              tenantUserId,
+              payoutWalletId: payoutWallet.id,
+              userWalletId: payoutWallet.id,
+              amount: requested,
+              walletAddress: payoutWallet.address,
+              idempotencyKey
+            })
         });
-        attemptKey.reset();
+        if (outcome === WithdrawOutcomeEnum.REFUNDED) {
+          // The amount stays filled in so the user can send a new request
+          toast.error(t('toastRefunded'), { description: t('toastRefundedDescription') });
+          return;
+        }
         toast.success(t('toastSuccess', { amount: formatAmount(requested) }), {
-          description: t('toastDescription', {
-            receive: formatAmount(Math.max(0, requested - config.networkFee)),
-            wallet: truncateHex(payoutWallet.address)
-          })
+          description:
+            outcome === WithdrawOutcomeEnum.AWAITING_APPROVAL
+              ? t('toastApproval')
+              : t('toastDescription', {
+                  receive: formatAmount(Math.max(0, requested - config.networkFee)),
+                  wallet: truncateHex(payoutWallet.address)
+                })
         });
         setTouched(false);
         form.setFieldValue('raw', '');
@@ -96,9 +115,9 @@ export function useWithdrawForm({
     [WithdrawAmountErrorEnum.EMPTY]: () => t('errorEmpty'),
     [WithdrawAmountErrorEnum.PRECISION]: () =>
       t('errorPrecision', { decimals: WITHDRAW_AMOUNT_DECIMALS }),
-    [WithdrawAmountErrorEnum.MIN]: () => t('errorMin', { min: formatAmount(config.minAmount, 0) }),
+    [WithdrawAmountErrorEnum.MIN]: () => t('errorMin', { min: formatLimit(config.minAmount) }),
     [WithdrawAmountErrorEnum.LIMIT]: () =>
-      t('errorLimit', { max: formatAmount(config.maxAmount ?? available, 0) }),
+      t('errorLimit', { max: formatLimit(config.maxAmount ?? available) }),
     [WithdrawAmountErrorEnum.AVAILABLE]: () => t('errorMax', { available: formatAmount(available) })
   };
 
@@ -110,6 +129,7 @@ export function useWithdrawForm({
     after: available - amount,
     error: visibleError ? errorMessages[visibleError]() : null,
     canSubmit: !locked && rawError === null,
+    needsApproval: !locked && rawError === null && needsApproval(amount, config),
     locked,
     isPending: createWithdrawal.isPending,
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => {

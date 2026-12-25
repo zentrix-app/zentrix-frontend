@@ -7,6 +7,7 @@ import { bscTxUrl } from '../format';
 import { WithdrawalStatus, type WithdrawalRecord } from '../types';
 
 const STATUS_TONE: Record<WithdrawalStatus, ZTone> = {
+  [WithdrawalStatus.PENDING_APPROVAL]: 'warn',
   [WithdrawalStatus.CONFIRMING]: 'info',
   [WithdrawalStatus.UNDER_REVIEW]: 'warn',
   [WithdrawalStatus.SUCCESS]: 'up',
@@ -28,6 +29,17 @@ export function WithdrawalStatusCell({ row }: { row: WithdrawalRecord }) {
         <div className='text-z-muted mt-1 text-[11px]'>{t(`refundReason.${row.refundReason}`)}</div>
       )}
     </>
+  );
+}
+
+/** Marks a withdrawal created by the auto-withdraw worker. */
+export function WithdrawalAutoPill({ row }: { row: WithdrawalRecord }) {
+  const t = useTranslations('walletCenter.history');
+  if (!row.isAuto) return null;
+  return (
+    <ZPill tone='neu' className='ml-2 h-5 text-[11px]'>
+      {t('auto')}
+    </ZPill>
   );
 }
 

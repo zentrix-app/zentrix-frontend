@@ -16,12 +16,6 @@ export const PERIOD_OPTIONS: readonly CashflowPeriod[] = [
   CashflowPeriod.NINETY_DAYS
 ];
 
-export const PERIOD_DAYS_MAP: Record<CashflowPeriod, number> = {
-  [CashflowPeriod.SEVEN_DAYS]: 7,
-  [CashflowPeriod.THIRTY_DAYS]: 30,
-  [CashflowPeriod.NINETY_DAYS]: 90
-};
-
 export const FALLBACK_HTTP_STATUSES: ReadonlySet<number> = new Set([404, 405, 501, 502, 503]);
 
 export const CONCENTRATION_WARN_PERCENT = 65;
@@ -97,3 +91,6 @@ export const PERSONAL_PROMPT_PRESETS: readonly CashflowPromptPreset[] = [
     promptKey: 'prompts.liquidityText'
   }
 ];
+
+// A branch is critical once clawbacks reach this part of its trades' rebates
+export const BRANCH_CLAWBACK_CRITICAL_RATIO = 0.2;

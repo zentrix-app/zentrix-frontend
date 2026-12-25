@@ -4,11 +4,12 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { ZPill, zText } from '@/components/zentrix/primitives';
-import { ROUTES } from '@/config/routes';
+import { tradeDetailHref } from '@/config/routes';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import { DEFAULT_TRADE_CURRENCY, NO_ACCOUNT_PLACEHOLDER, TRADE_TYPE_CLAWBACK } from '../constants';
 import { formatTradeDateTime } from '../format';
+import { unsettledLabelKey } from '../ledger';
 import type { TradeListItem } from '../types';
 import { TIER_LABEL_KEY, TIER_PILL_TONE } from './trades-ledger-filter-controls';
 
@@ -27,11 +28,12 @@ export function TradesLedgerCards({ trades, showTrader }: TradesLedgerCardsProps
         const isClawback = item.type === TRADE_TYPE_CLAWBACK;
         const tierKey = item.traderTier && TIER_LABEL_KEY.get(item.traderTier);
         const tierTone = (item.traderTier && TIER_PILL_TONE.get(item.traderTier)) ?? 'neu';
+        const pendingKey = unsettledLabelKey(item);
 
         return (
           <li key={`${item.type}-${item.ticket}`}>
             <Link
-              href={`${ROUTES.DASHBOARD.TRADES}/${encodeURIComponent(item.ticket)}`}
+              href={tradeDetailHref(item.ticket)}
               className='active:bg-z-hover focus-visible:outline-z-primary flex items-center gap-3 px-4 py-3.5 focus-visible:outline-2 focus-visible:-outline-offset-2'
             >
               <div className='min-w-0 flex-1'>
@@ -66,8 +68,14 @@ export function TradesLedgerCards({ trades, showTrader }: TradesLedgerCardsProps
                     isClawback ? 'text-z-down-text' : 'text-z-up-text'
                   )}
                 >
-                  {formatSigned(item.rebateUsd)}{' '}
-                  <span className='text-[12px] font-medium'>{DEFAULT_TRADE_CURRENCY}</span>
+                  {pendingKey ? (
+                    <span className='text-z-muted text-[13px] font-normal'>{t(pendingKey)}</span>
+                  ) : (
+                    <>
+                      {formatSigned(item.rebateUsd)}{' '}
+                      <span className='text-[12px] font-medium'>{DEFAULT_TRADE_CURRENCY}</span>
+                    </>
+                  )}
                 </div>
                 <div className='text-z-muted mt-1 text-[12px]'>
                   {t('lots', { lots: formatAmount(item.lots) })}

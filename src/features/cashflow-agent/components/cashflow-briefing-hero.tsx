@@ -59,7 +59,10 @@ export function CashflowBriefingHero({ briefing }: CashflowBriefingHeroProps) {
       key: 'commission',
       label: isPersonal ? t('summary.personalRebate') : t('summary.downlineCommission'),
       value: formatSignedCurrency(summary.totalCommission, summary.currency),
-      hint: t('summary.volumeLotsHint', { lots: summary.totalVolumeLots.toFixed(2) }),
+      hint:
+        summary.commissionDays === undefined
+          ? t('summary.volumeLotsHint', { lots: summary.totalVolumeLots.toFixed(2) })
+          : t('summary.commissionDaysHint', { days: summary.commissionDays }),
       valueClass: 'text-z-fg'
     },
     {

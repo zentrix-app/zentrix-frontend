@@ -4,6 +4,7 @@ import type {
   BalanceWire,
   CreateWithdrawalWire,
   PayoutWalletWire,
+  WithdrawalLimitsWire,
   WithdrawalWire
 } from './schema';
 import {
@@ -13,7 +14,8 @@ import {
   type CreateWithdrawalResponseDto,
   type PayoutWalletDto,
   type WalletBalanceDto,
-  type WithdrawalRecordDto
+  type WithdrawalRecordDto,
+  type WithdrawConfig
 } from './types';
 
 interface Scope {
@@ -37,6 +39,7 @@ export function normalizeBalance(
     availableBalance: Number(wire.available_balance ?? wire.availableBalance ?? 0),
     pendingBalance: Number(wire.pending_balance ?? wire.pendingBalance ?? 0),
     totalWithdrawn: Number(wire.total_withdrawn ?? wire.totalWithdrawn ?? 0),
+    status: wire.status ?? undefined,
     updatedAt: wire.updated_at || wire.updatedAt || nowIso
   };
 }
@@ -81,6 +84,7 @@ export function normalizeWithdrawal(
     txHash: wire.tx_hash || wire.txHash || undefined,
     confirmedBlock: optionalNumber(wire.confirmed_block ?? wire.confirmedBlock),
     failureReason: wire.failure_reason || wire.failureReason || undefined,
+    source: wire.source ?? undefined,
     createdAt: wire.requested_at || wire.created_at || wire.createdAt || '',
     updatedAt: wire.updated_at || wire.updatedAt || undefined
   };
@@ -102,6 +106,18 @@ export function normalizeCreatedWithdrawal(
   };
 }
 
+export function normalizeWithdrawalLimits(wire: WithdrawalLimitsWire): WithdrawConfig {
+  // A 0 threshold or an explicit null switches manual approval off
+  const approvalOn = wire.approval_threshold > 0 && wire.auto_approve_remaining !== null;
+  return {
+    minAmount: wire.min_amount,
+    maxAmount: wire.max_amount,
+    approvalThreshold: approvalOn ? wire.approval_threshold : undefined,
+    autoApproveRemaining: approvalOn ? (wire.auto_approve_remaining ?? undefined) : undefined,
+    networkFee: wire.fee
+  };
+}
+
 export function normalizeAutoWithdrawConfig(wire: AutoWithdrawWire): AutoWithdrawConfig {
   const rawThreshold = Number(wire.threshold ?? wire.min_threshold ?? wire.minThreshold);
   return {
@@ -111,6 +127,8 @@ export function normalizeAutoWithdrawConfig(wire: AutoWithdrawWire): AutoWithdra
         ? rawThreshold
         : DEFAULT_AUTO_WITHDRAW_THRESHOLD,
     payoutWalletId: wire.user_wallet_id || wire.payoutWalletId || undefined,
-    updatedAt: wire.updated_at || wire.updatedAt || undefined
+    updatedAt: wire.updated_at || wire.updatedAt || undefined,
+    available: wire.available ?? true,
+    lastError: wire.last_error || undefined
   };
 }

@@ -8,7 +8,7 @@ import { ZButton, ZCardHeader, ZPill } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import { TRADE_QUERY_KEYS } from '../constants';
+import { FALLBACK_TRADE_SCOPE, TRADE_QUERY_KEYS } from '../constants';
 import { buildTradesFilterSearchParams, filterTrades, summarizeFilteredTrades } from '../ledger';
 import type { PaginationMeta } from '@/lib/services/service-types';
 import {
@@ -16,6 +16,7 @@ import {
   TradeTypeFilterEnum,
   type TradeListItem,
   type TradeMemberOption,
+  type TradeScopeEnum,
   type TradesLedgerFilters as LedgerFiltersState
 } from '../types';
 import { TradesLedgerCards } from './trades-ledger-cards';
@@ -36,6 +37,7 @@ interface TradesLedgerProps {
   members?: TradeMemberOption[];
   initialFilters?: Partial<LedgerFiltersState>;
   showTraderColumn?: boolean;
+  scope?: TradeScopeEnum;
   pagination?: PaginationMeta;
 }
 
@@ -51,6 +53,7 @@ export function TradesLedger({
   members = [],
   initialFilters,
   showTraderColumn = false,
+  scope = FALLBACK_TRADE_SCOPE,
   pagination
 }: TradesLedgerProps) {
   const t = useTranslations('trade.list');
@@ -160,6 +163,7 @@ export function TradesLedger({
 
       <TradesLedgerTable
         trades={filteredTrades}
+        scope={scope}
         showTraderColumn={showTraderColumn}
         onSelectTrader={(traderId) => handleFilterChange({ traderId })}
       />

@@ -1,6 +1,7 @@
 import { notFound, redirect } from 'next/navigation';
 import { ROUTES } from '@/config/routes';
 import { networkService } from '@/features/network/service';
+import { ApiError } from '@/lib/services/api-error';
 import { getServerAuthRequestOptions } from '@/lib/services/server-auth';
 import type { PaginationMeta } from '@/lib/services/service-types';
 import { tierOfPersona } from '@/lib/view-persona';
@@ -47,7 +48,7 @@ export type TradesLedgerLoadResult =
       pagination?: PaginationMeta;
     }
   | { status: TradeFetchStatus.UNAUTHORIZED }
-  | { status: TradeFetchStatus.ERROR; message: string };
+  | { status: TradeFetchStatus.ERROR; message: string; statusCode?: number };
 
 // Fetches recent trades plus optional downline directory for F0/F1 agency attribution
 export async function fetchTradesLedgerContext(
@@ -85,14 +86,35 @@ export async function fetchTradesLedgerContext(
   };
 }
 
-export function redirectToSignIn(returnPath: string): never {
+const HTTP_UNAUTHORIZED = 401;
+const HTTP_SERVER_ERROR = 500;
+
+/** Lets the error boundary translate the failure by its status. */
+export function throwLoadFailure({
+  message,
+  statusCode = HTTP_SERVER_ERROR
+}: {
+  message: string;
+  statusCode?: number;
+}): never {
+  throw new ApiError({ message, statusCode });
+}
+
+export async function redirectToSignIn(returnPath: string): Promise<never> {
+  // The proxy sends a token that has not expired back from sign-in, so a redirect would loop
+  if (await getServerAuthUser()) {
+    throwLoadFailure({ message: 'Session refused', statusCode: HTTP_UNAUTHORIZED });
+  }
   redirect(`${ROUTES.AUTH.SIGN_IN}?redirect_url=${encodeURIComponent(returnPath)}`);
 }
 
 // Turns non-OK results into Next control flow: 404 page, sign-in redirect or error boundary
-export function unwrapTradeResult(result: TradeFetchResult, returnPath: string): TradeView {
+export async function unwrapTradeResult(
+  result: TradeFetchResult,
+  returnPath: string
+): Promise<TradeView> {
   if (result.status === TradeFetchStatus.OK) return result.trade;
   if (result.status === TradeFetchStatus.NOT_FOUND) notFound();
-  if (result.status === TradeFetchStatus.UNAUTHORIZED) redirectToSignIn(returnPath);
-  throw new Error(result.message);
+  if (result.status === TradeFetchStatus.UNAUTHORIZED) return redirectToSignIn(returnPath);
+  return throwLoadFailure(result);
 }

@@ -69,3 +69,9 @@ export enum ChatIntent {
   BRANCH_DRILLDOWN = 'branchDrilldown',
   SUMMARY = 'summary'
 }
+
+export enum CashflowErrorKind {
+  DISABLED = 'disabled',
+  RATE_LIMITED = 'rateLimited',
+  GENERIC = 'generic'
+}

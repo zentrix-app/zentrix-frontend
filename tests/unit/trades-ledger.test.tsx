@@ -14,6 +14,7 @@ import {
 import { mapTradeListItem } from '@/features/trades/mappers';
 import {
   TradeMemberTierEnum,
+  TradeScopeEnum,
   TradeTypeFilterEnum,
   type TradeListItem
 } from '@/features/trades/types';
@@ -191,7 +192,8 @@ describe('trades ledger enrichment and filtering', () => {
   it('summarizes filtered trades totals accurately', () => {
     expect(summarizeFilteredTrades(SAMPLE_TRADES)).toEqual({
       count: 3,
-      totalLots: 4,
+      // The clawback row adds no volume
+      totalLots: 3.5,
       totalRebateUsd: 40.75,
       clawbackCount: 1
     });
@@ -259,6 +261,28 @@ describe('TradesListView agency ledger UI', () => {
     expect(html).toContain('aria-hidden="true"');
     expect(html).toContain('pointer-events-none opacity-0');
     expect(html).toContain('trade.list.resetFilters');
+  });
+
+  it.each([
+    [TradeScopeEnum.EXCHANGE, 'trade.list.rebateGross'],
+    [TradeScopeEnum.BRANCH, 'trade.list.rebateBranch'],
+    [undefined, 'trade.list.rebate<']
+  ])('names whose amount the rebate column holds for scope %s', async (scope, label) => {
+    const html = await renderAsync(<TradesListView trades={SAMPLE_TRADES} scope={scope} />);
+    expect(html).toContain(label);
+  });
+
+  it.each([
+    ['PENDING', 'trade.list.rebatePending'],
+    ['FAILED', 'trade.list.rebateFailed']
+  ])('shows %s trades as not settled instead of a real zero', async (status, label) => {
+    const zero = { ...SAMPLE_TRADES[0], rebateUsd: 0 };
+    const html = await renderAsync(<TradesListView trades={[{ ...zero, status }]} />);
+    expect(html).toContain(label);
+    const settled = await renderAsync(
+      <TradesListView trades={[{ ...zero, status: 'PROCESSED' }]} />
+    );
+    expect(settled).not.toContain(label);
   });
 
   it('renders empty filtered state when no trades match', async () => {

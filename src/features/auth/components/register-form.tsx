@@ -9,11 +9,13 @@ import { ROUTES } from '@/config/routes';
 import { useAppAuth } from '@/lib/auth';
 import { useTenant } from '@/hooks/use-current-tenant';
 import { useAuthRedirect, useReferralCapture } from '../hooks';
+import { ssoReasonOf } from '../sso-error';
 import { startSSOLogin } from '../services/sso.service';
 import { toast } from 'sonner';
 
 export function RegisterForm() {
   const t = useTranslations('auth.register');
+  const tError = useTranslations('auth.ssoErrors');
   const tenant = useTenant();
   const { isAuthenticated } = useAppAuth();
   const { redirectToTarget } = useAuthRedirect();
@@ -33,8 +35,7 @@ export function RegisterForm() {
       await startSSOLogin(undefined, referralCode ?? undefined);
     } catch (err) {
       setIsSSOLoading(false);
-      const msg = err instanceof Error ? err.message : t('ssoFailed');
-      toast.error(msg);
+      toast.error(tError(ssoReasonOf(err)));
     }
   };
 

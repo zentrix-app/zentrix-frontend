@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
 import { homeService } from '@/features/home/service';
-import { ClawbackReason } from '@/config/constants';
 import { Weekday } from '@/features/home/enums';
 import { buildGreeting } from '@/features/home/mappers';
 import { sumLotsInMonth } from '@/features/home/trade-mappers';
@@ -178,8 +177,7 @@ describe('HomeService maps only wallet-svc fields', () => {
         kind: 'clawback',
         amount: -60,
         currency: 'USD',
-        ticket: '1',
-        reason: ClawbackReason.SCALPING
+        ticket: '1'
       }
     ]);
     expect(data.activity).toEqual([]);
@@ -195,7 +193,7 @@ describe('HomeService maps only wallet-svc fields', () => {
     expect(data.commission).toEqual({
       total: 0,
       currency: 'USD',
-      changePct: 0,
+      changePct: null,
       today: 0,
       avgPerDay: 0,
       points: []
@@ -258,7 +256,7 @@ describe('HomeService maps only wallet-svc fields', () => {
     );
     expect(data.negativeBalance).toBeNull();
     expect(data.agent).toBeNull();
-    expect(data.accounts).toEqual([]);
+    expect(data.accounts).toBeNull();
     expect(data.stats.withdrawnTotal).toBe(18600);
     expect(data.rebate.received).toBeUndefined();
     expect(data.rebate.clawedBack).toBeUndefined();

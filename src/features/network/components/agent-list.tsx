@@ -1,9 +1,8 @@
 import { useTranslations } from 'next-intl';
 import { ZAvatar, ZTable, ZTd, ZTh, zText } from '@/components/zentrix/primitives';
-import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import type { F1Agent } from '../types';
-import { formatR1 } from '../format';
+import { formatMetric, formatR1 } from '../format';
 
 interface AgentListProps {
   agents: F1Agent[];
@@ -47,7 +46,7 @@ export function AgentList({ agents, selectedId, onSelect }: AgentListProps) {
                 <ZTd className={cn(zText.mono, 'text-z-text2')}>{agent.code}</ZTd>
                 <ZTd align='right'>{agent.traderCount}</ZTd>
                 <ZTd align='right' className='font-semibold'>
-                  {formatAmount(agent.lots)}
+                  {formatMetric(agent.lots)}
                 </ZTd>
                 <ZTd align='right' className='font-semibold'>
                   {formatR1(agent.r1)}

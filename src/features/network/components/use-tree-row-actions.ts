@@ -1,6 +1,4 @@
 import * as React from 'react';
-import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
 import type { Hierarchy, TreeRow } from '../tree';
 import { activateRow, ROW_ID_ATTR } from './tree-row-activation';
 import { resolveFocusTarget, resolveRowCommand, RowCommand } from './tree-row-keys';
@@ -18,7 +16,6 @@ interface RowActionsArgs {
 
 export function useTreeRowActions(args: RowActionsArgs) {
   const { rows, listRef, setOpen } = args;
-  const t = useTranslations('network');
   const [focusedId, setFocusedId] = React.useState<string | null>(null);
 
   function focusRow(id: string | undefined): void {
@@ -28,11 +25,7 @@ export function useTreeRowActions(args: RowActionsArgs) {
   }
 
   function activate(row: TreeRow): void {
-    activateRow(row, {
-      ...args,
-      focusRow,
-      remind: (count) => toast.success(t('unlinked.reminded', { count }))
-    });
+    activateRow(row, { ...args, focusRow });
   }
 
   const commandRunners = new Map<RowCommand, (row: TreeRow) => void>([

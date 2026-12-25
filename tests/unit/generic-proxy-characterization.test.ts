@@ -55,11 +55,11 @@ describe('generic proxy: path validation', () => {
     }
   );
 
-  it('accepts safe encoded segments', async () => {
+  it('rejects encoded segments and accepts plain ids', async () => {
     const captured = mockUpstream(jsonRes({ ok: 1 }));
-    const res = await call(get(), ['a%20b']);
-    expect(res.status).toBe(200);
-    expect(captured.url).toBe('https://svc.internal/api/v1/a%20b');
+    expect((await call(get(), ['a%20b'])).status).toBe(400);
+    expect((await call(get(), ['wd-1_2.3~x'])).status).toBe(200);
+    expect(captured.url).toBe('https://svc.internal/api/v1/wd-1_2.3~x');
   });
 });
 
@@ -129,12 +129,25 @@ describe('generic proxy: request building', () => {
 
   it('forwards text body with duplex for POST and omits for GET', async () => {
     const captured = mockUpstream(jsonRes({}));
-    await call(get('http://localhost/api/x', { method: 'POST', body: '{"a":1}' }), ['p']);
+    await call(
+      get('http://localhost/api/x', {
+        method: 'POST',
+        body: '{"a":1}',
+        headers: { origin: 'http://localhost:3000', 'content-type': 'application/json' }
+      }),
+      ['p']
+    );
     expect(captured.init?.method).toBe('POST');
     expect(captured.init?.body).toBe('{"a":1}');
     expect((captured.init as { duplex?: string }).duplex).toBe('half');
 
-    await call(get('http://localhost/api/x', { method: 'POST' }), ['p']);
+    await call(
+      get('http://localhost/api/x', {
+        method: 'POST',
+        headers: { origin: 'http://localhost:3000' }
+      }),
+      ['p']
+    );
     expect(captured.init?.body).toBeUndefined();
     expect((captured.init as { duplex?: string }).duplex).toBe('half');
 

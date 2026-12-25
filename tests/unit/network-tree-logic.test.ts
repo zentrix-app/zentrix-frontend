@@ -83,8 +83,7 @@ const OPTIONS: FlattenOptions = {
   expanded: new Set([ROOT_ID]),
   limits: {},
   pageFirst: 6,
-  paging: true,
-  canRemind: true
+  paging: true
 };
 
 function nodeRows(rows: TreeRow[]) {
@@ -206,53 +205,27 @@ describe('network tree logic: flatten and expand', () => {
     expect(first?.type === 'node' && first.stem).toBeNull();
   });
 
-  it('shows root children and a remind row when the group is open', () => {
+  it('shows only people in the open unlinked group', () => {
     const rows = flattenVisible(h.roots, {
       ...OPTIONS,
       expanded: new Set([ROOT_ID, UNLINKED_ID])
     });
-    expect(nodeRows(rows)).toEqual([
-      'root',
-      'a1',
-      'a2',
-      'unlinked',
-      'u1',
-      'u2',
-      'unlinked::remind'
-    ]);
-    const remind = rows[6];
-    expect(remind).toMatchObject({
-      type: 'remind',
-      count: 2,
-      depth: 2,
-      posInSet: 3,
-      setSize: 3,
-      elbow: { last: true, dashed: true }
-    });
-    const u1 = rows[4];
-    expect(u1).toMatchObject({
+    expect(nodeRows(rows)).toEqual(['root', 'a1', 'a2', 'unlinked', 'u1', 'u2']);
+    expect(rows[4]).toMatchObject({
       depth: 2,
       posInSet: 1,
+      setSize: 2,
       elbow: { last: false, dashed: true },
       rails: [{ show: false, dashed: false }]
     });
-  });
-
-  it('omits the remind row when disabled', () => {
-    const rows = flattenVisible(h.roots, {
-      ...OPTIONS,
-      expanded: new Set([ROOT_ID, UNLINKED_ID]),
-      canRemind: false
-    });
-    expect(nodeRows(rows)).toEqual(['root', 'a1', 'a2', 'unlinked', 'u1', 'u2']);
+    expect(rows[5]).toMatchObject({ posInSet: 2, elbow: { last: true, dashed: true } });
   });
 
   it('pages children with a more row and respects limits', () => {
     const rows = flattenVisible(h.roots, {
       ...OPTIONS,
       expanded: new Set([ROOT_ID, UNLINKED_ID]),
-      limits: { [UNLINKED_ID]: 1 },
-      canRemind: false
+      limits: { [UNLINKED_ID]: 1 }
     });
     expect(nodeRows(rows)).toEqual(['root', 'a1', 'a2', 'unlinked', 'u1', 'unlinked::more']);
     expect(rows[5]).toMatchObject({
@@ -284,7 +257,7 @@ describe('network tree logic: flatten and expand', () => {
 
   it('pages branch root children by pageFirst', () => {
     const bh = buildHierarchy(buildNodes(BRANCH, LABELS));
-    const rows = flattenVisible(bh.roots, { ...OPTIONS, pageFirst: 1, canRemind: false });
+    const rows = flattenVisible(bh.roots, { ...OPTIONS, pageFirst: 1 });
     expect(nodeRows(rows)).toEqual(['root', 'b1', 'root::more']);
   });
 });

@@ -1,5 +1,4 @@
 import type { ZAvatarTone } from '@/components/zentrix/primitives';
-import { ClawbackReason } from '@/config/constants';
 import { DEFAULT_ACTION_ASSET, DEFAULT_AVATAR_TONE, DEFAULT_CURRENCY } from './constants';
 import { ActionKind, Weekday } from './enums';
 import type {
@@ -19,7 +18,7 @@ import type {
   TopTrader
 } from './types';
 
-type LooseNumber = number | string | undefined;
+type LooseNumber = number | string | null | undefined;
 
 // Indexed by Date#getDay(), so Sunday comes first
 const WEEKDAYS: readonly Weekday[] = [
@@ -38,7 +37,7 @@ export const toNumber = (value: LooseNumber): number => Number(value) || 0;
 
 /** Null when the backend omits the field, so the UI can show "no data" instead of 0. */
 export function toNullableNumber(value: LooseNumber): number | null {
-  if (value === undefined || value === '') return null;
+  if (value === undefined || value === null || value === '') return null;
   const num = Number(value);
   return Number.isFinite(num) ? num : null;
 }
@@ -66,7 +65,7 @@ export function buildGreeting(now: Date = new Date(), name = ''): HomeGreeting {
 }
 
 function emptyCommission(currency = DEFAULT_CURRENCY): CommissionSummary {
-  return { total: 0, currency, changePct: 0, today: 0, avgPerDay: 0, points: [] };
+  return { total: 0, currency, changePct: null, today: 0, avgPerDay: 0, points: [] };
 }
 
 function mapCommissionPoint(point: NonNullable<CommissionDto['points']>[number]): CommissionPoint {
@@ -82,14 +81,17 @@ function mapCommissionPoint(point: NonNullable<CommissionDto['points']>[number])
 
 export function mapCommission(dto: CommissionDto | undefined): CommissionSummary {
   if (!dto) return emptyCommission();
+  const points = (dto.points ?? []).map(mapCommissionPoint);
+  // The backend sends 100% when the previous period is empty; there is nothing to compare with
+  const comparable = points.some((point) => point.previousValue !== 0);
   return {
     total: toNumber(dto.total),
     currency: dto.currency || DEFAULT_CURRENCY,
-    changePct: toNumber(dto.changePct),
+    changePct: comparable ? toNullableNumber(dto.changePct) : null,
     today: toNumber(dto.today),
     avgPerDay: toNumber(dto.avgPerDay),
     chartMax: dto.chartMax ? Number(dto.chartMax) : undefined,
-    points: (dto.points ?? []).map(mapCommissionPoint)
+    points
   };
 }
 
@@ -115,15 +117,14 @@ const ACTION_BUILDERS: Record<ActionKind, (a: ActionRecord) => ActionItem> = {
     id: str(a, 'id'),
     kind: 'invite',
     code: str(a, 'code'),
-    linkedThisMonth: num(a, 'linkedThisMonth')
+    linkedThisMonth: toNullableNumber(a.linkedThisMonth as LooseNumber)
   }),
   [ActionKind.CLAWBACK]: (a) => ({
     id: str(a, 'id'),
     kind: 'clawback',
     amount: num(a, 'amount'),
     currency: str(a, 'currency', DEFAULT_CURRENCY),
-    ticket: str(a, 'ticket'),
-    reason: str(a, 'reason', ClawbackReason.SCALPING) as ClawbackReason
+    ticket: str(a, 'ticket')
   }),
   [ActionKind.WITHDRAWAL]: (a) => ({
     id: str(a, 'id'),
@@ -144,10 +145,6 @@ export function mapActions(actions: unknown[] | undefined): ActionItem[] {
     const build = ACTION_BUILDERS[value.kind as ActionKind];
     return build ? [build(value)] : [];
   });
-}
-
-export function findInviteAction(items: ActionItem[]) {
-  return items.find((a): a is Extract<ActionItem, { kind: 'invite' }> => a.kind === 'invite');
 }
 
 const toTone = (tone: LooseNumber): ZAvatarTone =>

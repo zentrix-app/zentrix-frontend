@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
-import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
+import { formatMetric } from '../format';
 import { Highlight, cardBase } from './tree-widgets';
 import type { CardCommonProps, NodeOfKind, TreeTotals } from './tree-row-card-types';
 
@@ -26,8 +26,8 @@ export function RootCard({ node, totals, needle, chevron }: RootCardProps) {
         </span>
         <span className='num block truncate text-[11px] opacity-85'>
           {t('rootMeta', {
-            lots: formatAmount(node.root.lots),
-            kept: formatAmount(node.root.kept)
+            lots: formatMetric(node.root.lots),
+            kept: formatMetric(node.root.kept)
           })}
         </span>
       </span>
@@ -60,9 +60,9 @@ export function BranchRootCard({ node, totals, needle, chevron }: BranchRootCard
         </span>
         <span className='num block text-[11px] opacity-85'>
           {tb('rootMeta', {
-            lots: formatAmount(node.root.lots),
-            received: formatAmount(node.root.branchReceived),
-            kept: formatAmount(node.root.youKeep)
+            lots: formatMetric(node.root.lots),
+            received: formatMetric(node.root.branchReceived),
+            kept: formatMetric(node.root.youKeep)
           })}
         </span>
       </span>

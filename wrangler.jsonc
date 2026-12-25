@@ -26,7 +26,8 @@
         "NEXT_PUBLIC_APP_URL": "https://staging-app.zentrix.cash",
         // Needs the GITHUB_FEEDBACK_TOKEN secret: wrangler secret put GITHUB_FEEDBACK_TOKEN --env staging
         "FEEDBACK_ENABLED": "true",
-        "GITHUB_FEEDBACK_REPO": "zentrix-app/zentrix-frontend"
+        "GITHUB_FEEDBACK_REPO": "zentrix-app/zentrix-frontend",
+        "APP_ORIGIN": "https://staging-app.zentrix.cash"
       },
       "ratelimits": [
         {
@@ -57,7 +58,8 @@
       "vars": {
         "NEXTJS_ENV": "production",
         "NEXT_PUBLIC_APP_ENV": "production",
-        "NEXT_PUBLIC_APP_URL": "https://app.zentrix.cash"
+        "NEXT_PUBLIC_APP_URL": "https://app.zentrix.cash",
+        "APP_ORIGIN": "https://app.zentrix.cash"
       },
       "routes": [
         {

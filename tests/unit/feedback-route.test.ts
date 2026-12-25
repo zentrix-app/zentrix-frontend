@@ -87,8 +87,14 @@ describe('POST /api/feedback', () => {
   it('never reaches GitHub with a missing, expired or backend-rejected token', async () => {
     expect((await submit(VALID, null)).status).toBe(401);
     expect((await submit(VALID, jwt(-10))).status).toBe(401);
-    stubFetch({ meStatus: 401 });
-    expect((await submit(VALID)).status).toBe(403);
+    for (const [meStatus, expected] of [
+      [401, 401],
+      [403, 403],
+      [500, 503]
+    ]) {
+      stubFetch({ meStatus });
+      expect((await submit(VALID)).status).toBe(expected!);
+    }
     expect(githubRequests).toHaveLength(0);
   });
 

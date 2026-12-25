@@ -1,15 +1,25 @@
 import { NextResponse, NextRequest } from 'next/server';
+import { rejectForeignRequest } from '@/lib/gateway/request-guard';
 import { COOKIE_NAME, defaultLocale, isLocale } from '@/i18n/config';
 import { isValidToken, decodeTokenClaims, tierFromClaims } from '@/lib/auth';
+import { isSignedOut } from '@/lib/proxy/session-state';
 import {
   ACCESS_TOKEN_COOKIE,
   REFRESH_TOKEN_COOKIE,
+  RefreshStatus,
   applyRefreshedTokens,
-  attemptSilentTokenRefresh
+  refreshTokens,
+  withRefreshedCookies,
+  type RefreshedTokens
 } from '@/lib/proxy/token-refresh';
 import { DEFAULT_AUTH_REDIRECT, getDefaultDashboardRoute, ROUTES } from '@/config/routes';
 
 export { ACCESS_TOKEN_COOKIE, REFRESH_TOKEN_COOKIE };
+
+const API_PREFIX = '/api/';
+// Marks one retry after a refused refresh; another server may have just rotated the token
+const REFRESH_RETRY_COOKIE = 'zentrix_refresh_retry';
+const REFRESH_RETRY_MAX_AGE = 10;
 
 const PROTECTED_API_PREFIXES = [
   '/api/wallet',
@@ -27,28 +37,42 @@ const F2_TIER = 'F2';
 /** Silent refresh; resolves to a response with rotated cookies, or null if recovery failed. */
 async function recoverSession(
   refreshToken: string | undefined,
-  createResponse: () => NextResponse
+  createResponse: (tokens: RefreshedTokens) => NextResponse
 ): Promise<NextResponse | null> {
   if (!refreshToken) return null;
-  const newTokens = await attemptSilentTokenRefresh(refreshToken);
-  return newTokens ? applyRefreshedTokens(createResponse(), newTokens) : null;
+  const result = await refreshTokens(refreshToken);
+  return result.status === RefreshStatus.OK
+    ? applyRefreshedTokens(createResponse(result.tokens), result.tokens)
+    : null;
 }
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  if (pathname.startsWith(API_PREFIX)) {
+    // Checked before a refresh, so a foreign site cannot even rotate the session
+    const refused = rejectForeignRequest(req);
+    if (refused) return refused;
+  }
   const authHeader = req.headers.get('authorization');
   const bearerToken = authHeader?.startsWith(BEARER_PREFIX)
     ? authHeader.slice(BEARER_PREFIX.length)
     : undefined;
-  const accessToken = req.cookies.get(ACCESS_TOKEN_COOKIE)?.value || bearerToken;
-  const refreshToken = req.cookies.get(REFRESH_TOKEN_COOKIE)?.value;
+  const refreshCookie = req.cookies.get(REFRESH_TOKEN_COOKIE)?.value;
+  // Cookies of an ended session can still arrive when a slow response set them after the sign-out
+  const ended = isSignedOut(refreshCookie);
+  const accessToken = ended
+    ? undefined
+    : req.cookies.get(ACCESS_TOKEN_COOKIE)?.value || bearerToken;
+  const refreshToken = ended ? undefined : refreshCookie;
 
   const isAccessValid = isValidToken(accessToken);
+  const continueWith = (tokens: RefreshedTokens) =>
+    NextResponse.next({ request: { headers: withRefreshedCookies(req, tokens) } });
   const redirectTo = (path: string) => () => NextResponse.redirect(new URL(path, req.url));
 
   // 1. Protect private BFF API endpoints against unauthenticated access
   if (PROTECTED_API_PREFIXES.some((prefix) => pathname.startsWith(prefix)) && !isAccessValid) {
-    const recovered = await recoverSession(refreshToken, () => NextResponse.next());
+    const recovered = await recoverSession(refreshToken, continueWith);
     if (recovered) return recovered;
 
     return NextResponse.json(
@@ -66,14 +90,24 @@ export async function proxy(req: NextRequest) {
   // 2. Protect dashboard routes
   if (pathname.startsWith(ROUTES.DASHBOARD.ROOT)) {
     if (!isAccessValid) {
-      const recovered = await recoverSession(refreshToken, () => NextResponse.next());
+      const recovered = await recoverSession(refreshToken, continueWith);
       if (recovered) return recovered;
+
+      if (refreshToken && !req.cookies.has(REFRESH_RETRY_COOKIE)) {
+        const retry = NextResponse.redirect(req.nextUrl);
+        retry.cookies.set(REFRESH_RETRY_COOKIE, '1', {
+          path: '/',
+          httpOnly: true,
+          sameSite: 'lax',
+          maxAge: REFRESH_RETRY_MAX_AGE
+        });
+        return retry;
+      }
 
       const signInUrl = new URL(ROUTES.AUTH.SIGN_IN, req.url);
       signInUrl.searchParams.set('redirect_url', pathname);
       const res = NextResponse.redirect(signInUrl);
-      res.cookies.set(ACCESS_TOKEN_COOKIE, '', { path: '/', maxAge: 0 });
-      res.cookies.set(REFRESH_TOKEN_COOKIE, '', { path: '/', maxAge: 0 });
+      // Clearing the cookies here could erase a pair that a parallel response has just set
       return res;
     }
 

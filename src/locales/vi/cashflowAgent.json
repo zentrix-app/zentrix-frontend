@@ -37,14 +37,15 @@
       "netCashflow": "Dòng tiền ròng hiện có",
       "projected30d": "Dự phóng 30 ngày",
       "dailyRunRateHint": "Tốc độ TB {amount}/ngày",
-      "downlineCommission": "Hoa hồng tuyến dưới",
+      "downlineCommission": "Hoa hồng bạn nhận",
       "personalRebate": "Hoàn phí cá nhân",
       "volumeLotsHint": "Từ {lots} lot giao dịch",
       "clawbackLoss": "Thất thoát Clawback",
-      "clawbackRateHint": "Ăn mòn {rate}% gross",
+      "clawbackRateHint": "{rate}% số nhận trước thu hồi",
       "availableBalance": "Số dư khả dụng",
       "pendingHint": "Đang chờ giải ngân {amount}",
-      "withdrawnHint": "Đã rút {amount}"
+      "withdrawnHint": "Đã rút {amount}",
+      "commissionDaysHint": "Trong {days} ngày gần nhất"
     },
     "playbook": {
       "sectionTitle": "Hành động Ưu tiên Định giá bằng Tiền",
@@ -63,16 +64,16 @@
       "negativeBalanceSummary": "Tài khoản đang âm {amount} {currency} do thu hồi hoàn phí. Cần kiểm tra các lệnh clawback trước khi rút mới.",
       "clawbackTitle": "Rò rỉ {amount} {currency} do Clawback ({rate}%)",
       "clawbackSummary": "Có {count} lệnh bị thu hồi hoa hồng, tập trung mạnh nhất ở cặp {symbol}. Cần rà soát trader giao dịch bất thường.",
-      "churnTitle": "Nhánh {name} sụt giảm {drop}% (nguy cơ mất {atRisk} {currency})",
+      "churnTitle": "{unit, select, trader {Trader {name}} other {Nhánh {name}}} sụt giảm {drop}% (nguy cơ mất {atRisk} {currency})",
       "churnSummary": "Dòng hoa hồng 7 ngày gần nhất giảm mạnh so với 7 ngày trước đó. Nên liên hệ kiểm tra ngay.",
       "unlinkedTitle": "{count} trader F2 chưa được gắn vào nhánh",
       "unlinkedSummary": "Các trader này chưa có đại lý tuyến trên trong cây, có nguy cơ bỏ lỡ phân bổ hoa hồng.",
       "dealInefficientTitle": "Nhánh {name} nhận R1 {rate}% nhưng mới chạy {lots} lot",
       "dealInefficientSummary": "Mức chia đang cao hơn sản lượng thực tế. Dùng bộ giả lập bên dưới để tính biên lợi nhuận giữ lại nếu điều chỉnh R1.",
-      "concentrationTitle": "Phụ thuộc {share}% vào nhánh {name}",
-      "concentrationSummary": "Hơn 2/3 dòng tiền tuyến dưới đến từ một nhánh duy nhất — rủi ro lớn nếu nhánh này giảm volume.",
-      "topBranchTitle": "Nhánh sinh lời cao nhất: {name}",
-      "topBranchSummary": "{name} đang đóng góp {amount} {currency} hoa hồng từ {lots} lot giao dịch.",
+      "concentrationTitle": "Phụ thuộc {share}% vào {unit, select, trader {trader} other {nhánh}} {name}",
+      "concentrationSummary": "Phần lớn dòng tiền tuyến dưới đến từ một {unit, select, trader {trader} other {nhánh}} duy nhất, rủi ro lớn nếu volume giảm.",
+      "topBranchTitle": "Đóng góp cao nhất: {unit, select, trader {trader} other {nhánh}} {name}",
+      "topBranchSummary": "{unit, select, trader {Trader {name}} other {Nhánh {name}}} nhận {amount} {currency} hoa hồng{unit, select, trader {} other { cho đại lý và trader}}, từ {lots} lot giao dịch.",
       "personalSummaryTitle": "Tổng hợp hoàn phí cá nhân",
       "personalSummaryBody": "Bạn đã tích lũy {commission} {currency} hoàn phí và hiện có {available} {currency} sẵn sàng rút.",
       "pendingLiquidityTitle": "Thanh khoản đang chờ duyệt rút",
@@ -153,7 +154,8 @@
       "colVolume": "Volume (Lot)",
       "colCommission": "Hoa hồng",
       "analyzeCta": "Hỏi AI nhánh",
-      "analyzePrompt": "Phân tích chi tiết dòng tiền, clawback và hiệu quả deal của nhánh {name}"
+      "analyzePrompt": "Phân tích chi tiết dòng tiền, clawback và hiệu quả deal của nhánh {name}",
+      "colBranchCommission": "Hoa hồng của nhánh"
     },
     "prompts": {
       "clawbackLabel": "Kiểm toán Clawback",
@@ -178,8 +180,16 @@
       "thinking": "AI đang phân tích dữ liệu dòng tiền…",
       "placeholder": "Hỏi về clawback, deal R1/R2, nhánh sụt giảm…",
       "send": "Gửi",
-      "errorToast": "Không thể kết nối tới AI Agent. Vui lòng thử lại."
+      "errorToasts": {
+        "disabled": "AI Dòng tiền hiện đang tắt.",
+        "rateLimited": "Bạn hỏi hơi nhanh. Vui lòng chờ một phút rồi thử lại.",
+        "generic": "Không thể kết nối tới AI Agent. Vui lòng thử lại."
+      }
     },
-    "loadError": "Không thể tải báo cáo phân tích dòng tiền. Vui lòng thử lại."
+    "loadErrors": {
+      "disabled": "AI Dòng tiền hiện đang tắt với tài khoản của bạn. Vui lòng thử lại sau.",
+      "rateLimited": "Bạn gửi quá nhiều yêu cầu. Vui lòng chờ một phút rồi thử lại.",
+      "generic": "Không thể tải báo cáo phân tích dòng tiền. Vui lòng thử lại."
+    }
   }
 }

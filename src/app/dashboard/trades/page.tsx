@@ -1,9 +1,18 @@
 import { ROUTES } from '@/config/routes';
 import { TradesEmptyView } from '@/features/trades/components/trades-empty-view';
 import { TradesListView } from '@/features/trades/components/trades-list-view';
-import { TRADE_CONSTANTS, TRADE_QUERY_KEYS } from '@/features/trades/constants';
+import {
+  FALLBACK_TRADE_SCOPE,
+  SCOPE_BY_PERSONA,
+  TRADE_CONSTANTS,
+  TRADE_QUERY_KEYS
+} from '@/features/trades/constants';
 import { parseTradesLedgerFilters } from '@/features/trades/ledger';
-import { fetchTradesLedgerContext, redirectToSignIn } from '@/features/trades/server/load-trade';
+import {
+  fetchTradesLedgerContext,
+  redirectToSignIn,
+  throwLoadFailure
+} from '@/features/trades/server/load-trade';
 import { TradeFetchStatus } from '@/features/trades/types';
 import { ViewPersona } from '@/lib/view-persona';
 import { getViewPersona } from '@/lib/view-persona.server';
@@ -27,8 +36,10 @@ export default async function TradesPage({ searchParams }: TradesPageProps) {
   const page = parsePageParam(resolvedParams);
   const result = await fetchTradesLedgerContext(TRADE_CONSTANTS.DEFAULT_PAGE_SIZE, page);
 
-  if (result.status === TradeFetchStatus.UNAUTHORIZED) redirectToSignIn(ROUTES.DASHBOARD.TRADES);
-  if (result.status === TradeFetchStatus.ERROR) throw new Error(result.message);
+  if (result.status === TradeFetchStatus.UNAUTHORIZED) {
+    return redirectToSignIn(ROUTES.DASHBOARD.TRADES);
+  }
+  if (result.status === TradeFetchStatus.ERROR) throwLoadFailure(result);
   if (result.trades.length === 0 && page === 1) return <TradesEmptyView />;
 
   const initialFilters = parseTradesLedgerFilters(resolvedParams);
@@ -39,6 +50,7 @@ export default async function TradesPage({ searchParams }: TradesPageProps) {
       members={result.members}
       initialFilters={initialFilters}
       showTraderColumn={result.showTraderColumn}
+      scope={SCOPE_BY_PERSONA.get(persona) ?? FALLBACK_TRADE_SCOPE}
       pagination={result.pagination}
     />
   );

@@ -5,7 +5,7 @@ import { zText } from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import type { WithdrawalRecord } from '../types';
-import { WithdrawalStatusCell, WithdrawalTxLink } from './withdrawal-row-parts';
+import { WithdrawalAutoPill, WithdrawalStatusCell, WithdrawalTxLink } from './withdrawal-row-parts';
 
 /** Phone layout of the withdrawal history. */
 export function WithdrawalHistoryCards({ rows }: { rows: WithdrawalRecord[] }) {
@@ -19,7 +19,10 @@ export function WithdrawalHistoryCards({ rows }: { rows: WithdrawalRecord[] }) {
           className='flex items-start justify-between gap-3 px-6 py-3.5'
         >
           <div className='min-w-0'>
-            <div className={cn(zText.mono, 'truncate font-bold')}>{row.code}</div>
+            <div className={cn(zText.mono, 'truncate font-bold')}>
+              {row.code}
+              <WithdrawalAutoPill row={row} />
+            </div>
             <div className='num text-z-muted mt-1 text-[12px]'>{row.createdAt}</div>
             {row.txHash && (
               <WithdrawalTxLink

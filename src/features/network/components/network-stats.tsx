@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { ZCard, zText } from '@/components/zentrix/primitives';
-import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
+import { formatMetric } from '../format';
 import type { NetworkStats as NetworkStatsData } from '../types';
 import { AutoCount } from '@/components/zentrix/motion';
 
@@ -16,7 +16,7 @@ export async function NetworkStats({ stats }: NetworkStatsProps) {
     { key: 'f1Agents', value: String(stats.f1Agents) },
     { key: 'f2Traders', value: String(stats.f2Traders) },
     { key: 'unlinked', value: String(stats.unlinked), warn: true },
-    { key: 'monthLots', value: formatAmount(stats.monthLots) }
+    { key: 'totalLots', value: formatMetric(stats.totalLots) }
   ] as const;
 
   return (

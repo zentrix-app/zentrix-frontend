@@ -15,10 +15,9 @@ import {
   zText
 } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
-import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import type { BranchTrader } from '../types';
-import { buildTraderTradesHref, foldText } from '../format';
+import { buildTraderTradesHref, foldText, formatMetric } from '../format';
 
 interface BranchTradersTableProps {
   traders: BranchTrader[];
@@ -32,7 +31,7 @@ export function BranchTradersTable({ traders, total }: BranchTradersTableProps) 
 
   const needle = foldText(query);
   const visible = needle ? traders.filter((tr) => foldText(tr.name).includes(needle)) : traders;
-  const maxLots = Math.max(0, ...traders.map((tr) => tr.lots));
+  const maxLots = Math.max(0, ...traders.map((tr) => tr.lots ?? 0));
 
   return (
     <div>
@@ -84,22 +83,22 @@ export function BranchTradersTable({ traders, total }: BranchTradersTableProps) 
                   <span className='flex min-w-[140px] items-center gap-2'>
                     <ZBar
                       className='flex-1'
-                      value={maxLots > 0 ? Math.floor((tr.lots / maxLots) * 100) : 0}
+                      value={maxLots > 0 ? Math.floor(((tr.lots ?? 0) / maxLots) * 100) : 0}
                       color='var(--z-info)'
                     />
                     <span className='num text-z-muted w-12 text-right text-[11px]'>
-                      {formatAmount(tr.lots)}
+                      {formatMetric(tr.lots)}
                     </span>
                   </span>
                 </ZTd>
                 <ZTd align='right' className='text-[13px]'>
-                  {formatAmount(tr.branchReceived)}
+                  {formatMetric(tr.branchReceived)}
                 </ZTd>
                 <ZTd align='right' className='text-[13px]'>
-                  {formatAmount(tr.traderReceived)}
+                  {formatMetric(tr.traderReceived)}
                 </ZTd>
                 <ZTd align='right' className='text-[13px] font-semibold'>
-                  {formatAmount(tr.youKeep)}
+                  {formatMetric(tr.youKeep)}
                 </ZTd>
                 <ZTd>
                   {tr.hasTrades ? (

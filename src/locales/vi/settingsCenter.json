@@ -7,10 +7,6 @@
     "page": {
       "eyebrow": "{exchange} · {role}",
       "title": "Cài đặt",
-      "notifications": {
-        "title": "Thông báo",
-        "description": "Cấu hình Telegram & Email"
-      },
       "walletNote": "Rút tiền và lịch sử rút nằm ở trang <link>Ví & rút tiền</link>."
     },
     "ledger": {

@@ -17,16 +17,19 @@ import { usePayoutStatus } from '@/features/payout/queries';
 import { UNKNOWN_VALUE, WITHDRAW_CONFIG, WITHDRAW_MESSAGES } from '../constants';
 import {
   computeWithdrawLock,
-  findRunningWithdrawal,
+  findPayoutToPoll,
   mergePayoutStatus,
   toPayoutWallet,
-  toRunningWithdrawal,
+  toRunningWithdrawals,
+  toLimitsState,
   toWalletBalances,
   toWithdrawalHistory
 } from '../mappers';
 import {
   usePayoutWallets,
   useWalletBalances,
+  useWithdrawalLimits,
+  useWithdrawalsHistory,
   useWithdrawalsHistoryPaginated,
   walletKeys
 } from '../queries';
@@ -66,11 +69,16 @@ export function WalletView({ persona }: WalletViewProps) {
 
   const balanceQuery = useWalletBalances(tenantId, tenantUserId);
   const walletsQuery = usePayoutWallets(tenantId, tenantUserId);
+  const limitsQuery = useWithdrawalLimits(tenantId);
   const historyQuery = useWithdrawalsHistoryPaginated(tenantId, tenantUserId, historyPage, 10);
 
+  // Newest rows whatever history page is open, so a running withdrawal never disappears
+  const recentQuery = useWithdrawalsHistory(tenantId, tenantUserId);
+
   const historyRows = historyQuery.data?.data;
-  const activeWithdrawal = findRunningWithdrawal(historyRows);
-  const payoutQuery = usePayoutStatus(activeWithdrawal?.id ?? '', Boolean(activeWithdrawal?.id));
+  const recentRows = recentQuery.data ?? historyRows;
+  const polled = findPayoutToPoll(recentRows);
+  const payoutQuery = usePayoutStatus(polled?.id ?? '', polled !== undefined);
   const mergedHistory = mergePayoutStatus(historyRows, payoutQuery.data);
 
   const queryClient = useQueryClient();
@@ -84,10 +92,11 @@ export function WalletView({ persona }: WalletViewProps) {
   const balances = toWalletBalances(balanceQuery.data);
   const payoutWallet = toPayoutWallet(walletsQuery.data);
   const history = toWithdrawalHistory(mergedHistory);
-  const running = toRunningWithdrawal(mergedHistory);
+  const running = toRunningWithdrawals(mergePayoutStatus(recentRows, payoutQuery.data));
 
   const lock = computeWithdrawLock({
     loadFailed: balanceQuery.isError || walletsQuery.isError,
+    walletStatus: balanceQuery.data?.status,
     available: balances.available,
     payoutWallet,
     wallets: walletsQuery.data,
@@ -114,7 +123,9 @@ export function WalletView({ persona }: WalletViewProps) {
         )}
         <WithdrawForm
           available={balances.available}
-          config={WITHDRAW_CONFIG}
+          config={limitsQuery.data ?? WITHDRAW_CONFIG}
+          limitsState={toLimitsState(limitsQuery)}
+          onRetryLimits={() => void limitsQuery.refetch()}
           payoutWallet={payoutWallet}
           maskedEmail={maskedEmail}
           tenantId={tenantId}
@@ -128,10 +139,12 @@ export function WalletView({ persona }: WalletViewProps) {
             <NegativeBalanceAlert balance={balances.available} clawback={null} />
           </div>
         )}
-        {running && (
+        {running.length > 0 && (
           <ZCard span={12}>
-            <ZCardBody className='p-5'>
-              <RunningWithdrawal withdrawal={running} />
+            <ZCardBody className='gap-4 p-5'>
+              {running.map((withdrawal, index) => (
+                <RunningWithdrawal key={`${withdrawal.code}-${index}`} withdrawal={withdrawal} />
+              ))}
             </ZCardBody>
           </ZCard>
         )}

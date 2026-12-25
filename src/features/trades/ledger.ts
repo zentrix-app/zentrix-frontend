@@ -1,5 +1,10 @@
 import type { DownlineTreeDto, TreeNodeDto } from '@/features/network/schema';
-import { NO_ACCOUNT_PLACEHOLDER, TRADE_QUERY_KEYS, TRADE_TYPE_CLAWBACK } from './constants';
+import {
+  NO_ACCOUNT_PLACEHOLDER,
+  TRADE_QUERY_KEYS,
+  TRADE_TYPE_CLAWBACK,
+  UNSETTLED_LABEL_KEY
+} from './constants';
 import {
   TradeMemberTierEnum,
   TradeTypeFilterEnum,
@@ -221,15 +226,21 @@ export function filterTrades(
   });
 }
 
+/** Before the split is posted, F1 and F2 get 0 that is not a real amount. */
+export function unsettledLabelKey({ rebateUsd, status }: TradeListItem) {
+  return rebateUsd === 0 ? UNSETTLED_LABEL_KEY.get(status.toUpperCase()) : undefined;
+}
+
 export function summarizeFilteredTrades(trades: TradeListItem[]): FilteredTradesSummary {
   let totalLots = 0;
   let totalRebateUsd = 0;
   let clawbackCount = 0;
 
   for (const item of trades) {
-    totalLots += item.lots;
     totalRebateUsd += item.rebateUsd;
+    // A clawback adds no volume of its own
     if (item.type === TRADE_TYPE_CLAWBACK) clawbackCount += 1;
+    else totalLots += item.lots;
   }
 
   return {

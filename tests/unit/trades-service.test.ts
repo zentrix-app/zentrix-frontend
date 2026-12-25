@@ -134,7 +134,7 @@ describe('TradesService.getTrade characterization', () => {
       volume: 0,
       mt5Account: '—',
       broker: ACTIVE_TENANT.name,
-      brokerUrl: '',
+      brokerUrl: null,
       currency: 'USD',
       status: 'settled',
       clawback: null,
@@ -163,7 +163,7 @@ describe('TradesService.getTrade characterization', () => {
     expect(trade && 'recipients' in trade && trade.recipients).toHaveLength(1);
   });
 
-  it('maps an own-scope trade for personas f2 and f2-unlinked, defaulting clawback reason', async () => {
+  it('maps an own-scope trade for personas f2 and f2-unlinked, without inventing a clawback reason', async () => {
     payload = {
       ...baseDto,
       clawback: { ratePercent: 10, amount: 2, reference: 'CB-2', at: 'x' },
@@ -180,9 +180,34 @@ describe('TradesService.getTrade characterization', () => {
       rebate: 33.6,
       rebateClawback: 3,
       balanceAfterClawback: 500,
-      clawback: { reason: 'scalping', ratePercent: 10, amount: 2 }
+      clawback: { reason: null, ratePercent: 10, amount: 2 }
     });
     expect(unlinked?.scope).toBe('own');
+  });
+
+  it.each([
+    ['https://broker.example', 'https://broker.example'],
+    ['javascript:alert(1)', null],
+    ['broker.example', null],
+    ['', null],
+    [null, null]
+  ])('keeps the broker url %p only when it is http(s)', async (brokerUrl, expected) => {
+    payload = { ...baseDto, brokerUrl };
+    const trade = unwrap(await tradesService.getTrade('T1', VIEWER, 'f0'));
+    expect(trade?.brokerUrl).toBe(expected);
+  });
+
+  it('drops a clawback reason the app does not know', async () => {
+    const clawback = {
+      ratePercent: 1,
+      amount: 2,
+      reason: 'Trade adjustment',
+      reference: 'CB-3',
+      at: 'x'
+    };
+    payload = { ...baseDto, clawback };
+    const trade = unwrap(await tradesService.getTrade('T1', VIEWER, 'f0'));
+    expect(trade?.clawback?.reason).toBeNull();
   });
 
   it('honours an explicit scope over the persona default', async () => {

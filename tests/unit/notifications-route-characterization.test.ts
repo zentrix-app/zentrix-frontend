@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, mock } from 'bun:test';
 import { NextRequest } from 'next/server';
-import { GET } from '@/app/api/notifications/route';
+import { GET, POST } from '@/app/api/notifications/route';
 import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
 
 const originalFetch = globalThis.fetch;
@@ -38,6 +38,28 @@ const DEFAULT_AUTH = {
 
 const call = (headers: Record<string, string> = DEFAULT_AUTH) =>
   GET(new NextRequest('http://localhost/api/notifications', { headers }));
+
+describe('POST /api/notifications', () => {
+  const markAll = () =>
+    POST(
+      new NextRequest('http://localhost:3000/api/notifications', {
+        method: 'POST',
+        headers: { ...DEFAULT_AUTH, origin: 'http://localhost:3000' }
+      })
+    );
+
+  it('never reports a failed update as done', async () => {
+    stubFetch(() => json({}, 403));
+    const refused = await markAll();
+    expect(refused.status).toBe(403);
+    expect((await refused.json()).error.status).toBe(403);
+
+    stubFetch(() => {
+      throw new Error('down');
+    });
+    expect((await markAll()).status).toBe(503);
+  });
+});
 
 describe('GET /api/notifications characterization', () => {
   it('builds upstream URLs from token claims and forwards the bearer token', async () => {
@@ -162,14 +184,14 @@ describe('GET /api/notifications characterization', () => {
     expect(byId.get('wd-w0')).toMatchObject({
       kind: 'withdrawal',
       title: 'Rút 12.35 USDT thành công',
-      body: 'Mã lệnh: WD-w0 · Đã giải ngân on-chain',
+      body: 'Mã lệnh: #WD-W0 · Đã giải ngân on-chain',
       status: 'unread',
       href: '/dashboard/wallet'
     });
     expect(byId.get('wd-w1')?.title).toBe('Rút 12.35 BTC thành công');
     expect(byId.get('wd-w2')).toMatchObject({
       title: 'Lệnh rút 12.35 BTC đang xử lý',
-      body: 'Mã lệnh: WD-w2 · Đang chờ xử lý'
+      body: 'Mã lệnh: #WD-W2 · Đang chờ xử lý'
     });
     expect(byId.has('wd-w5')).toBe(false);
     expect(data.notifications[0].id).toBe('wd-w4');
@@ -210,9 +232,41 @@ describe('GET /api/notifications characterization', () => {
     expect(data.notifications[0].body).toBe('Lệnh #104 · ACC1 (0.5 lot)');
   });
 
-  it('skips failed, non-ok and invalid-JSON upstreams and still returns 200', async () => {
+  const inbox = [{ id: 'n1', title: 't', message: 'm', created_at: '2024-01-01' }];
+
+  it.each([401, 403, 429, 500])('passes on a %d of the inbox itself', async (status) => {
+    stubFetch((url) =>
+      url.includes('/api/v1/notifications') ? json({ message: 'secret detail' }, status) : json([])
+    );
+    const res = await call();
+    expect(res.status).toBe(status);
+    const body = await res.json();
+    expect(body).toMatchObject({ success: false, error: { status } });
+    expect(JSON.stringify(body)).not.toContain('secret detail');
+  });
+
+  it.each(['/withdrawals', '/trades/'])('passes on a refusal of %s', async (path) => {
+    stubFetch((url) => (url.includes(path) ? json({}, 403) : json(inbox)));
+    expect((await call()).status).toBe(403);
+  });
+
+  it('answers 503 when the inbox is unreachable', async () => {
+    stubFetch(() => {
+      throw new Error('down');
+    });
+    expect((await call()).status).toBe(503);
+  });
+
+  it('keeps the inbox when only the wallet is down', async () => {
+    stubFetch((url) => (url.includes('/wallet/') ? json({}, 500) : json(inbox)));
+    const res = await call();
+    expect(res.status).toBe(200);
+    expect((await res.json()).data.total).toBe(1);
+  });
+
+  it('skips failed and invalid-JSON wallet upstreams and still returns 200', async () => {
     stubFetch((url) => {
-      if (url.includes('/api/v1/notifications')) return json({ error: 'x' }, 500);
+      if (url.includes('/api/v1/notifications')) return json([]);
       if (url.includes('/withdrawals')) throw new Error('down');
       return new Response('not json', { status: 200 });
     });

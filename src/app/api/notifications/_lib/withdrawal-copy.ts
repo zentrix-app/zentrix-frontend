@@ -1,4 +1,5 @@
 export enum WithdrawalStatusEnum {
+  PENDING_APPROVAL = 'PENDING_APPROVAL',
   PENDING = 'PENDING',
   BROADCAST = 'BROADCAST',
   CONFIRMED = 'CONFIRMED',
@@ -13,6 +14,10 @@ interface WithdrawalCopy {
 
 // FAILED means the amount went back to Available (user-spec §6)
 export const WITHDRAWAL_COPY: Record<WithdrawalStatusEnum, WithdrawalCopy> = {
+  [WithdrawalStatusEnum.PENDING_APPROVAL]: {
+    title: (a, asset) => `Lệnh rút ${a} ${asset} đang chờ duyệt`,
+    detail: 'Tiền đã được giữ, chờ Admin duyệt trước khi gửi'
+  },
   [WithdrawalStatusEnum.PENDING]: {
     title: (a, asset) => `Lệnh rút ${a} ${asset} đang xử lý`,
     detail: 'Đang chờ xử lý'

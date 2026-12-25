@@ -1,12 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
 import { createElement, type KeyboardEvent, type RefObject } from 'react';
 import { renderToString } from 'react-dom/server';
-import { echoTranslator } from '../helpers/element-tree';
-
-const toastSuccess = mock((_message: string) => undefined);
-
-mock.module('next-intl', () => ({ useTranslations: echoTranslator }));
-mock.module('sonner', () => ({ toast: { success: toastSuccess } }));
 
 const { useTreeRowActions } = await import('@/features/network/components/use-tree-row-actions');
 import type { HierarchyNode, TreeRow } from '@/features/network/tree';
@@ -122,8 +116,6 @@ const moreRow = (shown: number, total: number, next: number): TreeRow => ({
   next
 });
 
-const remindRow: TreeRow = { ...baseRow('remind-1', null), type: 'remind', count: 3 };
-
 interface Harness {
   actions: Actions;
   env: Env;
@@ -189,7 +181,6 @@ const focusSelector = (id: string) => `[data-row-id="${id}"]`;
 
 beforeEach(() => {
   for (const key of GLOBAL_KEYS) originals.set(key, g[key]);
-  toastSuccess.mockClear();
 });
 afterEach(() => {
   for (const key of GLOBAL_KEYS) {
@@ -227,11 +218,6 @@ describe('useTreeRowActions activate', () => {
     const leaf = setup();
     leaf.actions.activate(nodeRow(personNode('a2', 'agent')));
     expect(leaf.setOpen).not.toHaveBeenCalled();
-  });
-
-  it('shows a reminder toast for remind rows', () => {
-    setup().actions.activate(remindRow);
-    expect(toastSuccess).toHaveBeenCalledWith('network.unlinked.reminded{"count":3}');
   });
 
   it('reveals more rows and focuses the first new one on the last page', () => {
@@ -318,11 +304,9 @@ describe('useTreeRowActions handleKeyDown', () => {
 
   it('handles non-node rows', () => {
     const more = moreRow(0, 2, 1);
-    const h = setup({ rows: [first, more, remindRow] });
+    const h = setup({ rows: [first, more, third] });
     press(h, 'ArrowRight', more);
     press(h, 'ArrowDown', more);
-    press(h, 'Enter', remindRow);
-    expect(h.env.focused).toEqual([focusSelector('remind-1')]);
-    expect(toastSuccess).toHaveBeenCalledTimes(1);
+    expect(h.env.focused).toEqual([focusSelector(third.id)]);
   });
 });

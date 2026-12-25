@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import {
   computeWithdrawLock,
   toPayoutWallet,
-  toRunningWithdrawal,
+  toRunningWithdrawals,
   toWalletBalances,
   toWithdrawalHistory
 } from '@/features/wallet-center/mappers';
@@ -97,13 +97,13 @@ describe('wallet-center mappers', () => {
     expect(row.code).toBe('—');
   });
 
-  it('toRunningWithdrawal returns null when nothing is pending', () => {
-    expect(toRunningWithdrawal([withdrawal()])).toBeNull();
-    expect(toRunningWithdrawal(undefined)).toBeNull();
+  it('toRunningWithdrawals returns null when nothing is pending', () => {
+    expect(toRunningWithdrawals([withdrawal()])).toEqual([]);
+    expect(toRunningWithdrawals(undefined)).toEqual([]);
   });
 
-  it('toRunningWithdrawal models a requested withdrawal awaiting broadcast', () => {
-    const running = toRunningWithdrawal([
+  it('toRunningWithdrawals models a requested withdrawal awaiting broadcast', () => {
+    const [running] = toRunningWithdrawals([
       withdrawal(),
       withdrawal({ status: WithdrawalDtoStatus.REQUESTED })
     ]);
@@ -116,8 +116,8 @@ describe('wallet-center mappers', () => {
     ]);
   });
 
-  it('toRunningWithdrawal models a broadcast withdrawal awaiting confirmations', () => {
-    const running = toRunningWithdrawal([
+  it('toRunningWithdrawals models a broadcast withdrawal awaiting confirmations', () => {
+    const [running] = toRunningWithdrawals([
       withdrawal({ status: WithdrawalDtoStatus.BROADCAST, txHash: TX_HASH })
     ]);
     expect(running?.confirmations).toBeUndefined();
@@ -130,9 +130,9 @@ describe('wallet-center mappers', () => {
   });
 
   it.each([WithdrawalDtoStatus.PENDING, WithdrawalDtoStatus.NEEDS_REVIEW])(
-    'toRunningWithdrawal treats %s as in-flight',
+    'toRunningWithdrawals treats %s as in-flight',
     (status) => {
-      expect(toRunningWithdrawal([withdrawal({ status })])).not.toBeNull();
+      expect(toRunningWithdrawals([withdrawal({ status })])).toHaveLength(1);
     }
   );
 
@@ -189,14 +189,18 @@ describe('auto-withdraw config normalization and endpoint guard', () => {
       enabled: true,
       threshold: 100,
       payoutWalletId: 'pw-1',
-      updatedAt: undefined
+      updatedAt: undefined,
+      available: true,
+      lastError: undefined
     });
 
     expect(normalizeAutoWithdrawConfig({})).toEqual({
       enabled: false,
       threshold: 100,
       payoutWalletId: undefined,
-      updatedAt: undefined
+      updatedAt: undefined,
+      available: true,
+      lastError: undefined
     });
   });
 

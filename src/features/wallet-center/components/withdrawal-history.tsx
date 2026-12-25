@@ -21,7 +21,7 @@ import { cn } from '@/lib/utils';
 
 import { WithdrawalFilter, WithdrawalStatus, type WithdrawalRecord } from '../types';
 import { WithdrawalHistoryCards } from './withdrawal-history-cards';
-import { WithdrawalStatusCell, WithdrawalTxLink } from './withdrawal-row-parts';
+import { WithdrawalAutoPill, WithdrawalStatusCell, WithdrawalTxLink } from './withdrawal-row-parts';
 
 interface WithdrawalHistoryProps {
   rows: WithdrawalRecord[];
@@ -36,6 +36,7 @@ const FAILED_STATUSES: ReadonlySet<WithdrawalStatus> = new Set([
 ]);
 
 const RUNNING_STATUSES: ReadonlySet<WithdrawalStatus> = new Set([
+  WithdrawalStatus.PENDING_APPROVAL,
   WithdrawalStatus.CONFIRMING,
   WithdrawalStatus.UNDER_REVIEW
 ]);
@@ -91,7 +92,10 @@ export function WithdrawalHistory({
           <tbody>
             {visible.map((row, idx) => (
               <tr key={row.id ? `${row.id}-${row.status}` : `${row.code}-${idx}`}>
-                <ZTd className={cn(zText.mono, 'font-bold')}>{row.code}</ZTd>
+                <ZTd className={cn(zText.mono, 'font-bold')}>
+                  {row.code}
+                  <WithdrawalAutoPill row={row} />
+                </ZTd>
                 <ZTd className='num text-z-muted'>{row.createdAt}</ZTd>
                 <ZTd align='right' className='font-bold'>
                   {formatAmount(row.amount)}

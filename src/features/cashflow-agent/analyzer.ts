@@ -1,4 +1,4 @@
-import { PersonaTierEnum } from '@/lib/view-persona';
+import { PersonaTierEnum, type PersonaTier } from '@/lib/view-persona';
 import {
   CashflowDataSource,
   CashflowHealthStatus,
@@ -30,6 +30,25 @@ const HEALTH_TONE_MAP: Record<CashflowHealthStatus, ChatTone> = {
 
 function fmtUsd(amount: number, currency: string): string {
   return `${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
+}
+
+// The commission of an F0's downline belongs to the agent and all traders, never to one person
+function downlineText(tier: PersonaTier, isEn: boolean) {
+  const isBranch = tier === PersonaTierEnum.F0;
+  if (!isBranch) {
+    return {
+      title: (name: string) => `Trader ${name}`,
+      unit: 'Trader',
+      sharedBy: '',
+      commission: isEn ? 'Commission' : 'Hoa hồng'
+    };
+  }
+  return {
+    title: (name: string) => (isEn ? `${name}'s branch` : `Nhánh ${name}`),
+    unit: isEn ? 'Branch' : 'Nhánh',
+    sharedBy: isEn ? ' for the agent and traders together' : ' cho đại lý và trader',
+    commission: isEn ? 'Branch commission' : 'Hoa hồng của nhánh'
+  };
 }
 
 function findMatchedBranch(
@@ -81,8 +100,8 @@ const REPLY_BUILDERS: Record<ChatIntent, ReplyBuilder> = {
     const topSym = clawback.bySymbol[0];
     return {
       content: isEn
-        ? `Clawbacks eroded ${fmtUsd(clawback.totalLossUsd, summary.currency)} (${clawback.ratePercent}% of gross) across ${clawback.affectedTradesCount} trade(s).${topSym ? ` ${topSym.symbol} is the top source (-${fmtUsd(topSym.clawbackUsd, summary.currency)}).` : ''}`
-        : `Tổng thất thoát do clawback là ${fmtUsd(clawback.totalLossUsd, summary.currency)} (chiếm ${clawback.ratePercent}% tổng gross) trên ${clawback.affectedTradesCount} lệnh.${topSym ? ` Cặp ${topSym.symbol} gây rò rỉ nhiều nhất (-${fmtUsd(topSym.clawbackUsd, summary.currency)}).` : ''}`,
+        ? `Clawbacks eroded ${fmtUsd(clawback.totalLossUsd, summary.currency)} (${clawback.ratePercent}% of the amount before clawbacks) across ${clawback.affectedTradesCount} trade(s).${topSym ? ` ${topSym.symbol} is the top source (-${fmtUsd(topSym.clawbackUsd, summary.currency)}).` : ''}`
+        : `Tổng thất thoát do clawback là ${fmtUsd(clawback.totalLossUsd, summary.currency)} (chiếm ${clawback.ratePercent}% số nhận trước thu hồi) trên ${clawback.affectedTradesCount} lệnh.${topSym ? ` Cặp ${topSym.symbol} gây rò rỉ nhiều nhất (-${fmtUsd(topSym.clawbackUsd, summary.currency)}).` : ''}`,
       highlights: [
         {
           label: isEn ? 'Clawback Loss' : 'Thất thoát Clawback',
@@ -130,18 +149,19 @@ const REPLY_BUILDERS: Record<ChatIntent, ReplyBuilder> = {
       };
     }
     const top = branches.slice(0, 5);
+    const text = downlineText(briefing.tier, isEn);
     return {
       content: isEn
-        ? `Top contributor is ${top[0].name} accounting for ${top[0].sharePercent}% of tracked downline flow (${fmtUsd(top[0].commissionUsd, summary.currency)}).`
-        : `Nhánh dẫn đầu hiện tại là ${top[0].name}, chiếm ${top[0].sharePercent}% tổng dòng hoa hồng tuyến dưới (${fmtUsd(top[0].commissionUsd, summary.currency)}).`,
+        ? `Top contributor: ${text.title(top[0].name)}, accounting for ${top[0].sharePercent}% of tracked downline flow (${fmtUsd(top[0].commissionUsd, summary.currency)}${text.sharedBy}).`
+        : `Dẫn đầu hiện tại: ${text.title(top[0].name)}, chiếm ${top[0].sharePercent}% tổng dòng hoa hồng tuyến dưới (${fmtUsd(top[0].commissionUsd, summary.currency)}${text.sharedBy}).`,
       highlights: [
         {
-          label: top[0].name,
+          label: text.title(top[0].name),
           value: `${top[0].sharePercent}%`,
           tone: ChatTone.PRI
         },
         {
-          label: isEn ? 'Active branches' : 'Nhánh hoạt động',
+          label: isEn ? 'Active' : 'Đang hoạt động',
           value: `${summary.activeBranchesCount}/${branches.length}`,
           tone: ChatTone.INFO
         }
@@ -149,8 +169,8 @@ const REPLY_BUILDERS: Record<ChatIntent, ReplyBuilder> = {
       table: {
         title: isEn ? 'Top Downline Contributors' : 'Bảng xếp hạng dòng tiền tuyến dưới',
         columns: isEn
-          ? ['Branch', 'Volume (Lots)', 'Commission', 'Share']
-          : ['Nhánh', 'Volume (Lot)', 'Hoa hồng', 'Tỷ trọng'],
+          ? [text.unit, 'Volume (Lots)', text.commission, 'Share']
+          : [text.unit, 'Volume (Lot)', text.commission, 'Tỷ trọng'],
         rows: top.map((b) => ({
           cells: [
             b.name,
@@ -220,23 +240,23 @@ const REPLY_BUILDERS: Record<ChatIntent, ReplyBuilder> = {
     };
   },
 
+  // No per-lot yield: live commission and volume cover different windows
   [ChatIntent.COMMISSION_EFFICIENCY]: (briefing, _msg, isEn) => {
     const { summary } = briefing;
-    const usdPerLot =
-      summary.totalVolumeLots > 0 ? summary.totalCommission / summary.totalVolumeLots : 0;
+    const days = summary.commissionDays;
+    const window = isEn ? ` over the last ${days} days` : ` trong ${days} ngày gần nhất`;
+    const when = days === undefined ? '' : window;
+    const commission = fmtUsd(summary.totalCommission, summary.currency);
+    const projected = fmtUsd(summary.projected30dUsd, summary.currency);
     return {
       content: isEn
-        ? `Across ${summary.totalVolumeLots.toFixed(2)} lots traded, average yield is ${fmtUsd(usdPerLot, summary.currency)}/lot with a 30-day projected run-rate of ${fmtUsd(summary.projected30dUsd, summary.currency)}.`
-        : `Trên tổng khối lượng ${summary.totalVolumeLots.toFixed(2)} lot, hiệu suất trung bình đạt ${fmtUsd(usdPerLot, summary.currency)}/lot với dự phóng 30 ngày khoảng ${fmtUsd(summary.projected30dUsd, summary.currency)}.`,
+        ? `Your commission${when} is ${commission}, a 30-day projected run-rate of ${projected}.`
+        : `Hoa hồng của bạn${when} là ${commission}, dự phóng 30 ngày khoảng ${projected}.`,
       highlights: [
-        {
-          label: isEn ? 'Yield / Lot' : 'Hoa hồng / Lot',
-          value: fmtUsd(usdPerLot, summary.currency),
-          tone: ChatTone.PRI
-        },
+        { label: isEn ? 'Commission' : 'Hoa hồng', value: commission, tone: ChatTone.PRI },
         {
           label: isEn ? '30D Run-Rate' : 'Dự phóng 30 ngày',
-          value: fmtUsd(summary.projected30dUsd, summary.currency),
+          value: projected,
           tone: ChatTone.INFO
         }
       ]
@@ -246,13 +266,14 @@ const REPLY_BUILDERS: Record<ChatIntent, ReplyBuilder> = {
   [ChatIntent.BRANCH_DRILLDOWN]: (briefing, message, isEn) => {
     const matched = findMatchedBranch(message, briefing.branches);
     if (!matched) return REPLY_BUILDERS[ChatIntent.SUMMARY](briefing, message, isEn);
+    const text = downlineText(briefing.tier, isEn);
     return {
       content: isEn
-        ? `Branch ${matched.name} (${matched.code}) generated ${fmtUsd(matched.commissionUsd, briefing.summary.currency)} from ${matched.volumeLots.toFixed(2)} lots (${matched.sharePercent}% share)${matched.r1Rate !== null ? ` at ${matched.r1Rate}% R1 deal` : ''}.`
-        : `Tuyến ${matched.name} (${matched.code}) mang về ${fmtUsd(matched.commissionUsd, briefing.summary.currency)} từ ${matched.volumeLots.toFixed(2)} lot (chiếm ${matched.sharePercent}% tỷ trọng)${matched.r1Rate !== null ? ` với mức deal R1 ${matched.r1Rate}%` : ''}.`,
+        ? `${text.title(matched.name)} (${matched.code}) received ${fmtUsd(matched.commissionUsd, briefing.summary.currency)} commission${text.sharedBy}, from ${matched.volumeLots.toFixed(2)} lots (${matched.sharePercent}% share)${matched.r1Rate !== null ? ` at ${matched.r1Rate}% R1 deal` : ''}.`
+        : `${text.title(matched.name)} (${matched.code}) nhận ${fmtUsd(matched.commissionUsd, briefing.summary.currency)} hoa hồng${text.sharedBy}, từ ${matched.volumeLots.toFixed(2)} lot (chiếm ${matched.sharePercent}% tỷ trọng)${matched.r1Rate !== null ? ` với mức deal R1 ${matched.r1Rate}%` : ''}.`,
       highlights: [
         {
-          label: matched.name,
+          label: text.commission,
           value: fmtUsd(matched.commissionUsd, briefing.summary.currency),
           tone: HEALTH_TONE_MAP[matched.health]
         },

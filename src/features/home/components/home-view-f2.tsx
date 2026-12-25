@@ -11,6 +11,7 @@ import type { ViewPersona } from '@/lib/view-persona';
 import { ReferralStatus } from '@/lib/auth/types';
 import { useHomeViewer } from '../hooks';
 import { useHomeOverviewF2 } from '../queries';
+import { MISSING_VALUE } from '../constants';
 import { TradingAccountStatus } from '../enums';
 import { AgentCard } from './agent-card';
 import { CommissionCard } from './commission-card';
@@ -37,9 +38,9 @@ export function HomeViewF2({ persona: _persona = 'f2' }: HomeViewF2Props) {
 
   const { greeting, stats, rebate } = data;
   const hasSplitTotals = rebate.received !== undefined && rebate.clawedBack !== undefined;
-  const activeAccounts = data.accounts.filter(
-    (a) => a.status === TradingAccountStatus.ACTIVE
-  ).length;
+  const { accounts } = data;
+  const activeAccounts =
+    accounts?.filter((a) => a.status === TradingAccountStatus.ACTIVE).length ?? 0;
 
   return (
     <PageContainer
@@ -53,8 +54,6 @@ export function HomeViewF2({ persona: _persona = 'f2' }: HomeViewF2Props) {
         {data.negativeBalance && <NegativeBalanceAlert data={data.negativeBalance} />}
         <CommissionCard
           data={rebate}
-          month={greeting.month}
-          previousMonth={greeting.previousMonth}
           title={t('f2.rebate.title')}
           chartKind='rebate'
           chartCurve='linear'
@@ -79,11 +78,7 @@ export function HomeViewF2({ persona: _persona = 'f2' }: HomeViewF2Props) {
           value={formatAmount(stats.volumeLots)}
           unit={t('stats.lot')}
           change={stats.volumeChangePct === null ? undefined : formatPercent(stats.volumeChangePct)}
-          comparison={
-            stats.volumeChangePct === null
-              ? undefined
-              : t('vsMonth', { month: greeting.previousMonth })
-          }
+          comparison={stats.volumeChangePct === null ? t('last30Days') : t('vsPrevious30Days')}
           series={stats.volumeSeries}
         />
         <StatCard
@@ -96,12 +91,16 @@ export function HomeViewF2({ persona: _persona = 'f2' }: HomeViewF2Props) {
         <StatCard
           label={t('f2.stats.accounts')}
           icon={<Icons.zWallet size={16} />}
-          value={formatAmount(data.accounts.length, 0)}
-          unit={t('f2.stats.accountsUnit', { count: data.accounts.length })}
-          comparison={t('f2.stats.accountsBreakdown', {
-            active: activeAccounts,
-            archived: data.accounts.length - activeAccounts
-          })}
+          value={accounts ? formatAmount(accounts.length, 0) : MISSING_VALUE}
+          unit={accounts ? t('f2.stats.accountsUnit', { count: accounts.length }) : ''}
+          comparison={
+            accounts
+              ? t('f2.stats.accountsBreakdown', {
+                  active: activeAccounts,
+                  archived: accounts.length - activeAccounts
+                })
+              : undefined
+          }
         />
         <RecentTradesTable trades={data.trades} className='min-[1181px]:row-span-2' />
         <AgentCard
@@ -109,7 +108,7 @@ export function HomeViewF2({ persona: _persona = 'f2' }: HomeViewF2Props) {
           since={data.agent?.since ?? viewer.linkedSince}
           linked={viewer.referralStatus === ReferralStatus.LINKED}
         />
-        <TradingAccountsCard accounts={data.accounts} />
+        <TradingAccountsCard accounts={accounts} />
       </ZGrid>
     </PageContainer>
   );

@@ -26,14 +26,15 @@
     "commission": {
       "title": "Commission",
       "todayLine": "Today <b>{today}</b> · avg <n>{avg}</n>/day",
-      "legendCurrent": "{month, plural, =1 {January} =2 {February} =3 {March} =4 {April} =5 {May} =6 {June} =7 {July} =8 {August} =9 {September} =10 {October} =11 {November} =12 {December} other {Month #}}",
-      "legendPrevious": "Same period, {month, plural, =1 {Jan} =2 {Feb} =3 {Mar} =4 {Apr} =5 {May} =6 {Jun} =7 {Jul} =8 {Aug} =9 {Sep} =10 {Oct} =11 {Nov} =12 {Dec} other {month #}}",
+      "legendPrevious": "Same days last month",
       "chartAria": "Daily commission from {from} to today, peaking at {peak} {currency} on {peakDate}",
       "tooltipDate": "{weekday}, {date}",
       "tooltipDelta": "{delta} vs. {date}",
       "today": "Today",
       "chartHint": "Daily commission chart. Hover or use arrow keys to inspect each day",
-      "empty": "No commission data for this period yet"
+      "empty": "No commission data for this period yet",
+      "period": "Last {count} days",
+      "vsPreviousMonth": "vs same days last month"
     },
     "wallet": {
       "title": "Wallet",
@@ -68,7 +69,7 @@
       "unlinkedTitle": "{count} unlinked traders",
       "unlinkedDesc": "Default rate: {pct}",
       "clawbackTitle": "Exchange clawback {amount} {currency}",
-      "clawbackDesc": "#{ticket} · {reason}",
+      "clawbackDesc": "#{ticket}",
       "withdrawalTitle": "Withdrawal of {amount} {asset} in progress",
       "withdrawalDesc": "{done}/{total} block confirmations",
       "view": "View",
@@ -77,7 +78,7 @@
       "idleTitle": "{count, plural, one {# trader has} other {# traders have}} no trades yet",
       "idleDesc": "No trades yet",
       "inviteTitle": "Code: {code}",
-      "inviteDesc": "+{count} linked this month"
+      "inviteDesc": "Share this code to invite traders to your branch"
     },
     "reasons": {
       "scalping": "scalping"
@@ -118,7 +119,7 @@
         "branch": "Branch",
         "traders": "Traders",
         "tradersActive": "· {count} active",
-        "linkedThisMonth": "linked this month"
+        "linkedThisMonth": "{count, plural, =0 {no new links this month} other {linked this month}}"
       },
       "split": {
         "title": "Branch split",
@@ -193,7 +194,9 @@
         "status": {
           "received": "Received",
           "clawback": "Clawed back",
-          "partialClawback": "Partly clawed back"
+          "partialClawback": "Partly clawed back",
+          "pending": "Pending",
+          "failed": "Not settled"
         },
         "empty": "No trades yet."
       }
@@ -233,6 +236,8 @@
     "loadError": {
       "title": "Overview",
       "description": "We couldn’t load your overview figures. Please try again."
-    }
+    },
+    "vsPrevious30Days": "vs previous 30 days",
+    "last30Days": "Last 30 days"
   }
 }

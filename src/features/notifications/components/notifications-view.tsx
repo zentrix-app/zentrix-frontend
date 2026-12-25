@@ -19,7 +19,7 @@ import { PersonaTier } from '@/lib/view-persona';
 import { getAvailableFilters, matchesFilter, NotificationFilter } from '../filters';
 import { formatDayLabel, getDayKeys, groupByDay, sortNewestFirst } from '../groups';
 import { useNotificationStore } from '../store';
-import { useNotificationsQuery } from '../queries';
+import { useMarkAllAsReadMutation, useNotificationsQuery } from '../queries';
 import { NotificationChannelsCard } from './notification-channels-card';
 import {
   NotificationGroups,
@@ -40,7 +40,7 @@ export function NotificationsView({ exchange, tier }: NotificationsViewProps) {
     return storeNotifications.length > 0 ? storeNotifications : (query.data?.notifications ?? []);
   }, [storeNotifications, query.data?.notifications]);
   const markAsRead = useNotificationStore((s) => s.markAsRead);
-  const markAllAsRead = useNotificationStore((s) => s.markAllAsRead);
+  const markAll = useMarkAllAsReadMutation();
   const [filter, setFilter] = React.useState<NotificationFilter>(NotificationFilter.ALL);
 
   const unread = notifications.filter((n) => n.status === 'unread').length;
@@ -60,9 +60,9 @@ export function NotificationsView({ exchange, tier }: NotificationsViewProps) {
           : formatDayLabel(group.items[0].createdAt)
   }));
 
-  const onMarkAll = (): void => {
-    markAllAsRead();
-    toast.success(t('markedAll'));
+  const onMarkAll = async (): Promise<void> => {
+    if (await markAll.mutateAsync()) toast.success(t('markedAll'));
+    else toast.error(t('markAllFailed'));
   };
 
   return (
@@ -70,7 +70,7 @@ export function NotificationsView({ exchange, tier }: NotificationsViewProps) {
       pageEyebrow={t('eyebrow', { exchange, count: unread })}
       pageTitle={t('title')}
       pageHeaderAction={
-        <ZButton onClick={onMarkAll} disabled={unread === 0}>
+        <ZButton onClick={() => void onMarkAll()} disabled={unread === 0 || markAll.isPending}>
           <Icons.zCheck size={16} /> {t('markAll')}
         </ZButton>
       }

@@ -2,9 +2,12 @@ import { UNKNOWN_VALUE, WALLET_DISPLAY_LOCALE } from './constants';
 import { formatWithdrawalCode } from './format';
 import { PayoutStatus, type PayoutDetailDto } from '@/features/payout/types';
 import {
+  LimitsState,
   PayoutWalletStatus,
+  WalletAccountStatus,
   WithdrawLock,
   WithdrawalDtoStatus,
+  WithdrawalSource,
   WithdrawalStatus,
   WithdrawalStepKey,
   WithdrawalStepState,
@@ -13,6 +16,7 @@ import {
   type RunningWithdrawal,
   type WalletBalanceDto,
   type WalletBalances,
+  type WithdrawConfig,
   type WithdrawalRecord,
   type WithdrawalRecordDto,
   type WithdrawalStep
@@ -30,6 +34,7 @@ const PAYOUT_TO_WITHDRAWAL_STATUS = new Map<PayoutStatus, WithdrawalDtoStatus>([
 
 const RUNNING_STATUSES: ReadonlySet<WithdrawalDtoStatus | undefined> = new Set([
   WithdrawalDtoStatus.REQUESTED,
+  WithdrawalDtoStatus.PENDING_APPROVAL,
   WithdrawalDtoStatus.PENDING,
   WithdrawalDtoStatus.BROADCAST,
   WithdrawalDtoStatus.NEEDS_REVIEW
@@ -41,6 +46,7 @@ const HISTORY_STATUS_MAP: Record<
   (w: WithdrawalRecordDto) => WithdrawalStatus
 > = {
   [WithdrawalDtoStatus.REQUESTED]: confirming,
+  [WithdrawalDtoStatus.PENDING_APPROVAL]: () => WithdrawalStatus.PENDING_APPROVAL,
   [WithdrawalDtoStatus.PENDING]: confirming,
   [WithdrawalDtoStatus.BROADCAST]: confirming,
   [WithdrawalDtoStatus.NEEDS_REVIEW]: () => WithdrawalStatus.UNDER_REVIEW,
@@ -50,11 +56,22 @@ const HISTORY_STATUS_MAP: Record<
     w.txHash ? WithdrawalStatus.FAILED_REFUNDED : WithdrawalStatus.FAILED_BEFORE_SEND
 };
 
+interface LimitsQueryState {
+  data?: WithdrawConfig;
+  isError: boolean;
+}
+
 function formatDateTime(iso: string, options: Intl.DateTimeFormatOptions): string {
   const date = new Date(iso);
   return Number.isNaN(date.getTime())
     ? UNKNOWN_VALUE
     : new Intl.DateTimeFormat(WALLET_DISPLAY_LOCALE, options).format(date);
+}
+
+// A failed refresh keeps the limits already loaded
+export function toLimitsState({ data, isError }: LimitsQueryState): LimitsState {
+  if (data) return LimitsState.READY;
+  return isError ? LimitsState.FAILED : LimitsState.LOADING;
 }
 
 export function toWalletBalances(dto: WalletBalanceDto | undefined): WalletBalances {
@@ -91,7 +108,8 @@ export function toWithdrawalRecord(w: WithdrawalRecordDto, index: number): Withd
     received: w.netAmount,
     status: mapWithdrawalStatus(w),
     txHash: w.txHash ?? null,
-    ...(refundReason ? { refundReason } : {})
+    ...(refundReason ? { refundReason } : {}),
+    ...(w.source === WithdrawalSource.AUTO ? { isAuto: true } : {})
   };
 }
 
@@ -99,10 +117,22 @@ export function toWithdrawalHistory(dtos: WithdrawalRecordDto[] | undefined): Wi
   return (dtos ?? []).map(toWithdrawalRecord);
 }
 
-export function findRunningWithdrawal(
+export function findRunningWithdrawals(
+  dtos: WithdrawalRecordDto[] | undefined
+): WithdrawalRecordDto[] {
+  return (dtos ?? []).filter((w) => RUNNING_STATUSES.has(w.status));
+}
+
+// payout-svc has no record until an admin approves, so asking it would only return 404
+function hasPayoutRecord(w: WithdrawalRecordDto): boolean {
+  return Boolean(w.id) && w.status !== WithdrawalDtoStatus.PENDING_APPROVAL;
+}
+
+// The withdrawal to poll, even when a newer one is still awaiting approval
+export function findPayoutToPoll(
   dtos: WithdrawalRecordDto[] | undefined
 ): WithdrawalRecordDto | undefined {
-  return (dtos ?? []).find((w) => RUNNING_STATUSES.has(w.status));
+  return findRunningWithdrawals(dtos).find(hasPayoutRecord);
 }
 
 /** Merges live payout-svc status/txHash into the matching withdrawal record. */
@@ -148,22 +178,20 @@ function buildSteps(w: WithdrawalRecordDto): WithdrawalStep[] {
 }
 
 // No confirmation count: the backend exposes no live block progress
-export function toRunningWithdrawal(
-  dtos: WithdrawalRecordDto[] | undefined
-): RunningWithdrawal | null {
-  const w = findRunningWithdrawal(dtos);
-  if (!w) return null;
-  return {
+export function toRunningWithdrawals(dtos: WithdrawalRecordDto[] | undefined): RunningWithdrawal[] {
+  return findRunningWithdrawals(dtos).map((w) => ({
     code: w.id ? formatWithdrawalCode(w.id) : UNKNOWN_VALUE,
     amount: w.amount,
     received: w.netAmount,
     underReview: w.status === WithdrawalDtoStatus.NEEDS_REVIEW,
+    awaitingApproval: w.status === WithdrawalDtoStatus.PENDING_APPROVAL,
     steps: buildSteps(w)
-  };
+  }));
 }
 
 export interface WithdrawLockInput {
   loadFailed: boolean;
+  walletStatus?: WalletAccountStatus;
   available: number;
   payoutWallet: PayoutWallet | null;
   wallets: PayoutWalletDto[] | undefined;
@@ -172,12 +200,14 @@ export interface WithdrawLockInput {
 
 export function computeWithdrawLock({
   loadFailed,
+  walletStatus,
   available,
   payoutWallet,
   wallets,
   agentLinked
 }: WithdrawLockInput): WithdrawLock | null {
   if (loadFailed) return WithdrawLock.LOAD_FAILED;
+  if (walletStatus === WalletAccountStatus.FROZEN) return WithdrawLock.FROZEN;
   if (available < 0) return WithdrawLock.NEGATIVE;
   if (payoutWallet?.verified) return null;
   if (wallets?.some((w) => w.status === PayoutWalletStatus.PENDING_OTP)) {

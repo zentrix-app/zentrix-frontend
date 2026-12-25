@@ -49,7 +49,8 @@ export interface TradeClawback {
   ratePercent: number;
   // Only the part inside the viewer's scope
   amount: number;
-  reason: ClawbackReason;
+  // Null when the backend names no known reason; none is assumed
+  reason: ClawbackReason | null;
   reference: string;
   at: string;
 }
@@ -60,7 +61,8 @@ interface TradeBase {
   volume: number;
   mt5Account: string;
   broker: string;
-  brokerUrl: string;
+  // Null when the backend stores no website for the broker
+  brokerUrl: string | null;
   currency: string;
   status: TradeStatus;
   closedAt: string;
@@ -116,7 +118,7 @@ export type TradeFetchResult =
   | { status: TradeFetchStatus.OK; trade: TradeView }
   | { status: TradeFetchStatus.NOT_FOUND }
   | { status: TradeFetchStatus.UNAUTHORIZED }
-  | { status: TradeFetchStatus.ERROR; message: string };
+  | { status: TradeFetchStatus.ERROR; message: string; statusCode?: number };
 
 export enum TradeTypeFilterEnum {
   ALL = 'ALL',
@@ -177,4 +179,4 @@ export interface TradeListQueryFilters {
 export type TradesListFetchResult =
   | { status: TradeFetchStatus.OK; trades: TradeListItem[]; pagination?: PaginationMeta }
   | { status: TradeFetchStatus.UNAUTHORIZED }
-  | { status: TradeFetchStatus.ERROR; message: string };
+  | { status: TradeFetchStatus.ERROR; message: string; statusCode?: number };

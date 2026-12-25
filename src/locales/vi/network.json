@@ -16,7 +16,7 @@
       "f1Agents": "Đại lý F1",
       "f2Traders": "Trader F2",
       "unlinked": "Chưa liên kết",
-      "monthLots": "Lot tháng này"
+      "totalLots": "Tổng lot thành viên"
     },
     "tree": {
       "ariaLabel": "Cây đại lý",
@@ -49,7 +49,6 @@
       "groupMeta": "Chưa nhập mã F1 · bạn giữ 100%",
       "more": "Xem thêm {count} trader",
       "moreMeta": "{shown}/{total}",
-      "remind": "Gửi nhắc cả {count} trader",
       "emptyTitle": "Không tìm thấy ai",
       "emptyDescription": "Không có đại lý hay trader nào khớp “{query}”."
     },
@@ -73,13 +72,12 @@
     "unlinked": {
       "title": "{count} trader chưa liên kết",
       "description": "Họ đăng nhập bằng tài khoản {exchange} của bạn nhưng chưa nhập mã F1 nào. Bạn đang giữ 100%.",
-      "remind": "Gửi nhắc",
-      "reminded": "Đã gửi nhắc tới {count} trader"
+      "remind": "Gửi nhắc"
     },
     "detail": {
       "ariaLabel": "Chi tiết {name}",
       "meta": "F1 · mã <mono>{code}</mono> · vào cây {date}",
-      "monthLots": "Lot tháng này",
+      "totalLots": "Tổng lot",
       "branchPaid": "Sàn trả nhánh",
       "agentReceives": "{name} nhận",
       "youKeep": "Bạn giữ",
@@ -90,11 +88,10 @@
       "emptyTitle": "Chưa chọn đại lý",
       "emptyDescription": "Chọn một đại lý F1 trong cây để xem số liệu và giao kèo R1.",
       "unlinkedPill": "Chưa liên kết",
-      "monthLots": "Lot tháng này",
+      "totalLots": "Tổng lot",
       "youKeep": "Bạn giữ 100%",
       "unlinkedDescription": "{name} chưa nhập mã F1 nào, nên bạn giữ toàn bộ hoa hồng sàn trả. Nhắc trader nhập mã để chia cho đại lý.",
       "remind": "Gửi nhắc",
-      "reminded": "Đã gửi nhắc tới {name}",
       "viewTrades": "Xem giao dịch"
     },
     "r1": {
@@ -103,13 +100,13 @@
       "none": "chưa có giao kèo",
       "previewTitle": "Mỗi {base} USD sàn trả cho nhánh {name}",
       "youKeep": "Bạn giữ",
-      "agentReceives": "{name} nhận",
-      "note": "Chỉ áp dụng cho lệnh đóng sau lúc lưu. {name} nhận thông báo ngay.",
+      "note": "Chỉ áp dụng cho lệnh đóng sau lúc lưu.",
       "cancel": "Huỷ",
       "save": "Lưu giao kèo {rate}",
       "saveNoRate": "Lưu giao kèo",
       "saved": "Đã lưu giao kèo R1 {rate} cho {name}",
-      "saveFailed": "Chưa lưu được giao kèo R1. Mức cũ vẫn đang áp dụng."
+      "saveFailed": "Chưa lưu được giao kèo R1. Mức cũ vẫn đang áp dụng.",
+      "branchReceives": "Nhánh {name} nhận"
     },
     "history": {
       "title": "Lịch sử R1",
@@ -136,7 +133,7 @@
         "traders": "Trader",
         "linkedThisMonth": "+{count} tháng này",
         "activeTraders": "Có lệnh",
-        "monthLots": "Lot tháng này",
+        "totalLots": "Tổng lot",
         "branchReceived": "Nhánh nhận",
         "youKeep": "Bạn giữ"
       },
@@ -177,7 +174,7 @@
         "close": "Bỏ chọn",
         "new": "Mới",
         "account": "Tài khoản <mono>{account}</mono>",
-        "lots": "Lot tháng này",
+        "lots": "Tổng lot",
         "branchReceived": "Nhánh nhận",
         "traderReceived": "Trader nhận",
         "youKeep": "Bạn giữ",

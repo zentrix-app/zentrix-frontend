@@ -191,7 +191,21 @@ bun run verify
 | `bun run screenshots:capture` | Capture UI screenshots |
 | `bun run preview` | Build & preview OpenNext bundle locally |
 | `bun run deploy:staging` / `deploy:production` | Build & deploy OpenNext bundle to Cloudflare |
+| `bun run deploy --env <name>` / `upload --env <name>` | Same for one environment; refused without `--env` |
 | `bun run cf-typegen` | Generate Cloudflare Worker binding types |
+
+---
+
+## Public Origin (`APP_ORIGIN`)
+
+State-changing `/api` requests are accepted only from the app's own origin. In production builds they all fail with
+`503 APP_ORIGIN_NOT_CONFIGURED` until the origin is set, and with `403` when it differs from the address in the browser.
+
+- **Cloudflare:** set per environment in `wrangler.jsonc` (`env.<name>.vars.APP_ORIGIN`). The top-level block has none on purpose.
+- **Docker:** a runtime variable, not a build argument: `docker run -e APP_ORIGIN=https://app.example.com -e BACKEND_API_URL=... <image>`.
+  Use scheme, host and port exactly as in the browser, without a trailing path.
+- **`bun run start` / `preview`:** production mode too, so set it to the local address, for example
+  `APP_ORIGIN=http://localhost:3000 bun run start`, or put it in `.dev.vars` for `preview`.
 
 ---
 

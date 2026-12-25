@@ -4,7 +4,7 @@ import { isFeedbackEnabled } from '@/features/feedback/server/is-feedback-enable
 import { AUTH_COOKIES } from '@/lib/auth/constants';
 import { decodeTokenClaims, isTokenExpired, subjectFromClaims } from '@/lib/auth/jwt';
 import { errorResponse, successResponse } from '@/lib/gateway/response';
-import { fetchUserProfile } from '../auth/_lib/backend';
+import { fetchUserProfile, ProfileRefusedError } from '../auth/_lib/backend';
 import { createIssue, readGithubConfig } from './_lib/github';
 import { buildIssueContent } from './_lib/issue-content';
 import { isRateLimited } from './_lib/rate-limit';
@@ -25,8 +25,13 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   if (!github) return errorResponse('Feedback is not configured', 503, 'NOT_CONFIGURED');
 
   // Claims are only decoded here; the backend is what verifies the token signature
-  if (!(await fetchUserProfile(token))) {
-    return errorResponse('Could not verify the session', 403, 'SESSION_UNVERIFIED');
+  try {
+    if (!(await fetchUserProfile(token))) {
+      return errorResponse('Could not verify the session', 503, 'SESSION_UNVERIFIED');
+    }
+  } catch (error: unknown) {
+    if (!(error instanceof ProfileRefusedError)) throw error;
+    return errorResponse('Session refused', error.status, 'SESSION_REFUSED');
   }
 
   if (await isRateLimited(subjectFromClaims(claims))) {

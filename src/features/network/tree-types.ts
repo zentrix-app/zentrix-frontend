@@ -104,8 +104,7 @@ export type TreeRow =
       // Stem down to the first visible child
       stem: LineSpec | null;
     })
-  | (RowBase & { type: 'more'; shown: number; total: number; next: number })
-  | (RowBase & { type: 'remind'; count: number });
+  | (RowBase & { type: 'more'; shown: number; total: number; next: number });
 
 export interface FlattenOptions {
   expanded: Set<string>;
@@ -113,5 +112,4 @@ export interface FlattenOptions {
   pageFirst: number;
   // While searching every match is shown, without paging
   paging: boolean;
-  canRemind: boolean;
 }

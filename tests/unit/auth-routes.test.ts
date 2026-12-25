@@ -55,7 +55,7 @@ function tokenResponse(access: string, refresh: string, status = 200) {
 function loginRequest(email: string, password: string) {
   return new NextRequest('http://localhost:3000/api/auth/login', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { origin: 'http://localhost:3000', 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password })
   });
 }
@@ -263,7 +263,7 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
 
       const req = new NextRequest('http://localhost:3000/api/auth/sso/callback', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { origin: 'http://localhost:3000', 'Content-Type': 'application/json' },
         body: JSON.stringify({
           tenant_code: 'binance',
           code: 'auth_code_123',
@@ -311,7 +311,7 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
       const fetchMock = setFetch(async () => new Response('{}'));
       const req = new NextRequest('http://localhost:3000/api/auth/register', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { origin: 'http://localhost:3000', 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: 'new@zentrix.io', password: 'pw' })
       });
       const res = await POST(req, { params: Promise.resolve({ path: ['register'] }) });
@@ -333,7 +333,10 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
 
       const req = new NextRequest('http://localhost:3000/api/auth/logout', {
         method: 'POST',
-        headers: { cookie: `${REFRESH_COOKIE}=r; ${ACCESS_COOKIE}=a` }
+        headers: {
+          origin: 'http://localhost:3000',
+          cookie: `${REFRESH_COOKIE}=r; ${ACCESS_COOKIE}=a`
+        }
       });
       const res = await POST(req, { params: Promise.resolve({ path: ['logout'] }) });
       const body = await res.json();
@@ -347,7 +350,10 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
     });
 
     it('POST refresh returns 401 when refresh token cookie is missing', async () => {
-      const req = new NextRequest('http://localhost:3000/api/auth/refresh', { method: 'POST' });
+      const req = new NextRequest('http://localhost:3000/api/auth/refresh', {
+        method: 'POST',
+        headers: { origin: 'http://localhost:3000' }
+      });
       const res = await POST(req, { params: Promise.resolve({ path: ['refresh'] }) });
       const body = await res.json();
 
@@ -366,7 +372,7 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
 
       const req = new NextRequest('http://localhost:3000/api/auth/refresh', {
         method: 'POST',
-        headers: { cookie: `${REFRESH_COOKIE}=old_refresh_token` }
+        headers: { origin: 'http://localhost:3000', cookie: `${REFRESH_COOKIE}=old_refresh_token` }
       });
       const res = await POST(req, { params: Promise.resolve({ path: ['refresh'] }) });
 
@@ -377,7 +383,7 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
       expect(res.cookies.get(REFRESH_COOKIE)?.value).toBe(userRefresh);
     });
 
-    it('POST refresh clears cookies and returns 401 when upstream refresh fails', async () => {
+    it('POST refresh returns 401 without clearing cookies when upstream refuses the token', async () => {
       setFetch(
         async () =>
           new Response(JSON.stringify({ status_code: 401, message: 'expired' }), {
@@ -388,21 +394,21 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
 
       const req = new NextRequest('http://localhost:3000/api/auth/refresh', {
         method: 'POST',
-        headers: { cookie: `${REFRESH_COOKIE}=expired_token` }
+        headers: { origin: 'http://localhost:3000', cookie: `${REFRESH_COOKIE}=expired_token` }
       });
       const res = await POST(req, { params: Promise.resolve({ path: ['refresh'] }) });
       const body = await res.json();
 
       expect(res.status).toBe(401);
       expect(body.error.code).toBe('SESSION_EXPIRED');
-      expect(res.cookies.get(ACCESS_COOKIE)?.maxAge).toBe(0);
-      expect(res.cookies.get(REFRESH_COOKIE)?.maxAge).toBe(0);
+      expect(res.cookies.get(ACCESS_COOKIE)).toBeUndefined();
+      expect(res.cookies.get(REFRESH_COOKIE)).toBeUndefined();
     });
 
     it('POST sso authorize rejects open redirect or untrusted redirect_uri', async () => {
       const evilReq = new NextRequest('http://localhost:3000/api/auth/sso/authorize', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { origin: 'http://localhost:3000', 'Content-Type': 'application/json' },
         body: JSON.stringify({
           redirect_uri: 'https://evil.com/phishing'
         })
@@ -423,7 +429,7 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
       );
       const validReq = new NextRequest('http://localhost:3000/api/auth/sso/authorize', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { origin: 'http://localhost:3000', 'Content-Type': 'application/json' },
         body: JSON.stringify({
           redirect_uri: '/auth/sso/callback'
         })
@@ -434,7 +440,8 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
 
     it('POST unknown endpoint returns 404', async () => {
       const req = new NextRequest('http://localhost:3000/api/auth/invalid-action', {
-        method: 'POST'
+        method: 'POST',
+        headers: { origin: 'http://localhost:3000' }
       });
       const res = await POST(req, { params: Promise.resolve({ path: ['invalid-action'] }) });
       const body = await res.json();

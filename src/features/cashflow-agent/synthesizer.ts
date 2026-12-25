@@ -14,6 +14,7 @@ import {
   CLAWBACK_CRITICAL_PERCENT,
   CLAWBACK_WARN_PERCENT,
   CONCENTRATION_WARN_PERCENT,
+  DAYS_IN_MONTH,
   DEFAULT_CURRENCY,
   DOWNLINE_PROMPT_PRESETS,
   HEALTHY_SCORE_BASELINE,
@@ -30,7 +31,8 @@ import {
   SCORE_PENALTY_IDLE,
   SCORE_PENALTY_NEGATIVE_BALANCE,
   SCORE_PENALTY_PENDING_LOCK,
-  TOP_BRANCHES_LIMIT
+  TOP_BRANCHES_LIMIT,
+  BRANCH_CLAWBACK_CRITICAL_RATIO
 } from './constants';
 import {
   CashflowDataSource,
@@ -45,7 +47,7 @@ import {
   analyzeChurnSignals,
   analyzeClawbacks,
   analyzeSymbolMix,
-  computeVelocityMetrics
+  computeMomentum
 } from './intelligence';
 import type {
   ActionPlaybookItem,
@@ -70,6 +72,7 @@ export interface LiveCashflowSnapshot {
 
 const PENDING_WITHDRAWAL_STATUSES: ReadonlySet<WithdrawalDtoStatus> = new Set([
   WithdrawalDtoStatus.REQUESTED,
+  WithdrawalDtoStatus.PENDING_APPROVAL,
   WithdrawalDtoStatus.PENDING,
   WithdrawalDtoStatus.BROADCAST,
   WithdrawalDtoStatus.NEEDS_REVIEW
@@ -115,7 +118,7 @@ function buildBranches(params: {
   const targetRole = tier === PersonaTierEnum.F0 ? NetworkRole.F1 : NetworkRole.F2;
   const f2ByParent = new Map<string, TreeNodeDto[]>();
   const agentMetaMap = new Map((networkOverview?.agents ?? []).map((agent) => [agent.id, agent]));
-  const clawbackById = new Map(clawback.offenders.map((o) => [o.id, o.clawbackUsd]));
+  const offenderById = new Map(clawback.offenders.map((o) => [o.id, o]));
 
   for (const node of tree.downlines) {
     if (node.role === NetworkRole.F2 && node.parent_tenant_user_id) {
@@ -128,13 +131,13 @@ function buildBranches(params: {
   const directNodes = tree.downlines.filter((node) => node.role === targetRole);
   const rawNodes = directNodes.map((node, index) => {
     const children = f2ByParent.get(node.id) ?? [];
-    const childLots = children.reduce((sum, child) => sum + toNumber(child.total_lots), 0);
     const childCommission = children.reduce(
       (sum, child) => sum + toNumber(child.total_commission),
       0
     );
-    const volumeLots = toNumber(node.total_lots) || childLots;
-    const commissionUsd = toNumber(node.total_commission) || childCommission;
+    // total_lots of an F1 includes their traders; total_commission is the member's own
+    const volumeLots = toNumber(node.total_lots);
+    const commissionUsd = toNumber(node.total_commission) + childCommission;
     const agentMeta = agentMetaMap.get(node.id);
     const r1Rate = tier === PersonaTierEnum.F0 ? (agentMeta?.r1 ?? null) : null;
     const r2Rate = tier === PersonaTierEnum.F0 ? (agentMeta?.r2 ?? null) : (viewerR2Rate ?? null);
@@ -146,7 +149,7 @@ function buildBranches(params: {
       role: targetRole,
       volumeLots,
       commissionUsd,
-      clawbackUsd: clawbackById.get(node.id) ?? 0,
+      clawbackUsd: offenderById.get(node.id)?.clawbackUsd ?? 0,
       r1Rate,
       r2Rate,
       subMemberCount: children.length
@@ -177,7 +180,9 @@ function buildBranches(params: {
         sharePercent
       });
       const health =
-        item.clawbackUsd > 0 && item.clawbackUsd >= item.commissionUsd * 0.2
+        item.clawbackUsd > 0 &&
+        item.clawbackUsd >=
+          (offenderById.get(item.id)?.grossUsd ?? 0) * BRANCH_CLAWBACK_CRITICAL_RATIO
           ? CashflowHealthStatus.CRITICAL
           : item.volumeLots <= 0 && item.commissionUsd <= 0
             ? CashflowHealthStatus.WATCH
@@ -207,6 +212,8 @@ function buildPlaybook(params: {
   currency: string;
 }): { playbook: ActionPlaybookItem[]; score: number } {
   const playbook: ActionPlaybookItem[] = [];
+  // An F0's direct downline is a whole branch, an F1's is one trader
+  const unit = params.tier === PersonaTierEnum.F0 ? 'branch' : 'trader';
   let score = HEALTHY_SCORE_BASELINE;
 
   if (params.availableBalance < 0) {
@@ -263,6 +270,7 @@ function buildPlaybook(params: {
       titleKey: 'insights.churnTitle',
       summaryKey: 'insights.churnSummary',
       params: {
+        unit,
         name: coolingSignal.name,
         drop: coolingSignal.dropPercent ?? 0,
         atRisk: coolingSignal.atRiskUsd.toFixed(2),
@@ -324,7 +332,7 @@ function buildPlaybook(params: {
         category: InsightCategory.CONCENTRATION,
         titleKey: 'insights.concentrationTitle',
         summaryKey: 'insights.concentrationSummary',
-        params: { name: topBranch.name, share: topBranch.sharePercent },
+        params: { unit, name: topBranch.name, share: topBranch.sharePercent },
         branchId: topBranch.id,
         branchName: topBranch.name,
         metricValue: `${topBranch.sharePercent}%`,
@@ -339,6 +347,7 @@ function buildPlaybook(params: {
         titleKey: 'insights.topBranchTitle',
         summaryKey: 'insights.topBranchSummary',
         params: {
+          unit,
           name: topBranch.name,
           amount: topBranch.commissionUsd.toFixed(2),
           lots: topBranch.volumeLots.toFixed(2),
@@ -437,26 +446,13 @@ export function synthesizeCashflowBriefing(snapshot: LiveCashflowSnapshot): Cash
     clawback
   });
 
-  const branchesCommission = branches.reduce((sum, b) => sum + b.commissionUsd, 0);
-  const branchesLots = branches.reduce((sum, b) => sum + b.volumeLots, 0);
-
-  const overviewCommission = toNumber(overview?.commission?.total ?? overview?.actualProfit);
-  const overviewVolume = toNumber(overview?.metrics?.totalVolume ?? overview?.totalVolume);
-  const tradesNet = Number((clawback.grossUsd - clawback.totalLossUsd).toFixed(2));
-  const totalCommission =
-    overviewCommission > 0
-      ? overviewCommission
-      : branchesCommission > 0
-        ? branchesCommission
-        : Math.max(0, tradesNet);
-  const grossCommission =
-    clawback.grossUsd > 0 ? clawback.grossUsd : totalCommission + clawback.totalLossUsd;
-  const totalVolumeLots =
-    overviewVolume > 0
-      ? overviewVolume
-      : branchesLots > 0
-        ? branchesLots
-        : symbolMix.reduce((sum, s) => sum + s.lots, 0);
+  const commission = overview?.commission;
+  const totalCommission = toNumber(commission?.total);
+  const commissionDays = commission?.points?.length ?? 0;
+  const dailyRunRateUsd = toNumber(commission?.avgPerDay);
+  const projected30dUsd = Number((dailyRunRateUsd * DAYS_IN_MONTH).toFixed(2));
+  const grossCommission = clawback.grossUsd;
+  const totalVolumeLots = toNumber(overview?.metrics?.totalVolume ?? overview?.totalVolume);
 
   const availableBalance = balance?.availableBalance ?? toNumber(overview?.availableBalance);
   const activeWithdrawalPending = withdrawals
@@ -471,7 +467,7 @@ export function synthesizeCashflowBriefing(snapshot: LiveCashflowSnapshot): Cash
   const unlinkedCount = tree?.unlinked?.length ?? 0;
 
   const churnSignals = analyzeChurnSignals({ trades, tree, branches, tier, nowIso });
-  const velocity = computeVelocityMetrics({ trades, period, totalCommission, nowIso });
+  const momentumPct = computeMomentum(trades, nowIso);
 
   const { playbook, score } = buildPlaybook({
     tier,
@@ -502,11 +498,12 @@ export function synthesizeCashflowBriefing(snapshot: LiveCashflowSnapshot): Cash
       active: activeBranchesCount,
       commission: totalCommission.toFixed(2),
       net: netCashflow.toFixed(2),
-      projected: velocity.projected30dUsd.toFixed(2),
+      projected: projected30dUsd.toFixed(2),
       currency
     },
     summary: {
       totalCommission,
+      commissionDays,
       grossCommission,
       clawbackLoss: clawback.totalLossUsd,
       clawbackRatePercent: clawback.ratePercent,
@@ -515,9 +512,9 @@ export function synthesizeCashflowBriefing(snapshot: LiveCashflowSnapshot): Cash
       pendingPayout,
       withdrawnTotal,
       netCashflow,
-      dailyRunRateUsd: velocity.dailyRunRateUsd,
-      projected30dUsd: velocity.projected30dUsd,
-      momentumPct: velocity.momentumPct,
+      dailyRunRateUsd,
+      projected30dUsd,
+      momentumPct,
       activeBranchesCount,
       unlinkedCount,
       currency

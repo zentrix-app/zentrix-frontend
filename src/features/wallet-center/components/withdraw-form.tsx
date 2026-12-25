@@ -17,10 +17,12 @@ import {
 import { formatAmount } from '@/lib/format-number';
 
 import { UNKNOWN_VALUE, WITHDRAW_MESSAGES } from '../constants';
+import { formatLimit } from '../format';
 import { useWithdrawForm } from '../use-withdraw-form';
-import type { PayoutWallet, WithdrawConfig, WithdrawLock } from '../types';
+import { LimitsState, type PayoutWallet, type WithdrawConfig, type WithdrawLock } from '../types';
 import { WithdrawAmountField } from './withdraw-amount-field';
 import { WithdrawLockNote } from './withdraw-lock-note';
+import { WithdrawProcessingNote } from './withdraw-processing-note';
 import { WithdrawSummary } from './withdraw-summary';
 
 const ChangeWalletDialog = dynamic(
@@ -34,6 +36,8 @@ const ChangeWalletDialog = dynamic(
 interface WithdrawFormProps {
   available: number;
   config: WithdrawConfig;
+  limitsState?: LimitsState;
+  onRetryLimits?: () => void;
   payoutWallet: PayoutWallet | null;
   maskedEmail?: string;
   tenantId?: string;
@@ -48,6 +52,8 @@ interface WithdrawFormProps {
 export function WithdrawForm({
   available,
   config,
+  limitsState = LimitsState.READY,
+  onRetryLimits,
   payoutWallet,
   maskedEmail,
   tenantId,
@@ -78,13 +84,17 @@ export function WithdrawForm({
     return t('submit', { amount: formatAmount(state.amount) });
   }
 
+  const hasWarning = state.needsApproval || limitsState === LimitsState.FAILED;
+  const approvalNoteId = hasWarning ? 'withdraw-approval' : undefined;
+  const describedBy = locked ? 'withdraw-lock' : approvalNoteId;
+
   const limitHint =
     config.maxAmount !== undefined
       ? t('limitHint', {
-          min: formatAmount(config.minAmount, 0),
-          max: formatAmount(config.maxAmount, 0)
+          min: formatLimit(config.minAmount),
+          max: formatLimit(config.maxAmount)
         })
-      : t('minHint', { min: formatAmount(config.minAmount, 0) });
+      : t('minHint', { min: formatLimit(config.minAmount) });
 
   return (
     <ZCard span={span} aria-label={t('ariaLabel')}>
@@ -121,20 +131,22 @@ export function WithdrawForm({
             onOpenWalletDialog={openWalletDialog}
           />
         )}
+        <WithdrawProcessingNote
+          config={config}
+          limitsState={limitsState}
+          needsApproval={state.needsApproval}
+          onRetryLimits={onRetryLimits}
+        />
         <ZButton
           variant='primary'
           size='lg'
           className='w-full'
           disabled={locked || !state.canSubmit || state.isPending}
-          aria-describedby={locked ? 'withdraw-lock' : undefined}
+          aria-describedby={describedBy}
           onClick={() => state.form.handleSubmit()}
         >
           {submitLabel()}
         </ZButton>
-        <div className='text-z-muted flex items-start gap-2 text-[11px]'>
-          <Icons.zInfo size={14} className='shrink-0' />
-          <span>{t('note')}</span>
-        </div>
       </ZCardBody>
       {!onOpenWalletDialog && (
         <ChangeWalletDialog

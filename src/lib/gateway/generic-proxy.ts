@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ServiceConfig } from './constants';
+import { rejectForeignRequest } from './request-guard';
+import { buildTargetUrl } from './target-url';
 import { errorResponse } from './response';
 import {
-  buildTargetUrl,
   buildUpstreamHeaders,
-  hasUnsafePath,
   mapUpstreamResponse,
   methodHasBody,
   readRequestBody,
@@ -32,12 +32,13 @@ export function createProxyHandler(config: ServiceConfig): ProxyRouteHandler {
       return errorResponse(`Service ${config.name} is not configured`, 503, 'SERVICE_UNAVAILABLE');
     }
 
-    const params = context?.params ? await context.params : undefined;
-    if (hasUnsafePath(params?.path)) {
-      return errorResponse('Invalid path segment', 400, 'BAD_REQUEST');
-    }
+    const refused = rejectForeignRequest(req);
+    if (refused) return refused;
 
+    const params = context?.params ? await context.params : undefined;
     const targetUrl = buildTargetUrl(config, params?.path, req.nextUrl.searchParams.toString());
+    if (!targetUrl) return errorResponse('Invalid path segment', 400, 'BAD_REQUEST');
+
     const hasBody = methodHasBody(req.method);
     const body = hasBody ? await readRequestBody(req) : undefined;
 
@@ -46,6 +47,8 @@ export function createProxyHandler(config: ServiceConfig): ProxyRouteHandler {
         method: req.method,
         headers: buildUpstreamHeaders(req, config),
         body,
+        // A redirect would send the service API key wherever it points
+        redirect: 'manual',
         ...(hasBody && ({ duplex: 'half' } as RequestInit))
       });
       return await mapUpstreamResponse(upstream);

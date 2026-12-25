@@ -6,7 +6,8 @@ import { TradingAccountStatus } from '../enums';
 import type { TradingAccount } from '../types';
 
 interface TradingAccountsCardProps {
-  accounts: TradingAccount[];
+  // Null while no endpoint lists them
+  accounts: TradingAccount[] | null;
 }
 
 export function TradingAccountsCard({ accounts }: TradingAccountsCardProps) {
@@ -16,12 +17,14 @@ export function TradingAccountsCard({ accounts }: TradingAccountsCardProps) {
     <ZCard span={4} aria-label={t('title')}>
       <ZCardHeader
         title={t('title')}
-        action={<ZPill tone='neu'>{t('count', { count: accounts.length })}</ZPill>}
+        action={
+          accounts ? <ZPill tone='neu'>{t('count', { count: accounts.length })}</ZPill> : undefined
+        }
       />
       <ZCardBody className='pt-2'>
-        {accounts.length === 0 && <p className='text-z-muted m-0 text-[12px]'>{t('empty')}</p>}
+        {!accounts?.length && <p className='text-z-muted m-0 text-[12px]'>{t('empty')}</p>}
         <ul className='m-0 list-none p-0'>
-          {accounts.map((account) => {
+          {accounts?.map((account) => {
             const archived = account.status === TradingAccountStatus.ARCHIVED;
             return (
               <li

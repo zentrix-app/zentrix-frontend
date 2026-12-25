@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 
 import { Icons } from '@/components/icons';
 import { ZCard, ZCardBody, ZCardHeader, ZNote } from '@/components/zentrix/primitives';
-import { ROUTES } from '@/config/routes';
+import { tradeDetailHref } from '@/config/routes';
 import { formatAmount, formatPercent } from '@/lib/format-number';
 import type { CommissionSplit } from '../types';
 import { SplitBreakdown, type SplitPart } from './split-breakdown';
@@ -43,7 +43,7 @@ export function SplitCard({ data }: SplitCardProps) {
         action={
           data.sampleTicket ? (
             <Link
-              href={`${ROUTES.DASHBOARD.TRADES}/${data.sampleTicket}`}
+              href={tradeDetailHref(data.sampleTicket)}
               className='text-z-primary-text hover:text-z-fg inline-flex items-center gap-1 text-[12px] font-semibold'
             >
               {t('sampleTrade')} <Icons.zChevronRight size={14} />

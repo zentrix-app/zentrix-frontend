@@ -10,7 +10,7 @@ import {
   ZTh,
   type ZTone
 } from '@/components/zentrix/primitives';
-import { ROUTES } from '@/config/routes';
+import { tradeDetailHref } from '@/config/routes';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import type { RecentTrade, RecentTradeStatus } from '../types';
@@ -23,8 +23,14 @@ interface RecentTradesTableProps {
 const statusTone: Record<RecentTradeStatus, ZTone> = {
   received: 'up',
   clawback: 'down',
-  partialClawback: 'warn'
+  partialClawback: 'warn',
+  pending: 'warn',
+  failed: 'down'
 };
+
+// The amount is not known until the commission is posted, so 0 would be misleading
+const isUnsettled = (trade: RecentTrade): boolean =>
+  trade.rebate === 0 && (trade.status === 'pending' || trade.status === 'failed');
 
 export function RecentTradesTable({ trades, className }: RecentTradesTableProps) {
   const t = useTranslations('home.f2.trades');
@@ -61,7 +67,7 @@ export function RecentTradesTable({ trades, className }: RecentTradesTableProps)
                 <ZTd className='font-mono text-[12.5px]'>
                   {trade.detailTicket ? (
                     <Link
-                      href={`${ROUTES.DASHBOARD.TRADES}/${trade.detailTicket}`}
+                      href={tradeDetailHref(trade.detailTicket)}
                       className='text-z-primary-text hover:text-z-fg font-semibold'
                       aria-label={t('detailAria', { ticket: trade.ticket })}
                     >
@@ -83,10 +89,11 @@ export function RecentTradesTable({ trades, className }: RecentTradesTableProps)
                   align='right'
                   className={cn(
                     'font-bold',
-                    trade.rebate < 0 ? 'text-z-down-text' : 'text-z-up-text'
+                    trade.rebate < 0 ? 'text-z-down-text' : 'text-z-up-text',
+                    isUnsettled(trade) && 'text-z-muted'
                   )}
                 >
-                  {formatSigned(trade.rebate)}
+                  {isUnsettled(trade) ? '—' : formatSigned(trade.rebate)}
                 </ZTd>
                 <ZTd>
                   <ZPill tone={statusTone[trade.status]}>{t(`status.${trade.status}`)}</ZPill>

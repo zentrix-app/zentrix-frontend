@@ -1,22 +1,26 @@
 import type { NextRequest, NextResponse } from 'next/server';
 import { errorResponse, successResponse } from '@/lib/gateway/response';
-import type { AuthUser } from '@/lib/auth/types';
+import {
+  RefreshStatus,
+  refreshTokens,
+  signOut,
+  type RefreshedTokens
+} from '@/lib/proxy/token-refresh';
+import { isSignedOut } from '@/lib/proxy/session-state';
+import type { AuthTokenBackendResponse, AuthUser } from '@/lib/auth/types';
 import {
   decodeTokenClaims,
   isTokenExpired,
-  secondsUntilExpiry,
   subjectFromClaims,
   tierFromClaims
 } from '@/lib/auth/jwt';
-import { BACKEND_PATHS, backendUrl, fetchUserProfile, postJson, readTokens } from './backend';
+import { fetchUserProfile } from './backend';
 import {
   ACCESS_COOKIE,
   clearAuthCookies,
-  DEFAULT_ACCESS_MAX_AGE,
-  DEFAULT_REFRESH_MAX_AGE,
   PROFILE_COOKIE,
   REFRESH_COOKIE,
-  setAuthCookies,
+  setProfileCookie,
   setSessionCookies
 } from './cookies';
 import { buildProfile } from './profile';
@@ -29,13 +33,32 @@ function failWithClearedCookies(message: string, status: number, code: string): 
   return res;
 }
 
+const toBackendTokens = (tokens: RefreshedTokens): AuthTokenBackendResponse => ({
+  status: true,
+  ...tokens
+});
+
+// A refusal keeps the cookies: a parallel request may have just replaced them with a valid pair
+function refreshFailure(
+  status: Exclude<RefreshStatus, RefreshStatus.OK>,
+  message: string,
+  code: string
+): NextResponse {
+  if (status === RefreshStatus.INVALID) {
+    return failWithClearedCookies('Phản hồi token không hợp lệ', 502, 'AUTH_FAILED');
+  }
+  return status === RefreshStatus.UNAVAILABLE
+    ? errorResponse('Dịch vụ đăng nhập tạm thời gián đoạn', 503, 'AUTH_UNAVAILABLE')
+    : errorResponse(message, 401, code);
+}
+
+// Keeps the cookies: a slow request of the ended session must not erase a new login
+const signedOutResponse = () => errorResponse('Chưa đăng nhập', 401, 'UNAUTHORIZED');
+
 export async function handleLogout(req: NextRequest): Promise<NextResponse> {
   const refreshToken = req.cookies.get(REFRESH_COOKIE)?.value;
   if (refreshToken) {
-    // Revoke token on Go backend TokenStore (Redis/In-memory)
-    await postJson(backendUrl(BACKEND_PATHS.LOGOUT), { refresh_token: refreshToken }).catch(
-      () => null
-    );
+    await signOut(refreshToken);
   }
   const res = successResponse({ message: 'Đăng xuất thành công' });
   clearAuthCookies(res);
@@ -48,40 +71,29 @@ export async function handleRefresh(req: NextRequest): Promise<NextResponse> {
     return errorResponse('Phiên đăng nhập đã hết hạn', 401, 'UNAUTHORIZED');
   }
 
-  const { res: upstreamRes, json } = await postJson(backendUrl(BACKEND_PATHS.TOKEN_REFRESH), {
-    refresh_token: refreshToken
-  });
-  if (!upstreamRes.ok) {
-    return failWithClearedCookies('Không thể làm mới phiên đăng nhập', 401, 'SESSION_EXPIRED');
-  }
-
-  const tokens = readTokens(json);
-  if (!tokens) {
-    return failWithClearedCookies('Phản hồi token không hợp lệ', 502, 'AUTH_FAILED');
+  const result = await refreshTokens(refreshToken);
+  if (result.status !== RefreshStatus.OK) {
+    return refreshFailure(result.status, 'Không thể làm mới phiên đăng nhập', 'SESSION_EXPIRED');
   }
 
   const res = successResponse({ message: 'Token refreshed' });
-  setSessionCookies(res, tokens);
+  setSessionCookies(res, toBackendTokens(result.tokens));
   return res;
 }
 
 async function recoverSession(refreshToken: string): Promise<NextResponse> {
-  const { res: upstreamRes, json } = await postJson(backendUrl(BACKEND_PATHS.TOKEN_REFRESH), {
-    refresh_token: refreshToken
-  });
-  if (!upstreamRes.ok) {
-    return failWithClearedCookies('Phiên đăng nhập đã hết hạn', 401, 'UNAUTHORIZED');
+  const result = await refreshTokens(refreshToken);
+  if (result.status !== RefreshStatus.OK) {
+    return refreshFailure(result.status, 'Phiên đăng nhập đã hết hạn', 'UNAUTHORIZED');
   }
 
-  const tokens = readTokens(json);
-  if (!tokens) {
-    return failWithClearedCookies('Phản hồi token không hợp lệ', 502, 'AUTH_FAILED');
-  }
-
+  const tokens = toBackendTokens(result.tokens);
   const newClaims = decodeTokenClaims(tokens.access_token);
   const backendProfile = await fetchUserProfile(tokens.access_token);
   const userProfile = buildProfile(newClaims, backendProfile?.email || '', backendProfile);
 
+  // The profile request takes time, and the user may have signed out meanwhile
+  if (isSignedOut(refreshToken)) return signedOutResponse();
   const res = successResponse({ user: userProfile });
   setSessionCookies(res, tokens, userProfile);
   return res;
@@ -116,6 +128,8 @@ export async function handleMe(req: NextRequest): Promise<NextResponse> {
     return errorResponse('Chưa đăng nhập', 401, 'UNAUTHORIZED');
   }
 
+  if (isSignedOut(refreshToken)) return signedOutResponse();
+
   const claims = decodeTokenClaims(accessToken);
   if (!claims || isTokenExpired(claims)) {
     if (!refreshToken) {
@@ -124,20 +138,15 @@ export async function handleMe(req: NextRequest): Promise<NextResponse> {
     return recoverSession(refreshToken);
   }
 
-  const cached = readCachedProfile(req.cookies.get(PROFILE_COOKIE)?.value, claims);
-  if (cached) return successResponse({ user: cached });
-
+  // Always asked, so that a suspension shows; the cached profile only covers an outage
   const backendProfile = await fetchUserProfile(accessToken!);
   const userProfile = buildProfile(claims, backendProfile?.email || '', backendProfile);
 
+  if (isSignedOut(refreshToken)) return signedOutResponse();
+  const cached = readCachedProfile(req.cookies.get(PROFILE_COOKIE)?.value, claims);
+  if (!backendProfile && cached) return successResponse({ user: cached });
   const res = successResponse({ user: userProfile });
-  setAuthCookies(
-    res,
-    accessToken!,
-    refreshToken || '',
-    secondsUntilExpiry(claims, DEFAULT_ACCESS_MAX_AGE),
-    userProfile,
-    secondsUntilExpiry(decodeTokenClaims(refreshToken), DEFAULT_REFRESH_MAX_AGE)
-  );
+  // Only the profile: this request's token cookies may already be older than the browser's
+  setProfileCookie(res, userProfile);
   return res;
 }

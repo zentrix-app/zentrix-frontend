@@ -12,15 +12,21 @@ export const TreeNodeDtoSchema = z.looseObject({
   user_email: z.string().nullish(),
   account_number: z.string().nullish(),
   referral_code: z.string().nullish(),
+  linked_at: z.string().nullish(),
   created_at: z.string().nullish(),
   total_lots: numericLike.nullish(),
-  total_commission: numericLike.nullish()
+  total_commission: numericLike.nullish(),
+  // Sent to an F0 viewer only
+  branch_rebate: numericLike.nullish(),
+  viewer_commission: numericLike.nullish()
 });
 
 export const TreeViewerDtoSchema = z.looseObject({
   user_name: z.string().nullish(),
   referral_code: z.string().nullish(),
-  created_at: z.string().nullish()
+  created_at: z.string().nullish(),
+  total_lots: numericLike.nullish(),
+  total_commission: numericLike.nullish()
 });
 
 export const DownlineTreeDtoSchema = z.looseObject({
@@ -30,7 +36,8 @@ export const DownlineTreeDtoSchema = z.looseObject({
 });
 
 export const AgreementDtoSchema = z.looseObject({
-  rate: numericLike.nullish()
+  rate: numericLike.nullish(),
+  effective_from: z.string().nullish()
 });
 
 export const AgreementHistoryItemDtoSchema = z.looseObject({

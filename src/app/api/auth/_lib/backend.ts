@@ -1,5 +1,5 @@
 import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
-import type { AuthTokenBackendResponse, BackendProfileDto } from '@/lib/auth/types';
+import type { BackendProfileDto } from '@/lib/auth/types';
 
 const DEFAULT_AUTH_PREFIX = '/api/v1/auth';
 
@@ -8,8 +8,6 @@ export const BACKEND_AUTH_BASE =
 
 export const BACKEND_PATHS = {
   ME: '/me',
-  LOGOUT: '/logout',
-  TOKEN_REFRESH: '/token/refresh',
   SSO_AUTHORIZE: '/sso/authorize',
   SSO_CALLBACK: '/sso/callback'
 } as const;
@@ -35,21 +33,32 @@ export async function postJson(url: string, payload: unknown) {
   return { res, json };
 }
 
-export function readTokens(json: unknown): AuthTokenBackendResponse | null {
-  const data = (json as { data?: Partial<AuthTokenBackendResponse> } | null)?.data;
-  if (!data?.access_token || !data?.refresh_token) return null;
-  return data as AuthTokenBackendResponse;
+const PROFILE_TIMEOUT_MS = 5000;
+const REFUSED_STATUSES: ReadonlySet<number> = new Set([401, 403]);
+
+/** auth-svc no longer accepts this session, as opposed to being unreachable. */
+export class ProfileRefusedError extends Error {
+  constructor(readonly status: number) {
+    super(`Profile refused with ${status}`);
+    this.name = 'ProfileRefusedError';
+  }
 }
 
+/** Null when the profile is unavailable; throws ProfileRefusedError on 401 and 403. */
 export async function fetchUserProfile(accessToken: string): Promise<BackendProfileDto | null> {
   try {
     const headers = new Headers({ Authorization: `Bearer ${accessToken}` });
     applyApiKey(headers);
-    const res = await fetch(backendUrl(BACKEND_PATHS.ME), { headers });
+    const res = await fetch(backendUrl(BACKEND_PATHS.ME), {
+      headers,
+      signal: AbortSignal.timeout(PROFILE_TIMEOUT_MS)
+    });
+    if (REFUSED_STATUSES.has(res.status)) throw new ProfileRefusedError(res.status);
     if (!res.ok) return null;
     const json = await res.json().catch(() => null);
     return json?.data ?? null;
-  } catch {
+  } catch (err) {
+    if (err instanceof ProfileRefusedError) throw err;
     return null;
   }
 }

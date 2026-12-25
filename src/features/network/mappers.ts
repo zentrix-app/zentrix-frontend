@@ -1,4 +1,10 @@
-import { FALLBACK_INITIALS, ISO_DATE_LENGTH, MISSING_VALUE } from './constants';
+import {
+  FALLBACK_INITIALS,
+  ISO_DATE_LENGTH,
+  MISSING_VALUE,
+  NETWORK_TIME_ZONE,
+  NEW_MEMBER_DAYS
+} from './constants';
 import type { AgreementHistoryItemDto } from './schema';
 import type { R1HistoryEntry } from './types';
 
@@ -24,12 +30,55 @@ export function orMissing(value: string | null | undefined): string {
   return value || MISSING_VALUE;
 }
 
-/** A missing or zero-ish rate keeps the fallback; anything else is coerced to a number. */
-export function toRate<F extends number | null>(
-  value: string | number | null | undefined,
-  fallback: F
-): number | F {
-  return value ? Number(value) : fallback;
+type LooseNumber = string | number | null | undefined;
+
+/** Null when the API sent no usable number; a real zero stays zero. */
+export function toMetric(value: LooseNumber): number | null {
+  if (value === null || value === undefined || value === '') return null;
+  const num = Number(value);
+  return Number.isFinite(num) ? num : null;
+}
+
+/** Null as soon as one part is unknown: a partial sum would pass for the total. */
+export function sumMetrics(values: Array<number | null>): number | null {
+  let sum = 0;
+  for (const value of values) {
+    if (value === null) return null;
+    sum += value;
+  }
+  return sum;
+}
+
+/** Highest first, unknown last. */
+export function byLotsDesc(a: { lots: number | null }, b: { lots: number | null }): number {
+  return (b.lots ?? -1) - (a.lots ?? -1);
+}
+
+const MS_PER_DAY = 86_400_000;
+const monthFormat = new Intl.DateTimeFormat('en-CA', {
+  timeZone: NETWORK_TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit'
+});
+
+function parseTime(iso: string | null | undefined): number | null {
+  const time = Date.parse(iso ?? '');
+  return Number.isNaN(time) ? null : time;
+}
+
+export function isRecent(iso: string | null | undefined, now: string): boolean {
+  const time = parseTime(iso);
+  return time !== null && Date.parse(now) - time < NEW_MEMBER_DAYS * MS_PER_DAY;
+}
+
+export function isSameMonth(iso: string | null | undefined, now: string): boolean {
+  const time = parseTime(iso);
+  return time !== null && monthFormat.format(time) === monthFormat.format(Date.parse(now));
+}
+
+/** A missing rate keeps the fallback; 0% is a real deal. */
+export function toRate<F extends number | null>(value: LooseNumber, fallback: F): number | F {
+  return toMetric(value) ?? fallback;
 }
 
 export function mapHistoryEntry(item: AgreementHistoryItemDto): R1HistoryEntry {
@@ -40,13 +89,13 @@ export function mapHistoryEntry(item: AgreementHistoryItemDto): R1HistoryEntry {
   };
 }
 
-/** Falls back to the active deal dated from `since`; no deal yet means no entry. */
+/** Falls back to the active deal; without a rate or a real start date there is no entry. */
 export function withActiveDealFallback(
   entries: R1HistoryEntry[],
   rate: number | null,
-  since: string
+  since: string | null | undefined
 ): R1HistoryEntry[] {
-  if (entries.length > 0 || rate === null) return entries;
+  if (entries.length > 0 || rate === null || !since) return entries;
   return [{ rate, from: toIsoDate(since), to: null }];
 }
 

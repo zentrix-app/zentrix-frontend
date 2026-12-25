@@ -1,23 +1,7 @@
 import { getRequestConfig } from 'next-intl/server';
 import { cookies } from 'next/headers';
 import { COOKIE_NAME, resolveLocale } from './config';
-
-export const DOMAIN_NAMESPACES = [
-  'common',
-  'auth',
-  'portal',
-  'home',
-  'cashflowAgent',
-  'network',
-  'exchange',
-  'trade',
-  'walletCenter',
-  'notifications',
-  'notificationsCenter',
-  'settingsCenter',
-  'feedback',
-  'offline'
-] as const;
+import { DOMAIN_NAMESPACES } from './namespaces';
 
 export default getRequestConfig(async () => {
   const cookieStore = await cookies();

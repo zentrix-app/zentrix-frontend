@@ -1,6 +1,8 @@
+import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { CHILD_TIER_BY_TIER } from '../constants';
+import { formatLots } from '../format';
 import type { Tier, TreeNode } from '../types';
 
 interface AffiliateTreeNodeStatsProps {
@@ -9,7 +11,6 @@ interface AffiliateTreeNodeStatsProps {
   hasChildren: boolean;
   childCount: number;
   badgeClass: string;
-  formattedVolume: string;
 }
 
 /** Child count, volume and rebate-rate chips on the right of a tree row. */
@@ -18,9 +19,10 @@ export function AffiliateTreeNodeStats({
   tier,
   hasChildren,
   childCount,
-  badgeClass,
-  formattedVolume
+  badgeClass
 }: AffiliateTreeNodeStatsProps) {
+  const t = useTranslations('exchange.leftMetrics');
+
   return (
     <div className='flex items-center gap-1.5 shrink-0 ml-auto text-xs'>
       {hasChildren && childCount > 0 && (
@@ -35,9 +37,9 @@ export function AffiliateTreeNodeStats({
         </Badge>
       )}
 
-      {node.volume !== undefined && node.volume !== null && (
+      {node.volume !== null && (
         <span className='inline-flex items-center text-[11px] font-medium text-muted-foreground bg-muted/40 px-2 py-0.5 rounded-md border border-border/40 whitespace-nowrap'>
-          {formattedVolume}
+          {formatLots(node.volume)} {t('volumeUnit')}
         </span>
       )}
 

@@ -41,10 +41,10 @@
     "audit:security": "bun audit",
     "verify": "bun run typecheck && bun run lint:strict && bun run format:check && bun test && bun run i18n:check && bun run deadcode",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
-    "deploy:staging": "opennextjs-cloudflare build --env staging && opennextjs-cloudflare deploy --env staging",
-    "deploy:production": "opennextjs-cloudflare build --env production && opennextjs-cloudflare deploy --env production",
-    "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
+    "deploy": "bun run scripts/cloudflare.ts deploy",
+    "deploy:staging": "bun run scripts/cloudflare.ts deploy --env staging",
+    "deploy:production": "bun run scripts/cloudflare.ts deploy --env production",
+    "upload": "bun run scripts/cloudflare.ts upload",
     "cf-typegen": "wrangler types --include-runtime false --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {

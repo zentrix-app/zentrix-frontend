@@ -46,6 +46,26 @@
       "minutes": "{count}m ago",
       "hours": "{count}h ago",
       "days": "{count}d ago"
+    },
+    "notAvailableYet": "Not available yet",
+    "session": {
+      "locked": {
+        "title": "Account locked",
+        "description": "Your account or this exchange is suspended, so its data is not available. Please contact support.",
+        "action": "Sign out"
+      },
+      "ended": {
+        "title": "Your session has ended",
+        "description": "Please sign in again to continue.",
+        "action": "Sign in again"
+      }
+    },
+    "loadErrors": {
+      "sessionEnded": "Your session has ended. Please sign in again.",
+      "refused": "Your account is not allowed to view or do this.",
+      "rateLimited": "Too many requests. Please wait a moment and try again.",
+      "unavailable": "The service is temporarily unavailable. Please try again later.",
+      "generic": "Could not load the data. Please try again."
     }
   },
   "nav": {

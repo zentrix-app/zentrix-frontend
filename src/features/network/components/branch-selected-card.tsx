@@ -4,9 +4,8 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { ZAvatar, ZCard, ZCardBody, ZPill, zText } from '@/components/zentrix/primitives';
-import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import { buildTraderTradesHref } from '../format';
+import { buildTraderTradesHref, formatMetric } from '../format';
 import type { BranchTrader } from '../types';
 
 interface BranchSelectedCardProps {
@@ -16,7 +15,7 @@ interface BranchSelectedCardProps {
 
 interface TileProps {
   label: string;
-  value: number;
+  value: number | null;
   highlight?: boolean;
 }
 
@@ -27,7 +26,7 @@ function Tile({ label, value, highlight }: TileProps) {
         {label}
       </div>
       <div className={cn('num text-[15px] font-bold', highlight && 'text-z-primary-text')}>
-        {formatAmount(value)}
+        {formatMetric(value)}
       </div>
     </div>
   );

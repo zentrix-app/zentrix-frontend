@@ -27,6 +27,12 @@ export const SELF_MEMBER_ID = 'self';
 
 export const TRADE_TYPE_CLAWBACK = 'CLAWBACK';
 
+// wallet-svc transaction statuses whose commission is not posted yet
+export const UNSETTLED_LABEL_KEY: ReadonlyMap<string, 'rebatePending' | 'rebateFailed'> = new Map([
+  ['PENDING', 'rebatePending'],
+  ['FAILED', 'rebateFailed']
+] as const);
+
 export const TRADES_API_BASE_PATH = '/api/wallet';
 
 // Shown when the statement has no trading account
@@ -38,6 +44,12 @@ export const SCOPE_BY_PERSONA: ReadonlyMap<ViewPersona, TradeScopeEnum> = new Ma
   [ViewPersona.F0, TradeScopeEnum.EXCHANGE],
   [ViewPersona.F1, TradeScopeEnum.BRANCH]
 ]);
+// GET /wallet/trades returns the gross rebate to F0, the branch's part to F1 and the own part to F2
+export const REBATE_LABEL_KEY: Record<TradeScopeEnum, 'rebateGross' | 'rebateBranch' | 'rebate'> = {
+  [TradeScopeEnum.EXCHANGE]: 'rebateGross',
+  [TradeScopeEnum.BRANCH]: 'rebateBranch',
+  [TradeScopeEnum.OWN]: 'rebate'
+};
 export const FALLBACK_TRADE_SCOPE = TradeScopeEnum.OWN;
 
 export const TRADER_ROLE = RecipientRoleEnum.TRADER;

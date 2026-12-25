@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { getFormatter, getTranslations } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 import { ZCard, ZCardBody, ZCardHeader, ZIconTile } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
 import type { TradeView } from '../types';
@@ -34,11 +34,7 @@ function TimelineStep({ item, isLast }: TimelineStepProps) {
 
 export async function TradeTimeline({ trade }: TradeTimelineProps) {
   const t = await getTranslations('trade');
-  const format = await getFormatter();
-  const items = buildTimelineItems(trade, {
-    t,
-    formatList: (names) => format.list(names, { type: 'conjunction' })
-  });
+  const items = buildTimelineItems(trade, t);
 
   return (
     <ZCard aria-label={t('timeline.title')}>
