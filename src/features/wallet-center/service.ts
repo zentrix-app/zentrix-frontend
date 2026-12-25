@@ -110,6 +110,16 @@ export class WalletService extends BaseService {
     return normalizePayoutWallet(unwrapWallet(raw, 'verify payout wallet'), payload.tenantUserId);
   }
 
+  /** DELETE /api/v1/wallet/payout-wallets/:id */
+  async removePayoutWallet(walletId: string): Promise<void> {
+    await this.delete<unknown>(`/payout-wallets/${encodeURIComponent(walletId)}`);
+  }
+
+  /** POST /api/v1/wallet/withdrawals/:id/cancel: only while it waits for approval */
+  async cancelWithdrawal(withdrawalId: string): Promise<void> {
+    await this.post<unknown>(`/withdrawals/${encodeURIComponent(withdrawalId)}/cancel`, {});
+  }
+
   /** GET /api/v1/wallet/withdrawals/limits */
   async getWithdrawalLimits(options?: RequestOptions): Promise<WithdrawConfig> {
     const raw = await this.get<unknown>('/withdrawals/limits', options);

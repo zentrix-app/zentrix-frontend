@@ -53,3 +53,20 @@ export function useMarkAllAsReadMutation() {
     }
   });
 }
+
+export function useEmailPreference() {
+  return useQuery({
+    queryKey: notificationKeys.preferences(),
+    queryFn: ({ signal }) => notificationService.getEmailEnabled({ signal })
+  });
+}
+
+export function useSetEmailPreference() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (enabled: boolean) => notificationService.setEmailEnabled(enabled),
+    onSuccess: (_saved, enabled) => {
+      queryClient.setQueryData(notificationKeys.preferences(), enabled);
+    }
+  });
+}

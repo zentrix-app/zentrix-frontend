@@ -38,6 +38,7 @@ export function normalizeBalance(
     currency: wire.currency || DEFAULT_CURRENCY,
     availableBalance: Number(wire.available_balance ?? wire.availableBalance ?? 0),
     pendingBalance: Number(wire.pending_balance ?? wire.pendingBalance ?? 0),
+    heldBalance: Number(wire.held_balance ?? 0),
     totalWithdrawn: Number(wire.total_withdrawn ?? wire.totalWithdrawn ?? 0),
     status: wire.status ?? undefined,
     updatedAt: wire.updated_at || wire.updatedAt || nowIso
@@ -58,6 +59,7 @@ export function normalizePayoutWallet(
     status,
     isDefault: Boolean(wire.is_default ?? wire.isDefault),
     verified: status === PayoutWalletStatus.ACTIVE,
+    usableAt: wire.usable_at || undefined,
     createdAt: wire.created_at || wire.createdAt || '',
     updatedAt: wire.updated_at || wire.updatedAt || undefined
   };

@@ -1,0 +1,66 @@
+{
+  "kyc": {
+    "title": "Identity check",
+    "description": "Zentrix needs to know who receives the money before paying out.",
+    "status": {
+      "NONE": {
+        "title": "Nothing submitted yet",
+        "body": "Fill in your details and add photos of your document below."
+      },
+      "PENDING": {
+        "title": "Under review",
+        "body": "You will be notified of the result."
+      },
+      "APPROVED": {
+        "title": "Identity verified",
+        "body": "There is nothing more to do."
+      },
+      "REJECTED": {
+        "title": "Not approved",
+        "body": "Fix the reason below and submit again."
+      },
+      "reason": "Reason:",
+      "submittedAt": "Submitted {time}",
+      "required": "You need an approved identity check before you can withdraw.",
+      "toWallet": "Go to wallet"
+    },
+    "tips": {
+      "title": "For a quick approval",
+      "clear": "Sharp photos with all four corners and no glare.",
+      "match": "Name, birth date and number match the photos.",
+      "private": "Documents are encrypted and only used to verify you."
+    },
+    "form": {
+      "fullName": "Full name",
+      "fullNameHint": "Exactly as on the document",
+      "birthDate": "Date of birth",
+      "country": "Issuing country",
+      "idType": "Document type",
+      "idNumber": "Document number",
+      "idTypes": {
+        "NATIONAL_ID": "National ID",
+        "PASSPORT": "Passport",
+        "DRIVER_LICENSE": "Driver license"
+      },
+      "idFront": "Front of document",
+      "idBack": "Back of document",
+      "selfie": "Photo of your face",
+      "choosePhoto": "Choose photo",
+      "replacePhoto": "Replace photo",
+      "photoHint": "JPEG or PNG, up to 5 MB each",
+      "submit": "Submit",
+      "sending": "Sending…",
+      "sent": "Submitted, please wait for the review",
+      "sendFailed": "Could not submit",
+      "alreadySent": "Your details were already submitted.",
+      "refused": "Some details or photos are not valid. Check them and submit again.",
+      "errors": {
+        "required": "Required",
+        "invalid": "Use 4–40 letters and digits",
+        "underage": "You must be at least 18",
+        "fileType": "Only JPEG or PNG photos",
+        "fileSize": "The photo is larger than 5 MB"
+      }
+    }
+  }
+}

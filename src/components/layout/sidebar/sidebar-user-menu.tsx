@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { Icons } from '@/components/icons';
@@ -10,6 +11,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
+import { ROUTES } from '@/config/routes';
 
 export interface SidebarUserMenuProps {
   name: string;
@@ -84,6 +86,19 @@ export function SidebarUserMenu({
             </div>
             <p className='truncate text-xs text-muted-foreground'>{email}</p>
           </div>
+          {/* The sidebar hides these links on phones */}
+          <DropdownMenuItem asChild className='cursor-pointer min-[901px]:hidden'>
+            <Link href={ROUTES.DASHBOARD.KYC}>
+              <Icons.userCheck className='mr-2 size-4' />
+              <span>{t('nav.kyc')}</span>
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild className='cursor-pointer min-[901px]:hidden'>
+            <Link href={ROUTES.DASHBOARD.SUPPORT}>
+              <Icons.help className='mr-2 size-4' />
+              <span>{t('nav.support')}</span>
+            </Link>
+          </DropdownMenuItem>
           <DropdownMenuItem
             onClick={onSignOut}
             className='cursor-pointer text-destructive focus:text-destructive'

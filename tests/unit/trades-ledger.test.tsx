@@ -1,8 +1,10 @@
 import React from 'react';
 import { afterEach, describe, expect, it, mock } from 'bun:test';
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { echoTranslator } from '../helpers/element-tree';
 import { renderAsync } from '../helpers/render-async';
+import { withAuth } from '../helpers/with-auth';
 import {
   buildMemberDirectory,
   buildTradesFilterSearchParams,
@@ -232,12 +234,14 @@ describe('TradesListView agency ledger UI', () => {
     const { trades, members } = enrichTradesWithMembers(SAMPLE_TRADES, directory);
 
     const html = await renderAsync(
-      <TradesListView
-        trades={trades}
-        members={members}
-        showTraderColumn
-        initialFilters={{ traderId: 'f2-hoa' }}
-      />
+      withAuth(
+        <TradesListView
+          trades={trades}
+          members={members}
+          showTraderColumn
+          initialFilters={{ traderId: 'f2-hoa' }}
+        />
+      )
     );
 
     expect(html).toContain('trade.list.trader');
@@ -255,7 +259,7 @@ describe('TradesListView agency ledger UI', () => {
     const { trades, members } = enrichTradesWithMembers(SAMPLE_TRADES, directory);
 
     const html = await renderAsync(
-      <TradesListView trades={trades} members={members} showTraderColumn />
+      withAuth(<TradesListView trades={trades} members={members} showTraderColumn />)
     );
 
     expect(html).toContain('aria-hidden="true"');
@@ -268,7 +272,9 @@ describe('TradesListView agency ledger UI', () => {
     [TradeScopeEnum.BRANCH, 'trade.list.rebateBranch'],
     [undefined, 'trade.list.rebate<']
   ])('names whose amount the rebate column holds for scope %s', async (scope, label) => {
-    const html = await renderAsync(<TradesListView trades={SAMPLE_TRADES} scope={scope} />);
+    const html = await renderAsync(
+      withAuth(<TradesListView trades={SAMPLE_TRADES} scope={scope} />)
+    );
     expect(html).toContain(label);
   });
 
@@ -277,10 +283,10 @@ describe('TradesListView agency ledger UI', () => {
     ['FAILED', 'trade.list.rebateFailed']
   ])('shows %s trades as not settled instead of a real zero', async (status, label) => {
     const zero = { ...SAMPLE_TRADES[0], rebateUsd: 0 };
-    const html = await renderAsync(<TradesListView trades={[{ ...zero, status }]} />);
+    const html = await renderAsync(withAuth(<TradesListView trades={[{ ...zero, status }]} />));
     expect(html).toContain(label);
     const settled = await renderAsync(
-      <TradesListView trades={[{ ...zero, status: 'PROCESSED' }]} />
+      withAuth(<TradesListView trades={[{ ...zero, status: 'PROCESSED' }]} />)
     );
     expect(settled).not.toContain(label);
   });
@@ -290,12 +296,14 @@ describe('TradesListView agency ledger UI', () => {
     const { trades, members } = enrichTradesWithMembers(SAMPLE_TRADES, directory);
 
     const html = await renderAsync(
-      <TradesListView
-        trades={trades}
-        members={members}
-        showTraderColumn
-        initialFilters={{ query: 'NONEXISTENT' }}
-      />
+      withAuth(
+        <TradesListView
+          trades={trades}
+          members={members}
+          showTraderColumn
+          initialFilters={{ query: 'NONEXISTENT' }}
+        />
+      )
     );
 
     expect(html).toContain('trade.list.emptyFiltered');
@@ -323,7 +331,11 @@ describe('Network member trade filter links', () => {
     const selectedHtml = renderToStaticMarkup(
       <BranchSelectedCard trader={trader} onClose={() => {}} />
     );
-    const tableHtml = renderToStaticMarkup(<BranchTradersTable traders={[trader]} total={1} />);
+    const tableHtml = renderToStaticMarkup(
+      <NuqsTestingAdapter>
+        <BranchTradersTable traders={[trader]} total={1} />
+      </NuqsTestingAdapter>
+    );
 
     expect(selectedHtml).toContain(`href="${buildTraderTradesHref('f2-hoa')}"`);
     expect(tableHtml).toContain(`href="${buildTraderTradesHref('f2-hoa')}"`);

@@ -1,7 +1,8 @@
 import { BaseService, type RequestOptions } from '@/lib/services/base.service';
 import { NOTIFICATION_UUID_REGEX, NOTIFICATIONS_ENDPOINTS } from './constants';
 import { emptyNotificationsResponse, toNotificationsResponse } from './mappers';
-import { notificationsResponseSchema } from './schema';
+import { parseResponse } from '@/lib/services/parse';
+import { notificationsResponseSchema, preferencesWireSchema } from './schema';
 import type { NotificationsResponse } from './types';
 
 export class NotificationService extends BaseService {
@@ -24,6 +25,18 @@ export class NotificationService extends BaseService {
 
   async markAllAsRead(options?: RequestOptions): Promise<boolean> {
     return this.succeeded(() => this.post(NOTIFICATIONS_ENDPOINTS.READ_ALL, {}, options));
+  }
+
+  /** GET /api/v1/notifications/preferences: whether notices are emailed too */
+  async getEmailEnabled(options?: RequestOptions): Promise<boolean> {
+    const raw = await this.get<unknown>(NOTIFICATIONS_ENDPOINTS.PREFERENCES, options);
+    return parseResponse(preferencesWireSchema, raw, 'GET /notifications/preferences')
+      .email_enabled;
+  }
+
+  /** PUT /api/v1/notifications/preferences */
+  async setEmailEnabled(enabled: boolean): Promise<void> {
+    await this.put<unknown>(NOTIFICATIONS_ENDPOINTS.PREFERENCES, { email_enabled: enabled });
   }
 
   private async succeeded(request: () => Promise<unknown>): Promise<boolean> {

@@ -1,16 +1,13 @@
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
 import { ZTd } from '@/components/zentrix/primitives';
-import { formatSigned } from '@/lib/format-number';
 import type { LedgerGapItem } from '../ledger';
 import { LedgerRow } from './ledger-row';
-
-const LEDGER_COLUMN_COUNT = 5;
 
 interface LedgerGapRowsProps {
   item: LedgerGapItem;
   open: boolean;
-  hiddenLabel: string;
+  columnCount: number;
   incomeLabel: string;
   onToggle: (id: string) => void;
 }
@@ -18,7 +15,7 @@ interface LedgerGapRowsProps {
 export function LedgerGapRows({
   item,
   open,
-  hiddenLabel,
+  columnCount,
   incomeLabel,
   onToggle
 }: LedgerGapRowsProps) {
@@ -26,21 +23,15 @@ export function LedgerGapRows({
   return (
     <React.Fragment>
       <tr>
-        <ZTd colSpan={LEDGER_COLUMN_COUNT} className='py-2'>
+        <ZTd colSpan={columnCount} className='py-2'>
           <button
             type='button'
             aria-expanded={open}
-            aria-label={t(open ? 'gap.hideAria' : 'gap.showAria', {
-              count: item.entries.length,
-              label: hiddenLabel
-            })}
             onClick={() => onToggle(item.id)}
-            className='group text-z-muted hover:text-z-fg focus-visible:outline-z-primary flex w-full cursor-pointer items-center gap-3 rounded-lg text-[12px] focus-visible:outline-2'
+            className='group text-z-muted hover:text-z-fg focus-visible:outline-z-primary sticky left-6 flex w-full cursor-pointer max-[700px]:w-[calc(100vw-5rem)] items-center gap-3 rounded-lg text-[12px] focus-visible:outline-2'
           >
             <span aria-hidden='true' className='border-z-line2 flex-1 border-t border-dashed' />
-            <span className='num'>
-              {t('gap.label', { label: hiddenLabel, amount: formatSigned(item.total) })}
-            </span>
+            <span className='num'>{t('gap.label', { count: item.entries.length })}</span>
             <span className='text-z-primary-text group-hover:text-z-fg font-semibold'>
               {open ? t('gap.hide') : t('gap.show')}
             </span>

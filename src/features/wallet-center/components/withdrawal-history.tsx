@@ -18,6 +18,8 @@ import {
   type ZSpan,
   type ZTone
 } from '@/components/zentrix/primitives';
+import { SupportLink } from '@/features/support/components/support-link';
+import { SupportCategory } from '@/features/support/types';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 
@@ -38,10 +40,18 @@ const STATUS_TONE: Record<WithdrawalStatus, ZTone> = {
   [WithdrawalStatus.UNDER_REVIEW]: 'warn',
   [WithdrawalStatus.SUCCESS]: 'up',
   [WithdrawalStatus.FAILED_REFUNDED]: 'down',
-  [WithdrawalStatus.FAILED_BEFORE_SEND]: 'down'
+  [WithdrawalStatus.FAILED_BEFORE_SEND]: 'down',
+  [WithdrawalStatus.CANCELED]: 'neu'
 };
 
 const FAILED_STATUSES: ReadonlySet<WithdrawalStatus> = new Set([
+  WithdrawalStatus.FAILED_REFUNDED,
+  WithdrawalStatus.FAILED_BEFORE_SEND,
+  WithdrawalStatus.CANCELED
+]);
+
+// Running withdrawals have the same link in their own card
+const SUPPORT_STATUSES: ReadonlySet<WithdrawalStatus> = new Set([
   WithdrawalStatus.FAILED_REFUNDED,
   WithdrawalStatus.FAILED_BEFORE_SEND
 ]);
@@ -125,8 +135,18 @@ export function WithdrawalHistory({
                       : t(`status.${row.status}`)}
                   </ZPill>
                   {row.refundReason && (
-                    <div className='text-z-muted mt-1 text-[11px]'>
+                    <div className='text-z-muted mt-1 max-w-[320px] text-[11px] whitespace-normal'>
                       {t(`refundReason.${row.refundReason}`)}
+                    </div>
+                  )}
+                  {row.refundNote && (
+                    <div className='text-z-muted mt-1 max-w-[320px] text-[11px] break-words whitespace-normal'>
+                      {t('refundNote', { reason: row.refundNote })}
+                    </div>
+                  )}
+                  {SUPPORT_STATUSES.has(row.status) && row.id && (
+                    <div className='mt-1'>
+                      <SupportLink category={SupportCategory.WITHDRAWAL} reference={row.id} />
                     </div>
                   )}
                 </ZTd>

@@ -30,19 +30,21 @@
       "netPositiveTag": "Dòng tiền dương",
       "netNegativeTag": "Dòng tiền âm",
       "momentumTag": "7N vs 7N trước: {pct}%",
-      "headlineDownline": "{active}/{branches} tuyến dưới đang phát sinh giao dịch với tổng hoa hồng {commission} {currency}. Tốc độ hiện tại dự phóng đạt {projected} {currency}/30 ngày.",
-      "headlinePersonal": "Tài khoản ghi nhận {commission} {currency} hoàn phí; tốc độ hiện tại dự phóng đạt {projected} {currency}/30 ngày."
+      "headlineDownline": "{active}/{branches} tuyến dưới đang phát sinh giao dịch với tổng hoa hồng {commission} {currency}{hasHeld, select, yes {, trong ví có {held} {currency} đang chờ đối soát} other {}}. Tốc độ hiện tại dự phóng đạt {projected} {currency}/30 ngày.",
+      "headlinePersonal": "Tài khoản ghi nhận {commission} {currency} hoàn phí{hasHeld, select, yes {, trong ví có {held} {currency} đang chờ đối soát} other {}}; tốc độ hiện tại dự phóng đạt {projected} {currency}/30 ngày."
     },
     "summary": {
       "netCashflow": "Dòng tiền ròng hiện có",
       "projected30d": "Dự phóng 30 ngày",
       "dailyRunRateHint": "Tốc độ TB {amount}/ngày",
-      "downlineCommission": "Hoa hồng bạn nhận",
+      "downlineCommission": "Hoa hồng của bạn",
       "personalRebate": "Hoàn phí cá nhân",
       "volumeLotsHint": "Từ {lots} lot giao dịch",
       "clawbackLoss": "Thất thoát Clawback",
-      "clawbackRateHint": "{rate}% số nhận trước thu hồi",
+      "clawbackRateHint": "{rate}% hoa hồng trước thu hồi",
       "availableBalance": "Số dư khả dụng",
+      "heldBalance": "Chờ đối soát",
+      "heldHint": "Sàn thanh toán xong mới rút được",
       "pendingHint": "Đang chờ giải ngân {amount}",
       "withdrawnHint": "Đã rút {amount}",
       "commissionDaysHint": "Trong {days} ngày gần nhất"
@@ -73,9 +75,9 @@
       "concentrationTitle": "Phụ thuộc {share}% vào {unit, select, trader {trader} other {nhánh}} {name}",
       "concentrationSummary": "Phần lớn dòng tiền tuyến dưới đến từ một {unit, select, trader {trader} other {nhánh}} duy nhất, rủi ro lớn nếu volume giảm.",
       "topBranchTitle": "Đóng góp cao nhất: {unit, select, trader {trader} other {nhánh}} {name}",
-      "topBranchSummary": "{unit, select, trader {Trader {name}} other {Nhánh {name}}} nhận {amount} {currency} hoa hồng{unit, select, trader {} other { cho đại lý và trader}}, từ {lots} lot giao dịch.",
+      "topBranchSummary": "{unit, select, trader {Trader {name}} other {Nhánh {name}}} ghi nhận {amount} {currency} hoa hồng{unit, select, trader {} other { cho đại lý và trader}}, từ {lots} lot giao dịch.",
       "personalSummaryTitle": "Tổng hợp hoàn phí cá nhân",
-      "personalSummaryBody": "Bạn đã tích lũy {commission} {currency} hoàn phí và hiện có {available} {currency} sẵn sàng rút.",
+      "personalSummaryBody": "Bạn đã tích lũy {commission} {currency} hoàn phí và hiện có {available} {currency} sẵn sàng rút.{hasHeld, select, yes { {held} {currency} đang chờ đối soát, sàn thanh toán xong mới rút được.} other {}}",
       "pendingLiquidityTitle": "Thanh khoản đang chờ duyệt rút",
       "pendingLiquiditySummary": "Có {pending} {currency} đang chờ giải ngân on-chain so với {available} {currency} khả dụng."
     },

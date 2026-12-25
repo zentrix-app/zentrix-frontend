@@ -14,7 +14,9 @@
       "notifications": "Notifications",
       "settings": "Settings",
       "branch": "My branch",
-      "myTrades": "My trades"
+      "myTrades": "My trades",
+      "kyc": "Identity check",
+      "support": "Support"
     },
     "tierRole": {
       "F0": "Master IB · F0",

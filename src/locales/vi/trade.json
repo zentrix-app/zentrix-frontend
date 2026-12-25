@@ -24,7 +24,8 @@
       "copyLink": "Sao chép link",
       "copied": "Đã sao chép link",
       "copyFailed": "Không sao chép được link",
-      "openOnBroker": "Mở trên {broker}"
+      "openOnBroker": "Mở trên {broker}",
+      "askSupport": "Hỏi hỗ trợ"
     },
     "summary": {
       "ariaLabel": "Tóm tắt lệnh",
@@ -86,22 +87,30 @@
       "clawbackReason": "lý do: {reason}"
     },
     "reasons": {
-      "scalping": "scalping (giữ lệnh dưới 1 phút)"
+      "scalping": "giữ lệnh quá ngắn (scalping)",
+      "fraud": "nghi ngờ gian lận",
+      "chargeback": "tiền nạp bị hoàn trả (chargeback)",
+      "other": "lý do khác"
     },
     "explainer": {
       "ariaLabel": "Vì sao bị thu hồi",
       "title": "Vì sao bị thu hồi?",
-      "body": "{broker} không trả hoa hồng cho lệnh giữ dưới 1 phút. Phần bị thu hồi được trừ theo đúng tỷ lệ mỗi người đã nhận, nên không ai chịu thay ai.",
       "rulesLink": "Đọc quy tắc thu hồi",
-      "bodyOwn": "{broker} không trả hoa hồng cho lệnh giữ dưới 1 phút, nên hoàn phí lệnh này bị trừ {amount} {currency}.",
-      "negativeBalance": "Số dư khả dụng còn <strong>{balance} {currency}</strong>. Hoàn phí mới sẽ bù phần âm trước khi rút được.",
+      "negativeBalance": "Số dư khả dụng còn <strong>{balance} {currency}</strong>. Hoàn phí được đối soát tiếp theo sẽ bù phần âm trước khi rút được.",
       "walletLink": "Xem ví",
-      "bodyNoReason": "{broker} đã thu hồi hoa hồng của lệnh này. Phần bị thu hồi được trừ theo đúng tỷ lệ mỗi người đã nhận, nên không ai chịu thay ai.",
-      "bodyOwnNoReason": "{broker} đã thu hồi hoa hồng của lệnh này, nên hoàn phí bị trừ {amount} {currency}."
+      "cause": {
+        "scalping": "{broker} không trả hoa hồng cho lệnh giữ quá ngắn (scalping).",
+        "fraud": "{broker} phát hiện dấu hiệu gian lận ở tài khoản đặt lệnh.",
+        "chargeback": "Khoản tiền nạp của tài khoản đặt lệnh đã bị hoàn trả (chargeback).",
+        "other": "{broker} đã thu hồi hoa hồng của lệnh này vì lý do khác.",
+        "unknown": "{broker} đã thu hồi hoa hồng của lệnh này."
+      },
+      "effect": "Phần bị thu hồi được trừ theo đúng tỷ lệ mỗi người đã nhận, nên không ai chịu thay ai.",
+      "effectOwn": "Hoàn phí của lệnh bị trừ {amount} {currency}."
     },
     "rebate": {
       "title": "Hoàn phí của lệnh này",
-      "intro": "Hoàn phí tính theo {volume} lot, cộng vào số dư sau khi {broker} sao kê.",
+      "intro": "Hoàn phí tính theo {volume} lot. Tiền nằm ở Chờ đối soát cho đến khi {broker} thanh toán.",
       "symbol": "Cặp giao dịch",
       "volume": "Khối lượng",
       "volumeValue": "{volume} lot",
@@ -154,7 +163,12 @@
       "rebateGross": "Sàn trả",
       "rebateBranch": "Nhánh nhận",
       "rebatePending": "Đang chờ chia",
-      "rebateFailed": "Chưa chia được"
+      "rebateFailed": "Chưa chia được",
+      "export": "Xuất CSV",
+      "csvAgent": "Đại lý F1",
+      "csvType": "Loại",
+      "csvStatus": "Trạng thái",
+      "csvSettled": "Đã chia"
     }
   }
 }

@@ -26,7 +26,9 @@ const PROTECTED_API_PREFIXES = [
   '/api/payout',
   '/api/analytics',
   '/api/notifications',
-  '/api/ai'
+  '/api/ai',
+  '/api/kyc',
+  '/api/support'
 ] as const;
 
 const BEARER_PREFIX = 'Bearer ';

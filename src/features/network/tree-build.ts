@@ -9,27 +9,28 @@ import {
 } from './tree-types';
 import type { BranchRoot, BranchTrader } from './types';
 
+export function toBranchNode(trader: BranchTrader): NetworkTreeNode {
+  return {
+    kind: 'branchTrader',
+    trader,
+    id: trader.id,
+    parentId: ROOT_ID,
+    tier: 'F2',
+    name: trader.name,
+    keys: [trader.email, trader.account]
+  };
+}
+
 // Branch view: the F1 themself at the root, their F2 traders below, nothing above
 function buildBranchNodes(
   root: BranchRoot,
   traders: BranchTrader[],
   rootName: string
 ): NetworkTreeNode[] {
-  const nodes: NetworkTreeNode[] = [
-    { kind: 'branchRoot', root, id: ROOT_ID, parentId: null, tier: 'F1', name: rootName, keys: [] }
+  return [
+    { kind: 'branchRoot', root, id: ROOT_ID, parentId: null, tier: 'F1', name: rootName, keys: [] },
+    ...traders.map(toBranchNode)
   ];
-  for (const trader of traders) {
-    nodes.push({
-      kind: 'branchTrader',
-      trader,
-      id: trader.id,
-      parentId: ROOT_ID,
-      tier: 'F2',
-      name: trader.name,
-      keys: [trader.email, trader.account]
-    });
-  }
-  return nodes;
 }
 
 // Flat parentId list, the same shape the API tree returns

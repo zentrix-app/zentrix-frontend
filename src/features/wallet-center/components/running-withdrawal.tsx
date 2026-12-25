@@ -11,11 +11,16 @@ import {
   WithdrawalStepKey,
   WithdrawalStepState,
   type RunningWithdrawal as RunningWithdrawalData,
+  type WithdrawalQueue,
   type WithdrawalStep
 } from '../types';
 import { truncateHex } from '@/lib/format-address';
 import { bscTxUrl } from '../format';
 import { REQUIRED_BLOCK_CONFIRMATIONS } from '../constants';
+import { formatTradeDateTime } from '@/features/trades/format';
+import { SupportLink } from '@/features/support/components/support-link';
+import { SupportCategory } from '@/features/support/types';
+import { CancelWithdrawalButton } from './cancel-withdrawal-button';
 
 interface RunningWithdrawalProps {
   withdrawal: RunningWithdrawalData;
@@ -43,11 +48,25 @@ function StepMarker({ state }: { state: WithdrawalStep['state'] }) {
 
 export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
   const t = useTranslations('walletCenter.running');
-  const { confirmations, underReview, awaitingApproval } = withdrawal;
+  const { confirmations, underReview, awaitingApproval, queue } = withdrawal;
 
   function statusLabel(): string {
     if (awaitingApproval) return t('statusApproval');
+    if (queue) return t('statusQueued');
     return underReview ? t('statusReview') : t('status');
+  }
+
+  function renderQueueHint({ reason, nextAttemptAt }: WithdrawalQueue) {
+    return (
+      <>
+        {t(`queueReason.${reason ?? 'UNKNOWN'}`)}
+        {nextAttemptAt && (
+          <span className='num block'>
+            {t('nextAttempt', { time: formatTradeDateTime(nextAttemptAt) })}
+          </span>
+        )}
+      </>
+    );
   }
 
   function renderConfirmingHint() {
@@ -63,7 +82,10 @@ export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
     if (step.key === WithdrawalStepKey.COMPLETED) {
       return t('completedHint');
     }
-    if (awaitingApproval && step.key === WithdrawalStepKey.BROADCAST) return t('approvalHint');
+    if (step.key === WithdrawalStepKey.BROADCAST) {
+      if (awaitingApproval) return t('approvalHint');
+      if (queue) return renderQueueHint(queue);
+    }
     if (!step.txHash) return step.time;
 
     return (
@@ -87,7 +109,7 @@ export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
       <div className='mb-4 flex flex-wrap items-center justify-between gap-3'>
         <span className='flex items-center gap-2.5'>
           <span className={cn(zText.mono, 'font-bold')}>{withdrawal.code}</span>
-          <ZPill tone={underReview || awaitingApproval ? 'warn' : 'info'} dot>
+          <ZPill tone={underReview || awaitingApproval || queue ? 'warn' : 'info'} dot>
             {statusLabel()}
           </ZPill>
         </span>
@@ -127,6 +149,17 @@ export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
           );
         })}
       </ol>
+      {(queue || withdrawal.id) && (
+        <div className='border-z-line-soft mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t pt-3.5'>
+          <span className='text-z-muted min-w-0 flex-1 text-[12px]'>{queue && t('queueNote')}</span>
+          {withdrawal.id && (
+            <SupportLink category={SupportCategory.WITHDRAWAL} reference={withdrawal.id} />
+          )}
+          {awaitingApproval && withdrawal.id && (
+            <CancelWithdrawalButton id={withdrawal.id} amount={withdrawal.amount} />
+          )}
+        </div>
+      )}
     </div>
   );
 }

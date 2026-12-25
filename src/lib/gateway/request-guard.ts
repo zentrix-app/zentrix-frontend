@@ -5,6 +5,10 @@ const SAFE_METHODS: ReadonlySet<string> = new Set(['GET', 'HEAD', 'OPTIONS']);
 const LOOPBACK_HOSTS: ReadonlySet<string> = new Set(['localhost', '127.0.0.1', '[::1]']);
 const SAME_ORIGIN = 'same-origin';
 const JSON_MEDIA_TYPE = 'application/json';
+export const MULTIPART_MEDIA_TYPE = 'multipart/form-data';
+// The only route that takes files: three photos of at most 5 MB each plus the text fields
+const UPLOAD_PATH = '/api/kyc';
+const MAX_UPLOAD_BYTES = 17 * 1024 * 1024;
 
 const isProduction = () => process.env.NODE_ENV === 'production';
 
@@ -32,12 +36,18 @@ function isSameOriginRequest(req: NextRequest): boolean {
   return origin === null ? req.headers.get('sec-fetch-site') === SAME_ORIGIN : isAppOrigin(origin);
 }
 
+export const mediaTypeOf = (req: NextRequest): string | null =>
+  req.headers.get('content-type')?.split(';')[0].trim().toLowerCase() ?? null;
+
+const isUpload = (req: NextRequest): boolean =>
+  req.method === 'POST' &&
+  req.nextUrl.pathname === UPLOAD_PATH &&
+  mediaTypeOf(req) === MULTIPART_MEDIA_TYPE;
+
 // Requests without a body (logout, refresh) carry no content type
 function hasOnlyJsonBody(req: NextRequest): boolean {
-  const contentType = req.headers.get('content-type');
-  if (contentType !== null) {
-    return contentType.split(';')[0].trim().toLowerCase() === JSON_MEDIA_TYPE;
-  }
+  const mediaType = mediaTypeOf(req);
+  if (mediaType !== null) return mediaType === JSON_MEDIA_TYPE;
   const length = req.headers.get('content-length');
   return !req.headers.has('transfer-encoding') && (length === null || length === '0');
 }
@@ -50,6 +60,11 @@ export function rejectForeignRequest(req: NextRequest): NextResponse | null {
   }
   if (!isSameOriginRequest(req)) {
     return errorResponse('Cross-origin request refused', 403, 'CROSS_ORIGIN_REFUSED');
+  }
+  if (isUpload(req)) {
+    return Number(req.headers.get('content-length')) > MAX_UPLOAD_BYTES
+      ? errorResponse('The upload is too large', 413, 'PAYLOAD_TOO_LARGE')
+      : null;
   }
   if (!hasOnlyJsonBody(req)) {
     return errorResponse('Only JSON bodies are accepted', 415, 'UNSUPPORTED_MEDIA_TYPE');

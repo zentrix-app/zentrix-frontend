@@ -23,6 +23,10 @@ const baseConfig: NextConfig = {
       }
     ]
   },
+  experimental: {
+    // src/proxy.ts reads the body first and cuts it at 10 MB by default; must cover MAX_UPLOAD_BYTES
+    proxyClientMaxBodySize: '17mb'
+  },
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production'
   },

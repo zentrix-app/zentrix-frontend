@@ -3,7 +3,6 @@
 import * as React from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
 
 import { Icons } from '@/components/icons';
 import {
@@ -120,6 +119,7 @@ export function WithdrawForm({
           onMax={state.onMax}
         />
         <WithdrawSummary
+          address={payoutWallet?.address}
           networkFee={config.networkFee}
           receive={state.receive}
           after={state.after}
@@ -128,6 +128,7 @@ export function WithdrawForm({
           <WithdrawLockNote
             lock={lock}
             available={available}
+            usableAt={payoutWallet?.usableAt}
             onOpenWalletDialog={openWalletDialog}
           />
         )}
@@ -154,8 +155,6 @@ export function WithdrawForm({
           onOpenChange={setWalletDialogOpen}
           currentAddress={payoutWallet?.address ?? null}
           maskedEmail={maskedEmail || UNKNOWN_VALUE}
-          // Wallet queries are invalidated on verify, so the ACTIVE wallet arrives from the API
-          onVerified={() => toast.success(WITHDRAW_MESSAGES.WALLET_UPDATED)}
         />
       )}
     </ZCard>

@@ -4,6 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
+import { ExportButton } from '@/components/zentrix/export-button';
 import { ZPagination } from '@/components/zentrix/pagination';
 import {
   ZButton,
@@ -15,6 +16,7 @@ import {
   zText
 } from '@/components/zentrix/primitives';
 import { ROUTES, tradeDetailHref } from '@/config/routes';
+import { useAppUser } from '@/lib/auth';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import {
@@ -23,8 +25,9 @@ import {
   REBATE_LABEL_KEY,
   TRADE_QUERY_KEYS,
   TRADE_TYPE_CLAWBACK,
-  UNSETTLED_LABEL_KEY
+  unsettledLabelKey
 } from '../constants';
+import { loadTradesForExport, tradeExportColumns } from '../export';
 import { formatTradeDateTime } from '../format';
 import { buildTradesFilterSearchParams, filterTrades, summarizeFilteredTrades } from '../ledger';
 import type { PaginationMeta } from '@/lib/services/service-types';
@@ -71,6 +74,7 @@ export function TradesLedger({
   pagination
 }: TradesLedgerProps) {
   const t = useTranslations('trade.list');
+  const { user } = useAppUser();
 
   const resolvedInitial = React.useMemo<LedgerFiltersState>(
     () => ({ ...EMPTY_FILTERS, ...initialFilters }),
@@ -156,20 +160,30 @@ export function TradesLedger({
           </span>
         }
         action={
-          <ZButton
-            type='button'
-            size='sm'
-            aria-hidden={!hasActiveFilters}
-            tabIndex={hasActiveFilters ? 0 : -1}
-            onClick={handleReset}
-            className={cn(
-              'shrink-0 transition-opacity duration-150',
-              !hasActiveFilters && 'pointer-events-none opacity-0'
-            )}
-          >
-            <Icons.close size={13} />
-            {t('resetFilters')}
-          </ZButton>
+          <div className='flex items-center gap-2 max-[700px]:flex-row-reverse'>
+            <ZButton
+              type='button'
+              size='sm'
+              aria-hidden={!hasActiveFilters}
+              tabIndex={hasActiveFilters ? 0 : -1}
+              onClick={handleReset}
+              className={cn(
+                'shrink-0 transition-opacity duration-150',
+                !hasActiveFilters && 'pointer-events-none opacity-0'
+              )}
+            >
+              <Icons.close size={13} />
+              {t('resetFilters')}
+            </ZButton>
+            <ExportButton
+              size='sm'
+              label={t('export')}
+              fileName='zentrix-trades'
+              columns={tradeExportColumns(t, scope)}
+              disabled={!user}
+              loadRows={() => (user ? loadTradesForExport(user, filters, members) : [])}
+            />
+          </div>
         }
       />
 
@@ -201,9 +215,7 @@ export function TradesLedger({
               ? (TIER_PILL_TONE.get(item.traderTier) ?? 'neu')
               : 'neu';
 
-            // Before the split is posted, F1 and F2 get 0 that is not a real amount
-            const pendingKey =
-              item.rebateUsd === 0 ? UNSETTLED_LABEL_KEY.get(item.status.toUpperCase()) : undefined;
+            const pendingKey = unsettledLabelKey(item);
 
             return (
               <tr key={`${item.type}-${item.ticket}`}>

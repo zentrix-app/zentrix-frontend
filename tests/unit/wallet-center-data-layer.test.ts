@@ -36,6 +36,7 @@ describe('wallet-center data layer (characterization)', () => {
           currency: 'VND',
           available_balance: '12.5',
           pending_balance: 3,
+          held_balance: '40.25',
           total_withdrawn: '7',
           updated_at: '2026-01-01T00:00:00Z'
         })
@@ -47,6 +48,7 @@ describe('wallet-center data layer (characterization)', () => {
         currency: 'VND',
         availableBalance: 12.5,
         pendingBalance: 3,
+        heldBalance: 40.25,
         totalWithdrawn: 7,
         updatedAt: '2026-01-01T00:00:00Z'
       });

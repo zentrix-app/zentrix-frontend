@@ -78,7 +78,14 @@ export const navGroups: NavGroup[] = [
         url: ROUTES.DASHBOARD.NOTIFICATIONS,
         icon: 'zBell',
         kind: 'notifications'
-      }
+      },
+      {
+        title: 'Identity check',
+        titleKey: 'nav.kyc',
+        url: ROUTES.DASHBOARD.KYC,
+        icon: 'userCheck'
+      },
+      { title: 'Support', titleKey: 'nav.support', url: ROUTES.DASHBOARD.SUPPORT, icon: 'help' }
     ]
   }
 ];
