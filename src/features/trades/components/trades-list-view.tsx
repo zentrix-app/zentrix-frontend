@@ -6,18 +6,12 @@ import { ZButton, ZCard, ZCardBody } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
 import type { PaginationMeta } from '@/lib/services/service-types';
 import { FALLBACK_TRADE_SCOPE } from '../constants';
-import type {
-  TradeListItem,
-  TradeMemberOption,
-  TradeScopeEnum,
-  TradesLedgerFilters
-} from '../types';
+import type { TradeListItem, TradeMemberOption, TradeScopeEnum } from '../types';
 import { TradesLedger } from './trades-ledger';
 
 interface TradesListViewProps {
   trades: TradeListItem[];
   members?: TradeMemberOption[];
-  initialFilters?: Partial<TradesLedgerFilters>;
   showTraderColumn?: boolean;
   scope?: TradeScopeEnum;
   pagination?: PaginationMeta;
@@ -26,7 +20,6 @@ interface TradesListViewProps {
 export async function TradesListView({
   trades,
   members = [],
-  initialFilters,
   showTraderColumn = false,
   scope = FALLBACK_TRADE_SCOPE,
   pagination
@@ -53,7 +46,6 @@ export async function TradesListView({
           <TradesLedger
             trades={trades}
             members={members}
-            initialFilters={initialFilters}
             showTraderColumn={showTraderColumn}
             scope={scope}
             pagination={pagination}

@@ -2,7 +2,8 @@ import React from 'react';
 import { afterEach, describe, expect, it, mock } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { echoTranslator } from '../helpers/element-tree';
-import { renderAsync } from '../helpers/render-async';
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
+import { renderAsync as renderPlain } from '../helpers/render-async';
 import {
   buildMemberDirectory,
   buildTradesFilterSearchParams,
@@ -19,6 +20,12 @@ import {
   type TradeListItem
 } from '@/features/trades/types';
 import { buildAgentTradesHref, buildTraderTradesHref } from '@/features/network/format';
+
+function renderAsync(element: React.ReactElement, searchParams = ''): Promise<string> {
+  return renderPlain(
+    <NuqsTestingAdapter searchParams={searchParams}>{element}</NuqsTestingAdapter>
+  );
+}
 
 function richTranslator(namespace?: string) {
   const t = echoTranslator(namespace);
@@ -232,12 +239,8 @@ describe('TradesListView agency ledger UI', () => {
     const { trades, members } = enrichTradesWithMembers(SAMPLE_TRADES, directory);
 
     const html = await renderAsync(
-      <TradesListView
-        trades={trades}
-        members={members}
-        showTraderColumn
-        initialFilters={{ traderId: 'f2-hoa' }}
-      />
+      <TradesListView trades={trades} members={members} showTraderColumn />,
+      '?traderId=f2-hoa'
     );
 
     expect(html).toContain('trade.list.trader');
@@ -290,12 +293,8 @@ describe('TradesListView agency ledger UI', () => {
     const { trades, members } = enrichTradesWithMembers(SAMPLE_TRADES, directory);
 
     const html = await renderAsync(
-      <TradesListView
-        trades={trades}
-        members={members}
-        showTraderColumn
-        initialFilters={{ query: 'NONEXISTENT' }}
-      />
+      <TradesListView trades={trades} members={members} showTraderColumn />,
+      '?q=NONEXISTENT'
     );
 
     expect(html).toContain('trade.list.emptyFiltered');

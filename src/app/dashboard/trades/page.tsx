@@ -7,7 +7,7 @@ import {
   TRADE_CONSTANTS,
   TRADE_QUERY_KEYS
 } from '@/features/trades/constants';
-import { parseTradesLedgerFilters } from '@/features/trades/ledger';
+import { hasActiveTradesFilters, parseTradesLedgerFilters } from '@/features/trades/ledger';
 import {
   fetchTradesLedgerContext,
   redirectToSignIn,
@@ -34,21 +34,22 @@ export default async function TradesPage({ searchParams }: TradesPageProps) {
 
   const resolvedParams = searchParams ? await searchParams : undefined;
   const page = parsePageParam(resolvedParams);
-  const result = await fetchTradesLedgerContext(TRADE_CONSTANTS.DEFAULT_PAGE_SIZE, page);
+  const filters = parseTradesLedgerFilters(resolvedParams);
+  const result = await fetchTradesLedgerContext(TRADE_CONSTANTS.DEFAULT_PAGE_SIZE, page, filters);
 
   if (result.status === TradeFetchStatus.UNAUTHORIZED) {
     return redirectToSignIn(ROUTES.DASHBOARD.TRADES);
   }
   if (result.status === TradeFetchStatus.ERROR) throwLoadFailure(result);
-  if (result.trades.length === 0 && page === 1) return <TradesEmptyView />;
 
-  const initialFilters = parseTradesLedgerFilters(resolvedParams);
+  if (result.trades.length === 0 && page === 1 && !hasActiveTradesFilters(filters)) {
+    return <TradesEmptyView />;
+  }
 
   return (
     <TradesListView
       trades={result.trades}
       members={result.members}
-      initialFilters={initialFilters}
       showTraderColumn={result.showTraderColumn}
       scope={SCOPE_BY_PERSONA.get(persona) ?? FALLBACK_TRADE_SCOPE}
       pagination={result.pagination}
