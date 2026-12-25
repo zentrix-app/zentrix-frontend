@@ -6,6 +6,8 @@ import Header from '@/components/layout/header';
 import { MobileTabBar } from '@/components/layout/mobile-tab-bar';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
+import { FeedbackButton } from '@/features/feedback';
+import { isFeedbackEnabled } from '@/features/feedback/server/is-feedback-enabled';
 import { getServerAuthUser, getViewPersona } from '@/lib/view-persona.server';
 import { ROUTES } from '@/config/routes';
 import { MAIN_CONTENT_ID } from '@/config/constants';
@@ -46,6 +48,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <React.Fragment key={persona}>{children}</React.Fragment>
         </div>
         <MobileTabBar persona={persona} initialUser={user} />
+        {isFeedbackEnabled() && <FeedbackButton />}
       </div>
     </KBar>
   );

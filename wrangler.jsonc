@@ -23,8 +23,19 @@
       "vars": {
         "NEXTJS_ENV": "staging",
         "NEXT_PUBLIC_APP_ENV": "staging",
-        "NEXT_PUBLIC_APP_URL": "https://staging-app.zentrix.cash"
+        "NEXT_PUBLIC_APP_URL": "https://staging-app.zentrix.cash",
+        // Needs the GITHUB_FEEDBACK_TOKEN secret: wrangler secret put GITHUB_FEEDBACK_TOKEN --env staging
+        "FEEDBACK_ENABLED": "true",
+        "GITHUB_FEEDBACK_REPO": "zentrix-app/zentrix-frontend"
       },
+      "ratelimits": [
+        {
+          "name": "FEEDBACK_RATE_LIMITER",
+          // Must stay unique within the Cloudflare account
+          "namespace_id": "2601",
+          "simple": { "limit": 5, "period": 60 }
+        }
+      ],
       "routes": [
         {
           "pattern": "staging-app.zentrix.cash",
