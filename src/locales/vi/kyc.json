@@ -1,0 +1,66 @@
+{
+  "kyc": {
+    "title": "Xác minh danh tính",
+    "description": "Zentrix cần biết ai là người nhận tiền trước khi chi trả.",
+    "status": {
+      "NONE": {
+        "title": "Bạn chưa gửi hồ sơ",
+        "body": "Điền thông tin và gửi ảnh giấy tờ bên dưới."
+      },
+      "PENDING": {
+        "title": "Hồ sơ đang chờ duyệt",
+        "body": "Bạn sẽ nhận thông báo khi có kết quả."
+      },
+      "APPROVED": {
+        "title": "Danh tính đã được xác minh",
+        "body": "Bạn không cần làm gì thêm."
+      },
+      "REJECTED": {
+        "title": "Hồ sơ bị từ chối",
+        "body": "Sửa theo lý do bên dưới rồi gửi lại."
+      },
+      "reason": "Lý do:",
+      "submittedAt": "Đã gửi lúc {time}",
+      "required": "Bạn cần được duyệt hồ sơ trước khi rút tiền.",
+      "toWallet": "Đến trang ví"
+    },
+    "tips": {
+      "title": "Để được duyệt nhanh",
+      "clear": "Ảnh rõ nét, đủ bốn góc, không lóa.",
+      "match": "Họ tên, ngày sinh và số giấy tờ khớp với ảnh.",
+      "private": "Giấy tờ được mã hóa và chỉ dùng để xác minh bạn."
+    },
+    "form": {
+      "fullName": "Họ và tên",
+      "fullNameHint": "Viết đúng như trên giấy tờ",
+      "birthDate": "Ngày sinh",
+      "country": "Quốc gia cấp giấy tờ",
+      "idType": "Loại giấy tờ",
+      "idNumber": "Số giấy tờ",
+      "idTypes": {
+        "NATIONAL_ID": "Căn cước công dân",
+        "PASSPORT": "Hộ chiếu",
+        "DRIVER_LICENSE": "Bằng lái xe"
+      },
+      "idFront": "Mặt trước giấy tờ",
+      "idBack": "Mặt sau giấy tờ",
+      "selfie": "Ảnh chân dung",
+      "choosePhoto": "Chọn ảnh",
+      "replacePhoto": "Đổi ảnh",
+      "photoHint": "JPEG hoặc PNG, mỗi ảnh tối đa 5 MB",
+      "submit": "Gửi hồ sơ",
+      "sending": "Đang gửi…",
+      "sent": "Đã gửi hồ sơ, vui lòng chờ duyệt",
+      "sendFailed": "Chưa gửi được hồ sơ",
+      "alreadySent": "Hồ sơ đã được gửi trước đó.",
+      "refused": "Thông tin hoặc ảnh chưa hợp lệ. Kiểm tra lại rồi gửi.",
+      "errors": {
+        "required": "Không được để trống",
+        "invalid": "Chỉ gồm 4–40 chữ cái không dấu và chữ số",
+        "underage": "Bạn phải đủ 18 tuổi",
+        "fileType": "Chỉ nhận ảnh JPEG hoặc PNG",
+        "fileSize": "Ảnh lớn hơn 5 MB"
+      }
+    }
+  }
+}

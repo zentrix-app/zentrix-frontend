@@ -20,6 +20,8 @@ export interface CashflowSummaryMetrics {
   clawbackRatePercent: number;
   totalVolumeLots: number;
   availableBalance: number;
+  // Commission waiting for the broker's payment; not withdrawable and not part of netCashflow
+  heldBalance: number;
   pendingPayout: number;
   withdrawnTotal: number;
   netCashflow: number;

@@ -12,7 +12,7 @@ import {
 } from './proxy-helpers';
 
 export type ProxyRouteContext = {
-  params: Promise<{ path: string[] }>;
+  params: Promise<{ path?: string[] }>;
 };
 
 export type ProxyRouteHandler = (

@@ -1,20 +1,26 @@
 import { z } from 'zod';
 
-/** GET /payout-wallets/:tenantId/:tenantUserId item; backend mixes snake_case and legacy keys. */
-export const payoutWalletDtoSchema = z.looseObject({
-  is_default: z.boolean().optional(),
-  wallet_address: z.string().optional(),
-  address: z.string().optional(),
-  status: z.string().optional(),
-  verified: z.boolean().optional()
+const decimal = z
+  .union([z.number(), z.string().min(1)])
+  .transform(Number)
+  .pipe(z.number());
+
+/** GET /wallet/ledger item. */
+const ledgerRowWireSchema = z.looseObject({
+  id: z.string(),
+  type: z.string(),
+  available_before: decimal,
+  available_after: decimal,
+  pending_before: decimal,
+  pending_after: decimal,
+  held_before: decimal,
+  held_after: decimal,
+  reference_type: z.string().nullish(),
+  ref: z.string().nullish(),
+  reason: z.string().nullish(),
+  created_at: z.string()
 });
 
-export const payoutWalletListSchema = z.array(payoutWalletDtoSchema);
+export const ledgerWireSchema = z.array(ledgerRowWireSchema);
 
-/** The gateway returns either the bare list or `{ data: [...] }`. */
-export const payoutWalletResponseSchema = z.union([
-  payoutWalletListSchema,
-  z.looseObject({ data: payoutWalletListSchema.nullable() })
-]);
-
-export type PayoutWalletDto = z.output<typeof payoutWalletDtoSchema>;
+export type LedgerRowWire = z.infer<typeof ledgerRowWireSchema>;

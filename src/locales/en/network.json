@@ -208,6 +208,23 @@
         "copied": "Code {code} copied",
         "copyFailed": "Couldn't copy, please try again"
       }
+    },
+    "csv": {
+      "tier": "Tier",
+      "unlinked": "Not linked",
+      "name": "Name",
+      "email": "Email",
+      "code": "Referral code",
+      "account": "MT5 account",
+      "agent": "F1 agent",
+      "joinedAt": "Joined",
+      "r1": "R1 (%)",
+      "r2": "R2 (%)",
+      "lots": "Lots",
+      "branchPaid": "Broker paid branch (USD)",
+      "branchReceived": "Branch received (USD)",
+      "received": "Person received (USD)",
+      "youKeep": "You keep (USD)"
     }
   }
 }

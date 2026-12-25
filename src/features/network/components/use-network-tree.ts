@@ -14,6 +14,7 @@ import {
   type TreeData,
   type TreeRow
 } from '../tree';
+import { useNetworkSearch } from '../hooks';
 import type { TreeTotals } from './tree-row-card';
 import { computeTotals } from './tree-view-state';
 import { useTreeExpansion } from './use-tree-expansion';
@@ -89,7 +90,7 @@ export function useNetworkTree({ data, selectedId, onSelect, listRef }: UseNetwo
 
   const hierarchy = useHierarchy(data, copy);
   const expansion = useTreeExpansion(hierarchy, selectedId, pageFirst);
-  const [query, setQuery] = React.useState('');
+  const [query, setQuery] = useNetworkSearch();
 
   const needle = normalizeQuery(query);
   const filter = React.useMemo(
@@ -111,13 +112,11 @@ export function useNetworkTree({ data, selectedId, onSelect, listRef }: UseNetwo
     ...expansion
   });
 
-  function handleQuery(value: string): void {
-    setQuery(value);
-    const next = normalizeQuery(value);
-    if (!next) return;
-    // Open every branch on the path to a match
-    expansion.openAll(filterHierarchy(hierarchy.roots, next).ancestorIds);
-  }
+  // Open every branch on the path to a match
+  const { openAll } = expansion;
+  React.useEffect(() => {
+    if (filter) openAll(filter.ancestorIds);
+  }, [filter, openAll]);
 
   return {
     mode,
@@ -132,7 +131,7 @@ export function useNetworkTree({ data, selectedId, onSelect, listRef }: UseNetwo
     matched: countMatchedPeople(hierarchy, filter),
     toggle: expansion.toggle,
     toggleAll: () => expansion.toggleAll(allExpandable, allOpen),
-    handleQuery,
+    handleQuery: (value: string) => void setQuery(value),
     activate,
     handleKeyDown,
     setFocusedId

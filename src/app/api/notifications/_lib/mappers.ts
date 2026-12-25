@@ -1,13 +1,15 @@
 import { ROUTES, tradeDetailHref } from '@/config/routes';
+import { parseNoticeKind, resolveNotice } from '@/features/notifications/notices';
 import type { InAppNotification } from '@/features/notifications/types';
-import { NotificationKindEnum } from '@/features/notifications/types';
+import { NoticeKind, NotificationKindEnum } from '@/features/notifications/types';
 import { formatWithdrawalCode } from '@/features/wallet-center/format';
-import { WITHDRAWAL_COPY, WithdrawalStatusEnum } from './withdrawal-copy';
+import { isCanceledByMember } from '@/features/wallet-center/withdraw-errors';
+import { CANCELED_COPY, WITHDRAWAL_COPY, WithdrawalStatusEnum } from './withdrawal-copy';
 
 const WITHDRAWAL_STATUS_TOPIC = 'withdrawals-status-updated';
 const DEFAULT_ASSET = 'USDT';
 const NO_ACCOUNT = '—';
-const CLAWBACK_TYPE = 'CLAWBACK';
+export const CLAWBACK_TYPE = 'CLAWBACK';
 const TRADE_TYPE = 'TRADE';
 // Missing timestamps sort last instead of looking new
 const EPOCH_ISO = new Date(0).toISOString();
@@ -25,6 +27,12 @@ const STATUS_ALIASES = new Map<string, WithdrawalStatusEnum>([
   ['SUCCESS', WithdrawalStatusEnum.CONFIRMED]
 ]);
 
+// Picks the icon; the text stays the one of the withdrawal
+const RESULT_NOTICE: ReadonlyMap<WithdrawalStatusEnum, NoticeKind> = new Map([
+  [WithdrawalStatusEnum.CONFIRMED, NoticeKind.PAYOUT_RECEIPT],
+  [WithdrawalStatusEnum.FAILED, NoticeKind.WITHDRAWAL_FAILED]
+]);
+
 export interface RawNotification {
   id: string;
   title: string;
@@ -32,7 +40,7 @@ export interface RawNotification {
   status?: string;
   created_at?: string;
   topic?: string;
-  metadata?: { kind?: unknown };
+  metadata?: { kind?: unknown; ref?: unknown };
 }
 
 export interface RawWithdrawal {
@@ -42,6 +50,9 @@ export interface RawWithdrawal {
   asset?: string;
   created_at?: string;
   createdAt?: string;
+  // wallet-svc sends this one
+  requested_at?: string;
+  failure_reason?: string;
 }
 
 export interface RawTrade {
@@ -68,27 +79,43 @@ function resolveWithdrawalStatus(raw?: string): WithdrawalStatusEnum {
   return STATUS_ALIASES.get(status) ?? WithdrawalStatusEnum.PENDING;
 }
 
-export function mapPersistedNotification(n: RawNotification): InAppNotification {
+// Links and filters come from the notice kind; its text is shown as the backend wrote it
+function targetOf(n: RawNotification, role?: string) {
+  const notice = parseNoticeKind(n.metadata?.kind);
+  if (notice) {
+    const ref = typeof n.metadata?.ref === 'string' ? n.metadata.ref : '';
+    return { notice, ...resolveNotice(notice, ref, role) };
+  }
   return {
-    id: n.id,
     kind: normalizeNotificationKind(n.metadata?.kind),
-    title: n.title,
-    body: n.message,
-    status: n.status === 'READ' ? 'read' : 'unread',
-    createdAt: n.created_at || EPOCH_ISO,
     href: n.topic === WITHDRAWAL_STATUS_TOPIC ? ROUTES.DASHBOARD.WALLET : undefined
   };
 }
 
+export function mapPersistedNotification(n: RawNotification, role?: string): InAppNotification {
+  return {
+    id: n.id,
+    title: n.title,
+    body: n.message,
+    status: n.status === 'READ' ? 'read' : 'unread',
+    createdAt: n.created_at || EPOCH_ISO,
+    ...targetOf(n, role)
+  };
+}
+
 export function mapWithdrawal(w: RawWithdrawal): InAppNotification {
-  const copy = WITHDRAWAL_COPY[resolveWithdrawalStatus(w.status)];
+  const status = resolveWithdrawalStatus(w.status);
+  const canceled = isCanceledByMember(w.failure_reason);
+  const notice = canceled ? undefined : RESULT_NOTICE.get(status);
+  const copy = canceled ? CANCELED_COPY : WITHDRAWAL_COPY[status];
   return {
     id: `wd-${w.id}`,
     kind: NotificationKindEnum.WITHDRAWAL,
     title: copy.title(toFixed2(w.amount), w.asset || DEFAULT_ASSET),
     body: `Mã lệnh: ${formatWithdrawalCode(w.id)} · ${copy.detail}`,
     status: 'unread',
-    createdAt: w.created_at || w.createdAt || EPOCH_ISO,
+    ...(notice ? { notice } : {}),
+    createdAt: w.requested_at || w.created_at || w.createdAt || EPOCH_ISO,
     href: ROUTES.DASHBOARD.WALLET
   };
 }

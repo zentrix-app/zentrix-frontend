@@ -57,5 +57,15 @@ export const SERVICE_CONFIGS: Record<string, ServiceConfig> = {
     prefix: '/api/v1/ai',
     apiKeyHeader: 'X-AI-API-Key',
     apiKey: process.env.AI_SERVICE_API_KEY
+  },
+  KYC: {
+    name: 'Identity Verification Service',
+    baseUrl: process.env.COMPLIANCE_SERVICE_URL ?? DEFAULT_BACKEND_URL,
+    prefix: '/api/v1/kyc'
+  },
+  SUPPORT: {
+    name: 'Support Ticket Service',
+    baseUrl: process.env.COMPLIANCE_SERVICE_URL ?? DEFAULT_BACKEND_URL,
+    prefix: '/api/v1/support'
   }
 };

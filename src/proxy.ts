@@ -27,6 +27,8 @@ const PROTECTED_API_PREFIXES = [
   '/api/analytics',
   '/api/notifications',
   '/api/ai',
+  '/api/kyc',
+  '/api/support',
   '/api/feedback'
 ] as const;
 

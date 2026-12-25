@@ -14,8 +14,6 @@ interface ClawbackExplainerProps {
 export async function ClawbackExplainer({ trade }: ClawbackExplainerProps) {
   const t = await getTranslations('trade.explainer');
   const own = trade.scope === 'own' ? trade : null;
-  // The holding-time rule is only named when the backend gives it as the reason
-  const knownReason = Boolean(trade.clawback?.reason);
 
   return (
     <ZCard aria-label={t('ariaLabel')} className='border-z-warn-soft'>
@@ -27,13 +25,13 @@ export async function ClawbackExplainer({ trade }: ClawbackExplainerProps) {
           <h2 className='m-0 text-[15px] font-bold'>{t('title')}</h2>
         </div>
         <p className='text-z-text2 m-0 text-[12px]'>
+          {t(`cause.${trade.clawback?.reason ?? 'unknown'}`, { broker: trade.broker })}{' '}
           {own
-            ? t(knownReason ? 'bodyOwn' : 'bodyOwnNoReason', {
-                broker: trade.broker,
+            ? t('effectOwn', {
                 amount: formatAmount(own.rebateClawback),
                 currency: trade.currency
               })
-            : t(knownReason ? 'body' : 'bodyNoReason', { broker: trade.broker })}
+            : t('effect')}
         </p>
         {own && own.balanceAfterClawback < 0 && (
           <ZNote className='border-z-down-soft bg-z-down-soft text-z-text2'>

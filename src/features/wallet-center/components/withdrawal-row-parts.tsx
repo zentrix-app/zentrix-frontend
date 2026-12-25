@@ -2,6 +2,8 @@
 
 import { useTranslations } from 'next-intl';
 import { ZPill, type ZTone } from '@/components/zentrix/primitives';
+import { SupportLink } from '@/features/support/components/support-link';
+import { SupportCategory } from '@/features/support/types';
 import { truncateHex } from '@/lib/format-address';
 import { bscTxUrl } from '../format';
 import { WithdrawalStatus, type WithdrawalRecord } from '../types';
@@ -14,8 +16,18 @@ const STATUS_TONE: Record<WithdrawalStatus, ZTone> = {
   [WithdrawalStatus.UNDER_REVIEW]: 'warn',
   [WithdrawalStatus.SUCCESS]: 'up',
   [WithdrawalStatus.FAILED_REFUNDED]: 'down',
-  [WithdrawalStatus.FAILED_BEFORE_SEND]: 'down'
+  [WithdrawalStatus.FAILED_BEFORE_SEND]: 'down',
+  [WithdrawalStatus.CANCELED]: 'neu'
 };
+
+// Running withdrawals have the same link in their own card
+const SUPPORT_STATUSES: ReadonlySet<WithdrawalStatus> = new Set([
+  WithdrawalStatus.FAILED_REFUNDED,
+  WithdrawalStatus.FAILED_BEFORE_SEND
+]);
+
+const NOTE_CLASS =
+  'text-z-muted mt-1 max-w-[320px] text-[11px] break-words whitespace-normal max-[700px]:ml-auto max-[700px]:max-w-[200px]';
 
 export function WithdrawalStatusCell({ row }: { row: WithdrawalRecord }) {
   const t = useTranslations('walletCenter.history');
@@ -28,7 +40,15 @@ export function WithdrawalStatusCell({ row }: { row: WithdrawalRecord }) {
           : t(`status.${row.status}`)}
       </ZPill>
       {row.refundReason && (
-        <div className='text-z-muted mt-1 text-[11px]'>{t(`refundReason.${row.refundReason}`)}</div>
+        <div className={NOTE_CLASS}>{t(`refundReason.${row.refundReason}`)}</div>
+      )}
+      {row.refundNote && (
+        <div className={NOTE_CLASS}>{t('refundNote', { reason: row.refundNote })}</div>
+      )}
+      {SUPPORT_STATUSES.has(row.status) && row.id && (
+        <div className='mt-1'>
+          <SupportLink category={SupportCategory.WITHDRAWAL} reference={row.id} />
+        </div>
       )}
     </>
   );

@@ -59,7 +59,10 @@ export const QUERY_STALE_TIME_MS = {
 } as const;
 
 export enum ClawbackReason {
-  SCALPING = 'scalping'
+  SCALPING = 'scalping',
+  FRAUD = 'fraud',
+  CHARGEBACK = 'chargeback',
+  OTHER = 'other'
 }
 
 export const MAIN_CONTENT_ID = 'main-content';

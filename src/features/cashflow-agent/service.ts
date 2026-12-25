@@ -70,6 +70,7 @@ function mapBriefingDto(
       clawbackRatePercent: dto.summary.clawback_rate_percent,
       totalVolumeLots: dto.summary.total_volume_lots,
       availableBalance: dto.summary.available_balance,
+      heldBalance: dto.summary.held_balance,
       pendingPayout: dto.summary.pending_payout,
       withdrawnTotal: dto.summary.withdrawn_total,
       netCashflow: dto.summary.net_cashflow,

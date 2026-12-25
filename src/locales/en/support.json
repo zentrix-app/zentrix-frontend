@@ -1,0 +1,62 @@
+{
+  "support": {
+    "title": "Support",
+    "description": "Ask a question and read the answers from Zentrix.",
+    "new": "New request",
+    "listTitle": "Your requests",
+    "ask": "Need help?",
+    "conversation": "Conversation",
+    "you": "You",
+    "category": {
+      "WITHDRAWAL": "Withdrawal",
+      "COMMISSION": "Commission",
+      "ACCOUNT": "Account",
+      "OTHER": "Other"
+    },
+    "status": {
+      "OPEN": "Waiting for answer",
+      "ANSWERED": "Answered",
+      "CLOSED": "Closed"
+    },
+    "empty": {
+      "title": "No requests yet",
+      "body": "Create one when you need help with a withdrawal, commission or your account."
+    },
+    "closeTicket": "Close request",
+    "closeConfirm": {
+      "title": "Close this request?",
+      "body": "You will not be able to add messages to it."
+    },
+    "closed": "Request closed",
+    "closeFailed": "Could not close the request",
+    "closedNote": "This request is closed. Create a new one if you need more help.",
+    "errors": {
+      "tooManyOpen": "You have 5 requests waiting for an answer. Wait for a reply or close one first.",
+      "closed": "This request is closed."
+    },
+    "form": {
+      "title": "New support request",
+      "description": "The answer appears on this page and in your notifications.",
+      "category": "Topic",
+      "reference": "Reference (optional)",
+      "referencePlaceholder": "Withdrawal or trade",
+      "subject": "Subject",
+      "body": "Message",
+      "bodyHint": "Never send passwords, OTP codes or wallet keys.",
+      "required": {
+        "subject": "Enter a subject",
+        "body": "Enter a message"
+      },
+      "send": "Send request",
+      "sending": "Sending…",
+      "sent": "Request sent",
+      "failed": "Could not send the request"
+    },
+    "reply": {
+      "label": "Your message",
+      "send": "Send",
+      "sending": "Sending…",
+      "failed": "Could not send the message"
+    }
+  }
+}

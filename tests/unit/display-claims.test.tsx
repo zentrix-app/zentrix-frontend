@@ -70,17 +70,42 @@ describe('branch totals in the cashflow text', () => {
 
   it('names the branch for an F0 and the trader for an F1', () => {
     expect(summary('en', 'branch')).toBe(
-      `${LAN}'s branch received 1302.09 USD commission for the agent and traders together, across 5 traded lots.`
+      `${LAN}'s branch earned 1302.09 USD commission for the agent and traders together, across 5 traded lots.`
     );
     expect(summary('vi', 'branch')).toBe(
-      `Nhánh ${LAN} nhận 1302.09 USD hoa hồng cho đại lý và trader, từ 5 lot giao dịch.`
+      `Nhánh ${LAN} ghi nhận 1302.09 USD hoa hồng cho đại lý và trader, từ 5 lot giao dịch.`
     );
     expect(summary('en', 'trader')).toBe(
-      `Trader ${LAN} received 1302.09 USD commission, across 5 traded lots.`
+      `Trader ${LAN} earned 1302.09 USD commission, across 5 traded lots.`
     );
     expect(summary('vi', 'trader')).toBe(
-      `Trader ${LAN} nhận 1302.09 USD hoa hồng, từ 5 lot giao dịch.`
+      `Trader ${LAN} ghi nhận 1302.09 USD hoa hồng, từ 5 lot giao dịch.`
     );
+  });
+
+  it.each([
+    'briefing.headlineDownline',
+    'briefing.headlinePersonal',
+    'insights.personalSummaryBody'
+  ])('mentions held commission in %s only when there is some', (key) => {
+    const text = (locale: 'en' | 'vi', hasHeld: string) =>
+      createTranslator({ locale, messages: locale === 'en' ? enCashflow : viCashflow })(
+        `cashflowAgent.${key}` as 'cashflowAgent.briefing.headlinePersonal',
+        {
+          active: 1,
+          branches: 1,
+          commission: '9.00',
+          projected: '9.00',
+          available: '2.00',
+          currency: 'USD',
+          hasHeld,
+          held: '7.00'
+        }
+      );
+    expect(text('en', 'yes')).toMatch(/7\.00 USD (in the wallet )?is awaiting settlement/);
+    expect(text('vi', 'yes')).toContain('7.00 USD đang chờ đối soát');
+    expect(text('en', 'no')).not.toContain('settlement');
+    expect(text('vi', 'no')).not.toContain('đối soát');
   });
 
   const briefing = (tier: PersonaTier): CashflowBriefing => ({
@@ -99,6 +124,7 @@ describe('branch totals in the cashflow text', () => {
       clawbackRatePercent: 0,
       totalVolumeLots: 5,
       availableBalance: 1,
+      heldBalance: 0,
       pendingPayout: 0,
       withdrawnTotal: 0,
       netCashflow: 1,

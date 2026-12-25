@@ -58,7 +58,12 @@ function wallet(overrides: Partial<PayoutWalletDto> = {}): PayoutWalletDto {
 
 describe('wallet-center mappers', () => {
   it('toWalletBalances defaults to zero without data', () => {
-    expect(toWalletBalances(undefined)).toEqual({ available: 0, processing: 0, withdrawn: 0 });
+    expect(toWalletBalances(undefined)).toEqual({
+      available: 0,
+      held: 0,
+      processing: 0,
+      withdrawn: 0
+    });
   });
 
   it('toPayoutWallet prefers the default ACTIVE wallet and ignores unverified ones', () => {

@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import { useAppForm } from '@/components/ui/tanstack-form';
-import { truncateHex } from '@/lib/format-address';
 import { OTP_LENGTH, OTP_MAX_ATTEMPTS } from '../constants';
 import { CODE_DEAD_ERRORS, PayoutWalletErrorCode } from '../payout-wallet-errors';
 import { focusOtpDigit } from './otp-digit-inputs';
@@ -19,7 +18,6 @@ export enum OtpAction {
 }
 
 interface UseChangeWalletOtpParams {
-  address: string;
   maskedEmail: string;
   // Each resolves to null on success or the mapped backend error
   onVerify: (code: string) => Promise<PayoutWalletErrorCode | null>;
@@ -29,7 +27,6 @@ interface UseChangeWalletOtpParams {
 
 /** OTP step state: session timers, TanStack form, backend verify/resend and the status message. */
 export function useChangeWalletOtp({
-  address,
   maskedEmail,
   onVerify,
   onResend,
@@ -52,9 +49,6 @@ export function useChangeWalletOtp({
       setPendingAction(null);
       if (!error) {
         onClose();
-        toast.success(t('otp.success'), {
-          description: t('otp.successDescription', { address: truncateHex(address) })
-        });
         return;
       }
       if (error === PayoutWalletErrorCode.WRONG_CODE) {

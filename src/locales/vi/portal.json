@@ -14,7 +14,9 @@
       "notifications": "Thông báo",
       "settings": "Cài đặt",
       "branch": "Nhánh của tôi",
-      "myTrades": "Giao dịch của tôi"
+      "myTrades": "Giao dịch của tôi",
+      "kyc": "Xác minh danh tính",
+      "support": "Hỗ trợ"
     },
     "tierRole": {
       "F0": "Tổng đại lý · F0",

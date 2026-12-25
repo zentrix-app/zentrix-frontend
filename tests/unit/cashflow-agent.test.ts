@@ -158,6 +158,7 @@ describe('synthesizeCashflowBriefing 4-pillar intelligence', () => {
         userId: 'u1',
         currency: 'USD',
         availableBalance: 650,
+        heldBalance: 0,
         pendingBalance: 150,
         totalWithdrawn: 1200
       },
@@ -253,6 +254,7 @@ describe('synthesizeCashflowBriefing 4-pillar intelligence', () => {
         userId: 'u2',
         currency: 'USD',
         availableBalance: -80,
+        heldBalance: 0,
         pendingBalance: 0,
         totalWithdrawn: 300
       },
@@ -293,6 +295,7 @@ describe('synthesizeCashflowChatReply', () => {
       userId: 'u1',
       currency: 'USD',
       availableBalance: 400,
+      heldBalance: 0,
       pendingBalance: 100,
       totalWithdrawn: 200
     },
@@ -350,6 +353,45 @@ describe('synthesizeCashflowChatReply', () => {
   });
 });
 
+describe('held commission in the fallback chat', () => {
+  const replyWithHeld = (heldBalance: number, message: string, locale: string) =>
+    synthesizeCashflowChatReply({
+      briefing: synthesizeCashflowBriefing({
+        tier: PersonaTierEnum.F2,
+        period: CashflowPeriod.THIRTY_DAYS,
+        nowIso: '2026-12-06T10:00:00.000Z',
+        tree: null,
+        overview: null,
+        balance: {
+          tenantId: 't1',
+          userId: 'u2',
+          currency: 'USD',
+          availableBalance: 20,
+          heldBalance,
+          pendingBalance: 0,
+          totalWithdrawn: 0
+        },
+        withdrawals: []
+      }),
+      message,
+      locale,
+      nowIso: '2026-12-06T10:05:00.000Z'
+    });
+
+  it.each(['How much can I withdraw?', 'What is my commission?', 'Give me an overview'])(
+    'says the held part cannot be withdrawn yet: %s',
+    (message) => {
+      expect(replyWithHeld(75, message, 'en').content).toContain(
+        '75.00 USD is awaiting settlement and cannot be withdrawn'
+      );
+    }
+  );
+
+  it('says nothing about held money when there is none', () => {
+    expect(replyWithHeld(0, 'Tôi rút được bao nhiêu?', 'vi').content).not.toContain('đối soát');
+  });
+});
+
 describe('CashflowAgentService backend & fallback', () => {
   const originalFetch = globalThis.fetch;
 
@@ -371,6 +413,7 @@ describe('CashflowAgentService backend & fallback', () => {
               total_commission: 1500,
               total_volume_lots: 250,
               available_balance: 900,
+              held_balance: '45.5',
               pending_payout: 0,
               withdrawn_total: 600,
               net_cashflow: 900,
@@ -397,6 +440,7 @@ describe('CashflowAgentService backend & fallback', () => {
     expect(result.source).toBe(CashflowDataSource.AI_BACKEND);
     expect(result.healthScore).toBe(91);
     expect(result.customHeadline).toBe('All branches growing smoothly.');
+    expect(result.summary.heldBalance).toBe(45.5);
   });
 
   const briefingWith = (failing: string | null, commission: unknown) => {
@@ -423,6 +467,7 @@ describe('CashflowAgentService backend & fallback', () => {
         return new Response(
           JSON.stringify({
             available_balance: '320',
+            held_balance: '150',
             pending_balance: '80',
             total_withdrawn: '100',
             currency: 'USD'
@@ -457,6 +502,9 @@ describe('CashflowAgentService backend & fallback', () => {
     expect(result.source).toBe(CashflowDataSource.LIVE_SYNTHESIS);
     expect(result.summary.availableBalance).toBe(320);
     expect(result.summary.pendingPayout).toBe(80);
+    // Held commission stays out of the money the member already has
+    expect(result.summary.heldBalance).toBe(150);
+    expect(result.summary.netCashflow).toBe(400);
     // A real zero stays zero
     expect(result.summary.totalCommission).toBe(0);
     expect(result.summary.totalVolumeLots).toBe(5);

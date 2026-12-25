@@ -1,25 +1,26 @@
 import { BaseService, type RequestOptions } from '@/lib/services/base.service';
 import { parseResponse } from '@/lib/services/parse';
-import { toPayoutWallet } from './mappers';
-import { payoutWalletResponseSchema } from './schema';
-import type { PayoutWallet } from './types';
+import type { PaginatedResult } from '@/lib/services/service-types';
+import { LEDGER_PAGE_SIZE } from './constants';
+import { toLedgerEntry } from './mappers';
+import { ledgerWireSchema } from './schema';
+import type { LedgerEntry } from './types';
 
 export class SettingsCenterService extends BaseService {
   constructor() {
     super('/api/wallet');
   }
 
-  /** ACTIVE wallet (default first), else a pending one; failures throw so outages are not "no wallet". */
-  async getPayoutWallet(
-    tenantId: string,
-    tenantUserId: string,
+  /** GET /api/v1/wallet/ledger: the caller's own balance changes, newest first */
+  async getLedger(
+    page: number,
+    pageSize: number = LEDGER_PAGE_SIZE,
     options?: RequestOptions
-  ): Promise<PayoutWallet | null> {
-    const body = await this.get<unknown>(`/payout-wallets/${tenantId}/${tenantUserId}`, options);
+  ): Promise<PaginatedResult<LedgerEntry>> {
+    const res = await this.getPaginated<unknown>('/ledger', { page, page_size: pageSize }, options);
     // Go encodes an empty slice as null
-    if (body === null || body === undefined) return null;
-    const parsed = parseResponse(payoutWalletResponseSchema, body, 'GET /wallet/payout-wallets');
-    return toPayoutWallet(Array.isArray(parsed) ? parsed : (parsed.data ?? []));
+    const rows = parseResponse(ledgerWireSchema, res.data ?? [], 'GET /wallet/ledger');
+    return { data: rows.map(toLedgerEntry), pagination: res.pagination };
   }
 }
 

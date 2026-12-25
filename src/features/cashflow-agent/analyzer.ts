@@ -16,7 +16,7 @@ const INTENT_PATTERNS: ReadonlyArray<[RegExp, ChatIntent]> = [
     ChatIntent.RISK_AND_ALERTS
   ],
   [
-    /rút|ví|thanh khoản|chờ|payout|withdraw|balance|available|khả dụng/i,
+    /rút|ví|thanh khoản|chờ|payout|withdraw|balance|available|khả dụng|đối soát|held|settlement/i,
     ChatIntent.WITHDRAWAL_LIQUIDITY
   ],
   [/hiệu suất|tỷ lệ|r1|r2|efficiency|lot|commission|hoa hồng/i, ChatIntent.COMMISSION_EFFICIENCY]
@@ -30,6 +30,15 @@ const HEALTH_TONE_MAP: Record<CashflowHealthStatus, ChatTone> = {
 
 function fmtUsd(amount: number, currency: string): string {
   return `${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
+}
+
+// Commission counts when it is earned; the held part is not received or withdrawable yet
+function heldNote({ heldBalance, currency }: CashflowBriefing['summary'], isEn: boolean): string {
+  if (heldBalance <= 0) return '';
+  const amount = fmtUsd(heldBalance, currency);
+  return isEn
+    ? ` ${amount} is awaiting settlement and cannot be withdrawn until the broker pays.`
+    : ` ${amount} đang chờ đối soát, sàn thanh toán xong mới rút được.`;
 }
 
 // The commission of an F0's downline belongs to the agent and all traders, never to one person
@@ -101,7 +110,7 @@ const REPLY_BUILDERS: Record<ChatIntent, ReplyBuilder> = {
     return {
       content: isEn
         ? `Clawbacks eroded ${fmtUsd(clawback.totalLossUsd, summary.currency)} (${clawback.ratePercent}% of the amount before clawbacks) across ${clawback.affectedTradesCount} trade(s).${topSym ? ` ${topSym.symbol} is the top source (-${fmtUsd(topSym.clawbackUsd, summary.currency)}).` : ''}`
-        : `Tổng thất thoát do clawback là ${fmtUsd(clawback.totalLossUsd, summary.currency)} (chiếm ${clawback.ratePercent}% số nhận trước thu hồi) trên ${clawback.affectedTradesCount} lệnh.${topSym ? ` Cặp ${topSym.symbol} gây rò rỉ nhiều nhất (-${fmtUsd(topSym.clawbackUsd, summary.currency)}).` : ''}`,
+        : `Tổng thất thoát do clawback là ${fmtUsd(clawback.totalLossUsd, summary.currency)} (chiếm ${clawback.ratePercent}% hoa hồng trước thu hồi) trên ${clawback.affectedTradesCount} lệnh.${topSym ? ` Cặp ${topSym.symbol} gây rò rỉ nhiều nhất (-${fmtUsd(topSym.clawbackUsd, summary.currency)}).` : ''}`,
       highlights: [
         {
           label: isEn ? 'Clawback Loss' : 'Thất thoát Clawback',
@@ -217,14 +226,21 @@ const REPLY_BUILDERS: Record<ChatIntent, ReplyBuilder> = {
   [ChatIntent.WITHDRAWAL_LIQUIDITY]: (briefing, _msg, isEn) => {
     const { summary } = briefing;
     return {
-      content: isEn
-        ? `Available balance is ${fmtUsd(summary.availableBalance, summary.currency)}, with ${fmtUsd(summary.pendingPayout, summary.currency)} pending payout and ${fmtUsd(summary.withdrawnTotal, summary.currency)} withdrawn historically.`
-        : `Số dư khả dụng hiện là ${fmtUsd(summary.availableBalance, summary.currency)}, đang có ${fmtUsd(summary.pendingPayout, summary.currency)} chờ giải ngân và tổng đã rút ${fmtUsd(summary.withdrawnTotal, summary.currency)}.`,
+      content:
+        (isEn
+          ? `Available balance is ${fmtUsd(summary.availableBalance, summary.currency)}, with ${fmtUsd(summary.pendingPayout, summary.currency)} pending payout and ${fmtUsd(summary.withdrawnTotal, summary.currency)} withdrawn historically.`
+          : `Số dư khả dụng hiện là ${fmtUsd(summary.availableBalance, summary.currency)}, đang có ${fmtUsd(summary.pendingPayout, summary.currency)} chờ giải ngân và tổng đã rút ${fmtUsd(summary.withdrawnTotal, summary.currency)}.`) +
+        heldNote(summary, isEn),
       highlights: [
         {
           label: isEn ? 'Available' : 'Khả dụng',
           value: fmtUsd(summary.availableBalance, summary.currency),
           tone: summary.availableBalance >= 0 ? ChatTone.UP : ChatTone.DOWN
+        },
+        {
+          label: isEn ? 'Awaiting settlement' : 'Chờ đối soát',
+          value: fmtUsd(summary.heldBalance, summary.currency),
+          tone: summary.heldBalance > 0 ? ChatTone.WARN : ChatTone.NEU
         },
         {
           label: isEn ? 'Pending' : 'Đang chờ rút',
@@ -249,9 +265,11 @@ const REPLY_BUILDERS: Record<ChatIntent, ReplyBuilder> = {
     const commission = fmtUsd(summary.totalCommission, summary.currency);
     const projected = fmtUsd(summary.projected30dUsd, summary.currency);
     return {
-      content: isEn
-        ? `Your commission${when} is ${commission}, a 30-day projected run-rate of ${projected}.`
-        : `Hoa hồng của bạn${when} là ${commission}, dự phóng 30 ngày khoảng ${projected}.`,
+      content:
+        (isEn
+          ? `Your commission${when} is ${commission}, a 30-day projected run-rate of ${projected}.`
+          : `Hoa hồng của bạn${when} là ${commission}, dự phóng 30 ngày khoảng ${projected}.`) +
+        heldNote(summary, isEn),
       highlights: [
         { label: isEn ? 'Commission' : 'Hoa hồng', value: commission, tone: ChatTone.PRI },
         {
@@ -269,8 +287,8 @@ const REPLY_BUILDERS: Record<ChatIntent, ReplyBuilder> = {
     const text = downlineText(briefing.tier, isEn);
     return {
       content: isEn
-        ? `${text.title(matched.name)} (${matched.code}) received ${fmtUsd(matched.commissionUsd, briefing.summary.currency)} commission${text.sharedBy}, from ${matched.volumeLots.toFixed(2)} lots (${matched.sharePercent}% share)${matched.r1Rate !== null ? ` at ${matched.r1Rate}% R1 deal` : ''}.`
-        : `${text.title(matched.name)} (${matched.code}) nhận ${fmtUsd(matched.commissionUsd, briefing.summary.currency)} hoa hồng${text.sharedBy}, từ ${matched.volumeLots.toFixed(2)} lot (chiếm ${matched.sharePercent}% tỷ trọng)${matched.r1Rate !== null ? ` với mức deal R1 ${matched.r1Rate}%` : ''}.`,
+        ? `${text.title(matched.name)} (${matched.code}) earned ${fmtUsd(matched.commissionUsd, briefing.summary.currency)} commission${text.sharedBy}, from ${matched.volumeLots.toFixed(2)} lots (${matched.sharePercent}% share)${matched.r1Rate !== null ? ` at ${matched.r1Rate}% R1 deal` : ''}.`
+        : `${text.title(matched.name)} (${matched.code}) ghi nhận ${fmtUsd(matched.commissionUsd, briefing.summary.currency)} hoa hồng${text.sharedBy}, từ ${matched.volumeLots.toFixed(2)} lot (chiếm ${matched.sharePercent}% tỷ trọng)${matched.r1Rate !== null ? ` với mức deal R1 ${matched.r1Rate}%` : ''}.`,
       highlights: [
         {
           label: text.commission,
@@ -295,9 +313,11 @@ const REPLY_BUILDERS: Record<ChatIntent, ReplyBuilder> = {
     const { summary, tier } = briefing;
     const isPersonal = tier === PersonaTierEnum.F2;
     return {
-      content: isEn
-        ? `${isPersonal ? 'Personal cashflow' : 'Downline cashflow'} stands at ${fmtUsd(summary.totalCommission, summary.currency)} commission, ${fmtUsd(summary.clawbackLoss, summary.currency)} clawback loss, and ${fmtUsd(summary.projected30dUsd, summary.currency)} 30D projected run-rate.`
-        : `${isPersonal ? 'Dòng tiền cá nhân' : 'Dòng tiền tuyến dưới'} hiện ghi nhận ${fmtUsd(summary.totalCommission, summary.currency)} hoa hồng, thất thoát clawback ${fmtUsd(summary.clawbackLoss, summary.currency)}, và tốc độ dự phóng 30 ngày đạt ${fmtUsd(summary.projected30dUsd, summary.currency)}.`,
+      content:
+        (isEn
+          ? `${isPersonal ? 'Personal cashflow' : 'Downline cashflow'} stands at ${fmtUsd(summary.totalCommission, summary.currency)} commission, ${fmtUsd(summary.clawbackLoss, summary.currency)} clawback loss, and ${fmtUsd(summary.projected30dUsd, summary.currency)} 30D projected run-rate.`
+          : `${isPersonal ? 'Dòng tiền cá nhân' : 'Dòng tiền tuyến dưới'} hiện ghi nhận ${fmtUsd(summary.totalCommission, summary.currency)} hoa hồng, thất thoát clawback ${fmtUsd(summary.clawbackLoss, summary.currency)}, và tốc độ dự phóng 30 ngày đạt ${fmtUsd(summary.projected30dUsd, summary.currency)}.`) +
+        heldNote(summary, isEn),
       highlights: [
         {
           label: isEn ? 'Net Cashflow' : 'Dòng tiền ròng',

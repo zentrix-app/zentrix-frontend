@@ -32,7 +32,8 @@ interface WithdrawalHistoryProps {
 
 const FAILED_STATUSES: ReadonlySet<WithdrawalStatus> = new Set([
   WithdrawalStatus.FAILED_REFUNDED,
-  WithdrawalStatus.FAILED_BEFORE_SEND
+  WithdrawalStatus.FAILED_BEFORE_SEND,
+  WithdrawalStatus.CANCELED
 ]);
 
 const RUNNING_STATUSES: ReadonlySet<WithdrawalStatus> = new Set([

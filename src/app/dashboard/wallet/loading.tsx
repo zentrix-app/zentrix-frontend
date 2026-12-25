@@ -21,6 +21,7 @@ export default function WalletLoading() {
               <div className='flex flex-wrap gap-3'>
                 <Skeleton className='h-16 w-36 rounded-2xl' />
                 <Skeleton className='h-16 w-36 rounded-2xl' />
+                <Skeleton className='h-16 w-36 rounded-2xl' />
               </div>
             </div>
             <div className='border-z-line-soft grid grid-cols-1 gap-3 border-t pt-5 md:grid-cols-2'>

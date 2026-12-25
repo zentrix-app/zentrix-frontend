@@ -24,6 +24,8 @@ import type {
 export { walletKeys };
 
 const UNSUPPORTED_ENDPOINT_STATUSES: ReadonlySet<number> = new Set([404, 405, 501]);
+// One reload is several requests, and the gateway limits requests per minute
+const BOOKING_REFRESH_MS = 10_000;
 
 export function isUnsupportedEndpointError(error: unknown): boolean {
   return error instanceof ApiError && UNSUPPORTED_ENDPOINT_STATUSES.has(error.statusCode);
@@ -110,6 +112,38 @@ export function useVerifyPayoutWalletOtp() {
       queryClient.invalidateQueries({ queryKey: walletKeys.wallets() });
     }
   });
+}
+
+// Removing one also changes the default wallet and may switch auto-withdraw off
+export function useRemovePayoutWallet() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (walletId: string) => walletService.removePayoutWallet(walletId),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: walletKeys.all })
+  });
+}
+
+// Refreshes after errors too: an admin may have approved it meanwhile
+export function useCancelWithdrawal() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (withdrawalId: string) => walletService.cancelWithdrawal(withdrawalId),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: walletKeys.all })
+  });
+}
+
+/**
+ * Reloads the wallet now and until the returned stop is called: payout-svc reports a finished payout
+ * before wallet-svc has booked it, so the first reload can still bring the old balance.
+ */
+export function refreshWalletUntilBooked(
+  queryClient: QueryClient,
+  everyMs: number = BOOKING_REFRESH_MS
+): () => void {
+  const refresh = () => void queryClient.invalidateQueries({ queryKey: walletKeys.all });
+  refresh();
+  const timer = setInterval(refresh, everyMs);
+  return () => clearInterval(timer);
 }
 
 // Refreshes after errors too: a timed-out request may still have held the money

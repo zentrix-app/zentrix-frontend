@@ -1,13 +1,15 @@
 import React from 'react';
 import { describe, expect, it, mock } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { ClawbackReason } from '@/config/constants';
 import { Dialog } from '@/components/ui/dialog';
 import { echoTranslator, findByType } from '../helpers/element-tree';
 
 mock.module('next-intl', () => ({ useTranslations: echoTranslator, useLocale: () => 'en' }));
 
 const { BalanceLedger } = await import('@/features/settings-center/components/balance-ledger');
-const { LedgerEntryType } = await import('@/features/settings-center/types');
+const { IncomeKind, LedgerEntryType, LedgerFilter } =
+  await import('@/features/settings-center/types');
 type LedgerEntry = import('@/features/settings-center/types').LedgerEntry;
 const { OtpDigitInputs } = await import('@/features/settings-center/components/otp-digit-inputs');
 const { ChangeWalletOtpStep } =
@@ -19,79 +21,54 @@ const ADDRESS = `0x${'ab'.repeat(20)}`;
 function buildEntry(overrides: Partial<LedgerEntry> = {}): LedgerEntry {
   return {
     id: 'le-1',
-    at: '07/11 09:00',
+    at: '07/11/2026 09:00',
     type: LedgerEntryType.INCOME,
-    reference: 'T-88812345',
-    availableChange: 80,
-    processingChange: 0,
-    availableAfter: 1080,
-    processingAfter: 0,
+    reference: '#88812345',
+    clawbackReason: null,
+    note: '',
+    held: { change: 80, after: 80 },
+    available: { change: 0, after: 1000 },
+    processing: { change: 0, after: 0 },
     ...overrides
   };
 }
 
-function renderLedger(entries: LedgerEntry[], incomeKind: 'rebate' | 'commission' = 'rebate') {
-  return renderToStaticMarkup(<BalanceLedger entries={entries} incomeKind={incomeKind as never} />);
-}
+const renderLedger = (entries: LedgerEntry[]) =>
+  renderToStaticMarkup(
+    <BalanceLedger
+      entries={entries}
+      incomeKind={IncomeKind.REBATE}
+      filter={LedgerFilter.ALL}
+      onFilterChange={() => {}}
+    />
+  );
 
 describe('BalanceLedger rows', () => {
-  it('renders the empty state when there are no entries', () => {
-    expect(renderLedger([])).toContain('settingsCenter.ledger.empty.title');
+  it('renders the empty state without a filter when there are no entries', () => {
+    const html = renderLedger([]);
+    expect(html).toContain('settingsCenter.ledger.empty.title');
+    expect(html).not.toContain('settingsCenter.ledger.filterLabel');
   });
 
-  it('hides the filter control when there are no entries', () => {
-    expect(renderLedger([])).not.toContain('settingsCenter.ledger.filterLabel');
-  });
-
-  it('renders the entry reference and time', () => {
+  it('renders the reference, time and what the entry changed', () => {
     const html = renderLedger([buildEntry()]);
-    expect(html).toContain('T-88812345');
-    expect(html).toContain('07/11 09:00');
+    expect(html).toContain('#88812345');
+    expect(html).toContain('07/11/2026 09:00');
+    expect(html).toContain('+80.00');
+    expect(html).toContain('settingsCenter.ledger.income.rebate');
   });
 
-  it('prefixes positive changes with a plus sign', () => {
-    expect(renderLedger([buildEntry({ availableChange: 80 })])).toContain('+80.00');
-  });
-
-  it('prefixes negative changes with a true minus sign', () => {
-    const html = renderLedger([
-      buildEntry({ type: LedgerEntryType.CLAWBACK, availableChange: -60, availableAfter: 1020 })
-    ]);
-    expect(html).toContain('−60.00');
-  });
-
-  it('labels non-income rows with their translated type', () => {
-    const html = renderLedger([buildEntry({ type: LedgerEntryType.WITHDRAW_HOLD })]);
-    expect(html).toContain('settingsCenter.ledger.types.withdrawHold');
-  });
-
-  it('labels income rows with the income kind label', () => {
-    expect(renderLedger([buildEntry()])).toContain('settingsCenter.ledger.income.rebate');
-  });
-
-  it('shows a processing note on rows that only move the processing balance', () => {
+  it('shows a clawback reason and a negative balance with a true minus sign', () => {
     const html = renderLedger([
       buildEntry({
-        type: LedgerEntryType.WITHDRAW_SUCCESS,
-        availableChange: 0,
-        processingChange: -500,
-        processingAfter: 0
+        type: LedgerEntryType.CLAWBACK,
+        clawbackReason: ClawbackReason.SCALPING,
+        available: { change: -200, after: -20 }
       })
     ]);
-    expect(html).toContain('settingsCenter.ledger.processingNote');
-  });
-
-  it('highlights a negative available balance with a signed value', () => {
-    const html = renderLedger([
-      buildEntry({ type: LedgerEntryType.CLAWBACK, availableChange: -200, availableAfter: -20 })
-    ]);
-    expect(html).toContain('text-z-down-text');
+    expect(html).toContain('trade.reasons.scalping');
     expect(html).toContain('−20.00');
-  });
-
-  it('renders all five ledger column headers', () => {
-    const html = renderLedger([buildEntry()]);
-    expect(html.match(/settingsCenter\.ledger\.columns\./g)).toHaveLength(5);
+    expect(html).toContain('−200.00');
   });
 });
 
