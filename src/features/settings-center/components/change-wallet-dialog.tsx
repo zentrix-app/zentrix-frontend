@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
+import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import {
   Dialog,
@@ -14,8 +15,10 @@ import {
   useRegisterPayoutWallet,
   useVerifyPayoutWalletOtp
 } from '@/features/wallet-center/queries';
+import { formatTradeDateTime } from '@/features/trades/format';
+import { isCoolingDown } from '@/features/wallet-center/mappers';
 import { useAppUser } from '@/lib/auth';
-import type { PayoutWallet } from '../types';
+import { truncateHex } from '@/lib/format-address';
 import { PayoutWalletErrorCode, toPayoutWalletErrorCode } from '../payout-wallet-errors';
 import { ChangeWalletAddressStep } from './change-wallet-address-step';
 import { ChangeWalletOtpStep } from './change-wallet-otp-step';
@@ -27,8 +30,6 @@ export interface ChangeWalletDialogProps {
   onOpenChange: (open: boolean) => void;
   currentAddress: string | null;
   maskedEmail: string;
-  // Called with the wallet as persisted by wallet-svc after OTP verification
-  onVerified: (wallet: PayoutWallet) => void;
 }
 
 enum DialogStep {
@@ -40,8 +41,7 @@ export function ChangeWalletDialog({
   open,
   onOpenChange,
   currentAddress,
-  maskedEmail,
-  onVerified
+  maskedEmail
 }: ChangeWalletDialogProps) {
   const t = useTranslations('settingsCenter.walletDialog');
   const { user } = useAppUser();
@@ -95,7 +95,16 @@ export function ChangeWalletDialog({
         userWalletId: walletId,
         otpCode
       });
-      onVerified({ address: wallet.address, verified: wallet.verified });
+      const shortAddress = truncateHex(wallet.address);
+      toast.success(t('otp.success'), {
+        description:
+          wallet.usableAt && isCoolingDown(wallet)
+            ? t('otp.successCoolingDown', {
+                address: shortAddress,
+                time: formatTradeDateTime(wallet.usableAt)
+              })
+            : t('otp.successDescription', { address: shortAddress })
+      });
       return null;
     } catch (error) {
       return toPayoutWalletErrorCode(error);

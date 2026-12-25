@@ -83,6 +83,11 @@ function toNumber(value: unknown): number {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
+// `hasHeld` drops the held part of a sentence when nothing is held
+function heldParams(heldBalance: number) {
+  return { hasHeld: heldBalance > 0 ? 'yes' : 'no', held: heldBalance.toFixed(2) };
+}
+
 function resolveBranchFlag(params: {
   tier: PersonaTier;
   rate: number | null;
@@ -206,6 +211,7 @@ function buildPlaybook(params: {
   clawback: ClawbackAnalysis;
   churnSignals: ChurnSignalItem[];
   availableBalance: number;
+  heldBalance: number;
   pendingPayout: number;
   totalCommission: number;
   unlinkedCount: number;
@@ -377,6 +383,7 @@ function buildPlaybook(params: {
       params: {
         commission: params.totalCommission.toFixed(2),
         available: params.availableBalance.toFixed(2),
+        ...heldParams(params.heldBalance),
         currency: params.currency
       },
       metricValue: `${params.totalCommission.toFixed(2)} ${params.currency}`,
@@ -455,6 +462,7 @@ export function synthesizeCashflowBriefing(snapshot: LiveCashflowSnapshot): Cash
   const totalVolumeLots = toNumber(overview?.metrics?.totalVolume ?? overview?.totalVolume);
 
   const availableBalance = balance?.availableBalance ?? toNumber(overview?.availableBalance);
+  const heldBalance = balance?.heldBalance ?? 0;
   const activeWithdrawalPending = withdrawals
     .filter((w) => w.status && PENDING_WITHDRAWAL_STATUSES.has(w.status))
     .reduce((sum, w) => sum + w.amount, 0);
@@ -475,6 +483,7 @@ export function synthesizeCashflowBriefing(snapshot: LiveCashflowSnapshot): Cash
     clawback,
     churnSignals,
     availableBalance,
+    heldBalance,
     pendingPayout,
     totalCommission,
     unlinkedCount,
@@ -499,6 +508,7 @@ export function synthesizeCashflowBriefing(snapshot: LiveCashflowSnapshot): Cash
       commission: totalCommission.toFixed(2),
       net: netCashflow.toFixed(2),
       projected: projected30dUsd.toFixed(2),
+      ...heldParams(heldBalance),
       currency
     },
     summary: {
@@ -509,6 +519,7 @@ export function synthesizeCashflowBriefing(snapshot: LiveCashflowSnapshot): Cash
       clawbackRatePercent: clawback.ratePercent,
       totalVolumeLots,
       availableBalance,
+      heldBalance,
       pendingPayout,
       withdrawnTotal,
       netCashflow,

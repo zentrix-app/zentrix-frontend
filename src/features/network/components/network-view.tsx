@@ -8,7 +8,7 @@ import { Icons } from '@/components/icons';
 import { useAppUser } from '@/lib/auth';
 import type { ViewPersona } from '@/lib/view-persona';
 import type { F1Agent, NetworkOverview } from '../types';
-import { useNetworkParams } from '../hooks';
+import { useNetworkParams, useNetworkSearch } from '../hooks';
 import { useNetworkOverview, useSetR1 } from '../queries';
 import type { TreeData } from '../tree';
 import { AgentDetailCard } from './agent-detail-card';
@@ -60,6 +60,7 @@ export function NetworkView({ data: initialData, persona: _persona = 'f0' }: Net
   const [agents, setAgents] = React.useState<F1Agent[]>(data.agents);
   const [view, setView] = React.useState<TreeView>('diagram');
   const [{ node }, setParams] = useNetworkParams(data.defaultAgentId);
+  const [, setSearch] = useNetworkSearch();
   const setR1Mutation = useSetR1();
 
   React.useEffect(() => {
@@ -92,6 +93,12 @@ export function NetworkView({ data: initialData, persona: _persona = 'f0' }: Net
   const selected = agentMap.get(node);
   const unlinkedTrader = unlinkedMap.get(node);
 
+  function handleView(next: TreeView): void {
+    setView(next);
+    // The list has no search box, so a search left behind would narrow the export unseen
+    void setSearch('');
+  }
+
   function handleSelect(id: string | null): void {
     // Empty string keeps "nothing selected" distinct from the default F1
     void setParams({ node: id ?? '' });
@@ -118,7 +125,7 @@ export function NetworkView({ data: initialData, persona: _persona = 'f0' }: Net
             <ZSegmented
               ariaLabel={t('viewAria')}
               value={view}
-              onValueChange={setView}
+              onValueChange={handleView}
               options={[
                 { value: 'diagram', label: t('diagram') },
                 { value: 'list', label: t('list') }

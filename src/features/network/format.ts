@@ -51,17 +51,6 @@ export function formatRate(value: number | string | null | undefined): string {
   return `${Number(num.toFixed(2))}%`;
 }
 
-// Lowercase without Vietnamese diacritics, for name search
-export function foldText(value: string): string {
-  return value
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/đ/g, 'd')
-    .replace(/Đ/g, 'D')
-    .toLowerCase()
-    .trim();
-}
-
 export function buildTraderTradesHref(traderId: string): string {
   const params = new URLSearchParams({ traderId });
   return `${ROUTES.DASHBOARD.TRADES}?${params.toString()}`;

@@ -3,6 +3,7 @@ import type { TradeClawback } from '@/features/trades/types';
 import { afterEach, describe, expect, it, mock, spyOn } from 'bun:test';
 import { echoTranslator } from '../helpers/element-tree';
 import { renderAsync } from '../helpers/render-async';
+import { withAuth } from '../helpers/with-auth';
 import {
   SCALPING_CLAWBACK,
   TRADE_TICKET,
@@ -74,9 +75,9 @@ describe('TradeDetailView', () => {
       renderAsync(
         <TradeDetailView trade={buildExchangeTrade({ status: 'partialClawback', clawback })} />
       );
-    expect(await render(SCALPING_CLAWBACK)).toContain('trade.explainer.body{');
+    expect(await render(SCALPING_CLAWBACK)).toContain('trade.explainer.cause.scalping{');
     const html = await render({ ...SCALPING_CLAWBACK, reason: null });
-    expect(html).toContain('trade.explainer.bodyNoReason{');
+    expect(html).toContain('trade.explainer.cause.unknown{');
     expect(html).not.toContain('trade.reasons.scalping');
   });
 
@@ -135,20 +136,22 @@ describe('TradesEmptyView', () => {
 describe('TradesListView', () => {
   it('renders rows linking to each trade ticket detail page', async () => {
     const html = await renderAsync(
-      <TradesListView
-        trades={[
-          {
-            ticket: '88812345',
-            symbol: 'XAUUSD',
-            lots: 1.5,
-            type: 'TRADE',
-            rebateUsd: 12.5,
-            status: 'PROCESSED',
-            closeTime: '2026-10-20T12:00:00Z',
-            tradingAccountNumber: '51234567'
-          }
-        ]}
-      />
+      withAuth(
+        <TradesListView
+          trades={[
+            {
+              ticket: '88812345',
+              symbol: 'XAUUSD',
+              lots: 1.5,
+              type: 'TRADE',
+              rebateUsd: 12.5,
+              status: 'PROCESSED',
+              closeTime: '2026-10-20T12:00:00Z',
+              tradingAccountNumber: '51234567'
+            }
+          ]}
+        />
+      )
     );
     expect(html).toContain('#88812345');
     expect(html).toContain('/dashboard/trades/88812345');

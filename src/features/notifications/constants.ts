@@ -15,6 +15,7 @@ export const NOTIFICATION_LIMITS = {
 
 export const NOTIFICATIONS_ENDPOINTS = {
   READ_ALL: '/read-all',
+  PREFERENCES: '/preferences',
   READ: (id: string): string => `/${id}/read`
 } as const;
 

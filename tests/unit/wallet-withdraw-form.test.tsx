@@ -134,18 +134,33 @@ describe('WithdrawForm validation and submit state', () => {
 });
 
 describe('BalanceCard hub layout', () => {
+  it('says there is no payout wallet only when the list was loaded', () => {
+    const render = (wallets?: []) =>
+      renderToStaticMarkup(
+        <QueryClientProvider client={new QueryClient()}>
+          <BalanceCard
+            balances={{ available: 0, held: 0, processing: 0, withdrawn: 0 }}
+            wallets={wallets}
+          />
+        </QueryClientProvider>
+      );
+    expect(render()).not.toContain('walletCenter.payoutWallets.empty');
+    expect(render([])).toContain('walletCenter.payoutWallets.empty');
+  });
+
   it('renders wallet row and auto-withdraw switch inside BalanceCard without idle placeholder', () => {
     const html = renderToStaticMarkup(
       <QueryClientProvider client={new QueryClient()}>
         <BalanceCard
-          balances={{ available: 1200, processing: 0, withdrawn: 300 }}
+          balances={{ available: 1200, held: 40, processing: 0, withdrawn: 300 }}
           payoutWallet={WALLET}
         />
       </QueryClientProvider>
     );
     expect(html).not.toContain('walletCenter.idle');
     expect(html).not.toContain('walletCenter.balance.rules');
-    expect(html).toContain('walletCenter.form.payoutWallet');
+    expect(html).toContain('walletCenter.payoutWallets.title');
+    expect(html).toContain('walletCenter.balance.heldHint');
     expect(html).toContain('walletCenter.autoWithdraw.title');
   });
 });

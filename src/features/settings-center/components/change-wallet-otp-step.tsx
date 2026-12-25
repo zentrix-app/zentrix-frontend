@@ -27,7 +27,7 @@ export function ChangeWalletOtpStep({
 }: ChangeWalletOtpStepProps) {
   const messageId = `${React.useId()}-otp-msg`;
   const { form, digitRefs, session, pendingAction, handleResend, clearErrors, otpMessage } =
-    useChangeWalletOtp({ address, maskedEmail, onVerify, onResend, onClose });
+    useChangeWalletOtp({ maskedEmail, onVerify, onResend, onClose });
   const busy = pendingAction !== null;
 
   return (

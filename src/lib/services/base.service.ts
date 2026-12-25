@@ -38,10 +38,13 @@ function splitParamsAndOptions(
   return { method: 'GET', params, ...actualOptions };
 }
 
+const isRawBody = (body: unknown): body is string | FormData =>
+  typeof body === 'string' || body instanceof FormData;
+
 function bodyOptions(method: string, body: unknown, options?: RequestOptions): RequestOptions {
   return {
     method,
-    ...(body !== undefined && { body: typeof body === 'string' ? body : JSON.stringify(body) }),
+    ...(body !== undefined && { body: isRawBody(body) ? body : JSON.stringify(body) }),
     ...options
   };
 }
@@ -132,7 +135,10 @@ export class BaseService {
     const rawUrl = buildUrl(this.baseURL, endpoint, options?.params);
     const { params: _params, headers: extraHeaders, ...init } = options ?? {};
     const headers = new Headers(extraHeaders);
-    if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+    // The browser adds the multipart boundary itself
+    if (!headers.has('Content-Type') && !(init.body instanceof FormData)) {
+      headers.set('Content-Type', 'application/json');
+    }
 
     const url = resolveServerGatewayRequest(rawUrl, headers);
     const res = await fetch(url, { ...init, headers });

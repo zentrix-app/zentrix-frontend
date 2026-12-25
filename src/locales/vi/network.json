@@ -208,6 +208,23 @@
         "copied": "Đã sao chép mã {code}",
         "copyFailed": "Không sao chép được, hãy thử lại"
       }
+    },
+    "csv": {
+      "tier": "Cấp",
+      "unlinked": "Chưa liên kết",
+      "name": "Tên",
+      "email": "Email",
+      "code": "Mã giới thiệu",
+      "account": "Tài khoản MT5",
+      "agent": "Đại lý F1",
+      "joinedAt": "Ngày vào cây",
+      "r1": "R1 (%)",
+      "r2": "R2 (%)",
+      "lots": "Lot",
+      "branchPaid": "Sàn trả nhánh (USD)",
+      "branchReceived": "Nhánh nhận (USD)",
+      "received": "Người này nhận (USD)",
+      "youKeep": "Bạn giữ (USD)"
     }
   }
 }

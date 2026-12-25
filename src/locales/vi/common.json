@@ -66,6 +66,13 @@
       "rateLimited": "Bạn thao tác quá nhanh. Vui lòng đợi một lát rồi thử lại.",
       "unavailable": "Dịch vụ đang gián đoạn. Vui lòng thử lại sau.",
       "generic": "Không tải được dữ liệu. Vui lòng thử lại."
+    },
+    "goBack": "Quay lại",
+    "export": {
+      "working": "Đang xuất…",
+      "done": "Đã xuất {count} dòng",
+      "empty": "Không có dữ liệu để xuất",
+      "failed": "Chưa xuất được tệp"
     }
   },
   "nav": {

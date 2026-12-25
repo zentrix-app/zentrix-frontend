@@ -5,10 +5,18 @@ import { RecipientRoleEnum, TradeScopeEnum, TradeStatusEnum } from './types';
 // The backend serialises decimals as numbers or strings; mappers coerce with Number()
 const looseNumberSchema = z.union([z.number(), z.string()]).nullish();
 
+// Brokers send upper-case codes; an unknown one names no reason instead of failing the page
+export const clawbackReasonSchema = z
+  .string()
+  .transform((code) => code.toLowerCase())
+  .pipe(z.enum(ClawbackReason))
+  .nullish()
+  .catch(undefined);
+
 const clawbackDtoSchema = z.looseObject({
   ratePercent: looseNumberSchema,
   amount: looseNumberSchema,
-  reason: z.enum(ClawbackReason).nullish().catch(undefined),
+  reason: clawbackReasonSchema,
   reference: z.string(),
   at: z.string()
 });

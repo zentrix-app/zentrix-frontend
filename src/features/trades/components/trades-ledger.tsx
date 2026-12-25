@@ -3,12 +3,15 @@
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
+import { ExportButton } from '@/components/zentrix/export-button';
 import { ZPagination } from '@/components/zentrix/pagination';
 import { ZButton, ZCardHeader, ZPill } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
+import { useAppUser } from '@/lib/auth';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import { FALLBACK_TRADE_SCOPE, TRADE_QUERY_KEYS } from '../constants';
+import { loadTradesForExport, tradeExportColumns } from '../export';
 import { buildTradesFilterSearchParams, filterTrades, summarizeFilteredTrades } from '../ledger';
 import type { PaginationMeta } from '@/lib/services/service-types';
 import {
@@ -57,6 +60,7 @@ export function TradesLedger({
   pagination
 }: TradesLedgerProps) {
   const t = useTranslations('trade.list');
+  const { user } = useAppUser();
 
   const resolvedInitial = React.useMemo<LedgerFiltersState>(
     () => ({ ...EMPTY_FILTERS, ...initialFilters }),
@@ -135,20 +139,30 @@ export function TradesLedger({
           </span>
         }
         action={
-          <ZButton
-            type='button'
-            size='sm'
-            aria-hidden={!hasActiveFilters}
-            tabIndex={hasActiveFilters ? 0 : -1}
-            onClick={handleReset}
-            className={cn(
-              'shrink-0 transition-opacity duration-150',
-              !hasActiveFilters && 'pointer-events-none opacity-0 max-[700px]:hidden'
-            )}
-          >
-            <Icons.close size={13} />
-            {t('resetFilters')}
-          </ZButton>
+          <div className='flex items-center gap-2'>
+            <ZButton
+              type='button'
+              size='sm'
+              aria-hidden={!hasActiveFilters}
+              tabIndex={hasActiveFilters ? 0 : -1}
+              onClick={handleReset}
+              className={cn(
+                'shrink-0 transition-opacity duration-150',
+                !hasActiveFilters && 'pointer-events-none opacity-0 max-[700px]:hidden'
+              )}
+            >
+              <Icons.close size={13} />
+              {t('resetFilters')}
+            </ZButton>
+            <ExportButton
+              size='sm'
+              label={t('export')}
+              fileName='zentrix-trades'
+              columns={tradeExportColumns(t, scope)}
+              disabled={!user}
+              loadRows={() => (user ? loadTradesForExport(user, filters, members) : [])}
+            />
+          </div>
         }
       />
 

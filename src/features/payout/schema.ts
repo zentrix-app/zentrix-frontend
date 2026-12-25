@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PayoutStatus } from './types';
+import { PayoutQueueReason, PayoutStatus } from './types';
 
 const payoutStatusSchema = z.enum(PayoutStatus).catch(PayoutStatus.PENDING);
 const looseText = z.string().nullish();
@@ -29,6 +29,8 @@ export const payoutDetailWireSchema = z.looseObject({
   confirmedBlock: looseNumber,
   failure_reason: looseText,
   errorReason: looseText,
+  queue_reason: z.enum(PayoutQueueReason).nullish().catch(undefined),
+  next_attempt_at: looseText,
   updated_at: looseText,
   updatedAt: looseText
 });

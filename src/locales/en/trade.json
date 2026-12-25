@@ -24,7 +24,8 @@
       "copyLink": "Copy link",
       "copied": "Link copied",
       "copyFailed": "Couldn't copy the link",
-      "openOnBroker": "Open on {broker}"
+      "openOnBroker": "Open on {broker}",
+      "askSupport": "Ask support"
     },
     "summary": {
       "ariaLabel": "Trade summary",
@@ -86,22 +87,30 @@
       "clawbackReason": "reason: {reason}"
     },
     "reasons": {
-      "scalping": "scalping (held under 1 minute)"
+      "scalping": "held too briefly (scalping)",
+      "fraud": "suspected fraud",
+      "chargeback": "deposit charged back",
+      "other": "another reason"
     },
     "explainer": {
       "ariaLabel": "Why was it clawed back",
       "title": "Why was it clawed back?",
-      "body": "{broker} pays no commission on trades held for less than 1 minute. The clawed-back amount is deducted in proportion to what each person received, so nobody covers for anyone else.",
       "rulesLink": "Read the clawback rules",
-      "bodyOwn": "{broker} pays no commission on trades held under 1 minute, so this rebate was cut by {amount} {currency}.",
-      "negativeBalance": "Your available balance is now <strong>{balance} {currency}</strong>. New rebates cover it before you can withdraw.",
+      "negativeBalance": "Your available balance is now <strong>{balance} {currency}</strong>. The next released rebates cover it before you can withdraw.",
       "walletLink": "View wallet",
-      "bodyNoReason": "{broker} recalled the commission of this trade. Everyone gives back the same share they received, so no one covers for anyone else.",
-      "bodyOwnNoReason": "{broker} recalled the commission of this trade, so {amount} {currency} was taken from its rebate."
+      "cause": {
+        "scalping": "{broker} pays no commission on trades held too briefly (scalping).",
+        "fraud": "{broker} found signs of fraud on the trading account.",
+        "chargeback": "The deposit of the trading account was charged back.",
+        "other": "{broker} recalled the commission of this trade for another reason.",
+        "unknown": "{broker} recalled the commission of this trade."
+      },
+      "effect": "Everyone gives back the same share they received, so no one covers for anyone else.",
+      "effectOwn": "{amount} {currency} was taken from the rebate of this trade."
     },
     "rebate": {
       "title": "Rebate for this trade",
-      "intro": "Rebate based on {volume} lot, added to your balance after the {broker} statement.",
+      "intro": "Rebate based on {volume} lot. It stays in Awaiting settlement until {broker} pays.",
       "symbol": "Symbol",
       "volume": "Volume",
       "volumeValue": "{volume} lot",
@@ -159,7 +168,12 @@
       "rebateGross": "Broker rebate",
       "rebateBranch": "Branch receives",
       "rebatePending": "Pending",
-      "rebateFailed": "Not settled"
+      "rebateFailed": "Not settled",
+      "export": "Export CSV",
+      "csvAgent": "F1 agent",
+      "csvType": "Type",
+      "csvStatus": "Status",
+      "csvSettled": "Settled"
     }
   }
 }

@@ -29,6 +29,7 @@ export async function handleServiceResponse<T>(
     const apiError = new ApiError({
       message,
       statusCode,
+      code: json.code,
       error: errorObj,
       errors: fieldErrors
     });

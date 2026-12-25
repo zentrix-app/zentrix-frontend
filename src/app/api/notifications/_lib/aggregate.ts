@@ -1,7 +1,8 @@
 import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
-import type { InAppNotification } from '@/features/notifications/types';
+import { NoticeKind, type InAppNotification } from '@/features/notifications/types';
 import type { NotificationRequestContext } from './context';
 import {
+  CLAWBACK_TYPE,
   mapPersistedNotification,
   mapTrade,
   mapWithdrawal,
@@ -17,6 +18,21 @@ const HTTP_UNAUTHORIZED = 401;
 const HTTP_FORBIDDEN = 403;
 const HTTP_UNAVAILABLE = 503;
 const REFUSALS: ReadonlySet<number> = new Set([HTTP_UNAUTHORIZED, HTTP_FORBIDDEN]);
+
+// Notices that already tell the final result of a withdrawal
+const RESULT_NOTICES: ReadonlySet<unknown> = new Set([
+  NoticeKind.WITHDRAWAL_REJECTED,
+  NoticeKind.WITHDRAWAL_FAILED,
+  NoticeKind.PAYOUT_RECEIPT
+]);
+const CLAWBACK_NOTICES: ReadonlySet<unknown> = new Set([NoticeKind.CLAWBACK]);
+// Id of a clawback the broker gave none: this prefix and the ticket of the trade, which is the notice's ref
+const CLAWBACK_ID_PREFIX = /^CB-\d{4}-\d{2}-\d{2}-/;
+
+/** What the inbox already covers, so an item derived from wallet data does not repeat it. */
+function refsOf(notices: RawNotification[], kinds: ReadonlySet<unknown>): ReadonlySet<unknown> {
+  return new Set(notices.filter((n) => kinds.has(n.metadata?.kind)).map((n) => n.metadata?.ref));
+}
 
 /** A failure the caller must see: an empty 200 would pass for an empty inbox. */
 export class NotificationSourceError extends Error {
@@ -60,7 +76,9 @@ export async function collectNotifications(
   const persisted = await fetchItems<RawNotification>(`${notifUrl}/api/v1/notifications`, headers, {
     required: true
   });
-  for (const n of persisted) out.push(mapPersistedNotification(n));
+  for (const n of persisted) out.push(mapPersistedNotification(n, role));
+  const settledWithdrawals = refsOf(persisted, RESULT_NOTICES);
+  const clawbackNotices = refsOf(persisted, CLAWBACK_NOTICES);
 
   // Wallet data needs a tenant membership in the token
   if (!tenantId || !userId) return;
@@ -69,13 +87,17 @@ export async function collectNotifications(
     `${walletUrl}/api/v1/wallet/withdrawals?limit=${MAX_DERIVED_ITEMS}`,
     headers
   );
-  for (const w of withdrawals.slice(0, MAX_DERIVED_ITEMS)) out.push(mapWithdrawal(w));
+  for (const w of withdrawals.slice(0, MAX_DERIVED_ITEMS)) {
+    if (!settledWithdrawals.has(w.id)) out.push(mapWithdrawal(w));
+  }
 
   const trades = await fetchItems<RawTrade>(
     `${walletUrl}/api/v1/wallet/trades/${encodeURIComponent(tenantId)}/${encodeURIComponent(userId)}?limit=${MAX_DERIVED_ITEMS}`,
     headers
   );
   for (const t of trades.slice(0, MAX_DERIVED_ITEMS)) {
+    const tradeTicket = String(t.ticket).replace(CLAWBACK_ID_PREFIX, '');
+    if (t.type === CLAWBACK_TYPE && clawbackNotices.has(tradeTicket)) continue;
     // A zero slice (e.g. a trade closed before linking) paid the viewer nothing
     if (Number(t.rebateUsd)) out.push(mapTrade(t, role));
   }

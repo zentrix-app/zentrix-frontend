@@ -11,6 +11,8 @@ export enum NotificationKind {
   CLAWBACK = 'clawback',
   WITHDRAWAL = 'withdrawal',
   NETWORK = 'network',
+  ACCOUNT = 'account',
+  SUPPORT = 'support',
   SYSTEM = 'system'
 }
 export { NotificationKind as NotificationKindEnum };
@@ -30,11 +32,26 @@ export enum NotificationChannel {
 }
 export { NotificationChannel as NotificationChannelEnum };
 
-/** Delivery channels exposed in the preferences card (UI-only until the API exists). */
-export enum PreferenceChannel {
-  WEB = 'web',
-  EMAIL = 'email',
-  TELEGRAM = 'telegram'
+// Mirrors contracts.NoticeKind of the backend, plus the receipt of a paid withdrawal
+export enum NoticeKind {
+  COMMISSION_RELEASED = 'COMMISSION_RELEASED',
+  CLAWBACK = 'CLAWBACK',
+  RATE_CHANGED = 'RATE_CHANGED',
+  MEMBER_LINKED = 'MEMBER_LINKED',
+  BRANCH_MOVED = 'BRANCH_MOVED',
+  WITHDRAWAL_REJECTED = 'WITHDRAWAL_REJECTED',
+  WITHDRAWAL_FAILED = 'WITHDRAWAL_FAILED',
+  WITHDRAWAL_QUEUED = 'WITHDRAWAL_QUEUED',
+  PAYOUT_RECEIPT = 'PAYOUT_RECEIPT',
+  WALLET_FROZEN = 'WALLET_FROZEN',
+  WALLET_UNFROZEN = 'WALLET_UNFROZEN',
+  BALANCE_ADJUSTED = 'BALANCE_ADJUSTED',
+  PAYOUT_WALLET_CHANGED = 'PAYOUT_WALLET_CHANGED',
+  CONTACT_EMAIL_CHANGED = 'CONTACT_EMAIL_CHANGED',
+  MEMBER_SUSPENDED = 'MEMBER_SUSPENDED',
+  MEMBER_REACTIVATED = 'MEMBER_REACTIVATED',
+  KYC_REVIEWED = 'KYC_REVIEWED',
+  SUPPORT_REPLY = 'SUPPORT_REPLY'
 }
 
 export type KafkaNotificationPayload = {
@@ -55,6 +72,8 @@ export interface InAppNotification {
   status: NotificationStatus;
   createdAt: string;
   kind?: EnumValue<NotificationKind>;
+  // Finer than `kind`; set for notices sent to one member
+  notice?: NoticeKind;
   href?: string;
   actions?: NotificationAction[];
 }

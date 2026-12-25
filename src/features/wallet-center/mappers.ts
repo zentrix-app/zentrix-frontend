@@ -1,5 +1,6 @@
-import { UNKNOWN_VALUE, WALLET_DISPLAY_LOCALE } from './constants';
+import { MAX_POLLED_PAYOUTS, UNKNOWN_VALUE, WALLET_DISPLAY_LOCALE } from './constants';
 import { formatWithdrawalCode } from './format';
+import { KycStatus, type KycState } from '@/features/kyc/types';
 import { PayoutStatus, type PayoutDetailDto } from '@/features/payout/types';
 import {
   LimitsState,
@@ -21,11 +22,13 @@ import {
   type WithdrawalRecordDto,
   type WithdrawalStep
 } from './types';
-import { mapRefundReason } from './withdraw-errors';
+import { describeRefund, isCanceledByMember } from './withdraw-errors';
 
 const PAYOUT_TO_WITHDRAWAL_STATUS = new Map<PayoutStatus, WithdrawalDtoStatus>([
   [PayoutStatus.REQUESTED, WithdrawalDtoStatus.REQUESTED],
   [PayoutStatus.PENDING, WithdrawalDtoStatus.PENDING],
+  // wallet-svc keeps a queued withdrawal PENDING
+  [PayoutStatus.QUEUED, WithdrawalDtoStatus.PENDING],
   [PayoutStatus.BROADCAST, WithdrawalDtoStatus.BROADCAST],
   [PayoutStatus.CONFIRMED, WithdrawalDtoStatus.CONFIRMED],
   [PayoutStatus.FAILED, WithdrawalDtoStatus.FAILED],
@@ -52,8 +55,10 @@ const HISTORY_STATUS_MAP: Record<
   [WithdrawalDtoStatus.NEEDS_REVIEW]: () => WithdrawalStatus.UNDER_REVIEW,
   [WithdrawalDtoStatus.CONFIRMED]: () => WithdrawalStatus.SUCCESS,
   // Refunds only happen before broadcast (no txHash) or on a chain-reported failure
-  [WithdrawalDtoStatus.FAILED]: (w) =>
-    w.txHash ? WithdrawalStatus.FAILED_REFUNDED : WithdrawalStatus.FAILED_BEFORE_SEND
+  [WithdrawalDtoStatus.FAILED]: (w) => {
+    if (isCanceledByMember(w.failureReason)) return WithdrawalStatus.CANCELED;
+    return w.txHash ? WithdrawalStatus.FAILED_REFUNDED : WithdrawalStatus.FAILED_BEFORE_SEND;
+  }
 };
 
 interface LimitsQueryState {
@@ -61,7 +66,7 @@ interface LimitsQueryState {
   isError: boolean;
 }
 
-function formatDateTime(iso: string, options: Intl.DateTimeFormatOptions): string {
+export function formatDateTime(iso: string, options: Intl.DateTimeFormatOptions): string {
   const date = new Date(iso);
   return Number.isNaN(date.getTime())
     ? UNKNOWN_VALUE
@@ -77,16 +82,35 @@ export function toLimitsState({ data, isError }: LimitsQueryState): LimitsState 
 export function toWalletBalances(dto: WalletBalanceDto | undefined): WalletBalances {
   return {
     available: dto?.availableBalance ?? 0,
+    held: dto?.heldBalance ?? 0,
     processing: dto?.pendingBalance ?? 0,
     withdrawn: dto?.totalWithdrawn ?? 0
   };
 }
 
-// Only ACTIVE wallets can receive withdrawals (user-spec §5); prefer the default one
-export function toPayoutWallet(dtos: PayoutWalletDto[] | undefined): PayoutWallet | null {
+export function isCoolingDown({ usableAt }: { usableAt?: string }, now = Date.now()): boolean {
+  return usableAt !== undefined && Date.parse(usableAt) > now;
+}
+
+/**
+ * Only ACTIVE wallets can receive withdrawals (user-spec §5). The default one is preferred, but while
+ * it is still cooling down an older usable address keeps withdrawals possible.
+ */
+export function toPayoutWallet(
+  dtos: PayoutWalletDto[] | undefined,
+  now = Date.now()
+): PayoutWallet | null {
   const active = (dtos ?? []).filter((w) => w.status === PayoutWalletStatus.ACTIVE);
-  const chosen = active.find((w) => w.isDefault) ?? active[0];
-  return chosen ? { id: chosen.id, address: chosen.address, verified: true } : null;
+  const usable = active.filter((w) => !isCoolingDown(w, now));
+  const candidates = usable.length > 0 ? usable : active;
+  const chosen = candidates.find((w) => w.isDefault) ?? candidates[0];
+  if (!chosen) return null;
+  return {
+    id: chosen.id,
+    address: chosen.address,
+    verified: true,
+    ...(isCoolingDown(chosen, now) ? { usableAt: chosen.usableAt } : {})
+  };
 }
 
 // Unknown statuses stay "confirming" so money is never shown as settled or refunded by mistake
@@ -97,8 +121,7 @@ export function mapWithdrawalStatus(w: WithdrawalRecordDto): WithdrawalStatus {
 
 export function toWithdrawalRecord(w: WithdrawalRecordDto, index: number): WithdrawalRecord {
   const id = w.id || `wd-${index}`;
-  const refundReason =
-    w.status === WithdrawalDtoStatus.FAILED ? mapRefundReason(w.failureReason) : null;
+  const refund = w.status === WithdrawalDtoStatus.FAILED ? describeRefund(w.failureReason) : {};
   return {
     id,
     // No backend id: no code to show rather than a made-up one
@@ -108,7 +131,7 @@ export function toWithdrawalRecord(w: WithdrawalRecordDto, index: number): Withd
     received: w.netAmount,
     status: mapWithdrawalStatus(w),
     txHash: w.txHash ?? null,
-    ...(refundReason ? { refundReason } : {}),
+    ...refund,
     ...(w.source === WithdrawalSource.AUTO ? { isAuto: true } : {})
   };
 }
@@ -128,31 +151,39 @@ function hasPayoutRecord(w: WithdrawalRecordDto): boolean {
   return Boolean(w.id) && w.status !== WithdrawalDtoStatus.PENDING_APPROVAL;
 }
 
-// The withdrawal to poll, even when a newer one is still awaiting approval
-export function findPayoutToPoll(
-  dtos: WithdrawalRecordDto[] | undefined
-): WithdrawalRecordDto | undefined {
-  return findRunningWithdrawals(dtos).find(hasPayoutRecord);
+// Several can run at once: queued payouts wait together
+export function findPayoutsToPoll(dtos: WithdrawalRecordDto[] | undefined): string[] {
+  return findRunningWithdrawals(dtos)
+    .filter(hasPayoutRecord)
+    .slice(0, MAX_POLLED_PAYOUTS)
+    .map((w) => w.id);
 }
 
-/** Merges live payout-svc status/txHash into the matching withdrawal record. */
-export function mergePayoutStatus(
-  dtos: WithdrawalRecordDto[] | undefined,
-  payout: PayoutDetailDto | undefined
-): WithdrawalRecordDto[] | undefined {
-  if (!dtos || !payout?.withdrawalId) return dtos;
+function applyPayout(item: WithdrawalRecordDto, payout: PayoutDetailDto): WithdrawalRecordDto {
   const mappedStatus = PAYOUT_TO_WITHDRAWAL_STATUS.get(payout.status);
-  return dtos.map((item) =>
-    item.id === payout.withdrawalId
-      ? {
-          ...item,
-          ...(mappedStatus ? { status: mappedStatus } : {}),
-          ...(payout.txHash ? { txHash: payout.txHash } : {}),
-          ...(payout.confirmedBlock !== undefined ? { confirmedBlock: payout.confirmedBlock } : {}),
-          ...(payout.errorReason ? { failureReason: payout.errorReason } : {})
-        }
-      : item
-  );
+  return {
+    ...item,
+    ...(mappedStatus ? { status: mappedStatus } : {}),
+    ...(payout.txHash ? { txHash: payout.txHash } : {}),
+    ...(payout.confirmedBlock !== undefined ? { confirmedBlock: payout.confirmedBlock } : {}),
+    ...(payout.errorReason ? { failureReason: payout.errorReason } : {}),
+    ...(payout.status === PayoutStatus.QUEUED
+      ? { queue: { reason: payout.queueReason, nextAttemptAt: payout.nextAttemptAt } }
+      : {})
+  };
+}
+
+/** Merges live payout-svc status/txHash into the matching withdrawal records. */
+export function mergePayoutStatuses(
+  dtos: WithdrawalRecordDto[] | undefined,
+  payouts: PayoutDetailDto[]
+): WithdrawalRecordDto[] | undefined {
+  if (!dtos || payouts.length === 0) return dtos;
+  const byWithdrawal = new Map(payouts.map((payout) => [payout.withdrawalId, payout]));
+  return dtos.map((item) => {
+    const payout = item.id ? byWithdrawal.get(item.id) : undefined;
+    return payout ? applyPayout(item, payout) : item;
+  });
 }
 
 function buildSteps(w: WithdrawalRecordDto): WithdrawalStep[] {
@@ -180,11 +211,13 @@ function buildSteps(w: WithdrawalRecordDto): WithdrawalStep[] {
 // No confirmation count: the backend exposes no live block progress
 export function toRunningWithdrawals(dtos: WithdrawalRecordDto[] | undefined): RunningWithdrawal[] {
   return findRunningWithdrawals(dtos).map((w) => ({
+    id: w.id,
     code: w.id ? formatWithdrawalCode(w.id) : UNKNOWN_VALUE,
     amount: w.amount,
     received: w.netAmount,
     underReview: w.status === WithdrawalDtoStatus.NEEDS_REVIEW,
     awaitingApproval: w.status === WithdrawalDtoStatus.PENDING_APPROVAL,
+    ...(w.queue ? { queue: w.queue } : {}),
     steps: buildSteps(w)
   }));
 }
@@ -196,6 +229,13 @@ export interface WithdrawLockInput {
   payoutWallet: PayoutWallet | null;
   wallets: PayoutWalletDto[] | undefined;
   agentLinked: boolean;
+  // Undefined while unknown; wallet-svc still refuses the request itself
+  kyc?: Pick<KycState, 'required' | 'status'>;
+}
+
+function kycLock(kyc: WithdrawLockInput['kyc']): WithdrawLock | null {
+  if (!kyc?.required || kyc.status === KycStatus.APPROVED) return null;
+  return kyc.status === KycStatus.PENDING ? WithdrawLock.KYC_PENDING : WithdrawLock.KYC_REQUIRED;
 }
 
 export function computeWithdrawLock({
@@ -204,12 +244,15 @@ export function computeWithdrawLock({
   available,
   payoutWallet,
   wallets,
-  agentLinked
+  agentLinked,
+  kyc
 }: WithdrawLockInput): WithdrawLock | null {
   if (loadFailed) return WithdrawLock.LOAD_FAILED;
   if (walletStatus === WalletAccountStatus.FROZEN) return WithdrawLock.FROZEN;
   if (available < 0) return WithdrawLock.NEGATIVE;
-  if (payoutWallet?.verified) return null;
+  const identityLock = kycLock(kyc);
+  if (identityLock) return identityLock;
+  if (payoutWallet?.verified) return payoutWallet.usableAt ? WithdrawLock.COOLING_DOWN : null;
   if (wallets?.some((w) => w.status === PayoutWalletStatus.PENDING_OTP)) {
     return WithdrawLock.UNVERIFIED;
   }

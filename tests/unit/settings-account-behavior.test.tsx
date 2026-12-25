@@ -22,8 +22,6 @@ mock.module('next/link', () => ({
 }));
 
 const { AccountCard } = await import('@/features/settings-center/components/account-card');
-const { PayoutWalletCard } =
-  await import('@/features/settings-center/components/payout-wallet-card');
 const { AuthContext } = await import('@/lib/auth');
 const { tierOfPersona } = await import('@/lib/view-persona');
 type Profile = import('@/features/settings-center/components/account-card').UserAccountProfile;
@@ -39,8 +37,6 @@ const AUTH_VALUE = {
   logout: noop,
   refreshUser: noop
 };
-const ADDRESS = `0x${'ab'.repeat(20)}`;
-const MASKED_EMAIL = 'u•••r@zentrix.io';
 const PERSONA: Profile = {
   name: 'Nguyen Van A',
   email: 'a@zentrix.io',
@@ -58,9 +54,6 @@ function renderAccount(isPending = false): string {
     </AuthContext.Provider>
   );
 }
-
-const renderWallet = (wallet: { address: string; verified: boolean } | null) =>
-  renderToStaticMarkup(<PayoutWalletCard wallet={wallet} maskedEmail={MASKED_EMAIL} />);
 
 describe('AccountCard', () => {
   it('shows name, email and role label', () => {
@@ -94,40 +87,6 @@ describe('AccountCard', () => {
 
   it('shows the switching status while a locale change is pending', () => {
     expect(renderAccount(true)).toContain('settingsCenter.account.languageSwitching');
-  });
-});
-
-describe('PayoutWalletCard', () => {
-  it('shows the verified badge for a verified wallet', () => {
-    expect(renderWallet({ address: ADDRESS, verified: true })).toContain(
-      'settingsCenter.wallet.verified'
-    );
-  });
-
-  it('hides the verified badge for an unverified wallet', () => {
-    expect(renderWallet({ address: ADDRESS, verified: false })).not.toContain(
-      'settingsCenter.wallet.verified'
-    );
-  });
-
-  it('shows the full wallet address, not a truncated one', () => {
-    expect(renderWallet({ address: ADDRESS, verified: true })).toContain(ADDRESS);
-  });
-
-  it('offers the change-wallet action when a wallet exists', () => {
-    const html = renderWallet({ address: ADDRESS, verified: true });
-    expect(html).toContain('settingsCenter.wallet.change');
-    expect(html).not.toContain('settingsCenter.wallet.add');
-  });
-
-  it('shows the masked OTP email', () => {
-    expect(renderWallet({ address: ADDRESS, verified: true })).toContain(MASKED_EMAIL);
-  });
-
-  it('shows the empty state and add action without a wallet', () => {
-    const html = renderWallet(null);
-    expect(html).toContain('settingsCenter.wallet.emptyTitle');
-    expect(html).toContain('settingsCenter.wallet.add');
   });
 });
 

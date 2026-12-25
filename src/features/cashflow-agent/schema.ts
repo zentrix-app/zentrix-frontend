@@ -72,6 +72,7 @@ export const CashflowBriefingDtoSchema = z.object({
     clawback_rate_percent: numLike.default(0),
     total_volume_lots: numLike,
     available_balance: numLike,
+    held_balance: numLike.default(0),
     pending_payout: numLike,
     withdrawn_total: numLike,
     net_cashflow: numLike,

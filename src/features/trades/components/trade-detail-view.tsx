@@ -1,9 +1,11 @@
+import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { ZBreadcrumb } from '@/components/zentrix/breadcrumb';
 import { ZButton, ZGrid, ZPill, type ZTone, zSpan, zText } from '@/components/zentrix/primitives';
-import { ROUTES } from '@/config/routes';
+import { newSupportTicketHref, ROUTES } from '@/config/routes';
+import { SupportCategory } from '@/features/support/types';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import type { TradeStatus, TradeView } from '../types';
@@ -68,6 +70,12 @@ export async function TradeDetailView({ trade }: TradeDetailViewProps) {
       pageHeaderAction={
         <>
           <CopyLinkButton />
+          <ZButton asChild>
+            <Link href={newSupportTicketHref(SupportCategory.COMMISSION, trade.ticket)}>
+              <Icons.help size={16} />
+              {t('actions.askSupport')}
+            </Link>
+          </ZButton>
           {trade.brokerUrl && (
             <ZButton asChild>
               <a href={trade.brokerUrl} target='_blank' rel='noreferrer'>

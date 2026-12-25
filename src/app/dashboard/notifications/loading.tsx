@@ -34,10 +34,9 @@ export default function NotificationsLoading() {
 
         {/* Right Column: Channels Card (4-col) + Tip */}
         <div className='col-span-12 flex flex-col gap-5 min-[1181px]:col-span-4'>
-          <ZCard className='h-[280px]'>
+          <ZCard className='h-[210px]'>
             <ZCardHeader title={<Skeleton className='h-5 w-36' />} />
             <ZCardBody className='space-y-4 p-5'>
-              <Skeleton className='h-14 w-full rounded-xl' />
               <Skeleton className='h-14 w-full rounded-xl' />
               <Skeleton className='h-14 w-full rounded-xl' />
             </ZCardBody>

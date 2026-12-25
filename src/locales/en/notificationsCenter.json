@@ -13,7 +13,8 @@
       "money": "Commission",
       "withdrawal": "Withdrawals",
       "network": "Network",
-      "system": "System"
+      "system": "System",
+      "account": "Account"
     },
     "unreadDot": "Unread",
     "markRead": "Mark as read",
@@ -35,9 +36,11 @@
       "web": "In app",
       "webHint": "Always on",
       "email": "Email",
-      "emailHint": "Commission, clawbacks and withdrawals",
-      "telegram": "Telegram",
-      "telegramHint": "Not connected"
+      "emailHint": "Security notices are always sent",
+      "emailAria": "Receive notifications by email",
+      "emailOn": "Email notifications are on",
+      "emailOff": "Email notifications are off",
+      "saveFailed": "Could not save your choice"
     },
     "tip": "Click a notification to see details.",
     "markAllFailed": "Could not save the read status. Please try again."

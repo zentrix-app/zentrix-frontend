@@ -15,7 +15,9 @@
       "available": "Số dư khả dụng",
       "unit": "USDT",
       "processing": "Đang xử lý",
-      "withdrawn": "Đã rút"
+      "withdrawn": "Đã rút",
+      "held": "Chờ đối soát",
+      "heldHint": "Hoa hồng mới nằm ở Chờ đối soát cho đến khi sàn thanh toán, sau đó chuyển sang Khả dụng để rút."
     },
     "running": {
       "status": "Đang chạy",
@@ -34,7 +36,16 @@
       "reviewHint": "Admin đang kiểm tra trước khi hoàn tất",
       "blocksRequired": "Cần {required} block xác nhận",
       "statusApproval": "Chờ duyệt",
-      "approvalHint": "Chờ Admin duyệt, tiền của bạn đang được giữ"
+      "approvalHint": "Chờ Admin duyệt, tiền của bạn đang được giữ",
+      "statusQueued": "Đang xếp hàng",
+      "queueReason": {
+        "DAILY_LIMIT": "Đã chạm hạn mức chi trả trong ngày",
+        "VAULT_FUNDS": "Quỹ chi trả đang chờ nạp thêm",
+        "VAULT_PAUSED": "Hệ thống chi trả đang tạm dừng",
+        "UNKNOWN": "Đang chờ đến lượt chi trả"
+      },
+      "nextAttempt": "Thử lại lúc {time}",
+      "queueNote": "Lệnh sẽ tự gửi, bạn không cần tạo lệnh mới. Sau 72 giờ chưa gửi được, tiền sẽ hoàn về Khả dụng."
     },
     "form": {
       "ariaLabel": "Rút USDT",
@@ -44,7 +55,6 @@
       "unit": "USDT",
       "max": "Tối đa",
       "payoutWallet": "Ví nhận (BEP-20)",
-      "change": "Đổi",
       "summaryFee": "Phí mạng",
       "summaryReceive": "Bạn nhận",
       "summaryValue": "{amount} USDT",
@@ -57,17 +67,21 @@
       "errorMax": "Vượt quá số dư khả dụng ({available} USDT)",
       "toastSuccess": "Đã tạo lệnh rút {amount} USDT",
       "toastDescription": "Bạn sẽ nhận {receive} USDT về ví {wallet}.",
-      "noWallet": "Chưa có ví BEP-20",
       "addWallet": "Thêm ví",
       "submitLocked": "Chưa rút được",
       "lock": {
         "loadFailed": "Không tải được dữ liệu ví. Vui lòng thử lại.",
-        "negative": "Số dư đang âm — hoàn phí mới sẽ bù trước.",
+        "negative": "Số dư đang âm. Hoa hồng được đối soát tiếp theo sẽ bù trước.",
         "noWallet": "Cần thêm và xác thực ví BEP-20 để rút tiền.",
         "unverified": "Ví đang chờ xác thực OTP qua email.",
         "unlinked": "Chưa liên kết đại lý và chưa có ví nhận.",
         "linkAgent": "Nhập mã đại lý",
-        "frozen": "Ví đang bị khóa nên bạn chưa thể rút tiền. Số dư vẫn giữ nguyên. Vui lòng liên hệ hỗ trợ."
+        "frozen": "Ví đang bị khóa nên bạn chưa thể rút tiền. Số dư vẫn giữ nguyên. Vui lòng liên hệ hỗ trợ.",
+        "coolingDown": "Vì an toàn, ví mới dùng được từ {time}.",
+        "kycRequired": "Cần xác minh danh tính trước khi rút tiền.",
+        "kycPending": "Hồ sơ xác minh đang chờ duyệt. Duyệt xong bạn sẽ rút được tiền.",
+        "startKyc": "Xác minh ngay",
+        "viewKyc": "Xem hồ sơ"
       },
       "errorLimit": "Vượt hạn mức {max} USDT cho mỗi lệnh rút",
       "errorPrecision": "Chỉ nhập tối đa {decimals} chữ số thập phân",
@@ -83,7 +97,13 @@
       "limitsLoading": "Đang tải hạn mức rút. Lệnh có thể cần Admin duyệt.",
       "limitsRetry": "Thử lại",
       "toastRefunded": "Lệnh rút trước đó đã thất bại và được hoàn tiền",
-      "toastRefundedDescription": "Chưa có lệnh mới nào được tạo. Nếu vẫn muốn rút, hãy bấm rút lại."
+      "toastRefundedDescription": "Chưa có lệnh mới nào được tạo. Nếu vẫn muốn rút, hãy bấm rút lại.",
+      "errorKyc": "Cần xác minh danh tính trước khi rút tiền.",
+      "errorCoolingDown": "Ví nhận mới thêm nên chưa dùng được. Vui lòng đợi hết thời gian chờ.",
+      "errorAddressRefused": "Địa chỉ ví này không được hỗ trợ. Vui lòng dùng ví khác.",
+      "errorSuspended": "Tài khoản đang bị khóa nên không thể rút tiền. Vui lòng liên hệ hỗ trợ.",
+      "errorInsufficient": "Số dư khả dụng không đủ.",
+      "errorStateChanged": "Lệnh đã được duyệt hoặc đã xử lý xong."
     },
     "history": {
       "ariaLabel": "Lịch sử rút tiền",
@@ -108,19 +128,26 @@
         "success": "Thành công",
         "failedRefunded": "Thất bại · đã hoàn",
         "failedBeforeSend": "Lỗi trước khi gửi · đã hoàn",
-        "pendingApproval": "Chờ duyệt"
+        "pendingApproval": "Chờ duyệt",
+        "canceled": "Bạn đã hủy · đã hoàn"
       },
       "viewTx": "Xem giao dịch {hash} trên BscScan",
       "empty": "Không có lệnh rút nào",
       "refundReason": {
-        "dailyLimit": "Đã chạm hạn mức chi trả trong ngày, tiền đã hoàn. Vui lòng thử lại sau 00:00 UTC."
+        "dailyLimit": "Đã chạm hạn mức chi trả trong ngày, tiền đã hoàn. Vui lòng thử lại sau 00:00 UTC.",
+        "queueTimeout": "Quá 72 giờ chưa chi trả được. Bạn có thể tạo lệnh mới.",
+        "addressRefused": "Địa chỉ ví nhận không được hỗ trợ. Vui lòng dùng ví khác.",
+        "aboveMax": "Vượt hạn mức cho mỗi lệnh.",
+        "chainFailed": "Giao dịch trên BNB Chain không thành công. Bạn có thể rút lại.",
+        "system": "Lỗi hệ thống. Bạn có thể rút lại."
       },
-      "auto": "Tự động"
+      "auto": "Tự động",
+      "refundNote": "Lý do: {reason}"
     },
     "negative": {
       "title": "Số dư khả dụng đang âm {balance} USDT",
-      "body": "<link>Lệnh #{ticket}</link> bị sàn thu hồi {amount} USDT (<mono>{reference}</mono>). Hoàn phí mới sẽ bù {deficit} USDT trước, sau đó mới rút được.",
-      "bodyGeneric": "Một khoản sàn thu hồi đã trừ vào số dư. Hoàn phí mới sẽ bù {deficit} USDT trước, sau đó mới rút được.",
+      "body": "<link>Lệnh #{ticket}</link> bị sàn thu hồi {amount} USDT (<mono>{reference}</mono>). Hoa hồng được đối soát tiếp theo sẽ bù {deficit} USDT trước, sau đó mới rút được.",
+      "bodyGeneric": "Một khoản sàn thu hồi đã trừ vào số dư. Hoa hồng được đối soát tiếp theo sẽ bù {deficit} USDT trước, sau đó mới rút được.",
       "pendingSafe": "Lệnh rút đang chạy (nếu có) không bị ảnh hưởng."
     },
     "loadError": {
@@ -143,6 +170,31 @@
       "unavailable": "Hệ thống đang tạm tắt tự động rút. Cài đặt của bạn vẫn được giữ, bạn vẫn có thể rút thủ công.",
       "lastError": "Lần tự động rút gần nhất không thành công: {reason}",
       "unknownReason": "lỗi không xác định"
+    },
+    "cancel": {
+      "button": "Hủy lệnh",
+      "title": "Hủy lệnh rút này?",
+      "body": "{amount} USDT sẽ được hoàn ngay về số dư khả dụng.",
+      "confirm": "Hủy lệnh rút",
+      "done": "Đã hủy lệnh, hoàn {amount} USDT",
+      "failed": "Chưa hủy được lệnh"
+    },
+    "payoutWallets": {
+      "title": "Ví nhận tiền (BEP-20)",
+      "add": "Thêm ví",
+      "empty": "Chưa có ví BEP-20",
+      "active": "Đang dùng",
+      "unverified": "Chờ xác thực",
+      "usableAt": "Dùng được từ {time}",
+      "remove": "Xóa ví",
+      "removeAria": "Xóa ví {address}",
+      "removeConfirm": {
+        "title": "Xóa ví nhận tiền này?",
+        "body": "Tự động rút về ví này cũng sẽ tắt. Muốn dùng lại, bạn phải xác thực qua email."
+      },
+      "removed": "Đã xóa ví nhận tiền",
+      "removeFailed": "Chưa xóa được ví",
+      "inUse": "Đang có lệnh rút về ví này. Đợi lệnh hoàn tất rồi xóa."
     }
   }
 }

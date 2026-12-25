@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { parseAsString, useQueryStates } from 'nuqs';
+import { parseAsString, useQueryState, useQueryStates } from 'nuqs';
 
 // `?node=` holds the selected tree node; absent = `defaultNode`, empty = nothing selected
 export function useNetworkParams(defaultNode: string) {
@@ -11,4 +11,11 @@ export function useNetworkParams(defaultNode: string) {
     history: 'push',
     shallow: true
   });
+}
+
+const searchParser = parseAsString.withDefault('').withOptions({ history: 'replace' });
+
+// `?q=` is shared by the tree, the list and the export button
+export function useNetworkSearch() {
+  return useQueryState('q', searchParser);
 }

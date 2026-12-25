@@ -1,6 +1,7 @@
 import { DEFAULT_PAYOUT_CURRENCY, EVM_ADDRESS_PREFIX, ZERO_EVM_ADDRESS } from './constants';
 import {
   PayoutChainType,
+  PayoutStatus,
   type HotWalletBalanceDto,
   type HotWalletBalanceRaw,
   type PayoutDetailDto,
@@ -21,6 +22,7 @@ function toOptionalNumber(value: string | number | null | undefined): number | u
 
 export function toPayoutDetail(wire: PayoutDetailWire): PayoutDetailDto {
   const confirmedBlock = toOptionalNumber(wire.confirmed_block ?? wire.confirmedBlock);
+  const queued = wire.status === PayoutStatus.QUEUED;
   return {
     withdrawalId: wire.withdrawal_id || wire.withdrawalId || '',
     tenantId: wire.tenant_id || wire.tenantId || undefined,
@@ -34,7 +36,11 @@ export function toPayoutDetail(wire: PayoutDetailWire): PayoutDetailDto {
     confirmedAt: wire.confirmed_at || wire.confirmedAt || undefined,
     confirmedBlock,
     errorReason: wire.failure_reason || wire.errorReason || undefined,
-    updatedAt: wire.updated_at || wire.updatedAt || undefined
+    updatedAt: wire.updated_at || wire.updatedAt || undefined,
+    ...(queued && {
+      queueReason: wire.queue_reason ?? undefined,
+      nextAttemptAt: wire.next_attempt_at || undefined
+    })
   };
 }
 

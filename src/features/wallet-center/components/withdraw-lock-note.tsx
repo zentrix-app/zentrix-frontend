@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { ZNote, zText } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
+import { formatTradeDateTime } from '@/features/trades/format';
 import { cn } from '@/lib/utils';
 
 import { formatBalance } from '../format';
@@ -23,14 +24,28 @@ const DANGER_LOCKS: ReadonlySet<WithdrawLock> = new Set([
   WithdrawLock.FROZEN
 ]);
 
+// Locks an identity check resolves
+const KYC_LINK_KEY: ReadonlyMap<WithdrawLock, 'lock.startKyc' | 'lock.viewKyc'> = new Map([
+  [WithdrawLock.KYC_REQUIRED, 'lock.startKyc'],
+  [WithdrawLock.KYC_PENDING, 'lock.viewKyc']
+]);
+
 interface WithdrawLockNoteProps {
   lock: WithdrawLock;
   available: number;
+  // When a cooling down wallet can be used
+  usableAt?: string;
   onOpenWalletDialog?: () => void;
 }
 
-export function WithdrawLockNote({ lock, available, onOpenWalletDialog }: WithdrawLockNoteProps) {
+export function WithdrawLockNote({
+  lock,
+  available,
+  usableAt,
+  onOpenWalletDialog
+}: WithdrawLockNoteProps) {
   const t = useTranslations('walletCenter.form');
+  const kycLinkKey = KYC_LINK_KEY.get(lock);
   const isDanger = DANGER_LOCKS.has(lock);
   const isUnlinked = lock === WithdrawLock.UNLINKED;
   const canOpenWalletDialog = WALLET_DIALOG_LOCKS.has(lock) && Boolean(onOpenWalletDialog);
@@ -48,7 +63,18 @@ export function WithdrawLockNote({ lock, available, onOpenWalletDialog }: Withdr
         className={cn('mt-0.5 shrink-0', isDanger ? 'text-z-down' : 'text-z-warn')}
       />
       <span className='min-w-0'>
-        {t(`lock.${lock}`, { balance: formatBalance(available) })}
+        {t(`lock.${lock}`, {
+          balance: formatBalance(available),
+          time: usableAt ? formatTradeDateTime(usableAt) : ''
+        })}
+        {kycLinkKey && (
+          <>
+            {' '}
+            <Link href={ROUTES.DASHBOARD.KYC} className={cn(zText.link, 'font-semibold')}>
+              {t(kycLinkKey)}
+            </Link>
+          </>
+        )}
         {isUnlinked && (
           <>
             {' '}
