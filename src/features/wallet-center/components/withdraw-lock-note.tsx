@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 
 import { formatBalance } from '../format';
 import { WithdrawLock } from '../types';
+import { TOUCH_TARGET } from '@/lib/touch-target';
 
 // Locks resolved directly via the in-place wallet verification dialog
 const WALLET_DIALOG_LOCKS: ReadonlySet<WithdrawLock> = new Set([
@@ -66,6 +67,7 @@ export function WithdrawLockNote({ lock, available, onOpenWalletDialog }: Withdr
               type='button'
               onClick={onOpenWalletDialog}
               className={cn(
+                TOUCH_TARGET,
                 zText.link,
                 'cursor-pointer border-0 bg-transparent p-0 text-inherit font-semibold'
               )}

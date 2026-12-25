@@ -15,6 +15,7 @@ import {
 } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
 import type { SymbolMixItem } from '../types';
+import { TOUCH_TARGET } from '@/lib/touch-target';
 
 interface SymbolMixCardProps {
   items: SymbolMixItem[];
@@ -58,7 +59,10 @@ export function SymbolMixCard({ items, currency, span = 6 }: SymbolMixCardProps)
                   <ZTd>
                     <Link
                       href={item.href}
-                      className='text-z-fg hover:text-z-primary-text inline-flex items-center gap-1.5 font-mono font-semibold'
+                      className={cn(
+                        TOUCH_TARGET,
+                        'text-z-fg hover:text-z-primary-text inline-flex items-center gap-1.5 font-mono font-semibold'
+                      )}
                     >
                       <span>{item.symbol}</span>
                       <span className='text-z-muted font-sans text-[11px] font-normal'>

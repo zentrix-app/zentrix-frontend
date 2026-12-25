@@ -96,7 +96,7 @@ export function OtpDigitInputs({
           onFocus={(event) => event.target.select()}
           className={cn(
             zFieldClass,
-            'num h-12 w-full min-w-0 px-0 text-center text-[20px] font-bold',
+            'num h-12 w-full min-w-0 px-0 text-center text-[20px] pointer-coarse:text-[20px] font-bold',
             invalid && 'border-z-down',
             'disabled:cursor-not-allowed disabled:opacity-60'
           )}

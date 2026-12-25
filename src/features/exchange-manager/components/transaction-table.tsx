@@ -12,9 +12,10 @@ interface TransactionTableProps {
 }
 
 const COLUMN_CLASSES = [
-  { key: 'colTxId', className: 'py-2.5 px-3.5 w-28 whitespace-nowrap' },
-  { key: 'colTrader', className: 'py-2.5 px-3.5 whitespace-nowrap min-w-[120px]' },
-  { key: 'colVolume', className: 'py-2.5 px-3.5 text-right whitespace-nowrap' },
+  // Phones show the id and volume under the trader and rebate instead
+  { key: 'colTxId', className: 'max-[700px]:hidden py-2.5 px-3.5 w-28 whitespace-nowrap' },
+  { key: 'colTrader', className: 'py-2.5 px-3.5 whitespace-nowrap min-[701px]:min-w-[120px]' },
+  { key: 'colVolume', className: 'max-[700px]:hidden py-2.5 px-3.5 text-right whitespace-nowrap' },
   { key: 'colRebate', className: 'py-2.5 px-3.5 text-right whitespace-nowrap' },
   { key: 'colTime', className: 'py-2.5 px-3.5 text-center w-24 whitespace-nowrap' }
 ] as const;
@@ -35,7 +36,7 @@ export function TransactionTable({ selectedExchangeId, selectedNodeId }: Transac
       />
 
       <CardContent className='p-0 flex-1 min-h-0 overflow-y-auto overflow-x-auto relative'>
-        <table className='w-full text-left border-collapse min-w-[500px]'>
+        <table className='w-full text-left border-collapse min-[701px]:min-w-[500px]'>
           <thead className='sticky top-0 z-10 bg-card/95 backdrop-blur-md border-b border-border/40 shadow-xs'>
             <tr className='text-[10px] font-black text-muted-foreground uppercase tracking-wider'>
               {COLUMN_CLASSES.map(({ key, className }) => (

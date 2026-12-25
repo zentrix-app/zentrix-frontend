@@ -85,6 +85,10 @@
     "metadata": {
       "title": "Quản Lý Sàn",
       "description": "Quản lý đại lý, cây thành viên và hoa hồng"
-    }
+    },
+    "backToTree": "Cây đại lý",
+    "viewAllTransactions": "Xem toàn bộ giao dịch",
+    "allMembers": "Toàn bộ thành viên",
+    "lots": "{lots} lot"
   }
 }

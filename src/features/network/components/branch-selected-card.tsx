@@ -7,6 +7,7 @@ import { ZAvatar, ZCard, ZCardBody, ZPill, zText } from '@/components/zentrix/pr
 import { cn } from '@/lib/utils';
 import { buildTraderTradesHref, formatMetric } from '../format';
 import type { BranchTrader } from '../types';
+import { TOUCH_TARGET } from '@/lib/touch-target';
 
 interface BranchSelectedCardProps {
   trader: BranchTrader;
@@ -45,7 +46,10 @@ export function BranchSelectedCard({ trader, onClose }: BranchSelectedCardProps)
             type='button'
             aria-label={t('close')}
             onClick={onClose}
-            className='text-z-muted hover:bg-z-hover hover:text-z-fg focus-visible:outline-z-primary -my-1 -mr-1.5 inline-flex size-7 cursor-pointer items-center justify-center rounded-lg focus-visible:outline-2'
+            className={cn(
+              TOUCH_TARGET,
+              'text-z-muted hover:bg-z-hover hover:text-z-fg focus-visible:outline-z-primary -my-1 -mr-1.5 inline-flex size-7 cursor-pointer items-center justify-center rounded-lg focus-visible:outline-2'
+            )}
           >
             <Icons.close size={14} />
           </button>

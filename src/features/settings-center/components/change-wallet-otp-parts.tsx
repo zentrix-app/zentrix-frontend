@@ -5,6 +5,7 @@ import { ZButton, zText } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
 import { OTP_LENGTH, OTP_RESEND_AFTER_SECONDS } from '../constants';
 import { formatCountdown } from '../format';
+import { TOUCH_TARGET } from '@/lib/touch-target';
 
 const T_NAMESPACE = 'settingsCenter.walletDialog';
 
@@ -23,7 +24,7 @@ export function OtpAddressBlock({ address, onEditAddress }: OtpAddressBlockProps
       <button
         type='button'
         onClick={onEditAddress}
-        className={cn(zText.link, 'mt-1.5 cursor-pointer text-[12px] font-semibold')}
+        className={cn(TOUCH_TARGET, zText.link, 'mt-1.5 cursor-pointer text-[12px] font-semibold')}
       >
         {t('otp.editAddress')}
       </button>
@@ -67,6 +68,7 @@ export function OtpTimerRow({
         disabled={!canResend}
         onClick={onResend}
         className={cn(
+          TOUCH_TARGET,
           zText.link,
           'cursor-pointer font-semibold disabled:text-z-muted disabled:cursor-not-allowed'
         )}

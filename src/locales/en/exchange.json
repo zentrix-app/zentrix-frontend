@@ -85,6 +85,10 @@
     "metadata": {
       "title": "Exchange Manager",
       "description": "Manage affiliates, member hierarchy, and rebates"
-    }
+    },
+    "backToTree": "Agent tree",
+    "viewAllTransactions": "View all transactions",
+    "allMembers": "All members",
+    "lots": "{lots} lots"
   }
 }

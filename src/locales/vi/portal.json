@@ -58,6 +58,12 @@
       "toggleAria": "Chuyển đổi giao diện",
       "switchToLight": "Chuyển sang giao diện sáng",
       "switchToDark": "Chuyển sang giao diện tối"
+    },
+    "tab": {
+      "network": "Mạng lưới",
+      "trades": "Giao dịch",
+      "wallet": "Ví",
+      "aiCashflow": "AI"
     }
   }
 }

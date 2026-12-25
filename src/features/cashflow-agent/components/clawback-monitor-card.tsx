@@ -85,7 +85,7 @@ export function ClawbackMonitorCard({
                   <Link
                     key={sym.symbol}
                     href={sym.href}
-                    className='border-z-line-soft hover:bg-z-hover flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-[13px] transition-colors'
+                    className='border-z-line-soft hover:bg-z-hover flex pointer-coarse:min-h-11 items-center justify-between gap-2 rounded-xl border px-3 py-2 text-[13px] transition-colors'
                   >
                     <div className='flex items-center gap-2'>
                       <span className='font-mono font-semibold'>{sym.symbol}</span>
@@ -110,7 +110,7 @@ export function ClawbackMonitorCard({
                   <Link
                     key={offender.id}
                     href={offender.href}
-                    className='border-z-line-soft hover:bg-z-hover flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-[13px] transition-colors'
+                    className='border-z-line-soft hover:bg-z-hover flex pointer-coarse:min-h-11 items-center justify-between gap-2 rounded-xl border px-3 py-2 text-[13px] transition-colors'
                   >
                     <div className='min-w-0'>
                       <div className='text-z-fg truncate font-medium'>{offender.name}</div>
