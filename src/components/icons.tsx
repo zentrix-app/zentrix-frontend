@@ -28,6 +28,7 @@ import {
   IconCode,
   IconCommand,
   IconCreditCard,
+  IconCrosshair,
   IconDots,
   IconDotsVertical,
   IconEdit,
@@ -199,6 +200,7 @@ export const Icons = {
   // Commerce / Plans
   billing: IconCreditCard,
   creditCard: IconCreditCard,
+  crosshair: IconCrosshair,
   product: IconBox,
   pro: IconCrown,
   exclusive: IconStar,
