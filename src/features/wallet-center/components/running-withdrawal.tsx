@@ -20,6 +20,7 @@ import { REQUIRED_BLOCK_CONFIRMATIONS } from '../constants';
 import { formatTradeDateTime } from '@/features/trades/format';
 import { SupportLink } from '@/features/support/components/support-link';
 import { SupportCategory } from '@/features/support/types';
+import { TOUCH_TARGET } from '@/lib/touch-target';
 import { CancelWithdrawalButton } from './cancel-withdrawal-button';
 
 interface RunningWithdrawalProps {
@@ -96,7 +97,7 @@ export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
           target='_blank'
           rel='noopener noreferrer'
           aria-label={t('viewTx', { hash: truncateHex(step.txHash) })}
-          className={cn(zText.mono, zText.link)}
+          className={cn(TOUCH_TARGET, zText.mono, zText.link)}
         >
           {truncateHex(step.txHash)}
         </a>

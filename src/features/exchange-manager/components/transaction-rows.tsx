@@ -6,9 +6,9 @@ import { formatLots, formatRebate } from '../format';
 import type { Transaction } from '../types';
 
 const SKELETON_CELLS = [
-  { cell: 'py-3 px-3.5', bar: 'w-16' },
+  { cell: 'max-[700px]:hidden py-3 px-3.5', bar: 'w-16' },
   { cell: 'py-3 px-3.5', bar: 'w-24' },
-  { cell: 'py-3 px-3.5 text-right', bar: 'w-20 ml-auto' },
+  { cell: 'max-[700px]:hidden py-3 px-3.5 text-right', bar: 'w-20 ml-auto' },
   { cell: 'py-3 px-3.5 text-right', bar: 'w-16 ml-auto' },
   { cell: 'py-3 px-3.5 text-center', bar: 'w-16 mx-auto' }
 ] as const;
@@ -56,6 +56,7 @@ export function TransactionEmptyRow({ title, description }: TransactionEmptyRowP
 
 export function TransactionRow({ tx }: { tx: Transaction }) {
   const t = useTranslations('common');
+  const tExchange = useTranslations('exchange');
   const isLive = tx.id.startsWith(LIVE_TRANSACTION_PREFIX);
 
   return (
@@ -67,7 +68,7 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
           : 'hover:bg-muted/10'
       )}
     >
-      <td className='py-2.5 px-3.5 font-mono font-bold text-muted-foreground group-hover:text-foreground transition-colors whitespace-nowrap'>
+      <td className='max-[700px]:hidden py-2.5 px-3.5 font-mono font-bold text-muted-foreground group-hover:text-foreground transition-colors whitespace-nowrap'>
         <div className='flex items-center gap-1.5'>
           {isLive && (
             <span className='px-1 py-0.2 rounded bg-primary/20 text-primary text-[8px] font-black uppercase shrink-0'>
@@ -82,12 +83,18 @@ export function TransactionRow({ tx }: { tx: Transaction }) {
         title={tx.userLabel}
       >
         {tx.userLabel}
+        <div className='text-muted-foreground mt-0.5 truncate font-mono text-[11px] min-[701px]:hidden'>
+          {tx.id}
+        </div>
       </td>
-      <td className='py-2.5 px-3.5 text-right font-mono font-bold text-foreground whitespace-nowrap'>
+      <td className='max-[700px]:hidden py-2.5 px-3.5 text-right font-mono font-bold text-foreground whitespace-nowrap'>
         {formatLots(tx.volume)}
       </td>
       <td className='py-2.5 px-3.5 text-right font-mono font-black text-primary whitespace-nowrap'>
         {formatRebate(tx.rebate)}
+        <div className='text-muted-foreground mt-0.5 text-[11px] font-medium min-[701px]:hidden'>
+          {tExchange('lots', { lots: formatLots(tx.volume) })}
+        </div>
       </td>
       <td className='py-2.5 px-3.5 text-center font-mono text-[11px] font-bold text-muted-foreground whitespace-nowrap'>
         {tx.createdAt}

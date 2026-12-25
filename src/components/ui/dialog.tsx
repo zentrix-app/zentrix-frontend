@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 
 import { cn } from '@/lib/utils';
+import { TOUCH_TARGET } from '@/lib/touch-target';
 
 function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot='dialog' {...props} />;
@@ -39,12 +40,34 @@ function DialogOverlay({
   );
 }
 
+export enum DialogPlacement {
+  // Centered from 640px, bottom sheet below
+  RESPONSIVE = 'responsive',
+  // Full-height panel on the right edge
+  RIGHT = 'right'
+}
+
+const PLACEMENT_CLASS: Record<DialogPlacement, { content: string; close: string }> = {
+  [DialogPlacement.RESPONSIVE]: {
+    content:
+      'top-[50%] left-[50%] grid max-h-[calc(100dvh-2rem)] w-full translate-x-[-50%] translate-y-[-50%] gap-4 overflow-y-auto rounded-lg border p-6 sm:max-w-lg sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:zoom-in-95 max-sm:top-auto max-sm:bottom-0 max-sm:left-0 max-sm:max-h-[90dvh] max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-[max(1.5rem,env(safe-area-inset-bottom))] max-sm:data-[state=closed]:slide-out-to-bottom max-sm:data-[state=open]:slide-in-from-bottom',
+    close: 'top-4 right-4'
+  },
+  [DialogPlacement.RIGHT]: {
+    content:
+      'top-0 right-0 flex h-dvh w-full flex-col border-l pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right',
+    close: 'top-[calc(1rem+env(safe-area-inset-top))] right-4'
+  }
+};
+
 function DialogContent({
   className,
   children,
+  placement = DialogPlacement.RESPONSIVE,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Content>) {
+}: React.ComponentProps<typeof DialogPrimitive.Content> & { placement?: DialogPlacement }) {
   const t = useTranslations('common');
+  const placementClass = PLACEMENT_CLASS[placement];
 
   return (
     <DialogPortal data-slot='dialog-portal'>
@@ -52,13 +75,20 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot='dialog-content'
         className={cn(
-          'bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border p-6 shadow-lg duration-200 sm:max-w-lg',
+          'bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed z-50 shadow-lg duration-200',
+          placementClass.content,
           className
         )}
         {...props}
       >
         {children}
-        <DialogPrimitive.Close className="ring-offset-background focus:ring-ring data-[state=open]:bg-accent data-[state=open]:text-muted-foreground absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4">
+        <DialogPrimitive.Close
+          className={cn(
+            TOUCH_TARGET,
+            "ring-offset-background focus:ring-ring data-[state=open]:bg-accent data-[state=open]:text-muted-foreground absolute rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+            placementClass.close
+          )}
+        >
           <Icons.close />
           <span className='sr-only'>{t('close')}</span>
         </DialogPrimitive.Close>

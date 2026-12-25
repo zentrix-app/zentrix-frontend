@@ -1,0 +1,23 @@
+{
+  "feedback": {
+    "open": "Feedback",
+    "title": "Send feedback",
+    "description": "Describe a problem you hit or something you would like improved.",
+    "kindLabel": "Feedback type",
+    "kinds": {
+      "bug": "Report a bug",
+      "idea": "Suggest an idea"
+    },
+    "messageLabel": "Message",
+    "messagePlaceholder": "What did you do, and what happened?",
+    "privacyHint": "Your current page, browser and account ID are included. Do not enter passwords or OTP codes.",
+    "cancel": "Cancel",
+    "submit": "Send",
+    "success": "Feedback #{number} sent",
+    "errors": {
+      "required": "Please enter a message.",
+      "rateLimited": "You are sending too quickly. Try again in a minute.",
+      "generic": "Your feedback could not be sent. Please try again."
+    }
+  }
+}

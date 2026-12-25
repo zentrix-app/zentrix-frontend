@@ -15,6 +15,7 @@ import {
 import { cn } from '@/lib/utils';
 import { ChatMessageRole } from '../enums';
 import type { CashflowChatMessage, CashflowPromptPreset } from '../types';
+import { TOUCH_TARGET } from '@/lib/touch-target';
 
 interface CashflowChatPanelProps {
   messages: CashflowChatMessage[];
@@ -65,7 +66,10 @@ export function CashflowChatPanel({
             <button
               type='button'
               onClick={onClearBranch}
-              className='border-z-primary-line bg-z-primary-softer text-z-primary-text inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-medium'
+              className={cn(
+                TOUCH_TARGET,
+                'border-z-primary-line bg-z-primary-softer text-z-primary-text inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-medium'
+              )}
             >
               <span className='max-w-[120px] truncate'>
                 {t('chat.branchFocus', { name: selectedBranchName })}
@@ -78,7 +82,10 @@ export function CashflowChatPanel({
               type='button'
               onClick={onResetChat}
               aria-label={t('chat.reset')}
-              className='border-z-line bg-z-sunken text-z-muted hover:text-z-fg inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border px-2 text-[11.5px] font-medium'
+              className={cn(
+                TOUCH_TARGET,
+                'border-z-line bg-z-sunken text-z-muted hover:text-z-fg inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border px-2 text-[11.5px] font-medium'
+              )}
             >
               <Icons.zUndo size={12} />
               {t('chat.reset')}
@@ -217,7 +224,10 @@ export function CashflowChatPanel({
                   type='button'
                   disabled={isSending}
                   onClick={() => onSendMessage(prompt)}
-                  className='border-z-line bg-z-sunken text-z-text2 hover:border-z-primary-line hover:text-z-fg shrink-0 cursor-pointer rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors disabled:opacity-50'
+                  className={cn(
+                    TOUCH_TARGET,
+                    'border-z-line bg-z-sunken text-z-text2 hover:border-z-primary-line hover:text-z-fg shrink-0 cursor-pointer rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors disabled:opacity-50'
+                  )}
                 >
                   {label}
                 </button>

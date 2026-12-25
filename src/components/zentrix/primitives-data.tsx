@@ -96,8 +96,9 @@ export function ZTd({ align = 'left', className, ...props }: ZCellProps) {
 
 /* ---------- Form field ---------- */
 
+// 16px on touch devices: iOS Safari zooms the page when a smaller field gains focus
 export const zFieldClass =
-  'h-11 w-full rounded-xl border border-z-line2 bg-z-sunken px-3.5 text-[15px] text-z-fg placeholder:text-z-ph focus-visible:outline-2 focus-visible:outline-z-primary';
+  'h-11 pointer-coarse:min-h-11 w-full rounded-xl border border-z-line2 bg-z-sunken px-3.5 text-[15px] pointer-coarse:text-[16px] text-z-fg placeholder:text-z-ph focus-visible:outline-2 focus-visible:outline-z-primary';
 
 /* ---------- Note box ---------- */
 

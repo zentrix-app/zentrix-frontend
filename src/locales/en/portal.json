@@ -60,6 +60,12 @@
       "toggleAria": "Toggle theme",
       "switchToLight": "Switch to light theme",
       "switchToDark": "Switch to dark theme"
+    },
+    "tab": {
+      "network": "Network",
+      "trades": "Trades",
+      "wallet": "Wallet",
+      "aiCashflow": "AI"
     }
   }
 }

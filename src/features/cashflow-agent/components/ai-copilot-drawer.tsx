@@ -6,6 +6,7 @@ import {
   DialogContent,
   DialogDescription,
   DialogHeader,
+  DialogPlacement,
   DialogTitle
 } from '@/components/ui/dialog';
 import type { CashflowChatMessage, CashflowPromptPreset } from '../types';
@@ -38,7 +39,10 @@ export function AiCopilotDrawer({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className='border-z-card-line bg-z-surface top-0 right-0 bottom-0 left-auto flex h-dvh max-h-dvh w-full max-w-[500px] translate-x-0 translate-y-0 flex-col gap-0 rounded-none border-l p-0 sm:max-w-[500px] sm:rounded-l-[20px]'>
+      <DialogContent
+        placement={DialogPlacement.RIGHT}
+        className='border-z-card-line bg-z-surface max-w-[500px] sm:rounded-l-[20px]'
+      >
         <DialogHeader className='sr-only'>
           <DialogTitle>{t('chat.title')}</DialogTitle>
           <DialogDescription>{t('chat.emptyHint')}</DialogDescription>

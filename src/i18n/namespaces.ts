@@ -14,5 +14,6 @@ export const DOMAIN_NAMESPACES = [
   'settingsCenter',
   'kyc',
   'support',
+  'feedback',
   'offline'
 ] as const;

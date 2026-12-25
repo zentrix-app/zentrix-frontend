@@ -90,7 +90,7 @@ export function ZSegmented<T extends string>({
             aria-pressed={on}
             onClick={() => onValueChange(opt.value)}
             className={cn(
-              'relative z-[1] h-8 shrink-0 cursor-pointer rounded-[9px] border-0 bg-transparent px-3.5 text-[13px] font-medium transition-colors duration-200',
+              'relative z-[1] h-8 pointer-coarse:h-9 pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1 shrink-0 cursor-pointer rounded-[9px] border-0 bg-transparent px-3.5 text-[13px] font-medium transition-colors duration-200',
               on ? 'text-z-fg font-semibold' : 'text-z-muted hover:text-z-fg',
               on && !ready && 'bg-z-surface2'
             )}

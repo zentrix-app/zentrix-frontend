@@ -28,14 +28,10 @@ export const SELF_MEMBER_ID = 'self';
 export const TRADE_TYPE_CLAWBACK = 'CLAWBACK';
 
 // wallet-svc transaction statuses whose commission is not posted yet
-const UNSETTLED_LABEL_KEY: ReadonlyMap<string, 'rebatePending' | 'rebateFailed'> = new Map([
+export const UNSETTLED_LABEL_KEY: ReadonlyMap<string, 'rebatePending' | 'rebateFailed'> = new Map([
   ['PENDING', 'rebatePending'],
   ['FAILED', 'rebateFailed']
 ] as const);
-
-/** Label of a trade that is not split yet: F1 and F2 then get a 0 that is not a real amount. */
-export const unsettledLabelKey = (trade: { rebateUsd: number; status: string }) =>
-  trade.rebateUsd === 0 ? UNSETTLED_LABEL_KEY.get(trade.status.toUpperCase()) : undefined;
 
 export const TRADES_API_BASE_PATH = '/api/wallet';
 

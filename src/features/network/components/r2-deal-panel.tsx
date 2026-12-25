@@ -70,7 +70,10 @@ export function R2DealPanel({
         <div className='relative mt-2'>
           <input
             id={inputId}
-            className={cn(zFieldClass, 'num h-14 pr-11 text-[22px] font-bold')}
+            className={cn(
+              zFieldClass,
+              'num h-14 pr-11 text-[22px] pointer-coarse:text-[22px] font-bold'
+            )}
             value={value}
             inputMode='decimal'
             aria-invalid={rate === null}

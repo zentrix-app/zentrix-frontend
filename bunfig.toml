@@ -1,3 +1,4 @@
 [test]
 # Only unit tests run under `bun test`; Playwright specs live in tests/e2e.
 root = "tests/unit"
+preload = ["./tests/helpers/preload.ts"]

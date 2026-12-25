@@ -14,6 +14,9 @@ import {
 
 export { Theme, THEME_STORAGE_KEY };
 
+// Same-tab instances; the storage event only reaches other tabs
+const themeListeners = new Set<(theme: Theme) => void>();
+
 export function useTheme() {
   const [theme, setThemeState] = useState<Theme>(resolveInitialTheme);
 
@@ -26,7 +29,11 @@ export function useTheme() {
     };
 
     window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
+    themeListeners.add(setThemeState);
+    return () => {
+      window.removeEventListener('storage', handleStorage);
+      themeListeners.delete(setThemeState);
+    };
   }, []);
 
   const toggleTheme = useCallback(
@@ -36,7 +43,7 @@ export function useTheme() {
       const nextTheme = theme === Theme.Dark ? Theme.Light : Theme.Dark;
       const commit = () => {
         applyThemeToDOM(nextTheme);
-        setThemeState(nextTheme);
+        themeListeners.forEach((notify) => notify(nextTheme));
         persistTheme(nextTheme);
       };
 

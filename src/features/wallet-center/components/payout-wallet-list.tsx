@@ -11,6 +11,7 @@ import { formatTradeDateTime } from '@/features/trades/format';
 import { truncateHex } from '@/lib/format-address';
 import { ApiError } from '@/lib/services/api-error';
 import { loadErrorReason } from '@/lib/services/load-error';
+import { TOUCH_TARGET } from '@/lib/touch-target';
 import { cn } from '@/lib/utils';
 
 import { isCoolingDown } from '../mappers';
@@ -58,6 +59,7 @@ export function PayoutWalletList({ wallets, activeId, onAdd }: PayoutWalletListP
           type='button'
           onClick={onAdd}
           className={cn(
+            TOUCH_TARGET,
             zText.link,
             'shrink-0 cursor-pointer border-0 bg-transparent p-0 text-[12px] font-semibold'
           )}
@@ -105,7 +107,10 @@ export function PayoutWalletList({ wallets, activeId, onAdd }: PayoutWalletListP
               type='button'
               aria-label={t('removeAria', { address: truncateHex(wallet.address) })}
               onClick={() => setRemoving(wallet)}
-              className='text-z-muted hover:bg-z-hover hover:text-z-down-text focus-visible:outline-z-primary inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-[10px] focus-visible:outline-2'
+              className={cn(
+                TOUCH_TARGET,
+                'text-z-muted hover:bg-z-hover hover:text-z-down-text focus-visible:outline-z-primary inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-[10px] focus-visible:outline-2'
+              )}
             >
               <Icons.trash size={16} />
             </button>

@@ -1,0 +1,23 @@
+{
+  "feedback": {
+    "open": "Góp ý",
+    "title": "Gửi góp ý",
+    "description": "Mô tả lỗi bạn gặp hoặc điều bạn muốn cải thiện.",
+    "kindLabel": "Loại góp ý",
+    "kinds": {
+      "bug": "Báo lỗi",
+      "idea": "Đề xuất"
+    },
+    "messageLabel": "Nội dung",
+    "messagePlaceholder": "Bạn đã làm gì, và điều gì xảy ra?",
+    "privacyHint": "Trang hiện tại, trình duyệt và ID tài khoản được gửi kèm. Không nhập mật khẩu hay mã OTP.",
+    "cancel": "Hủy",
+    "submit": "Gửi",
+    "success": "Đã gửi góp ý #{number}",
+    "errors": {
+      "required": "Vui lòng nhập nội dung.",
+      "rateLimited": "Bạn gửi quá nhanh. Vui lòng thử lại sau một phút.",
+      "generic": "Chưa gửi được góp ý. Vui lòng thử lại."
+    }
+  }
+}

@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { Icons } from '@/components/icons';
@@ -11,7 +11,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
-import { ROUTES } from '@/config/routes';
 
 export interface SidebarUserMenuProps {
   name: string;
@@ -19,6 +18,8 @@ export interface SidebarUserMenuProps {
   initials: string;
   tier: string;
   compact?: boolean;
+  // Extra menu items above sign out
+  children?: ReactNode;
   onSignOut: () => void;
 }
 
@@ -31,6 +32,7 @@ export function SidebarUserMenu({
   initials,
   tier,
   compact = false,
+  children,
   onSignOut
 }: SidebarUserMenuProps) {
   const t = useTranslations('portal');
@@ -47,7 +49,7 @@ export function SidebarUserMenu({
             <button
               type='button'
               aria-label={name}
-              className='hover:bg-z-hover/60 focus-visible:ring-z-primary flex cursor-pointer items-center gap-2 rounded-xl px-1.5 py-1 transition-colors focus-visible:ring-2 focus-visible:outline-none'
+              className='hover:bg-z-hover/60 focus-visible:ring-z-primary flex cursor-pointer min-h-11 items-center gap-2 rounded-xl px-1.5 py-1 transition-colors focus-visible:ring-2 focus-visible:outline-none'
             >
               <ZAvatar initials={initials} tone={1} size='sm' />
               <span data-slot='user-role-badge' className={ROLE_BADGE_CLASS}>
@@ -75,7 +77,7 @@ export function SidebarUserMenu({
         <DropdownMenuContent
           side={compact ? 'bottom' : 'top'}
           align={compact ? 'end' : 'start'}
-          className='w-56'
+          className={compact ? 'w-64' : 'w-56'}
         >
           <div className='border-b border-border px-2 py-1.5'>
             <div className='flex items-center justify-between gap-2'>
@@ -86,24 +88,12 @@ export function SidebarUserMenu({
             </div>
             <p className='truncate text-xs text-muted-foreground'>{email}</p>
           </div>
-          {/* The sidebar hides these links on phones */}
-          <DropdownMenuItem asChild className='cursor-pointer min-[901px]:hidden'>
-            <Link href={ROUTES.DASHBOARD.KYC}>
-              <Icons.userCheck className='mr-2 size-4' />
-              <span>{t('nav.kyc')}</span>
-            </Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild className='cursor-pointer min-[901px]:hidden'>
-            <Link href={ROUTES.DASHBOARD.SUPPORT}>
-              <Icons.help className='mr-2 size-4' />
-              <span>{t('nav.support')}</span>
-            </Link>
-          </DropdownMenuItem>
+          {children}
           <DropdownMenuItem
             onClick={onSignOut}
-            className='cursor-pointer text-destructive focus:text-destructive'
+            className='cursor-pointer gap-2.5 text-destructive focus:text-destructive max-[900px]:min-h-11'
           >
-            <Icons.logout className='mr-2 size-4' />
+            <Icons.logout className='size-4' />
             <span>{t('logout')}</span>
           </DropdownMenuItem>
         </DropdownMenuContent>

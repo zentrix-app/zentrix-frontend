@@ -89,6 +89,10 @@ loudest signals on screen. Multi-tenant: `primary` is overridable per tenant via
 ## Layout
 4px base unit (`--spacing`). Sticky header at `--header-height`. Sidebar uses `side`. Content sits on `bg`;
 grouped content sits on `surface` cards. Mobile-first PWA: bottom-safe-area aware, touch targets ≥ 44px.
+Below 900px the sidebar is replaced by a one-row sticky header and a bottom tab bar. Below 700px the trade and
+withdrawal tables become cards. Below 640px centered dialogs become bottom sheets.
+On coarse pointers controls grow to 44px; small inline controls keep their size and use `TOUCH_TARGET`
+(`src/lib/touch-target.ts`) to extend the tappable area. Below 768px split panels become list → detail.
 
 ## Elevation & Depth
 Mostly tonal layering plus hairline borders. Two shadows only: `--z-elev` (cards) and `--z-pop`

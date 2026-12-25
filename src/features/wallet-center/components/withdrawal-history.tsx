@@ -9,23 +9,19 @@ import type { PaginationMeta } from '@/lib/services/service-types';
 import {
   ZCard,
   ZCardHeader,
-  ZPill,
   ZSegmented,
   ZTable,
   ZTd,
   ZTh,
   zText,
-  type ZSpan,
-  type ZTone
+  type ZSpan
 } from '@/components/zentrix/primitives';
-import { SupportLink } from '@/features/support/components/support-link';
-import { SupportCategory } from '@/features/support/types';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 
 import { WithdrawalFilter, WithdrawalStatus, type WithdrawalRecord } from '../types';
-import { truncateHex } from '@/lib/format-address';
-import { bscTxUrl } from '../format';
+import { WithdrawalHistoryCards } from './withdrawal-history-cards';
+import { WithdrawalAutoPill, WithdrawalStatusCell, WithdrawalTxLink } from './withdrawal-row-parts';
 
 interface WithdrawalHistoryProps {
   rows: WithdrawalRecord[];
@@ -34,26 +30,10 @@ interface WithdrawalHistoryProps {
   span?: ZSpan;
 }
 
-const STATUS_TONE: Record<WithdrawalStatus, ZTone> = {
-  [WithdrawalStatus.PENDING_APPROVAL]: 'warn',
-  [WithdrawalStatus.CONFIRMING]: 'info',
-  [WithdrawalStatus.UNDER_REVIEW]: 'warn',
-  [WithdrawalStatus.SUCCESS]: 'up',
-  [WithdrawalStatus.FAILED_REFUNDED]: 'down',
-  [WithdrawalStatus.FAILED_BEFORE_SEND]: 'down',
-  [WithdrawalStatus.CANCELED]: 'neu'
-};
-
 const FAILED_STATUSES: ReadonlySet<WithdrawalStatus> = new Set([
   WithdrawalStatus.FAILED_REFUNDED,
   WithdrawalStatus.FAILED_BEFORE_SEND,
   WithdrawalStatus.CANCELED
-]);
-
-// Running withdrawals have the same link in their own card
-const SUPPORT_STATUSES: ReadonlySet<WithdrawalStatus> = new Set([
-  WithdrawalStatus.FAILED_REFUNDED,
-  WithdrawalStatus.FAILED_BEFORE_SEND
 ]);
 
 const RUNNING_STATUSES: ReadonlySet<WithdrawalStatus> = new Set([
@@ -99,7 +79,7 @@ export function WithdrawalHistory({
         }
       />
       <MotionSwap swapKey={filter} className='mt-3'>
-        <ZTable>
+        <ZTable wrapperClassName='max-[700px]:hidden'>
           <thead>
             <tr>
               <ZTh>{t('columns.code')}</ZTh>
@@ -115,11 +95,7 @@ export function WithdrawalHistory({
               <tr key={row.id ? `${row.id}-${row.status}` : `${row.code}-${idx}`}>
                 <ZTd className={cn(zText.mono, 'font-bold')}>
                   {row.code}
-                  {row.isAuto && (
-                    <ZPill tone='neu' className='ml-2 h-5 text-[11px]'>
-                      {t('auto')}
-                    </ZPill>
-                  )}
+                  <WithdrawalAutoPill row={row} />
                 </ZTd>
                 <ZTd className='num text-z-muted'>{row.createdAt}</ZTd>
                 <ZTd align='right' className='font-bold'>
@@ -129,54 +105,24 @@ export function WithdrawalHistory({
                   {formatAmount(row.received)}
                 </ZTd>
                 <ZTd>
-                  <ZPill tone={STATUS_TONE[row.status]} dot>
-                    {row.confirmations
-                      ? t(`status.${row.status}`, { ...row.confirmations })
-                      : t(`status.${row.status}`)}
-                  </ZPill>
-                  {row.refundReason && (
-                    <div className='text-z-muted mt-1 max-w-[320px] text-[11px] whitespace-normal'>
-                      {t(`refundReason.${row.refundReason}`)}
-                    </div>
-                  )}
-                  {row.refundNote && (
-                    <div className='text-z-muted mt-1 max-w-[320px] text-[11px] break-words whitespace-normal'>
-                      {t('refundNote', { reason: row.refundNote })}
-                    </div>
-                  )}
-                  {SUPPORT_STATUSES.has(row.status) && row.id && (
-                    <div className='mt-1'>
-                      <SupportLink category={SupportCategory.WITHDRAWAL} reference={row.id} />
-                    </div>
-                  )}
+                  <WithdrawalStatusCell row={row} />
                 </ZTd>
                 <ZTd className={cn(zText.mono, 'text-z-muted')}>
                   {row.txHash ? (
-                    <a
-                      href={bscTxUrl(row.txHash)}
-                      target='_blank'
-                      rel='noopener noreferrer'
-                      aria-label={t('viewTx', { hash: truncateHex(row.txHash) })}
-                      className='hover:text-z-fg'
-                    >
-                      {truncateHex(row.txHash)}
-                    </a>
+                    <WithdrawalTxLink hash={row.txHash} className='hover:text-z-fg' />
                   ) : (
                     '—'
                   )}
                 </ZTd>
               </tr>
             ))}
-            {visible.length === 0 && (
-              <tr>
-                <ZTd colSpan={6} className='text-z-muted text-center'>
-                  {t('empty')}
-                </ZTd>
-              </tr>
-            )}
           </tbody>
         </ZTable>
-        <ZPagination pagination={pagination} onPageChange={onPageChange} className='px-0' />
+        <WithdrawalHistoryCards rows={visible} />
+        {visible.length === 0 && (
+          <div className='text-z-muted px-6 py-3.5 text-center'>{t('empty')}</div>
+        )}
+        <ZPagination pagination={pagination} onPageChange={onPageChange} className='px-6' />
       </MotionSwap>
     </ZCard>
   );
