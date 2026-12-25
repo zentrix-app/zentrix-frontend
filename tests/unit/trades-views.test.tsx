@@ -2,6 +2,7 @@ import React from 'react';
 import type { TradeClawback } from '@/features/trades/types';
 import { afterEach, describe, expect, it, mock, spyOn } from 'bun:test';
 import { echoTranslator } from '../helpers/element-tree';
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { renderAsync } from '../helpers/render-async';
 import { withAuth } from '../helpers/with-auth';
 import {
@@ -137,20 +138,22 @@ describe('TradesListView', () => {
   it('renders rows linking to each trade ticket detail page', async () => {
     const html = await renderAsync(
       withAuth(
-        <TradesListView
-          trades={[
-            {
-              ticket: '88812345',
-              symbol: 'XAUUSD',
-              lots: 1.5,
-              type: 'TRADE',
-              rebateUsd: 12.5,
-              status: 'PROCESSED',
-              closeTime: '2026-10-20T12:00:00Z',
-              tradingAccountNumber: '51234567'
-            }
-          ]}
-        />
+        <NuqsTestingAdapter>
+          <TradesListView
+            trades={[
+              {
+                ticket: '88812345',
+                symbol: 'XAUUSD',
+                lots: 1.5,
+                type: 'TRADE',
+                rebateUsd: 12.5,
+                status: 'PROCESSED',
+                closeTime: '2026-10-20T12:00:00Z',
+                tradingAccountNumber: '51234567'
+              }
+            ]}
+          />
+        </NuqsTestingAdapter>
       )
     );
     expect(html).toContain('#88812345');

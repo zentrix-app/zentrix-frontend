@@ -9,6 +9,7 @@ import {
   TradeMemberTierEnum,
   TradeTypeFilterEnum,
   type TradeListItem,
+  type TradeListQueryFilters,
   type TradeMemberOption,
   type TradesLedgerFilters
 } from './types';
@@ -31,7 +32,7 @@ export interface FilteredTradesSummary {
   clawbackCount: number;
 }
 
-const DEFAULT_FILTERS: TradesLedgerFilters = {
+export const DEFAULT_FILTERS: TradesLedgerFilters = {
   traderId: '',
   agentId: '',
   account: '',
@@ -56,6 +57,29 @@ const VALID_TYPE_FILTERS: ReadonlyMap<string, TradeTypeFilterEnum> = new Map([
   [TradeTypeFilterEnum.TRADE, TradeTypeFilterEnum.TRADE],
   [TradeTypeFilterEnum.CLAWBACK, TradeTypeFilterEnum.CLAWBACK]
 ]);
+
+const TICKET_PATTERN = /^\d+$/;
+// Currency, metal and crypto pairs, with an optional broker suffix such as XAUUSD.m
+const SYMBOL_PATTERN = /^[A-Z]{3}(USDT?|EUR|JPY|GBP|CHF|CAD|AUD|NZD)[A-Z0-9.]*$/i;
+
+export function parseTypeFilter(raw: string): TradeTypeFilterEnum | null {
+  return VALID_TYPE_FILTERS.get(raw.trim().toUpperCase()) ?? null;
+}
+
+export function hasActiveTradesFilters(filters: TradesLedgerFilters): boolean {
+  return (
+    filters.type !== TradeTypeFilterEnum.ALL ||
+    [filters.traderId, filters.agentId, filters.account, filters.query.trim()].some(Boolean)
+  );
+}
+
+/** The part of the ledger filters wallet-svc can apply; names and accounts it cannot look up. */
+export function toTradeListQuery({ type, query }: TradesLedgerFilters): TradeListQueryFilters {
+  const text = query.trim();
+  if (TICKET_PATTERN.test(text)) return { type, search: text };
+  if (SYMBOL_PATTERN.test(text)) return { type, symbol: text };
+  return { type };
+}
 
 function readParam(value: string | string[] | undefined): string {
   if (Array.isArray(value)) return value[0]?.trim() ?? '';
@@ -160,12 +184,11 @@ export function parseTradesLedgerFilters(
   raw?: Record<string, string | string[] | undefined>
 ): TradesLedgerFilters {
   if (!raw) return { ...DEFAULT_FILTERS };
-  const rawType = readParam(raw[TRADE_QUERY_KEYS.TYPE]).toUpperCase();
   return {
     traderId: readParam(raw[TRADE_QUERY_KEYS.TRADER_ID]),
     agentId: readParam(raw[TRADE_QUERY_KEYS.AGENT_ID]),
     account: readParam(raw[TRADE_QUERY_KEYS.ACCOUNT]),
-    type: VALID_TYPE_FILTERS.get(rawType) ?? TradeTypeFilterEnum.ALL,
+    type: parseTypeFilter(readParam(raw[TRADE_QUERY_KEYS.TYPE])) ?? TradeTypeFilterEnum.ALL,
     query: readParam(raw[TRADE_QUERY_KEYS.QUERY])
   };
 }

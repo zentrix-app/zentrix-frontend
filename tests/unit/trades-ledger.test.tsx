@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, mock } from 'bun:test';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { echoTranslator } from '../helpers/element-tree';
-import { renderAsync } from '../helpers/render-async';
+import { renderAsync as renderPlain } from '../helpers/render-async';
 import { withAuth } from '../helpers/with-auth';
 import {
   buildMemberDirectory,
@@ -21,6 +21,12 @@ import {
   type TradeListItem
 } from '@/features/trades/types';
 import { buildAgentTradesHref, buildTraderTradesHref } from '@/features/network/format';
+
+function renderAsync(element: React.ReactElement, searchParams = ''): Promise<string> {
+  return renderPlain(
+    <NuqsTestingAdapter searchParams={searchParams}>{element}</NuqsTestingAdapter>
+  );
+}
 
 function richTranslator(namespace?: string) {
   const t = echoTranslator(namespace);
@@ -234,14 +240,8 @@ describe('TradesListView agency ledger UI', () => {
     const { trades, members } = enrichTradesWithMembers(SAMPLE_TRADES, directory);
 
     const html = await renderAsync(
-      withAuth(
-        <TradesListView
-          trades={trades}
-          members={members}
-          showTraderColumn
-          initialFilters={{ traderId: 'f2-hoa' }}
-        />
-      )
+      withAuth(<TradesListView trades={trades} members={members} showTraderColumn />),
+      '?traderId=f2-hoa'
     );
 
     expect(html).toContain('trade.list.trader');
@@ -296,14 +296,8 @@ describe('TradesListView agency ledger UI', () => {
     const { trades, members } = enrichTradesWithMembers(SAMPLE_TRADES, directory);
 
     const html = await renderAsync(
-      withAuth(
-        <TradesListView
-          trades={trades}
-          members={members}
-          showTraderColumn
-          initialFilters={{ query: 'NONEXISTENT' }}
-        />
-      )
+      withAuth(<TradesListView trades={trades} members={members} showTraderColumn />),
+      '?q=NONEXISTENT'
     );
 
     expect(html).toContain('trade.list.emptyFiltered');
