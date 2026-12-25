@@ -3,17 +3,25 @@ import { ROUTES } from '@/config/routes';
 import { networkService } from '@/features/network/service';
 import { ApiError } from '@/lib/services/api-error';
 import { getServerAuthRequestOptions } from '@/lib/services/server-auth';
-import type { PaginationMeta } from '@/lib/services/service-types';
+import type { PaginationMeta, RequestOptions } from '@/lib/services/service-types';
+import type { AuthUser } from '@/lib/auth/types';
 import { tierOfPersona } from '@/lib/view-persona';
 import { getServerAuthUser, getViewPersona } from '@/lib/view-persona.server';
 import { TRADE_CONSTANTS } from '../constants';
-import { buildMemberDirectory, enrichTradesWithMembers } from '../ledger';
+import {
+  DEFAULT_FILTERS,
+  buildMemberDirectory,
+  enrichTradesWithMembers,
+  toTradeListQuery
+} from '../ledger';
 import { tradesService } from '../service';
 import {
   TradeFetchStatus,
   type TradeFetchResult,
   type TradeListItem,
+  type TradeListQueryFilters,
   type TradeMemberOption,
+  type TradesLedgerFilters,
   type TradesListFetchResult,
   type TradeView
 } from '../types';
@@ -50,10 +58,30 @@ export type TradesLedgerLoadResult =
   | { status: TradeFetchStatus.UNAUTHORIZED }
   | { status: TradeFetchStatus.ERROR; message: string; statusCode?: number };
 
+/**
+ * Digits may also be an account number and a pair may miss the broker's suffix. When the backend
+ * finds nothing for the text, load the page without it and let the ledger search what it shows.
+ */
+async function listMatchingTrades(
+  user: AuthUser | null,
+  authOptions: RequestOptions,
+  query: TradeListQueryFilters
+): Promise<TradesListFetchResult> {
+  const limit = query.pageSize;
+  const result = await tradesService.listTrades(user, limit, authOptions, query);
+  const hasText = Boolean(query.symbol || query.search);
+  if (!hasText || result.status !== TradeFetchStatus.OK) return result;
+  if (result.trades.length > 0 || result.pagination?.total_items) return result;
+
+  const { symbol: _symbol, search: _search, ...withoutText } = query;
+  return tradesService.listTrades(user, limit, authOptions, withoutText);
+}
+
 // Fetches recent trades plus optional downline directory for F0/F1 agency attribution
 export async function fetchTradesLedgerContext(
   limit: number = TRADE_CONSTANTS.DEFAULT_PAGE_SIZE,
-  page: number = 1
+  page: number = 1,
+  filters: TradesLedgerFilters = DEFAULT_FILTERS
 ): Promise<TradesLedgerLoadResult> {
   const [persona, user, authOptions] = await Promise.all([
     getViewPersona(),
@@ -65,7 +93,11 @@ export async function fetchTradesLedgerContext(
   const canLoadTree = showTraderColumn && Boolean(user?.tenantId && user?.tenantUserId);
 
   const [tradesResult, tree] = await Promise.all([
-    tradesService.listTrades(user, limit, authOptions, { page, pageSize: limit }),
+    listMatchingTrades(user, authOptions, {
+      ...toTradeListQuery(filters),
+      page,
+      pageSize: limit
+    }),
     canLoadTree
       ? networkService
           .getDownlineTree(user!.tenantId!, user!.tenantUserId!, authOptions)
