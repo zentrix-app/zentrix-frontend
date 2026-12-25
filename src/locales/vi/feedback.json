@@ -9,7 +9,10 @@
       "idea": "Đề xuất"
     },
     "messageLabel": "Nội dung",
-    "messagePlaceholder": "Bạn đã làm gì, và điều gì xảy ra?",
+    "messagePlaceholders": {
+      "bug": "Bạn đã làm gì? Kết quả ra sao? Bạn mong đợi điều gì?",
+      "idea": "Bạn đang muốn làm việc gì mà chưa thuận tiện?"
+    },
     "privacyHint": "Trang hiện tại, trình duyệt và ID tài khoản được gửi kèm. Không nhập mật khẩu hay mã OTP.",
     "cancel": "Hủy",
     "submit": "Gửi",

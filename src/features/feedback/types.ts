@@ -3,9 +3,12 @@ export enum FeedbackKind {
   IDEA = 'idea'
 }
 
-export interface FeedbackPayload {
+export type FeedbackDraft = {
   kind: FeedbackKind;
   message: string;
+};
+
+export interface FeedbackPayload extends FeedbackDraft {
   // Pathname only: query strings may carry private values
   pagePath: string;
   viewport: string;

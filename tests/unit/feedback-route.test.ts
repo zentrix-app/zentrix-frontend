@@ -22,7 +22,8 @@ const VALID = {
 const ENV = {
   FEEDBACK_ENABLED: 'true',
   GITHUB_FEEDBACK_TOKEN: 'test-token',
-  GITHUB_FEEDBACK_REPO: 'acme/app'
+  GITHUB_FEEDBACK_REPO: 'acme/app',
+  APP_COMMIT_SHA: 'a'.repeat(40)
 };
 
 const submit = (body: unknown, token: string | null = jwt(3600)) =>
@@ -76,6 +77,7 @@ describe('POST /api/feedback', () => {
     expect(issue.body).not.toContain('#12');
     expect(issue.body).not.toContain('<img');
     expect(issue.body).toContain('`/dashboard/wallet`');
+    expect(issue.body).toEndWith(`- **Commit:** ${ENV.APP_COMMIT_SHA}`);
   });
 
   it('is hidden when the environment does not enable it', async () => {

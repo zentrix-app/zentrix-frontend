@@ -1,5 +1,7 @@
 'use client';
 
+import * as React from 'react';
+import { useStore } from '@tanstack/react-form';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
@@ -10,23 +12,31 @@ import { ZButton } from '@/components/zentrix/primitives';
 import { ApiError } from '@/lib/services/base.service';
 import { FEEDBACK_MESSAGE_MAX_LENGTH, FEEDBACK_PAGE_PATH_MAX_LENGTH } from '../constants';
 import { useSubmitFeedback } from '../queries';
-import { FeedbackKind } from '../types';
+import { FeedbackKind, type FeedbackDraft } from '../types';
 
 const HTTP_TOO_MANY_REQUESTS = 429;
 const FEEDBACK_KINDS = Object.values(FeedbackKind);
 
-type FeedbackFormValues = { kind: FeedbackKind; message: string };
+interface FeedbackFormProps {
+  // Kept by the parent, because the form unmounts with the dialog
+  draftRef: React.RefObject<FeedbackDraft>;
+  onSubmitted: () => void;
+}
 
-const DEFAULT_VALUES: FeedbackFormValues = { kind: FeedbackKind.BUG, message: '' };
-
-export function FeedbackForm({ onSubmitted }: { onSubmitted: () => void }) {
+export function FeedbackForm({ draftRef, onSubmitted }: FeedbackFormProps) {
   const t = useTranslations('feedback');
   const pathname = usePathname();
   const { mutateAsync } = useSubmitFeedback();
-  const { FormRadioGroupField, FormTextareaField } = useFormFields<FeedbackFormValues>();
+  const { FormRadioGroupField, FormTextareaField } = useFormFields<FeedbackDraft>();
+  const [initialDraft] = React.useState(() => draftRef.current);
 
   const form = useAppForm({
-    defaultValues: DEFAULT_VALUES,
+    defaultValues: initialDraft,
+    listeners: {
+      onChange: ({ formApi }) => {
+        draftRef.current = formApi.state.values;
+      }
+    },
     onSubmit: async ({ value }) => {
       try {
         const { issueNumber } = await mutateAsync({
@@ -38,7 +48,7 @@ export function FeedbackForm({ onSubmitted }: { onSubmitted: () => void }) {
         toast.success(t('success', { number: String(issueNumber) }));
         onSubmitted();
       } catch (error: unknown) {
-        // The dialog stays open so the text is not lost
+        // The dialog stays open and the draft is kept, so the text is not lost
         const isRateLimited =
           error instanceof ApiError && error.statusCode === HTTP_TOO_MANY_REQUESTS;
         toast.error(t(isRateLimited ? 'errors.rateLimited' : 'errors.generic'));
@@ -46,18 +56,20 @@ export function FeedbackForm({ onSubmitted }: { onSubmitted: () => void }) {
     }
   });
 
+  const kind = useStore(form.store, (state) => state.values.kind);
+
   return (
     <form.AppForm>
       <form.Form className='flex w-full flex-col gap-4'>
         <FormRadioGroupField
           name='kind'
           label={t('kindLabel')}
-          options={FEEDBACK_KINDS.map((kind) => ({ value: kind, label: t(`kinds.${kind}`) }))}
+          options={FEEDBACK_KINDS.map((value) => ({ value, label: t(`kinds.${value}`) }))}
         />
         <FormTextareaField
           name='message'
           label={t('messageLabel')}
-          placeholder={t('messagePlaceholder')}
+          placeholder={t(`messagePlaceholders.${kind}`)}
           description={t('privacyHint')}
           maxLength={FEEDBACK_MESSAGE_MAX_LENGTH}
           className='max-h-60 min-h-32'

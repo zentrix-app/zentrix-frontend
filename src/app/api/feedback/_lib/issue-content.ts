@@ -51,13 +51,13 @@ export function buildIssueContent(
     ['Browser', userAgent?.slice(0, USER_AGENT_MAX_LENGTH)]
   ] as const;
 
+  const details = metadata.map(([label, value]) => `- **${label}:** ${inlineCode(value)}`);
+  // Not inline code, so GitHub links the full SHA to its commit
+  details.push(`- **Commit:** ${process.env.APP_COMMIT_SHA || UNKNOWN_VALUE}`);
+
   return {
     title: buildTitle(kind, message),
-    body: [
-      neutralizeMarkdown(message),
-      '---',
-      metadata.map(([label, value]) => `- **${label}:** ${inlineCode(value)}`).join('\n')
-    ].join('\n\n'),
+    body: [neutralizeMarkdown(message), '---', details.join('\n')].join('\n\n'),
     labels: [FEEDBACK_LABEL, KIND_META[kind].label]
   };
 }

@@ -9,7 +9,10 @@
       "idea": "Suggest an idea"
     },
     "messageLabel": "Message",
-    "messagePlaceholder": "What did you do, and what happened?",
+    "messagePlaceholders": {
+      "bug": "What did you do? What happened? What did you expect?",
+      "idea": "What are you trying to do that is not easy today?"
+    },
     "privacyHint": "Your current page, browser and account ID are included. Do not enter passwords or OTP codes.",
     "cancel": "Cancel",
     "submit": "Send",
