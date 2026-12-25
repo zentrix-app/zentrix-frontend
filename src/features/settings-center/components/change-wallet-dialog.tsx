@@ -106,7 +106,7 @@ export function ChangeWalletDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className='bg-z-surface border-z-line2 shadow-z-pop gap-0 rounded-2xl p-0 sm:max-w-[420px] [&>button:last-child]:hidden'>
+      <DialogContent className='bg-z-surface border-z-line2 shadow-z-pop gap-0 rounded-2xl p-0 max-sm:pb-[env(safe-area-inset-bottom)] sm:max-w-[420px] [&>button:last-child]:hidden'>
         <div className='flex items-start gap-3 px-5 pt-5'>
           <div className='min-w-0 flex-1'>
             <DialogTitle className='m-0 text-[16px] leading-[1.4] font-semibold'>

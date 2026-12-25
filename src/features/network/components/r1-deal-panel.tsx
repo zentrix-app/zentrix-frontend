@@ -61,7 +61,10 @@ export function R1DealPanel({ agent, presets, onSave }: R1DealPanelProps) {
         <div className='relative mt-2'>
           <input
             id={inputId}
-            className={cn(zFieldClass, 'num h-14 pr-11 text-[22px] font-bold')}
+            className={cn(
+              zFieldClass,
+              'num h-14 pr-11 text-[22px] pointer-coarse:text-[22px] font-bold'
+            )}
             value={draft}
             inputMode='decimal'
             aria-invalid={rate === null}

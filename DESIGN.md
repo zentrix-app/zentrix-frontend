@@ -89,6 +89,8 @@ loudest signals on screen. Multi-tenant: `primary` is overridable per tenant via
 ## Layout
 4px base unit (`--spacing`). Sticky header at `--header-height`. Sidebar uses `side`. Content sits on `bg`;
 grouped content sits on `surface` cards. Mobile-first PWA: bottom-safe-area aware, touch targets ≥ 44px.
+Below 900px the sidebar is replaced by a one-row sticky header and a bottom tab bar. Below 700px the trade and
+withdrawal tables become cards. Below 640px centered dialogs become bottom sheets.
 
 ## Elevation & Depth
 Mostly tonal layering plus hairline borders. Two shadows only: `--z-elev` (cards) and `--z-pop`

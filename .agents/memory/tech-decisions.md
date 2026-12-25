@@ -24,3 +24,7 @@ updated: 2026-11-22
 - **Centralized Tenant & Exchange Registry (Option A):** Single source of truth for all supported tenants/exchanges in `src/config/tenants.config.ts` (defining metadata, logos, auth requirement, primary colors, and chart color palettes). Eliminate scattered hardcoded exchange colors and mock strings across charts and constants. Access via `useTenant()` hook and `getTenant()` helper.
 - **Pragmatic Flat Feature Structure (Option A):** Flatten deep nesting in `src/features/<feature>/` by eliminating single-file subfolders (`schemas/`, `utils/`, `constants/`, `store/`, `data/`). Consolidate to maximum 2 levels: `components/` (UI), `types.ts`, `service.ts`, `queries.ts`, `mock.ts`, `constants.ts`, and `index.ts`.
 - **Developer Tooling & Scripts Standardization (Option A):** Organized `scripts/` into 4 cohesive tool groups: Tenant Ops (`tenant-cli.ts` with `list`, `create`, `env`, `validate`), Asset Ops (`generate-pwa-icons.ts` with tenant color awareness + `capture-screenshots.ts`), i18n Guard (`scripts/i18n-check.ts` checking key parity across 14 namespaces), and one-shot Pre-flight Verification (`bun run verify`).
+
+## Mobile UI (2026-12-25)
+- F2 traders are the primary mobile audience; navigation below 900px is a bottom tab bar (not a drawer).
+- Phase 1 covers shell, safe areas, trade/withdrawal cards, filter sheet, dialog sheets and 16px inputs. Deferred: 44px targets everywhere, Exchange Manager mobile layout, PWA screenshots.

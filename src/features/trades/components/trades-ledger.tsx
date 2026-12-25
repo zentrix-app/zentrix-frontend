@@ -1,24 +1,14 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { ZPagination } from '@/components/zentrix/pagination';
-import {
-  ZButton,
-  ZCardHeader,
-  ZPill,
-  ZTable,
-  ZTd,
-  ZTh,
-  zText
-} from '@/components/zentrix/primitives';
+import { ZButton, ZCardHeader, ZPill } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import { DEFAULT_TRADE_CURRENCY, TRADE_QUERY_KEYS, TRADE_TYPE_CLAWBACK } from '../constants';
-import { formatTradeDateTime } from '../format';
+import { TRADE_QUERY_KEYS } from '../constants';
 import { buildTradesFilterSearchParams, filterTrades, summarizeFilteredTrades } from '../ledger';
 import type { PaginationMeta } from '@/lib/services/service-types';
 import {
@@ -28,7 +18,10 @@ import {
   type TradeMemberOption,
   type TradesLedgerFilters as LedgerFiltersState
 } from '../types';
-import { TIER_LABEL_KEY, TIER_PILL_TONE, TradesLedgerFilters } from './trades-ledger-filters';
+import { TradesLedgerCards } from './trades-ledger-cards';
+import { TIER_LABEL_KEY, TIER_PILL_TONE } from './trades-ledger-filter-controls';
+import { TradesLedgerFilters } from './trades-ledger-filters';
+import { TradesLedgerTable } from './trades-ledger-table';
 
 const EMPTY_FILTERS: LedgerFiltersState = {
   traderId: '',
@@ -85,19 +78,13 @@ export function TradesLedger({
 
   const summary = React.useMemo(() => summarizeFilteredTrades(filteredTrades), [filteredTrades]);
 
-  const handleFilterChange = React.useCallback((patch: Partial<LedgerFiltersState>) => {
-    setFilters((prev) => {
-      const next = { ...prev, ...patch };
-      syncBrowserUrl(next);
-      return next;
-    });
-  }, []);
-
-  const handleReset = React.useCallback(() => {
-    const next = { ...EMPTY_FILTERS };
+  const applyFilters = (next: LedgerFiltersState) => {
     setFilters(next);
     syncBrowserUrl(next);
-  }, []);
+  };
+  const handleFilterChange = (patch: Partial<LedgerFiltersState>) =>
+    applyFilters({ ...filters, ...patch });
+  const handleReset = () => applyFilters(EMPTY_FILTERS);
 
   const selectedTrader = filters.traderId ? memberById.get(filters.traderId) : undefined;
   const selectedAgent = filters.agentId ? memberById.get(filters.agentId) : undefined;
@@ -117,11 +104,10 @@ export function TradesLedger({
     filters.type !== TradeTypeFilterEnum.ALL
   );
 
-  const colCount = showTraderColumn ? 8 : 7;
-
   return (
     <div>
       <ZCardHeader
+        className='max-[700px]:px-4'
         title={
           <span className='flex flex-wrap items-center gap-x-2.5 gap-y-1'>
             <span>{t('title')}</span>
@@ -154,7 +140,7 @@ export function TradesLedger({
             onClick={handleReset}
             className={cn(
               'shrink-0 transition-opacity duration-150',
-              !hasActiveFilters && 'pointer-events-none opacity-0'
+              !hasActiveFilters && 'pointer-events-none opacity-0 max-[700px]:hidden'
             )}
           >
             <Icons.close size={13} />
@@ -167,117 +153,25 @@ export function TradesLedger({
         filters={filters}
         members={members}
         showTraderColumn={showTraderColumn}
+        resultCount={filteredTrades.length}
         onChange={handleFilterChange}
+        onReset={handleReset}
       />
 
-      <ZTable>
-        <thead>
-          <tr>
-            <ZTh>{t('ticket')}</ZTh>
-            {showTraderColumn && <ZTh>{t('trader')}</ZTh>}
-            <ZTh>{t('symbol')}</ZTh>
-            <ZTh>{t('account')}</ZTh>
-            <ZTh align='right'>{t('volume')}</ZTh>
-            <ZTh align='right'>{t('rebate')}</ZTh>
-            <ZTh>{t('closedAt')}</ZTh>
-            <ZTh align='right' />
-          </tr>
-        </thead>
-        <tbody>
-          {filteredTrades.map((item) => {
-            const isClawback = item.type === TRADE_TYPE_CLAWBACK;
-            const tierKey = item.traderTier ? TIER_LABEL_KEY.get(item.traderTier) : undefined;
-            const tierTone = item.traderTier
-              ? (TIER_PILL_TONE.get(item.traderTier) ?? 'neu')
-              : 'neu';
-
-            return (
-              <tr key={`${item.type}-${item.ticket}`}>
-                <ZTd className={cn(zText.mono, 'font-semibold')}>
-                  <Link
-                    href={`${ROUTES.DASHBOARD.TRADES}/${encodeURIComponent(item.ticket)}`}
-                    className={zText.link}
-                  >
-                    {`#${item.ticket}`}
-                  </Link>
-                </ZTd>
-
-                {showTraderColumn && (
-                  <ZTd>
-                    <div className='flex items-center gap-2'>
-                      {item.traderId ? (
-                        <button
-                          type='button'
-                          onClick={() => handleFilterChange({ traderId: item.traderId ?? '' })}
-                          className='text-z-fg hover:text-z-primary-text cursor-pointer text-left text-[13px] font-medium'
-                        >
-                          {item.traderName ||
-                            t('unknownTrader', { account: item.tradingAccountNumber })}
-                        </button>
-                      ) : (
-                        <span className='text-z-muted text-[13px]'>
-                          {item.traderName ||
-                            t('unknownTrader', { account: item.tradingAccountNumber })}
-                        </span>
-                      )}
-                      {tierKey && (
-                        <ZPill tone={tierTone} className='h-5 px-2 text-[11px]'>
-                          {t(tierKey)}
-                        </ZPill>
-                      )}
-                    </div>
-                  </ZTd>
-                )}
-
-                <ZTd>
-                  <span className='flex items-center gap-2 font-semibold'>
-                    <span>{item.symbol}</span>
-                    <ZPill tone={isClawback ? 'down' : 'up'}>
-                      {isClawback ? t('typeClawback') : t('typeTrade')}
-                    </ZPill>
-                  </span>
-                </ZTd>
-
-                <ZTd className={cn(zText.mono, 'text-z-muted')}>{item.tradingAccountNumber}</ZTd>
-                <ZTd align='right'>{formatAmount(item.lots)}</ZTd>
-                <ZTd
-                  align='right'
-                  className={cn(
-                    'font-semibold',
-                    isClawback ? 'text-z-down-text' : 'text-z-up-text'
-                  )}
-                >
-                  {formatSigned(item.rebateUsd)} {DEFAULT_TRADE_CURRENCY}
-                </ZTd>
-                <ZTd className='text-z-muted'>
-                  {item.closeTime ? formatTradeDateTime(item.closeTime) : '—'}
-                </ZTd>
-                <ZTd align='right'>
-                  <ZButton asChild size='sm'>
-                    <Link href={`${ROUTES.DASHBOARD.TRADES}/${encodeURIComponent(item.ticket)}`}>
-                      {t('viewDetail')}
-                      <Icons.zChevronRight size={14} />
-                    </Link>
-                  </ZButton>
-                </ZTd>
-              </tr>
-            );
-          })}
-
-          {filteredTrades.length === 0 && (
-            <tr>
-              <ZTd colSpan={colCount} className='text-z-muted py-10 text-center text-[13px]'>
-                <div className='flex flex-col items-center gap-3'>
-                  <span>{t('emptyFiltered')}</span>
-                  <ZButton type='button' size='sm' onClick={handleReset}>
-                    {t('resetFilters')}
-                  </ZButton>
-                </div>
-              </ZTd>
-            </tr>
-          )}
-        </tbody>
-      </ZTable>
+      <TradesLedgerTable
+        trades={filteredTrades}
+        showTraderColumn={showTraderColumn}
+        onSelectTrader={(traderId) => handleFilterChange({ traderId })}
+      />
+      <TradesLedgerCards trades={filteredTrades} showTrader={showTraderColumn} />
+      {filteredTrades.length === 0 && (
+        <div className='text-z-muted flex flex-col items-center gap-3 px-4 py-10 text-center text-[13px]'>
+          <span>{t('emptyFiltered')}</span>
+          <ZButton type='button' size='sm' onClick={handleReset}>
+            {t('resetFilters')}
+          </ZButton>
+        </div>
+      )}
       <ZPagination
         pagination={pagination}
         getHref={(targetPage) => {

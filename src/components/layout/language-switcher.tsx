@@ -1,33 +1,17 @@
 'use client';
 
-import React, { useTransition } from 'react';
-import { useLocale } from 'next-intl';
-import { useRouter } from 'next/navigation';
+import { useLocaleSwitch } from '@/components/layout/use-locale-switch';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
-import { COOKIE_NAME, localeLabels, locales, resolveLocale, type Locale } from '@/i18n/config';
+import { localeLabels, locales } from '@/i18n/config';
 import { Icons } from '@/components/icons';
 
 export function LanguageSwitcher() {
-  const currentLocale = resolveLocale(useLocale());
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
-
-  const handleSelectLocale = (newLocale: Locale) => {
-    if (newLocale === currentLocale) return;
-
-    // Set cookie for 1 year
-    document.cookie = `${COOKIE_NAME}=${newLocale}; path=/; max-age=31536000; SameSite=Lax`;
-
-    startTransition(() => {
-      router.refresh();
-    });
-  };
-
+  const { currentLocale, isPending, selectLocale } = useLocaleSwitch();
   const activeLabel = localeLabels[currentLocale] || localeLabels.vi;
 
   return (
@@ -50,7 +34,7 @@ export function LanguageSwitcher() {
           return (
             <DropdownMenuItem
               key={loc}
-              onClick={() => handleSelectLocale(loc)}
+              onClick={() => selectLocale(loc)}
               className='flex cursor-pointer items-center justify-between gap-3'
             >
               <span className='flex items-center gap-2.5 whitespace-nowrap'>

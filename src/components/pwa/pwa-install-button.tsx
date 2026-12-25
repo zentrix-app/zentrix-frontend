@@ -4,10 +4,9 @@ import React from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Icons } from '@/components/icons';
-import { usePwaInstall } from '@/hooks/use-pwa-install';
+import { useInstallApp } from '@/components/pwa/use-install-app';
 import { useCurrentTenant } from '@/hooks/use-current-tenant';
 import { cn } from '@/lib/utils';
-import { toast } from 'sonner';
 
 interface PwaInstallButtonProps {
   className?: string;
@@ -22,24 +21,15 @@ export function PwaInstallButton({
 }: PwaInstallButtonProps) {
   const t = useTranslations('pwa');
   const tenant = useCurrentTenant();
-  const { isInstallable, isInstalled, promptInstall } = usePwaInstall();
+  const { canInstall, install } = useInstallApp();
 
-  if (!isInstallable || isInstalled) {
-    return null;
-  }
-
-  const handleInstall = async () => {
-    const outcome = await promptInstall();
-    if (outcome === 'accepted') {
-      toast.success(t('installed'));
-    }
-  };
+  if (!canInstall) return null;
 
   return (
     <Button
       variant={variant}
       size={size}
-      onClick={handleInstall}
+      onClick={install}
       className={cn(
         'gap-1.5 font-semibold text-xs border-z-line2 bg-z-surface2 text-z-fg hover:bg-z-surface2 hover:border-z-primary-line hover:text-z-primary-text transition-colors',
         className

@@ -26,6 +26,8 @@ export interface NavItem {
   kind?: 'link' | 'notifications';
   // Roles that see this item; all when omitted
   tiers?: PersonaTier[];
+  // Compact label for the mobile tab bar
+  shortTitleKey?: string;
   // Role-specific label keys
   titleKeyByTier?: Partial<Record<PersonaTier, string>>;
 }
@@ -33,6 +35,7 @@ export interface NavItem {
 export interface NavGroup {
   label: string;
   labelKey?: string;
+  // Excluded from the mobile tab bar
   hideOnMobile?: boolean;
   items: NavItem[];
 }
@@ -47,6 +50,7 @@ export const navGroups: NavGroup[] = [
         title: 'Agent network',
         titleKey: 'nav.network',
         titleKeyByTier: { F1: 'nav.branch' },
+        shortTitleKey: 'tab.network',
         url: ROUTES.DASHBOARD.NETWORK,
         icon: 'zNetwork',
         tiers: ['F0', 'F1']
@@ -55,13 +59,21 @@ export const navGroups: NavGroup[] = [
         title: 'Trades',
         titleKey: 'nav.trades',
         titleKeyByTier: { F2: 'nav.myTrades' },
+        shortTitleKey: 'tab.trades',
         url: ROUTES.DASHBOARD.TRADES,
         icon: 'zTrades'
       },
-      { title: 'Wallet', titleKey: 'nav.wallet', url: ROUTES.DASHBOARD.WALLET, icon: 'zWallet' },
+      {
+        title: 'Wallet',
+        titleKey: 'nav.wallet',
+        shortTitleKey: 'tab.wallet',
+        url: ROUTES.DASHBOARD.WALLET,
+        icon: 'zWallet'
+      },
       {
         title: 'AI Cashflow',
         titleKey: 'nav.aiCashflow',
+        shortTitleKey: 'tab.aiCashflow',
         url: ROUTES.DASHBOARD.AI_CASHFLOW,
         icon: 'zAiAgent'
       }

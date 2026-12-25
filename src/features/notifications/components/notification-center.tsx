@@ -40,7 +40,7 @@ export function NotificationCenter({
           <button
             type='button'
             aria-label={t('triggerAria', { count })}
-            className='border-z-line bg-z-surface text-z-text2 hover:bg-z-hover hover:text-z-fg relative inline-flex size-10 cursor-pointer items-center justify-center rounded-xl border'
+            className='border-z-line bg-z-surface text-z-text2 hover:bg-z-hover hover:text-z-fg relative inline-flex size-10 cursor-pointer max-[900px]:size-11 items-center justify-center rounded-xl border'
           >
             <Icons.zBell size={18} />
             {count > 0 && (
