@@ -14,12 +14,20 @@ import {
   DialogTrigger
 } from '@/components/ui/dialog';
 import { ZButton } from '@/components/zentrix/primitives';
+import { EMPTY_FEEDBACK_DRAFT } from '../constants';
 
 const FeedbackForm = dynamic(() => import('./feedback-form').then((m) => m.FeedbackForm));
 
 export function FeedbackButton() {
   const t = useTranslations('feedback');
   const [open, setOpen] = React.useState(false);
+  // Closing the dialog unmounts the form; in memory only, so the text never outlives the session
+  const draftRef = React.useRef(EMPTY_FEEDBACK_DRAFT);
+
+  const handleSubmitted = () => {
+    draftRef.current = EMPTY_FEEDBACK_DRAFT;
+    setOpen(false);
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -39,7 +47,7 @@ export function FeedbackButton() {
           <DialogTitle>{t('title')}</DialogTitle>
           <DialogDescription>{t('description')}</DialogDescription>
         </DialogHeader>
-        <FeedbackForm onSubmitted={() => setOpen(false)} />
+        <FeedbackForm draftRef={draftRef} onSubmitted={handleSubmitted} />
       </DialogContent>
     </Dialog>
   );
