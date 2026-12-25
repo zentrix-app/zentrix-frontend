@@ -8,6 +8,7 @@ import { Icons } from '@/components/icons';
 import { ZCard, ZCardBody, ZCardHeader, ZIconTile } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
 import { PreferenceChannel } from '../types';
+import { TOUCH_TARGET } from '@/lib/touch-target';
 
 const CHANNEL_ICON: Record<PreferenceChannel, keyof typeof Icons> = {
   [PreferenceChannel.WEB]: 'zBell',
@@ -51,6 +52,7 @@ function Toggle({
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(
+        TOUCH_TARGET,
         'focus-visible:outline-z-primary relative inline-flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60',
         checked ? 'bg-z-primary' : 'bg-z-surface2 border-z-line2 border'
       )}

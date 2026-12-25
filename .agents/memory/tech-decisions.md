@@ -27,4 +27,4 @@ updated: 2026-11-22
 
 ## Mobile UI (2026-12-25)
 - F2 traders are the primary mobile audience; navigation below 900px is a bottom tab bar (not a drawer).
-- Phase 1 covers shell, safe areas, trade/withdrawal cards, filter sheet, dialog sheets and 16px inputs. Deferred: 44px targets everywhere, Exchange Manager mobile layout, PWA screenshots.
+- Phase 1 covers shell, safe areas, trade/withdrawal cards, filter sheet, dialog sheets and 16px inputs. Phase 2 covers 44px touch targets (`TOUCH_TARGET`), Exchange Manager list → detail, and PWA screenshots from a fixture backend.

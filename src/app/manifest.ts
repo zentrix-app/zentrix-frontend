@@ -44,14 +44,14 @@ export default function manifest(): MetadataRoute.Manifest {
         sizes: '1280x720',
         type: 'image/png',
         form_factor: 'wide',
-        label: `${brandName} Desktop Analytics Dashboard`
+        label: `${brandName} Desktop Trades Ledger`
       },
       {
         src: '/assets/screenshots/dashboard-mobile.png',
         sizes: '750x1334',
         type: 'image/png',
         form_factor: 'narrow',
-        label: `${brandName} Mobile Overview & Rebates`
+        label: `${brandName} Mobile Trades & Rebates`
       }
     ],
     shortcuts: [

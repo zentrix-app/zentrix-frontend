@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { matchRange, type HierarchyNode } from '../tree';
+import { TOUCH_TARGET } from '@/lib/touch-target';
 
 export interface HighlightProps {
   text: string;
@@ -67,6 +68,7 @@ export function Chevron({ expanded, onToggle, className }: ChevronProps) {
         onToggle();
       }}
       className={cn(
+        TOUCH_TARGET,
         'inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-md hover:bg-current/10',
         className
       )}

@@ -8,6 +8,7 @@ import type { F1Agent } from '../types';
 import { buildAgentTradesHref, formatDay } from '../format';
 import { R1DealPanel } from './r1-deal-panel';
 import { R1History } from './r1-history';
+import { TOUCH_TARGET } from '@/lib/touch-target';
 
 interface AgentDetailCardProps {
   agent: F1Agent;
@@ -69,7 +70,11 @@ export function AgentDetailCard({ agent, presets, onSaveR1 }: AgentDetailCardPro
         <div className='flex justify-end pt-1'>
           <Link
             href={buildAgentTradesHref(agent.id)}
-            className={cn(zText.link, 'inline-flex items-center gap-1 text-[12px] font-semibold')}
+            className={cn(
+              TOUCH_TARGET,
+              zText.link,
+              'inline-flex items-center gap-1 text-[12px] font-semibold'
+            )}
           >
             {t('viewTrades')}
             <Icons.arrowRight size={14} />

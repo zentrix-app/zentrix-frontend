@@ -10,6 +10,7 @@ import type { TreeNode } from '../types';
 import { AffiliateTreeNodeStats } from './affiliate-tree-node-stats';
 import { HighlightText } from './highlight-text';
 import { TIER_STYLES } from './tier-styles';
+import { TOUCH_TARGET } from '@/lib/touch-target';
 
 export interface AffiliateTreeNodeProps {
   node: TreeNode;
@@ -72,7 +73,7 @@ export const AffiliateTreeNode = memo(function AffiliateTreeNode({
         }
       }}
       className={cn(
-        'group relative flex items-center gap-2 py-2 px-2.5 rounded-xl transition-all duration-200 cursor-pointer select-none text-xs border my-0.5',
+        'group relative flex pointer-coarse:min-h-11 items-center gap-2 py-2 px-2.5 rounded-xl transition-all duration-200 cursor-pointer select-none text-xs border my-0.5',
         isSelected
           ? 'bg-primary/15 border-primary/50 text-foreground shadow-sm ring-1 ring-primary/40 font-medium z-10'
           : cn(
@@ -105,6 +106,7 @@ export const AffiliateTreeNode = memo(function AffiliateTreeNode({
               onToggleExpand?.(node.id, e);
             }}
             className={cn(
+              TOUCH_TARGET,
               'flex items-center justify-center size-5 rounded-md hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-transform duration-200 cursor-pointer',
               isExpanded && 'text-foreground'
             )}

@@ -16,6 +16,7 @@ import {
   useUpdateAutoWithdrawConfig
 } from '../queries';
 import type { PayoutWallet } from '../types';
+import { TOUCH_TARGET } from '@/lib/touch-target';
 
 interface AutoWithdrawSectionProps {
   payoutWallet: PayoutWallet | null;
@@ -95,6 +96,7 @@ export function AutoWithdrawSection({
             type='button'
             onClick={() => void configQuery.refetch()}
             className={cn(
+              TOUCH_TARGET,
               zText.link,
               'mt-1 cursor-pointer border-0 bg-transparent p-0 text-[11px] font-semibold'
             )}

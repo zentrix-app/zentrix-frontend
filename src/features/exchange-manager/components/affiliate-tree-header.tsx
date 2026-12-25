@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import type { TierCounts } from '../affiliate-tree';
 import { Tier } from '../types';
 import { TIER_SUMMARY_BADGE_CLASS } from './tier-styles';
+import { TOUCH_TARGET } from '@/lib/touch-target';
 
 interface AffiliateTreeHeaderProps {
   title: string;
@@ -57,7 +58,10 @@ export function AffiliateTreeHeader({
           <button
             type='button'
             onClick={onClearSearch}
-            className='absolute right-2 p-0.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer'
+            className={cn(
+              TOUCH_TARGET,
+              'absolute right-2 p-0.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer'
+            )}
             aria-label={t('clearSearch')}
           >
             <Icons.close className='size-3.5' />

@@ -11,6 +11,8 @@ import { CENTER_MAX_VISIBLE } from '../constants';
 import { useNotificationStore } from '../store';
 import { useNotificationsQuery } from '../queries';
 import { NotificationRow } from './notification-row';
+import { TOUCH_TARGET } from '@/lib/touch-target';
+import { cn } from '@/lib/utils';
 
 export interface NotificationCenterProps {
   // Custom trigger; receives the unread count
@@ -40,7 +42,7 @@ export function NotificationCenter({
           <button
             type='button'
             aria-label={t('triggerAria', { count })}
-            className='border-z-line bg-z-surface text-z-text2 hover:bg-z-hover hover:text-z-fg relative inline-flex size-10 cursor-pointer max-[900px]:size-11 items-center justify-center rounded-xl border'
+            className='border-z-line bg-z-surface text-z-text2 hover:bg-z-hover hover:text-z-fg relative inline-flex size-10 shrink-0 cursor-pointer max-[900px]:size-11 items-center justify-center rounded-xl border'
           >
             <Icons.zBell size={18} />
             {count > 0 && (
@@ -67,7 +69,10 @@ export function NotificationCenter({
             <button
               type='button'
               onClick={markAllAsRead}
-              className='text-z-muted hover:bg-z-hover hover:text-z-fg h-8 cursor-pointer rounded-lg px-2 text-[13px]'
+              className={cn(
+                TOUCH_TARGET,
+                'text-z-muted hover:bg-z-hover hover:text-z-fg h-8 cursor-pointer rounded-lg px-2 text-[13px]'
+              )}
             >
               {t('markAllAsRead')}
             </button>
@@ -97,7 +102,7 @@ export function NotificationCenter({
           <Link
             href={ROUTES.DASHBOARD.NOTIFICATIONS}
             onClick={() => setOpen(false)}
-            className='text-z-primary-text hover:bg-z-hover hover:text-z-primary-text flex h-10 items-center justify-center rounded-[10px] text-[13px] font-semibold'
+            className='text-z-primary-text hover:bg-z-hover hover:text-z-primary-text flex h-10 pointer-coarse:h-11 items-center justify-center rounded-[10px] text-[13px] font-semibold'
           >
             {t('viewAll')}
           </Link>
