@@ -34,16 +34,6 @@ export async function fetchTradeForViewer(ticket: string): Promise<TradeFetchRes
   return tradesService.getTrade(ticket, user, persona, authOptions);
 }
 
-/** Whether the caller has any trade at all; a failure counts as yes, so nobody is told they have none. */
-export async function viewerHasTrades(): Promise<boolean> {
-  const [user, authOptions] = await Promise.all([
-    getServerAuthUser(),
-    getServerAuthRequestOptions()
-  ]);
-  const result = await tradesService.listTrades(user, 1, authOptions);
-  return result.status !== TradeFetchStatus.OK || result.trades.length > 0;
-}
-
 export type TradesLedgerLoadResult =
   | {
       status: TradeFetchStatus.OK;
@@ -51,8 +41,11 @@ export type TradesLedgerLoadResult =
       members: TradeMemberOption[];
       showTraderColumn: boolean;
       pagination?: PaginationMeta;
-      // Keeps the other pages at the moment this one was read
+      // Keeps the other pages at the newest trade of the first one
       snapshotAt: string;
+      // Close time of the viewer's newest trade, whatever is filtered: null without any trade,
+      // undefined when it could not be read
+      latestAt?: string | null;
     }
   | { status: TradeFetchStatus.UNAUTHORIZED }
   | { status: TradeFetchStatus.ERROR; message: string; statusCode?: number };
@@ -73,12 +66,13 @@ export async function fetchTradesLedgerContext(
   const showTraderColumn = tierOfPersona(persona) !== 'F2';
   const canLoadTree = showTraderColumn && Boolean(user?.tenantId && user?.tenantUserId);
 
-  const [tradesResult, tree] = await Promise.all([
+  const [tradesResult, newestResult, tree] = await Promise.all([
     tradesService.listTrades(user, limit, authOptions, {
       ...toTradeListQuery(filters, asOf),
       page,
       pageSize: limit
     }),
+    tradesService.listTrades(user, 1, authOptions),
     canLoadTree
       ? networkService
           .getDownlineTree(user!.tenantId!, user!.tenantUserId!, authOptions)
@@ -96,7 +90,11 @@ export async function fetchTradesLedgerContext(
     members,
     showTraderColumn,
     pagination: tradesResult.pagination,
-    snapshotAt: asOf ?? snapshotTime(trades, new Date())
+    snapshotAt: asOf ?? snapshotTime(trades, page, new Date()),
+    latestAt:
+      newestResult.status === TradeFetchStatus.OK
+        ? (newestResult.trades[0]?.closeTime ?? null)
+        : undefined
   };
 }
 

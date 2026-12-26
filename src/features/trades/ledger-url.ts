@@ -90,8 +90,12 @@ export function tradesLedgerHref(
   return query ? `${ROUTES.DASHBOARD.TRADES}?${query}` : ROUTES.DASHBOARD.TRADES;
 }
 
-/** The moment later pages are read at: now, or just after the newest trade if its clock is ahead. */
-export function snapshotTime(trades: TradeListItem[], now: Date): string {
+/**
+ * Where later pages are cut off: just after the newest trade of the first page. Brokers may send a
+ * whole day at once, so trades that arrive later can have closed well before now.
+ */
+export function snapshotTime(trades: TradeListItem[], page: number, now: Date): string {
   const newest = Math.max(...trades.map((trade) => Date.parse(trade.closeTime) || 0), 0);
-  return new Date(Math.max(now.getTime(), newest + 1)).toISOString();
+  // Any other page does not hold the newest trade
+  return (page === 1 && newest > 0 ? new Date(newest + 1) : now).toISOString();
 }

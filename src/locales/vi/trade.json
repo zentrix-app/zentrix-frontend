@@ -166,7 +166,8 @@
         "from": "Từ ngày",
         "to": "Đến ngày"
       },
-      "snapshot": "Đang xem lệnh đóng trước {time}.",
+      "dataUntil": "Dữ liệu tới {time}",
+      "snapshot": "Đang xem lệnh tới {time}",
       "latest": "Về mới nhất",
       "filteringFor": "Đang lọc theo",
       "backToNetwork": "Quay lại nhánh",

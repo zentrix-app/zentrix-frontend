@@ -36,8 +36,10 @@ interface TradesLedgerProps {
   showTraderColumn?: boolean;
   scope?: TradeScope;
   pagination?: PaginationMeta;
-  // When these rows were read; later pages stay at this moment
+  // Where the next pages are cut off, so new trades do not shift them
   snapshotAt?: string;
+  // Close time of the viewer's newest trade
+  latestAt?: string;
 }
 
 export function TradesLedger({
@@ -46,7 +48,8 @@ export function TradesLedger({
   showTraderColumn = false,
   scope = FALLBACK_TRADE_SCOPE,
   pagination,
-  snapshotAt
+  snapshotAt,
+  latestAt
 }: TradesLedgerProps) {
   const t = useTranslations('trade.list');
   const { user } = useAppUser();
@@ -142,7 +145,11 @@ export function TradesLedger({
         onReset={resetFilters}
       />
 
-      {asOf && <TradesSnapshotBar asOf={asOf} latestHref={tradesLedgerHref(filters, { size })} />}
+      <TradesSnapshotBar
+        asOf={asOf}
+        latestAt={latestAt}
+        latestHref={tradesLedgerHref(filters, { size })}
+      />
 
       <div
         aria-busy={isLoading}

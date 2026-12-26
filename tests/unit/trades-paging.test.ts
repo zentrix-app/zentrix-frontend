@@ -24,13 +24,21 @@ const RANGE_CASES = [
 ] as const;
 
 function period(patch: Partial<typeof DEFAULT_FILTERS>, asOf?: string) {
-  const { from, to } = toTradeListQuery({ ...DEFAULT_FILTERS, ...patch }, asOf);
+  const { from, to } = toTradeListQuery({ ...DEFAULT_FILTERS, ...patch }, asOf, new Date(AS_OF));
   return [from, to];
 }
 
 describe('ledger date range', () => {
   it.each(RANGE_CASES)('reads %s in Vietnam days', (range, from, to) => {
     expect(period({ range }, AS_OF)).toEqual([from, to]);
+  });
+
+  it('counts days from now, not from a cut-off days ago', () => {
+    const cutOff = '2026-12-24T23:59:57.000Z';
+    expect(period({ range: TradeDateRange.LAST_7_DAYS }, cutOff)).toEqual([
+      '2026-12-20T17:00:00.000Z',
+      cutOff
+    ]);
   });
 
   it('covers both custom days, in either order, and leaves an open end open', () => {
@@ -87,12 +95,15 @@ describe('ledger links', () => {
     }
   });
 
-  it('keeps every row of the first page inside the snapshot', () => {
+  it('cuts later pages off right after the newest trade of the first one', () => {
     const now = new Date(AS_OF);
-    const closing = (closeTime: string) => [{ closeTime }] as TradeListItem[];
-    expect(snapshotTime(closing('2026-12-26T18:31:00.5Z'), now)).toBe('2026-12-26T18:31:00.501Z');
-    expect(snapshotTime(closing('2026-12-26T10:00:00Z'), now)).toBe(AS_OF);
-    expect(snapshotTime([], now)).toBe(AS_OF);
+    const rows = [
+      { closeTime: '2026-12-25T23:59:56.975808Z' },
+      { closeTime: '2026-12-25T23:58:00Z' }
+    ] as TradeListItem[];
+    expect(snapshotTime(rows, 1, now)).toBe('2026-12-25T23:59:56.976Z');
+    expect(snapshotTime(rows, 3, now)).toBe(AS_OF);
+    expect(snapshotTime([], 1, now)).toBe(AS_OF);
   });
 });
 

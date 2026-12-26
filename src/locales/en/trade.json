@@ -166,7 +166,8 @@
         "from": "From",
         "to": "To"
       },
-      "snapshot": "Showing trades closed before {time}.",
+      "dataUntil": "Data up to {time}",
+      "snapshot": "Showing trades up to {time}",
       "latest": "Back to latest",
       "filteringFor": "Filtering by",
       "backToNetwork": "Back to network",

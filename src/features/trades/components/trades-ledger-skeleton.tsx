@@ -42,6 +42,9 @@ export function TradesLedgerSkeleton() {
             <Skeleton key={filter} className='h-10 w-36 rounded-xl max-[700px]:hidden' />
           ))}
         </div>
+        <div className='border-z-line-soft bg-z-sunken flex min-h-10 items-center border-b px-6 max-[700px]:px-4'>
+          <SkeletonLine className='h-[18px] w-52' />
+        </div>
         <ul className='divide-z-line-soft m-0 list-none divide-y p-0 min-[701px]:hidden'>
           {ROWS.map((row) => (
             <li key={row} className='flex items-center gap-3 px-4 py-3.5'>
