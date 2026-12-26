@@ -1,14 +1,5 @@
 {
   "settingsCenter": {
-    "metadata": {
-      "title": "Settings",
-      "description": "Balance activity, BEP-20 payout wallet, account and display language."
-    },
-    "page": {
-      "eyebrow": "{exchange} · {role}",
-      "title": "Settings",
-      "walletNote": "Withdrawals and their history live on <link>Wallet & withdrawals</link>."
-    },
     "ledger": {
       "title": "Balance activity",
       "filterLabel": "Filter activity",
@@ -111,21 +102,6 @@
         "successDescription": "Your next withdrawal will go to {address}.",
         "successCoolingDown": "For your safety, {address} can be used from {time}."
       }
-    },
-    "account": {
-      "title": "Account",
-      "role": "Role",
-      "exchange": "Exchange",
-      "referralCode": "Referral code",
-      "copy": "Copy code {code}",
-      "copied": "Copied code {code}",
-      "copyFailed": "Couldn't copy, please try again",
-      "agent": "Agent",
-      "unlinked": "Not linked",
-      "linkAgent": "Enter code",
-      "language": "Language",
-      "languageSwitching": "Switching language…",
-      "signOut": "Sign out"
     }
   }
 }

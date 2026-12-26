@@ -135,7 +135,7 @@ src/
 ├── proxy.ts                # Next.js 16 route protection & session handling
 ├── app/                    # App Router pages (auth, dashboard, offline) & BFF api/
 ├── config/                 # Tenant resolver, routes, nav-config, theme config
-├── features/               # auth, cashflow-agent, exchange-manager, home, network, notifications, payout, settings-center, trades, wallet-center
+├── features/               # auth, cashflow-agent, exchange-manager, home, network, notifications, payout, trades, wallet-center
 ├── components/             # Shared UI primitives & layout components
 ├── hooks/                  # Theme, tenant, mobile, nav, PWA install hooks
 ├── i18n/ & locales/        # next-intl setup (en / vi)

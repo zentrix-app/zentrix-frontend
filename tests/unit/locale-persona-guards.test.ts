@@ -5,6 +5,7 @@ import {
   parsePersonaTier,
   parseViewPersona,
   PersonaTier,
+  tierOfPersona,
   ViewPersona
 } from '@/lib/view-persona';
 
@@ -45,5 +46,14 @@ describe('persona guards', () => {
     expect(parseViewPersona('f2-unlinked')).toBe(ViewPersona.F2_UNLINKED);
     expect(parseViewPersona('admin')).toBe(DEFAULT_VIEW_PERSONA);
     expect(parseViewPersona(undefined)).toBe(DEFAULT_VIEW_PERSONA);
+  });
+
+  it.each([
+    [ViewPersona.F0, PersonaTier.F0],
+    [ViewPersona.F1, PersonaTier.F1],
+    [ViewPersona.F2, PersonaTier.F2],
+    [ViewPersona.F2_UNLINKED, PersonaTier.F2]
+  ] as const)('maps persona %s to tier %s', (persona, tier) => {
+    expect(tierOfPersona(persona)).toBe(tier);
   });
 });
