@@ -80,6 +80,28 @@ describe('POST /api/feedback', () => {
     expect(issue.body).toEndWith(`- **Commit:** ${ENV.APP_COMMIT_SHA}`);
   });
 
+  it('reports the picked element and refuses a malformed one', async () => {
+    const element = {
+      type: 'button',
+      selector: 'section[aria-label="Wallet"] > button:nth-of-type(1)',
+      position: '10,-20 80x32',
+      label: { text: 'With`draw', key: 'wallet.withdraw' }
+    };
+    expect((await submit({ ...VALID, element })).status).toBe(201);
+    const { body } = JSON.parse(String(githubRequests[0]!.init?.body));
+    expect(body).toContain('- **Element:** button `With draw` (`wallet.withdraw`)');
+    expect(body).toContain(`- **Selector:** \`${element.selector}\``);
+    expect(body).not.toContain('**Section:**');
+
+    for (const patch of [
+      { type: 'script' },
+      { position: 'here' },
+      { selector: 'a'.repeat(1001) }
+    ]) {
+      expect((await submit({ ...VALID, element: { ...element, ...patch } })).status).toBe(400);
+    }
+  });
+
   it('is hidden when the environment does not enable it', async () => {
     delete process.env.FEEDBACK_ENABLED;
     expect((await submit(VALID)).status).toBe(404);

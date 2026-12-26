@@ -2,7 +2,6 @@
 
 import * as React from 'react';
 import { useStore } from '@tanstack/react-form';
-import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
@@ -10,9 +9,11 @@ import { DialogClose, DialogFooter } from '@/components/ui/dialog';
 import { useAppForm, useFormFields } from '@/components/ui/tanstack-form';
 import { ZButton } from '@/components/zentrix/primitives';
 import { ApiError } from '@/lib/services/base.service';
-import { FEEDBACK_MESSAGE_MAX_LENGTH, FEEDBACK_PAGE_PATH_MAX_LENGTH } from '../constants';
+import { FEEDBACK_MESSAGE_MAX_LENGTH } from '../constants';
+import { readPageLocation } from '../page-location';
 import { useSubmitFeedback } from '../queries';
-import { FeedbackKind, type FeedbackDraft } from '../types';
+import { FeedbackKind, type FeedbackDraft, type FeedbackTarget } from '../types';
+import { FeedbackLocationField } from './feedback-location-field';
 
 const HTTP_TOO_MANY_REQUESTS = 429;
 const FEEDBACK_KINDS = Object.values(FeedbackKind);
@@ -20,12 +21,22 @@ const FEEDBACK_KINDS = Object.values(FeedbackKind);
 interface FeedbackFormProps {
   // Kept by the parent, because the form unmounts with the dialog
   draftRef: React.RefObject<FeedbackDraft>;
+  target: FeedbackTarget | null;
+  onPickElement: () => void;
+  onClearElement: () => void;
   onSubmitted: () => void;
 }
 
-export function FeedbackForm({ draftRef, onSubmitted }: FeedbackFormProps) {
+export function FeedbackForm({
+  draftRef,
+  target,
+  onPickElement,
+  onClearElement,
+  onSubmitted
+}: FeedbackFormProps) {
   const t = useTranslations('feedback');
-  const pathname = usePathname();
+  const [currentPage] = React.useState(readPageLocation);
+  const page = target?.page ?? currentPage;
   const { mutateAsync } = useSubmitFeedback();
   const { FormRadioGroupField, FormTextareaField } = useFormFields<FeedbackDraft>();
   const [initialDraft] = React.useState(() => draftRef.current);
@@ -42,8 +53,9 @@ export function FeedbackForm({ draftRef, onSubmitted }: FeedbackFormProps) {
         const { issueNumber } = await mutateAsync({
           kind: value.kind,
           message: value.message.trim(),
-          pagePath: pathname.slice(0, FEEDBACK_PAGE_PATH_MAX_LENGTH),
-          viewport: `${window.innerWidth}x${window.innerHeight}`
+          pagePath: page.path,
+          viewport: `${window.innerWidth}x${window.innerHeight}`,
+          element: target?.element
         });
         toast.success(t('success', { number: String(issueNumber) }));
         onSubmitted();
@@ -65,6 +77,12 @@ export function FeedbackForm({ draftRef, onSubmitted }: FeedbackFormProps) {
           name='kind'
           label={t('kindLabel')}
           options={FEEDBACK_KINDS.map((value) => ({ value, label: t(`kinds.${value}`) }))}
+        />
+        <FeedbackLocationField
+          page={page}
+          element={target?.element}
+          onPick={onPickElement}
+          onClear={onClearElement}
         />
         <FormTextareaField
           name='message'
