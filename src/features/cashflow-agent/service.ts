@@ -10,6 +10,7 @@ import { ApiError, BaseService, type RequestOptions } from '@/lib/services/base.
 import { parseResponse } from '@/lib/services/parse';
 import { PersonaTierEnum } from '@/lib/view-persona';
 import { synthesizeCashflowChatReply } from './analyzer';
+import type { ReplyTranslator } from './chat-reply-format';
 import {
   AI_API_BASE_PATH,
   AI_BRIEFING_ENDPOINT,
@@ -123,8 +124,10 @@ export class CashflowAgentService extends BaseService {
     }
   }
 
+  /** `t` words the answer that replaces an unavailable AI backend. */
   async sendChat(
     request: CashflowChatRequest,
+    t: ReplyTranslator,
     options?: RequestOptions
   ): Promise<CashflowChatMessage> {
     try {
@@ -149,7 +152,7 @@ export class CashflowAgentService extends BaseService {
         return synthesizeCashflowChatReply({
           briefing: request.briefing,
           message: request.message,
-          locale: request.locale,
+          t,
           nowIso: new Date().toISOString()
         });
       }

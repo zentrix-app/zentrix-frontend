@@ -19,6 +19,7 @@ import enTrade from '@/locales/en/trade.json';
 import viCashflow from '@/locales/vi/cashflowAgent.json';
 import viNetwork from '@/locales/vi/network.json';
 import viTrade from '@/locales/vi/trade.json';
+import { replyTranslator } from '../helpers/cashflow-reply';
 import { echoTranslator } from '../helpers/element-tree';
 
 mock.module('next-intl', () => ({ useTranslations: echoTranslator, createTranslator }));
@@ -169,9 +170,13 @@ describe('branch totals in the cashflow text', () => {
   });
 
   it.each(['top', LAN])('answers "%s" about the branch, not the person', (message) => {
-    const reply = (tier: PersonaTier, locale: string) =>
-      synthesizeCashflowChatReply({ briefing: briefing(tier), message, locale, nowIso: '' })
-        .content;
+    const reply = (tier: PersonaTier, locale: 'en' | 'vi') =>
+      synthesizeCashflowChatReply({
+        briefing: briefing(tier),
+        message,
+        t: replyTranslator(locale),
+        nowIso: ''
+      }).content;
     expect(reply(PersonaTierEnum.F0, 'vi')).toContain(`Nhánh ${LAN}`);
     expect(reply(PersonaTierEnum.F0, 'vi')).toContain('cho đại lý và trader');
     expect(reply(PersonaTierEnum.F0, 'en')).toContain(`${LAN}'s branch`);

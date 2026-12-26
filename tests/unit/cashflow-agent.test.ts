@@ -18,6 +18,7 @@ import type { NetworkOverview } from '@/features/network/types';
 import type { TradeListItem } from '@/features/trades/types';
 import { WithdrawalDtoStatus } from '@/features/wallet-center/types';
 import { PersonaTierEnum } from '@/lib/view-persona';
+import { replyTranslator } from '../helpers/cashflow-reply';
 
 const node = (id: string, user_name: string) => ({
   id,
@@ -314,11 +315,33 @@ describe('synthesizeCashflowChatReply', () => {
     ]
   });
 
+  // The i18n check does not read the reply builders, so every intent is worded here
+  it.each(['vi', 'en'] as const)('has a %s text for every kind of question', (locale) => {
+    const empty = synthesizeCashflowBriefing({
+      tier: PersonaTierEnum.F2,
+      period: CashflowPeriod.THIRTY_DAYS,
+      nowIso: '2026-12-06T10:00:00.000Z',
+      tree: null,
+      overview: null,
+      balance: null,
+      withdrawals: []
+    });
+    const questions = ['clawback', 'top', 'risk', 'withdraw', 'commission', 'hello', 'Alpha Desk'];
+    for (const briefing of [sampleBriefing, empty]) {
+      const contents = questions.map(
+        (message) =>
+          synthesizeCashflowChatReply({ briefing, message, t: replyTranslator(locale), nowIso: '' })
+            .content
+      );
+      expect(contents.join(' ')).not.toMatch(/[{}]|undefined|NaN|cashflowAgent\./);
+    }
+  });
+
   it('audits clawback breakdown by symbol when asked about clawbacks', () => {
     const reply = synthesizeCashflowChatReply({
       briefing: sampleBriefing,
       message: 'Kiểm tra các lệnh bị clawback',
-      locale: 'vi',
+      t: replyTranslator('vi'),
       nowIso: '2026-12-06T10:05:00.000Z'
     });
 
@@ -330,7 +353,7 @@ describe('synthesizeCashflowChatReply', () => {
     const reply = synthesizeCashflowChatReply({
       briefing: sampleBriefing,
       message: 'Nhánh nào đóng góp hoa hồng cao nhất?',
-      locale: 'vi',
+      t: replyTranslator('vi'),
       nowIso: '2026-12-06T10:05:00.000Z'
     });
 
@@ -343,7 +366,7 @@ describe('synthesizeCashflowChatReply', () => {
     const reply = synthesizeCashflowChatReply({
       briefing: sampleBriefing,
       message: 'Check available balance and pending payout',
-      locale: 'en',
+      t: replyTranslator('en'),
       nowIso: '2026-12-06T10:05:00.000Z'
     });
 
@@ -354,7 +377,7 @@ describe('synthesizeCashflowChatReply', () => {
 });
 
 describe('held commission in the fallback chat', () => {
-  const replyWithHeld = (heldBalance: number, message: string, locale: string) =>
+  const replyWithHeld = (heldBalance: number, message: string, locale: 'en' | 'vi') =>
     synthesizeCashflowChatReply({
       briefing: synthesizeCashflowBriefing({
         tier: PersonaTierEnum.F2,
@@ -374,7 +397,7 @@ describe('held commission in the fallback chat', () => {
         withdrawals: []
       }),
       message,
-      locale,
+      t: replyTranslator(locale),
       nowIso: '2026-12-06T10:05:00.000Z'
     });
 
