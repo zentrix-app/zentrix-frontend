@@ -26,18 +26,13 @@ export function TradesLedgerFilters({
   onReset
 }: TradesLedgerFiltersProps) {
   const t = useTranslations('trade.list');
-  // Without member filters only the type switch remains, so phones keep it inline
   const showMembers = showTraderColumn && members.length > 0;
   const controls = { filters, members, showMembers, onChange };
 
   return (
-    <div className='border-z-line-soft flex flex-wrap items-center gap-2.5 border-b px-6 pt-3 pb-4 max-[700px]:px-4'>
-      <div
-        className={cn(
-          'relative min-w-[220px] flex-1',
-          showMembers ? 'max-[700px]:min-w-0' : 'max-[700px]:basis-full'
-        )}
-      >
+    // Phones keep this row under the sticky app header (56px and its border) while the list scrolls
+    <div className='border-z-line-soft bg-z-surface flex flex-wrap items-center gap-2.5 border-b px-6 pt-3 pb-4 max-[700px]:sticky max-[700px]:top-[calc(57px+env(safe-area-inset-top))] max-[700px]:z-20 max-[700px]:flex-nowrap max-[700px]:px-4 max-[700px]:py-2.5'>
+      <div className='relative min-w-[220px] flex-1 max-[700px]:min-w-0'>
         <span className='text-z-muted pointer-events-none absolute inset-y-0 left-[13px] flex items-center'>
           <Icons.zSearch size={16} />
         </span>
@@ -51,12 +46,10 @@ export function TradesLedgerFilters({
         />
       </div>
 
-      <div className={cn('contents', showMembers && 'max-[700px]:hidden')}>
+      <div className='contents max-[700px]:hidden'>
         <TradesLedgerFilterControls {...controls} />
       </div>
-      {showMembers && (
-        <TradesFilterSheet {...controls} resultCount={resultCount} onReset={onReset} />
-      )}
+      <TradesFilterSheet {...controls} resultCount={resultCount} onReset={onReset} />
     </div>
   );
 }

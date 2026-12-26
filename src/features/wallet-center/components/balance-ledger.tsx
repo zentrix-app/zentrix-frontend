@@ -126,7 +126,11 @@ export function BalanceLedger({
           </ZTable>
         </MotionSwap>
       )}
-      <ZPagination pagination={pagination} onPageChange={onPageChange} className='px-6' />
+      <ZPagination
+        pagination={pagination}
+        onPageChange={onPageChange}
+        className='px-6 max-[700px]:px-4'
+      />
     </ZCard>
   );
 }

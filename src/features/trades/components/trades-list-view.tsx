@@ -42,7 +42,7 @@ export async function TradesListView({
       }
     >
       <ZCard>
-        <ZCardBody className='p-0 pt-0'>
+        <ZCardBody className='p-0 max-[700px]:p-0'>
           <TradesLedger
             trades={trades}
             members={members}

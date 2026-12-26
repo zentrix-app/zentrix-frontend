@@ -41,7 +41,7 @@ export function SelectionHintCard({ trader }: SelectionHintCardProps) {
 
   return (
     <ZCard span={4} className='self-start' aria-label={t('ariaLabel')}>
-      <ZCardBody className='gap-[18px] p-6'>
+      <ZCardBody className='gap-[18px] p-6 max-[700px]:p-4'>
         <div className='flex items-center gap-3.5'>
           <ZAvatar initials={trader.initials} tone={trader.tone} className='size-12 text-[15px]' />
           <div className='min-w-0'>

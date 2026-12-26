@@ -17,7 +17,7 @@ export async function ClawbackExplainer({ trade }: ClawbackExplainerProps) {
 
   return (
     <ZCard aria-label={t('ariaLabel')} className='border-z-warn-soft'>
-      <ZCardBody className='gap-2.5 px-6 py-5'>
+      <ZCardBody className='gap-2.5 px-6 py-5 max-[700px]:p-4'>
         <div className='flex items-center gap-2.5'>
           <ZIconTile tone='warn' size='sm'>
             <Icons.zInfo size={16} />

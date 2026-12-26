@@ -136,7 +136,7 @@ export function NetworkView({
             />
           }
         />
-        <ZCardBody className='items-stretch gap-0 pt-5'>
+        <ZCardBody className='items-stretch gap-0 pt-5 max-[700px]:pt-3'>
           <MotionSwap swapKey={view}>
             {view === 'diagram' ? (
               <NetworkTree data={treeData} selectedId={node} onSelect={handleSelect} />

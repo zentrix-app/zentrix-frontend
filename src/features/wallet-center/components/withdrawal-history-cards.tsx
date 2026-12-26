@@ -16,7 +16,7 @@ export function WithdrawalHistoryCards({ rows }: { rows: WithdrawalRecord[] }) {
       {rows.map((row, idx) => (
         <li
           key={row.id ? `${row.id}-${row.status}` : `${row.code}-${idx}`}
-          className='flex items-start justify-between gap-3 px-6 py-3.5'
+          className='flex items-start justify-between gap-3 px-4 py-3.5'
         >
           <div className='min-w-0'>
             <div className={cn(zText.mono, 'truncate font-bold')}>

@@ -83,7 +83,7 @@ export function BranchView({
         selectedId={node}
         onSelect={handleSelect}
       />
-      <div className={cn(zSpan(4), 'flex min-w-0 flex-col gap-5 self-start')}>
+      <div className={cn(zSpan(4), 'flex min-w-0 flex-col gap-5 self-start max-[700px]:gap-3')}>
         <BranchR2Card
           rate={r2}
           draft={data.draftR2}

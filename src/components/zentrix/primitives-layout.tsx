@@ -18,7 +18,11 @@ export type ZSpan = keyof typeof spanClass;
 
 export function ZGrid({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div data-motion-grid='' className={cn('grid grid-cols-12 gap-5', className)} {...props} />
+    <div
+      data-motion-grid=''
+      className={cn('grid grid-cols-12 gap-5 max-[700px]:gap-3', className)}
+      {...props}
+    />
   );
 }
 
@@ -57,7 +61,10 @@ export interface ZCardHeaderProps extends Omit<React.HTMLAttributes<HTMLDivEleme
 export function ZCardHeader({ title, action, className, children, ...props }: ZCardHeaderProps) {
   return (
     <div
-      className={cn('flex flex-wrap items-center justify-between gap-3 px-6 pt-5', className)}
+      className={cn(
+        'flex flex-wrap items-center justify-between gap-3 px-6 pt-5 max-[700px]:px-4 max-[700px]:pt-4',
+        className
+      )}
       {...props}
     >
       <h2 className='m-0 text-[15px] font-semibold'>{title}</h2>
@@ -69,9 +76,24 @@ export function ZCardHeader({ title, action, className, children, ...props }: ZC
 
 export function ZCardBody({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn('flex min-w-0 flex-1 flex-col px-6 pt-4 pb-6', className)} {...props} />
+    <div
+      className={cn(
+        'flex min-w-0 flex-1 flex-col px-6 pt-4 pb-6 max-[700px]:px-4 max-[700px]:pb-4',
+        className
+      )}
+      {...props}
+    />
   );
 }
+
+/* ---------- Stat strip ---------- */
+
+// One card of figures: a single row on wide screens, a compact grid with hairlines on phones
+export const zStatStrip = {
+  grid: 'grid max-[700px]:gap-px max-[700px]:overflow-hidden max-[700px]:rounded-[19px] max-[700px]:bg-z-line-soft',
+  cell: 'border-z-line-soft border-l px-6 first:border-l-0 max-[700px]:border-l-0 max-[700px]:bg-z-surface max-[700px]:px-3 max-[700px]:py-2.5',
+  value: 'max-[700px]:text-[20px]'
+} as const;
 
 /* ---------- Text helpers ---------- */
 

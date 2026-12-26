@@ -25,6 +25,7 @@ export function NetworkExportButton({ data }: { data: NetworkOverview }) {
   return (
     <ExportButton
       label={t('actions.export')}
+      phoneIconOnly
       fileName='zentrix-network'
       columns={networkExportColumns(tColumn)}
       loadRows={() => networkExportRows(fresh ?? data, query)}
@@ -41,6 +42,7 @@ export function BranchExportButton({ data }: { data: BranchOverview }) {
   return (
     <ExportButton
       label={t('actions.export')}
+      phoneIconOnly
       fileName='zentrix-branch'
       columns={branchExportColumns(tColumn)}
       loadRows={() => branchExportRows(fresh ?? data, query)}

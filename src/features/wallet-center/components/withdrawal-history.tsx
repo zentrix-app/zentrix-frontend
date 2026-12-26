@@ -122,7 +122,11 @@ export function WithdrawalHistory({
         {visible.length === 0 && (
           <div className='text-z-muted px-6 py-3.5 text-center'>{t('empty')}</div>
         )}
-        <ZPagination pagination={pagination} onPageChange={onPageChange} className='px-6' />
+        <ZPagination
+          pagination={pagination}
+          onPageChange={onPageChange}
+          className='px-6 max-[700px]:px-4'
+        />
       </MotionSwap>
     </ZCard>
   );

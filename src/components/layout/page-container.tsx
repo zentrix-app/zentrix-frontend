@@ -39,11 +39,11 @@ export function PageShellSkeleton({
     <div
       data-slot='page-shell-skeleton'
       className={cn(
-        'flex w-full max-w-[1360px] flex-col gap-5 px-8 pt-7 pb-14 max-[700px]:px-4 max-[700px]:pt-5 max-[700px]:pb-10',
+        'flex w-full max-w-[1360px] flex-col gap-5 px-8 pt-7 pb-14 max-[700px]:gap-3 max-[700px]:px-4 max-[700px]:pt-4 max-[700px]:pb-8',
         className
       )}
     >
-      <div className='flex flex-wrap items-end justify-between gap-4'>
+      <div className='flex flex-wrap items-end justify-between gap-4 max-[700px]:gap-3'>
         <div className='space-y-1.5 min-w-0'>
           {hasBreadcrumb && <Skeleton className='h-4 w-48' />}
           {!hasBreadcrumb && hasEyebrow && <Skeleton className='h-4 w-36' />}
@@ -113,14 +113,14 @@ export default function PageContainer({
       id={MAIN_CONTENT_ID}
       tabIndex={-1}
       className={cn(
-        'outline-none flex w-full max-w-[1360px] flex-col gap-5 px-8 pt-7 pb-14 max-[700px]:px-4 max-[700px]:pt-5 max-[700px]:pb-10',
+        'outline-none flex w-full max-w-[1360px] flex-col gap-5 px-8 pt-7 pb-14 max-[700px]:gap-3 max-[700px]:px-4 max-[700px]:pt-4 max-[700px]:pb-8',
         className
       )}
     >
       {hasHeader && (
         <div
           className={cn(
-            'flex flex-wrap justify-between gap-4',
+            'flex flex-wrap justify-between gap-4 max-[700px]:gap-3',
             pageTitle ? 'items-end' : 'items-center'
           )}
         >
@@ -132,8 +132,8 @@ export default function PageContainer({
             {pageTitle && (
               <h1
                 className={cn(
-                  'm-0 text-[28px] leading-[1.2] font-bold tracking-[-0.02em]',
-                  !pageBreadcrumb && pageEyebrow && 'mt-1'
+                  'm-0 text-[28px] leading-[1.2] font-bold tracking-[-0.02em] max-[700px]:text-[22px]',
+                  !pageBreadcrumb && pageEyebrow && 'mt-1 max-[700px]:mt-0.5'
                 )}
               >
                 {pageTitle}

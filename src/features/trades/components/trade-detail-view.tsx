@@ -3,7 +3,15 @@ import { getTranslations } from 'next-intl/server';
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { ZBreadcrumb } from '@/components/zentrix/breadcrumb';
-import { ZButton, ZGrid, ZPill, type ZTone, zSpan, zText } from '@/components/zentrix/primitives';
+import {
+  ZButton,
+  ZGrid,
+  ZPill,
+  type ZTone,
+  zPhoneIconOnly,
+  zSpan,
+  zText
+} from '@/components/zentrix/primitives';
 import { newSupportTicketHref, ROUTES } from '@/config/routes';
 import { SupportCategory } from '@/features/support/types';
 import { formatAmount } from '@/lib/format-number';
@@ -79,10 +87,12 @@ export async function TradeDetailView({ trade }: TradeDetailViewProps) {
             </Link>
           </ZButton>
           {trade.brokerUrl && (
-            <ZButton asChild>
+            <ZButton asChild className={zPhoneIconOnly.button}>
               <a href={trade.brokerUrl} target='_blank' rel='noreferrer'>
                 <Icons.zExternal size={16} />
-                {t('actions.openOnBroker', { broker: trade.broker })}
+                <span className={zPhoneIconOnly.label}>
+                  {t('actions.openOnBroker', { broker: trade.broker })}
+                </span>
               </a>
             </ZButton>
           )}
@@ -99,7 +109,7 @@ export async function TradeDetailView({ trade }: TradeDetailViewProps) {
             table={<MoneyFlowTable trade={trade} />}
           />
         )}
-        <div className={cn(zSpan(4), 'flex min-w-0 flex-col gap-5')}>
+        <div className={cn(zSpan(4), 'flex min-w-0 flex-col gap-5 max-[700px]:gap-3')}>
           <TradeTimeline trade={trade} />
           {trade.clawback && <ClawbackExplainer trade={trade} />}
         </div>

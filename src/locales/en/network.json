@@ -125,6 +125,7 @@
       "actions": {
         "export": "Export list",
         "invite": "Invite trader",
+        "inviteShort": "Invite",
         "invited": "Trader invite link copied (code {code})",
         "copyFailed": "Couldn't copy, please try again"
       },
