@@ -12,7 +12,6 @@ import {
   zHiddenWhenStacked,
   zSpan
 } from '@/components/zentrix/primitives';
-import { Icons } from '@/components/icons';
 import { useAppUser } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 import { ViewPersona } from '@/lib/view-persona';
@@ -22,6 +21,7 @@ import { useNetworkOverview, useSetR1 } from '../queries';
 import { TreeMode, type TreeData } from '../tree';
 import { AgentDetailCard } from './agent-detail-card';
 import { AgentList } from './agent-list';
+import { NetworkTreeSkeleton } from './network-tree-skeleton';
 import { NodeDetailDialog } from './node-detail-dialog';
 import { SelectionHintCard } from './selection-hint-card';
 import { TraderDetailCard } from './trader-detail-card';
@@ -31,11 +31,7 @@ import { useNodeDetail } from './use-node-detail';
 import { MotionSwap } from '@/components/zentrix/motion';
 
 const NetworkTree = dynamic(() => import('./network-tree').then((mod) => mod.NetworkTree), {
-  loading: () => (
-    <div className='flex h-80 w-full items-center justify-center'>
-      <Icons.spinner className='size-8 animate-spin text-muted-foreground' />
-    </div>
-  ),
+  loading: () => <NetworkTreeSkeleton />,
   ssr: false
 });
 

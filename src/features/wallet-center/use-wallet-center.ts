@@ -34,7 +34,7 @@ const TERMINAL_PAYOUT_STATUSES: ReadonlySet<PayoutStatus> = new Set([
 
 /** Everything the wallet page shows, for the signed-in member only. */
 export function useWalletCenter(persona: ViewPersona) {
-  const { user } = useAppUser();
+  const { user, isLoaded } = useAppUser();
   // Queries stay disabled until both ids are known
   const tenantId = user?.tenantId;
   const tenantUserId = user?.tenantUserId;
@@ -57,6 +57,9 @@ export function useWalletCenter(persona: ViewPersona) {
   const recentRows = recentQuery.data ?? historyRows;
   const payouts = usePayoutStatuses(findPayoutsToPoll(recentRows));
 
+  // Without ids the queries never start, so waiting for them would never end
+  const canLoad = !isLoaded || Boolean(tenantId && tenantUserId);
+
   const queryClient = useQueryClient();
   // Empty again once wallet-svc has booked them: only running withdrawals are polled
   const settledIds = payouts
@@ -77,6 +80,8 @@ export function useWalletCenter(persona: ViewPersona) {
     walletsQuery,
     limitsQuery,
     historyQuery,
+    balanceLoading: canLoad && balanceQuery.isPending,
+    historyLoading: canLoad && historyQuery.isPending,
     setHistoryPage,
     balances,
     payoutWallet,

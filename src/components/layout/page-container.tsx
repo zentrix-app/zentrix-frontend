@@ -2,8 +2,14 @@ import React from 'react';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 import { MotionMain } from '@/components/zentrix/motion';
+import { SKELETON_BUTTON, SkeletonLine } from '@/components/zentrix/skeleton-parts';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MAIN_CONTENT_ID } from '@/config/constants';
+
+// Shared with the skeleton, so the loading page starts where the real one does
+const PAGE_LAYOUT_CLASS =
+  'flex w-full max-w-[1360px] flex-col gap-5 px-8 pt-7 pb-14 max-[700px]:gap-3 max-[700px]:px-4 max-[700px]:pt-4 max-[700px]:pb-8';
+const PAGE_HEADER_CLASS = 'flex flex-wrap justify-between gap-4 max-[700px]:gap-3';
 
 function PageSkeleton() {
   return (
@@ -22,8 +28,10 @@ export interface PageShellSkeletonProps {
   children?: React.ReactNode;
   hasEyebrow?: boolean;
   hasBreadcrumb?: boolean;
-  hasDescription?: boolean;
-  hasActions?: boolean;
+  // Size classes of the description; a long one pushes the buttons to a second row
+  description?: string;
+  // One width class per header button
+  actions?: readonly string[];
   className?: string;
 }
 
@@ -31,29 +39,27 @@ export function PageShellSkeleton({
   children,
   hasEyebrow = true,
   hasBreadcrumb = false,
-  hasDescription = false,
-  hasActions = true,
+  description,
+  actions = [],
   className
 }: PageShellSkeletonProps) {
   return (
-    <div
-      data-slot='page-shell-skeleton'
-      className={cn(
-        'flex w-full max-w-[1360px] flex-col gap-5 px-8 pt-7 pb-14 max-[700px]:gap-3 max-[700px]:px-4 max-[700px]:pt-4 max-[700px]:pb-8',
-        className
-      )}
-    >
-      <div className='flex flex-wrap items-end justify-between gap-4 max-[700px]:gap-3'>
-        <div className='space-y-1.5 min-w-0'>
-          {hasBreadcrumb && <Skeleton className='h-4 w-48' />}
-          {!hasBreadcrumb && hasEyebrow && <Skeleton className='h-4 w-36' />}
-          <Skeleton className='h-8 w-60' />
-          {hasDescription && <Skeleton className='h-3.5 w-80' />}
+    <div data-slot='page-shell-skeleton' className={cn(PAGE_LAYOUT_CLASS, className)}>
+      <div className={cn(PAGE_HEADER_CLASS, 'items-end')}>
+        <div className='min-w-0 max-w-full'>
+          {(hasBreadcrumb || hasEyebrow) && (
+            <SkeletonLine
+              className={hasBreadcrumb ? 'mb-2 w-48' : 'mb-1 w-36 max-[700px]:mb-0.5'}
+            />
+          )}
+          <SkeletonLine className='h-[33px] w-52 max-[700px]:h-[26px] max-[700px]:w-40' />
+          {description && <SkeletonLine className={cn('mt-1.5 h-[18px]', description)} />}
         </div>
-        {hasActions && (
+        {actions.length > 0 && (
           <div className='flex flex-wrap gap-2.5'>
-            <Skeleton className='h-9 w-28 rounded-xl' />
-            <Skeleton className='h-9 w-32 rounded-xl' />
+            {actions.map((width) => (
+              <Skeleton key={width} className={cn(SKELETON_BUTTON, width)} />
+            ))}
           </div>
         )}
       </div>
@@ -112,18 +118,10 @@ export default function PageContainer({
     <MotionMain
       id={MAIN_CONTENT_ID}
       tabIndex={-1}
-      className={cn(
-        'outline-none flex w-full max-w-[1360px] flex-col gap-5 px-8 pt-7 pb-14 max-[700px]:gap-3 max-[700px]:px-4 max-[700px]:pt-4 max-[700px]:pb-8',
-        className
-      )}
+      className={cn('outline-none', PAGE_LAYOUT_CLASS, className)}
     >
       {hasHeader && (
-        <div
-          className={cn(
-            'flex flex-wrap justify-between gap-4 max-[700px]:gap-3',
-            pageTitle ? 'items-end' : 'items-center'
-          )}
-        >
+        <div className={cn(PAGE_HEADER_CLASS, pageTitle ? 'items-end' : 'items-center')}>
           <div className='min-w-0'>
             {pageBreadcrumb}
             {!pageBreadcrumb && pageEyebrow && (

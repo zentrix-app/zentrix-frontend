@@ -1,56 +1,40 @@
-import React from 'react';
 import { PageShellSkeleton } from '@/components/layout/page-container';
-import { ZCard, ZCardBody, ZCardHeader, ZGrid } from '@/components/zentrix/primitives';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ZCard, ZCardBody, ZCardHeader, ZGrid } from '@/components/zentrix/primitives';
+import { SKELETON_SEGMENTED, SkeletonLine } from '@/components/zentrix/skeleton-parts';
+import { NotificationListSkeleton } from '@/features/notifications/components/notification-list';
+import { cn } from '@/lib/utils';
+
+const CHANNELS = [0, 1];
 
 export default function NotificationsLoading() {
   return (
-    <PageShellSkeleton hasEyebrow hasActions>
+    <PageShellSkeleton actions={['w-[190px]']}>
       <ZGrid>
-        {/* Left Column: Notification Feed (8-col) */}
-        <ZCard span={8} className='h-[620px]'>
-          <div className='flex items-center justify-between px-6 pt-5 pb-3 border-b border-z-line-soft'>
-            <Skeleton className='h-9 w-72 rounded-xl' />
-            <Skeleton className='h-4 w-16' />
+        <ZCard span={8}>
+          <div className='px-6 pt-5 max-[700px]:px-4 max-[700px]:pt-4'>
+            <Skeleton className={cn(SKELETON_SEGMENTED, 'w-full max-w-[420px]')} />
           </div>
-          <ZCardBody className='space-y-3 p-5'>
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div
-                key={i}
-                className='flex items-center gap-4 rounded-xl border border-z-line-soft bg-z-surface2/30 p-4'
-              >
-                <Skeleton className='size-10 rounded-xl' />
-                <div className='space-y-1.5 flex-1'>
-                  <div className='flex items-center justify-between'>
-                    <Skeleton className='h-4 w-40' />
-                    <Skeleton className='h-3 w-16' />
-                  </div>
-                  <Skeleton className='h-3.5 w-4/5' />
-                </div>
-              </div>
-            ))}
+          <ZCardBody>
+            <NotificationListSkeleton />
           </ZCardBody>
         </ZCard>
-
-        {/* Right Column: Channels Card (4-col) + Tip */}
-        <div className='col-span-12 flex flex-col gap-5 min-[1181px]:col-span-4'>
-          <ZCard className='h-[210px]'>
-            <ZCardHeader title={<Skeleton className='h-5 w-36' />} />
-            <ZCardBody className='space-y-4 p-5'>
-              <Skeleton className='h-14 w-full rounded-xl' />
-              <Skeleton className='h-14 w-full rounded-xl' />
+        <div className='col-span-12 flex flex-col gap-5 max-[700px]:gap-3 min-[1181px]:col-span-4'>
+          <ZCard>
+            <ZCardHeader title={<SkeletonLine className='h-[22px] w-28' />} />
+            <ZCardBody className='gap-1 pt-3'>
+              {CHANNELS.map((channel) => (
+                <div key={channel} className='flex items-center gap-3 py-3'>
+                  <Skeleton className='size-8 shrink-0 rounded-[10px]' />
+                  <div>
+                    <SkeletonLine className='w-28' />
+                    <SkeletonLine className='h-[17px] w-40' />
+                  </div>
+                </div>
+              ))}
             </ZCardBody>
           </ZCard>
-
-          <ZCard className='h-[84px]'>
-            <ZCardBody className='flex items-center gap-3 p-4'>
-              <Skeleton className='size-5 rounded-full' />
-              <div className='space-y-1 flex-1'>
-                <Skeleton className='h-3.5 w-full' />
-                <Skeleton className='h-3.5 w-3/4' />
-              </div>
-            </ZCardBody>
-          </ZCard>
+          <Skeleton variant='card' className='h-[62px]' />
         </div>
       </ZGrid>
     </PageShellSkeleton>
