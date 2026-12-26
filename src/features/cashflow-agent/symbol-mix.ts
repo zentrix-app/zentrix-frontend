@@ -1,7 +1,8 @@
 import { TRADE_QUERY_KEYS } from '@/features/trades/constants';
+import { tradesHref } from '@/features/trades/links';
 import type { TradeListItem } from '@/features/trades/types';
 import { TOP_SYMBOLS_LIMIT } from './constants';
-import { isClawbackTrade, symbolOf, tradesHref } from './trade-flow';
+import { isClawbackTrade, symbolOf } from './trade-flow';
 import type { SymbolMixItem } from './types';
 
 export function analyzeSymbolMix(trades: TradeListItem[]): SymbolMixItem[] {

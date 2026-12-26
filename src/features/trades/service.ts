@@ -83,7 +83,9 @@ export class TradesService extends BaseService {
       ...(filters?.traderId ? { traderId: filters.traderId } : {}),
       ...(filters?.agentId ? { agentId: filters.agentId } : {}),
       ...(filters?.account ? { account: filters.account } : {}),
-      ...(filters?.search ? { search: filters.search } : {})
+      ...(filters?.search ? { search: filters.search } : {}),
+      ...(filters?.from ? { from: filters.from } : {}),
+      ...(filters?.to ? { to: filters.to } : {})
     };
 
     try {

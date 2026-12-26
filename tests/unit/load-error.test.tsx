@@ -6,11 +6,9 @@ import vi from '@/locales/vi/common.json';
 import { ApiError } from '@/lib/services/api-error';
 import { loadErrorReason, LoadErrorReason } from '@/lib/services/load-error';
 import { echoTranslator } from '../helpers/element-tree';
+import { withAuth } from '../helpers/with-auth';
 
 mock.module('next-intl', () => ({ useTranslations: echoTranslator }));
-mock.module('@/lib/auth', () => ({
-  useAppAuth: () => ({ signOut: async () => {}, isLoaded: true })
-}));
 
 const { default: DashboardError } = await import('@/app/dashboard/error');
 const { SessionBlocked } = await import('@/components/layout/session-blocked');
@@ -19,7 +17,7 @@ const { UnavailableButton } = await import('@/components/zentrix/unavailable-but
 
 const RAW = 'dial tcp 10.0.0.3:5432: connect refused';
 const render = (error: Error) =>
-  renderToStaticMarkup(<DashboardError error={error} reset={() => {}} />);
+  renderToStaticMarkup(withAuth(<DashboardError error={error} reset={() => {}} />));
 
 describe('load error reasons', () => {
   it.each([
@@ -70,7 +68,7 @@ describe('blocked session', () => {
   });
 
   it('says what happened and offers a button, not a link that would loop', () => {
-    const html = renderToStaticMarkup(<SessionBlocked access={SessionAccess.LOCKED} />);
+    const html = renderToStaticMarkup(withAuth(<SessionBlocked access={SessionAccess.LOCKED} />));
     expect(html).toContain('common.session.locked.title');
     expect(html).toContain('common.session.locked.action');
     expect(html).not.toContain('href=');

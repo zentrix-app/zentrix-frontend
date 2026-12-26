@@ -1,13 +1,13 @@
+import { redirect } from 'next/navigation';
 import { ROUTES } from '@/config/routes';
 import { TradesEmptyView } from '@/features/trades/components/trades-empty-view';
 import { TradesListView } from '@/features/trades/components/trades-list-view';
+import { FALLBACK_TRADE_SCOPE, SCOPE_BY_PERSONA } from '@/features/trades/constants';
 import {
-  FALLBACK_TRADE_SCOPE,
-  SCOPE_BY_PERSONA,
-  TRADE_CONSTANTS,
-  TRADE_QUERY_KEYS
-} from '@/features/trades/constants';
-import { hasActiveTradesFilters, parseTradesLedgerFilters } from '@/features/trades/ledger';
+  parseLedgerPosition,
+  parseTradesLedgerFilters,
+  tradesLedgerHref
+} from '@/features/trades/ledger-url';
 import {
   fetchTradesLedgerContext,
   redirectToSignIn,
@@ -21,29 +21,29 @@ interface TradesPageProps {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }
 
-function parsePageParam(raw?: Record<string, string | string[] | undefined>): number {
-  const val = raw?.[TRADE_QUERY_KEYS.PAGE];
-  const str = Array.isArray(val) ? val[0] : val;
-  const parsed = Number.parseInt(str ?? '', 10);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
-}
-
 export default async function TradesPage({ searchParams }: TradesPageProps) {
   const persona = await getViewPersona();
   if (persona === ViewPersona.F2_UNLINKED) return <TradesEmptyView showLinkForm />;
 
   const resolvedParams = searchParams ? await searchParams : undefined;
-  const page = parsePageParam(resolvedParams);
+  const { page, size, asOf } = parseLedgerPosition(resolvedParams);
   const filters = parseTradesLedgerFilters(resolvedParams);
-  const result = await fetchTradesLedgerContext(TRADE_CONSTANTS.DEFAULT_PAGE_SIZE, page, filters);
+  const result = await fetchTradesLedgerContext(size, page, filters, asOf);
 
   if (result.status === TradeFetchStatus.UNAUTHORIZED) {
     return redirectToSignIn(ROUTES.DASHBOARD.TRADES);
   }
   if (result.status === TradeFetchStatus.ERROR) throwLoadFailure(result);
 
-  if (result.trades.length === 0 && page === 1 && !hasActiveTradesFilters(filters)) {
-    return <TradesEmptyView />;
+  if (result.trades.length === 0) {
+    if (result.latestAt === null) return <TradesEmptyView />;
+
+    const lastPage = result.pagination?.total_pages ?? 0;
+    if (lastPage > 0 && page > lastPage) {
+      redirect(tradesLedgerHref(filters, { page: lastPage, size, asOf }));
+    }
+    // "Today" left open over midnight has nothing before its cut-off any more
+    if (asOf && lastPage === 0) redirect(tradesLedgerHref(filters, { size }));
   }
 
   return (
@@ -53,6 +53,8 @@ export default async function TradesPage({ searchParams }: TradesPageProps) {
       showTraderColumn={result.showTraderColumn}
       scope={SCOPE_BY_PERSONA.get(persona) ?? FALLBACK_TRADE_SCOPE}
       pagination={result.pagination}
+      snapshotAt={result.snapshotAt}
+      latestAt={result.latestAt ?? undefined}
     />
   );
 }

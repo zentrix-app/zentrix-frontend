@@ -15,6 +15,8 @@ interface TradesListViewProps {
   showTraderColumn?: boolean;
   scope?: TradeScope;
   pagination?: PaginationMeta;
+  snapshotAt?: string;
+  latestAt?: string;
 }
 
 export async function TradesListView({
@@ -22,7 +24,9 @@ export async function TradesListView({
   members = [],
   showTraderColumn = false,
   scope = FALLBACK_TRADE_SCOPE,
-  pagination
+  pagination,
+  snapshotAt,
+  latestAt
 }: TradesListViewProps) {
   const t = await getTranslations('trade.list');
 
@@ -49,6 +53,8 @@ export async function TradesListView({
             showTraderColumn={showTraderColumn}
             scope={scope}
             pagination={pagination}
+            snapshotAt={snapshotAt}
+            latestAt={latestAt}
           />
         </ZCardBody>
       </ZCard>

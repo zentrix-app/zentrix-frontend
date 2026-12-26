@@ -1,4 +1,5 @@
-import { ROUTES } from '@/config/routes';
+import { TRADE_QUERY_KEYS } from '@/features/trades/constants';
+import { tradesHref } from '@/features/trades/links';
 import { formatAmount, formatPercent } from '@/lib/format-number';
 import { MISSING_VALUE } from './constants';
 
@@ -7,6 +8,11 @@ const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 // '—' when the API has no value for this viewer; a real zero stays 0.00
 export function formatMetric(value: number | null): string {
   return value === null ? MISSING_VALUE : formatAmount(value);
+}
+
+// Members with activity out of all of them: 4/9
+export function formatActive(active: number | null, total: number | null): string {
+  return active === null || total === null ? MISSING_VALUE : `${active}/${total}`;
 }
 
 // yyyy-mm-dd → dd/mm/yyyy (or dd/mm without the year)
@@ -44,13 +50,11 @@ export function parseRate(input: string): number | null {
 }
 
 export function buildTraderTradesHref(traderId: string): string {
-  const params = new URLSearchParams({ traderId });
-  return `${ROUTES.DASHBOARD.TRADES}?${params.toString()}`;
+  return tradesHref({ [TRADE_QUERY_KEYS.TRADER_ID]: traderId });
 }
 
 export function buildAgentTradesHref(agentId: string): string {
-  const params = new URLSearchParams({ agentId });
-  return `${ROUTES.DASHBOARD.TRADES}?${params.toString()}`;
+  return tradesHref({ [TRADE_QUERY_KEYS.AGENT_ID]: agentId });
 }
 
 // Part of `base` that a percentage rate gives, in cents precision

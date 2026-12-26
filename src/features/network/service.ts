@@ -4,7 +4,7 @@ import { parseResponse, parseResponseOr } from '@/lib/services/parse';
 import { z } from 'zod';
 import { mapBranchOverview, mapKeptByTrader, type KeptByTrader } from './branch-mappers';
 import { toRate } from './mappers';
-import { mapNetworkOverview, type AgentRates } from './network-mappers';
+import { mapNetworkOverview, mapNetworkPeriod, type AgentRates } from './network-mappers';
 import {
   AgreementDtoSchema,
   AgreementHistoryDtoSchema,
@@ -18,6 +18,7 @@ import type {
   BranchOverview,
   LinkReferralPayload,
   NetworkOverview,
+  NetworkPeriod,
   SetR1Payload,
   SetR2Payload
 } from './types';
@@ -136,6 +137,20 @@ export class NetworkService extends BaseService {
       return mapKeptByTrader(parseResponse(overviewResponseSchema, raw, 'branch overview'));
     } catch {
       return new Map();
+    }
+  }
+
+  /** The tree still works without these figures, so a failure leaves them unknown. */
+  async getNetworkPeriod(
+    tenantId: string,
+    f0Id: string,
+    options?: RequestOptions
+  ): Promise<NetworkPeriod> {
+    try {
+      const raw = await this.get<unknown>(`/analytics/overview/${tenantId}/${f0Id}`, options);
+      return mapNetworkPeriod(parseResponse(overviewResponseSchema, raw, 'network period'));
+    } catch {
+      return mapNetworkPeriod(null);
     }
   }
 

@@ -152,6 +152,7 @@ export function NetworkView({
           }
         />
         <ZCardBody className='items-stretch gap-0 pt-5 max-[700px]:pt-3'>
+          <p className='text-z-muted m-0 mb-4 text-[12px]'>{t('hint')}</p>
           <MotionSwap swapKey={view}>
             {view === 'diagram' ? (
               <NetworkTree data={treeData} selectedId={node} onSelect={detail.select} />
@@ -166,7 +167,7 @@ export function NetworkView({
                   <TraderPanel agent={selected} />
                 </MotionSwap>
               )}
-              <UnlinkedBanner count={data.stats.unlinked} />
+              <UnlinkedBanner count={data.unlinked.length} />
             </>
           )}
         </ZCardBody>

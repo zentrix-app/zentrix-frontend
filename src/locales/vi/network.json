@@ -1,26 +1,29 @@
 {
   "network": {
     "metadata": {
-      "title": "Mạng lưới đại lý",
+      "title": "Mạng lưới của tôi",
       "description": "Cây đại lý F1, trader F2 và giao kèo R1 của bạn"
     },
     "eyebrow": "{exchange} · bạn là tổng đại lý",
-    "title": "Mạng lưới đại lý",
+    "title": "Mạng lưới của tôi",
     "actions": {
       "export": "Xuất danh sách",
       "invite": "Mời đại lý F1"
     },
     "stats": {
       "ariaLabel": "Số liệu mạng lưới",
-      "members": "Thành viên",
-      "f1Agents": "Đại lý F1",
-      "f2Traders": "Trader F2",
-      "unlinked": "Chưa liên kết",
-      "totalLots": "Tổng lot thành viên"
+      "period": "30 ngày qua · USD",
+      "compared": "So với 30 ngày trước đó",
+      "kept": "Bạn giữ lại",
+      "lots": "Lot",
+      "activeTraders": "Trader có lệnh",
+      "clawback": "Sàn thu hồi",
+      "unlinked": "Chưa liên kết"
     },
     "tree": {
       "ariaLabel": "Cây đại lý",
       "title": "Cây đại lý",
+      "hint": "Ai vào mạng lưới qua ai. Lot và tiền (USD) cộng dồn từ trước tới nay; R1 là phần hoa hồng nhánh được nhận.",
       "viewAria": "Kiểu xem",
       "diagram": "Sơ đồ",
       "list": "Danh sách",
@@ -67,7 +70,8 @@
       "lot": "Lot",
       "received": "Trader nhận",
       "new": "Mới",
-      "viewAll": "Xem cả {count} trader"
+      "viewAll": "Xem cả {count} trader",
+      "showLess": "Thu gọn"
     },
     "unlinked": {
       "title": "{count} trader chưa liên kết",
@@ -162,7 +166,6 @@
         "new": "Mới",
         "empty": "Không có trader nào khớp “{query}”",
         "meta": "Đơn vị USD · sắp theo lot",
-        "viewAll": "Xem cả {count} trader",
         "viewAria": "Kiểu xem",
         "diagram": "Sơ đồ",
         "list": "Danh sách"

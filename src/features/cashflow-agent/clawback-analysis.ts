@@ -1,8 +1,9 @@
 import { TRADE_QUERY_KEYS, TRADE_TYPE_CLAWBACK } from '@/features/trades/constants';
+import { tradesHref } from '@/features/trades/links';
 import type { TradeListItem } from '@/features/trades/types';
 import { PersonaTier } from '@/lib/view-persona';
 import { TOP_OFFENDERS_LIMIT, TOP_SYMBOLS_LIMIT } from './constants';
-import { isClawbackTrade, symbolOf, tradesHref } from './trade-flow';
+import { isClawbackTrade, symbolOf } from './trade-flow';
 import type { ClawbackAnalysis } from './types';
 
 interface OffenderTotals {

@@ -14,18 +14,11 @@ type TradersView = 'diagram' | 'list';
 interface BranchTradersCardProps {
   root: BranchRoot;
   traders: BranchTrader[];
-  total: number;
   selectedId: string;
   onSelect: (id: string | null) => void;
 }
 
-export function BranchTradersCard({
-  root,
-  traders,
-  total,
-  selectedId,
-  onSelect
-}: BranchTradersCardProps) {
+export function BranchTradersCard({ root, traders, selectedId, onSelect }: BranchTradersCardProps) {
   const t = useTranslations('network.branch.traders');
   const [view, setView] = React.useState<TradersView>('diagram');
   const treeData = React.useMemo<TreeData>(
@@ -54,7 +47,7 @@ export function BranchTradersCard({
           {view === 'diagram' ? (
             <NetworkTree data={treeData} selectedId={selectedId} onSelect={onSelect} />
           ) : (
-            <BranchTradersTable traders={traders} total={total} />
+            <BranchTradersTable traders={traders} />
           )}
         </MotionSwap>
       </ZCardBody>

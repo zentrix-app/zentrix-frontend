@@ -12,6 +12,7 @@
  */
 
 import { useMemo } from 'react';
+import { kycApplies, useKycState } from '@/features/kyc/queries';
 import { useAppUser } from '@/lib/auth';
 import type { NavItem, NavGroup } from '@/config/nav-config';
 
@@ -36,6 +37,7 @@ const TIER_PERMISSIONS: Record<string, string[]> = {
  */
 export function useFilteredNavItems(items: NavItem[]) {
   const { user } = useAppUser();
+  const showKyc = kycApplies(useKycState().data);
 
   // Extract active user context and tier
   const accessContext = useMemo(() => {
@@ -54,6 +56,8 @@ export function useFilteredNavItems(items: NavItem[]) {
   const filteredItems = useMemo(() => {
     return items
       .filter((item) => {
+        if (item.kycOnly && !showKyc) return false;
+
         // No access restrictions
         if (!item.access) {
           return true;
@@ -109,7 +113,7 @@ export function useFilteredNavItems(items: NavItem[]) {
 
         return item;
       });
-  }, [items, accessContext]);
+  }, [items, accessContext, showKyc]);
 
   return filteredItems;
 }

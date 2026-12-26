@@ -80,7 +80,6 @@ export function BranchView({
       <BranchTradersCard
         root={data.root}
         traders={data.traders}
-        total={data.stats.traders}
         selectedId={node}
         onSelect={detail.select}
       />

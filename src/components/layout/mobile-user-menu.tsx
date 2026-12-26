@@ -12,6 +12,7 @@ import { useLocaleSwitch } from '@/components/layout/use-locale-switch';
 import { useInstallApp } from '@/components/pwa/use-install-app';
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { ROUTES } from '@/config/routes';
+import { kycApplies, useKycState } from '@/features/kyc/queries';
 import { Theme, useTheme } from '@/hooks/use-theme';
 import { localeLabels, locales } from '@/i18n/config';
 
@@ -45,15 +46,18 @@ function PreferenceItems() {
 // The tab bar leaves these pages out
 function AccountLinks() {
   const t = useTranslations('portal.nav');
+  const showKyc = kycApplies(useKycState().data);
 
   return (
     <>
-      <DropdownMenuItem asChild className={ITEM_CLASS}>
-        <Link href={ROUTES.DASHBOARD.KYC}>
-          <Icons.userCheck className='size-4' />
-          {t('kyc')}
-        </Link>
-      </DropdownMenuItem>
+      {showKyc && (
+        <DropdownMenuItem asChild className={ITEM_CLASS}>
+          <Link href={ROUTES.DASHBOARD.KYC}>
+            <Icons.userCheck className='size-4' />
+            {t('kyc')}
+          </Link>
+        </DropdownMenuItem>
+      )}
       <DropdownMenuItem asChild className={ITEM_CLASS}>
         <Link href={ROUTES.DASHBOARD.SUPPORT}>
           <Icons.help className='size-4' />

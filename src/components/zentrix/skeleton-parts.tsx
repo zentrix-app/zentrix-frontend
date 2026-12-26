@@ -1,3 +1,4 @@
+import type * as React from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ZCard, zStatStrip } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
@@ -20,12 +21,19 @@ interface StatStripSkeletonProps {
   cells: number;
   gridClassName: string;
   cellClassName?: string;
+  header?: React.ReactNode;
 }
 
 /** Stands in for a card built with `zStatStrip`. */
-export function StatStripSkeleton({ cells, gridClassName, cellClassName }: StatStripSkeletonProps) {
+export function StatStripSkeleton({
+  cells,
+  gridClassName,
+  cellClassName,
+  header
+}: StatStripSkeletonProps) {
   return (
     <ZCard>
+      {header}
       <div className={cn(zStatStrip.grid, gridClassName)}>
         {Array.from({ length: cells }, (_, cell) => (
           <div key={cell} className={cn(zStatStrip.cell, cellClassName)}>

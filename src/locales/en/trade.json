@@ -21,6 +21,7 @@
       "fullClawback": "Fully clawed back"
     },
     "actions": {
+      "back": "Back",
       "copyLink": "Copy link",
       "copied": "Link copied",
       "copyFailed": "Couldn't copy the link",
@@ -151,6 +152,23 @@
       "filterTypeAria": "Trade type",
       "resetFilters": "Clear filters",
       "emptyFiltered": "No trades match the current filters.",
+      "searchAllTime": "Search all time",
+      "rangeAria": "Close date range",
+      "ranges": {
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "7d": "Last 7 days",
+        "30d": "Last 30 days",
+        "all": "All time",
+        "custom": "Custom dates"
+      },
+      "dates": {
+        "from": "From",
+        "to": "To"
+      },
+      "dataUntil": "Data up to {time}",
+      "snapshot": "Showing trades up to {time}",
+      "latest": "Back to latest",
       "filteringFor": "Filtering by",
       "backToNetwork": "Back to network",
       "summaryLine": "This page: {count} trades · {lots} lots · {rebate} USD",

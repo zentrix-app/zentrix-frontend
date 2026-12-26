@@ -41,6 +41,13 @@ export const MISSING_VALUE = '—';
 export const NEW_MEMBER_DAYS = 30;
 export const NETWORK_TIME_ZONE = 'Asia/Ho_Chi_Minh';
 
+// F0 figures: phones show two above three, so money and lots get the wide cells
+export const NETWORK_PERIOD_GRID =
+  'grid-cols-[repeat(auto-fit,minmax(170px,1fr))] max-[700px]:grid-cols-6 max-[700px]:*:col-span-2 max-[700px]:[&>*:nth-child(-n+2)]:col-span-3';
+export const NETWORK_PERIOD_CELL = 'pt-2 pb-[18px]';
+export const NETWORK_PERIOD_HEADER =
+  'flex flex-wrap items-center justify-between gap-x-3 px-6 pt-4 pb-1 text-[12px] max-[700px]:px-3 max-[700px]:py-2.5';
+
 // Five figures: phones show three above two
 export const NETWORK_STATS_GRID =
   'grid-cols-[repeat(auto-fit,minmax(170px,1fr))] max-[700px]:grid-cols-6 max-[700px]:*:col-span-2 max-[700px]:[&>*:nth-child(n+4)]:col-span-3';

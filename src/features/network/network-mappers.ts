@@ -21,12 +21,14 @@ import {
   toMetric,
   withActiveDealFallback
 } from './mappers';
+import type { OverviewDto } from './overview-schema';
 import type { AgreementHistoryItemDto, DownlineTreeDto, TreeNodeDto } from './schema';
 import {
   NetworkRole,
   type F1Agent,
   type NetworkAvatarTone,
   type NetworkOverview,
+  type NetworkPeriod,
   type NetworkTrader,
   type UnlinkedTrader
 } from './types';
@@ -126,6 +128,21 @@ function mapUnlinked(node: TreeNodeDto, index: number, now: string): UnlinkedTra
   };
 }
 
+/** Figures the API did not send stay unknown. */
+export function mapNetworkPeriod(overview: OverviewDto | null): NetworkPeriod {
+  const metrics = overview?.metrics;
+  const network = overview?.network;
+  return {
+    kept: toMetric(metrics?.actualProfit),
+    keptChangePercent: toMetric(metrics?.actualProfitChangePercent),
+    lots: toMetric(metrics?.totalVolume),
+    lotsChangePercent: toMetric(metrics?.totalVolumeChangePercent),
+    traders: toMetric(network?.traders),
+    activeTraders: toMetric(network?.activeTraders),
+    clawback: toMetric(network?.clawbackAmount)
+  };
+}
+
 export function mapNetworkOverview({
   tree,
   history,
@@ -159,13 +176,6 @@ export function mapNetworkOverview({
   ]);
 
   return {
-    stats: {
-      members: 1 + downlines.length + unlinked.length,
-      f1Agents: f1Nodes.length,
-      f2Traders: f2Nodes.length,
-      unlinked: unlinked.length,
-      totalLots
-    },
     root: {
       initials: getInitials(tree.viewer?.user_name || FALLBACK_NETWORK_ROOT_INITIALS),
       lots: totalLots,
