@@ -21,6 +21,7 @@
       "fullClawback": "Fully clawed back"
     },
     "actions": {
+      "back": "Back",
       "copyLink": "Copy link",
       "copied": "Link copied",
       "copyFailed": "Couldn't copy the link",

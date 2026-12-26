@@ -6,17 +6,16 @@ import { Icons } from '@/components/icons';
 import { ExportButton } from '@/components/zentrix/export-button';
 import { ZPagination } from '@/components/zentrix/pagination';
 import { ZButton, ZCardHeader, ZPill } from '@/components/zentrix/primitives';
-import { ROUTES } from '@/config/routes';
 import { useAppUser } from '@/lib/auth';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import { FALLBACK_TRADE_SCOPE, TRADE_QUERY_KEYS } from '../constants';
+import { FALLBACK_TRADE_SCOPE } from '../constants';
 import { loadTradesForExport, tradeExportColumns } from '../export';
 import {
-  buildTradesFilterSearchParams,
   filterTrades,
   hasActiveTradesFilters,
-  summarizeFilteredTrades
+  summarizeFilteredTrades,
+  tradesLedgerHref
 } from '../ledger';
 import type { PaginationMeta } from '@/lib/services/service-types';
 import {
@@ -25,6 +24,7 @@ import {
   type TradeMemberOption,
   type TradeScope
 } from '../types';
+import { useRememberLedger } from '../ledger-return';
 import { useTradesFilters } from '../use-trades-filters';
 import { TradesLedgerCards } from './trades-ledger-cards';
 import { TIER_LABEL_KEY, TIER_PILL_TONE } from './trades-ledger-filter-controls';
@@ -50,6 +50,7 @@ export function TradesLedger({
   const { user } = useAppUser();
 
   const { filters, isLoading, changeFilters, resetFilters } = useTradesFilters();
+  useRememberLedger(tradesLedgerHref(filters, pagination?.page));
 
   const memberById = React.useMemo(
     () => new Map(members.map((member) => [member.id, member])),
@@ -156,12 +157,7 @@ export function TradesLedger({
         )}
         <ZPagination
           pagination={pagination}
-          getHref={(targetPage) => {
-            const qs = buildTradesFilterSearchParams(filters);
-            if (targetPage > 1) qs.set(TRADE_QUERY_KEYS.PAGE, String(targetPage));
-            const queryStr = qs.toString();
-            return queryStr ? `${ROUTES.DASHBOARD.TRADES}?${queryStr}` : ROUTES.DASHBOARD.TRADES;
-          }}
+          getHref={(targetPage) => tradesLedgerHref(filters, targetPage)}
         />
       </div>
     </div>

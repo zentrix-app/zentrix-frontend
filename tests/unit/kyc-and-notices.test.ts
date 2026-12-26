@@ -6,6 +6,7 @@ import { mapPersistedNotification } from '@/app/api/notifications/_lib/mappers';
 import { NotificationKind, type InAppNotification } from '@/features/notifications/types';
 import { EMPTY_KYC_FORM } from '@/features/kyc/constants';
 import { KycFieldError, KycIdType, KycStatus } from '@/features/kyc/types';
+import { kycApplies } from '@/features/kyc/queries';
 import { validateKycForm } from '@/features/kyc/validate';
 import {
   computeWithdrawLock,
@@ -55,6 +56,18 @@ function upload(path: string, origin: string, headers: Record<string, string> = 
     body
   });
 }
+
+describe('identity check menu', () => {
+  it.each([
+    [undefined, false],
+    [{ required: false, status: KycStatus.NONE }, false],
+    [{ required: true, status: KycStatus.NONE }, true],
+    [{ required: false, status: KycStatus.PENDING }, true],
+    [{ required: false, status: KycStatus.REJECTED }, true]
+  ])('shows for %o: %p', (state, shown) => {
+    expect(kycApplies(state)).toBe(shown);
+  });
+});
 
 describe('KYC upload through the gateway', () => {
   it('forwards the photo bytes and the boundary unchanged', async () => {

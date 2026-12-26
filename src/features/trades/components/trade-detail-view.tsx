@@ -18,6 +18,7 @@ import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import { RecipientRole, TradeScope, TradeStatus, type TradeView } from '../types';
 import { formatDateTime } from '@/lib/format-date';
+import { BackToLedgerButton } from './back-to-ledger-button';
 import { ClawbackExplainer } from './clawback-explainer';
 import { CopyLinkButton } from './copy-link-button';
 import { MoneyFlowCard } from './money-flow-card';
@@ -79,6 +80,7 @@ export async function TradeDetailView({ trade }: TradeDetailViewProps) {
       })}
       pageHeaderAction={
         <>
+          <BackToLedgerButton />
           <CopyLinkButton />
           <ZButton asChild>
             <Link href={newSupportTicketHref(SupportCategory.COMMISSION, trade.ticket)}>

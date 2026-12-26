@@ -48,7 +48,10 @@ export function KycView() {
   }
 
   return (
-    <PageContainer pageTitle={t('title')} pageDescription={t('description')}>
+    <PageContainer
+      pageTitle={t('title')}
+      pageDescription={state?.required === false ? undefined : t('description')}
+    >
       <ZGrid>
         <ZCard span={8} className='self-start' aria-label={t('title')}>
           <ZCardBody className='gap-6 pt-6'>{renderMain()}</ZCardBody>
