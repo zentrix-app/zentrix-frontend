@@ -95,17 +95,8 @@ jobs:
           bun run deploy:${{ steps.env-setup.outputs.target_env }}
 
       - name: Post-deployment Smoke Check
-        run: |
-          TARGET_URL="https://${{ steps.env-setup.outputs.subdomain }}"
-          echo "Verifying $TARGET_URL endpoint availability..."
-          # Probe endpoint with curl (allow redirect or success codes)
-          HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" --retry 3 --retry-delay 5 --max-time 15 "$TARGET_URL" || echo "000")
-          echo "HTTP Response Status: $HTTP_STATUS"
-          if [[ "$HTTP_STATUS" =~ ^(200|301|302|307|308)$ ]]; then
-            echo "Smoke check passed with status $HTTP_STATUS"
-          else
-            echo "::warning::Probe returned status $HTTP_STATUS. Deployment may take a few seconds to propagate on Cloudflare edge."
-          fi
+        # Not "/": it only redirects, which proves less than a rendered page
+        run: ./.github/scripts/smoke_check.sh "https://${SUBDOMAIN}/auth/sign-in"
 
       - name: Deployment Summary
         if: always()
