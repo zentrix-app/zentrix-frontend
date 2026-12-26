@@ -34,3 +34,16 @@ export function formatPercent(value: number | string | null | undefined): string
   // Up to 2 decimals without trailing zeros: 70%, 72.5%, 33.25%
   return `${Number(num.toFixed(2))}%`;
 }
+
+const ZERO_PERCENT = '0%';
+const PLUS_SIGN = '+';
+const ASCII_MINUS = '-';
+const TRUE_MINUS = '\u2212';
+
+// Signed percent: +12.4% / −12.4%. The sign is decided after rounding, so zero stays unsigned.
+export function formatSignedPercent(value: number | string | null | undefined): string {
+  const percent = formatPercent(value);
+  if (percent === ZERO_PERCENT) return percent;
+  if (percent.startsWith(ASCII_MINUS)) return `${TRUE_MINUS}${percent.slice(ASCII_MINUS.length)}`;
+  return `${PLUS_SIGN}${percent}`;
+}

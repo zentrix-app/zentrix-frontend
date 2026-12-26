@@ -22,7 +22,8 @@ const VALID = {
 const ENV = {
   FEEDBACK_ENABLED: 'true',
   GITHUB_FEEDBACK_TOKEN: 'test-token',
-  GITHUB_FEEDBACK_REPO: 'acme/app'
+  GITHUB_FEEDBACK_REPO: 'acme/app',
+  APP_COMMIT_SHA: 'a'.repeat(40)
 };
 
 const submit = (body: unknown, token: string | null = jwt(3600)) =>
@@ -76,6 +77,29 @@ describe('POST /api/feedback', () => {
     expect(issue.body).not.toContain('#12');
     expect(issue.body).not.toContain('<img');
     expect(issue.body).toContain('`/dashboard/wallet`');
+    expect(issue.body).toEndWith(`- **Commit:** ${ENV.APP_COMMIT_SHA}`);
+  });
+
+  it('reports the picked element and refuses a malformed one', async () => {
+    const element = {
+      type: 'button',
+      selector: 'section[aria-label="Wallet"] > button:nth-of-type(1)',
+      position: '10,-20 80x32',
+      label: { text: 'With`draw', key: 'wallet.withdraw' }
+    };
+    expect((await submit({ ...VALID, element })).status).toBe(201);
+    const { body } = JSON.parse(String(githubRequests[0]!.init?.body));
+    expect(body).toContain('- **Element:** button `With draw` (`wallet.withdraw`)');
+    expect(body).toContain(`- **Selector:** \`${element.selector}\``);
+    expect(body).not.toContain('**Section:**');
+
+    for (const patch of [
+      { type: 'script' },
+      { position: 'here' },
+      { selector: 'a'.repeat(1001) }
+    ]) {
+      expect((await submit({ ...VALID, element: { ...element, ...patch } })).status).toBe(400);
+    }
   });
 
   it('is hidden when the environment does not enable it', async () => {

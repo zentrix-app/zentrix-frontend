@@ -9,8 +9,32 @@
       "idea": "Suggest an idea"
     },
     "messageLabel": "Message",
-    "messagePlaceholder": "What did you do, and what happened?",
-    "privacyHint": "Your current page, browser and account ID are included. Do not enter passwords or OTP codes.",
+    "messagePlaceholders": {
+      "bug": "What did you do? What happened? What did you expect?",
+      "idea": "What are you trying to do that is not easy today?"
+    },
+    "privacyHint": "The page, picked element, browser and your account ID are included. Do not enter passwords or OTP codes.",
+    "location": {
+      "page": "Page: {title}",
+      "nothingPicked": "No element picked (optional)",
+      "pick": "Pick element",
+      "pickAgain": "Pick again",
+      "clear": "Clear",
+      "types": {
+        "tab": "Tab",
+        "field": "Field",
+        "button": "Button",
+        "link": "Link",
+        "cell": "Table cell",
+        "heading": "Heading",
+        "section": "Section",
+        "other": "Element"
+      }
+    },
+    "picker": {
+      "hint": "Click the part you want to comment on",
+      "cancel": "Back"
+    },
     "cancel": "Cancel",
     "submit": "Send",
     "success": "Feedback #{number} sent",

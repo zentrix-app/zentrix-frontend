@@ -13,6 +13,8 @@ const allowedDevOrigins = Array.from(new Set([...defaultDevOrigins, ...envDevOri
 
 const baseConfig: NextConfig = {
   allowedDevOrigins,
+  // Inlined at build time; GitHub Actions sets GITHUB_SHA, local builds have none
+  env: { APP_COMMIT_SHA: process.env.GITHUB_SHA ?? '' },
   output: process.env.BUILD_STANDALONE === 'true' ? 'standalone' : undefined,
   experimental: {
     // src/proxy.ts reads the body first and cuts it at 10 MB by default; must cover MAX_UPLOAD_BYTES

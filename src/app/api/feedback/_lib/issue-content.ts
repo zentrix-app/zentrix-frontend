@@ -1,6 +1,6 @@
 import type { ZentrixTokenClaims } from '@/lib/auth/jwt';
 import { subjectFromClaims, tierFromClaims } from '@/lib/auth/jwt';
-import { FeedbackKind, type FeedbackPayload } from '@/features/feedback/types';
+import { FeedbackKind, type CopyLabel, type FeedbackPayload } from '@/features/feedback/types';
 
 const TITLE_MAX_LENGTH = 80;
 const USER_AGENT_MAX_LENGTH = 300;
@@ -28,6 +28,24 @@ function inlineCode(value: string | undefined | null): string {
   return `\`${(value || UNKNOWN_VALUE).replace(/[`\r\n]/g, ' ')}\``;
 }
 
+// The message key leads straight to the component that renders the text
+const copyCode = ({ text, key }: CopyLabel): string => `${inlineCode(text)} (${inlineCode(key)})`;
+
+function describeLocation({ pagePath, element }: FeedbackPayload): string[] {
+  const rows: (readonly [string, string | undefined])[] = [
+    ['Page', inlineCode(pagePath)],
+    ['Section', element?.section && copyCode(element.section)],
+    [
+      'Element',
+      element && [element.type, element.label && copyCode(element.label)].filter(Boolean).join(' ')
+    ],
+    ['Column', element?.column && copyCode(element.column)],
+    ['Selector', element && inlineCode(element.selector)],
+    ['Position', element && inlineCode(element.position)]
+  ];
+  return rows.filter(([, value]) => value).map(([label, value]) => `- **${label}:** ${value}`);
+}
+
 function buildTitle(kind: FeedbackKind, message: string): string {
   const firstLine = Array.from(message.split('\n', 1)[0]!.trim());
   const summary =
@@ -38,12 +56,12 @@ function buildTitle(kind: FeedbackKind, message: string): string {
 }
 
 export function buildIssueContent(
-  { kind, message, pagePath, viewport }: FeedbackPayload,
+  payload: FeedbackPayload,
   claims: ZentrixTokenClaims,
   userAgent: string | null
 ): IssueContent {
+  const { kind, message, viewport } = payload;
   const metadata = [
-    ['Page', pagePath],
     ['Viewport', viewport],
     ['User ID', subjectFromClaims(claims)],
     ['Role', tierFromClaims(claims)],
@@ -51,13 +69,16 @@ export function buildIssueContent(
     ['Browser', userAgent?.slice(0, USER_AGENT_MAX_LENGTH)]
   ] as const;
 
+  const details = [
+    ...describeLocation(payload),
+    ...metadata.map(([label, value]) => `- **${label}:** ${inlineCode(value)}`)
+  ];
+  // Not inline code, so GitHub links the full SHA to its commit
+  details.push(`- **Commit:** ${process.env.APP_COMMIT_SHA || UNKNOWN_VALUE}`);
+
   return {
     title: buildTitle(kind, message),
-    body: [
-      neutralizeMarkdown(message),
-      '---',
-      metadata.map(([label, value]) => `- **${label}:** ${inlineCode(value)}`).join('\n')
-    ].join('\n\n'),
+    body: [neutralizeMarkdown(message), '---', details.join('\n')].join('\n\n'),
     labels: [FEEDBACK_LABEL, KIND_META[kind].label]
   };
 }
