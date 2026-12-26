@@ -1,8 +1,9 @@
 'use client';
 
 import * as React from 'react';
+import { useTranslations } from 'next-intl';
 import { MotionSwap } from '@/components/zentrix/motion';
-import { ZGrid, zSpan } from '@/components/zentrix/primitives';
+import { ZGrid, zHiddenWhenStacked, zSpan } from '@/components/zentrix/primitives';
 import { useAppUser } from '@/lib/auth';
 import { ViewPersona } from '@/lib/view-persona';
 import { cn } from '@/lib/utils';
@@ -12,6 +13,8 @@ import { useBranchOverview, useSetR2 } from '../queries';
 import { BranchR2Card } from './branch-r2-card';
 import { BranchSelectedCard } from './branch-selected-card';
 import { BranchTradersCard } from './branch-traders-card';
+import { NodeDetailDialog } from './node-detail-dialog';
+import { useNodeDetail } from './use-node-detail';
 
 interface BranchViewProps {
   // Server-loaded snapshot; the client query only refreshes it
@@ -32,6 +35,7 @@ export function BranchView({
   data: initialData,
   persona: _persona = ViewPersona.F1
 }: BranchViewProps) {
+  const t = useTranslations('network.branch.selected');
   const { user } = useAppUser();
 
   const tenantId = user?.tenantId;
@@ -57,10 +61,7 @@ export function BranchView({
   }, [data.traders]);
 
   const selected = traderMap.get(node);
-
-  function handleSelect(id: string | null): void {
-    void setParams({ node: id ?? '' });
-  }
+  const detail = useNodeDetail(node, (id) => void setParams({ node: id }));
 
   // Rejections propagate to R2DealPanel, which shows the failure toast
   async function handleSaveR2(rate: number): Promise<void> {
@@ -81,7 +82,7 @@ export function BranchView({
         traders={data.traders}
         total={data.stats.traders}
         selectedId={node}
-        onSelect={handleSelect}
+        onSelect={detail.select}
       />
       <div className={cn(zSpan(4), 'flex min-w-0 flex-col gap-5 self-start max-[700px]:gap-3')}>
         <BranchR2Card
@@ -93,11 +94,16 @@ export function BranchView({
           onSave={handleSaveR2}
         />
         {selected && (
-          <MotionSwap swapKey={selected.id}>
-            <BranchSelectedCard trader={selected} onClose={() => handleSelect(null)} />
+          <MotionSwap swapKey={selected.id} className={zHiddenWhenStacked}>
+            <BranchSelectedCard trader={selected} onClose={() => detail.select(null)} />
           </MotionSwap>
         )}
       </div>
+      {selected && (
+        <NodeDetailDialog title={t('title')} open={detail.isOpen} onClose={detail.close}>
+          <BranchSelectedCard trader={selected} />
+        </NodeDetailDialog>
+      )}
     </ZGrid>
   );
 }

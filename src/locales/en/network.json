@@ -83,6 +83,15 @@
       "youKeep": "You keep",
       "viewTrades": "View branch trades"
     },
+    "traderDetail": {
+      "ariaLabel": "{name} details",
+      "meta": "F2 · under agent {agent}",
+      "account": "Account <mono>{account}</mono>",
+      "new": "New",
+      "totalLots": "Total lots",
+      "received": "Trader gets",
+      "viewTrades": "View trades"
+    },
     "selection": {
       "ariaLabel": "Selection details",
       "emptyTitle": "No agent selected",

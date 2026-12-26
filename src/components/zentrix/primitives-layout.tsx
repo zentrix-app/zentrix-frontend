@@ -16,6 +16,11 @@ const spanClass = {
 
 export type ZSpan = keyof typeof spanClass;
 
+// Narrower than this, spans stack in one column; keep in sync with spanClass
+export const Z_GRID_COLUMNS_MIN_WIDTH = 1181;
+// Hides a side column while spans are stacked
+export const zHiddenWhenStacked = 'max-[1180px]:hidden';
+
 export function ZGrid({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
