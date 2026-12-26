@@ -19,6 +19,7 @@ import { CashflowHeaderActions } from './cashflow-header-actions';
 import { ChurnRadarCard } from './churn-radar-card';
 import { ClawbackMonitorCard } from './clawback-monitor-card';
 import { DealMarginSimulator } from './deal-margin-simulator';
+import { ProductAnalysisCard } from './product-analysis-card';
 import { SymbolMixCard } from './symbol-mix-card';
 
 interface CashflowAgentViewProps {
@@ -48,6 +49,7 @@ export function CashflowAgentView({ persona, locale = DEFAULT_LOCALE }: Cashflow
   }
   if (!briefing) return <CashflowAgentSkeleton />;
 
+  const { productAnalysis } = briefing;
   const { currency } = briefing.summary;
   const isAiSource = briefing.source === CashflowDataSource.AI_BACKEND;
 
@@ -77,6 +79,14 @@ export function CashflowAgentView({ persona, locale = DEFAULT_LOCALE }: Cashflow
     >
       <ZGrid className='items-stretch'>
         <CashflowBriefingHero briefing={briefing} />
+        {productAnalysis && (
+          <ProductAnalysisCard
+            analysis={productAnalysis}
+            period={briefing.period}
+            currency={currency}
+            onAskAi={(prompt) => chat.ask(prompt)}
+          />
+        )}
         <ActionPlaybookCard
           items={briefing.playbook}
           onAskAi={(prompt, branchId) =>
@@ -103,8 +113,16 @@ export function CashflowAgentView({ persona, locale = DEFAULT_LOCALE }: Cashflow
           span={isPersonal ? 6 : 5}
           onAskClawback={() => chat.ask(t('prompts.clawbackText'))}
         />
-        {!isPersonal && <ChurnRadarCard signals={briefing.churnSignals} currency={currency} />}
-        <SymbolMixCard items={briefing.symbolMix} currency={currency} span={6} />
+        {!isPersonal && (
+          <ChurnRadarCard
+            signals={briefing.churnSignals}
+            currency={currency}
+            span={productAnalysis ? 12 : 6}
+          />
+        )}
+        {!productAnalysis && (
+          <SymbolMixCard items={briefing.symbolMix} currency={currency} span={6} />
+        )}
       </ZGrid>
 
       <AiCopilotDrawer
