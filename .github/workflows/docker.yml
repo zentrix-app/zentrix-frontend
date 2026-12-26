@@ -1,0 +1,65 @@
+name: Docker Image
+
+on:
+  pull_request:
+    branches:
+      - main
+      - dev
+    paths:
+      - 'Dockerfile*'
+      - '.dockerignore'
+      - 'package.json'
+      - 'bun.lock'
+      - 'next.config.ts'
+      - 'scripts/i18n-*.ts'
+      - '.github/workflows/docker.yml'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: docker-${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build & run ${{ matrix.dockerfile }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        dockerfile: [Dockerfile, Dockerfile.bun]
+    env:
+      DOCKERFILE: ${{ matrix.dockerfile }}
+      IMAGE: zentrix-frontend:ci
+      SIGN_IN_URL: http://localhost:3000/auth/sign-in
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the bun version against package.json
+        if: matrix.dockerfile == 'Dockerfile.bun'
+        run: |
+          expected=$(jq -r '.packageManager | ltrimstr("bun@")' package.json)
+          grep -qx "ARG BUN_VERSION=$expected" "$DOCKERFILE" || {
+            echo "::error file=$DOCKERFILE::BUN_VERSION must be $expected, the version in package.json"
+            exit 1
+          }
+
+      - name: Build
+        run: docker build -f "$DOCKERFILE" -t "$IMAGE" .
+
+      - name: Serve the sign-in page
+        run: |
+          docker run -d --name app -p 3000:3000 -e APP_ORIGIN=http://localhost:3000 "$IMAGE"
+          curl -fsS -o /dev/null --retry 15 --retry-delay 1 --retry-all-errors "$SIGN_IN_URL"
+
+      - name: Show the container log
+        if: failure()
+        run: docker logs app || true
