@@ -43,14 +43,6 @@ export function parseRate(input: string): number | null {
   return value;
 }
 
-// Deal rate with up to two decimals: 40% / 72.5% / 33.25%
-export function formatRate(value: number | string | null | undefined): string {
-  if (value === null || value === undefined || value === '') return '0%';
-  const num = typeof value === 'number' ? value : Number(value);
-  if (!Number.isFinite(num)) return '0%';
-  return `${Number(num.toFixed(2))}%`;
-}
-
 export function buildTraderTradesHref(traderId: string): string {
   const params = new URLSearchParams({ traderId });
   return `${ROUTES.DASHBOARD.TRADES}?${params.toString()}`;
@@ -59,4 +51,9 @@ export function buildTraderTradesHref(traderId: string): string {
 export function buildAgentTradesHref(agentId: string): string {
   const params = new URLSearchParams({ agentId });
   return `${ROUTES.DASHBOARD.TRADES}?${params.toString()}`;
+}
+
+// Part of `base` that a percentage rate gives, in cents precision
+export function shareOf(base: number, rate: number): number {
+  return Math.round(base * rate) / 100;
 }

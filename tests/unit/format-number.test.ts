@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'bun:test';
 import { formatAmount, formatPercent, formatSigned } from '@/lib/format-number';
-import { formatRate } from '@/features/network/format';
 
 describe('format-number resilient helpers', () => {
   it('formatPercent handles numbers, strings, undefined, null, and NaN without throwing', () => {
@@ -32,12 +31,5 @@ describe('format-number resilient helpers', () => {
     expect(formatSigned('-60')).toBe('−60.00');
     expect(formatSigned(undefined)).toBe('0.00');
     expect(formatSigned(null)).toBe('0.00');
-  });
-
-  it('formatRate in network/format handles various inputs safely', () => {
-    expect(formatRate(40)).toBe('40%');
-    expect(formatRate('40')).toBe('40%');
-    expect(formatRate(undefined)).toBe('0%');
-    expect(formatRate(null)).toBe('0%');
   });
 });
