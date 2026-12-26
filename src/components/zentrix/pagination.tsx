@@ -26,7 +26,7 @@ export function ZPagination({ pagination, onPageChange, getHref, className }: ZP
   return (
     <div
       className={cn(
-        'border-z-border flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3',
+        'border-z-line flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3',
         className
       )}
     >

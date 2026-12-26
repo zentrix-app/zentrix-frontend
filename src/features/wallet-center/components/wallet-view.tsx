@@ -41,7 +41,7 @@ export function WalletView({ persona }: WalletViewProps) {
   const maskedEmail = user?.email ? maskEmail(user.email) : UNKNOWN_VALUE;
 
   return (
-    <PageContainer pageEyebrow={t('eyebrow')}>
+    <PageContainer pageEyebrow={t('eyebrow')} pageTitle={t('title')}>
       <ZGrid>
         {balanceQuery.isError ? (
           <WalletLoadError span={7} onRetry={() => balanceQuery.refetch()} />
