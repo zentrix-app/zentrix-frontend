@@ -1,8 +1,38 @@
 import { PersonaTier } from '@/lib/view-persona';
 import { DOWNLINE_PROMPT_PRESETS, PERSONAL_PROMPT_PRESETS } from './constants';
 import { CashflowDataSource, CashflowPeriod, ChatMessageRole, ChatTone } from './enums';
-import type { CashflowBriefingDto, CashflowChatReplyDto } from './schema';
-import type { CashflowBriefing, CashflowChatMessage } from './types';
+import type { CashflowBriefingDto, CashflowChatReplyDto, ProductAnalysisDto } from './schema';
+import type { CashflowBriefing, CashflowChatMessage, ProductAnalysis } from './types';
+
+function mapProductAnalysis(dto: ProductAnalysisDto): ProductAnalysis {
+  return {
+    minTrades: dto.min_trades,
+    comparable: dto.comparable,
+    products: dto.products.map((p) => ({
+      symbol: p.symbol,
+      trades: p.trades,
+      lots: p.lots,
+      netUsd: p.net_usd,
+      netPerLotUsd: p.net_per_lot_usd,
+      changePercent: p.change_percent,
+      enoughData: p.enough_data,
+      href: p.href
+    })),
+    insights: dto.insights.map((i) => ({
+      id: i.id,
+      kind: i.kind,
+      direction: i.direction,
+      severity: i.severity,
+      symbol: i.symbol,
+      title: i.title,
+      summary: i.summary,
+      recommendation: i.recommendation,
+      impactUsd: i.impact_usd,
+      percent: i.percent,
+      href: i.href
+    }))
+  };
+}
 
 export function mapBriefingDto(
   dto: CashflowBriefingDto,
@@ -122,6 +152,7 @@ export function mapBriefingDto(
       tradesCount: s.trades_count,
       href: s.href
     })),
+    productAnalysis: dto.product_analysis ? mapProductAnalysis(dto.product_analysis) : null,
     suggestedPrompts:
       dto.suggested_prompts.length > 0
         ? dto.suggested_prompts.map((p) => ({

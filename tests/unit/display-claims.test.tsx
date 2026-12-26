@@ -165,6 +165,7 @@ describe('branch totals in the cashflow text', () => {
     },
     churnSignals: [],
     symbolMix: [],
+    productAnalysis: null,
     viewerR2Rate: null,
     suggestedPrompts: []
   });

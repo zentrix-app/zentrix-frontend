@@ -11,6 +11,7 @@ import {
   ZCardHeader,
   ZIconTile,
   ZPill,
+  type ZSpan,
   type ZTone
 } from '@/components/zentrix/primitives';
 import { ChurnSignalType } from '../enums';
@@ -27,13 +28,14 @@ const CHURN_CONFIG: Record<ChurnSignalType, { tone: ZTone; icon: SignalIcon }> =
 interface ChurnRadarCardProps {
   signals: ChurnSignalItem[];
   currency: string;
+  span?: ZSpan;
 }
 
-export function ChurnRadarCard({ signals, currency }: ChurnRadarCardProps) {
+export function ChurnRadarCard({ signals, currency, span = 6 }: ChurnRadarCardProps) {
   const t = useTranslations('cashflowAgent');
 
   return (
-    <ZCard span={6} aria-label={t('churn.title')}>
+    <ZCard span={span} aria-label={t('churn.title')}>
       <ZCardHeader
         title={t('churn.title')}
         action={
