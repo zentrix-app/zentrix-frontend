@@ -166,14 +166,16 @@ export interface TradesLedgerFilters {
   query: string;
 }
 
-// Filters wallet-svc applies itself; member and account filters run on the loaded page
 export interface TradeListQueryFilters {
   page?: number;
   pageSize?: number;
   type?: TradeTypeFilterEnum;
-  // Exact match
-  symbol?: string;
-  // Part of a ticket
+  traderId?: string;
+  // The F1 and its downline's trades since they linked
+  agentId?: string;
+  // Exact number
+  account?: string;
+  // Part of a ticket, symbol, account number or trader name
   search?: string;
 }
 

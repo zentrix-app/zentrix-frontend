@@ -80,7 +80,9 @@ export class TradesService extends BaseService {
         ? { page: filters.page, page_size: pageSize }
         : { limit: pageSize }),
       ...(filters?.type && filters.type !== TradeTypeFilterEnum.ALL ? { type: filters.type } : {}),
-      ...(filters?.symbol ? { symbol: filters.symbol } : {}),
+      ...(filters?.traderId ? { traderId: filters.traderId } : {}),
+      ...(filters?.agentId ? { agentId: filters.agentId } : {}),
+      ...(filters?.account ? { account: filters.account } : {}),
       ...(filters?.search ? { search: filters.search } : {})
     };
 

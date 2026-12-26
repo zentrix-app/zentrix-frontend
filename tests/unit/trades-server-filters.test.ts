@@ -5,28 +5,8 @@ import { tradesService } from '@/features/trades/service';
 import {
   TradeFetchStatus,
   TradeTypeFilterEnum,
-  type TradeListItem,
-  type TradesListFetchResult
+  type TradesLedgerFilters
 } from '@/features/trades/types';
-
-const TRADE: TradeListItem = {
-  ticket: '1001',
-  symbol: 'XAUUSD',
-  lots: 1,
-  type: 'TRADE',
-  rebateUsd: 10,
-  status: 'PROCESSED',
-  closeTime: '2026-10-20T12:00:00Z',
-  tradingAccountNumber: '51234567'
-};
-const CLAWBACK = TradeTypeFilterEnum.CLAWBACK;
-const ALL = TradeTypeFilterEnum.ALL;
-
-const ok = (trades: TradeListItem[], total = trades.length): TradesListFetchResult => ({
-  status: TradeFetchStatus.OK,
-  trades,
-  pagination: { page: 1, page_size: 20, total_items: total, total_pages: total ? 1 : 0 }
-});
 
 const originalFetch = globalThis.fetch;
 afterEach(() => {
@@ -34,89 +14,69 @@ afterEach(() => {
   mock.restore();
 });
 
-describe('toTradeListQuery', () => {
-  it.each([
-    ['EURUSD', { type: ALL, symbol: 'EURUSD' }],
-    [' xauusd.m ', { type: ALL, symbol: 'xauusd.m' }],
-    ['BTCUSDT', { type: ALL, symbol: 'BTCUSDT' }],
-    ['88812345', { type: ALL, search: '88812345' }],
-    // Partial pairs and names must not become an exact symbol match
-    ['XAU', { type: ALL }],
-    ['Nguyen', { type: ALL }],
-    ['', { type: ALL }]
-  ])('maps %p to what the backend can match', (query, expected) => {
-    expect(toTradeListQuery({ ...DEFAULT_FILTERS, query })).toEqual(expected);
-  });
-});
+const TRADER = '0f8fad5b-d9cb-469f-a165-70867728950e';
+const AGENT = '7c9e6679-7425-40de-944b-e07fc1f90ae7';
 
-describe('listTrades query string', () => {
-  it('sends only parameters wallet-svc supports', async () => {
+describe('trade list request', () => {
+  const viewer = { tenantId: 't1', tenantUserId: 'u1' } as Parameters<
+    typeof tradesService.listTrades
+  >[0];
+
+  async function sentParams(filters: Partial<TradesLedgerFilters>) {
     let requested = '';
     globalThis.fetch = mock(async (url: string | URL | Request) => {
       requested = url.toString();
       return Response.json({ success: true, data: [] });
     }) as unknown as typeof fetch;
-
-    const viewer = { tenantId: 't1', tenantUserId: 'u1' } as Parameters<
-      typeof tradesService.listTrades
-    >[0];
     await tradesService.listTrades(viewer, 20, undefined, {
       page: 1,
       pageSize: 20,
-      ...toTradeListQuery({
-        type: CLAWBACK,
-        query: 'EURUSD',
-        traderId: 'a',
-        agentId: 'b',
-        account: 'c'
-      })
+      ...toTradeListQuery({ ...DEFAULT_FILTERS, ...filters })
     });
+    const {
+      page: _page,
+      page_size: _size,
+      ...rest
+    } = Object.fromEntries(new URL(requested, 'http://localhost').searchParams);
+    return rest;
+  }
 
-    const params = new URL(requested, 'http://localhost').searchParams;
-    expect(Object.fromEntries(params)).toEqual({
-      page: '1',
-      page_size: '20',
+  it('sends every ledger filter', async () => {
+    expect(
+      await sentParams({
+        type: TradeTypeFilterEnum.CLAWBACK,
+        query: ' Lan Pham ',
+        traderId: TRADER,
+        agentId: AGENT,
+        account: '51234567'
+      })
+    ).toEqual({
       type: 'CLAWBACK',
-      symbol: 'EURUSD'
+      search: 'Lan Pham',
+      traderId: TRADER,
+      agentId: AGENT,
+      account: '51234567'
     });
+  });
+
+  it('sends nothing for empty filters or ids the backend would refuse', async () => {
+    expect(await sentParams({ traderId: 'broken', agentId: 'x' })).toEqual({});
   });
 });
 
 describe('fetchTradesLedgerContext', () => {
-  const load = (query: string, page = 1) =>
-    fetchTradesLedgerContext(20, page, { ...DEFAULT_FILTERS, type: CLAWBACK, query });
-
-  it('reloads without the text when the backend finds nothing, keeping the type', async () => {
-    const list = spyOn(tradesService, 'listTrades')
-      .mockResolvedValueOnce(ok([]))
-      .mockResolvedValueOnce(ok([TRADE]));
-
-    expect(await load('51234567')).toMatchObject({ trades: [{ ticket: '1001' }] });
-    expect(list.mock.calls.map((call) => call[3])).toEqual([
-      { type: CLAWBACK, search: '51234567', page: 1, pageSize: 20 },
-      { type: CLAWBACK, page: 1, pageSize: 20 }
-    ]);
-  });
-
-  it('asks once when there are matches, no text, or the page is past the last match', async () => {
-    const list = spyOn(tradesService, 'listTrades').mockResolvedValue(ok([TRADE]));
-    await load('1001');
-    expect(list).toHaveBeenCalledTimes(1);
-
-    list.mockResolvedValue(ok([]));
-    await load('');
-    expect(list).toHaveBeenCalledTimes(2);
-
-    list.mockResolvedValue(ok([], 5));
-    await load('1001', 9);
-    expect(list).toHaveBeenCalledTimes(3);
-  });
-
-  it('passes a failure through without retrying', async () => {
+  it('asks the backend once with the page and filters', async () => {
     const list = spyOn(tradesService, 'listTrades').mockResolvedValue({
-      status: TradeFetchStatus.UNAUTHORIZED
+      status: TradeFetchStatus.OK,
+      trades: []
     });
-    expect(await load('1001')).toEqual({ status: TradeFetchStatus.UNAUTHORIZED });
+    await fetchTradesLedgerContext(20, 3, { ...DEFAULT_FILTERS, traderId: TRADER, query: 'XAU' });
     expect(list).toHaveBeenCalledTimes(1);
+    expect(list.mock.calls[0]?.[3]).toMatchObject({
+      page: 3,
+      pageSize: 20,
+      traderId: TRADER,
+      search: 'XAU'
+    });
   });
 });
