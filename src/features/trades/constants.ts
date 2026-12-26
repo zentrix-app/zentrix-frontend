@@ -19,8 +19,16 @@ export const TRADE_QUERY_KEYS = {
   ACCOUNT: 'account',
   TYPE: 'type',
   QUERY: 'q',
-  PAGE: 'page'
+  RANGE: 'range',
+  FROM: 'from',
+  TO: 'to',
+  PAGE: 'page',
+  SIZE: 'size',
+  AS_OF: 'asOf'
 } as const;
+
+// The first one is the default; the backend allows 100 at most
+export const TRADE_PAGE_SIZES: readonly number[] = [20, 50, 100];
 
 export const TRADE_FILTER_ALL = 'ALL';
 export const SELF_MEMBER_ID = 'self';

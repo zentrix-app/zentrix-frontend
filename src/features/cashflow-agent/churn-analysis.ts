@@ -1,6 +1,7 @@
 import { ROUTES } from '@/config/routes';
 import type { DownlineTreeDto } from '@/features/network/schema';
 import { TRADE_QUERY_KEYS } from '@/features/trades/constants';
+import { tradesHref } from '@/features/trades/links';
 import type { TradeListItem } from '@/features/trades/types';
 import { PersonaTier } from '@/lib/view-persona';
 import {
@@ -10,7 +11,7 @@ import {
   TOP_CHURN_SIGNALS_LIMIT
 } from './constants';
 import { ChurnSignalType } from './enums';
-import { isClawbackTrade, networkNodeHref, tradesHref } from './trade-flow';
+import { isClawbackTrade, networkNodeHref } from './trade-flow';
 import type { ChurnSignalItem, DownlineCashflowNode } from './types';
 
 export function analyzeChurnSignals(params: {

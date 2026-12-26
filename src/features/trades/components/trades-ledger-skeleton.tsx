@@ -28,7 +28,12 @@ export function TradesLedgerSkeleton() {
               <SkeletonLine className='h-[18px] w-64' />
             </span>
           }
-          action={<Skeleton className='h-8 w-28 rounded-[10px] pointer-coarse:h-11' />}
+          action={
+            <div className='flex gap-2'>
+              <Skeleton className='h-8 w-[150px] rounded-[10px] pointer-coarse:h-11' />
+              <Skeleton className='h-8 w-28 rounded-[10px] pointer-coarse:h-11' />
+            </div>
+          }
         />
         <div className='border-z-line-soft flex items-center gap-2.5 border-b px-6 pt-3 pb-4 max-[700px]:px-4 max-[700px]:py-2.5'>
           <Skeleton className='h-10 min-w-0 flex-1 rounded-xl max-[700px]:h-11' />

@@ -152,6 +152,22 @@
       "filterTypeAria": "Loại giao dịch",
       "resetFilters": "Xóa bộ lọc",
       "emptyFiltered": "Không có giao dịch nào khớp bộ lọc hiện tại.",
+      "searchAllTime": "Tìm trong tất cả thời gian",
+      "rangeAria": "Khoảng ngày đóng lệnh",
+      "ranges": {
+        "today": "Hôm nay",
+        "yesterday": "Hôm qua",
+        "7d": "7 ngày qua",
+        "30d": "30 ngày qua",
+        "all": "Tất cả thời gian",
+        "custom": "Tự chọn ngày"
+      },
+      "dates": {
+        "from": "Từ ngày",
+        "to": "Đến ngày"
+      },
+      "snapshot": "Đang xem lệnh đóng trước {time}.",
+      "latest": "Về mới nhất",
       "filteringFor": "Đang lọc theo",
       "backToNetwork": "Quay lại nhánh",
       "summaryLine": "Trang này: {count} lệnh · {lots} lot · {rebate} USD",

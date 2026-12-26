@@ -1,4 +1,5 @@
 import { ROUTES } from '@/config/routes';
+import { tradesHref } from '@/features/trades/links';
 import { PersonaTier } from '@/lib/view-persona';
 import {
   CLAWBACK_CRITICAL_PERCENT,
@@ -84,7 +85,7 @@ export const personalSummaryRule: PlaybookRule = ({
         currency
       },
       metricValue: `${commission} ${currency}`,
-      href: ROUTES.DASHBOARD.TRADES,
+      href: tradesHref(),
       actionLabelKey: 'playbook.inspectTradesCta'
     }
   };

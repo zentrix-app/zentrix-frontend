@@ -13,6 +13,7 @@ import {
   enrichTradesWithMembers,
   toTradeListQuery
 } from '../ledger';
+import { snapshotTime } from '../ledger-url';
 import { tradesService } from '../service';
 import {
   TradeFetchStatus,
@@ -20,7 +21,6 @@ import {
   type TradeListItem,
   type TradeMemberOption,
   type TradesLedgerFilters,
-  type TradesListFetchResult,
   type TradeView
 } from '../types';
 
@@ -34,15 +34,14 @@ export async function fetchTradeForViewer(ticket: string): Promise<TradeFetchRes
   return tradesService.getTrade(ticket, user, persona, authOptions);
 }
 
-// Fetches recent trades in the signed-in caller's scope
-export async function fetchTradesListForViewer(
-  limit: number = TRADE_CONSTANTS.DEFAULT_PAGE_SIZE
-): Promise<TradesListFetchResult> {
+/** Whether the caller has any trade at all; a failure counts as yes, so nobody is told they have none. */
+export async function viewerHasTrades(): Promise<boolean> {
   const [user, authOptions] = await Promise.all([
     getServerAuthUser(),
     getServerAuthRequestOptions()
   ]);
-  return tradesService.listTrades(user, limit, authOptions);
+  const result = await tradesService.listTrades(user, 1, authOptions);
+  return result.status !== TradeFetchStatus.OK || result.trades.length > 0;
 }
 
 export type TradesLedgerLoadResult =
@@ -52,6 +51,8 @@ export type TradesLedgerLoadResult =
       members: TradeMemberOption[];
       showTraderColumn: boolean;
       pagination?: PaginationMeta;
+      // Keeps the other pages at the moment this one was read
+      snapshotAt: string;
     }
   | { status: TradeFetchStatus.UNAUTHORIZED }
   | { status: TradeFetchStatus.ERROR; message: string; statusCode?: number };
@@ -60,7 +61,8 @@ export type TradesLedgerLoadResult =
 export async function fetchTradesLedgerContext(
   limit: number = TRADE_CONSTANTS.DEFAULT_PAGE_SIZE,
   page: number = 1,
-  filters: TradesLedgerFilters = DEFAULT_FILTERS
+  filters: TradesLedgerFilters = DEFAULT_FILTERS,
+  asOf?: string
 ): Promise<TradesLedgerLoadResult> {
   const [persona, user, authOptions] = await Promise.all([
     getViewPersona(),
@@ -73,7 +75,7 @@ export async function fetchTradesLedgerContext(
 
   const [tradesResult, tree] = await Promise.all([
     tradesService.listTrades(user, limit, authOptions, {
-      ...toTradeListQuery(filters),
+      ...toTradeListQuery(filters, asOf),
       page,
       pageSize: limit
     }),
@@ -93,7 +95,8 @@ export async function fetchTradesLedgerContext(
     trades,
     members,
     showTraderColumn,
-    pagination: tradesResult.pagination
+    pagination: tradesResult.pagination,
+    snapshotAt: asOf ?? snapshotTime(trades, new Date())
   };
 }
 

@@ -2,7 +2,7 @@ import { FEEDBACK_PAGE_PATH_MAX_LENGTH } from './constants';
 import type { PageLocation } from './types';
 
 // Search text, member ids and account numbers stay out of the issue
-const REPORTED_QUERY_KEYS = ['page', 'type', 'period'] as const;
+const REPORTED_QUERY_KEYS = ['page', 'type', 'period', 'range', 'size'] as const;
 const REPORTED_VALUE_REGEX = /^[\w-]{1,20}$/;
 
 export function toReportedPath(pathname: string, search: string): string {

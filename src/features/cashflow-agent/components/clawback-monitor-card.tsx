@@ -12,8 +12,8 @@ import {
   ZPill,
   type ZSpan
 } from '@/components/zentrix/primitives';
-import { ROUTES } from '@/config/routes';
 import { TRADE_QUERY_KEYS, TRADE_TYPE_CLAWBACK } from '@/features/trades/constants';
+import { tradesHref } from '@/features/trades/links';
 import type { ClawbackAnalysis } from '../types';
 
 interface ClawbackMonitorCardProps {
@@ -31,7 +31,7 @@ export function ClawbackMonitorCard({
 }: ClawbackMonitorCardProps) {
   const t = useTranslations('cashflowAgent');
   const hasLoss = clawback.totalLossUsd > 0;
-  const auditAllHref = `${ROUTES.DASHBOARD.TRADES}?${TRADE_QUERY_KEYS.TYPE}=${TRADE_TYPE_CLAWBACK}`;
+  const auditAllHref = tradesHref({ [TRADE_QUERY_KEYS.TYPE]: TRADE_TYPE_CLAWBACK });
 
   return (
     <ZCard span={span} aria-label={t('clawback.title')}>
