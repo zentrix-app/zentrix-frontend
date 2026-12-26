@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server';
-import { ZCard, zText } from '@/components/zentrix/primitives';
+import { ZCard, zStatStrip, zText } from '@/components/zentrix/primitives';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import { TradeScope, type TradeView } from '../types';
@@ -18,6 +18,9 @@ interface SummaryFigures {
   finalLabel: string;
   final: number;
 }
+
+const CELL_CLASS = cn('py-5', zStatStrip.cell);
+const VALUE_CLASS = cn(zText.mid, zStatStrip.value, 'mt-1 max-[700px]:mt-0.5');
 
 export async function TradeSummary({ trade }: TradeSummaryProps) {
   const t = await getTranslations('trade.summary');
@@ -47,31 +50,42 @@ export async function TradeSummary({ trade }: TradeSummaryProps) {
 
   return (
     <ZCard aria-label={t('ariaLabel')}>
-      <div className='grid grid-cols-[repeat(auto-fit,minmax(180px,1fr))]'>
-        <div className='px-6 py-5'>
+      <div
+        className={cn(
+          zStatStrip.grid,
+          'grid-cols-[repeat(auto-fit,minmax(180px,1fr))] max-[700px]:grid-cols-2'
+        )}
+      >
+        <div className={CELL_CLASS}>
           <div className={zText.eyebrow}>{figures.sourceLabel}</div>
-          <div className={cn(zText.mid, 'mt-1')}>
+          <div className={VALUE_CLASS}>
             <AutoCount text={formatAmount(figures.source)} />{' '}
             <span className={cn(zText.unit, 'text-[13px]')}>{trade.currency}</span>
           </div>
         </div>
-        <div className='border-z-line-soft border-l px-6 py-5'>
+        <div className={CELL_CLASS}>
           <div className={zText.eyebrow}>{t('clawback')}</div>
-          <div className={cn(zText.mid, 'text-z-down mt-1')}>
+          <div className={cn(VALUE_CLASS, 'text-z-down')}>
             <AutoCount text={formatSigned(-figures.clawback)} />
           </div>
         </div>
         {figures.showNet && (
-          <div className='border-z-line-soft border-l px-6 py-5'>
+          <div className={CELL_CLASS}>
             <div className={zText.eyebrow}>{t('net')}</div>
-            <div className={cn(zText.mid, 'mt-1')}>
+            <div className={VALUE_CLASS}>
               <AutoCount text={formatAmount(figures.source - figures.clawback)} />
             </div>
           </div>
         )}
-        <div className='border-z-line-soft bg-z-primary-softer border-l px-6 py-5'>
+        <div
+          className={cn(
+            CELL_CLASS,
+            '[background:linear-gradient(var(--z-primary-softer),var(--z-primary-softer)),var(--z-surface)]',
+            !figures.showNet && 'max-[700px]:col-span-2'
+          )}
+        >
           <div className={cn(zText.eyebrow, 'text-z-primary-text')}>{figures.finalLabel}</div>
-          <div className={cn(zText.mid, 'text-z-primary-text mt-1')}>
+          <div className={cn(VALUE_CLASS, 'text-z-primary-text')}>
             <AutoCount text={formatAmount(figures.final)} />
           </div>
         </div>

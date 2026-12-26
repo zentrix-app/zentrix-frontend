@@ -40,3 +40,7 @@ export const MISSING_VALUE = '—';
 // Same window as `is_new` in wallet-svc
 export const NEW_MEMBER_DAYS = 30;
 export const NETWORK_TIME_ZONE = 'Asia/Ho_Chi_Minh';
+
+// Five figures: phones show three above two
+export const NETWORK_STATS_GRID =
+  'grid-cols-[repeat(auto-fit,minmax(170px,1fr))] max-[700px]:grid-cols-6 max-[700px]:*:col-span-2 max-[700px]:[&>*:nth-child(n+4)]:col-span-3';

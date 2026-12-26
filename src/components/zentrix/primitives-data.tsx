@@ -72,7 +72,7 @@ export function ZTh({ align = 'left', className, ...props }: ZCellProps) {
   return (
     <th
       className={cn(
-        'border-z-line text-z-muted border-b px-3 py-2.5 text-[12px] font-medium whitespace-nowrap first:pl-6 last:pr-6',
+        'border-z-line text-z-muted border-b px-3 py-2.5 text-[12px] font-medium whitespace-nowrap first:pl-6 last:pr-6 max-[700px]:first:pl-4 max-[700px]:last:pr-4',
         align === 'right' ? 'text-right' : 'text-left',
         className
       )}
@@ -85,7 +85,7 @@ export function ZTd({ align = 'left', className, ...props }: ZCellProps) {
   return (
     <td
       className={cn(
-        'border-z-line-soft border-b px-3 py-3.5 align-middle whitespace-nowrap first:pl-6 last:pr-6',
+        'border-z-line-soft border-b px-3 py-3.5 align-middle whitespace-nowrap first:pl-6 last:pr-6 max-[700px]:first:pl-4 max-[700px]:last:pr-4',
         align === 'right' && 'num text-right',
         className
       )}

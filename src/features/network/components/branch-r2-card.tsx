@@ -55,7 +55,7 @@ export function BranchR2Card({
 
   return (
     <ZCard aria-label={t('label')}>
-      <ZCardBody className='p-6'>
+      <ZCardBody className='p-6 max-[700px]:p-4'>
         <Tabs value={activeTab} onValueChange={handleTabChange} className='gap-[18px]'>
           <TabsList
             aria-label={t('tabsAria')}

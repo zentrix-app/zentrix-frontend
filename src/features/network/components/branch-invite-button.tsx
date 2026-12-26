@@ -27,9 +27,16 @@ export function BranchInviteButton({ code }: BranchInviteButtonProps) {
   }
 
   return (
-    <ZButton variant='primary' onClick={handleInvite} disabled={!code}>
+    <ZButton
+      variant='primary'
+      onClick={handleInvite}
+      disabled={!code}
+      aria-label={t('invite')}
+      className='max-[700px]:px-3'
+    >
       <Icons.zUserPlus size={16} />
-      {t('invite')}
+      <span className='max-[700px]:hidden'>{t('invite')}</span>
+      <span className='min-[701px]:hidden'>{t('inviteShort')}</span>
     </ZButton>
   );
 }

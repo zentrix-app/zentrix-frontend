@@ -39,7 +39,7 @@ export function AgentDetailCard({ agent, presets, onSaveR1 }: AgentDetailCardPro
 
   return (
     <ZCard span={4} className='self-start' aria-label={t('ariaLabel', { name: agent.name })}>
-      <ZCardBody className='gap-[18px] p-6'>
+      <ZCardBody className='gap-[18px] p-6 max-[700px]:p-4'>
         <div className='flex items-center gap-3.5'>
           <ZAvatar initials={agent.initials} tone={agent.tone} className='size-12 text-[15px]' />
           <div className='min-w-0'>

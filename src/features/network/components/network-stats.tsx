@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
-import { ZCard, zText } from '@/components/zentrix/primitives';
+import { ZCard, zStatStrip, zText } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
+import { NETWORK_STATS_GRID } from '../constants';
 import { formatMetric } from '../format';
 import type { NetworkStats as NetworkStatsData } from '../types';
 import { AutoCount } from '@/components/zentrix/motion';
@@ -21,14 +22,13 @@ export async function NetworkStats({ stats }: NetworkStatsProps) {
 
   return (
     <ZCard aria-label={t('ariaLabel')}>
-      <div className='grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))]'>
-        {items.map((item, i) => (
-          <div
-            key={item.key}
-            className={cn('px-6 py-[18px]', i > 0 && 'border-z-line-soft border-l')}
-          >
+      <div className={cn(zStatStrip.grid, NETWORK_STATS_GRID)}>
+        {items.map((item) => (
+          <div key={item.key} className={cn('py-[18px]', zStatStrip.cell)}>
             <div className={zText.eyebrow}>{t(item.key)}</div>
-            <div className={cn(zText.mid, 'mt-0.5', 'warn' in item && 'text-z-warn')}>
+            <div
+              className={cn(zText.mid, zStatStrip.value, 'mt-0.5', 'warn' in item && 'text-z-warn')}
+            >
               <AutoCount text={item.value} />
             </div>
           </div>

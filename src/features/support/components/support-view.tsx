@@ -32,7 +32,11 @@ export function SupportView({ prefill }: SupportViewProps) {
       return (
         <>
           <TicketList tickets={data.data} />
-          <ZPagination pagination={data.pagination} onPageChange={setPage} className='px-6' />
+          <ZPagination
+            pagination={data.pagination}
+            onPageChange={setPage}
+            className='px-6 max-[700px]:px-4'
+          />
         </>
       );
     }

@@ -39,7 +39,7 @@ export function BranchSelectedCard({ trader, onClose }: BranchSelectedCardProps)
 
   return (
     <ZCard aria-label={t('ariaLabel', { name: trader.name })}>
-      <ZCardBody className='gap-4 p-6'>
+      <ZCardBody className='gap-4 p-6 max-[700px]:p-4'>
         <div className='flex items-center justify-between gap-3'>
           <span className={cn(zText.label, 'm-0')}>{t('title')}</span>
           <button

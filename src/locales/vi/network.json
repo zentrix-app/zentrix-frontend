@@ -125,6 +125,7 @@
       "actions": {
         "export": "Xuất danh sách",
         "invite": "Mời trader",
+        "inviteShort": "Mời",
         "invited": "Đã sao chép link mời trader (mã {code})",
         "copyFailed": "Không sao chép được, hãy thử lại"
       },

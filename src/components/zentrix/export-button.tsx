@@ -7,13 +7,15 @@ import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { csvFileName, downloadCsv, toCsv, type CsvColumn } from '@/lib/csv';
 import { loadErrorReason } from '@/lib/services/load-error';
-import { ZButton, type ZButtonProps } from './primitives-buttons';
+import { cn } from '@/lib/utils';
+import { ZButton, zPhoneIconOnly, type ZButtonProps } from './primitives-buttons';
 
 interface ExportButtonProps<T> extends Pick<ZButtonProps, 'size' | 'className' | 'disabled'> {
   label: string;
   // File name without the date and the extension
   fileName: string;
   columns: ReadonlyArray<CsvColumn<T>>;
+  phoneIconOnly?: boolean;
   // Every row that matches the current filters, not only the visible page
   loadRows: () => Promise<readonly T[]> | readonly T[];
 }
@@ -24,6 +26,8 @@ export function ExportButton<T>({
   columns,
   loadRows,
   disabled,
+  phoneIconOnly = false,
+  className,
   ...buttonProps
 }: ExportButtonProps<T>) {
   const t = useTranslations('common');
@@ -49,6 +53,7 @@ export function ExportButton<T>({
   return (
     <ZButton
       {...buttonProps}
+      className={cn(phoneIconOnly && zPhoneIconOnly.button, className)}
       disabled={disabled || exporting}
       aria-busy={exporting}
       onClick={() => void handleExport()}
@@ -58,7 +63,9 @@ export function ExportButton<T>({
       ) : (
         <Icons.zDownload size={16} />
       )}
-      {exporting ? t('export.working') : label}
+      <span className={cn(phoneIconOnly && zPhoneIconOnly.label)}>
+        {exporting ? t('export.working') : label}
+      </span>
     </ZButton>
   );
 }

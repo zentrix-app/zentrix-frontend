@@ -15,7 +15,7 @@ export function WalletLoadError({ span, onRetry }: WalletLoadErrorProps) {
 
   return (
     <ZCard span={span} role='alert'>
-      <ZCardBody className='flex-row flex-wrap items-center gap-3 p-6'>
+      <ZCardBody className='flex-row flex-wrap items-center gap-3 p-6 max-[700px]:p-4'>
         <ZIconTile tone='down' size='sm'>
           <Icons.alertCircle size={16} />
         </ZIconTile>

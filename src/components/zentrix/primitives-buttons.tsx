@@ -43,6 +43,12 @@ export function ZButton({ variant, size, asChild, className, type, ...props }: Z
   );
 }
 
+// Shows only the icon on phones; the label stays as the accessible name
+export const zPhoneIconOnly = {
+  button: 'max-[700px]:w-11 max-[700px]:px-0',
+  label: 'max-[700px]:sr-only'
+} as const;
+
 /* ---------- Icon button (topbar) ---------- */
 
 export function ZIconButton({
