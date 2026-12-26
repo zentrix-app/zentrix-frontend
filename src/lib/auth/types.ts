@@ -33,18 +33,6 @@ export interface AuthUser {
   createdAt?: string;
 }
 
-export interface RegisterRequestPayload {
-  name: string;
-  email: string;
-  password: string;
-  referralCode?: string;
-}
-
-export interface LoginRequestPayload {
-  email: string;
-  password: string;
-}
-
 // `data` of auth-svc POST /auth/login and /auth/token/refresh.
 export interface AuthTokenBackendResponse {
   status: boolean;

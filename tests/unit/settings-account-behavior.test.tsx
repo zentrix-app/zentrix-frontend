@@ -32,8 +32,6 @@ const AUTH_VALUE = {
   isLoading: false,
   isAuthenticated: false,
   access: SessionAccess.ACTIVE,
-  login: async () => true,
-  register: async () => true,
   logout: noop,
   refreshUser: noop
 };

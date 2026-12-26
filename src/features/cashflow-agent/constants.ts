@@ -6,6 +6,7 @@ export const AI_BRIEFING_ENDPOINT = '/cashflow/briefing';
 export const AI_CHAT_ENDPOINT = '/cashflow/chat';
 
 export const ANALYTICS_OVERVIEW_PATH = '/api/analytics/overview';
+export const OVERVIEW_PARSE_CONTEXT = 'cashflow overview';
 export const DEFAULT_CURRENCY = 'USD';
 export const DEFAULT_LOCALE = 'vi';
 export const INTEL_TRADES_SAMPLE_LIMIT = 100;

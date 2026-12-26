@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
 import { NextRequest } from 'next/server';
 import { POST } from '@/app/api/auth/[...path]/route';
-import { startSSOLogin, verifySSOCallback } from '@/features/auth/services/sso.service';
+import { startSSOLogin, verifySSOCallback } from '@/features/auth/sso-flow';
 
 const ORIGIN = 'http://localhost:3000';
 const ISSUER = 'https://id.broker.example/realms/a';
@@ -42,7 +42,7 @@ describe('SSO issuer', () => {
     [ISSUER, ISSUER],
     [null, undefined]
   ])('the callback page sends iss %s to the BFF', async (iss, expected) => {
-    answerWith({ data: {} });
+    answerWith({ success: true, data: {} });
     await verifySSOCallback('c', 's', iss);
     expect(sent[0].iss).toBe(expected as string);
     expect('iss' in sent[0]).toBe(iss !== null);
@@ -64,7 +64,7 @@ describe('SSO issuer', () => {
 describe('SSO authorization URL', () => {
   const login = async (url: string, nodeEnv: string) => {
     env.NODE_ENV = nodeEnv;
-    answerWith({ data: { authorization_url: url, login_ticket: 'lt' } });
+    answerWith({ success: true, data: { authorization_url: url, login_ticket: 'lt' } });
     await startSSOLogin('sim').catch(() => null);
     return location.href;
   };
