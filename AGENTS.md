@@ -17,6 +17,7 @@
 13. **Prefer `Map` & Key-Value Lookup over If/Else** - Prioritize `Map` or structured object dictionaries (`Record<Key, Value>`) whenever possible for lookups, status configurations, and conditional rendering instead of linear searches (`Array.find()`), verbose `switch`, or nested `if/else`.
 14. **100% Tailwind CSS (No Custom CSS Classes)** - Style exclusively using Tailwind utility classes. Do not create custom CSS classes (no `.my-custom-class`). The only exception is complex custom animations that are difficult to setup via Tailwind utilities.
 15. **Prefer `enum` over plain union types** - Always prioritize TypeScript `enum` instead of plain string/type unions for fixed domain models, statuses, event types, roles, and categories (e.g., `enum TradeStatus`, `enum PayoutStatus`, `enum UserTier`).
+16. **Pull requests** - Before opening or editing a PR, read and follow `.agents/skills/create-pr/SKILL.md`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
