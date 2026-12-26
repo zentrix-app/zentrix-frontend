@@ -94,7 +94,7 @@ function resolveServerGatewayRequest(url: string, headers: Headers): string {
       if (config.apiKeyHeader && config.apiKey && !headers.has(config.apiKeyHeader)) {
         headers.set(config.apiKeyHeader, config.apiKey);
       }
-      const baseUrl = process.env[envKey] ?? process.env.BACKEND_API_URL ?? config.baseUrl;
+      const baseUrl = process.env[envKey] || process.env.BACKEND_API_URL || config.baseUrl;
       const { path, query } = splitQuery(suffix);
       const target = buildTargetUrlFromEncoded({ ...config, baseUrl }, path, query);
       // Pages carry the service key, so they get the same path check as the public gateway
