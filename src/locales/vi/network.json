@@ -83,6 +83,15 @@
       "youKeep": "Bạn giữ",
       "viewTrades": "Xem giao dịch nhánh"
     },
+    "traderDetail": {
+      "ariaLabel": "Chi tiết {name}",
+      "meta": "F2 · thuộc đại lý {agent}",
+      "account": "Tài khoản <mono>{account}</mono>",
+      "new": "Mới",
+      "totalLots": "Tổng lot",
+      "received": "Trader nhận",
+      "viewTrades": "Xem giao dịch"
+    },
     "selection": {
       "ariaLabel": "Chi tiết lựa chọn",
       "emptyTitle": "Chưa chọn đại lý",

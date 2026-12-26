@@ -11,7 +11,8 @@ import { TOUCH_TARGET } from '@/lib/touch-target';
 
 interface BranchSelectedCardProps {
   trader: BranchTrader;
-  onClose: () => void;
+  // Omitted in the dialog, which has its own title and close button
+  onClose?: () => void;
 }
 
 interface TileProps {
@@ -40,20 +41,22 @@ export function BranchSelectedCard({ trader, onClose }: BranchSelectedCardProps)
   return (
     <ZCard aria-label={t('ariaLabel', { name: trader.name })}>
       <ZCardBody className='gap-4 p-6 max-[700px]:p-4'>
-        <div className='flex items-center justify-between gap-3'>
-          <span className={cn(zText.label, 'm-0')}>{t('title')}</span>
-          <button
-            type='button'
-            aria-label={t('close')}
-            onClick={onClose}
-            className={cn(
-              TOUCH_TARGET,
-              'text-z-muted hover:bg-z-hover hover:text-z-fg focus-visible:outline-z-primary -my-1 -mr-1.5 inline-flex size-7 cursor-pointer items-center justify-center rounded-lg focus-visible:outline-2'
-            )}
-          >
-            <Icons.close size={14} />
-          </button>
-        </div>
+        {onClose && (
+          <div className='flex items-center justify-between gap-3'>
+            <span className={cn(zText.label, 'm-0')}>{t('title')}</span>
+            <button
+              type='button'
+              aria-label={t('close')}
+              onClick={onClose}
+              className={cn(
+                TOUCH_TARGET,
+                'text-z-muted hover:bg-z-hover hover:text-z-fg focus-visible:outline-z-primary -my-1 -mr-1.5 inline-flex size-7 cursor-pointer items-center justify-center rounded-lg focus-visible:outline-2'
+              )}
+            >
+              <Icons.close size={14} />
+            </button>
+          </div>
+        )}
         <div className='flex items-center gap-3'>
           <ZAvatar initials={trader.initials} tone={trader.tone} className='size-10 text-[13px]' />
           <div className='min-w-0 flex-1'>
