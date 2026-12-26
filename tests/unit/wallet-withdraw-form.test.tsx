@@ -2,6 +2,7 @@ import React from 'react';
 import { describe, expect, it, mock } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { walletKeys } from '@/lib/query-keys';
 import { echoTranslator, findByType } from '../helpers/element-tree';
 
 mock.module('next-intl', () => ({ useTranslations: echoTranslator }));
@@ -15,6 +16,9 @@ mock.module('next/link', () => ({
 const { WithdrawForm } = await import('@/features/wallet-center/components/withdraw-form');
 const { WithdrawAmountField } =
   await import('@/features/wallet-center/components/withdraw-amount-field');
+const { PhoneWithdrawAction } =
+  await import('@/features/wallet-center/components/phone-withdraw-action');
+const { PayoutSettings } = await import('@/features/wallet-center/components/payout-settings');
 const { BalanceCard, AutoWithdrawSection, WithdrawLock } = await import('@/features/wallet-center');
 
 const CONFIG: React.ComponentProps<typeof WithdrawForm>['config'] = {
@@ -162,6 +166,50 @@ describe('BalanceCard hub layout', () => {
     expect(html).toContain('walletCenter.payoutWallets.title');
     expect(html).toContain('walletCenter.balance.heldHint');
     expect(html).toContain('walletCenter.autoWithdraw.title');
+  });
+});
+
+describe('phone wallet layout', () => {
+  function renderAction(lock: React.ComponentProps<typeof PhoneWithdrawAction>['lock']) {
+    return renderToStaticMarkup(
+      <PhoneWithdrawAction
+        available={50}
+        lock={lock}
+        loading={false}
+        onWithdraw={() => undefined}
+        onOpenWalletDialog={() => undefined}
+      />
+    );
+  }
+
+  it('offers the missing wallet step, and explains locks the member cannot resolve here', () => {
+    const noWallet = renderAction(WithdrawLock.NO_WALLET);
+    expect(noWallet).toContain('walletCenter.phone.addWallet');
+    expect(noWallet).not.toContain('disabled=""');
+    const frozen = renderAction(WithdrawLock.FROZEN);
+    expect(frozen).toContain('disabled=""');
+    expect(frozen).toContain('walletCenter.form.lock.frozen');
+  });
+
+  it('shows auto-withdraw problems on the collapsed row', () => {
+    const render = (config: Record<string, unknown>) => {
+      const client = new QueryClient();
+      client.setQueryData(walletKeys.autoWithdraw('t', 'u'), { threshold: 100, ...config });
+      return renderToStaticMarkup(
+        <QueryClientProvider client={client}>
+          <PayoutSettings
+            payoutWallet={WALLET}
+            tenantId='t'
+            tenantUserId='u'
+            onAddWallet={() => undefined}
+          />
+        </QueryClientProvider>
+      );
+    };
+    const problem = 'walletCenter.phone.settings.autoProblem';
+    expect(render({ enabled: true, available: true })).not.toContain(problem);
+    expect(render({ enabled: true, available: false })).toContain(problem);
+    expect(render({ enabled: false, available: true, lastError: 'x' })).toContain(problem);
   });
 });
 

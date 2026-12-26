@@ -45,7 +45,7 @@ export function LedgerRow({ entry, incomeLabel, nested = false }: LedgerRowProps
       <ZTd className='num text-z-muted align-top text-[12px] leading-5 max-[700px]:hidden'>
         {entry.at}
       </ZTd>
-      <ZTd className='align-top max-[700px]:pl-6'>
+      <ZTd className='align-top max-[700px]:pl-4'>
         <div className='text-[13px] font-medium'>{typeLabel}</div>
         <div className='num text-z-muted text-[12px] min-[701px]:hidden'>{entry.at}</div>
         {entry.reference && (

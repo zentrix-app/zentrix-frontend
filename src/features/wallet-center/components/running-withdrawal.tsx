@@ -106,7 +106,7 @@ export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
   }
 
   return (
-    <div className='bg-z-surface border-z-line rounded-2xl border px-5 py-[18px]'>
+    <div className='bg-z-surface border-z-line rounded-2xl border px-5 py-[18px] max-[700px]:border-0 max-[700px]:p-1'>
       <div className='mb-4 flex flex-wrap items-center justify-between gap-3'>
         <span className='flex items-center gap-2.5'>
           <span className={cn(zText.mono, 'font-bold')}>{withdrawal.code}</span>
@@ -121,16 +121,16 @@ export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
           </span>
         </span>
       </div>
-      <ol className='flex flex-wrap gap-y-3'>
+      <ol className='flex flex-wrap gap-y-3 max-[700px]:flex-col'>
         {withdrawal.steps.map((step, index) => {
           const isLast = index === withdrawal.steps.length - 1;
           return (
             <li
               key={step.key}
-              className='flex min-w-[150px] flex-1'
+              className='flex min-w-[150px] flex-1 max-[700px]:flex-none'
               aria-current={step.state === WithdrawalStepState.ACTIVE ? 'step' : undefined}
             >
-              <div className='flex min-w-0 flex-col gap-2'>
+              <div className='flex min-w-0 flex-col gap-2 max-[700px]:flex-row max-[700px]:gap-3'>
                 <StepMarker state={step.state} />
                 <div>
                   <div className='text-[13px] font-semibold'>{t(`steps.${step.key}`)}</div>
@@ -141,7 +141,7 @@ export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
                 <span
                   aria-hidden='true'
                   className={cn(
-                    'mx-2 mt-[13px] h-0.5 flex-1',
+                    'mx-2 mt-[13px] h-0.5 flex-1 max-[700px]:hidden',
                     step.state === WithdrawalStepState.DONE ? 'bg-z-up' : 'bg-z-line'
                   )}
                 />

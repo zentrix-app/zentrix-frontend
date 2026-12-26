@@ -1,5 +1,17 @@
 {
   "walletCenter": {
+    "phone": {
+      "withdraw": "Withdraw",
+      "addWallet": "Add a wallet to withdraw",
+      "verifyWallet": "Verify wallet to withdraw",
+      "activityLabel": "Choose activity",
+      "settings": {
+        "title": "Payout wallets and auto-withdraw",
+        "autoOn": "Auto-withdraw: on",
+        "autoOff": "Auto-withdraw: off",
+        "autoProblem": "Auto-withdraw has a problem, tap to see it"
+      }
+    },
     "metadata": {
       "title": "Wallet & withdrawals",
       "description": "USDT balance, withdrawals to your BEP-20 wallet and withdrawal history."

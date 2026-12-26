@@ -16,7 +16,9 @@ import { toLimitsState } from '../mappers';
 import { useWalletCenter } from '../use-wallet-center';
 import { BalanceCard } from './balance-card';
 import { NegativeBalanceAlert } from './negative-balance-alert';
+import { PhoneWithdrawAction } from './phone-withdraw-action';
 import { RunningWithdrawal } from './running-withdrawal';
+import { WalletActivity } from './wallet-activity';
 import { WalletLoadError } from './wallet-load-error';
 import { WithdrawForm } from './withdraw-form';
 import { WithdrawalHistory } from './withdrawal-history';
@@ -35,6 +37,7 @@ export function WalletView({ persona }: WalletViewProps) {
   const wallet = useWalletCenter(persona);
   const { user, balances, payoutWallet, balanceQuery, limitsQuery, historyQuery } = wallet;
   const [walletDialogOpen, setWalletDialogOpen] = React.useState(false);
+  const [phoneWithdrawOpen, setPhoneWithdrawOpen] = React.useState(false);
   const maskedEmail = user?.email ? maskEmail(user.email) : UNKNOWN_VALUE;
 
   return (
@@ -50,6 +53,16 @@ export function WalletView({ persona }: WalletViewProps) {
             tenantId={user?.tenantId}
             tenantUserId={user?.tenantUserId}
             onAddWallet={() => setWalletDialogOpen(true)}
+            action={
+              <PhoneWithdrawAction
+                available={balances.available}
+                lock={wallet.lock}
+                loading={balanceQuery.isPending || wallet.walletsQuery.isPending}
+                usableAt={payoutWallet?.usableAt}
+                onWithdraw={() => setPhoneWithdrawOpen(true)}
+                onOpenWalletDialog={() => setWalletDialogOpen(true)}
+              />
+            }
             span={7}
           />
         )}
@@ -64,6 +77,8 @@ export function WalletView({ persona }: WalletViewProps) {
           tenantUserId={user?.tenantUserId}
           lock={wallet.lock}
           onOpenWalletDialog={() => setWalletDialogOpen(true)}
+          phoneOpen={phoneWithdrawOpen}
+          onPhoneOpenChange={setPhoneWithdrawOpen}
           span={5}
         />
         {balances.available < 0 && (
@@ -73,24 +88,28 @@ export function WalletView({ persona }: WalletViewProps) {
         )}
         {wallet.running.length > 0 && (
           <ZCard span={12}>
-            <ZCardBody className='gap-4 p-5'>
+            <ZCardBody className='gap-4 p-5 max-[700px]:gap-3 max-[700px]:p-3'>
               {wallet.running.map((withdrawal, index) => (
                 <RunningWithdrawal key={`${withdrawal.code}-${index}`} withdrawal={withdrawal} />
               ))}
             </ZCardBody>
           </ZCard>
         )}
-        {historyQuery.isError ? (
-          <WalletLoadError span={12} onRetry={() => historyQuery.refetch()} />
-        ) : (
-          <WithdrawalHistory
-            rows={wallet.history}
-            pagination={historyQuery.data?.pagination}
-            onPageChange={wallet.setHistoryPage}
-            span={12}
-          />
-        )}
-        <LedgerSection incomeKind={incomeKindOfPersona(persona)} />
+        <WalletActivity
+          history={
+            historyQuery.isError ? (
+              <WalletLoadError span={12} onRetry={() => historyQuery.refetch()} />
+            ) : (
+              <WithdrawalHistory
+                rows={wallet.history}
+                pagination={historyQuery.data?.pagination}
+                onPageChange={wallet.setHistoryPage}
+                span={12}
+              />
+            )
+          }
+          ledger={<LedgerSection incomeKind={incomeKindOfPersona(persona)} />}
+        />
       </ZGrid>
       <ChangeWalletDialog
         open={walletDialogOpen}
