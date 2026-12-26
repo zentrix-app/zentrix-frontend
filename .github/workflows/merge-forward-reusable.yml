@@ -25,7 +25,7 @@ on:
         description: 'Package manager to use (bun, npm, yarn, none)'
       package-manager-version:
         type: string
-        default: 'latest'
+        default: '1.4.4'
         description: 'Package manager version (if applicable)'
       install-command:
         type: string

@@ -211,7 +211,7 @@ State-changing `/api` requests are accepted only from the app's own origin. In p
 
 ## CI/CD & Related Documentation
 
-- **Workflows:** `.github/workflows/ci.yml`, `deploy-cloudflare.yml`, `merge-forward-feat.yml`, `merge-forward-reusable.yml`
+- **Workflows:** `.github/workflows/ci.yml`, `docker.yml`, `deploy-cloudflare.yml`, `merge-forward-feat.yml`, `merge-forward-reusable.yml`
 - [API Gateway & Client Service Architecture](docs/api-architecture.md)
 - [Product Spec](docs/spec.md)
 - [Design System](DESIGN.md)
