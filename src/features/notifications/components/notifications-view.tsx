@@ -26,6 +26,7 @@ import {
   NotificationListEmpty,
   NotificationListSkeleton
 } from './notification-list';
+import { NotificationStatus } from '../types';
 
 export interface NotificationsViewProps {
   exchange: string;
@@ -43,7 +44,7 @@ export function NotificationsView({ exchange, tier }: NotificationsViewProps) {
   const markAll = useMarkAllAsReadMutation();
   const [filter, setFilter] = React.useState<NotificationFilter>(NotificationFilter.ALL);
 
-  const unread = notifications.filter((n) => n.status === 'unread').length;
+  const unread = notifications.filter((n) => n.status === NotificationStatus.UNREAD).length;
   const groups = React.useMemo(
     () => groupByDay(sortNewestFirst(notifications.filter((n) => matchesFilter(n, filter)))),
     [notifications, filter]
@@ -77,7 +78,7 @@ export function NotificationsView({ exchange, tier }: NotificationsViewProps) {
     >
       <ZGrid>
         <ZCard span={8} aria-label={t('listAria')}>
-          <div className='flex flex-wrap items-center justify-between gap-3 px-6 pt-5'>
+          <div className='flex flex-wrap items-center justify-between gap-3 px-6 pt-5 max-[700px]:px-4 max-[700px]:pt-4'>
             <ZSegmented
               ariaLabel={t('filterAria')}
               value={filter}
@@ -115,7 +116,7 @@ export function NotificationsView({ exchange, tier }: NotificationsViewProps) {
             </MotionSwap>
           </ZCardBody>
         </ZCard>
-        <div className='col-span-12 flex flex-col gap-5 min-[1181px]:col-span-4'>
+        <div className='col-span-12 flex flex-col gap-5 max-[700px]:gap-3 min-[1181px]:col-span-4'>
           <NotificationChannelsCard />
           <ZNote className='text-[12px]'>
             <span className='text-z-muted mt-0.5'>

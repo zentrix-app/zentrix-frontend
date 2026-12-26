@@ -1,11 +1,13 @@
 import { ROUTES } from '@/config/routes';
-import type { NotificationAction } from '@/components/ui/notification-card';
 import { KAFKA_COPY, KAFKA_FALLBACK_ID_PREFIX, WITHDRAWAL_STATUS_CONFIRMED } from './constants';
 import {
   KafkaNotificationTopic,
+  NotificationActionStyle,
+  NotificationActionType,
   NotificationKind,
   type KafkaNotificationPayload,
-  type Notification
+  type Notification,
+  type NotificationAction
 } from './types';
 
 interface TopicConfig {
@@ -18,8 +20,8 @@ interface TopicConfig {
 const redirectAction = (
   id: string,
   label: string,
-  style: NotificationAction['style']
-): NotificationAction => ({ id, label, type: 'redirect', style });
+  style: NotificationActionStyle
+): NotificationAction => ({ id, label, type: NotificationActionType.REDIRECT, style });
 
 const TOPIC_CONFIGS: ReadonlyMap<string, TopicConfig> = new Map<string, TopicConfig>([
   [
@@ -27,7 +29,11 @@ const TOPIC_CONFIGS: ReadonlyMap<string, TopicConfig> = new Map<string, TopicCon
     {
       kind: NotificationKind.COMMISSION,
       href: ROUTES.DASHBOARD.TRADES,
-      action: redirectAction('view-exchange', KAFKA_COPY.REBATE_ACTION, 'primary'),
+      action: redirectAction(
+        'view-exchange',
+        KAFKA_COPY.REBATE_ACTION,
+        NotificationActionStyle.PRIMARY
+      ),
       defaultTitle: () => KAFKA_COPY.REBATE_TITLE
     }
   ],
@@ -36,7 +42,11 @@ const TOPIC_CONFIGS: ReadonlyMap<string, TopicConfig> = new Map<string, TopicCon
     {
       kind: NotificationKind.WITHDRAWAL,
       href: ROUTES.DASHBOARD.WALLET,
-      action: redirectAction('view-settings', KAFKA_COPY.WITHDRAWAL_HISTORY_ACTION, 'default'),
+      action: redirectAction(
+        'view-settings',
+        KAFKA_COPY.WITHDRAWAL_HISTORY_ACTION,
+        NotificationActionStyle.DEFAULT
+      ),
       defaultTitle: () => KAFKA_COPY.WITHDRAWAL_REQUESTED_TITLE
     }
   ],
@@ -45,7 +55,11 @@ const TOPIC_CONFIGS: ReadonlyMap<string, TopicConfig> = new Map<string, TopicCon
     {
       kind: NotificationKind.WITHDRAWAL,
       href: ROUTES.DASHBOARD.WALLET,
-      action: redirectAction('view-settings', KAFKA_COPY.WITHDRAWAL_TX_ACTION, 'primary'),
+      action: redirectAction(
+        'view-settings',
+        KAFKA_COPY.WITHDRAWAL_TX_ACTION,
+        NotificationActionStyle.PRIMARY
+      ),
       defaultTitle: (event) =>
         event.metadata?.status === WITHDRAWAL_STATUS_CONFIRMED
           ? KAFKA_COPY.WITHDRAWAL_CONFIRMED_TITLE

@@ -28,6 +28,17 @@ export enum InsightCategory {
   CHURN_RISK = 'churnRisk'
 }
 
+export enum ProductInsightKind {
+  TREND = 'trend',
+  QUALITY = 'quality',
+  DEPENDENCY = 'dependency'
+}
+
+export enum TrendDirection {
+  UP = 'up',
+  DOWN = 'down'
+}
+
 export enum DealEfficiencyFlag {
   TOP_PERFORMER = 'topPerformer',
   HIGH_RATE_LOW_VOL = 'highRateLowVol',

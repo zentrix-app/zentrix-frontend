@@ -3,7 +3,7 @@ import { ZCard, ZCardBody, ZCardHeader, ZKv, ZPill, zText } from '@/components/z
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import type { OwnTradeDetail } from '../types';
-import { formatTradeDateTime } from '../format';
+import { formatDateTime } from '@/lib/format-date';
 
 interface OwnRebateCardProps {
   trade: OwnTradeDetail;
@@ -37,7 +37,7 @@ export async function OwnRebateCard({ trade }: OwnRebateCardProps) {
             <ZKv
               className='text-[12px]'
               label={t('closedAt')}
-              value={formatTradeDateTime(trade.closedAt)}
+              value={formatDateTime(trade.closedAt)}
             />
           </div>
           <div className='border-z-line rounded-[14px] border px-3.5 py-1'>

@@ -1,0 +1,47 @@
+{
+  "feedback": {
+    "open": "Góp ý",
+    "title": "Gửi góp ý",
+    "description": "Mô tả lỗi bạn gặp hoặc điều bạn muốn cải thiện.",
+    "kindLabel": "Loại góp ý",
+    "kinds": {
+      "bug": "Báo lỗi",
+      "idea": "Đề xuất"
+    },
+    "messageLabel": "Nội dung",
+    "messagePlaceholders": {
+      "bug": "Bạn đã làm gì? Kết quả ra sao? Bạn mong đợi điều gì?",
+      "idea": "Bạn đang muốn làm việc gì mà chưa thuận tiện?"
+    },
+    "privacyHint": "Trang, vị trí đã chọn, trình duyệt và ID tài khoản được gửi kèm. Không nhập mật khẩu hay mã OTP.",
+    "location": {
+      "page": "Trang: {title}",
+      "nothingPicked": "Chưa chọn vị trí (tùy chọn)",
+      "pick": "Chọn vị trí",
+      "pickAgain": "Chọn lại",
+      "clear": "Bỏ chọn",
+      "types": {
+        "tab": "Tab",
+        "field": "Ô nhập",
+        "button": "Nút",
+        "link": "Liên kết",
+        "cell": "Ô trong bảng",
+        "heading": "Tiêu đề",
+        "section": "Khu vực",
+        "other": "Phần tử"
+      }
+    },
+    "picker": {
+      "hint": "Bấm vào phần bạn muốn góp ý",
+      "cancel": "Quay lại"
+    },
+    "cancel": "Hủy",
+    "submit": "Gửi",
+    "success": "Đã gửi góp ý #{number}",
+    "errors": {
+      "required": "Vui lòng nhập nội dung.",
+      "rateLimited": "Bạn gửi quá nhanh. Vui lòng thử lại sau một phút.",
+      "generic": "Chưa gửi được góp ý. Vui lòng thử lại."
+    }
+  }
+}

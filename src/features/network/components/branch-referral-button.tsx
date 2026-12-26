@@ -34,7 +34,7 @@ export function BranchReferralButton({ code }: BranchReferralButtonProps) {
       disabled={!hasCode}
       aria-label={hasCode && code ? t('copyAria', { code }) : t('title')}
     >
-      <span className='text-z-muted text-[12px] font-medium'>{t('title')}</span>
+      <span className='text-z-muted text-[12px] font-medium max-[700px]:hidden'>{t('title')}</span>
       <span
         className={cn(
           'font-mono text-[15px] font-bold tracking-[0.04em]',

@@ -17,7 +17,7 @@ export enum BranchR2Tab {
 const VALID_TABS = new Set<string>(Object.values(BranchR2Tab));
 
 const TAB_TRIGGER_CLASS =
-  'text-z-muted hover:text-z-fg data-[state=active]:bg-z-surface2 data-[state=active]:text-z-fg h-8 cursor-pointer rounded-[9px] border-0 bg-transparent px-3 text-[13px] font-medium whitespace-nowrap transition-colors data-[state=active]:font-semibold data-[state=active]:shadow-none';
+  'text-z-muted hover:text-z-fg data-[state=active]:bg-z-surface2 data-[state=active]:text-z-fg h-8 pointer-coarse:h-9 cursor-pointer rounded-[9px] border-0 bg-transparent px-3 text-[13px] font-medium whitespace-nowrap transition-colors data-[state=active]:font-semibold data-[state=active]:shadow-none';
 
 const TAB_PANEL_CLASS =
   'col-start-1 row-start-1 data-[state=inactive]:invisible data-[state=inactive]:pointer-events-none data-[state=inactive]:select-none';
@@ -55,7 +55,7 @@ export function BranchR2Card({
 
   return (
     <ZCard aria-label={t('label')}>
-      <ZCardBody className='p-6'>
+      <ZCardBody className='p-6 max-[700px]:p-4'>
         <Tabs value={activeTab} onValueChange={handleTabChange} className='gap-[18px]'>
           <TabsList
             aria-label={t('tabsAria')}

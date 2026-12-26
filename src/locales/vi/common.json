@@ -34,18 +34,11 @@
     "backToHome": "Về trang chủ",
     "skipToContent": "Bỏ qua, đến nội dung chính",
     "new": "MỚI",
-    "markAsRead": "Đánh dấu đã đọc",
     "noAccess": "Bạn không có quyền truy cập trang này.",
     "notFound": {
       "title": "Không tìm thấy trang",
       "description": "Rất tiếc, trang bạn đang tìm không tồn tại hoặc đã được di chuyển.",
       "goBack": "Quay lại"
-    },
-    "timeAgo": {
-      "justNow": "Vừa xong",
-      "minutes": "{count} phút trước",
-      "hours": "{count} giờ trước",
-      "days": "{count} ngày trước"
     },
     "notAvailableYet": "Chưa hỗ trợ",
     "session": {
@@ -66,6 +59,13 @@
       "rateLimited": "Bạn thao tác quá nhanh. Vui lòng đợi một lát rồi thử lại.",
       "unavailable": "Dịch vụ đang gián đoạn. Vui lòng thử lại sau.",
       "generic": "Không tải được dữ liệu. Vui lòng thử lại."
+    },
+    "goBack": "Quay lại",
+    "export": {
+      "working": "Đang xuất…",
+      "done": "Đã xuất {count} dòng",
+      "empty": "Không có dữ liệu để xuất",
+      "failed": "Chưa xuất được tệp"
     }
   },
   "nav": {

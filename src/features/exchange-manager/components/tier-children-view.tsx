@@ -23,7 +23,7 @@ export function TierChildrenView({
         <div className='grid grid-cols-1 md:grid-cols-3 gap-6 items-start'>
           <div className='md:col-span-1'>
             {/* Referral Code Card */}
-            <ReferralCodeCard tier='F2' referralCode={referralCode} />
+            <ReferralCodeCard tier={Tier.F2} referralCode={referralCode} />
           </div>
           <div className='md:col-span-2'>
             <LeftMetrics

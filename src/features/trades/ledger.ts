@@ -1,12 +1,19 @@
 import type { DownlineTreeDto, TreeNodeDto } from '@/features/network/schema';
-import { NO_ACCOUNT_PLACEHOLDER, TRADE_QUERY_KEYS, TRADE_TYPE_CLAWBACK } from './constants';
+import {
+  NO_ACCOUNT_PLACEHOLDER,
+  TRADE_QUERY_KEYS,
+  TRADE_TYPE_CLAWBACK,
+  UNSETTLED_LABEL_KEY
+} from './constants';
 import {
   TradeMemberTierEnum,
   TradeTypeFilterEnum,
   type TradeListItem,
+  type TradeListQueryFilters,
   type TradeMemberOption,
   type TradesLedgerFilters
 } from './types';
+import { NetworkRole } from '@/features/network/types';
 
 export interface MemberDirectory {
   members: TradeMemberOption[];
@@ -26,7 +33,7 @@ export interface FilteredTradesSummary {
   clawbackCount: number;
 }
 
-const DEFAULT_FILTERS: TradesLedgerFilters = {
+export const DEFAULT_FILTERS: TradesLedgerFilters = {
   traderId: '',
   agentId: '',
   account: '',
@@ -52,6 +59,31 @@ const VALID_TYPE_FILTERS: ReadonlyMap<string, TradeTypeFilterEnum> = new Map([
   [TradeTypeFilterEnum.CLAWBACK, TradeTypeFilterEnum.CLAWBACK]
 ]);
 
+const UUID_PATTERN = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+export function parseTypeFilter(raw: string): TradeTypeFilterEnum | null {
+  return VALID_TYPE_FILTERS.get(raw.trim().toUpperCase()) ?? null;
+}
+
+export function hasActiveTradesFilters(filters: TradesLedgerFilters): boolean {
+  return (
+    filters.type !== TradeTypeFilterEnum.ALL ||
+    [filters.traderId, filters.agentId, filters.account, filters.query.trim()].some(Boolean)
+  );
+}
+
+/** Ledger filters as wallet-svc takes them; it refuses the whole request for a malformed id. */
+export function toTradeListQuery(filters: TradesLedgerFilters): TradeListQueryFilters {
+  const memberId = (id: string) => (UUID_PATTERN.test(id) ? id : undefined);
+  return {
+    type: filters.type,
+    traderId: memberId(filters.traderId),
+    agentId: memberId(filters.agentId),
+    account: filters.account || undefined,
+    search: filters.query.trim() || undefined
+  };
+}
+
 function readParam(value: string | string[] | undefined): string {
   if (Array.isArray(value)) return value[0]?.trim() ?? '';
   return value?.trim() ?? '';
@@ -74,7 +106,7 @@ export function buildMemberDirectory(tree: DownlineTreeDto | null): MemberDirect
   const downlines = tree.downlines ?? [];
   const agentNames = new Map<string, string>();
   for (const node of downlines) {
-    if (node.role === 'F1') {
+    if (node.role === NetworkRole.F1) {
       agentNames.set(node.id, toMemberName(node, TradeMemberTierEnum.F1));
     }
   }
@@ -155,12 +187,11 @@ export function parseTradesLedgerFilters(
   raw?: Record<string, string | string[] | undefined>
 ): TradesLedgerFilters {
   if (!raw) return { ...DEFAULT_FILTERS };
-  const rawType = readParam(raw[TRADE_QUERY_KEYS.TYPE]).toUpperCase();
   return {
     traderId: readParam(raw[TRADE_QUERY_KEYS.TRADER_ID]),
     agentId: readParam(raw[TRADE_QUERY_KEYS.AGENT_ID]),
     account: readParam(raw[TRADE_QUERY_KEYS.ACCOUNT]),
-    type: VALID_TYPE_FILTERS.get(rawType) ?? TradeTypeFilterEnum.ALL,
+    type: parseTypeFilter(readParam(raw[TRADE_QUERY_KEYS.TYPE])) ?? TradeTypeFilterEnum.ALL,
     query: readParam(raw[TRADE_QUERY_KEYS.QUERY])
   };
 }
@@ -219,6 +250,11 @@ export function filterTrades(
       .toLowerCase();
     return haystack.includes(needle);
   });
+}
+
+/** Before the split is posted, F1 and F2 get 0 that is not a real amount. */
+export function unsettledLabelKey({ rebateUsd, status }: TradeListItem) {
+  return rebateUsd === 0 ? UNSETTLED_LABEL_KEY.get(status.toUpperCase()) : undefined;
 }
 
 export function summarizeFilteredTrades(trades: TradeListItem[]): FilteredTradesSummary {

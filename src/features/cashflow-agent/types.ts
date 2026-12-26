@@ -8,7 +8,9 @@ import type {
   ChurnSignalType,
   DealEfficiencyFlag,
   InsightCategory,
-  InsightSeverity
+  InsightSeverity,
+  ProductInsightKind,
+  TrendDirection
 } from './enums';
 
 export interface CashflowSummaryMetrics {
@@ -20,6 +22,8 @@ export interface CashflowSummaryMetrics {
   clawbackRatePercent: number;
   totalVolumeLots: number;
   availableBalance: number;
+  // Commission waiting for the broker's payment; not withdrawable and not part of netCashflow
+  heldBalance: number;
   pendingPayout: number;
   withdrawnTotal: number;
   netCashflow: number;
@@ -115,6 +119,42 @@ export interface SymbolMixItem {
   href: string;
 }
 
+export interface ProductMetric {
+  symbol: string;
+  trades: number;
+  lots: number;
+  // The member's own commission after clawbacks
+  netUsd: number;
+  netPerLotUsd: number | null;
+  // Null when there is no comparable previous period, or too few trades
+  changePercent: number | null;
+  enoughData: boolean;
+  href: string;
+}
+
+export interface ProductInsight {
+  id: string;
+  kind: ProductInsightKind;
+  direction?: TrendDirection;
+  severity: InsightSeverity;
+  symbol: string;
+  // Already worded by the backend in the requested language
+  title: string;
+  summary: string;
+  recommendation: string;
+  // Always positive; `direction` tells a loss from a gain
+  impactUsd: number;
+  percent: number | null;
+  href: string;
+}
+
+export interface ProductAnalysis {
+  minTrades: number;
+  comparable: boolean;
+  products: ProductMetric[];
+  insights: ProductInsight[];
+}
+
 export interface CashflowPromptPreset {
   id: string;
   labelKey: string;
@@ -139,6 +179,8 @@ export interface CashflowBriefing {
   clawback: ClawbackAnalysis;
   churnSignals: ChurnSignalItem[];
   symbolMix: SymbolMixItem[];
+  // Null for traders, and when the AI backend did not answer: a 100-trade sample is too thin
+  productAnalysis: ProductAnalysis | null;
   viewerR2Rate: number | null;
   suggestedPrompts: CashflowPromptPreset[];
 }

@@ -39,3 +39,8 @@ export const WITHDRAWAL_COPY: Record<WithdrawalStatusEnum, WithdrawalCopy> = {
     detail: 'Chưa rõ kết quả, Admin đang kiểm tra thủ công'
   }
 };
+
+export const CANCELED_COPY: WithdrawalCopy = {
+  title: (a, asset) => `Bạn đã hủy lệnh rút ${a} ${asset}`,
+  detail: 'Tiền đã hoàn lại vào số dư khả dụng'
+};

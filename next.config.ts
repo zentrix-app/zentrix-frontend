@@ -13,15 +13,12 @@ const allowedDevOrigins = Array.from(new Set([...defaultDevOrigins, ...envDevOri
 
 const baseConfig: NextConfig = {
   allowedDevOrigins,
+  // Inlined at build time; GitHub Actions sets GITHUB_SHA, local builds have none
+  env: { APP_COMMIT_SHA: process.env.GITHUB_SHA ?? '' },
   output: process.env.BUILD_STANDALONE === 'true' ? 'standalone' : undefined,
-  images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'api.slingacademy.com',
-        port: ''
-      }
-    ]
+  experimental: {
+    // src/proxy.ts reads the body first and cuts it at 10 MB by default; must cover MAX_UPLOAD_BYTES
+    proxyClientMaxBodySize: '17mb'
   },
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production'
@@ -31,7 +28,7 @@ const baseConfig: NextConfig = {
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob: https://api.slingacademy.com",
+      "img-src 'self' data: blob:",
       "font-src 'self' data:",
       "connect-src 'self' ws: wss: http: https:",
       "frame-ancestors 'none'",
@@ -116,4 +113,5 @@ const nextConfig = withNextIntl(baseConfig);
 export default nextConfig;
 
 import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
-initOpenNextCloudflareForDev();
+// Starts workerd to give `next dev` the Cloudflare bindings; a build has no use for it
+if (process.env.NODE_ENV === 'development') initOpenNextCloudflareForDev();

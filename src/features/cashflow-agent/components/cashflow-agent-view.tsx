@@ -2,26 +2,24 @@
 
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
-import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
-import { ZButton, ZGrid, ZPill } from '@/components/zentrix/primitives';
-import { ZSegmented } from '@/components/zentrix/segmented';
+import { ZGrid, ZPill } from '@/components/zentrix/primitives';
 import { useAppAuth } from '@/lib/auth';
-import { PersonaTierEnum, tierOfPersona, type ViewPersona } from '@/lib/view-persona';
-import { DEFAULT_LOCALE, PERIOD_OPTIONS } from '../constants';
-import { cashflowErrorKind } from '../errors';
-import { CashflowDataSource, CashflowPeriod, ChatMessageRole } from '../enums';
-import { useCashflowBriefingQuery, useCashflowChatMutation } from '../queries';
-import type { CashflowChatMessage, DownlineCashflowNode } from '../types';
+import { PersonaTier, tierOfPersona, type ViewPersona } from '@/lib/view-persona';
+import { DEFAULT_LOCALE } from '../constants';
+import { CashflowDataSource, CashflowPeriod } from '../enums';
+import { useCashflowBriefingQuery } from '../queries';
+import { useCashflowChat } from '../use-cashflow-chat';
 import { ActionPlaybookCard } from './action-playbook-card';
 import { AiCopilotDrawer } from './ai-copilot-drawer';
 import { CashflowAgentError } from './cashflow-agent-error';
 import { CashflowAgentSkeleton } from './cashflow-agent-skeleton';
 import { CashflowBriefingHero } from './cashflow-briefing-hero';
+import { CashflowHeaderActions } from './cashflow-header-actions';
 import { ChurnRadarCard } from './churn-radar-card';
 import { ClawbackMonitorCard } from './clawback-monitor-card';
 import { DealMarginSimulator } from './deal-margin-simulator';
+import { ProductAnalysisCard } from './product-analysis-card';
 import { SymbolMixCard } from './symbol-mix-card';
 
 interface CashflowAgentViewProps {
@@ -32,90 +30,16 @@ interface CashflowAgentViewProps {
 export function CashflowAgentView({ persona, locale = DEFAULT_LOCALE }: CashflowAgentViewProps) {
   const t = useTranslations('cashflowAgent');
   const { user, isLoaded } = useAppAuth();
-  const isAuthLoading = !isLoaded;
   const tier = tierOfPersona(persona);
-  const isPersonal = tier === PersonaTierEnum.F2;
-
+  const isPersonal = tier === PersonaTier.F2;
   const [period, setPeriod] = React.useState<CashflowPeriod>(CashflowPeriod.THIRTY_DAYS);
-  const [drawerOpen, setDrawerOpen] = React.useState(false);
-  const [messages, setMessages] = React.useState<CashflowChatMessage[]>([]);
-  const [selectedBranch, setSelectedBranch] = React.useState<{
-    id: string;
-    name: string;
-  } | null>(null);
 
   const briefingQuery = useCashflowBriefingQuery(persona, period, locale);
-  const chatMutation = useCashflowChatMutation();
-
-  const periodOptions = React.useMemo(
-    () =>
-      PERIOD_OPTIONS.map((value) => ({
-        value,
-        label: t(`periods.${value}`)
-      })),
-    [t]
-  );
-
-  function sendPrompt(text: string, branchOverrideId?: string) {
-    const briefing = briefingQuery.data;
-    if (!briefing || !user?.tenantId || !user?.tenantUserId) return;
-
-    const userMsg: CashflowChatMessage = {
-      id: `user-${Date.now()}`,
-      role: ChatMessageRole.USER,
-      content: text,
-      createdAt: new Date().toISOString()
-    };
-
-    const nextMessages = [...messages, userMsg];
-    setMessages(nextMessages);
-
-    chatMutation.mutate(
-      {
-        tenantId: user.tenantId,
-        tenantUserId: user.tenantUserId,
-        tier,
-        period,
-        locale,
-        message: text,
-        branchId: branchOverrideId ?? selectedBranch?.id,
-        briefing,
-        history: nextMessages.map((m) => ({ role: m.role, content: m.content }))
-      },
-      {
-        onSuccess: (reply) => {
-          setMessages((prev) => [...prev, reply]);
-        },
-        onError: (error) => {
-          toast.error(t(`chat.errorToasts.${cashflowErrorKind(error)}`));
-        }
-      }
-    );
-  }
-
-  function openDrawerWithPrompt(prompt: string, branch?: { id: string; name: string }) {
-    if (branch) setSelectedBranch(branch);
-    setDrawerOpen(true);
-    sendPrompt(prompt, branch?.id);
-  }
-
-  function handleAskBranch(branch: DownlineCashflowNode) {
-    openDrawerWithPrompt(t('branches.analyzePrompt', { name: branch.name }), {
-      id: branch.id,
-      name: branch.name
-    });
-  }
-
-  function handleAskPlaybook(prompt: string, branchId?: string) {
-    const matched = branchId
-      ? briefingQuery.data?.branches.find((b) => b.id === branchId)
-      : undefined;
-    openDrawerWithPrompt(prompt, matched ? { id: matched.id, name: matched.name } : undefined);
-  }
-
+  const briefing = briefingQuery.data;
+  const chat = useCashflowChat({ briefing, tier, period, locale });
   const hasTenantContext = Boolean(user?.tenantId && user?.tenantUserId);
 
-  if (briefingQuery.isError || (!isAuthLoading && !hasTenantContext)) {
+  if (briefingQuery.isError || (isLoaded && !hasTenantContext)) {
     return (
       <CashflowAgentError
         error={briefingQuery.error}
@@ -123,13 +47,11 @@ export function CashflowAgentView({ persona, locale = DEFAULT_LOCALE }: Cashflow
       />
     );
   }
-  if (!briefingQuery.data) return <CashflowAgentSkeleton />;
+  if (!briefing) return <CashflowAgentSkeleton />;
 
-  const briefing = briefingQuery.data;
-  const sourceLabel =
-    briefing.source === CashflowDataSource.AI_BACKEND
-      ? t('briefing.sourceAi')
-      : t('briefing.sourceLive');
+  const { productAnalysis } = briefing;
+  const { currency } = briefing.summary;
+  const isAiSource = briefing.source === CashflowDataSource.AI_BACKEND;
 
   return (
     <PageContainer
@@ -137,7 +59,7 @@ export function CashflowAgentView({ persona, locale = DEFAULT_LOCALE }: Cashflow
         <span className='inline-flex items-center gap-2'>
           <span>{t('meta.title')}</span>
           <ZPill tone='info' dot className='h-5 text-[11px]'>
-            {sourceLabel}
+            {isAiSource ? t('briefing.sourceAi') : t('briefing.sourceLive')}
           </ZPill>
         </span>
       }
@@ -146,68 +68,73 @@ export function CashflowAgentView({ persona, locale = DEFAULT_LOCALE }: Cashflow
         isPersonal ? t('header.personalDescription') : t('header.downlineDescription')
       }
       pageHeaderAction={
-        <div className='flex flex-wrap items-center gap-2.5'>
-          <ZSegmented
-            value={period}
-            onValueChange={setPeriod}
-            options={periodOptions}
-            ariaLabel={t('periods.ariaLabel')}
-          />
-          <ZButton
-            variant='default'
-            size='md'
-            disabled={briefingQuery.isFetching}
-            onClick={() => void briefingQuery.refetch()}
-          >
-            <Icons.refresh size={15} className={briefingQuery.isFetching ? 'animate-spin' : ''} />
-            {t('header.refresh')}
-          </ZButton>
-          <ZButton variant='primary' size='md' onClick={() => setDrawerOpen(true)}>
-            <Icons.zAiAgent size={15} />
-            {t('chat.openDrawerCta')}
-          </ZButton>
-        </div>
+        <CashflowHeaderActions
+          period={period}
+          onPeriodChange={setPeriod}
+          isRefreshing={briefingQuery.isFetching}
+          onRefresh={() => void briefingQuery.refetch()}
+          onOpenChat={() => chat.setIsOpen(true)}
+        />
       }
     >
       <ZGrid className='items-stretch'>
         <CashflowBriefingHero briefing={briefing} />
-
-        <ActionPlaybookCard items={briefing.playbook} onAskAi={handleAskPlaybook} />
-
+        {productAnalysis && (
+          <ProductAnalysisCard
+            analysis={productAnalysis}
+            period={briefing.period}
+            currency={currency}
+            onAskAi={(prompt) => chat.ask(prompt)}
+          />
+        )}
+        <ActionPlaybookCard
+          items={briefing.playbook}
+          onAskAi={(prompt, branchId) =>
+            chat.ask(
+              prompt,
+              briefing.branches.find((b) => b.id === branchId)
+            )
+          }
+        />
         {!isPersonal && (
           <DealMarginSimulator
             tier={tier}
             branches={briefing.branches}
             viewerR2Rate={briefing.viewerR2Rate}
-            currency={briefing.summary.currency}
-            onAskBranch={handleAskBranch}
+            currency={currency}
+            onAskBranch={(branch) =>
+              chat.ask(t('branches.analyzePrompt', { name: branch.name }), branch)
+            }
           />
         )}
-
         <ClawbackMonitorCard
           clawback={briefing.clawback}
-          currency={briefing.summary.currency}
+          currency={currency}
           span={isPersonal ? 6 : 5}
-          onAskClawback={() => openDrawerWithPrompt(t('prompts.clawbackText'))}
+          onAskClawback={() => chat.ask(t('prompts.clawbackText'))}
         />
-
         {!isPersonal && (
-          <ChurnRadarCard signals={briefing.churnSignals} currency={briefing.summary.currency} />
+          <ChurnRadarCard
+            signals={briefing.churnSignals}
+            currency={currency}
+            span={productAnalysis ? 12 : 6}
+          />
         )}
-
-        <SymbolMixCard items={briefing.symbolMix} currency={briefing.summary.currency} span={6} />
+        {!productAnalysis && (
+          <SymbolMixCard items={briefing.symbolMix} currency={currency} span={6} />
+        )}
       </ZGrid>
 
       <AiCopilotDrawer
-        open={drawerOpen}
-        onOpenChange={setDrawerOpen}
-        messages={messages}
+        open={chat.isOpen}
+        onOpenChange={chat.setIsOpen}
+        messages={chat.messages}
         suggestedPrompts={briefing.suggestedPrompts}
-        selectedBranchName={selectedBranch?.name}
-        isSending={chatMutation.isPending}
-        onClearBranch={() => setSelectedBranch(null)}
-        onResetChat={() => setMessages([])}
-        onSendMessage={(msg) => sendPrompt(msg)}
+        selectedBranchName={chat.branchName}
+        isSending={chat.isSending}
+        onClearBranch={chat.clearBranch}
+        onResetChat={chat.reset}
+        onSendMessage={(message) => chat.send(message)}
       />
     </PageContainer>
   );

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { mapBackendUserToAuthUser } from '@/lib/auth/types';
+import { UserStatus, UserTier, ReferralStatus, mapBackendUserToAuthUser } from '@/lib/auth/types';
 import {
   isTokenExpired,
   isValidJwtStructure,
@@ -27,13 +27,18 @@ describe('Auth Core Utilities', () => {
       }
     };
 
-    const user = mapBackendUserToAuthUser(backendResponse.user, 'f1', 'REF12345', 'linked');
+    const user = mapBackendUserToAuthUser(
+      backendResponse.user,
+      'f1',
+      'REF12345',
+      ReferralStatus.LINKED
+    );
     expect(user.id).toBe('usr_abc123');
     expect(user.name).toBe('Nguyen Van A');
     expect(user.email).toBe('user@zentrix.io');
-    expect(user.tier).toBe('F1');
+    expect(user.tier).toBe(UserTier.F1);
     expect(user.referralCode).toBe('REF12345');
-    expect(user.referralStatus).toBe('linked');
+    expect(user.referralStatus).toBe(ReferralStatus.LINKED);
   });
 
   it('defaults to F2 tier when role is missing or invalid (fail-closed)', () => {
@@ -42,8 +47,8 @@ describe('Auth Core Utilities', () => {
       name: 'Default User',
       email: 'default@zentrix.io'
     });
-    expect(user.tier).toBe('F2');
-    expect(user.status).toBe('active');
+    expect(user.tier).toBe(UserTier.F2);
+    expect(user.status).toBe(UserStatus.ACTIVE);
   });
 
   describe('isTokenExpired utility (fail-closed)', () => {

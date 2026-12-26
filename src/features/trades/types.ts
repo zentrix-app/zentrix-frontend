@@ -1,35 +1,29 @@
 import { ClawbackReason } from '@/config/constants';
 import type { PaginationMeta } from '@/lib/services/service-types';
 
-export enum TradeStatusEnum {
+export enum TradeStatus {
   SETTLED = 'settled',
   PARTIAL_CLAWBACK = 'partialClawback',
   FULL_CLAWBACK = 'fullClawback'
 }
-export type TradeStatus = TradeStatusEnum | 'settled' | 'partialClawback' | 'fullClawback';
-export const TradeStatus = TradeStatusEnum;
 
 export { ClawbackReason };
 
 // self = the signed-in user; trader = the account that placed the trade
-export enum RecipientRoleEnum {
+export enum RecipientRole {
   SELF = 'self',
   AGENT = 'agent',
   TRADER = 'trader'
 }
-export type RecipientRole = RecipientRoleEnum | 'self' | 'agent' | 'trader';
-export const RecipientRole = RecipientRoleEnum;
 
 export type AvatarTone = 1 | 2 | 3 | 4 | 5;
 
 // Which slice of the trade the viewer may see: F0 whole payout, F1 own branch, F2 own rebate
-export enum TradeScopeEnum {
+export enum TradeScope {
   EXCHANGE = 'exchange',
   BRANCH = 'branch',
   OWN = 'own'
 }
-export type TradeScope = TradeScopeEnum | 'exchange' | 'branch' | 'own';
-export const TradeScope = TradeScopeEnum;
 
 export interface TradeRecipient {
   id: string;
@@ -71,7 +65,7 @@ interface TradeBase {
 }
 
 export interface TradeDetail extends TradeBase {
-  scope: 'exchange';
+  scope: TradeScope.EXCHANGE;
   commission: number;
   // Split rates applied by the statement: R1 = branch share, R2 = trader share within branch
   // null when the statement carries no deal rate
@@ -82,7 +76,7 @@ export interface TradeDetail extends TradeBase {
 
 // F1 view: starts at the branch amount, nothing about the upline
 export interface BranchTradeDetail extends TradeBase {
-  scope: 'branch';
+  scope: TradeScope.BRANCH;
   branchAmount: number;
   // R2: trader share of the branch, set by the F1
   traderRate: number | null;
@@ -92,7 +86,7 @@ export interface BranchTradeDetail extends TradeBase {
 
 // F2 view: only the trader's own rebate
 export interface OwnTradeDetail extends TradeBase {
-  scope: 'own';
+  scope: TradeScope.OWN;
   rebate: number;
   rebateClawback: number;
   // Available balance right after the clawback hit
@@ -167,13 +161,16 @@ export interface TradesLedgerFilters {
 }
 
 export interface TradeListQueryFilters {
-  traderId?: string;
-  agentId?: string;
-  account?: string;
   page?: number;
   pageSize?: number;
   type?: TradeTypeFilterEnum;
-  query?: string;
+  traderId?: string;
+  // The F1 and its downline's trades since they linked
+  agentId?: string;
+  // Exact number
+  account?: string;
+  // Part of a ticket, symbol, account number or trader name
+  search?: string;
 }
 
 export type TradesListFetchResult =

@@ -1,5 +1,4 @@
-import { OVERVIEW_PARSE_CONTEXT } from '@/features/home/constants';
-import { overviewResponseSchema, type OverviewDto } from '@/features/home/schema';
+import { overviewResponseSchema, type OverviewDto } from '@/features/network/overview-schema';
 import type { DownlineTreeDto } from '@/features/network/schema';
 import { networkService, resolveDeal } from '@/features/network/service';
 import type { NetworkOverview } from '@/features/network/types';
@@ -9,26 +8,21 @@ import { TradeFetchStatus } from '@/features/trades/types';
 import { walletService } from '@/features/wallet-center/service';
 import { ApiError, BaseService, type RequestOptions } from '@/lib/services/base.service';
 import { parseResponse } from '@/lib/services/parse';
-import { PersonaTierEnum, type PersonaTier } from '@/lib/view-persona';
+import { PersonaTier } from '@/lib/view-persona';
 import { synthesizeCashflowChatReply } from './analyzer';
+import type { ReplyTranslator } from './chat-reply-format';
 import {
   AI_API_BASE_PATH,
   AI_BRIEFING_ENDPOINT,
   AI_CHAT_ENDPOINT,
   ANALYTICS_OVERVIEW_PATH,
-  DOWNLINE_PROMPT_PRESETS,
   FALLBACK_HTTP_STATUSES,
   INTEL_TRADES_SAMPLE_LIMIT,
   MAX_CHAT_HISTORY_CONTEXT,
-  PERSONAL_PROMPT_PRESETS
+  OVERVIEW_PARSE_CONTEXT
 } from './constants';
-import { CashflowDataSource, CashflowPeriod, ChatMessageRole, ChatTone } from './enums';
-import {
-  CashflowBriefingDtoSchema,
-  CashflowChatReplyDtoSchema,
-  type CashflowBriefingDto,
-  type CashflowChatReplyDto
-} from './schema';
+import { mapBriefingDto, mapChatReplyDto } from './mappers';
+import { CashflowBriefingDtoSchema, CashflowChatReplyDtoSchema } from './schema';
 import { synthesizeCashflowBriefing } from './synthesizer';
 import type {
   CashflowBriefing,
@@ -44,153 +38,6 @@ function shouldFallbackToSynthesis(err: unknown): boolean {
   return false;
 }
 
-function mapBriefingDto(
-  dto: CashflowBriefingDto,
-  tier: PersonaTier,
-  period: CashflowPeriod
-): CashflowBriefing {
-  const defaultPrompts =
-    tier === PersonaTierEnum.F2 ? [...PERSONAL_PROMPT_PRESETS] : [...DOWNLINE_PROMPT_PRESETS];
-
-  return {
-    generatedAt: dto.generated_at ?? new Date().toISOString(),
-    period: dto.period ?? period,
-    tier,
-    source: CashflowDataSource.AI_BACKEND,
-    healthScore: dto.health_score,
-    healthStatus: dto.health_status,
-    headlineKey: 'briefing.customHeadline',
-    headlineParams: {},
-    customHeadline: dto.headline,
-    viewerR2Rate: dto.viewer_r2_rate ?? null,
-    summary: {
-      totalCommission: dto.summary.total_commission,
-      grossCommission: dto.summary.gross_commission,
-      clawbackLoss: dto.summary.clawback_loss,
-      clawbackRatePercent: dto.summary.clawback_rate_percent,
-      totalVolumeLots: dto.summary.total_volume_lots,
-      availableBalance: dto.summary.available_balance,
-      pendingPayout: dto.summary.pending_payout,
-      withdrawnTotal: dto.summary.withdrawn_total,
-      netCashflow: dto.summary.net_cashflow,
-      dailyRunRateUsd: dto.summary.daily_run_rate_usd,
-      projected30dUsd: dto.summary.projected_30d_usd,
-      momentumPct: dto.summary.momentum_pct ?? null,
-      activeBranchesCount: dto.summary.active_branches_count,
-      unlinkedCount: dto.summary.unlinked_count,
-      currency: dto.summary.currency
-    },
-    playbook: dto.playbook.map((item) => ({
-      id: item.id,
-      severity: item.severity,
-      category: item.category,
-      titleKey: 'insights.custom',
-      summaryKey: 'insights.custom',
-      params: {},
-      customTitle: item.title,
-      customSummary: item.summary,
-      impactUsd: item.impact_usd ?? undefined,
-      metricValue: item.metric_value ?? undefined,
-      href: item.href ?? undefined,
-      branchId: item.branch_id ?? undefined,
-      branchName: item.branch_name ?? undefined
-    })),
-    branches: dto.branches.map((b) => ({
-      id: b.id,
-      name: b.name,
-      code: b.code,
-      role: b.role,
-      volumeLots: b.volume_lots,
-      commissionUsd: b.commission_usd,
-      clawbackUsd: b.clawback_usd,
-      sharePercent: b.share_percent,
-      r1Rate: b.r1_rate ?? null,
-      r2Rate: b.r2_rate ?? null,
-      spreadMarginPct: b.spread_margin_pct ?? null,
-      efficiencyFlag: b.efficiency_flag,
-      health: b.health,
-      subMemberCount: b.sub_member_count
-    })),
-    clawback: dto.clawback
-      ? {
-          totalLossUsd: dto.clawback.total_loss_usd,
-          grossUsd: dto.clawback.gross_usd,
-          ratePercent: dto.clawback.rate_percent,
-          affectedTradesCount: dto.clawback.affected_trades_count,
-          bySymbol: dto.clawback.by_symbol.map((s) => ({
-            symbol: s.symbol,
-            clawbackUsd: s.clawback_usd,
-            grossUsd: s.gross_usd,
-            erosionPercent: s.erosion_percent,
-            clawbackCount: s.clawback_count,
-            href: s.href
-          })),
-          offenders: dto.clawback.offenders.map((o) => ({
-            id: o.id,
-            name: o.name,
-            branchName: o.branch_name ?? undefined,
-            clawbackUsd: o.clawback_usd,
-            clawbackCount: o.clawback_count,
-            href: o.href
-          }))
-        }
-      : {
-          totalLossUsd: dto.summary.clawback_loss,
-          grossUsd: dto.summary.gross_commission,
-          ratePercent: dto.summary.clawback_rate_percent,
-          affectedTradesCount: 0,
-          bySymbol: [],
-          offenders: []
-        },
-    churnSignals: dto.churn_signals.map((c) => ({
-      id: c.id,
-      name: c.name,
-      type: c.type,
-      recent7dUsd: c.recent_7d_usd,
-      prior7dUsd: c.prior_7d_usd,
-      dropPercent: c.drop_percent ?? null,
-      atRiskUsd: c.at_risk_usd,
-      href: c.href
-    })),
-    symbolMix: dto.symbol_mix.map((s) => ({
-      symbol: s.symbol,
-      lots: s.lots,
-      netRebateUsd: s.net_rebate_usd,
-      clawbackUsd: s.clawback_usd,
-      sharePercent: s.share_percent,
-      tradesCount: s.trades_count,
-      href: s.href
-    })),
-    suggestedPrompts:
-      dto.suggested_prompts.length > 0
-        ? dto.suggested_prompts.map((p) => ({
-            id: p.id,
-            labelKey: 'prompts.custom',
-            promptKey: 'prompts.custom',
-            customLabel: p.label,
-            customPrompt: p.prompt
-          }))
-        : defaultPrompts
-  };
-}
-
-function mapChatReplyDto(dto: CashflowChatReplyDto): CashflowChatMessage {
-  return {
-    id: dto.id ?? `ai-reply-${Date.now()}`,
-    role: ChatMessageRole.ASSISTANT,
-    content: dto.content,
-    createdAt: dto.created_at ?? new Date().toISOString(),
-    source: CashflowDataSource.AI_BACKEND,
-    highlights: dto.highlights?.map((h) => ({
-      label: h.label,
-      value: h.value,
-      tone: h.tone ?? ChatTone.NEU
-    })),
-    table: dto.table,
-    followUps: dto.follow_ups
-  };
-}
-
 export class CashflowAgentService extends BaseService {
   constructor() {
     super(AI_API_BASE_PATH);
@@ -201,14 +48,11 @@ export class CashflowAgentService extends BaseService {
     tenantUserId: string,
     options?: RequestOptions
   ): Promise<OverviewDto> {
-    const res = await fetch(
+    const raw = await this.get<unknown>(
       `${ANALYTICS_OVERVIEW_PATH}/${tenantId}/${tenantUserId}`,
-      options?.signal ? { signal: options.signal } : undefined
+      options
     );
-    if (!res.ok) throw new ApiError({ statusCode: res.status, message: 'Overview unavailable' });
-    const json = await res.json().catch(() => null);
-    const payload = json && typeof json === 'object' && 'data' in json ? json.data : json;
-    const overview = parseResponse(overviewResponseSchema, payload, OVERVIEW_PARSE_CONTEXT);
+    const overview = parseResponse(overviewResponseSchema, raw, OVERVIEW_PARSE_CONTEXT);
     if (!overview?.commission) throw new Error(`Empty ${OVERVIEW_PARSE_CONTEXT}`);
     return overview;
   }
@@ -222,13 +66,13 @@ export class CashflowAgentService extends BaseService {
 
     const [tree, networkOverview, r2Deal, overview, balance, withdrawals, tradesResult] =
       await Promise.all([
-        tier === PersonaTierEnum.F2
+        tier === PersonaTier.F2
           ? Promise.resolve<DownlineTreeDto | null>(null)
           : networkService.getDownlineTree(tenantId, tenantUserId, options),
-        tier === PersonaTierEnum.F0
+        tier === PersonaTier.F0
           ? networkService.getNetworkOverview(tenantId, tenantUserId, options)
           : Promise.resolve<NetworkOverview | null>(null),
-        tier === PersonaTierEnum.F1
+        tier === PersonaTier.F1
           ? resolveDeal(networkService.getCurrentR2(tenantId, tenantUserId, options))
           : Promise.resolve(null),
         this.fetchOverview(tenantId, tenantUserId, options),
@@ -280,8 +124,10 @@ export class CashflowAgentService extends BaseService {
     }
   }
 
+  /** `t` words the answer that replaces an unavailable AI backend. */
   async sendChat(
     request: CashflowChatRequest,
+    t: ReplyTranslator,
     options?: RequestOptions
   ): Promise<CashflowChatMessage> {
     try {
@@ -306,7 +152,7 @@ export class CashflowAgentService extends BaseService {
         return synthesizeCashflowChatReply({
           briefing: request.briefing,
           message: request.message,
-          locale: request.locale,
+          t,
           nowIso: new Date().toISOString()
         });
       }

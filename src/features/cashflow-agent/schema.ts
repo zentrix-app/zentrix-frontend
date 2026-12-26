@@ -6,7 +6,9 @@ import {
   ChurnSignalType,
   DealEfficiencyFlag,
   InsightCategory,
-  InsightSeverity
+  InsightSeverity,
+  ProductInsightKind,
+  TrendDirection
 } from './enums';
 
 const numLike = z
@@ -58,6 +60,38 @@ export const DownlineCashflowNodeDtoSchema = z.object({
   sub_member_count: numLike
 });
 
+export const ProductAnalysisDtoSchema = z.object({
+  min_trades: numLike,
+  comparable: z.boolean(),
+  products: z.array(
+    z.object({
+      symbol: z.string(),
+      trades: numLike,
+      lots: numLike,
+      net_usd: numLike,
+      net_per_lot_usd: nullableNumLike,
+      change_percent: nullableNumLike,
+      enough_data: z.boolean(),
+      href: z.string()
+    })
+  ),
+  insights: z.array(
+    z.object({
+      id: z.string(),
+      kind: z.nativeEnum(ProductInsightKind),
+      direction: z.nativeEnum(TrendDirection).optional(),
+      severity: z.nativeEnum(InsightSeverity).catch(InsightSeverity.INFO),
+      symbol: z.string(),
+      title: z.string(),
+      summary: z.string(),
+      recommendation: z.string(),
+      impact_usd: numLike,
+      percent: nullableNumLike,
+      href: z.string()
+    })
+  )
+});
+
 export const CashflowBriefingDtoSchema = z.object({
   generated_at: z.string().optional(),
   period: z.nativeEnum(CashflowPeriod).optional(),
@@ -72,6 +106,7 @@ export const CashflowBriefingDtoSchema = z.object({
     clawback_rate_percent: numLike.default(0),
     total_volume_lots: numLike,
     available_balance: numLike,
+    held_balance: numLike.default(0),
     pending_payout: numLike,
     withdrawn_total: numLike,
     net_cashflow: numLike,
@@ -143,6 +178,8 @@ export const CashflowBriefingDtoSchema = z.object({
       })
     )
     .default([]),
+  // Missing on older backends, null for traders
+  product_analysis: ProductAnalysisDtoSchema.nullish(),
   suggested_prompts: z
     .array(
       z.object({
@@ -182,5 +219,6 @@ export const CashflowChatReplyDtoSchema = z.object({
   follow_ups: z.array(z.string()).optional()
 });
 
+export type ProductAnalysisDto = z.output<typeof ProductAnalysisDtoSchema>;
 export type CashflowBriefingDto = z.output<typeof CashflowBriefingDtoSchema>;
 export type CashflowChatReplyDto = z.output<typeof CashflowChatReplyDtoSchema>;

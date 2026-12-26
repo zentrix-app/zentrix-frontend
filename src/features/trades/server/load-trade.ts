@@ -7,13 +7,19 @@ import type { PaginationMeta } from '@/lib/services/service-types';
 import { tierOfPersona } from '@/lib/view-persona';
 import { getServerAuthUser, getViewPersona } from '@/lib/view-persona.server';
 import { TRADE_CONSTANTS } from '../constants';
-import { buildMemberDirectory, enrichTradesWithMembers } from '../ledger';
+import {
+  DEFAULT_FILTERS,
+  buildMemberDirectory,
+  enrichTradesWithMembers,
+  toTradeListQuery
+} from '../ledger';
 import { tradesService } from '../service';
 import {
   TradeFetchStatus,
   type TradeFetchResult,
   type TradeListItem,
   type TradeMemberOption,
+  type TradesLedgerFilters,
   type TradesListFetchResult,
   type TradeView
 } from '../types';
@@ -53,7 +59,8 @@ export type TradesLedgerLoadResult =
 // Fetches recent trades plus optional downline directory for F0/F1 agency attribution
 export async function fetchTradesLedgerContext(
   limit: number = TRADE_CONSTANTS.DEFAULT_PAGE_SIZE,
-  page: number = 1
+  page: number = 1,
+  filters: TradesLedgerFilters = DEFAULT_FILTERS
 ): Promise<TradesLedgerLoadResult> {
   const [persona, user, authOptions] = await Promise.all([
     getViewPersona(),
@@ -65,7 +72,11 @@ export async function fetchTradesLedgerContext(
   const canLoadTree = showTraderColumn && Boolean(user?.tenantId && user?.tenantUserId);
 
   const [tradesResult, tree] = await Promise.all([
-    tradesService.listTrades(user, limit, authOptions, { page, pageSize: limit }),
+    tradesService.listTrades(user, limit, authOptions, {
+      ...toTradeListQuery(filters),
+      page,
+      pageSize: limit
+    }),
     canLoadTree
       ? networkService
           .getDownlineTree(user!.tenantId!, user!.tenantUserId!, authOptions)

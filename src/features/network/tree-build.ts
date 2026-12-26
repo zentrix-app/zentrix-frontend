@@ -1,5 +1,7 @@
 import { buildHierarchyIndex } from '@/lib/tree/hierarchy';
 import {
+  TreeMode,
+  TreeTier,
   ROOT_ID,
   UNLINKED_ID,
   type Hierarchy,
@@ -9,39 +11,49 @@ import {
 } from './tree-types';
 import type { BranchRoot, BranchTrader } from './types';
 
+export function toBranchNode(trader: BranchTrader): NetworkTreeNode {
+  return {
+    kind: 'branchTrader',
+    trader,
+    id: trader.id,
+    parentId: ROOT_ID,
+    tier: TreeTier.F2,
+    name: trader.name,
+    keys: [trader.email, trader.account]
+  };
+}
+
 // Branch view: the F1 themself at the root, their F2 traders below, nothing above
 function buildBranchNodes(
   root: BranchRoot,
   traders: BranchTrader[],
   rootName: string
 ): NetworkTreeNode[] {
-  const nodes: NetworkTreeNode[] = [
-    { kind: 'branchRoot', root, id: ROOT_ID, parentId: null, tier: 'F1', name: rootName, keys: [] }
+  return [
+    {
+      kind: 'branchRoot',
+      root,
+      id: ROOT_ID,
+      parentId: null,
+      tier: TreeTier.F1,
+      name: rootName,
+      keys: []
+    },
+    ...traders.map(toBranchNode)
   ];
-  for (const trader of traders) {
-    nodes.push({
-      kind: 'branchTrader',
-      trader,
-      id: trader.id,
-      parentId: ROOT_ID,
-      tier: 'F2',
-      name: trader.name,
-      keys: [trader.email, trader.account]
-    });
-  }
-  return nodes;
 }
 
 // Flat parentId list, the same shape the API tree returns
 export function buildNodes(data: TreeData, labels: TreeLabels): NetworkTreeNode[] {
-  if (data.mode === 'branch') return buildBranchNodes(data.root, data.traders, labels.rootName);
+  if (data.mode === TreeMode.BRANCH)
+    return buildBranchNodes(data.root, data.traders, labels.rootName);
   const nodes: NetworkTreeNode[] = [
     {
       kind: 'root',
       root: data.root,
       id: ROOT_ID,
       parentId: null,
-      tier: 'F0',
+      tier: TreeTier.F0,
       name: labels.rootName,
       keys: []
     }
@@ -52,7 +64,7 @@ export function buildNodes(data: TreeData, labels: TreeLabels): NetworkTreeNode[
       agent,
       id: agent.id,
       parentId: ROOT_ID,
-      tier: 'F1',
+      tier: TreeTier.F1,
       name: agent.name,
       keys: [agent.code, agent.email]
     });
@@ -62,7 +74,7 @@ export function buildNodes(data: TreeData, labels: TreeLabels): NetworkTreeNode[
         trader,
         id: trader.id,
         parentId: agent.id,
-        tier: 'F2',
+        tier: TreeTier.F2,
         name: trader.name,
         keys: [trader.email, trader.account]
       });

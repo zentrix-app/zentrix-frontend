@@ -48,7 +48,7 @@ export function WithdrawAmountField({
           id='withdraw-amount'
           className={cn(
             zFieldClass,
-            'num h-16 pr-20 text-[28px] font-bold tracking-[-0.01em]',
+            'num h-16 pr-20 text-[28px] pointer-coarse:text-[28px] font-bold tracking-[-0.01em]',
             error && 'border-z-down',
             'disabled:cursor-not-allowed disabled:opacity-60'
           )}

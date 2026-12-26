@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
-import { ZButton } from '@/components/zentrix/primitives';
+import { ZButton, zPhoneIconOnly } from '@/components/zentrix/primitives';
 
 export function CopyLinkButton() {
   const t = useTranslations('trade.actions');
@@ -18,9 +18,9 @@ export function CopyLinkButton() {
   }
 
   return (
-    <ZButton type='button' onClick={handleCopy}>
+    <ZButton type='button' onClick={handleCopy} className={zPhoneIconOnly.button}>
       <Icons.zCopy size={16} />
-      {t('copyLink')}
+      <span className={zPhoneIconOnly.label}>{t('copyLink')}</span>
     </ZButton>
   );
 }

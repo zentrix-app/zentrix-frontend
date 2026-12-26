@@ -72,7 +72,7 @@ export function ZTh({ align = 'left', className, ...props }: ZCellProps) {
   return (
     <th
       className={cn(
-        'border-z-line text-z-muted border-b px-3 py-2.5 text-[12px] font-medium whitespace-nowrap first:pl-6 last:pr-6',
+        'border-z-line text-z-muted border-b px-3 py-2.5 text-[12px] font-medium whitespace-nowrap first:pl-6 last:pr-6 max-[700px]:first:pl-4 max-[700px]:last:pr-4',
         align === 'right' ? 'text-right' : 'text-left',
         className
       )}
@@ -85,7 +85,7 @@ export function ZTd({ align = 'left', className, ...props }: ZCellProps) {
   return (
     <td
       className={cn(
-        'border-z-line-soft border-b px-3 py-3.5 align-middle whitespace-nowrap first:pl-6 last:pr-6',
+        'border-z-line-soft border-b px-3 py-3.5 align-middle whitespace-nowrap first:pl-6 last:pr-6 max-[700px]:first:pl-4 max-[700px]:last:pr-4',
         align === 'right' && 'num text-right',
         className
       )}
@@ -96,8 +96,9 @@ export function ZTd({ align = 'left', className, ...props }: ZCellProps) {
 
 /* ---------- Form field ---------- */
 
+// 16px on touch devices: iOS Safari zooms the page when a smaller field gains focus
 export const zFieldClass =
-  'h-11 w-full rounded-xl border border-z-line2 bg-z-sunken px-3.5 text-[15px] text-z-fg placeholder:text-z-ph focus-visible:outline-2 focus-visible:outline-z-primary';
+  'h-11 pointer-coarse:min-h-11 w-full rounded-xl border border-z-line2 bg-z-sunken px-3.5 text-[15px] pointer-coarse:text-[16px] text-z-fg placeholder:text-z-ph focus-visible:outline-2 focus-visible:outline-z-primary';
 
 /* ---------- Note box ---------- */
 

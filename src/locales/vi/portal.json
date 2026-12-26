@@ -14,7 +14,9 @@
       "notifications": "Thông báo",
       "settings": "Cài đặt",
       "branch": "Nhánh của tôi",
-      "myTrades": "Giao dịch của tôi"
+      "myTrades": "Giao dịch của tôi",
+      "kyc": "Xác minh danh tính",
+      "support": "Hỗ trợ"
     },
     "tierRole": {
       "F0": "Tổng đại lý · F0",
@@ -58,6 +60,12 @@
       "toggleAria": "Chuyển đổi giao diện",
       "switchToLight": "Chuyển sang giao diện sáng",
       "switchToDark": "Chuyển sang giao diện tối"
+    },
+    "tab": {
+      "network": "Mạng lưới",
+      "trades": "Giao dịch",
+      "wallet": "Ví",
+      "aiCashflow": "AI"
     }
   }
 }

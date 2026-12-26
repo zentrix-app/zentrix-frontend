@@ -1,5 +1,17 @@
 {
   "walletCenter": {
+    "phone": {
+      "withdraw": "Withdraw",
+      "addWallet": "Add a wallet to withdraw",
+      "verifyWallet": "Verify wallet to withdraw",
+      "activityLabel": "Choose activity",
+      "settings": {
+        "title": "Payout wallets and auto-withdraw",
+        "autoOn": "Auto-withdraw: on",
+        "autoOff": "Auto-withdraw: off",
+        "autoProblem": "Auto-withdraw has a problem, tap to see it"
+      }
+    },
     "metadata": {
       "title": "Wallet & withdrawals",
       "description": "USDT balance, withdrawals to your BEP-20 wallet and withdrawal history."
@@ -15,7 +27,9 @@
       "available": "Available balance",
       "unit": "USDT",
       "processing": "Processing",
-      "withdrawn": "Withdrawn"
+      "withdrawn": "Withdrawn",
+      "held": "Awaiting settlement",
+      "heldHint": "New commission stays in Awaiting settlement until the broker pays, then moves to Available for withdrawal."
     },
     "running": {
       "status": "Running",
@@ -34,7 +48,16 @@
       "reviewHint": "Being checked by an admin before it settles",
       "blocksRequired": "Needs {required} block confirmations",
       "statusApproval": "Awaiting approval",
-      "approvalHint": "Waiting for an admin to approve; your funds are held"
+      "approvalHint": "Waiting for an admin to approve; your funds are held",
+      "statusQueued": "Queued",
+      "queueReason": {
+        "DAILY_LIMIT": "The daily payout limit is reached",
+        "VAULT_FUNDS": "The payout fund is waiting for a top-up",
+        "VAULT_PAUSED": "Payouts are paused right now",
+        "UNKNOWN": "Waiting for its turn to be paid"
+      },
+      "nextAttempt": "Next try at {time}",
+      "queueNote": "It is sent automatically, so there is no need to create a new one. If it is still not sent after 72 hours, the money returns to Available."
     },
     "form": {
       "ariaLabel": "Withdraw USDT",
@@ -44,7 +67,6 @@
       "unit": "USDT",
       "max": "Max",
       "payoutWallet": "Receiving wallet (BEP-20)",
-      "change": "Change",
       "summaryFee": "Network fee",
       "summaryReceive": "You receive",
       "summaryValue": "{amount} USDT",
@@ -57,17 +79,21 @@
       "errorMax": "Exceeds your available balance ({available} USDT)",
       "toastSuccess": "Withdrawal of {amount} USDT created",
       "toastDescription": "You will receive {receive} USDT at {wallet}.",
-      "noWallet": "No BEP-20 wallet yet",
       "addWallet": "Add wallet",
       "submitLocked": "Withdrawals unavailable",
       "lock": {
         "loadFailed": "Couldn't load wallet data. Please try again.",
-        "negative": "Balance is negative — new rebates cover it first.",
+        "negative": "Balance is negative. The next settled commission covers it first.",
         "noWallet": "Add and verify a BEP-20 wallet to withdraw.",
         "unverified": "Your payout wallet is awaiting email OTP verification.",
         "unlinked": "No agent linked and no receiving wallet yet.",
         "linkAgent": "Enter agent code",
-        "frozen": "Your wallet is frozen, so you can't withdraw. Your balance is unchanged. Please contact support."
+        "frozen": "Your wallet is frozen, so you can't withdraw. Your balance is unchanged. Please contact support.",
+        "coolingDown": "For your safety, the new wallet can be used from {time}.",
+        "kycRequired": "Verify your identity before withdrawing.",
+        "kycPending": "Your identity check is under review. You can withdraw once it is approved.",
+        "startKyc": "Verify now",
+        "viewKyc": "View status"
       },
       "errorLimit": "Exceeds the per-withdrawal limit of {max} USDT",
       "errorPrecision": "Use at most {decimals} decimal places",
@@ -83,7 +109,13 @@
       "limitsLoading": "Loading withdrawal limits. Your withdrawal may need admin approval.",
       "limitsRetry": "Try again",
       "toastRefunded": "Your earlier withdrawal failed and was refunded",
-      "toastRefundedDescription": "No new withdrawal was created. To try again, submit it once more."
+      "toastRefundedDescription": "No new withdrawal was created. To try again, submit it once more.",
+      "errorKyc": "Verify your identity before withdrawing.",
+      "errorCoolingDown": "This payout wallet was added recently and cannot be used yet.",
+      "errorAddressRefused": "This wallet address is not supported. Please use another one.",
+      "errorSuspended": "Your account is locked, so withdrawals are blocked. Please contact support.",
+      "errorInsufficient": "Your available balance is too low.",
+      "errorStateChanged": "It was already approved or settled."
     },
     "history": {
       "ariaLabel": "Withdrawal history",
@@ -108,19 +140,26 @@
         "success": "Completed",
         "failedRefunded": "Failed · refunded",
         "failedBeforeSend": "Error before sending · refunded",
-        "pendingApproval": "Awaiting approval"
+        "pendingApproval": "Awaiting approval",
+        "canceled": "Canceled by you · refunded"
       },
       "viewTx": "View transaction {hash} on BscScan",
       "empty": "No withdrawals",
       "refundReason": {
-        "dailyLimit": "Daily payout limit reached, refunded. Please retry after 00:00 UTC."
+        "dailyLimit": "Daily payout limit reached, refunded. Please retry after 00:00 UTC.",
+        "queueTimeout": "Could not be paid within 72 hours. You can create a new withdrawal.",
+        "addressRefused": "The payout address is not supported. Please use another wallet.",
+        "aboveMax": "Above the per-withdrawal limit.",
+        "chainFailed": "The BNB Chain transaction failed. You can withdraw again.",
+        "system": "System error. You can withdraw again."
       },
-      "auto": "Auto"
+      "auto": "Auto",
+      "refundNote": "Reason: {reason}"
     },
     "negative": {
       "title": "Available balance is negative: {balance} USDT",
-      "body": "<link>Trade #{ticket}</link> was clawed back {amount} USDT (<mono>{reference}</mono>). New rebates cover the {deficit} USDT first, then you can withdraw.",
-      "bodyGeneric": "A broker clawback was deducted from your balance. New rebates cover the {deficit} USDT first, then you can withdraw.",
+      "body": "<link>Trade #{ticket}</link> was clawed back {amount} USDT (<mono>{reference}</mono>). The next settled commission covers the {deficit} USDT first, then you can withdraw.",
+      "bodyGeneric": "A broker clawback was deducted from your balance. The next settled commission covers the {deficit} USDT first, then you can withdraw.",
       "pendingSafe": "Withdrawals already in progress are not affected."
     },
     "loadError": {
@@ -143,6 +182,31 @@
       "unavailable": "Auto-withdraw is temporarily turned off by the platform. Your settings are kept; you can still withdraw manually.",
       "lastError": "Last automatic withdrawal failed: {reason}",
       "unknownReason": "unknown error"
+    },
+    "cancel": {
+      "button": "Cancel withdrawal",
+      "title": "Cancel this withdrawal?",
+      "body": "{amount} USDT returns to your available balance right away.",
+      "confirm": "Cancel withdrawal",
+      "done": "Withdrawal canceled, {amount} USDT returned",
+      "failed": "Could not cancel the withdrawal"
+    },
+    "payoutWallets": {
+      "title": "Payout wallets (BEP-20)",
+      "add": "Add wallet",
+      "empty": "No BEP-20 wallet yet",
+      "active": "In use",
+      "unverified": "Not verified",
+      "usableAt": "Usable from {time}",
+      "remove": "Remove wallet",
+      "removeAria": "Remove wallet {address}",
+      "removeConfirm": {
+        "title": "Remove this payout wallet?",
+        "body": "Auto-withdraw to it is turned off too. To use it again you must verify it by email."
+      },
+      "removed": "Payout wallet removed",
+      "removeFailed": "Could not remove the wallet",
+      "inUse": "A withdrawal to this wallet is still running. Wait until it finishes."
     }
   }
 }

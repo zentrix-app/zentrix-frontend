@@ -18,8 +18,8 @@ export const zButtonVariants = cva(
         soft: 'border-z-line2 bg-z-surface2 text-z-fg hover:border-z-primary-line hover:text-z-primary-text'
       },
       size: {
-        sm: 'h-8 rounded-[10px] px-3 text-[13px]',
-        md: 'h-10 rounded-xl px-4 text-sm',
+        sm: 'h-8 pointer-coarse:min-h-11 rounded-[10px] px-3 text-[13px]',
+        md: 'h-10 pointer-coarse:min-h-11 rounded-xl px-4 text-sm',
         lg: 'h-12 rounded-[14px] px-4 text-[15px]'
       }
     },
@@ -43,6 +43,12 @@ export function ZButton({ variant, size, asChild, className, type, ...props }: Z
   );
 }
 
+// Shows only the icon on phones; the label stays as the accessible name
+export const zPhoneIconOnly = {
+  button: 'max-[700px]:w-11 max-[700px]:px-0',
+  label: 'max-[700px]:sr-only'
+} as const;
+
 /* ---------- Icon button (topbar) ---------- */
 
 export function ZIconButton({
@@ -54,7 +60,7 @@ export function ZIconButton({
     <button
       type={type ?? 'button'}
       className={cn(
-        'border-z-line bg-z-surface text-z-text2 hover:bg-z-hover hover:text-z-fg relative inline-flex size-10 cursor-pointer items-center justify-center rounded-xl border',
+        'border-z-line bg-z-surface text-z-text2 hover:bg-z-hover hover:text-z-fg relative inline-flex size-10 pointer-coarse:size-11 cursor-pointer items-center justify-center rounded-xl border',
         className
       )}
       {...props}

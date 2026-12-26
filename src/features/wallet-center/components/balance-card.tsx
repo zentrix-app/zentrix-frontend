@@ -1,22 +1,27 @@
 'use client';
 
+import type * as React from 'react';
 import { useTranslations } from 'next-intl';
+import { Icons } from '@/components/icons';
 import { AutoCount } from '@/components/zentrix/motion';
 
 import { ZCard, ZCardBody, ZDot, zText, type ZSpan } from '@/components/zentrix/primitives';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 
-import type { PayoutWallet, WalletBalances } from '../types';
-import { AutoWithdrawSection } from './auto-withdraw-section';
-import { PayoutWalletRow } from './payout-wallet-row';
+import type { PayoutWallet, PayoutWalletDto, WalletBalances } from '../types';
+import { PayoutSettings } from './payout-settings';
 
 interface BalanceCardProps {
   balances: WalletBalances;
+  // The wallet withdrawals go to right now
   payoutWallet?: PayoutWallet | null;
+  wallets?: PayoutWalletDto[];
   tenantId?: string;
   tenantUserId?: string;
-  onChangeWalletClick?: () => void;
+  onAddWallet?: () => void;
+  // Main action shown under the balance
+  action?: React.ReactNode;
   span?: ZSpan;
 }
 
@@ -29,14 +34,16 @@ interface BalanceStatProps {
 
 function BalanceStat({ label, value, unit, dotClassName }: BalanceStatProps) {
   return (
-    <div className='bg-z-surface border-z-line min-w-[140px] rounded-2xl border px-[18px] py-3.5'>
-      <div className='text-z-muted flex items-center gap-1.5 text-[11px]'>
+    <div className='bg-z-surface border-z-line min-w-[140px] rounded-2xl border px-[18px] py-3.5 max-[700px]:min-w-0 max-[700px]:rounded-none max-[700px]:border-0 max-[700px]:border-l max-[700px]:bg-transparent max-[700px]:py-0 max-[700px]:pr-1 max-[700px]:pl-2.5 max-[700px]:first:border-l-0 max-[700px]:first:pl-0'>
+      <div className='text-z-muted flex items-center gap-1.5 text-[11px] whitespace-nowrap'>
         <ZDot className={dotClassName} />
         {label}
       </div>
       <div className='mt-0.5 flex items-baseline gap-1.5'>
-        <span className='num text-[20px] font-bold'>{formatAmount(value)}</span>
-        <span className='text-z-muted text-[11px] font-medium'>{unit}</span>
+        <span className='num text-[20px] font-bold max-[700px]:text-[14px]'>
+          {formatAmount(value)}
+        </span>
+        <span className='text-z-muted text-[11px] font-medium max-[700px]:hidden'>{unit}</span>
       </div>
     </div>
   );
@@ -45,9 +52,11 @@ function BalanceStat({ label, value, unit, dotClassName }: BalanceStatProps) {
 export function BalanceCard({
   balances,
   payoutWallet = null,
+  wallets,
   tenantId,
   tenantUserId,
-  onChangeWalletClick = () => undefined,
+  onAddWallet = () => undefined,
+  action,
   span = 7
 }: BalanceCardProps) {
   const t = useTranslations('walletCenter.balance');
@@ -56,12 +65,12 @@ export function BalanceCard({
 
   return (
     <ZCard tint span={span} aria-label={t('ariaLabel')}>
-      <ZCardBody className='flex h-full flex-col justify-between gap-6 p-6'>
-        <div className='flex flex-wrap items-center justify-between gap-5'>
+      <ZCardBody className='flex h-full flex-col justify-between gap-6 p-6 max-[700px]:gap-3.5 max-[700px]:p-4'>
+        <div className='flex flex-wrap items-center justify-between gap-5 max-[700px]:gap-3.5'>
           <div>
             <div className={zText.eyebrow}>{t('available')}</div>
-            <div className='mt-1.5 flex items-baseline gap-2.5'>
-              <span className={cn(zText.big, negative && 'text-z-down')}>
+            <div className='mt-1.5 flex items-baseline gap-2.5 max-[700px]:mt-0.5'>
+              <span className={cn(zText.big, 'max-[700px]:text-[34px]', negative && 'text-z-down')}>
                 <AutoCount
                   text={
                     negative ? formatSigned(balances.available) : formatAmount(balances.available)
@@ -71,7 +80,14 @@ export function BalanceCard({
               <span className={zText.unit}>{unit}</span>
             </div>
           </div>
-          <div className='flex flex-wrap gap-3'>
+          {action}
+          <div className='flex flex-wrap gap-3 max-[700px]:grid max-[700px]:w-full max-[700px]:grid-cols-3 max-[700px]:gap-0'>
+            <BalanceStat
+              label={t('held')}
+              value={balances.held}
+              unit={unit}
+              dotClassName='text-z-warn'
+            />
             <BalanceStat
               label={t('processing')}
               value={balances.processing}
@@ -86,14 +102,22 @@ export function BalanceCard({
             />
           </div>
         </div>
-        <div className='border-z-line-soft flex flex-col gap-2.5 border-t pt-5'>
-          <PayoutWalletRow wallet={payoutWallet} onChangeClick={onChangeWalletClick} />
-          <AutoWithdrawSection
-            payoutWallet={payoutWallet}
-            tenantId={tenantId}
-            tenantUserId={tenantUserId}
-          />
-        </div>
+        <p
+          className={cn(
+            'text-z-text2 m-0 flex items-start gap-2 text-[12px]',
+            balances.held <= 0 && 'max-[700px]:hidden'
+          )}
+        >
+          <Icons.zInfo size={14} className='text-z-warn mt-0.5 shrink-0' />
+          {t('heldHint')}
+        </p>
+        <PayoutSettings
+          payoutWallet={payoutWallet}
+          wallets={wallets}
+          tenantId={tenantId}
+          tenantUserId={tenantUserId}
+          onAddWallet={onAddWallet}
+        />
       </ZCardBody>
     </ZCard>
   );

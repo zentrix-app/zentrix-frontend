@@ -8,11 +8,11 @@ FROM node:${NODE_VERSION} AS dependencies
 
 WORKDIR /app
 
-# Install bun to use bun.lock for dependency resolution
-RUN npm install -g bun
-
 # Copy package-related files to leverage Docker cache
 COPY package.json bun.lock* ./
+
+# Install the bun version that package.json pins in "packageManager" (bun@x.y.z)
+RUN npm install -g "$(node -p "require('./package.json').packageManager")"
 
 # Install dependencies with frozen lockfile for reproducible builds
 RUN --mount=type=cache,target=/root/.bun/install/cache \
@@ -22,11 +22,9 @@ RUN --mount=type=cache,target=/root/.bun/install/cache \
 # Stage 2: Build the Next.js application
 # ============================================
 
-FROM node:${NODE_VERSION} AS builder
+# Starts from the dependencies stage: the prebuild script needs bun besides node_modules
+FROM dependencies AS builder
 
-WORKDIR /app
-
-COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
 
 ENV NODE_ENV=production

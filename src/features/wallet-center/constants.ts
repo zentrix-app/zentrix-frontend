@@ -29,9 +29,25 @@ export const WALLET_DISPLAY_LOCALE = 'vi-VN';
 export const WITHDRAW_MESSAGES = {
   WALLET_REQUIRED: 'Vui lòng thiết lập ví nhận tiền trước khi rút',
   CREATE_FAILED: 'Lỗi khi tạo yêu cầu rút tiền',
-  SUBMITTING: 'Đang gửi yêu cầu...',
-  WALLET_UPDATED: 'Đã cập nhật ví nhận tiền'
+  SUBMITTING: 'Đang gửi yêu cầu...'
 } as const;
+
+// Each one is a request every few seconds, and the gateway limits requests per minute
+export const MAX_POLLED_PAYOUTS = 5;
 
 // Shown when a real value (e.g. the signed-in email) is not known
 export const UNKNOWN_VALUE = '—';
+
+// Notification links point at these sections
+export const LEDGER_ID = 'ledger';
+export const PAYOUT_WALLETS_ID = 'payout-wallets';
+
+export const LEDGER_PAGE_SIZE = 20;
+
+// Mirrors wallet-svc entity.OtpValidityDuration / OtpMaxFailedAttempts
+export const OTP_TTL_SECONDS = 15 * 60;
+export const OTP_MAX_ATTEMPTS = 5;
+export const OTP_LENGTH = 6;
+export const OTP_TICK_MS = 1000;
+export const MS_PER_SECOND = 1000;
+export const OTP_RESEND_AFTER_SECONDS = 60;

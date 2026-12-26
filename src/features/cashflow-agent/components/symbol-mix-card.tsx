@@ -15,6 +15,7 @@ import {
 } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
 import type { SymbolMixItem } from '../types';
+import { TOUCH_TARGET } from '@/lib/touch-target';
 
 interface SymbolMixCardProps {
   items: SymbolMixItem[];
@@ -43,7 +44,7 @@ export function SymbolMixCard({ items, currency, span = 6 }: SymbolMixCardProps)
             <p className='text-z-muted m-0 max-w-[340px] text-[12.5px]'>{t('symbols.emptyDesc')}</p>
           </div>
         ) : (
-          <ZTable wrapperClassName='-mx-6'>
+          <ZTable wrapperClassName='-mx-6 max-[700px]:-mx-4'>
             <thead>
               <tr>
                 <ZTh>{t('symbols.colSymbol')}</ZTh>
@@ -58,7 +59,10 @@ export function SymbolMixCard({ items, currency, span = 6 }: SymbolMixCardProps)
                   <ZTd>
                     <Link
                       href={item.href}
-                      className='text-z-fg hover:text-z-primary-text inline-flex items-center gap-1.5 font-mono font-semibold'
+                      className={cn(
+                        TOUCH_TARGET,
+                        'text-z-fg hover:text-z-primary-text inline-flex items-center gap-1.5 font-mono font-semibold'
+                      )}
                     >
                       <span>{item.symbol}</span>
                       <span className='text-z-muted font-sans text-[11px] font-normal'>

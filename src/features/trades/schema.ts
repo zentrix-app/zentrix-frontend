@@ -1,14 +1,22 @@
 import { z } from 'zod';
 import { ClawbackReason } from '@/config/constants';
-import { RecipientRoleEnum, TradeScopeEnum, TradeStatusEnum } from './types';
+import { RecipientRole, TradeScope, TradeStatus } from './types';
 
 // The backend serialises decimals as numbers or strings; mappers coerce with Number()
 const looseNumberSchema = z.union([z.number(), z.string()]).nullish();
 
+// Brokers send upper-case codes; an unknown one names no reason instead of failing the page
+export const clawbackReasonSchema = z
+  .string()
+  .transform((code) => code.toLowerCase())
+  .pipe(z.enum(ClawbackReason))
+  .nullish()
+  .catch(undefined);
+
 const clawbackDtoSchema = z.looseObject({
   ratePercent: looseNumberSchema,
   amount: looseNumberSchema,
-  reason: z.enum(ClawbackReason).nullish().catch(undefined),
+  reason: clawbackReasonSchema,
   reference: z.string(),
   at: z.string()
 });
@@ -20,14 +28,14 @@ const recipientDtoSchema = z.looseObject({
   initials: z.string(),
   avatarTone: z.number(),
   level: z.string(),
-  role: z.enum(RecipientRoleEnum),
+  role: z.enum(RecipientRole),
   sharePercent: looseNumberSchema,
   original: looseNumberSchema,
   clawback: looseNumberSchema
 });
 
 export const tradeDtoSchema = z.looseObject({
-  scope: z.enum(TradeScopeEnum).nullish().catch(undefined),
+  scope: z.enum(TradeScope).nullish().catch(undefined),
   ticket: z.string(),
   symbol: z.string(),
   volume: looseNumberSchema,
@@ -35,7 +43,7 @@ export const tradeDtoSchema = z.looseObject({
   broker: z.string().nullish(),
   brokerUrl: z.string().nullish(),
   currency: z.string().nullish(),
-  status: z.enum(TradeStatusEnum).nullish().catch(undefined),
+  status: z.enum(TradeStatus).nullish().catch(undefined),
   closedAt: z.string(),
   statementAt: z.string(),
   clawback: clawbackDtoSchema.nullish(),

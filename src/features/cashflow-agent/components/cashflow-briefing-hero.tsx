@@ -13,7 +13,7 @@ import {
   type ZTone
 } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
-import { PersonaTierEnum } from '@/lib/view-persona';
+import { PersonaTier } from '@/lib/view-persona';
 import { CashflowHealthStatus } from '../enums';
 import type { CashflowBriefing } from '../types';
 
@@ -38,7 +38,7 @@ interface CashflowBriefingHeroProps {
 export function CashflowBriefingHero({ briefing }: CashflowBriefingHeroProps) {
   const t = useTranslations('cashflowAgent');
   const { summary } = briefing;
-  const isPersonal = briefing.tier === PersonaTierEnum.F2;
+  const isPersonal = briefing.tier === PersonaTier.F2;
   const isNetPositive = summary.netCashflow >= 0;
 
   const headlineText = briefing.customHeadline
@@ -88,6 +88,13 @@ export function CashflowBriefingHero({ briefing }: CashflowBriefingHeroProps) {
               amount: formatSignedCurrency(summary.withdrawnTotal, summary.currency)
             }),
       valueClass: summary.availableBalance >= 0 ? 'text-z-up' : 'text-z-down'
+    },
+    {
+      key: 'held',
+      label: t('summary.heldBalance'),
+      value: formatSignedCurrency(summary.heldBalance, summary.currency),
+      hint: t('summary.heldHint'),
+      valueClass: summary.heldBalance > 0 ? 'text-z-warn-text' : 'text-z-fg'
     }
   ];
 
@@ -152,7 +159,7 @@ export function CashflowBriefingHero({ briefing }: CashflowBriefingHeroProps) {
           </div>
         </div>
 
-        <div className='border-z-line-soft grid grid-cols-1 gap-4 border-t pt-4 sm:grid-cols-2 lg:grid-cols-4'>
+        <div className='border-z-line-soft grid grid-cols-1 gap-4 border-t pt-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5'>
           {velocityCells.map((cell) => (
             <div key={cell.key} className='flex min-w-0 flex-col gap-1'>
               <span className={zText.eyebrow}>{cell.label}</span>

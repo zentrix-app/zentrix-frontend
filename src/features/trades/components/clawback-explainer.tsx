@@ -5,7 +5,7 @@ import { ZCard, ZCardBody, ZIconTile, ZNote, zText } from '@/components/zentrix/
 import { ROUTES, tradeDetailHref } from '@/config/routes';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import type { TradeView } from '../types';
+import { TradeScope, type TradeView } from '../types';
 
 interface ClawbackExplainerProps {
   trade: TradeView;
@@ -13,13 +13,11 @@ interface ClawbackExplainerProps {
 
 export async function ClawbackExplainer({ trade }: ClawbackExplainerProps) {
   const t = await getTranslations('trade.explainer');
-  const own = trade.scope === 'own' ? trade : null;
-  // The holding-time rule is only named when the backend gives it as the reason
-  const knownReason = Boolean(trade.clawback?.reason);
+  const own = trade.scope === TradeScope.OWN ? trade : null;
 
   return (
     <ZCard aria-label={t('ariaLabel')} className='border-z-warn-soft'>
-      <ZCardBody className='gap-2.5 px-6 py-5'>
+      <ZCardBody className='gap-2.5 px-6 py-5 max-[700px]:p-4'>
         <div className='flex items-center gap-2.5'>
           <ZIconTile tone='warn' size='sm'>
             <Icons.zInfo size={16} />
@@ -27,13 +25,13 @@ export async function ClawbackExplainer({ trade }: ClawbackExplainerProps) {
           <h2 className='m-0 text-[15px] font-bold'>{t('title')}</h2>
         </div>
         <p className='text-z-text2 m-0 text-[12px]'>
+          {t(`cause.${trade.clawback?.reason ?? 'unknown'}`, { broker: trade.broker })}{' '}
           {own
-            ? t(knownReason ? 'bodyOwn' : 'bodyOwnNoReason', {
-                broker: trade.broker,
+            ? t('effectOwn', {
                 amount: formatAmount(own.rebateClawback),
                 currency: trade.currency
               })
-            : t(knownReason ? 'body' : 'bodyNoReason', { broker: trade.broker })}
+            : t('effect')}
         </p>
         {own && own.balanceAfterClawback < 0 && (
           <ZNote className='border-z-down-soft bg-z-down-soft text-z-text2'>

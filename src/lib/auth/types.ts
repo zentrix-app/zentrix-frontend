@@ -1,24 +1,18 @@
-export enum UserTierEnum {
+export enum UserTier {
   F0 = 'F0',
   F1 = 'F1',
   F2 = 'F2'
 }
-export type UserTier = UserTierEnum | 'F0' | 'F1' | 'F2';
-export const UserTier = UserTierEnum;
 
-export enum UserStatusEnum {
+export enum UserStatus {
   ACTIVE = 'active',
   BANNED = 'banned'
 }
-export type UserStatus = UserStatusEnum | 'active' | 'banned';
-export const UserStatus = UserStatusEnum;
 
-export enum ReferralStatusEnum {
+export enum ReferralStatus {
   LINKED = 'linked',
   UNLINKED = 'unlinked'
 }
-export type ReferralStatus = ReferralStatusEnum | 'linked' | 'unlinked';
-export const ReferralStatus = ReferralStatusEnum;
 
 export interface AuthUser {
   id: string;
@@ -31,18 +25,6 @@ export interface AuthUser {
   referralCode?: string;
   referralStatus?: ReferralStatus;
   createdAt?: string;
-}
-
-export interface RegisterRequestPayload {
-  name: string;
-  email: string;
-  password: string;
-  referralCode?: string;
-}
-
-export interface LoginRequestPayload {
-  email: string;
-  password: string;
 }
 
 // `data` of auth-svc POST /auth/login and /auth/token/refresh.
@@ -76,12 +58,17 @@ export interface BackendUserDto {
   updated_at?: string;
 }
 
+const TIER_BY_ROLE: ReadonlyMap<string, UserTier> = new Map([
+  ['F0', UserTier.F0],
+  ['ROLE_F0', UserTier.F0],
+  ['MASTER', UserTier.F0],
+  ['F1', UserTier.F1],
+  ['ROLE_F1', UserTier.F1],
+  ['SUB_IB', UserTier.F1]
+]);
+
 export function normalizeTier(role?: string | null): UserTier {
-  if (!role) return 'F2';
-  const upper = role.toUpperCase();
-  if (upper === 'F0' || upper === 'ROLE_F0' || upper === 'MASTER') return 'F0';
-  if (upper === 'F1' || upper === 'ROLE_F1' || upper === 'SUB_IB') return 'F1';
-  return 'F2';
+  return TIER_BY_ROLE.get(role?.toUpperCase() ?? '') ?? UserTier.F2;
 }
 
 export function mapBackendUserToAuthUser(
@@ -97,7 +84,7 @@ export function mapBackendUserToAuthUser(
     email: rawUser?.email || '',
     name: rawUser?.name || 'User',
     tier: normalizeTier(role),
-    status: 'active',
+    status: UserStatus.ACTIVE,
     tenantId,
     tenantUserId,
     referralCode: referralCode || undefined,

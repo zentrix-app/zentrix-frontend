@@ -2,49 +2,30 @@
 
 import * as React from 'react';
 import dynamic from 'next/dynamic';
-import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
 
 import PageContainer from '@/components/layout/page-container';
 import { ZCard, ZCardBody, ZGrid } from '@/components/zentrix/primitives';
-import { useAppUser } from '@/lib/auth';
-import { ViewPersona } from '@/lib/view-persona';
-import { maskEmail } from '@/features/settings-center/format';
-import { PayoutStatus } from '@/features/payout/types';
-import { usePayoutStatus } from '@/features/payout/queries';
+import { LedgerSection } from './ledger-section';
+import { maskEmail } from '../format';
+import { incomeKindOfPersona } from '../ledger-mappers';
+import type { ViewPersona } from '@/lib/view-persona';
 
-import { UNKNOWN_VALUE, WITHDRAW_CONFIG, WITHDRAW_MESSAGES } from '../constants';
-import {
-  computeWithdrawLock,
-  findPayoutToPoll,
-  mergePayoutStatus,
-  toPayoutWallet,
-  toRunningWithdrawals,
-  toLimitsState,
-  toWalletBalances,
-  toWithdrawalHistory
-} from '../mappers';
-import {
-  usePayoutWallets,
-  useWalletBalances,
-  useWithdrawalLimits,
-  useWithdrawalsHistory,
-  useWithdrawalsHistoryPaginated,
-  walletKeys
-} from '../queries';
+import { UNKNOWN_VALUE, WITHDRAW_CONFIG } from '../constants';
+import { toLimitsState } from '../mappers';
+import { useWalletCenter } from '../use-wallet-center';
 import { BalanceCard } from './balance-card';
 import { NegativeBalanceAlert } from './negative-balance-alert';
+import { PhoneWithdrawAction } from './phone-withdraw-action';
 import { RunningWithdrawal } from './running-withdrawal';
+import { WalletActivity } from './wallet-activity';
 import { WalletLoadError } from './wallet-load-error';
+import { BalanceCardSkeleton, WithdrawalHistorySkeleton } from './wallet-skeletons';
 import { WithdrawForm } from './withdraw-form';
 import { WithdrawalHistory } from './withdrawal-history';
 
 const ChangeWalletDialog = dynamic(
-  () =>
-    import('@/features/settings-center/components/change-wallet-dialog').then(
-      (mod) => mod.ChangeWalletDialog
-    ),
+  () => import('./change-wallet-dialog').then((mod) => mod.ChangeWalletDialog),
   { ssr: false }
 );
 
@@ -52,72 +33,39 @@ interface WalletViewProps {
   persona: ViewPersona;
 }
 
-const TERMINAL_PAYOUT_STATUSES: ReadonlySet<PayoutStatus> = new Set([
-  PayoutStatus.CONFIRMED,
-  PayoutStatus.FAILED
-]);
-
 export function WalletView({ persona }: WalletViewProps) {
   const t = useTranslations('walletCenter.page');
-  const { user } = useAppUser();
-
-  // Signed-in user's own ids; queries stay disabled until both are known
-  const tenantId = user?.tenantId;
-  const tenantUserId = user?.tenantUserId;
-
-  const [historyPage, setHistoryPage] = React.useState(1);
-
-  const balanceQuery = useWalletBalances(tenantId, tenantUserId);
-  const walletsQuery = usePayoutWallets(tenantId, tenantUserId);
-  const limitsQuery = useWithdrawalLimits(tenantId);
-  const historyQuery = useWithdrawalsHistoryPaginated(tenantId, tenantUserId, historyPage, 10);
-
-  // Newest rows whatever history page is open, so a running withdrawal never disappears
-  const recentQuery = useWithdrawalsHistory(tenantId, tenantUserId);
-
-  const historyRows = historyQuery.data?.data;
-  const recentRows = recentQuery.data ?? historyRows;
-  const polled = findPayoutToPoll(recentRows);
-  const payoutQuery = usePayoutStatus(polled?.id ?? '', polled !== undefined);
-  const mergedHistory = mergePayoutStatus(historyRows, payoutQuery.data);
-
-  const queryClient = useQueryClient();
-  const payoutStatus = payoutQuery.data?.status;
-  React.useEffect(() => {
-    if (payoutStatus && TERMINAL_PAYOUT_STATUSES.has(payoutStatus)) {
-      void queryClient.invalidateQueries({ queryKey: walletKeys.all });
-    }
-  }, [payoutStatus, queryClient]);
-
-  const balances = toWalletBalances(balanceQuery.data);
-  const payoutWallet = toPayoutWallet(walletsQuery.data);
-  const history = toWithdrawalHistory(mergedHistory);
-  const running = toRunningWithdrawals(mergePayoutStatus(recentRows, payoutQuery.data));
-
-  const lock = computeWithdrawLock({
-    loadFailed: balanceQuery.isError || walletsQuery.isError,
-    walletStatus: balanceQuery.data?.status,
-    available: balances.available,
-    payoutWallet,
-    wallets: walletsQuery.data,
-    agentLinked: persona !== ViewPersona.F2_UNLINKED
-  });
-
-  const maskedEmail = user?.email ? maskEmail(user.email) : UNKNOWN_VALUE;
+  const wallet = useWalletCenter(persona);
+  const { user, balances, payoutWallet, balanceQuery, limitsQuery, historyQuery } = wallet;
   const [walletDialogOpen, setWalletDialogOpen] = React.useState(false);
+  const [phoneWithdrawOpen, setPhoneWithdrawOpen] = React.useState(false);
+  const maskedEmail = user?.email ? maskEmail(user.email) : UNKNOWN_VALUE;
 
   return (
-    <PageContainer pageEyebrow={t('eyebrow')}>
+    <PageContainer pageEyebrow={t('eyebrow')} pageTitle={t('title')}>
       <ZGrid>
         {balanceQuery.isError ? (
           <WalletLoadError span={7} onRetry={() => balanceQuery.refetch()} />
+        ) : wallet.balanceLoading ? (
+          <BalanceCardSkeleton span={7} />
         ) : (
           <BalanceCard
             balances={balances}
             payoutWallet={payoutWallet}
-            tenantId={tenantId}
-            tenantUserId={tenantUserId}
-            onChangeWalletClick={() => setWalletDialogOpen(true)}
+            wallets={wallet.walletsQuery.data}
+            tenantId={user?.tenantId}
+            tenantUserId={user?.tenantUserId}
+            onAddWallet={() => setWalletDialogOpen(true)}
+            action={
+              <PhoneWithdrawAction
+                available={balances.available}
+                lock={wallet.lock}
+                loading={balanceQuery.isPending || wallet.walletsQuery.isPending}
+                usableAt={payoutWallet?.usableAt}
+                onWithdraw={() => setPhoneWithdrawOpen(true)}
+                onOpenWalletDialog={() => setWalletDialogOpen(true)}
+              />
+            }
             span={7}
           />
         )}
@@ -128,10 +76,12 @@ export function WalletView({ persona }: WalletViewProps) {
           onRetryLimits={() => void limitsQuery.refetch()}
           payoutWallet={payoutWallet}
           maskedEmail={maskedEmail}
-          tenantId={tenantId}
-          tenantUserId={tenantUserId}
-          lock={lock}
+          tenantId={user?.tenantId}
+          tenantUserId={user?.tenantUserId}
+          lock={wallet.lock}
           onOpenWalletDialog={() => setWalletDialogOpen(true)}
+          phoneOpen={phoneWithdrawOpen}
+          onPhoneOpenChange={setPhoneWithdrawOpen}
           span={5}
         />
         {balances.available < 0 && (
@@ -139,32 +89,38 @@ export function WalletView({ persona }: WalletViewProps) {
             <NegativeBalanceAlert balance={balances.available} clawback={null} />
           </div>
         )}
-        {running.length > 0 && (
+        {wallet.running.length > 0 && (
           <ZCard span={12}>
-            <ZCardBody className='gap-4 p-5'>
-              {running.map((withdrawal, index) => (
+            <ZCardBody className='gap-4 p-5 max-[700px]:gap-3 max-[700px]:p-3'>
+              {wallet.running.map((withdrawal, index) => (
                 <RunningWithdrawal key={`${withdrawal.code}-${index}`} withdrawal={withdrawal} />
               ))}
             </ZCardBody>
           </ZCard>
         )}
-        {historyQuery.isError ? (
-          <WalletLoadError span={12} onRetry={() => historyQuery.refetch()} />
-        ) : (
-          <WithdrawalHistory
-            rows={history}
-            pagination={historyQuery.data?.pagination}
-            onPageChange={setHistoryPage}
-            span={12}
-          />
-        )}
+        <WalletActivity
+          history={
+            historyQuery.isError ? (
+              <WalletLoadError span={12} onRetry={() => historyQuery.refetch()} />
+            ) : wallet.historyLoading ? (
+              <WithdrawalHistorySkeleton span={12} />
+            ) : (
+              <WithdrawalHistory
+                rows={wallet.history}
+                pagination={historyQuery.data?.pagination}
+                onPageChange={wallet.setHistoryPage}
+                span={12}
+              />
+            )
+          }
+          ledger={<LedgerSection incomeKind={incomeKindOfPersona(persona)} />}
+        />
       </ZGrid>
       <ChangeWalletDialog
         open={walletDialogOpen}
         onOpenChange={setWalletDialogOpen}
         currentAddress={payoutWallet?.address ?? null}
         maskedEmail={maskedEmail}
-        onVerified={() => toast.success(WITHDRAW_MESSAGES.WALLET_UPDATED)}
       />
     </PageContainer>
   );

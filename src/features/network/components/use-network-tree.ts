@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
 import {
+  TreeMode,
   buildHierarchy,
   buildNodes,
   expandableIds,
@@ -14,6 +15,7 @@ import {
   type TreeData,
   type TreeRow
 } from '../tree';
+import { useNetworkSearch } from '../hooks';
 import type { TreeTotals } from './tree-row-card';
 import { computeTotals } from './tree-view-state';
 import { useTreeExpansion } from './use-tree-expansion';
@@ -83,13 +85,13 @@ function countMatchedPeople(hierarchy: Hierarchy, filter: FilterResult | null): 
 
 export function useNetworkTree({ data, selectedId, onSelect, listRef }: UseNetworkTreeArgs) {
   const { mode } = data;
-  const copy = mode === 'branch' ? BRANCH_COPY : NETWORK_COPY;
+  const copy = mode === TreeMode.BRANCH ? BRANCH_COPY : NETWORK_COPY;
   const pageFirst = PAGE_FIRST[mode];
-  const unlinkedCount = data.mode === 'network' ? data.unlinked.length : 0;
+  const unlinkedCount = data.mode === TreeMode.NETWORK ? data.unlinked.length : 0;
 
   const hierarchy = useHierarchy(data, copy);
   const expansion = useTreeExpansion(hierarchy, selectedId, pageFirst);
-  const [query, setQuery] = React.useState('');
+  const [query, setQuery] = useNetworkSearch();
 
   const needle = normalizeQuery(query);
   const filter = React.useMemo(
@@ -111,13 +113,11 @@ export function useNetworkTree({ data, selectedId, onSelect, listRef }: UseNetwo
     ...expansion
   });
 
-  function handleQuery(value: string): void {
-    setQuery(value);
-    const next = normalizeQuery(value);
-    if (!next) return;
-    // Open every branch on the path to a match
-    expansion.openAll(filterHierarchy(hierarchy.roots, next).ancestorIds);
-  }
+  // Open every branch on the path to a match
+  const { openAll } = expansion;
+  React.useEffect(() => {
+    if (filter) openAll(filter.ancestorIds);
+  }, [filter, openAll]);
 
   return {
     mode,
@@ -132,7 +132,7 @@ export function useNetworkTree({ data, selectedId, onSelect, listRef }: UseNetwo
     matched: countMatchedPeople(hierarchy, filter),
     toggle: expansion.toggle,
     toggleAll: () => expansion.toggleAll(allExpandable, allOpen),
-    handleQuery,
+    handleQuery: (value: string) => void setQuery(value),
     activate,
     handleKeyDown,
     setFocusedId

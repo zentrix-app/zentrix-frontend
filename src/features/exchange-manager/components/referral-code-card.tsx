@@ -7,9 +7,16 @@ import { Button } from '@/components/ui/button';
 import { Icons } from '@/components/icons';
 import { toast } from 'sonner';
 import { shareContent } from '@/lib/web-share';
+import { Tier } from '../types';
+
+const TIER_LABEL_KEY: Record<Tier, string> = {
+  [Tier.F0]: 'tierLabelF0',
+  [Tier.F1]: 'tierLabelF1',
+  [Tier.F2]: 'tierLabelF2'
+};
 
 interface ReferralCodeCardProps {
-  tier: 'F0' | 'F1' | 'F2';
+  tier: Tier;
   referralCode: string | null;
 }
 
@@ -20,8 +27,7 @@ export function ReferralCodeCard({ tier, referralCode }: ReferralCodeCardProps) 
     return null;
   }
 
-  const tierLabel =
-    tier === 'F0' ? t('tierLabelF0') : tier === 'F1' ? t('tierLabelF1') : t('tierLabelF2');
+  const tierLabel = t(TIER_LABEL_KEY[tier]);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(referralCode);
@@ -58,7 +64,7 @@ export function ReferralCodeCard({ tier, referralCode }: ReferralCodeCardProps) 
           <div>
             <CardTitle className='text-sm font-bold text-foreground'>{t('title')}</CardTitle>
             <CardDescription className='text-[10px] text-muted-foreground'>
-              {t('description', { target: tier === 'F0' ? 'F1' : 'F2' })}
+              {t('description', { target: tier === Tier.F0 ? Tier.F1 : Tier.F2 })}
             </CardDescription>
           </div>
         </div>

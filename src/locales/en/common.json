@@ -34,18 +34,11 @@
     "backToHome": "Back to Home",
     "skipToContent": "Skip to main content",
     "new": "NEW",
-    "markAsRead": "Mark as read",
     "noAccess": "You do not have access to this page.",
     "notFound": {
       "title": "Something's missing",
       "description": "Sorry, the page you are looking for doesn't exist or has been moved.",
       "goBack": "Go back"
-    },
-    "timeAgo": {
-      "justNow": "Just now",
-      "minutes": "{count}m ago",
-      "hours": "{count}h ago",
-      "days": "{count}d ago"
     },
     "notAvailableYet": "Not available yet",
     "session": {
@@ -66,6 +59,13 @@
       "rateLimited": "Too many requests. Please wait a moment and try again.",
       "unavailable": "The service is temporarily unavailable. Please try again later.",
       "generic": "Could not load the data. Please try again."
+    },
+    "goBack": "Go back",
+    "export": {
+      "working": "Exporting…",
+      "done": "{count, plural, one {# row} other {# rows}} exported",
+      "empty": "Nothing to export",
+      "failed": "Could not export the file"
     }
   },
   "nav": {

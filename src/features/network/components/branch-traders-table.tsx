@@ -1,6 +1,5 @@
 'use client';
 
-import * as React from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
@@ -17,7 +16,9 @@ import {
 import { ROUTES } from '@/config/routes';
 import { cn } from '@/lib/utils';
 import type { BranchTrader } from '../types';
-import { buildTraderTradesHref, foldText, formatMetric } from '../format';
+import { buildTraderTradesHref, formatMetric } from '../format';
+import { useNetworkSearch } from '../hooks';
+import { nodeMatches, normalizeQuery, toBranchNode } from '../tree';
 
 interface BranchTradersTableProps {
   traders: BranchTrader[];
@@ -27,16 +28,16 @@ interface BranchTradersTableProps {
 // "List" view of the F1 traders card: name search plus the full table
 export function BranchTradersTable({ traders, total }: BranchTradersTableProps) {
   const t = useTranslations('network.branch.traders');
-  const [query, setQuery] = React.useState('');
+  const [query, setQuery] = useNetworkSearch();
 
-  const needle = foldText(query);
-  const visible = needle ? traders.filter((tr) => foldText(tr.name).includes(needle)) : traders;
+  const needle = normalizeQuery(query);
+  const visible = needle ? traders.filter((tr) => nodeMatches(toBranchNode(tr), needle)) : traders;
   const maxLots = Math.max(0, ...traders.map((tr) => tr.lots ?? 0));
 
   return (
     <div>
       <div className='relative w-[240px] max-[700px]:w-full'>
-        <span className='text-z-muted pointer-events-none absolute top-[11px] left-[13px]'>
+        <span className='text-z-muted pointer-events-none absolute inset-y-0 left-[13px] flex items-center'>
           <Icons.zSearch size={16} />
         </span>
         <input
@@ -44,11 +45,11 @@ export function BranchTradersTable({ traders, total }: BranchTradersTableProps) 
           value={query}
           aria-label={t('searchAria')}
           placeholder={t('searchPlaceholder')}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => void setQuery(e.target.value)}
           className={cn(zFieldClass, 'h-10 pl-10 text-sm')}
         />
       </div>
-      <div className='-mx-6 mt-3'>
+      <div className='-mx-6 mt-3 max-[700px]:-mx-4'>
         <ZTable>
           <thead>
             <tr>

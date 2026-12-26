@@ -89,14 +89,15 @@ const KBarComponent = ({ children }: { children: React.ReactNode }) => {
     <>
       <KBarPortal>
         <KBarPositioner className='bg-background/80 fixed inset-0 z-99999 p-0! backdrop-blur-sm'>
-          <KBarAnimator className='bg-card text-card-foreground relative mt-64! w-full max-w-[600px] -translate-y-12! overflow-hidden rounded-lg border shadow-lg'>
+          <KBarAnimator className='bg-card text-card-foreground relative mt-64! w-full max-w-[600px] -translate-y-12! overflow-hidden rounded-lg border shadow-lg max-[900px]:mx-2 max-[900px]:mt-[calc(0.5rem+env(safe-area-inset-top))]! max-[900px]:translate-y-0!'>
             <div className='bg-card border-border sticky top-0 z-10 border-b'>
               <KBarSearch
                 defaultPlaceholder={t('search.placeholder')}
                 className='bg-card w-full border-none px-6 py-4 text-lg outline-hidden focus:ring-0 focus:ring-offset-0 focus:outline-hidden'
               />
             </div>
-            <div className='max-h-[400px]'>
+            {/* Small screens keep the list above the on-screen keyboard */}
+            <div className='max-h-[400px] max-[900px]:[&>div]:max-h-[40dvh]!'>
               <RenderResults />
             </div>
           </KBarAnimator>

@@ -1,8 +1,10 @@
 import React from 'react';
-import type { TradeClawback } from '@/features/trades/types';
+import { TradeStatus, type TradeClawback } from '@/features/trades/types';
 import { afterEach, describe, expect, it, mock, spyOn } from 'bun:test';
 import { echoTranslator } from '../helpers/element-tree';
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { renderAsync } from '../helpers/render-async';
+import { withAuth } from '../helpers/with-auth';
 import {
   SCALPING_CLAWBACK,
   TRADE_TICKET,
@@ -51,7 +53,10 @@ describe('TradeDetailView', () => {
   });
 
   it('renders the full clawback status for a fully clawed back trade', async () => {
-    const trade = buildExchangeTrade({ status: 'fullClawback', clawback: SCALPING_CLAWBACK });
+    const trade = buildExchangeTrade({
+      status: TradeStatus.FULL_CLAWBACK,
+      clawback: SCALPING_CLAWBACK
+    });
     const html = await renderAsync(<TradeDetailView trade={trade} />);
     expect(html).toContain('trade.status.fullClawback');
   });
@@ -72,11 +77,13 @@ describe('TradeDetailView', () => {
   it('does not name a clawback rule the backend did not give', async () => {
     const render = (clawback: TradeClawback) =>
       renderAsync(
-        <TradeDetailView trade={buildExchangeTrade({ status: 'partialClawback', clawback })} />
+        <TradeDetailView
+          trade={buildExchangeTrade({ status: TradeStatus.PARTIAL_CLAWBACK, clawback })}
+        />
       );
-    expect(await render(SCALPING_CLAWBACK)).toContain('trade.explainer.body{');
+    expect(await render(SCALPING_CLAWBACK)).toContain('trade.explainer.cause.scalping{');
     const html = await render({ ...SCALPING_CLAWBACK, reason: null });
-    expect(html).toContain('trade.explainer.bodyNoReason{');
+    expect(html).toContain('trade.explainer.cause.unknown{');
     expect(html).not.toContain('trade.reasons.scalping');
   });
 
@@ -97,7 +104,7 @@ describe('TradeDetailView', () => {
 
   it('renders the own rebate net amount after clawback', async () => {
     const trade = buildOwnTrade({
-      status: 'partialClawback',
+      status: TradeStatus.PARTIAL_CLAWBACK,
       rebate: 80,
       rebateClawback: 20,
       clawback: SCALPING_CLAWBACK
@@ -112,13 +119,19 @@ describe('TradeDetailView', () => {
   });
 
   it('renders the clawback explainer when the trade has a clawback', async () => {
-    const trade = buildExchangeTrade({ status: 'partialClawback', clawback: SCALPING_CLAWBACK });
+    const trade = buildExchangeTrade({
+      status: TradeStatus.PARTIAL_CLAWBACK,
+      clawback: SCALPING_CLAWBACK
+    });
     const html = await renderAsync(<TradeDetailView trade={trade} />);
     expect(html).toContain('trade.explainer');
   });
 
   it('renders the summary clawback as a signed negative figure', async () => {
-    const trade = buildExchangeTrade({ status: 'partialClawback', clawback: SCALPING_CLAWBACK });
+    const trade = buildExchangeTrade({
+      status: TradeStatus.PARTIAL_CLAWBACK,
+      clawback: SCALPING_CLAWBACK
+    });
     const html = await renderAsync(<TradeDetailView trade={trade} />);
     expect(html).toContain('−100.00');
   });
@@ -135,20 +148,24 @@ describe('TradesEmptyView', () => {
 describe('TradesListView', () => {
   it('renders rows linking to each trade ticket detail page', async () => {
     const html = await renderAsync(
-      <TradesListView
-        trades={[
-          {
-            ticket: '88812345',
-            symbol: 'XAUUSD',
-            lots: 1.5,
-            type: 'TRADE',
-            rebateUsd: 12.5,
-            status: 'PROCESSED',
-            closeTime: '2026-10-20T12:00:00Z',
-            tradingAccountNumber: '51234567'
-          }
-        ]}
-      />
+      withAuth(
+        <NuqsTestingAdapter>
+          <TradesListView
+            trades={[
+              {
+                ticket: '88812345',
+                symbol: 'XAUUSD',
+                lots: 1.5,
+                type: 'TRADE',
+                rebateUsd: 12.5,
+                status: 'PROCESSED',
+                closeTime: '2026-10-20T12:00:00Z',
+                tradingAccountNumber: '51234567'
+              }
+            ]}
+          />
+        </NuqsTestingAdapter>
+      )
     );
     expect(html).toContain('#88812345');
     expect(html).toContain('/dashboard/trades/88812345');

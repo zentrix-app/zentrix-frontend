@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { executeSingleFlightRefresh } from '@/lib/services/refresh';
+import { authService } from './service';
 import { accessFromStatus, SessionAccess } from './session-access';
 import type { AuthUser } from './types';
 
 const BACKGROUND_REFRESH_INTERVAL_MS = 10 * 60 * 1000;
-const ME_ENDPOINT = '/api/auth/me';
 const HTTP_UNAUTHORIZED = 401;
 
 /**
@@ -18,30 +18,17 @@ export function useSessionRefresh() {
   const [isLoading, setIsLoading] = useState(true);
   const [access, setAccess] = useState(SessionAccess.ACTIVE);
 
-  /** A new sign-in also lifts the refusal that the sign-in page got from /me. */
-  const startSession = useCallback((next: AuthUser) => {
-    setUser(next);
-    setAccess(SessionAccess.ACTIVE);
-  }, []);
-
   const refreshUser = useCallback(async () => {
     try {
-      let res = await fetch(ME_ENDPOINT);
-      if (res.status === HTTP_UNAUTHORIZED) {
+      let session = await authService.getSession();
+      if (session.status === HTTP_UNAUTHORIZED) {
         // Attempt token recovery via refresh token before clearing user session
         await executeSingleFlightRefresh();
         // Asked again even then: another tab may have just replaced the cookies
-        res = await fetch(ME_ENDPOINT);
+        session = await authService.getSession();
       }
-      setAccess(accessFromStatus(res.status));
-      if (res.ok) {
-        const data = await res.json().catch(() => null);
-        if (data?.data?.user) {
-          setUser(data.data.user);
-          return;
-        }
-      }
-      setUser(null);
+      setAccess(accessFromStatus(session.status));
+      setUser(session.user);
     } catch {
       setUser(null);
     } finally {
@@ -55,14 +42,9 @@ export function useSessionRefresh() {
     const interval = setInterval(async () => {
       try {
         if (await executeSingleFlightRefresh()) {
-          const meRes = await fetch(ME_ENDPOINT);
-          setAccess(accessFromStatus(meRes.status));
-          if (meRes.ok) {
-            const data = await meRes.json().catch(() => null);
-            if (data?.data?.user) {
-              setUser(data.data.user);
-            }
-          }
+          const session = await authService.getSession();
+          setAccess(accessFromStatus(session.status));
+          if (session.user) setUser(session.user);
         }
       } catch {
         // Background refresh failure handled gracefully
@@ -72,5 +54,5 @@ export function useSessionRefresh() {
     return () => clearInterval(interval);
   }, [refreshUser]);
 
-  return { user, setUser, startSession, isLoading, setIsLoading, access, refreshUser };
+  return { user, setUser, isLoading, setIsLoading, access, refreshUser };
 }

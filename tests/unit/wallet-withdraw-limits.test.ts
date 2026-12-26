@@ -14,7 +14,7 @@ import {
 } from '@/features/wallet-center/schema';
 import {
   WithdrawRequestErrorEnum,
-  mapRefundReason,
+  describeRefund,
   mapWithdrawRequestError
 } from '@/features/wallet-center/withdraw-errors';
 import { toWithdrawalRecord } from '@/features/wallet-center/mappers';
@@ -109,10 +109,34 @@ describe('Backend withdrawal messages', () => {
     expect(mapWithdrawRequestError(new Error('boom'))).toBeNull();
   });
 
-  it('maps the daily payout limit refund reason', () => {
-    expect(mapRefundReason(DAILY_LIMIT_REASON)).toBe(WithdrawalRefundReason.DAILY_LIMIT);
-    expect(mapRefundReason('gas spike')).toBeNull();
-    expect(mapRefundReason(undefined)).toBeNull();
+  it.each([
+    [DAILY_LIMIT_REASON, WithdrawalRefundReason.DAILY_LIMIT],
+    [
+      'the payout stayed queued for 72 hours without being sent',
+      WithdrawalRefundReason.QUEUE_TIMEOUT
+    ],
+    ['the destination address is on a sanctions list', WithdrawalRefundReason.ADDRESS_REFUSED],
+    [
+      'withdrawal amount exceeds the per-payout limit (100.000000 USDT)',
+      WithdrawalRefundReason.ABOVE_MAX
+    ]
+  ])('translates the payout-svc reason %j', (text, refundReason) => {
+    expect(describeRefund(text)).toEqual({ refundReason });
+  });
+
+  it('shows the text an admin typed, and nothing for a canceled withdrawal', () => {
+    expect(describeRefund('Sai thông tin')).toEqual({ refundNote: 'Sai thông tin' });
+    expect(describeRefund('canceled_by_member')).toEqual({});
+    expect(describeRefund(undefined)).toEqual({});
+  });
+
+  it.each([
+    ['kyc_required', WithdrawRequestErrorEnum.KYC_REQUIRED],
+    ['payout_wallet_cooling_down', WithdrawRequestErrorEnum.COOLING_DOWN],
+    ['withdrawal_state_changed', WithdrawRequestErrorEnum.STATE_CHANGED]
+  ])('maps the refusal code %s whatever its text says', (code, expected) => {
+    const err = new ApiError({ statusCode: 422, message: 'x', code });
+    expect(mapWithdrawRequestError(err)?.code).toBe(expected);
   });
 
   it('history rows carry the refund reason only for failed withdrawals', () => {

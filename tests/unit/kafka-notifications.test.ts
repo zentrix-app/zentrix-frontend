@@ -4,11 +4,16 @@ import {
   useNotificationStore,
   KafkaNotificationPayload
 } from '@/features/notifications/store';
+import {
+  NotificationStatus,
+  NotificationChannel,
+  KafkaNotificationTopic
+} from '@/features/notifications/types';
 
 describe('Kafka Notification Choreography Mappings', () => {
   it('maps broker.rebate-events to rebate notification with redirect action', () => {
     const event: KafkaNotificationPayload = {
-      topic: 'broker.rebate-events',
+      topic: KafkaNotificationTopic.BROKER_REBATE_EVENTS,
       eventId: 'evt-rebate-001',
       recipientId: 'usr-001',
       title: 'Hoa hồng giao dịch mới',
@@ -26,7 +31,7 @@ describe('Kafka Notification Choreography Mappings', () => {
 
   it('maps withdrawals-requested to withdrawal notification', () => {
     const event: KafkaNotificationPayload = {
-      topic: 'withdrawals-requested',
+      topic: KafkaNotificationTopic.WITHDRAWALS_REQUESTED,
       eventId: 'evt-wd-001',
       recipientId: 'usr-001',
       title: 'Lệnh rút tiền mới',
@@ -41,7 +46,7 @@ describe('Kafka Notification Choreography Mappings', () => {
 
   it('maps withdrawals-status-updated with CONFIRMED status', () => {
     const event: KafkaNotificationPayload = {
-      topic: 'withdrawals-status-updated',
+      topic: KafkaNotificationTopic.WITHDRAWALS_STATUS_UPDATED,
       eventId: 'evt-wd-confirmed',
       recipientId: 'usr-001',
       title: '',
@@ -57,12 +62,12 @@ describe('Kafka Notification Choreography Mappings', () => {
   it('receives Kafka event into Zustand store and increments unread count', () => {
     const initialUnread = useNotificationStore.getState().unreadCount();
     const event: KafkaNotificationPayload = {
-      topic: 'notification-events',
+      topic: KafkaNotificationTopic.NOTIFICATION_EVENTS,
       eventId: `test-event-${Date.now()}`,
       recipientId: 'usr-001',
       title: 'Hệ thống bảo trì',
       message: 'Hệ thống sẽ bảo trì định kỳ lúc 02:00 AM',
-      channel: 'push'
+      channel: NotificationChannel.PUSH
     };
 
     useNotificationStore.getState().receiveKafkaEvent(event);
@@ -71,6 +76,6 @@ describe('Kafka Notification Choreography Mappings', () => {
 
     const first = useNotificationStore.getState().notifications[0];
     expect(first.title).toBe('Hệ thống bảo trì');
-    expect(first.status).toBe('unread');
+    expect(first.status).toBe(NotificationStatus.UNREAD);
   });
 });

@@ -5,6 +5,8 @@
 
 export const PAYOUT_CONSTANTS = {
   REFETCH_INTERVAL_MS: 5000,
+  // A queued payout is retried every 5 minutes at the earliest
+  QUEUED_REFETCH_INTERVAL_MS: 60_000,
   DEFAULT_CHAIN: 'bsc' as const
 } as const;
 

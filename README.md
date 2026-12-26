@@ -135,7 +135,7 @@ src/
 ├── proxy.ts                # Next.js 16 route protection & session handling
 ├── app/                    # App Router pages (auth, dashboard, offline) & BFF api/
 ├── config/                 # Tenant resolver, routes, nav-config, theme config
-├── features/               # auth, cashflow-agent, exchange-manager, home, network, notifications, payout, settings-center, trades, wallet-center
+├── features/               # auth, cashflow-agent, exchange-manager, home, network, notifications, payout, trades, wallet-center
 ├── components/             # Shared UI primitives & layout components
 ├── hooks/                  # Theme, tenant, mobile, nav, PWA install hooks
 ├── i18n/ & locales/        # next-intl setup (en / vi)
@@ -211,7 +211,7 @@ State-changing `/api` requests are accepted only from the app's own origin. In p
 
 ## CI/CD & Related Documentation
 
-- **Workflows:** `.github/workflows/ci.yml`, `deploy-cloudflare.yml`, `merge-forward-feat.yml`, `merge-forward-reusable.yml`
+- **Workflows:** `.github/workflows/ci.yml`, `docker.yml`, `deploy-cloudflare.yml`, `merge-forward-feat.yml`, `merge-forward-reusable.yml`
 - [API Gateway & Client Service Architecture](docs/api-architecture.md)
 - [Product Spec](docs/spec.md)
 - [Design System](DESIGN.md)

@@ -2,6 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
 import { ROUTES } from '@/config/routes';
 import { notificationService } from '@/features/notifications/service';
 import {
+  NotificationActionStyle,
+  NotificationActionType,
+  NotificationStatus,
   KafkaNotificationTopic,
   NotificationKind,
   type KafkaNotificationPayload,
@@ -37,19 +40,26 @@ describe('notificationService.getNotifications characterization', () => {
           id: 'n-1',
           title: 'Rebate',
           body: 'You received $10',
-          status: 'unread',
+          status: NotificationStatus.UNREAD,
           createdAt: '2026-11-22T10:00:00.000Z',
-          kind: 'commission',
+          kind: NotificationKind.COMMISSION,
           href: ROUTES.DASHBOARD.TRADES
         },
         {
           id: 'wd-2',
           title: 'Withdrawal',
           body: 'Pending',
-          status: 'read',
+          status: NotificationStatus.READ,
           createdAt: '2026-11-21T10:00:00.000Z',
-          kind: 'withdrawal',
-          actions: [{ id: 'view', label: 'View', type: 'redirect', style: 'primary' }]
+          kind: NotificationKind.WITHDRAWAL,
+          actions: [
+            {
+              id: 'view',
+              label: 'View',
+              type: NotificationActionType.REDIRECT,
+              style: NotificationActionStyle.PRIMARY
+            }
+          ]
         }
       ],
       total: 2,
@@ -99,7 +109,14 @@ describe('mapKafkaEventToNotification characterization', () => {
       createdAt: '2026-11-07T12:00:00Z',
       kind: NotificationKind.COMMISSION,
       href: ROUTES.DASHBOARD.TRADES,
-      actions: [{ id: 'view-exchange', label: 'Xem hoa hồng', type: 'redirect', style: 'primary' }]
+      actions: [
+        {
+          id: 'view-exchange',
+          label: 'Xem hoa hồng',
+          type: NotificationActionType.REDIRECT,
+          style: NotificationActionStyle.PRIMARY
+        }
+      ]
     });
   });
 
@@ -113,7 +130,12 @@ describe('mapKafkaEventToNotification characterization', () => {
     expect(requested.href).toBe(ROUTES.DASHBOARD.WALLET);
     expect(requested.title).toBe('Yêu cầu rút tiền đang chờ xử lý');
     expect(requested.actions).toEqual([
-      { id: 'view-settings', label: 'Xem lịch sử rút', type: 'redirect', style: 'default' }
+      {
+        id: 'view-settings',
+        label: 'Xem lịch sử rút',
+        type: NotificationActionType.REDIRECT,
+        style: NotificationActionStyle.DEFAULT
+      }
     ]);
 
     const pending = mapKafkaEventToNotification({
@@ -126,8 +148,8 @@ describe('mapKafkaEventToNotification characterization', () => {
     expect(pending.actions?.[0]).toEqual({
       id: 'view-settings',
       label: 'Kiểm tra TxHash',
-      type: 'redirect',
-      style: 'primary'
+      type: NotificationActionType.REDIRECT,
+      style: NotificationActionStyle.PRIMARY
     });
   });
 

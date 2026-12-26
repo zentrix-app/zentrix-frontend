@@ -61,7 +61,7 @@ function unlinked(id: string, name: string): UnlinkedTrader {
 }
 
 const NETWORK: TreeData = {
-  mode: 'network',
+  mode: TreeMode.NETWORK,
   root: { initials: 'F0', lots: 1, kept: 1 },
   agents: [
     agent('a1', 'Đạt Nguyễn', [trader('t1', 'Alice'), trader('t2', 'Bob')]),

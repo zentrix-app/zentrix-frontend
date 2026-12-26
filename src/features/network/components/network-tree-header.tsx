@@ -5,6 +5,8 @@ import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { ZButton, ZPill, zFieldClass, type ZTone } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
+import { TOUCH_TARGET } from '@/lib/touch-target';
+import { TreeMode } from '../tree-types';
 
 export interface CountChip {
   key: string;
@@ -20,7 +22,7 @@ export interface NetworkTreeHeaderProps {
   matched: number;
   people: number;
   chips: CountChip[];
-  mode: 'network' | 'branch';
+  mode: TreeMode;
   allOpen: boolean;
   onToggleAll: () => void;
 }
@@ -42,7 +44,7 @@ export function NetworkTreeHeader({
   return (
     <div className='flex flex-wrap items-center gap-2.5'>
       <div className='relative min-w-0 flex-[1_1_240px]'>
-        <span className='text-z-muted pointer-events-none absolute top-[11px] left-[13px]'>
+        <span className='text-z-muted pointer-events-none absolute inset-y-0 left-[13px] flex items-center'>
           <Icons.zSearch size={16} />
         </span>
         <input
@@ -73,7 +75,10 @@ export function NetworkTreeHeader({
               type='button'
               aria-label={t('tree.clearSearch')}
               onClick={() => onQueryChange('')}
-              className='text-z-muted hover:bg-z-hover hover:text-z-fg focus-visible:outline-z-primary inline-flex size-7 cursor-pointer items-center justify-center rounded-lg focus-visible:outline-2'
+              className={cn(
+                TOUCH_TARGET,
+                'text-z-muted hover:bg-z-hover hover:text-z-fg focus-visible:outline-z-primary inline-flex size-7 cursor-pointer items-center justify-center rounded-lg focus-visible:outline-2'
+              )}
             >
               <Icons.close size={14} />
             </button>
@@ -88,7 +93,7 @@ export function NetworkTreeHeader({
         ))}
       </div>
       {/* A branch has a single level, so the root chevron covers it */}
-      {mode === 'network' && (
+      {mode === TreeMode.NETWORK && (
         <ZButton size='sm' className='ml-auto' onClick={onToggleAll}>
           <Icons.chevronsDown
             size={15}

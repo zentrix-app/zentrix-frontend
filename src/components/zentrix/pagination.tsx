@@ -17,7 +17,7 @@ interface ZPaginationProps {
 export function ZPagination({ pagination, onPageChange, getHref, className }: ZPaginationProps) {
   const t = useTranslations('pagination');
 
-  if (!pagination || pagination.total_pages <= 1) return null;
+  if (!pagination || pagination.total_items <= 0 || pagination.total_pages < 1) return null;
 
   const { page, total_pages: totalPages, total_items: totalItems } = pagination;
   const hasPrev = page > 1;
@@ -26,7 +26,7 @@ export function ZPagination({ pagination, onPageChange, getHref, className }: ZP
   return (
     <div
       className={cn(
-        'border-z-border flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3',
+        'border-z-line flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3',
         className
       )}
     >

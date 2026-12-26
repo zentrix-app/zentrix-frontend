@@ -6,10 +6,12 @@ import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { ZNote, zText } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
+import { formatDateTime } from '@/lib/format-date';
 import { cn } from '@/lib/utils';
 
 import { formatBalance } from '../format';
 import { WithdrawLock } from '../types';
+import { TOUCH_TARGET } from '@/lib/touch-target';
 
 // Locks resolved directly via the in-place wallet verification dialog
 const WALLET_DIALOG_LOCKS: ReadonlySet<WithdrawLock> = new Set([
@@ -22,21 +24,37 @@ const DANGER_LOCKS: ReadonlySet<WithdrawLock> = new Set([
   WithdrawLock.FROZEN
 ]);
 
+// Locks an identity check resolves
+const KYC_LINK_KEY: ReadonlyMap<WithdrawLock, 'lock.startKyc' | 'lock.viewKyc'> = new Map([
+  [WithdrawLock.KYC_REQUIRED, 'lock.startKyc'],
+  [WithdrawLock.KYC_PENDING, 'lock.viewKyc']
+]);
+
 interface WithdrawLockNoteProps {
+  id?: string;
   lock: WithdrawLock;
   available: number;
+  // When a cooling down wallet can be used
+  usableAt?: string;
   onOpenWalletDialog?: () => void;
 }
 
-export function WithdrawLockNote({ lock, available, onOpenWalletDialog }: WithdrawLockNoteProps) {
+export function WithdrawLockNote({
+  id = 'withdraw-lock',
+  lock,
+  available,
+  usableAt,
+  onOpenWalletDialog
+}: WithdrawLockNoteProps) {
   const t = useTranslations('walletCenter.form');
+  const kycLinkKey = KYC_LINK_KEY.get(lock);
   const isDanger = DANGER_LOCKS.has(lock);
   const isUnlinked = lock === WithdrawLock.UNLINKED;
   const canOpenWalletDialog = WALLET_DIALOG_LOCKS.has(lock) && Boolean(onOpenWalletDialog);
 
   return (
     <ZNote
-      id='withdraw-lock'
+      id={id}
       className={cn(
         'text-z-text2',
         isDanger ? 'border-z-down-soft bg-z-down-soft' : 'border-z-warn-soft bg-z-warn-soft'
@@ -47,7 +65,18 @@ export function WithdrawLockNote({ lock, available, onOpenWalletDialog }: Withdr
         className={cn('mt-0.5 shrink-0', isDanger ? 'text-z-down' : 'text-z-warn')}
       />
       <span className='min-w-0'>
-        {t(`lock.${lock}`, { balance: formatBalance(available) })}
+        {t(`lock.${lock}`, {
+          balance: formatBalance(available),
+          time: usableAt ? formatDateTime(usableAt) : ''
+        })}
+        {kycLinkKey && (
+          <>
+            {' '}
+            <Link href={ROUTES.DASHBOARD.KYC} className={cn(zText.link, 'font-semibold')}>
+              {t(kycLinkKey)}
+            </Link>
+          </>
+        )}
         {isUnlinked && (
           <>
             {' '}
@@ -66,6 +95,7 @@ export function WithdrawLockNote({ lock, available, onOpenWalletDialog }: Withdr
               type='button'
               onClick={onOpenWalletDialog}
               className={cn(
+                TOUCH_TARGET,
                 zText.link,
                 'cursor-pointer border-0 bg-transparent p-0 text-inherit font-semibold'
               )}

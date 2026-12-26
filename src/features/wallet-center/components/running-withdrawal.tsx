@@ -11,11 +11,17 @@ import {
   WithdrawalStepKey,
   WithdrawalStepState,
   type RunningWithdrawal as RunningWithdrawalData,
+  type WithdrawalQueue,
   type WithdrawalStep
 } from '../types';
 import { truncateHex } from '@/lib/format-address';
 import { bscTxUrl } from '../format';
 import { REQUIRED_BLOCK_CONFIRMATIONS } from '../constants';
+import { formatDateTime } from '@/lib/format-date';
+import { SupportLink } from '@/features/support/components/support-link';
+import { SupportCategory } from '@/features/support/types';
+import { TOUCH_TARGET } from '@/lib/touch-target';
+import { CancelWithdrawalButton } from './cancel-withdrawal-button';
 
 interface RunningWithdrawalProps {
   withdrawal: RunningWithdrawalData;
@@ -43,11 +49,25 @@ function StepMarker({ state }: { state: WithdrawalStep['state'] }) {
 
 export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
   const t = useTranslations('walletCenter.running');
-  const { confirmations, underReview, awaitingApproval } = withdrawal;
+  const { confirmations, underReview, awaitingApproval, queue } = withdrawal;
 
   function statusLabel(): string {
     if (awaitingApproval) return t('statusApproval');
+    if (queue) return t('statusQueued');
     return underReview ? t('statusReview') : t('status');
+  }
+
+  function renderQueueHint({ reason, nextAttemptAt }: WithdrawalQueue) {
+    return (
+      <>
+        {t(`queueReason.${reason ?? 'UNKNOWN'}`)}
+        {nextAttemptAt && (
+          <span className='num block'>
+            {t('nextAttempt', { time: formatDateTime(nextAttemptAt) })}
+          </span>
+        )}
+      </>
+    );
   }
 
   function renderConfirmingHint() {
@@ -63,7 +83,10 @@ export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
     if (step.key === WithdrawalStepKey.COMPLETED) {
       return t('completedHint');
     }
-    if (awaitingApproval && step.key === WithdrawalStepKey.BROADCAST) return t('approvalHint');
+    if (step.key === WithdrawalStepKey.BROADCAST) {
+      if (awaitingApproval) return t('approvalHint');
+      if (queue) return renderQueueHint(queue);
+    }
     if (!step.txHash) return step.time;
 
     return (
@@ -74,7 +97,7 @@ export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
           target='_blank'
           rel='noopener noreferrer'
           aria-label={t('viewTx', { hash: truncateHex(step.txHash) })}
-          className={cn(zText.mono, zText.link)}
+          className={cn(TOUCH_TARGET, zText.mono, zText.link)}
         >
           {truncateHex(step.txHash)}
         </a>
@@ -83,11 +106,11 @@ export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
   }
 
   return (
-    <div className='bg-z-surface border-z-line rounded-2xl border px-5 py-[18px]'>
+    <div className='bg-z-surface border-z-line rounded-2xl border px-5 py-[18px] max-[700px]:border-0 max-[700px]:p-1'>
       <div className='mb-4 flex flex-wrap items-center justify-between gap-3'>
         <span className='flex items-center gap-2.5'>
           <span className={cn(zText.mono, 'font-bold')}>{withdrawal.code}</span>
-          <ZPill tone={underReview || awaitingApproval ? 'warn' : 'info'} dot>
+          <ZPill tone={underReview || awaitingApproval || queue ? 'warn' : 'info'} dot>
             {statusLabel()}
           </ZPill>
         </span>
@@ -98,16 +121,16 @@ export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
           </span>
         </span>
       </div>
-      <ol className='flex flex-wrap gap-y-3'>
+      <ol className='flex flex-wrap gap-y-3 max-[700px]:flex-col'>
         {withdrawal.steps.map((step, index) => {
           const isLast = index === withdrawal.steps.length - 1;
           return (
             <li
               key={step.key}
-              className='flex min-w-[150px] flex-1'
+              className='flex min-w-[150px] flex-1 max-[700px]:flex-none'
               aria-current={step.state === WithdrawalStepState.ACTIVE ? 'step' : undefined}
             >
-              <div className='flex min-w-0 flex-col gap-2'>
+              <div className='flex min-w-0 flex-col gap-2 max-[700px]:flex-row max-[700px]:gap-3'>
                 <StepMarker state={step.state} />
                 <div>
                   <div className='text-[13px] font-semibold'>{t(`steps.${step.key}`)}</div>
@@ -118,7 +141,7 @@ export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
                 <span
                   aria-hidden='true'
                   className={cn(
-                    'mx-2 mt-[13px] h-0.5 flex-1',
+                    'mx-2 mt-[13px] h-0.5 flex-1 max-[700px]:hidden',
                     step.state === WithdrawalStepState.DONE ? 'bg-z-up' : 'bg-z-line'
                   )}
                 />
@@ -127,6 +150,17 @@ export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
           );
         })}
       </ol>
+      {(queue || withdrawal.id) && (
+        <div className='border-z-line-soft mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t pt-3.5'>
+          <span className='text-z-muted min-w-0 flex-1 text-[12px]'>{queue && t('queueNote')}</span>
+          {withdrawal.id && (
+            <SupportLink category={SupportCategory.WITHDRAWAL} reference={withdrawal.id} />
+          )}
+          {awaitingApproval && withdrawal.id && (
+            <CancelWithdrawalButton id={withdrawal.id} amount={withdrawal.amount} />
+          )}
+        </div>
+      )}
     </div>
   );
 }

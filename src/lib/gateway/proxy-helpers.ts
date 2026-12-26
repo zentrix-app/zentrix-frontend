@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ServiceConfig } from './constants';
+import { mediaTypeOf, MULTIPART_MEDIA_TYPE } from './request-guard';
 import { errorResponse, successResponse, type FieldError } from './response';
 import { AUTH_COOKIES } from '@/lib/auth';
 
@@ -39,8 +40,10 @@ export function buildUpstreamHeaders(req: NextRequest, config: ServiceConfig): H
 
 export const methodHasBody = (method: string): boolean => !BODYLESS_METHODS.has(method);
 
-export async function readRequestBody(req: NextRequest): Promise<string | undefined> {
+export async function readRequestBody(req: NextRequest): Promise<string | ArrayBuffer | undefined> {
   try {
+    // Decoding photos as text would corrupt them
+    if (mediaTypeOf(req) === MULTIPART_MEDIA_TYPE) return await req.arrayBuffer();
     return (await req.text()) || undefined;
   } catch {
     return undefined;
@@ -48,7 +51,8 @@ export async function readRequestBody(req: NextRequest): Promise<string | undefi
 }
 
 function toPassthroughResponse(text: string, status: number, contentType: string): NextResponse {
-  return new NextResponse(text, {
+  // A 204 must have a null body
+  return new NextResponse(text || null, {
     status,
     headers: { 'Content-Type': contentType || DEFAULT_CONTENT_TYPE }
   });

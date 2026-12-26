@@ -13,7 +13,8 @@
       "money": "Hoa hồng",
       "withdrawal": "Rút tiền",
       "network": "Mạng lưới",
-      "system": "Hệ thống"
+      "system": "Hệ thống",
+      "account": "Tài khoản"
     },
     "unreadDot": "Chưa đọc",
     "markRead": "Đánh dấu đã đọc",
@@ -35,9 +36,11 @@
       "web": "Trên web",
       "webHint": "Luôn bật",
       "email": "Email",
-      "emailHint": "Hoa hồng, thu hồi và rút tiền",
-      "telegram": "Telegram",
-      "telegramHint": "Chưa kết nối"
+      "emailHint": "Thông báo bảo mật vẫn luôn được gửi",
+      "emailAria": "Nhận thông báo qua email",
+      "emailOn": "Đã bật thông báo qua email",
+      "emailOff": "Đã tắt thông báo qua email",
+      "saveFailed": "Chưa lưu được lựa chọn"
     },
     "tip": "Bấm vào thông báo để xem chi tiết.",
     "markAllFailed": "Chưa lưu được trạng thái đã đọc. Vui lòng thử lại."

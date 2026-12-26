@@ -1,13 +1,23 @@
+import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { ZBreadcrumb } from '@/components/zentrix/breadcrumb';
-import { ZButton, ZGrid, ZPill, type ZTone, zSpan, zText } from '@/components/zentrix/primitives';
-import { ROUTES } from '@/config/routes';
+import {
+  ZButton,
+  ZGrid,
+  ZPill,
+  type ZTone,
+  zPhoneIconOnly,
+  zSpan,
+  zText
+} from '@/components/zentrix/primitives';
+import { newSupportTicketHref, ROUTES } from '@/config/routes';
+import { SupportCategory } from '@/features/support/types';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import type { TradeStatus, TradeView } from '../types';
-import { formatTradeDateTime } from '../format';
+import { RecipientRole, TradeScope, TradeStatus, type TradeView } from '../types';
+import { formatDateTime } from '@/lib/format-date';
 import { ClawbackExplainer } from './clawback-explainer';
 import { CopyLinkButton } from './copy-link-button';
 import { MoneyFlowCard } from './money-flow-card';
@@ -18,9 +28,9 @@ import { TradeSummary } from './trade-summary';
 import { TradeTimeline } from './trade-timeline';
 
 const statusTone: Record<TradeStatus, ZTone> = {
-  settled: 'up',
-  partialClawback: 'warn',
-  fullClawback: 'down'
+  [TradeStatus.SETTLED]: 'up',
+  [TradeStatus.PARTIAL_CLAWBACK]: 'warn',
+  [TradeStatus.FULL_CLAWBACK]: 'down'
 };
 
 interface TradeDetailViewProps {
@@ -31,9 +41,11 @@ export async function TradeDetailView({ trade }: TradeDetailViewProps) {
   const t = await getTranslations('trade');
   // F2 sees the trade as their own; agents see it under the trader's name
   const trader =
-    trade.scope === 'own' ? undefined : trade.recipients.find((r) => r.role === 'trader');
+    trade.scope === TradeScope.OWN
+      ? undefined
+      : trade.recipients.find((r) => r.role === RecipientRole.TRADER);
   const rootCrumb =
-    trade.scope === 'own'
+    trade.scope === TradeScope.OWN
       ? { label: t('breadcrumb.myTrades'), href: ROUTES.DASHBOARD.TRADES }
       : { label: t('breadcrumb.trades'), href: ROUTES.DASHBOARD.TRADES };
 
@@ -62,17 +74,25 @@ export async function TradeDetailView({ trade }: TradeDetailViewProps) {
       pageDescription={t.rich('header.description', {
         ticket: trade.ticket,
         account: trade.mt5Account,
-        closedAt: formatTradeDateTime(trade.closedAt),
+        closedAt: formatDateTime(trade.closedAt),
         mono: (chunks) => <span className={zText.mono}>{chunks}</span>
       })}
       pageHeaderAction={
         <>
           <CopyLinkButton />
+          <ZButton asChild>
+            <Link href={newSupportTicketHref(SupportCategory.COMMISSION, trade.ticket)}>
+              <Icons.help size={16} />
+              {t('actions.askSupport')}
+            </Link>
+          </ZButton>
           {trade.brokerUrl && (
-            <ZButton asChild>
+            <ZButton asChild className={zPhoneIconOnly.button}>
               <a href={trade.brokerUrl} target='_blank' rel='noreferrer'>
                 <Icons.zExternal size={16} />
-                {t('actions.openOnBroker', { broker: trade.broker })}
+                <span className={zPhoneIconOnly.label}>
+                  {t('actions.openOnBroker', { broker: trade.broker })}
+                </span>
               </a>
             </ZButton>
           )}
@@ -81,7 +101,7 @@ export async function TradeDetailView({ trade }: TradeDetailViewProps) {
     >
       <TradeSummary trade={trade} />
       <ZGrid>
-        {trade.scope === 'own' ? (
+        {trade.scope === TradeScope.OWN ? (
           <OwnRebateCard trade={trade} />
         ) : (
           <MoneyFlowCard
@@ -89,7 +109,7 @@ export async function TradeDetailView({ trade }: TradeDetailViewProps) {
             table={<MoneyFlowTable trade={trade} />}
           />
         )}
-        <div className={cn(zSpan(4), 'flex min-w-0 flex-col gap-5')}>
+        <div className={cn(zSpan(4), 'flex min-w-0 flex-col gap-5 max-[700px]:gap-3')}>
           <TradeTimeline trade={trade} />
           {trade.clawback && <ClawbackExplainer trade={trade} />}
         </div>

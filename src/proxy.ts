@@ -1,7 +1,7 @@
 import { NextResponse, NextRequest } from 'next/server';
 import { rejectForeignRequest } from '@/lib/gateway/request-guard';
 import { COOKIE_NAME, defaultLocale, isLocale } from '@/i18n/config';
-import { isValidToken, decodeTokenClaims, tierFromClaims } from '@/lib/auth';
+import { isValidToken, decodeTokenClaims, tierFromClaims, UserTier } from '@/lib/auth';
 import { isSignedOut } from '@/lib/proxy/session-state';
 import {
   ACCESS_TOKEN_COOKIE,
@@ -26,12 +26,14 @@ const PROTECTED_API_PREFIXES = [
   '/api/payout',
   '/api/analytics',
   '/api/notifications',
-  '/api/ai'
+  '/api/ai',
+  '/api/kyc',
+  '/api/support',
+  '/api/feedback'
 ] as const;
 
 const BEARER_PREFIX = 'Bearer ';
 const HTTP_UNAUTHORIZED = 401;
-const F2_TIER = 'F2';
 
 /** Silent refresh; resolves to a response with rotated cookies, or null if recovery failed. */
 async function recoverSession(
@@ -112,7 +114,7 @@ export async function proxy(req: NextRequest) {
 
     // Role-based route guard: F2 traders cannot access the affiliate network / tree page
     const tier = tierFromClaims(decodeTokenClaims(accessToken));
-    if (pathname.startsWith(ROUTES.DASHBOARD.NETWORK) && tier === F2_TIER) {
+    if (pathname.startsWith(ROUTES.DASHBOARD.NETWORK) && tier === UserTier.F2) {
       return redirectTo(ROUTES.DASHBOARD.TRADES)();
     }
   }

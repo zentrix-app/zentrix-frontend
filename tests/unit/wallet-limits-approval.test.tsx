@@ -9,7 +9,7 @@ import { CashflowErrorKind } from '@/features/cashflow-agent/enums';
 import {
   computeWithdrawLock,
   findRunningWithdrawals,
-  findPayoutToPoll,
+  findPayoutsToPoll,
   toLimitsState,
   mapWithdrawalStatus,
   toRunningWithdrawals,
@@ -235,21 +235,25 @@ describe('withdraw attempts', () => {
 describe('PENDING_APPROVAL withdrawals', () => {
   it('counts as running but never asks payout-svc', () => {
     expect(findRunningWithdrawals([approvalRow])).toEqual([approvalRow]);
-    expect(findPayoutToPoll([approvalRow])).toBeUndefined();
+    expect(findPayoutsToPoll([approvalRow])).toEqual([]);
     expect(mapWithdrawalStatus(approvalRow)).toBe(WithdrawalStatus.PENDING_APPROVAL);
   });
 
   it('polls an older payout and shows both when a newer one awaits approval', () => {
     const paying = { ...approvalRow, id: 'older', status: WithdrawalDtoStatus.PENDING };
     const rows = [approvalRow, { ...approvalRow, status: WithdrawalDtoStatus.CONFIRMED }, paying];
-    expect(findPayoutToPoll(rows)).toBe(paying);
+    expect(findPayoutsToPoll(rows)).toEqual([paying.id]);
     expect(toRunningWithdrawals(rows).map((w) => w.awaitingApproval)).toEqual([true, false]);
   });
 
   it('shows the waiting state in the running card, the history and notifications', () => {
     const [running] = toRunningWithdrawals([approvalRow]);
     if (!running) throw new Error('expected a running withdrawal');
-    const card = renderToStaticMarkup(<RunningWithdrawalCard withdrawal={running} />);
+    const card = renderToStaticMarkup(
+      <QueryClientProvider client={new QueryClient()}>
+        <RunningWithdrawalCard withdrawal={running} />
+      </QueryClientProvider>
+    );
     expect(card).toContain('walletCenter.running.statusApproval');
     expect(card).toContain('walletCenter.running.approvalHint');
 

@@ -14,7 +14,7 @@ export function AgentList({ agents, selectedId, onSelect }: AgentListProps) {
   const t = useTranslations('network.list');
 
   return (
-    <div className='-mx-6 mb-4'>
+    <div className='-mx-6 mb-4 max-[700px]:-mx-4'>
       <ZTable>
         <thead>
           <tr>

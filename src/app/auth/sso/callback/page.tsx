@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { DEFAULT_AUTH_REDIRECT, ROUTES } from '@/config/routes';
 import { reasonFromOAuthError, SsoErrorReason, ssoReasonOf } from '@/features/auth/sso-error';
-import { verifySSOCallback } from '@/features/auth/services/sso.service';
+import { verifySSOCallback } from '@/features/auth/sso-flow';
 import { Icons } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/use-current-tenant';
@@ -63,7 +63,7 @@ function SSOCallbackHandler() {
   if (errorReason) {
     return (
       <div className='flex min-h-screen flex-col items-center justify-center p-4 text-center'>
-        <div className='bg-z-card border-z-line w-full max-w-md rounded-2xl border p-6 shadow-lg'>
+        <div className='bg-z-surface border-z-line w-full max-w-md rounded-2xl border p-6 shadow-lg'>
           <div className='mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive'>
             <Icons.warning size={24} />
           </div>
@@ -79,7 +79,7 @@ function SSOCallbackHandler() {
 
   return (
     <div className='flex min-h-screen flex-col items-center justify-center p-4 text-center'>
-      <div className='bg-z-card border-z-line flex w-full max-w-sm flex-col items-center rounded-2xl border p-8 shadow-lg'>
+      <div className='bg-z-surface border-z-line flex w-full max-w-sm flex-col items-center rounded-2xl border p-8 shadow-lg'>
         <Icons.spinner className='text-primary size-8 animate-spin' />
         <h2 className='mt-4 text-base font-semibold'>{t('login.ssoAuthenticating')}</h2>
         <p className='text-z-muted mt-1 text-xs'>{redirectLabel}</p>

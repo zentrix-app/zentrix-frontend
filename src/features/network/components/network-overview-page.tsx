@@ -1,12 +1,11 @@
 import { getTranslations } from 'next-intl/server';
-import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
 import { getCurrentTenant } from '@/config/current-tenant';
-import { UnavailableButton } from '@/components/zentrix/unavailable-button';
-import type { ViewPersona } from '@/lib/view-persona';
+import { ViewPersona } from '@/lib/view-persona';
 import { BranchInviteButton } from './branch-invite-button';
 import { NetworkStats } from './network-stats';
 import { NetworkView } from './network-view';
+import { NetworkExportButton } from './network-export-buttons';
 import { getNetworkViewer } from '../server/network-viewer';
 import { networkService } from '../service';
 
@@ -14,7 +13,7 @@ interface NetworkOverviewPageProps {
   persona?: ViewPersona;
 }
 
-export async function NetworkOverviewPage({ persona = 'f0' }: NetworkOverviewPageProps) {
+export async function NetworkOverviewPage({ persona = ViewPersona.F0 }: NetworkOverviewPageProps) {
   const { user, tenantId, tenantUserId, authOptions } = await getNetworkViewer();
   // Null disables the share action until the real code is known
   const inviteCode = user.referralCode || null;
@@ -31,10 +30,7 @@ export async function NetworkOverviewPage({ persona = 'f0' }: NetworkOverviewPag
       pageTitle={t('title')}
       pageHeaderAction={
         <>
-          <UnavailableButton>
-            <Icons.zDownload size={16} />
-            {t('actions.export')}
-          </UnavailableButton>
+          <NetworkExportButton data={data} />
           <BranchInviteButton code={inviteCode} />
         </>
       }

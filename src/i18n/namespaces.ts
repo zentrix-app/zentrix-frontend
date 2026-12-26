@@ -12,5 +12,8 @@ export const DOMAIN_NAMESPACES = [
   'notifications',
   'notificationsCenter',
   'settingsCenter',
+  'kyc',
+  'support',
+  'feedback',
   'offline'
 ] as const;

@@ -19,7 +19,7 @@ export function MoneyFlowCard({ diagram, table }: MoneyFlowCardProps) {
 
   return (
     <ZCard span={8} aria-label={t('title')}>
-      <div className='flex flex-wrap items-center justify-between gap-3 px-6 pt-5'>
+      <div className='flex flex-wrap items-center justify-between gap-3 px-6 pt-5 max-[700px]:px-4 max-[700px]:pt-4'>
         <div>
           <h2 className='m-0 text-[15px] font-semibold'>{t('title')}</h2>
           <div className='text-z-muted mt-0.5 text-[11px]'>{t('subtitle')}</div>

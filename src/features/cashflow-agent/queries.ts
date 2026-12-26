@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { QUERY_KEYS } from '@/lib/query-keys';
 import { useAppAuth } from '@/lib/auth';
 import { tierOfPersona, type ViewPersona } from '@/lib/view-persona';
@@ -42,7 +43,8 @@ export function useCashflowBriefingQuery(
 }
 
 export function useCashflowChatMutation() {
+  const t = useTranslations('cashflowAgent.reply');
   return useMutation<CashflowChatMessage, Error, CashflowChatRequest>({
-    mutationFn: (request) => cashflowAgentService.sendChat(request)
+    mutationFn: (request) => cashflowAgentService.sendChat(request, t)
   });
 }

@@ -7,7 +7,12 @@ import {
   type RefreshedTokens
 } from '@/lib/proxy/token-refresh';
 import { isSignedOut } from '@/lib/proxy/session-state';
-import type { AuthTokenBackendResponse, AuthUser } from '@/lib/auth/types';
+import {
+  ReferralStatus,
+  UserTier,
+  type AuthTokenBackendResponse,
+  type AuthUser
+} from '@/lib/auth/types';
 import {
   decodeTokenClaims,
   isTokenExpired,
@@ -25,7 +30,7 @@ import {
 } from './cookies';
 import { buildProfile } from './profile';
 
-const REFERRAL_REQUIRED_TIER = 'F2';
+const REFERRAL_REQUIRED_TIER = UserTier.F2;
 
 function failWithClearedCookies(message: string, status: number, code: string): NextResponse {
   const res = errorResponse(message, status, code);
@@ -113,7 +118,7 @@ function readCachedProfile(
       cached.tier === trustedTier &&
       cached.referralStatus &&
       (trustedTier !== REFERRAL_REQUIRED_TIER ||
-        (cached.referralStatus === 'linked' && Boolean(cached.referralCode)));
+        (cached.referralStatus === ReferralStatus.LINKED && Boolean(cached.referralCode)));
     return isValid ? cached : null;
   } catch {
     return null; // Cached profile corrupted, re-fetch

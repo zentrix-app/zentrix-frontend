@@ -1,6 +1,12 @@
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { formatAmount, formatPercent, formatSigned } from '@/lib/format-number';
-import type { BranchTradeDetail, TradeDetail, TradeRecipient } from '../types';
+import {
+  RecipientRole,
+  TradeScope,
+  type BranchTradeDetail,
+  type TradeDetail,
+  type TradeRecipient
+} from '../types';
 import { formatCompactAmount } from '../format';
 import type { FlowTooltip, FlowTooltipLine } from './flow-hover';
 import { FlowSankey, type FlowModel, type FlowNode } from './flow-sankey';
@@ -40,7 +46,8 @@ function leaf(r: TradeRecipient, key: string, title: string): FlowNode {
     title,
     original: r.original,
     clawback: r.clawback,
-    tone: r.role === 'trader' ? 'trader' : r.role === 'self' ? 'self' : 'agent'
+    tone:
+      r.role === RecipientRole.TRADER ? 'trader' : r.role === RecipientRole.SELF ? 'self' : 'agent'
   };
 }
 
@@ -70,7 +77,7 @@ function exchangeModel(trade: TradeDetail, t: DiagramT, format: Formatter): Flow
     branchAmount: formatCompactAmount(branchAmount),
     members: format.list(
       members.map((m) =>
-        m.role === 'trader'
+        m.role === RecipientRole.TRADER
           ? t('ariaTrader', { name: m.name, amount: formatCompactAmount(m.original) })
           : t('ariaAgent', { name: m.shortName, amount: formatCompactAmount(m.original) })
       ),
@@ -124,7 +131,7 @@ function branchModel(trade: BranchTradeDetail, t: DiagramT, format: Formatter): 
   if (!self) return null;
 
   const title = (r: TradeRecipient): string =>
-    r.role === 'self'
+    r.role === RecipientRole.SELF
       ? t('selfNode', { level: r.level, percent: formatPercent(r.sharePercent) })
       : t('memberNode', { name: r.name, level: r.level });
 
@@ -170,7 +177,9 @@ export async function MoneyFlowDiagram({ trade }: MoneyFlowDiagramProps) {
   const t = await getTranslations('trade.diagram');
   const format = await getFormatter();
   const model =
-    trade.scope === 'exchange' ? exchangeModel(trade, t, format) : branchModel(trade, t, format);
+    trade.scope === TradeScope.EXCHANGE
+      ? exchangeModel(trade, t, format)
+      : branchModel(trade, t, format);
   if (!model) return null;
   return <FlowSankey model={model} />;
 }

@@ -14,7 +14,9 @@
       "notifications": "Notifications",
       "settings": "Settings",
       "branch": "My branch",
-      "myTrades": "My trades"
+      "myTrades": "My trades",
+      "kyc": "Identity check",
+      "support": "Support"
     },
     "tierRole": {
       "F0": "Master IB · F0",
@@ -58,6 +60,12 @@
       "toggleAria": "Toggle theme",
       "switchToLight": "Switch to light theme",
       "switchToDark": "Switch to dark theme"
+    },
+    "tab": {
+      "network": "Network",
+      "trades": "Trades",
+      "wallet": "Wallet",
+      "aiCashflow": "AI"
     }
   }
 }

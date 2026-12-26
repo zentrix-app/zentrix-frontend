@@ -14,6 +14,8 @@ import { Tier } from '../types';
 import { DescendantMembersList } from './descendant-members-list';
 import { LeftMetricsSkeleton } from './left-metrics-skeleton';
 import { ProfitShareInfo } from './profit-share-info';
+import { TOUCH_TARGET } from '@/lib/touch-target';
+import { cn } from '@/lib/utils';
 
 interface LeftMetricsProps {
   tier: Tier;
@@ -97,7 +99,10 @@ export const LeftMetrics = memo(function LeftMetrics({
                 navigator.clipboard.writeText(displayCode);
                 toast.success(t('copyRefCodeSuccess'));
               }}
-              className='flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-primary/5 hover:bg-primary/10 border border-primary/20 text-primary cursor-pointer active:scale-95 transition-all shadow-sm'
+              className={cn(
+                TOUCH_TARGET,
+                'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-primary/5 hover:bg-primary/10 border border-primary/20 text-primary cursor-pointer active:scale-95 transition-all shadow-sm'
+              )}
               title={t('copyRefCodeTitle')}
             >
               <span className='font-mono font-black text-xs uppercase tracking-wider leading-none'>

@@ -1,18 +1,26 @@
 import { Icons } from '@/components/icons';
+import { Skeleton } from '@/components/ui/skeleton';
+import { SkeletonLine } from '@/components/zentrix/skeleton-parts';
 import type { NotificationGroup } from '../groups';
 import { NotificationRow } from './notification-row';
 
-const SKELETON_ROWS = [0, 1, 2];
+const SKELETON_ROWS = [0, 1, 2, 3, 4, 5];
 
 export function NotificationListSkeleton() {
   return (
-    <div className='flex flex-col gap-2 p-2'>
-      {SKELETON_ROWS.map((row) => (
-        <div
-          key={row}
-          className='bg-z-surface-sub border-z-line flex h-16 animate-pulse items-center rounded-xl border'
-        />
-      ))}
+    <div aria-busy='true'>
+      <SkeletonLine className='mx-3 mb-1.5 h-[17px] w-20' />
+      <div className='flex flex-col gap-1'>
+        {SKELETON_ROWS.map((row) => (
+          <div key={row} className='flex items-start gap-3 px-3 py-3'>
+            <Skeleton className='size-8 shrink-0 rounded-[10px]' />
+            <div className='min-w-0 flex-1'>
+              <SkeletonLine className='w-44' />
+              <SkeletonLine className='h-[18px] w-full' />
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

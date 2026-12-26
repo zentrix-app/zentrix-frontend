@@ -29,7 +29,19 @@ export const QUERY_KEYS = {
     autoWithdraw: (tenantId?: string, userId?: string) =>
       tenantId
         ? ([...QUERY_KEYS.wallet.all, 'auto-withdraw', tenantId, userId ?? 'me'] as const)
-        : ([...QUERY_KEYS.wallet.all, 'auto-withdraw'] as const)
+        : ([...QUERY_KEYS.wallet.all, 'auto-withdraw'] as const),
+    ledger: (page: number) => [...QUERY_KEYS.wallet.all, 'ledger', page] as const
+  },
+
+  kyc: {
+    all: ['kyc'] as const,
+    state: () => [...QUERY_KEYS.kyc.all, 'state'] as const
+  },
+
+  support: {
+    all: ['support'] as const,
+    list: (page: number) => [...QUERY_KEYS.support.all, 'list', page] as const,
+    detail: (ticketId: string) => [...QUERY_KEYS.support.all, 'detail', ticketId] as const
   },
 
   network: {
@@ -56,7 +68,9 @@ export const QUERY_KEYS = {
 
   notifications: {
     all: ['notifications'] as const,
-    list: () => [...QUERY_KEYS.notifications.all, 'list'] as const
+    list: () => [...QUERY_KEYS.notifications.all, 'list'] as const,
+    // Outside `all`, so reading a notification does not reload it
+    preferences: () => ['notification-preferences'] as const
   },
 
   exchange: {
@@ -96,12 +110,6 @@ export const QUERY_KEYS = {
     metrics: () => [...QUERY_KEYS.overview.all, 'metrics'] as const,
     profitByExchange: () => [...QUERY_KEYS.overview.all, 'profit-by-exchange'] as const,
     volumeByExchange: () => [...QUERY_KEYS.overview.all, 'volume-by-exchange'] as const
-  },
-
-  home: {
-    all: ['home'] as const,
-    overview: (tier: string, tenantId?: string, userId?: string) =>
-      [...QUERY_KEYS.home.all, 'overview', tier, tenantId ?? 'default', userId ?? 'me'] as const
   },
 
   ai: {
@@ -179,9 +187,10 @@ export function triggerFromDomainEvent(
 
 // Canonical Aliases for Backward Compatibility
 export const walletKeys = QUERY_KEYS.wallet;
+export const kycKeys = QUERY_KEYS.kyc;
+export const supportKeys = QUERY_KEYS.support;
 export const networkKeys = QUERY_KEYS.network;
 export const payoutKeys = QUERY_KEYS.payout;
 export const notificationKeys = QUERY_KEYS.notifications;
 export const exchangeKeys = QUERY_KEYS.exchange;
 export const analyticsKeys = QUERY_KEYS.overview;
-export const homeKeys = QUERY_KEYS.home;

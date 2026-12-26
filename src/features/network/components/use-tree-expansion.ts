@@ -19,8 +19,10 @@ export function useTreeExpansion(hierarchy: Hierarchy, selectedId: string, pageF
 
   const toggle = (id: string): void => setOpen(id, !expanded.has(id));
 
-  const openAll = (ids: Iterable<string>): void =>
-    setExpanded((prev) => new Set([...prev, ...ids]));
+  const openAll = React.useCallback(
+    (ids: Iterable<string>): void => setExpanded((prev) => new Set([...prev, ...ids])),
+    []
+  );
 
   const toggleAll = (allExpandable: string[], allOpen: boolean): void =>
     setExpanded(allOpen ? new Set([ROOT_ID]) : new Set(allExpandable));

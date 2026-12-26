@@ -1,20 +1,12 @@
 {
   "settingsCenter": {
-    "metadata": {
-      "title": "Settings",
-      "description": "Balance activity, BEP-20 payout wallet, account and display language."
-    },
-    "page": {
-      "eyebrow": "{exchange} · {role}",
-      "title": "Settings",
-      "walletNote": "Withdrawals and their history live on <link>Wallet & withdrawals</link>."
-    },
     "ledger": {
       "title": "Balance activity",
       "filterLabel": "Filter activity",
       "filters": {
         "all": "All",
-        "payout": "Withdrawals & clawbacks"
+        "payout": "Withdrawals",
+        "correction": "Clawbacks & adjustments"
       },
       "income": {
         "commission": "Commission",
@@ -24,42 +16,39 @@
         "clawback": "Exchange clawback",
         "withdrawHold": "Withdrawal hold",
         "withdrawSuccess": "Withdrawal sent · funds left",
-        "withdrawRefund": "Withdrawal refunded"
+        "withdrawRefund": "Withdrawal refunded",
+        "release": "Moved to available",
+        "adjustment": "Adjusted by Zentrix"
       },
       "columns": {
         "time": "Time",
         "type": "Type",
-        "change": "Change",
-        "availableAfter": "Available",
-        "processingAfter": "Processing"
+        "held": "Awaiting settlement",
+        "available": "Available",
+        "processing": "Processing"
       },
-      "processingNote": "Processing {amount}",
       "gap": {
-        "label": "{label} hidden · {amount}",
+        "label": "{count, plural, one {# other row hidden} other {# other rows hidden}}",
         "show": "Show",
-        "hide": "Hide",
-        "showAria": "Show {count, plural, one {# hidden {label} row} other {# hidden {label} rows}}",
-        "hideAria": "Hide {count, plural, one {# {label} row} other {# {label} rows}} again"
+        "hide": "Hide"
       },
-      "note": "Rows add up in order. Withdrawals hold funds in Processing; clawbacks come straight out of Available.",
       "empty": {
         "title": "No balance activity yet",
         "commission": "Commissions, withdrawals and clawbacks show up here.",
         "rebate": "Link an agent to start earning rebates. Activity shows up here."
+      },
+      "export": "Export CSV",
+      "reason": "Reason: {reason}",
+      "csv": {
+        "reference": "Reference",
+        "reason": "Reason",
+        "heldChange": "Awaiting settlement: change",
+        "heldAfter": "Awaiting settlement: balance",
+        "availableChange": "Available: change",
+        "availableAfter": "Available: balance",
+        "processingChange": "Processing: change",
+        "processingAfter": "Processing: balance"
       }
-    },
-    "wallet": {
-      "title": "Payout wallet",
-      "verified": "Verified",
-      "network": "BNB Smart Chain · BEP-20",
-      "otpEmail": "OTP email",
-      "change": "Change wallet",
-      "add": "Add wallet",
-      "emptyTitle": "No payout wallet yet",
-      "emptyDescription": "Add a USDT BEP-20 wallet and verify it by email to withdraw.",
-      "loadErrorTitle": "Couldn't load your payout wallet",
-      "loadErrorDescription": "Nothing was changed. Try again in a moment.",
-      "retry": "Try again"
     },
     "walletDialog": {
       "changeTitle": "Change payout wallet",
@@ -83,7 +72,11 @@
         "invalidAddress": "Invalid address · needs 0x followed by 40 hex characters",
         "emailNotVerified": "Your account email is not verified yet, so we cannot send a code.",
         "noSession": "Your session has expired. Sign in again and retry.",
-        "unknown": "Something went wrong. Nothing was changed, please try again."
+        "unknown": "Something went wrong. Nothing was changed, please try again.",
+        "addressRefused": "This address is not supported. Please use another one.",
+        "checkUnavailable": "The address cannot be checked right now. Try again in a few minutes.",
+        "resendTooSoon": "A code was just sent. Wait 1 minute and try again.",
+        "dailyCodeLimit": "Too many codes in 24 hours. Please try again later."
       },
       "cancel": "Cancel",
       "sendCode": "Send code",
@@ -106,23 +99,9 @@
         "verify": "Verify",
         "verifying": "Verifying…",
         "success": "New wallet verified",
-        "successDescription": "Your next withdrawal will go to {address}."
+        "successDescription": "Your next withdrawal will go to {address}.",
+        "successCoolingDown": "For your safety, {address} can be used from {time}."
       }
-    },
-    "account": {
-      "title": "Account",
-      "role": "Role",
-      "exchange": "Exchange",
-      "referralCode": "Referral code",
-      "copy": "Copy code {code}",
-      "copied": "Copied code {code}",
-      "copyFailed": "Couldn't copy, please try again",
-      "agent": "Agent",
-      "unlinked": "Not linked",
-      "linkAgent": "Enter code",
-      "language": "Language",
-      "languageSwitching": "Switching language…",
-      "signOut": "Sign out"
     }
   }
 }

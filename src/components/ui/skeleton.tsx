@@ -17,7 +17,8 @@ function Skeleton({ className, variant = 'line', ...props }: SkeletonProps) {
   return (
     <div
       data-slot='skeleton'
-      className={cn('bg-z-surface2/80 animate-pulse', SKELETON_VARIANTS[variant], className)}
+      // Mixed from the text color, so it shows on the page, on cards and on tinted cards
+      className={cn('bg-z-fg/10 animate-pulse', SKELETON_VARIANTS[variant], className)}
       {...props}
     />
   );

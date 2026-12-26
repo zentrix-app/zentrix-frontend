@@ -12,13 +12,14 @@ import { synthesizeCashflowChatReply } from '@/features/cashflow-agent/analyzer'
 import type { CashflowBriefing } from '@/features/cashflow-agent/types';
 import { formatLots, formatRebate } from '@/features/exchange-manager/format';
 import { NetworkRole } from '@/features/network/types';
-import { PersonaTierEnum, type PersonaTier } from '@/lib/view-persona';
+import { PersonaTier } from '@/lib/view-persona';
 import enCashflow from '@/locales/en/cashflowAgent.json';
 import enNetwork from '@/locales/en/network.json';
 import enTrade from '@/locales/en/trade.json';
 import viCashflow from '@/locales/vi/cashflowAgent.json';
 import viNetwork from '@/locales/vi/network.json';
 import viTrade from '@/locales/vi/trade.json';
+import { replyTranslator } from '../helpers/cashflow-reply';
 import { echoTranslator } from '../helpers/element-tree';
 
 mock.module('next-intl', () => ({ useTranslations: echoTranslator, createTranslator }));
@@ -70,17 +71,42 @@ describe('branch totals in the cashflow text', () => {
 
   it('names the branch for an F0 and the trader for an F1', () => {
     expect(summary('en', 'branch')).toBe(
-      `${LAN}'s branch received 1302.09 USD commission for the agent and traders together, across 5 traded lots.`
+      `${LAN}'s branch earned 1302.09 USD commission for the agent and traders together, across 5 traded lots.`
     );
     expect(summary('vi', 'branch')).toBe(
-      `Nhánh ${LAN} nhận 1302.09 USD hoa hồng cho đại lý và trader, từ 5 lot giao dịch.`
+      `Nhánh ${LAN} ghi nhận 1302.09 USD hoa hồng cho đại lý và trader, từ 5 lot giao dịch.`
     );
     expect(summary('en', 'trader')).toBe(
-      `Trader ${LAN} received 1302.09 USD commission, across 5 traded lots.`
+      `Trader ${LAN} earned 1302.09 USD commission, across 5 traded lots.`
     );
     expect(summary('vi', 'trader')).toBe(
-      `Trader ${LAN} nhận 1302.09 USD hoa hồng, từ 5 lot giao dịch.`
+      `Trader ${LAN} ghi nhận 1302.09 USD hoa hồng, từ 5 lot giao dịch.`
     );
+  });
+
+  it.each([
+    'briefing.headlineDownline',
+    'briefing.headlinePersonal',
+    'insights.personalSummaryBody'
+  ])('mentions held commission in %s only when there is some', (key) => {
+    const text = (locale: 'en' | 'vi', hasHeld: string) =>
+      createTranslator({ locale, messages: locale === 'en' ? enCashflow : viCashflow })(
+        `cashflowAgent.${key}` as 'cashflowAgent.briefing.headlinePersonal',
+        {
+          active: 1,
+          branches: 1,
+          commission: '9.00',
+          projected: '9.00',
+          available: '2.00',
+          currency: 'USD',
+          hasHeld,
+          held: '7.00'
+        }
+      );
+    expect(text('en', 'yes')).toMatch(/7\.00 USD (in the wallet )?is awaiting settlement/);
+    expect(text('vi', 'yes')).toContain('7.00 USD đang chờ đối soát');
+    expect(text('en', 'no')).not.toContain('settlement');
+    expect(text('vi', 'no')).not.toContain('đối soát');
   });
 
   const briefing = (tier: PersonaTier): CashflowBriefing => ({
@@ -99,6 +125,7 @@ describe('branch totals in the cashflow text', () => {
       clawbackRatePercent: 0,
       totalVolumeLots: 5,
       availableBalance: 1,
+      heldBalance: 0,
       pendingPayout: 0,
       withdrawnTotal: 0,
       netCashflow: 1,
@@ -138,18 +165,23 @@ describe('branch totals in the cashflow text', () => {
     },
     churnSignals: [],
     symbolMix: [],
+    productAnalysis: null,
     viewerR2Rate: null,
     suggestedPrompts: []
   });
 
   it.each(['top', LAN])('answers "%s" about the branch, not the person', (message) => {
-    const reply = (tier: PersonaTier, locale: string) =>
-      synthesizeCashflowChatReply({ briefing: briefing(tier), message, locale, nowIso: '' })
-        .content;
-    expect(reply(PersonaTierEnum.F0, 'vi')).toContain(`Nhánh ${LAN}`);
-    expect(reply(PersonaTierEnum.F0, 'vi')).toContain('cho đại lý và trader');
-    expect(reply(PersonaTierEnum.F0, 'en')).toContain(`${LAN}'s branch`);
-    expect(reply(PersonaTierEnum.F1, 'vi')).not.toMatch(/nhánh/i);
-    expect(reply(PersonaTierEnum.F1, 'en')).toContain(`Trader ${LAN}`);
+    const reply = (tier: PersonaTier, locale: 'en' | 'vi') =>
+      synthesizeCashflowChatReply({
+        briefing: briefing(tier),
+        message,
+        t: replyTranslator(locale),
+        nowIso: ''
+      }).content;
+    expect(reply(PersonaTier.F0, 'vi')).toContain(`Nhánh ${LAN}`);
+    expect(reply(PersonaTier.F0, 'vi')).toContain('cho đại lý và trader');
+    expect(reply(PersonaTier.F0, 'en')).toContain(`${LAN}'s branch`);
+    expect(reply(PersonaTier.F1, 'vi')).not.toMatch(/nhánh/i);
+    expect(reply(PersonaTier.F1, 'en')).toContain(`Trader ${LAN}`);
   });
 });

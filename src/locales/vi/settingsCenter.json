@@ -1,20 +1,12 @@
 {
   "settingsCenter": {
-    "metadata": {
-      "title": "Cài đặt",
-      "description": "Biến động số dư, ví nhận tiền BEP-20, tài khoản và ngôn ngữ hiển thị."
-    },
-    "page": {
-      "eyebrow": "{exchange} · {role}",
-      "title": "Cài đặt",
-      "walletNote": "Rút tiền và lịch sử rút nằm ở trang <link>Ví & rút tiền</link>."
-    },
     "ledger": {
       "title": "Biến động số dư",
       "filterLabel": "Lọc biến động",
       "filters": {
         "all": "Tất cả",
-        "payout": "Rút & thu hồi"
+        "payout": "Rút tiền",
+        "correction": "Thu hồi & điều chỉnh"
       },
       "income": {
         "commission": "Hoa hồng",
@@ -24,42 +16,39 @@
         "clawback": "Sàn thu hồi",
         "withdrawHold": "Giữ tiền rút",
         "withdrawSuccess": "Rút thành công · tiền đã ra ví",
-        "withdrawRefund": "Hoàn tiền rút"
+        "withdrawRefund": "Hoàn tiền rút",
+        "release": "Chuyển sang khả dụng",
+        "adjustment": "Zentrix điều chỉnh số dư"
       },
       "columns": {
         "time": "Thời gian",
         "type": "Loại",
-        "change": "Biến động",
-        "availableAfter": "Khả dụng",
-        "processingAfter": "Đang xử lý"
+        "held": "Chờ đối soát",
+        "available": "Khả dụng",
+        "processing": "Đang xử lý"
       },
-      "processingNote": "Đang xử lý {amount}",
       "gap": {
-        "label": "{label} ẩn · {amount}",
+        "label": "{count} dòng khác đang ẩn",
         "show": "Hiện",
-        "hide": "Ẩn",
-        "showAria": "Hiện {count} dòng {label} đang ẩn",
-        "hideAria": "Ẩn lại {count} dòng {label}"
+        "hide": "Ẩn"
       },
-      "note": "Các dòng cộng trừ nối tiếp nhau. Lệnh rút giữ tiền ở Đang xử lý; sàn thu hồi trừ thẳng vào Khả dụng.",
       "empty": {
         "title": "Chưa có biến động số dư",
         "commission": "Hoa hồng, lệnh rút và các khoản sàn thu hồi sẽ hiện ở đây.",
         "rebate": "Liên kết đại lý để bắt đầu nhận hoàn phí. Biến động sẽ hiện ở đây."
+      },
+      "export": "Xuất CSV",
+      "reason": "Lý do: {reason}",
+      "csv": {
+        "reference": "Mã tham chiếu",
+        "reason": "Lý do",
+        "heldChange": "Chờ đối soát: thay đổi",
+        "heldAfter": "Chờ đối soát: còn lại",
+        "availableChange": "Khả dụng: thay đổi",
+        "availableAfter": "Khả dụng: còn lại",
+        "processingChange": "Đang xử lý: thay đổi",
+        "processingAfter": "Đang xử lý: còn lại"
       }
-    },
-    "wallet": {
-      "title": "Ví nhận tiền",
-      "verified": "Đã xác thực",
-      "network": "BNB Smart Chain · BEP-20",
-      "otpEmail": "Email OTP",
-      "change": "Đổi ví",
-      "add": "Thêm ví",
-      "emptyTitle": "Chưa có ví nhận tiền",
-      "emptyDescription": "Thêm ví USDT BEP-20 và xác thực qua email để rút tiền.",
-      "loadErrorTitle": "Không tải được ví nhận tiền",
-      "loadErrorDescription": "Chưa có gì thay đổi. Vui lòng thử lại sau.",
-      "retry": "Thử lại"
     },
     "walletDialog": {
       "changeTitle": "Đổi ví nhận tiền",
@@ -83,7 +72,11 @@
         "invalidAddress": "Địa chỉ không hợp lệ · cần 0x và 40 ký tự hex",
         "emailNotVerified": "Email tài khoản chưa được xác thực nên chưa thể gửi mã.",
         "noSession": "Phiên đăng nhập đã hết hạn. Đăng nhập lại rồi thử lại.",
-        "unknown": "Đã có lỗi xảy ra. Chưa có gì thay đổi, vui lòng thử lại."
+        "unknown": "Đã có lỗi xảy ra. Chưa có gì thay đổi, vui lòng thử lại.",
+        "addressRefused": "Địa chỉ này không được hỗ trợ. Vui lòng dùng địa chỉ khác.",
+        "checkUnavailable": "Chưa kiểm tra được địa chỉ. Vui lòng thử lại sau ít phút.",
+        "resendTooSoon": "Vừa gửi mã. Đợi 1 phút rồi thử lại.",
+        "dailyCodeLimit": "Đã xin quá nhiều mã trong 24 giờ. Vui lòng thử lại sau."
       },
       "cancel": "Huỷ",
       "sendCode": "Gửi mã",
@@ -106,23 +99,9 @@
         "verify": "Xác thực",
         "verifying": "Đang xác thực…",
         "success": "Đã xác thực ví mới",
-        "successDescription": "Lệnh rút tiếp theo sẽ gửi về {address}."
+        "successDescription": "Lệnh rút tiếp theo sẽ gửi về {address}.",
+        "successCoolingDown": "Vì an toàn, ví {address} dùng được từ {time}."
       }
-    },
-    "account": {
-      "title": "Tài khoản",
-      "role": "Vai trò",
-      "exchange": "Sàn",
-      "referralCode": "Mã giới thiệu",
-      "copy": "Sao chép mã {code}",
-      "copied": "Đã sao chép mã {code}",
-      "copyFailed": "Không sao chép được, hãy thử lại",
-      "agent": "Đại lý",
-      "unlinked": "Chưa liên kết",
-      "linkAgent": "Nhập mã",
-      "language": "Ngôn ngữ",
-      "languageSwitching": "Đang đổi ngôn ngữ…",
-      "signOut": "Đăng xuất"
     }
   }
 }

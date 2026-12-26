@@ -3,10 +3,18 @@ import path from 'node:path';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { chromium, type Browser } from 'playwright';
 import sharp from 'sharp';
+import {
+  createScreenshotToken,
+  screenshotServerEnv,
+  startScreenshotBackend
+} from './screenshot-backend';
 
 const ROOT_DIR = path.resolve(__dirname, '..');
-const DEFAULT_PORT = 3000;
-const TARGET_ROUTE = '/dashboard/overview';
+// Own port: a developer's server on 3000 talks to a real backend that rejects the fixture session
+const DEFAULT_PORT = 3199;
+const TARGET_ROUTE = '/dashboard/trades';
+const HIDE_DEV_TOOLS_CSS =
+  'nextjs-portal, .tsqd-parent-container { display: none !important; }';
 const SCREENSHOTS_DIR = path.join(ROOT_DIR, 'public/assets/screenshots');
 const MANIFEST_PATH = path.join(ROOT_DIR, 'src/app/manifest.ts');
 
@@ -34,19 +42,19 @@ const SCREENSHOT_CONFIGS: ScreenshotConfig[] = [
     isMobile: false,
     hasTouch: false,
     formFactor: 'wide',
-    labelTemplate: (brand) => `${brand} Desktop Analytics Dashboard`
+    labelTemplate: (brand) => `${brand} Desktop Trades Ledger`
   },
   {
     id: 'mobile',
     fileName: 'dashboard-mobile.png',
     manifestSrc: '/assets/screenshots/dashboard-mobile.png',
-    width: 750,
-    height: 1334,
-    deviceScaleFactor: 1,
+    width: 375,
+    height: 667,
+    deviceScaleFactor: 2,
     isMobile: true,
     hasTouch: true,
     formFactor: 'narrow',
-    labelTemplate: (brand) => `${brand} Mobile Overview & Rebates`
+    labelTemplate: (brand) => `${brand} Mobile Trades & Rebates`
   }
 ];
 
@@ -180,35 +188,29 @@ function updateManifestFile(results: Map<string, string>): void {
 
 async function main() {
   const port = process.env.PORT ? parseInt(process.env.PORT, 10) : DEFAULT_PORT;
-  const baseUrl = process.env.BASE_URL || `http://localhost:${port}`;
+  const baseUrl = `http://localhost:${port}`;
   const targetUrl = new URL(TARGET_ROUTE, baseUrl).toString();
 
-  let serverProcess: ChildProcess | null = null;
-  const isUp = await isServerReady(baseUrl);
-
-  if (!isUp) {
-    console.log(`Starting local Next.js server on port ${port}...`);
-    const hasNextBuild = fs.existsSync(path.join(ROOT_DIR, '.next'));
-    const cmd = hasNextBuild ? 'start' : 'dev';
-    serverProcess = spawn('bun', ['run', cmd, '--port', String(port)], {
-      cwd: ROOT_DIR,
-      stdio: 'pipe',
-      env: { ...process.env, PORT: String(port) }
-    });
-
-    serverProcess.stderr?.on('data', (d) => {
-      const msg = d.toString();
-      if (msg.includes('Error')) console.error(`[Server Error] ${msg}`);
-    });
-
-    console.log(`Waiting for ${baseUrl} to become ready...`);
-    await waitForServer(baseUrl);
-    console.log(`✓ Next.js server is ready at ${baseUrl}`);
-  } else {
-    console.log(`✓ Reusing existing running server at ${baseUrl}`);
+  if (await isServerReady(baseUrl)) {
+    throw new Error(`Port ${port} is already in use; set PORT to a free port.`);
   }
 
+  const backend = startScreenshotBackend();
+  const hasNextBuild = fs.existsSync(path.join(ROOT_DIR, '.next/BUILD_ID'));
+  const nextCommand = hasNextBuild ? 'start' : 'dev';
+  console.log(`Starting Next.js (${nextCommand}) on port ${port}...`);
+  const serverProcess: ChildProcess = spawn(
+    path.join(ROOT_DIR, 'node_modules/.bin/next'),
+    [nextCommand, '--port', String(port)],
+    {
+      cwd: ROOT_DIR,
+      stdio: ['ignore', 'ignore', 'inherit'],
+      env: { ...process.env, ...screenshotServerEnv(`http://localhost:${backend.port}`) }
+    }
+  );
+
   try {
+    await waitForServer(baseUrl);
     fs.mkdirSync(SCREENSHOTS_DIR, { recursive: true });
 
     console.log('Launching headless browser...');
@@ -226,16 +228,10 @@ async function main() {
         hasTouch: config.hasTouch || false
       });
 
-      // Inject mock auth and locale cookies to bypass proxy auth guard
       await context.addCookies([
         {
           name: 'zentrix_access_token',
-          value: 'mock-pwa-token-for-screenshot',
-          url: baseUrl
-        },
-        {
-          name: 'zentrix_refresh_token',
-          value: 'mock-pwa-refresh-token',
+          value: createScreenshotToken(),
           url: baseUrl
         },
         {
@@ -254,6 +250,11 @@ async function main() {
         console.warn(`[Warning] networkidle timed out for ${config.id}, continuing capture.`);
       }
 
+      if (new URL(page.url()).pathname !== TARGET_ROUTE) {
+        throw new Error(`Expected ${TARGET_ROUTE} but landed on ${page.url()}; images left as is.`);
+      }
+
+      await page.addStyleTag({ content: HIDE_DEV_TOOLS_CSS });
       await page.evaluate(() => document.fonts.ready).catch(() => {});
       await page.waitForTimeout(1200);
 
@@ -286,10 +287,8 @@ async function main() {
 
     console.log('\n🎉 Screenshot check completed successfully!');
   } finally {
-    if (serverProcess) {
-      console.log('Stopping spawned Next.js server...');
-      serverProcess.kill('SIGTERM');
-    }
+    serverProcess.kill('SIGTERM');
+    await backend.stop(true);
   }
 }
 

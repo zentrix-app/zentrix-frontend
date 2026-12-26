@@ -13,7 +13,7 @@ import {
   NOTIFICATION_DATE_LOCALE,
   NOTIFICATION_TIME_ZONE
 } from '../constants';
-import { NotificationKind, type Notification } from '../types';
+import { NotificationStatus, NoticeKind, NotificationKind, type Notification } from '../types';
 
 interface KindStyle {
   tone: ZTone;
@@ -23,12 +23,35 @@ interface KindStyle {
 const DEFAULT_KIND_STYLE: KindStyle = { tone: 'warn', icon: 'zInfo' };
 
 const KIND_STYLES: ReadonlyMap<string, KindStyle> = new Map<string, KindStyle>([
-  [NotificationKind.COMMISSION, { tone: 'up', icon: 'zCoins' }],
+  [NotificationKind.COMMISSION, { tone: 'up', icon: 'cashPlus' }],
   [NotificationKind.CLAWBACK, { tone: 'down', icon: 'zUndo' }],
-  [NotificationKind.WITHDRAWAL, { tone: 'neu', icon: 'zCheck' }],
+  [NotificationKind.WITHDRAWAL, { tone: 'neu', icon: 'zWallet' }],
   [NotificationKind.NETWORK, { tone: 'info', icon: 'zUserPlus' }],
+  [NotificationKind.ACCOUNT, { tone: 'info', icon: 'user' }],
+  [NotificationKind.SUPPORT, { tone: 'pri', icon: 'chat' }],
   [NotificationKind.SYSTEM, DEFAULT_KIND_STYLE]
 ]);
+
+const NOTICE_STYLES: Record<NoticeKind, KindStyle> = {
+  [NoticeKind.COMMISSION_RELEASED]: { tone: 'up', icon: 'cashPlus' },
+  [NoticeKind.CLAWBACK]: { tone: 'down', icon: 'zUndo' },
+  [NoticeKind.RATE_CHANGED]: { tone: 'info', icon: 'adjustments' },
+  [NoticeKind.MEMBER_LINKED]: { tone: 'info', icon: 'zUserPlus' },
+  [NoticeKind.BRANCH_MOVED]: { tone: 'info', icon: 'zNetwork' },
+  [NoticeKind.WITHDRAWAL_REJECTED]: { tone: 'down', icon: 'circleX' },
+  [NoticeKind.WITHDRAWAL_FAILED]: { tone: 'down', icon: 'circleX' },
+  [NoticeKind.WITHDRAWAL_QUEUED]: { tone: 'warn', icon: 'clock' },
+  [NoticeKind.PAYOUT_RECEIPT]: { tone: 'up', icon: 'zCheck' },
+  [NoticeKind.WALLET_FROZEN]: { tone: 'down', icon: 'lock' },
+  [NoticeKind.WALLET_UNFROZEN]: { tone: 'up', icon: 'zWallet' },
+  [NoticeKind.BALANCE_ADJUSTED]: { tone: 'info', icon: 'zCoins' },
+  [NoticeKind.PAYOUT_WALLET_CHANGED]: { tone: 'warn', icon: 'zWallet' },
+  [NoticeKind.CONTACT_EMAIL_CHANGED]: { tone: 'warn', icon: 'mail' },
+  [NoticeKind.MEMBER_SUSPENDED]: { tone: 'down', icon: 'lock' },
+  [NoticeKind.MEMBER_REACTIVATED]: { tone: 'up', icon: 'userCheck' },
+  [NoticeKind.KYC_REVIEWED]: { tone: 'info', icon: 'userCheck' },
+  [NoticeKind.SUPPORT_REPLY]: { tone: 'pri', icon: 'chat' }
+};
 
 const dayFormat = new Intl.DateTimeFormat(NOTIFICATION_DATE_LOCALE, {
   day: '2-digit',
@@ -60,9 +83,11 @@ export function NotificationRow({ notification: n, onOpen, dense }: Notification
   const t = useTranslations('notificationsCenter');
   const relative = useRelativeTime();
   const rawKind = typeof n?.kind === 'string' ? n.kind.toLowerCase() : NotificationKind.SYSTEM;
-  const style = KIND_STYLES.get(rawKind) ?? DEFAULT_KIND_STYLE;
+  const style = n.notice
+    ? NOTICE_STYLES[n.notice]
+    : (KIND_STYLES.get(rawKind) ?? DEFAULT_KIND_STYLE);
   const Icon = Icons[style.icon] ?? Icons.zInfo;
-  const unread = n.status === 'unread';
+  const unread = n.status === NotificationStatus.UNREAD;
 
   const body = (
     <>
@@ -73,7 +98,9 @@ export function NotificationRow({ notification: n, onOpen, dense }: Notification
         <span className={cn('block text-[13px]', unread ? 'font-semibold' : 'font-medium')}>
           {n.title}
         </span>
-        <span className='text-z-muted block truncate text-[12px]'>{n.body}</span>
+        <span className={cn('text-z-muted block text-[12px] break-words', dense && 'truncate')}>
+          {n.body}
+        </span>
       </span>
       <span className='flex shrink-0 flex-col items-end gap-1.5'>
         <span className='text-z-muted text-[11px] whitespace-nowrap'>{relative(n.createdAt)}</span>

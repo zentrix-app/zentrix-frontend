@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
 import { rejectForeignRequest } from '@/lib/gateway/request-guard';
 import { errorResponse, successResponse } from '@/lib/gateway/response';
-import type { InAppNotification } from '@/features/notifications/types';
+import { NotificationStatus, type InAppNotification } from '@/features/notifications/types';
 import { collectNotifications, NotificationSourceError, sortNewestFirst } from './_lib/aggregate';
 import { buildUpstreamHeaders, extractToken, resolveNotificationContext } from './_lib/context';
 
@@ -29,7 +29,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   return successResponse({
     notifications,
     total: notifications.length,
-    unreadCount: notifications.filter((n) => n.status === 'unread').length
+    unreadCount: notifications.filter((n) => n.status === NotificationStatus.UNREAD).length
   });
 }
 

@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
 import { Icons } from '@/components/icons';
@@ -17,6 +18,8 @@ export interface SidebarUserMenuProps {
   initials: string;
   tier: string;
   compact?: boolean;
+  // Extra menu items above sign out
+  children?: ReactNode;
   onSignOut: () => void;
 }
 
@@ -29,6 +32,7 @@ export function SidebarUserMenu({
   initials,
   tier,
   compact = false,
+  children,
   onSignOut
 }: SidebarUserMenuProps) {
   const t = useTranslations('portal');
@@ -44,13 +48,10 @@ export function SidebarUserMenu({
           {compact ? (
             <button
               type='button'
-              aria-label={name}
-              className='hover:bg-z-hover/60 focus-visible:ring-z-primary flex cursor-pointer items-center gap-2 rounded-xl px-1.5 py-1 transition-colors focus-visible:ring-2 focus-visible:outline-none'
+              aria-label={`${name}, ${tier}`}
+              className='hover:bg-z-hover/60 focus-visible:ring-z-primary flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl transition-colors focus-visible:ring-2 focus-visible:outline-none'
             >
               <ZAvatar initials={initials} tone={1} size='sm' />
-              <span data-slot='user-role-badge' className={ROLE_BADGE_CLASS}>
-                {tier}
-              </span>
             </button>
           ) : (
             <button
@@ -73,7 +74,7 @@ export function SidebarUserMenu({
         <DropdownMenuContent
           side={compact ? 'bottom' : 'top'}
           align={compact ? 'end' : 'start'}
-          className='w-56'
+          className={compact ? 'w-64' : 'w-56'}
         >
           <div className='border-b border-border px-2 py-1.5'>
             <div className='flex items-center justify-between gap-2'>
@@ -84,11 +85,12 @@ export function SidebarUserMenu({
             </div>
             <p className='truncate text-xs text-muted-foreground'>{email}</p>
           </div>
+          {children}
           <DropdownMenuItem
             onClick={onSignOut}
-            className='cursor-pointer text-destructive focus:text-destructive'
+            className='cursor-pointer gap-2.5 text-destructive focus:text-destructive max-[900px]:min-h-11'
           >
-            <Icons.logout className='mr-2 size-4' />
+            <Icons.logout className='size-4' />
             <span>{t('logout')}</span>
           </DropdownMenuItem>
         </DropdownMenuContent>

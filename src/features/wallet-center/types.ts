@@ -1,5 +1,9 @@
+import type { PayoutQueueReason } from '@/features/payout/types';
+
 export interface WalletBalances {
   available: number;
+  // Commission the broker has not paid for yet
+  held: number;
   processing: number;
   withdrawn: number;
 }
@@ -26,6 +30,8 @@ export interface PayoutWallet {
   id?: string;
   address: string;
   verified: boolean;
+  // Set while a newly added address cannot receive withdrawals yet
+  usableAt?: string;
 }
 
 export enum WithdrawalStepKey {
@@ -54,7 +60,13 @@ export interface Confirmations {
   required: number;
 }
 
+export interface WithdrawalQueue {
+  reason?: PayoutQueueReason;
+  nextAttemptAt?: string;
+}
+
 export interface RunningWithdrawal {
+  id: string;
   code: string;
   amount: number;
   received: number;
@@ -62,6 +74,8 @@ export interface RunningWithdrawal {
   confirmations?: Confirmations;
   underReview: boolean;
   awaitingApproval: boolean;
+  // Set while the payout waits its turn, before anything is signed
+  queue?: WithdrawalQueue;
   steps: WithdrawalStep[];
 }
 
@@ -71,11 +85,17 @@ export enum WithdrawalStatus {
   UNDER_REVIEW = 'underReview',
   SUCCESS = 'success',
   FAILED_REFUNDED = 'failedRefunded',
-  FAILED_BEFORE_SEND = 'failedBeforeSend'
+  FAILED_BEFORE_SEND = 'failedBeforeSend',
+  CANCELED = 'canceled'
 }
 
 export enum WithdrawalRefundReason {
-  DAILY_LIMIT = 'dailyLimit'
+  DAILY_LIMIT = 'dailyLimit',
+  QUEUE_TIMEOUT = 'queueTimeout',
+  ADDRESS_REFUSED = 'addressRefused',
+  ABOVE_MAX = 'aboveMax',
+  CHAIN_FAILED = 'chainFailed',
+  SYSTEM = 'system'
 }
 
 export interface WithdrawalRecord {
@@ -89,6 +109,8 @@ export interface WithdrawalRecord {
   txHash: string | null;
   // Known backend refund reason, shown next to a failed status
   refundReason?: WithdrawalRefundReason;
+  // Reason an admin typed, shown as it is
+  refundNote?: string;
   // Created by the auto-withdraw worker, not by the user
   isAuto?: boolean;
 }
@@ -113,6 +135,9 @@ export enum WithdrawLock {
   NEGATIVE = 'negative',
   NO_WALLET = 'noWallet',
   UNVERIFIED = 'unverified',
+  COOLING_DOWN = 'coolingDown',
+  KYC_REQUIRED = 'kycRequired',
+  KYC_PENDING = 'kycPending',
   UNLINKED = 'unlinked'
 }
 
@@ -142,6 +167,7 @@ export interface WalletBalanceDto {
   userId: string;
   currency: string;
   availableBalance: number;
+  heldBalance: number;
   pendingBalance: number;
   totalWithdrawn: number;
   status?: WalletAccountStatus;
@@ -168,6 +194,8 @@ export interface PayoutWalletDto {
   isDefault: boolean;
   // True only when status is ACTIVE
   verified: boolean;
+  // Withdrawals to the address are refused before this time
+  usableAt?: string;
   createdAt: string;
   updatedAt?: string;
 }
@@ -221,6 +249,8 @@ export interface WithdrawalRecordDto {
   // Raw backend reason when FAILED (e.g. payout-svc daily limit)
   failureReason?: string;
   source?: WithdrawalSource;
+  // From payout-svc while the payout is queued
+  queue?: WithdrawalQueue;
   createdAt: string;
   updatedAt?: string;
 }
