@@ -48,13 +48,10 @@ export function SidebarUserMenu({
           {compact ? (
             <button
               type='button'
-              aria-label={name}
-              className='hover:bg-z-hover/60 focus-visible:ring-z-primary flex cursor-pointer min-h-11 items-center gap-2 rounded-xl px-1.5 py-1 transition-colors focus-visible:ring-2 focus-visible:outline-none'
+              aria-label={`${name}, ${tier}`}
+              className='hover:bg-z-hover/60 focus-visible:ring-z-primary flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl transition-colors focus-visible:ring-2 focus-visible:outline-none'
             >
               <ZAvatar initials={initials} tone={1} size='sm' />
-              <span data-slot='user-role-badge' className={ROLE_BADGE_CLASS}>
-                {tier}
-              </span>
             </button>
           ) : (
             <button
