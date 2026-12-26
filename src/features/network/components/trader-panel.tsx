@@ -1,13 +1,15 @@
+'use client';
+
+import * as React from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { ZAvatar, ZBar, ZPill, zText } from '@/components/zentrix/primitives';
-import { ROUTES } from '@/config/routes';
+import { ZAvatar, ZPill, zText } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
 import { buildTraderTradesHref, formatMetric } from '../format';
 import type { F1Agent } from '../types';
 
-const ROW_COLS = 'grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_90px] gap-3';
-// Top traders shown in the list view; the tree pages through the rest
+const ROW_COLS = 'grid grid-cols-[minmax(0,1fr)_72px_90px] gap-3';
+// Rows shown before "view all"
 const PANEL_ROWS = 6;
 
 interface TraderPanelProps {
@@ -16,7 +18,8 @@ interface TraderPanelProps {
 
 export function TraderPanel({ agent }: TraderPanelProps) {
   const t = useTranslations('network.traders');
-  const maxLots = Math.max(0, ...agent.traders.map((tr) => tr.lots ?? 0));
+  const [showAll, setShowAll] = React.useState(false);
+  const rows = showAll ? agent.traders : agent.traders.slice(0, PANEL_ROWS);
 
   return (
     <div className='border-z-primary-line bg-z-primary-softer rounded-2xl border p-2'>
@@ -30,10 +33,10 @@ export function TraderPanel({ agent }: TraderPanelProps) {
       </div>
       <div className={cn(ROW_COLS, 'text-z-muted px-3 pb-1.5 text-[11px]')}>
         <span>{t('trader')}</span>
-        <span>{t('lot')}</span>
+        <span className='text-right'>{t('lot')}</span>
         <span className='text-right'>{t('received')}</span>
       </div>
-      {agent.traders.slice(0, PANEL_ROWS).map((tr) => (
+      {rows.map((tr) => (
         <Link
           key={tr.id}
           href={buildTraderTradesHref(tr.id)}
@@ -51,27 +54,25 @@ export function TraderPanel({ agent }: TraderPanelProps) {
               </ZPill>
             )}
           </span>
-          <span className='flex items-center gap-2'>
-            <ZBar
-              className='flex-1'
-              value={maxLots > 0 ? Math.floor(((tr.lots ?? 0) / maxLots) * 100) : 0}
-              color='var(--z-info)'
-            />
-            <span className='num text-z-muted w-12 text-right text-[11px]'>
-              {formatMetric(tr.lots)}
-            </span>
-          </span>
+          <span className='num text-right text-[12px]'>{formatMetric(tr.lots)}</span>
           <span className='num text-right text-[12px] font-semibold'>
             {formatMetric(tr.received)}
           </span>
         </Link>
       ))}
-      <Link
-        href={ROUTES.DASHBOARD.NETWORK}
-        className={cn(zText.link, 'block px-3 py-2.5 text-[12px] font-semibold')}
-      >
-        {t('viewAll', { count: agent.traderCount })}
-      </Link>
+      {agent.traders.length > PANEL_ROWS && (
+        <button
+          type='button'
+          aria-expanded={showAll}
+          onClick={() => setShowAll(!showAll)}
+          className={cn(
+            zText.link,
+            'focus-visible:outline-z-primary block cursor-pointer rounded-lg px-3 py-2.5 text-[12px] font-semibold focus-visible:outline-2'
+          )}
+        >
+          {showAll ? t('showLess') : t('viewAll', { count: agent.traderCount })}
+        </button>
+      )}
     </div>
   );
 }

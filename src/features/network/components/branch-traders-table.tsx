@@ -3,17 +3,7 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
-import {
-  ZAvatar,
-  ZBar,
-  ZPill,
-  ZTable,
-  ZTd,
-  ZTh,
-  zFieldClass,
-  zText
-} from '@/components/zentrix/primitives';
-import { ROUTES } from '@/config/routes';
+import { ZAvatar, ZPill, ZTable, ZTd, ZTh, zFieldClass } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
 import type { BranchTrader } from '../types';
 import { buildTraderTradesHref, formatMetric } from '../format';
@@ -22,17 +12,15 @@ import { nodeMatches, normalizeQuery, toBranchNode } from '../tree';
 
 interface BranchTradersTableProps {
   traders: BranchTrader[];
-  total: number;
 }
 
 // "List" view of the F1 traders card: name search plus the full table
-export function BranchTradersTable({ traders, total }: BranchTradersTableProps) {
+export function BranchTradersTable({ traders }: BranchTradersTableProps) {
   const t = useTranslations('network.branch.traders');
   const [query, setQuery] = useNetworkSearch();
 
   const needle = normalizeQuery(query);
   const visible = needle ? traders.filter((tr) => nodeMatches(toBranchNode(tr), needle)) : traders;
-  const maxLots = Math.max(0, ...traders.map((tr) => tr.lots ?? 0));
 
   return (
     <div>
@@ -54,7 +42,7 @@ export function BranchTradersTable({ traders, total }: BranchTradersTableProps) 
           <thead>
             <tr>
               <ZTh>{t('trader')}</ZTh>
-              <ZTh>{t('lot')}</ZTh>
+              <ZTh align='right'>{t('lot')}</ZTh>
               <ZTh align='right'>{t('branchReceived')}</ZTh>
               <ZTh align='right'>{t('traderReceived')}</ZTh>
               <ZTh align='right'>{t('youKeep')}</ZTh>
@@ -80,17 +68,8 @@ export function BranchTradersTable({ traders, total }: BranchTradersTableProps) 
                     )}
                   </span>
                 </ZTd>
-                <ZTd>
-                  <span className='flex min-w-[140px] items-center gap-2'>
-                    <ZBar
-                      className='flex-1'
-                      value={maxLots > 0 ? Math.floor(((tr.lots ?? 0) / maxLots) * 100) : 0}
-                      color='var(--z-info)'
-                    />
-                    <span className='num text-z-muted w-12 text-right text-[11px]'>
-                      {formatMetric(tr.lots)}
-                    </span>
-                  </span>
+                <ZTd align='right' className='text-[13px]'>
+                  {formatMetric(tr.lots)}
                 </ZTd>
                 <ZTd align='right' className='text-[13px]'>
                   {formatMetric(tr.branchReceived)}
@@ -124,15 +103,7 @@ export function BranchTradersTable({ traders, total }: BranchTradersTableProps) 
           </tbody>
         </ZTable>
       </div>
-      <div className='border-z-line-soft flex flex-wrap items-center justify-between gap-2 border-t pt-3'>
-        <span className='text-z-muted text-[11px]'>{t('meta')}</span>
-        <Link
-          href={ROUTES.DASHBOARD.NETWORK}
-          className={cn(zText.link, 'text-[12px] font-semibold')}
-        >
-          {t('viewAll', { count: total })}
-        </Link>
-      </div>
+      <div className='border-z-line-soft text-z-muted border-t pt-3 text-[11px]'>{t('meta')}</div>
     </div>
   );
 }

@@ -1,35 +1,65 @@
 import { getTranslations } from 'next-intl/server';
-import { ZCard, zStatStrip, zText } from '@/components/zentrix/primitives';
-import { cn } from '@/lib/utils';
-import { NETWORK_STATS_GRID } from '../constants';
-import { formatMetric } from '../format';
-import type { NetworkStats as NetworkStatsData } from '../types';
 import { AutoCount } from '@/components/zentrix/motion';
+import { ZCard, zStatStrip, zText } from '@/components/zentrix/primitives';
+import { formatSignedPercent } from '@/lib/format-number';
+import { cn } from '@/lib/utils';
+import { NETWORK_PERIOD_CELL, NETWORK_PERIOD_GRID, NETWORK_PERIOD_HEADER } from '../constants';
+import { formatActive, formatMetric } from '../format';
+import type { NetworkPeriod } from '../types';
 
 interface NetworkStatsProps {
-  stats: NetworkStatsData;
+  // Loads apart from the tree, so a slow report does not hold the page back
+  period: Promise<NetworkPeriod>;
+  unlinked: number;
 }
 
-export async function NetworkStats({ stats }: NetworkStatsProps) {
-  const t = await getTranslations('network.stats');
-  const items = [
-    { key: 'members', value: String(stats.members) },
-    { key: 'f1Agents', value: String(stats.f1Agents) },
-    { key: 'f2Traders', value: String(stats.f2Traders) },
-    { key: 'unlinked', value: String(stats.unlinked), warn: true },
-    { key: 'totalLots', value: formatMetric(stats.totalLots) }
-  ] as const;
+interface StatItem {
+  key: 'kept' | 'lots' | 'activeTraders' | 'clawback' | 'unlinked';
+  value: string;
+  changePercent?: number | null;
+  tone?: string;
+}
+
+/** What the F0 acts on: money and volume against the last period, idle traders and recalls. */
+export async function NetworkStats({ period, unlinked }: NetworkStatsProps) {
+  const [t, data] = await Promise.all([getTranslations('network.stats'), period]);
+  const items: StatItem[] = [
+    { key: 'kept', value: formatMetric(data.kept), changePercent: data.keptChangePercent },
+    { key: 'lots', value: formatMetric(data.lots), changePercent: data.lotsChangePercent },
+    { key: 'activeTraders', value: formatActive(data.activeTraders, data.traders) },
+    {
+      key: 'clawback',
+      value: formatMetric(data.clawback),
+      tone: data.clawback ? 'text-z-down' : undefined
+    },
+    { key: 'unlinked', value: String(unlinked), tone: unlinked > 0 ? 'text-z-warn' : undefined }
+  ];
+  const hasChange = items.some((item) => typeof item.changePercent === 'number');
 
   return (
     <ZCard aria-label={t('ariaLabel')}>
-      <div className={cn(zStatStrip.grid, NETWORK_STATS_GRID)}>
-        {items.map((item) => (
-          <div key={item.key} className={cn('py-[18px]', zStatStrip.cell)}>
-            <div className={zText.eyebrow}>{t(item.key)}</div>
-            <div
-              className={cn(zText.mid, zStatStrip.value, 'mt-0.5', 'warn' in item && 'text-z-warn')}
-            >
-              <AutoCount text={item.value} />
+      <div className={NETWORK_PERIOD_HEADER}>
+        <span className='font-semibold'>{t('period')}</span>
+        {hasChange && <span className='text-z-muted'>{t('compared')}</span>}
+      </div>
+      <div className={cn(zStatStrip.grid, NETWORK_PERIOD_GRID)}>
+        {items.map(({ key, value, changePercent, tone }) => (
+          <div key={key} className={cn(NETWORK_PERIOD_CELL, zStatStrip.cell)}>
+            <div className={zText.eyebrow}>{t(key)}</div>
+            <div className='mt-0.5 flex flex-wrap items-baseline gap-x-2'>
+              <span className={cn(zText.mid, zStatStrip.value, tone)}>
+                <AutoCount text={value} />
+              </span>
+              {typeof changePercent === 'number' && (
+                <span
+                  className={cn(
+                    'num text-[12px] font-semibold',
+                    changePercent < 0 ? 'text-z-down' : 'text-z-up'
+                  )}
+                >
+                  {formatSignedPercent(changePercent)}
+                </span>
+              )}
             </div>
           </div>
         ))}

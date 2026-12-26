@@ -85,7 +85,7 @@ describe('NetworkService & React Query Keys', () => {
 
       const overview = await networkService.getNetworkOverview('t', 'f0');
       expect(urls.some((u) => u.endsWith('/api/wallet/tree/t/f0'))).toBe(true);
-      expect(overview.stats).toMatchObject({ members: 5, f1Agents: 2, f2Traders: 1, unlinked: 1 });
+      expect(overview.unlinked).toHaveLength(1);
 
       const [a, b] = overview.agents;
       expect(a).toMatchObject({

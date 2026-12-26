@@ -47,7 +47,7 @@ export const navGroups: NavGroup[] = [
     labelKey: 'navMain',
     items: [
       {
-        title: 'Agent network',
+        title: 'My network',
         titleKey: 'nav.network',
         titleKeyByTier: { [PersonaTier.F1]: 'nav.branch' },
         shortTitleKey: 'tab.network',
