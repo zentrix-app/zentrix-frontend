@@ -26,17 +26,22 @@ export type NetworkAvatarTone = 1 | 2 | 3 | 4 | 5;
 
 // In every figure below null means the API gives this viewer no value; it renders as '—'
 
-export interface NetworkStats {
-  members: number;
-  f1Agents: number;
-  f2Traders: number;
-  unlinked: number;
-  // All-time lots of every member, not of a month
-  totalLots: number | null;
+// Last 30 days of the whole network; a change is null without an earlier period to compare with
+export interface NetworkPeriod {
+  // The F0's own commission after recalls
+  kept: number | null;
+  keptChangePercent: number | null;
+  lots: number | null;
+  lotsChangePercent: number | null;
+  traders: number | null;
+  activeTraders: number | null;
+  // Gross rebate the exchange took back
+  clawback: number | null;
 }
 
 export interface NetworkRoot {
   initials: string;
+  // All-time lots of every member
   lots: number | null;
   kept: number | null;
 }
@@ -101,7 +106,6 @@ export interface F1Agent {
 }
 
 export interface NetworkOverview {
-  stats: NetworkStats;
   root: NetworkRoot;
   agents: F1Agent[];
   unlinked: UnlinkedTrader[];

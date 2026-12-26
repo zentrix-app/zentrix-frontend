@@ -90,14 +90,9 @@ describe('network service characterization', () => {
   it('maps the F0 tree into the network overview', async () => {
     const overview = await service.getNetworkOverview(TENANT, F0);
 
-    expect(overview.stats).toEqual({
-      members: 1 + 4 + 2,
-      f1Agents: 2,
-      f2Traders: 2,
-      unlinked: 2,
-      // Own 1.5 + F1s 12.5 and 0 (their traders included) + unlinked 3
-      totalLots: 17
-    });
+    expect(overview.agents).toHaveLength(2);
+    expect(overview.unlinked).toHaveLength(2);
+    // Lots: own 1.5 + F1s 12.5 and 0 (their traders included) + unlinked 3
     expect(overview.root).toEqual({ initials: 'MN', lots: 17, kept: 820.4 });
     expect(overview.r1Presets).toEqual([60, 65, 70, 75, 80]);
     expect(overview.defaultAgentId).toBe(F1_A);
@@ -222,7 +217,6 @@ describe('network service characterization', () => {
       '/tree/': () => json({ ...TREE, unlinked: [{ id: UNLINKED }] })
     });
     const overview = await service.getNetworkOverview(TENANT, F0);
-    expect(overview.stats.totalLots).toBeNull();
     expect(overview.root.lots).toBeNull();
     expect(overview.unlinked[0].lots).toBeNull();
   });
@@ -240,7 +234,6 @@ describe('network service characterization', () => {
       [null, []],
       [null, []]
     ]);
-    expect(overview.stats.f1Agents).toBe(2);
   });
 
   it('propagates a failing tree call instead of an empty overview', async () => {

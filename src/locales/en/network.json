@@ -1,26 +1,29 @@
 {
   "network": {
     "metadata": {
-      "title": "Agent network",
+      "title": "My network",
       "description": "Your F1 agent tree, F2 traders and R1 deals"
     },
     "eyebrow": "{exchange} · you are the master agent",
-    "title": "Agent network",
+    "title": "My network",
     "actions": {
       "export": "Export list",
       "invite": "Invite F1 agent"
     },
     "stats": {
       "ariaLabel": "Network figures",
-      "members": "Members",
-      "f1Agents": "F1 agents",
-      "f2Traders": "F2 traders",
-      "unlinked": "Unlinked",
-      "totalLots": "Members' total lots"
+      "period": "Last 30 days · USD",
+      "compared": "vs the 30 days before",
+      "kept": "You keep",
+      "lots": "Lots",
+      "activeTraders": "Active traders",
+      "clawback": "Clawed back",
+      "unlinked": "Unlinked"
     },
     "tree": {
       "ariaLabel": "Agent tree",
       "title": "Agent tree",
+      "hint": "Who joined under whom. Lots and money (USD) are all-time totals; R1 is the share of commission a branch receives.",
       "viewAria": "View mode",
       "diagram": "Diagram",
       "list": "List",
@@ -67,7 +70,8 @@
       "lot": "Lots",
       "received": "Trader gets",
       "new": "New",
-      "viewAll": "View all {count} traders"
+      "viewAll": "View all {count} traders",
+      "showLess": "Show less"
     },
     "unlinked": {
       "title": "{count} unlinked traders",
@@ -162,7 +166,6 @@
         "new": "New",
         "empty": "No trader matches “{query}”",
         "meta": "Amounts in USD · sorted by lots",
-        "viewAll": "View all {count} traders",
         "viewAria": "View mode",
         "diagram": "Diagram",
         "list": "List"

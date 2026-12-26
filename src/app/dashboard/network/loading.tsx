@@ -10,25 +10,19 @@ import {
 import {
   SKELETON_BUTTON,
   SKELETON_SEGMENTED,
-  SkeletonLine,
-  StatStripSkeleton
+  SkeletonLine
 } from '@/components/zentrix/skeleton-parts';
+import { NetworkStatsSkeleton } from '@/features/network/components/network-stats-skeleton';
 import { NetworkTreeSkeleton } from '@/features/network/components/network-tree-skeleton';
-import { NETWORK_STATS_GRID } from '@/features/network/constants';
 import { cn } from '@/lib/utils';
 
-const STAT_COUNT = 5;
 const DETAIL_TILES = [0, 1, 2, 3];
 const PRESETS = [0, 1, 2, 3, 4];
 
 export default function NetworkLoading() {
   return (
     <PageShellSkeleton actions={['w-11 min-[701px]:w-[167px]', 'w-[75px] min-[701px]:w-[131px]']}>
-      <StatStripSkeleton
-        cells={STAT_COUNT}
-        gridClassName={NETWORK_STATS_GRID}
-        cellClassName='py-[18px]'
-      />
+      <NetworkStatsSkeleton />
       <ZGrid>
         <ZCard span={8}>
           <ZCardHeader
@@ -36,6 +30,7 @@ export default function NetworkLoading() {
             action={<Skeleton className={cn(SKELETON_SEGMENTED, 'w-[173px]')} />}
           />
           <ZCardBody className='pt-5 max-[700px]:pt-3'>
+            <SkeletonLine className='mb-4 h-[18px] w-3/4 max-[700px]:h-9 max-[700px]:w-full' />
             <NetworkTreeSkeleton />
           </ZCardBody>
         </ZCard>

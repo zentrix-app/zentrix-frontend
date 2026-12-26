@@ -62,6 +62,7 @@ const metricsShape = {
   totalVolume: numLike,
   totalVolumeChangePercent: numLike,
   actualProfit: numLike,
+  actualProfitChangePercent: numLike,
   availableBalance: numLike,
   totalWithdrawn: numLike,
   volumeChangePct: numLike,
@@ -72,6 +73,13 @@ const metricsShape = {
 
 const metricsSchema = z.looseObject(metricsShape);
 
+// Sent to an F0 viewer only
+const networkSchema = z.looseObject({
+  traders: numLike,
+  activeTraders: numLike,
+  clawbackAmount: numLike
+});
+
 /**
  * Overview payload. Metrics may live under `metrics` or at the top level
  * (older gateway shape), so the same fields are accepted in both places.
@@ -79,6 +87,7 @@ const metricsSchema = z.looseObject(metricsShape);
 const overviewObjectSchema = z.looseObject({
   ...metricsShape,
   metrics: metricsSchema.optional().catch(undefined),
+  network: networkSchema.optional().catch(undefined),
   userName: text,
   sampleTicket: text,
   commission: commissionSchema.optional().catch(undefined),

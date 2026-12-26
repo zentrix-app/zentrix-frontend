@@ -327,7 +327,7 @@ describe('Network member trade filter links', () => {
     );
     const tableHtml = renderToStaticMarkup(
       <NuqsTestingAdapter>
-        <BranchTradersTable traders={[trader]} total={1} />
+        <BranchTradersTable traders={[trader]} />
       </NuqsTestingAdapter>
     );
 

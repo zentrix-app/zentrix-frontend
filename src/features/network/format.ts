@@ -9,6 +9,11 @@ export function formatMetric(value: number | null): string {
   return value === null ? MISSING_VALUE : formatAmount(value);
 }
 
+// Members with activity out of all of them: 4/9
+export function formatActive(active: number | null, total: number | null): string {
+  return active === null || total === null ? MISSING_VALUE : `${active}/${total}`;
+}
+
 // yyyy-mm-dd → dd/mm/yyyy (or dd/mm without the year)
 export function formatDay(iso: string, withYear = true): string {
   if (!ISO_DAY.test(iso)) return MISSING_VALUE;
