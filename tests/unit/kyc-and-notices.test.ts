@@ -3,7 +3,7 @@ import { NextRequest } from 'next/server';
 import { POST as kycPost } from '@/app/api/kyc/route';
 import { collectNotifications } from '@/app/api/notifications/_lib/aggregate';
 import { mapPersistedNotification } from '@/app/api/notifications/_lib/mappers';
-import type { InAppNotification } from '@/features/notifications/types';
+import { NotificationKind, type InAppNotification } from '@/features/notifications/types';
 import { EMPTY_KYC_FORM } from '@/features/kyc/constants';
 import { KycFieldError, KycIdType, KycStatus } from '@/features/kyc/types';
 import { validateKycForm } from '@/features/kyc/validate';
@@ -128,7 +128,7 @@ describe('member notices', () => {
 
   it('never sends a trader to the network page', () => {
     const moved = mapPersistedNotification(notice('BRANCH_MOVED'), 'F2');
-    expect(moved.kind).toBe('account');
+    expect(moved.kind).toBe(NotificationKind.ACCOUNT);
     expect(moved.href).toBeUndefined();
   });
 

@@ -4,7 +4,7 @@ import {
   CODE_DEAD_ERRORS,
   PayoutWalletErrorCode,
   toPayoutWalletErrorCode
-} from '@/features/settings-center/payout-wallet-errors';
+} from '@/features/wallet-center/payout-wallet-errors';
 
 function backendError(message: string): ApiError {
   return new ApiError({ message, statusCode: 400 });

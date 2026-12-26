@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import PageContainer from '@/components/layout/page-container';
 import { getCurrentTenant } from '@/config/current-tenant';
-import type { ViewPersona } from '@/lib/view-persona';
+import { ViewPersona } from '@/lib/view-persona';
 import { BranchInviteButton } from './branch-invite-button';
 import { NetworkStats } from './network-stats';
 import { NetworkView } from './network-view';
@@ -13,7 +13,7 @@ interface NetworkOverviewPageProps {
   persona?: ViewPersona;
 }
 
-export async function NetworkOverviewPage({ persona = 'f0' }: NetworkOverviewPageProps) {
+export async function NetworkOverviewPage({ persona = ViewPersona.F0 }: NetworkOverviewPageProps) {
   const { user, tenantId, tenantUserId, authOptions } = await getNetworkViewer();
   // Null disables the share action until the real code is known
   const inviteCode = user.referralCode || null;

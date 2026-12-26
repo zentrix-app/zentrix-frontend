@@ -3,17 +3,10 @@ import { persist } from 'zustand/middleware';
 import { notificationService } from './service';
 import { NOTIFICATION_STORAGE_KEYS } from './constants';
 import { mapKafkaEventToNotification } from './kafka-mappers';
-import type { KafkaNotificationPayload, Notification } from './types';
+import { NotificationStatus, type KafkaNotificationPayload, type Notification } from './types';
 
 export type { Notification, KafkaNotificationPayload };
-export {
-  NotificationKind,
-  NotificationKindEnum,
-  KafkaNotificationTopic,
-  KafkaNotificationTopicEnum,
-  NotificationChannel,
-  NotificationChannelEnum
-} from './types';
+export { NotificationKind, KafkaNotificationTopic, NotificationChannel } from './types';
 export { mapKafkaEventToNotification };
 
 type NotificationState = {
@@ -39,7 +32,7 @@ export const useNotificationStore = create<NotificationState>()(
         const { readIds } = get();
         const mapped: Notification[] = items.map((n) => ({
           ...n,
-          status: readIds.includes(n.id) ? ('read' as const) : n.status
+          status: readIds.includes(n.id) ? NotificationStatus.READ : n.status
         }));
         set({ notifications: mapped });
       },
@@ -50,7 +43,7 @@ export const useNotificationStore = create<NotificationState>()(
           return {
             readIds: newReadIds,
             notifications: state.notifications.map((n) =>
-              n.id === id ? { ...n, status: 'read' as const } : n
+              n.id === id ? { ...n, status: NotificationStatus.READ } : n
             )
           };
         });
@@ -65,7 +58,7 @@ export const useNotificationStore = create<NotificationState>()(
             readIds: newReadIds,
             notifications: state.notifications.map((n) => ({
               ...n,
-              status: 'read' as const
+              status: NotificationStatus.READ
             }))
           };
         });
@@ -81,14 +74,15 @@ export const useNotificationStore = create<NotificationState>()(
         set((state) => {
           const { readIds } = get();
           const status = readIds.includes(notification.id)
-            ? ('read' as const)
-            : ('unread' as const);
+            ? NotificationStatus.READ
+            : NotificationStatus.UNREAD;
           return {
             notifications: [{ ...notification, status }, ...state.notifications]
           };
         }),
 
-      unreadCount: () => get().notifications.filter((n) => n.status === 'unread').length,
+      unreadCount: () =>
+        get().notifications.filter((n) => n.status === NotificationStatus.UNREAD).length,
       receiveKafkaEvent: (event) => {
         const notification = mapKafkaEventToNotification(event);
         get().addNotification(notification);

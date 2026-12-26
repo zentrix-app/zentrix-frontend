@@ -4,8 +4,8 @@ import {
   DEFAULT_VIEW_PERSONA,
   parsePersonaTier,
   parseViewPersona,
-  PersonaTierEnum,
-  ViewPersonaEnum
+  PersonaTier,
+  ViewPersona
 } from '@/lib/view-persona';
 
 describe('locale guards', () => {
@@ -34,7 +34,7 @@ describe('locale guards', () => {
 
 describe('persona guards', () => {
   it('parsePersonaTier returns known tiers only', () => {
-    expect(parsePersonaTier('F1')).toBe(PersonaTierEnum.F1);
+    expect(parsePersonaTier('F1')).toBe(PersonaTier.F1);
     expect(parsePersonaTier('F9')).toBeUndefined();
     expect(parsePersonaTier('f1')).toBeUndefined();
     expect(parsePersonaTier(null)).toBeUndefined();
@@ -42,7 +42,7 @@ describe('persona guards', () => {
   });
 
   it('parseViewPersona returns known personas and defaults otherwise', () => {
-    expect(parseViewPersona('f2-unlinked')).toBe(ViewPersonaEnum.F2_UNLINKED);
+    expect(parseViewPersona('f2-unlinked')).toBe(ViewPersona.F2_UNLINKED);
     expect(parseViewPersona('admin')).toBe(DEFAULT_VIEW_PERSONA);
     expect(parseViewPersona(undefined)).toBe(DEFAULT_VIEW_PERSONA);
   });

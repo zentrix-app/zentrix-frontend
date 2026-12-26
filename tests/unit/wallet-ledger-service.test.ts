@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, mock } from 'bun:test';
 import { ClawbackReason } from '@/config/constants';
-import { groupLedger } from '@/features/settings-center/ledger';
-import { settingsCenterService } from '@/features/settings-center/service';
-import { LedgerEntryType, LedgerFilter } from '@/features/settings-center/types';
+import { groupLedger } from '@/features/wallet-center/ledger';
+import { ledgerService } from '@/features/wallet-center/ledger-service';
+import { LedgerEntryType, LedgerFilter } from '@/features/wallet-center/ledger-types';
 
 const row = (over: Record<string, unknown>) => ({
   id: 'l-1',
@@ -55,7 +55,7 @@ async function load(rows: unknown) {
   globalThis.fetch = mock(async () =>
     Response.json({ success: true, data: rows, pagination: { page: 1, total_pages: 1 } })
   ) as unknown as typeof fetch;
-  return (await settingsCenterService.getLedger(1)).data;
+  return (await ledgerService.getLedger(1)).data;
 }
 
 describe('member ledger', () => {

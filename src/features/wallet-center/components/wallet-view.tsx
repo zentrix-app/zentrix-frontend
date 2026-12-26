@@ -6,9 +6,9 @@ import { useTranslations } from 'next-intl';
 
 import PageContainer from '@/components/layout/page-container';
 import { ZCard, ZCardBody, ZGrid } from '@/components/zentrix/primitives';
-import { LedgerSection } from '@/features/settings-center/components/ledger-section';
-import { maskEmail } from '@/features/settings-center/format';
-import { incomeKindOfPersona } from '@/features/settings-center/mappers';
+import { LedgerSection } from './ledger-section';
+import { maskEmail } from '../format';
+import { incomeKindOfPersona } from '../ledger-mappers';
 import type { ViewPersona } from '@/lib/view-persona';
 
 import { UNKNOWN_VALUE, WITHDRAW_CONFIG } from '../constants';
@@ -22,10 +22,7 @@ import { WithdrawForm } from './withdraw-form';
 import { WithdrawalHistory } from './withdrawal-history';
 
 const ChangeWalletDialog = dynamic(
-  () =>
-    import('@/features/settings-center/components/change-wallet-dialog').then(
-      (mod) => mod.ChangeWalletDialog
-    ),
+  () => import('./change-wallet-dialog').then((mod) => mod.ChangeWalletDialog),
   { ssr: false }
 );
 

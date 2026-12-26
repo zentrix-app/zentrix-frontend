@@ -8,7 +8,7 @@ import { tradeDetailHref } from '@/config/routes';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import { DEFAULT_TRADE_CURRENCY, NO_ACCOUNT_PLACEHOLDER, TRADE_TYPE_CLAWBACK } from '../constants';
-import { formatTradeDateTime } from '../format';
+import { formatDateTime } from '@/lib/format-date';
 import { unsettledLabelKey } from '../ledger';
 import type { TradeListItem } from '../types';
 import { TIER_LABEL_KEY, TIER_PILL_TONE } from './trades-ledger-filter-controls';
@@ -55,7 +55,7 @@ export function TradesLedgerCards({ trades, showTrader }: TradesLedgerCardsProps
                   </div>
                 )}
                 <div className='num text-z-muted mt-1 text-[12px]'>
-                  {item.closeTime ? formatTradeDateTime(item.closeTime) : NO_ACCOUNT_PLACEHOLDER}
+                  {item.closeTime ? formatDateTime(item.closeTime) : NO_ACCOUNT_PLACEHOLDER}
                 </div>
                 <div className={cn(zText.mono, 'text-z-muted mt-0.5 truncate text-[12px]')}>
                   {`#${item.ticket} · ${item.tradingAccountNumber}`}

@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { ZNote, zText } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
-import { formatTradeDateTime } from '@/features/trades/format';
+import { formatDateTime } from '@/lib/format-date';
 import { cn } from '@/lib/utils';
 
 import { formatBalance } from '../format';
@@ -65,7 +65,7 @@ export function WithdrawLockNote({
       <span className='min-w-0'>
         {t(`lock.${lock}`, {
           balance: formatBalance(available),
-          time: usableAt ? formatTradeDateTime(usableAt) : ''
+          time: usableAt ? formatDateTime(usableAt) : ''
         })}
         {kycLinkKey && (
           <>

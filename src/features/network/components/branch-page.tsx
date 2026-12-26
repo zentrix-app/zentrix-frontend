@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import PageContainer from '@/components/layout/page-container';
 import { getCurrentTenant } from '@/config/current-tenant';
-import type { ViewPersona } from '@/lib/view-persona';
+import { ViewPersona } from '@/lib/view-persona';
 import { BranchReferralButton } from './branch-referral-button';
 import { BranchStats } from './branch-stats';
 import { BranchView } from './branch-view';
@@ -14,7 +14,7 @@ interface BranchPageProps {
 }
 
 // F1 "my branch" page: own F2 traders, common R2 deal and referral code
-export async function BranchPage({ persona = 'f1' }: BranchPageProps) {
+export async function BranchPage({ persona = ViewPersona.F1 }: BranchPageProps) {
   const { user, tenantId, tenantUserId, authOptions } = await getNetworkViewer();
 
   const [t, data] = await Promise.all([

@@ -13,7 +13,7 @@ import {
   type ZTone
 } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
-import { PersonaTierEnum } from '@/lib/view-persona';
+import { PersonaTier } from '@/lib/view-persona';
 import { CashflowHealthStatus } from '../enums';
 import type { CashflowBriefing } from '../types';
 
@@ -38,7 +38,7 @@ interface CashflowBriefingHeroProps {
 export function CashflowBriefingHero({ briefing }: CashflowBriefingHeroProps) {
   const t = useTranslations('cashflowAgent');
   const { summary } = briefing;
-  const isPersonal = briefing.tier === PersonaTierEnum.F2;
+  const isPersonal = briefing.tier === PersonaTier.F2;
   const isNetPositive = summary.netCashflow >= 0;
 
   const headlineText = briefing.customHeadline

@@ -1,5 +1,5 @@
 import { ROUTES } from '@/config/routes';
-import { PersonaTierEnum } from '@/lib/view-persona';
+import { PersonaTier } from '@/lib/view-persona';
 import {
   CONCENTRATION_WARN_PERCENT,
   SCORE_PENALTY_CHURN,
@@ -45,7 +45,7 @@ export const churnRule: PlaybookRule = ({ tier, churnSignals, currency }) => {
 };
 
 export const unlinkedRule: PlaybookRule = ({ tier, unlinkedCount }) => {
-  if (tier === PersonaTierEnum.F2 || unlinkedCount <= 0) return null;
+  if (tier === PersonaTier.F2 || unlinkedCount <= 0) return null;
   return {
     item: {
       id: 'unlinked-pool',

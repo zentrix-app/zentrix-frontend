@@ -25,10 +25,7 @@ import { WithdrawProcessingNote } from './withdraw-processing-note';
 import { WithdrawSummary } from './withdraw-summary';
 
 const ChangeWalletDialog = dynamic(
-  () =>
-    import('@/features/settings-center/components/change-wallet-dialog').then(
-      (mod) => mod.ChangeWalletDialog
-    ),
+  () => import('./change-wallet-dialog').then((mod) => mod.ChangeWalletDialog),
   { ssr: false }
 );
 

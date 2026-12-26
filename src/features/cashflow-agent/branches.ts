@@ -1,6 +1,6 @@
 import type { DownlineTreeDto, TreeNodeDto } from '@/features/network/schema';
 import { NetworkRole, type NetworkOverview } from '@/features/network/types';
-import { PersonaTierEnum, type PersonaTier } from '@/lib/view-persona';
+import { PersonaTier } from '@/lib/view-persona';
 import {
   BRANCH_CLAWBACK_CRITICAL_RATIO,
   HIGH_RATE_THRESHOLD_PERCENT,
@@ -19,7 +19,7 @@ function resolveBranchFlag(params: {
   volumeLots: number;
   sharePercent: number;
 }): DealEfficiencyFlag {
-  if (params.tier === PersonaTierEnum.F0 && params.rate === null) {
+  if (params.tier === PersonaTier.F0 && params.rate === null) {
     return DealEfficiencyFlag.NO_DEAL;
   }
   if (
@@ -46,9 +46,9 @@ export function buildBranches(params: {
   clawback: ClawbackAnalysis;
 }): DownlineCashflowNode[] {
   const { tier, tree, networkOverview, viewerR2Rate, clawback } = params;
-  if (tier === PersonaTierEnum.F2 || !tree?.downlines?.length) return [];
+  if (tier === PersonaTier.F2 || !tree?.downlines?.length) return [];
 
-  const targetRole = tier === PersonaTierEnum.F0 ? NetworkRole.F1 : NetworkRole.F2;
+  const targetRole = tier === PersonaTier.F0 ? NetworkRole.F1 : NetworkRole.F2;
   const f2ByParent = new Map<string, TreeNodeDto[]>();
   const agentMetaMap = new Map((networkOverview?.agents ?? []).map((agent) => [agent.id, agent]));
   const offenderById = new Map(clawback.offenders.map((o) => [o.id, o]));
@@ -72,8 +72,8 @@ export function buildBranches(params: {
     const volumeLots = toNumber(node.total_lots);
     const commissionUsd = toNumber(node.total_commission) + childCommission;
     const agentMeta = agentMetaMap.get(node.id);
-    const r1Rate = tier === PersonaTierEnum.F0 ? (agentMeta?.r1 ?? null) : null;
-    const r2Rate = tier === PersonaTierEnum.F0 ? (agentMeta?.r2 ?? null) : (viewerR2Rate ?? null);
+    const r1Rate = tier === PersonaTier.F0 ? (agentMeta?.r1 ?? null) : null;
+    const r2Rate = tier === PersonaTier.F0 ? (agentMeta?.r2 ?? null) : (viewerR2Rate ?? null);
 
     return {
       id: node.id,
@@ -101,14 +101,14 @@ export function buildBranches(params: {
             ? (item.volumeLots / totalVolume) * 100
             : 0;
       const spreadMarginPct =
-        tier === PersonaTierEnum.F0 && item.r1Rate !== null
+        tier === PersonaTier.F0 && item.r1Rate !== null
           ? Number((100 - item.r1Rate).toFixed(1))
-          : tier === PersonaTierEnum.F1 && item.r2Rate !== null
+          : tier === PersonaTier.F1 && item.r2Rate !== null
             ? Number((100 - item.r2Rate).toFixed(1))
             : null;
       const efficiencyFlag = resolveBranchFlag({
         tier,
-        rate: tier === PersonaTierEnum.F0 ? item.r1Rate : item.r2Rate,
+        rate: tier === PersonaTier.F0 ? item.r1Rate : item.r2Rate,
         volumeLots: item.volumeLots,
         sharePercent
       });

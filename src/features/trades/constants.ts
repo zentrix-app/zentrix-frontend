@@ -3,7 +3,7 @@
  * Conforms to AGENTS.md Rules 10 (Constant Extraction) & 15 (Enum Priority)
  */
 import { ViewPersona } from '@/lib/view-persona';
-import { RecipientRoleEnum, TradeScopeEnum, TradeStatusEnum } from './types';
+import { RecipientRole, TradeScope, TradeStatus } from './types';
 
 export const DEFAULT_TRADE_TICKET = '88812345';
 
@@ -38,18 +38,18 @@ export const TRADES_API_BASE_PATH = '/api/wallet';
 // Shown when the statement has no trading account
 export const NO_ACCOUNT_PLACEHOLDER = '—';
 export const DEFAULT_TRADE_CURRENCY = 'USD';
-export const DEFAULT_TRADE_STATUS = TradeStatusEnum.SETTLED;
+export const DEFAULT_TRADE_STATUS = TradeStatus.SETTLED;
 
-export const SCOPE_BY_PERSONA: ReadonlyMap<ViewPersona, TradeScopeEnum> = new Map([
-  [ViewPersona.F0, TradeScopeEnum.EXCHANGE],
-  [ViewPersona.F1, TradeScopeEnum.BRANCH]
+export const SCOPE_BY_PERSONA: ReadonlyMap<ViewPersona, TradeScope> = new Map([
+  [ViewPersona.F0, TradeScope.EXCHANGE],
+  [ViewPersona.F1, TradeScope.BRANCH]
 ]);
 // GET /wallet/trades returns the gross rebate to F0, the branch's part to F1 and the own part to F2
-export const REBATE_LABEL_KEY: Record<TradeScopeEnum, 'rebateGross' | 'rebateBranch' | 'rebate'> = {
-  [TradeScopeEnum.EXCHANGE]: 'rebateGross',
-  [TradeScopeEnum.BRANCH]: 'rebateBranch',
-  [TradeScopeEnum.OWN]: 'rebate'
+export const REBATE_LABEL_KEY: Record<TradeScope, 'rebateGross' | 'rebateBranch' | 'rebate'> = {
+  [TradeScope.EXCHANGE]: 'rebateGross',
+  [TradeScope.BRANCH]: 'rebateBranch',
+  [TradeScope.OWN]: 'rebate'
 };
-export const FALLBACK_TRADE_SCOPE = TradeScopeEnum.OWN;
+export const FALLBACK_TRADE_SCOPE = TradeScope.OWN;
 
-export const TRADER_ROLE = RecipientRoleEnum.TRADER;
+export const TRADER_ROLE = RecipientRole.TRADER;

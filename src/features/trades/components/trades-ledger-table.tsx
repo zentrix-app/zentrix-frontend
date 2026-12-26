@@ -8,14 +8,14 @@ import { tradeDetailHref } from '@/config/routes';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import { DEFAULT_TRADE_CURRENCY, REBATE_LABEL_KEY, TRADE_TYPE_CLAWBACK } from '../constants';
-import { formatTradeDateTime } from '../format';
+import { formatDateTime } from '@/lib/format-date';
 import { unsettledLabelKey } from '../ledger';
-import type { TradeListItem, TradeScopeEnum } from '../types';
+import type { TradeListItem, TradeScope } from '../types';
 import { TIER_LABEL_KEY, TIER_PILL_TONE } from './trades-ledger-filter-controls';
 
 interface TradesLedgerTableProps {
   trades: TradeListItem[];
-  scope: TradeScopeEnum;
+  scope: TradeScope;
   showTraderColumn: boolean;
   onSelectTrader: (traderId: string) => void;
 }
@@ -108,7 +108,7 @@ export function TradesLedgerTable({
                 )}
               </ZTd>
               <ZTd className='text-z-muted'>
-                {item.closeTime ? formatTradeDateTime(item.closeTime) : '—'}
+                {item.closeTime ? formatDateTime(item.closeTime) : '—'}
               </ZTd>
               <ZTd align='right'>
                 <ZButton asChild size='sm'>

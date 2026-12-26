@@ -1,4 +1,4 @@
-import { overviewResponseSchema } from '@/features/home/schema';
+import { overviewResponseSchema } from './overview-schema';
 import { ApiError, BaseService, type RequestOptions } from '@/lib/services/base.service';
 import { parseResponse, parseResponseOr } from '@/lib/services/parse';
 import { z } from 'zod';

@@ -1,11 +1,11 @@
 import { useTranslations } from 'next-intl';
-import type { TreeData } from '../tree';
+import { TreeMode, type TreeData } from '../tree';
 import type { CountChip } from './network-tree-header';
 import type { TreeTotals } from './tree-row-card';
 
 export function useTreeChips(data: TreeData, totals: TreeTotals): CountChip[] {
   const t = useTranslations('network');
-  if (data.mode === 'network') {
+  if (data.mode === TreeMode.NETWORK) {
     return [
       { key: 'f1', tone: 'pri', label: t('tree.countF1', { count: totals.agents }) },
       { key: 'f2', tone: 'info', label: t('tree.countF2', { count: totals.traders }) },

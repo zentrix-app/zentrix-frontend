@@ -1,4 +1,4 @@
-import { PersonaTierEnum } from '@/lib/view-persona';
+import { PersonaTier } from '@/lib/view-persona';
 import { highlight, money, withHeldNote, yesNo, type ReplyBuilder } from './chat-reply-format';
 import { CLAWBACK_WARN_PERCENT } from './constants';
 import { ChatTone } from './enums';
@@ -92,7 +92,7 @@ export const cashflowSummary: ReplyBuilder = ({ summary, tier }, t) => {
   const { currency, netCashflow } = summary;
   const projected = money(summary.projected30dUsd, currency);
   const content = t('summary.content', {
-    isPersonal: yesNo(tier === PersonaTierEnum.F2),
+    isPersonal: yesNo(tier === PersonaTier.F2),
     commission: money(summary.totalCommission, currency),
     clawback: money(summary.clawbackLoss, currency),
     projected

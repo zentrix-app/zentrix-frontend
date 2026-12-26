@@ -11,12 +11,9 @@ import {
   DialogDescription,
   DialogTitle
 } from '@/components/ui/dialog';
-import {
-  useRegisterPayoutWallet,
-  useVerifyPayoutWalletOtp
-} from '@/features/wallet-center/queries';
-import { formatTradeDateTime } from '@/features/trades/format';
-import { isCoolingDown } from '@/features/wallet-center/mappers';
+import { useRegisterPayoutWallet, useVerifyPayoutWalletOtp } from '../queries';
+import { formatDateTime } from '@/lib/format-date';
+import { isCoolingDown } from '../mappers';
 import { useAppUser } from '@/lib/auth';
 import { truncateHex } from '@/lib/format-address';
 import { PayoutWalletErrorCode, toPayoutWalletErrorCode } from '../payout-wallet-errors';
@@ -101,7 +98,7 @@ export function ChangeWalletDialog({
           wallet.usableAt && isCoolingDown(wallet)
             ? t('otp.successCoolingDown', {
                 address: shortAddress,
-                time: formatTradeDateTime(wallet.usableAt)
+                time: formatDateTime(wallet.usableAt)
               })
             : t('otp.successDescription', { address: shortAddress })
       });

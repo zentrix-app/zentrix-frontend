@@ -17,7 +17,7 @@ import {
 import { truncateHex } from '@/lib/format-address';
 import { bscTxUrl } from '../format';
 import { REQUIRED_BLOCK_CONFIRMATIONS } from '../constants';
-import { formatTradeDateTime } from '@/features/trades/format';
+import { formatDateTime } from '@/lib/format-date';
 import { SupportLink } from '@/features/support/components/support-link';
 import { SupportCategory } from '@/features/support/types';
 import { TOUCH_TARGET } from '@/lib/touch-target';
@@ -63,7 +63,7 @@ export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
         {t(`queueReason.${reason ?? 'UNKNOWN'}`)}
         {nextAttemptAt && (
           <span className='num block'>
-            {t('nextAttempt', { time: formatTradeDateTime(nextAttemptAt) })}
+            {t('nextAttempt', { time: formatDateTime(nextAttemptAt) })}
           </span>
         )}
       </>

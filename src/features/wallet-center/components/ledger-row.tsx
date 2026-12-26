@@ -4,7 +4,7 @@ import { ZTd, zText } from '@/components/zentrix/primitives';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import { changeClass } from '../ledger';
-import { LedgerEntryType, type LedgerBalanceMove, type LedgerEntry } from '../types';
+import { LedgerEntryType, type LedgerBalanceMove, type LedgerEntry } from '../ledger-types';
 
 interface LedgerRowProps {
   entry: LedgerEntry;

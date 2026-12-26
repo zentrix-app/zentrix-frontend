@@ -1,6 +1,7 @@
 import { describe, expect, it, mock, beforeEach, afterEach } from 'bun:test';
 import { notificationService } from '@/features/notifications/service';
 import { useNotificationStore } from '@/features/notifications/store';
+import { NotificationStatus, NotificationKind } from '@/features/notifications/types';
 
 describe('Notification Service & Store Integration', () => {
   const origFetch = globalThis.fetch;
@@ -114,17 +115,17 @@ describe('Notification Service & Store Integration', () => {
         id: 'test-n-1',
         title: 'Hoa hồng mới nhận được',
         body: 'Bạn vừa nhận được $100.00',
-        status: 'unread',
+        status: NotificationStatus.UNREAD,
         createdAt: '2026-11-22T10:00:00.000Z',
-        kind: 'commission'
+        kind: NotificationKind.COMMISSION
       },
       {
         id: 'test-n-2',
         title: 'Yêu cầu rút tiền thành công',
         body: 'Số tiền: 50.00 USD',
-        status: 'unread',
+        status: NotificationStatus.UNREAD,
         createdAt: '2026-11-22T10:05:00.000Z',
-        kind: 'withdrawal'
+        kind: NotificationKind.WITHDRAWAL
       }
     ]);
 
@@ -133,9 +134,9 @@ describe('Notification Service & Store Integration', () => {
     const test2 = updated.find((n) => n.id === 'test-n-2');
 
     // test-n-1 must remain read because user marked it as read
-    expect(test1?.status).toBe('read');
+    expect(test1?.status).toBe(NotificationStatus.READ);
     // test-n-2 remains unread
-    expect(test2?.status).toBe('unread');
+    expect(test2?.status).toBe(NotificationStatus.UNREAD);
     expect(useNotificationStore.getState().unreadCount()).toBe(1);
   });
 });

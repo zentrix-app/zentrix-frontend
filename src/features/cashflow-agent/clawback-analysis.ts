@@ -1,6 +1,6 @@
 import { TRADE_QUERY_KEYS, TRADE_TYPE_CLAWBACK } from '@/features/trades/constants';
 import type { TradeListItem } from '@/features/trades/types';
-import { PersonaTierEnum, type PersonaTier } from '@/lib/view-persona';
+import { PersonaTier } from '@/lib/view-persona';
 import { TOP_OFFENDERS_LIMIT, TOP_SYMBOLS_LIMIT } from './constants';
 import { isClawbackTrade, symbolOf, tradesHref } from './trade-flow';
 import type { ClawbackAnalysis } from './types';
@@ -21,7 +21,7 @@ function offenderOf(
   symbol: string,
   totals: Map<string, OffenderTotals>
 ): OffenderTotals {
-  const isF0 = tier === PersonaTierEnum.F0;
+  const isF0 = tier === PersonaTier.F0;
   const id =
     (isF0 ? trade.agentId || trade.traderId : trade.traderId) ||
     trade.tradingAccountNumber ||
@@ -57,8 +57,7 @@ export function analyzeClawbacks(trades: TradeListItem[], tier: PersonaTier): Cl
     const symbol = symbolOf(trade);
     const symEntry = symbolMap.get(symbol) ?? { grossUsd: 0, clawbackUsd: 0, clawbackCount: 0 };
 
-    const offender =
-      tier === PersonaTierEnum.F2 ? null : offenderOf(trade, tier, symbol, offenderMap);
+    const offender = tier === PersonaTier.F2 ? null : offenderOf(trade, tier, symbol, offenderMap);
 
     if (isClawbackTrade(trade)) {
       const loss = Math.abs(trade.rebateUsd);
@@ -106,8 +105,7 @@ export function analyzeClawbacks(trades: TradeListItem[], tier: PersonaTier): Cl
       grossUsd: Number(item.grossUsd.toFixed(2)),
       href: tradesHref({
         [TRADE_QUERY_KEYS.TYPE]: TRADE_TYPE_CLAWBACK,
-        [tier === PersonaTierEnum.F0 ? TRADE_QUERY_KEYS.AGENT_ID : TRADE_QUERY_KEYS.TRADER_ID]:
-          item.id
+        [tier === PersonaTier.F0 ? TRADE_QUERY_KEYS.AGENT_ID : TRADE_QUERY_KEYS.TRADER_ID]: item.id
       })
     }))
     .toSorted((a, b) => b.clawbackUsd - a.clawbackUsd || b.clawbackCount - a.clawbackCount)

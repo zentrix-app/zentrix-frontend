@@ -9,7 +9,7 @@ import {
   clearAuthCookies
 } from '@/app/api/auth/_lib/cookies';
 import { BACKEND_AUTH_BASE } from '@/app/api/auth/_lib/backend';
-import { AuthUser } from '@/lib/auth/types';
+import { UserStatus, UserTier, AuthUser } from '@/lib/auth/types';
 
 const b64url = (v: unknown) => Buffer.from(JSON.stringify(v)).toString('base64url');
 
@@ -74,8 +74,8 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
         id: '42',
         email: 'trader@zentrix.io',
         name: 'Trader',
-        tier: 'F1',
-        status: 'active'
+        tier: UserTier.F1,
+        status: UserStatus.ACTIVE
       };
 
       setAuthCookies(res, 'access_val', 'refresh_val', 900, userProfile, 2592000);

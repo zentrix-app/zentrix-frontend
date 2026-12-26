@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { MotionSwap } from '@/components/zentrix/motion';
 import { ZCard, ZCardBody, ZCardHeader, ZSegmented } from '@/components/zentrix/primitives';
 import type { BranchRoot, BranchTrader } from '../types';
-import type { TreeData } from '../tree';
+import { TreeMode, type TreeData } from '../tree';
 import { BranchTradersTable } from './branch-traders-table';
 import { NetworkTree } from './network-tree';
 
@@ -29,7 +29,7 @@ export function BranchTradersCard({
   const t = useTranslations('network.branch.traders');
   const [view, setView] = React.useState<TradersView>('diagram');
   const treeData = React.useMemo<TreeData>(
-    () => ({ mode: 'branch', root, traders }),
+    () => ({ mode: TreeMode.BRANCH, root, traders }),
     [root, traders]
   );
 

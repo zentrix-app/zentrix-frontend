@@ -4,7 +4,7 @@ import { ApiError } from '@/lib/services/api-error';
 import { EXPORT_PAGE_SIZE, fetchAllPages } from '@/lib/services/fetch-all-pages';
 import type { PaginatedResult } from '@/lib/services/service-types';
 import { NO_ACCOUNT_PLACEHOLDER, REBATE_LABEL_KEY, TRADE_TYPE_CLAWBACK } from './constants';
-import { formatTradeDateTime } from './format';
+import { formatDateTime } from '@/lib/format-date';
 import {
   enrichTradesWithMembers,
   filterTrades,
@@ -14,7 +14,7 @@ import {
 import { tradesService } from './service';
 import {
   TradeFetchStatus,
-  TradeScopeEnum,
+  TradeScope,
   type TradeListItem,
   type TradeMemberOption,
   type TradesLedgerFilters
@@ -68,7 +68,7 @@ export async function loadTradesForExport(
 /** Only an F0 gets the agent column; an F1 file must not name anybody above the traders. */
 export function tradeExportColumns(
   t: Translate,
-  scope: TradeScopeEnum
+  scope: TradeScope
 ): ReadonlyArray<CsvColumn<TradeListItem>> {
   const trader: CsvColumn<TradeListItem> = {
     header: t('trader'),
@@ -84,8 +84,8 @@ export function tradeExportColumns(
       header: t('csvType'),
       value: (row) => t(row.type === TRADE_TYPE_CLAWBACK ? 'typeClawback' : 'typeTrade')
     },
-    ...(scope === TradeScopeEnum.OWN ? [] : [trader]),
-    ...(scope === TradeScopeEnum.EXCHANGE ? [agent] : []),
+    ...(scope === TradeScope.OWN ? [] : [trader]),
+    ...(scope === TradeScope.EXCHANGE ? [agent] : []),
     { header: t('symbol'), value: (row) => row.symbol },
     {
       header: t('account'),
@@ -103,7 +103,7 @@ export function tradeExportColumns(
     },
     {
       header: t('closedAt'),
-      value: (row) => (row.closeTime ? formatTradeDateTime(row.closeTime) : '')
+      value: (row) => (row.closeTime ? formatDateTime(row.closeTime) : '')
     }
   ];
 }

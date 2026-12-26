@@ -1,16 +1,16 @@
 import { tradeDetailHref } from '@/config/routes';
-import { formatTradeDateTime } from '@/features/trades/format';
+import { formatDateTime } from '@/lib/format-date';
 import { clawbackReasonSchema } from '@/features/trades/schema';
-import { formatWithdrawalCode } from '@/features/wallet-center/format';
+import { formatWithdrawalCode } from './format';
 import { ViewPersona } from '@/lib/view-persona';
-import type { LedgerRowWire } from './schema';
+import type { LedgerRowWire } from './ledger-schema';
 import {
   IncomeKind,
   LedgerEntryType,
   LedgerFilter,
   type LedgerBalanceMove,
   type LedgerEntry
-} from './types';
+} from './ledger-types';
 
 const TRADER_PERSONAS: ReadonlySet<ViewPersona> = new Set([
   ViewPersona.F2,
@@ -68,7 +68,7 @@ export function toLedgerEntry(row: LedgerRowWire): LedgerEntry {
   const isClawback = type === LedgerEntryType.CLAWBACK;
   return {
     id: row.id,
-    at: formatTradeDateTime(row.created_at),
+    at: formatDateTime(row.created_at),
     type,
     ...referenceOf(row),
     clawbackReason: isClawback ? (clawbackReasonSchema.parse(row.reason) ?? null) : null,

@@ -13,7 +13,7 @@ import {
   NOTIFICATION_DATE_LOCALE,
   NOTIFICATION_TIME_ZONE
 } from '../constants';
-import { NoticeKind, NotificationKind, type Notification } from '../types';
+import { NotificationStatus, NoticeKind, NotificationKind, type Notification } from '../types';
 
 interface KindStyle {
   tone: ZTone;
@@ -87,7 +87,7 @@ export function NotificationRow({ notification: n, onOpen, dense }: Notification
     ? NOTICE_STYLES[n.notice]
     : (KIND_STYLES.get(rawKind) ?? DEFAULT_KIND_STYLE);
   const Icon = Icons[style.icon] ?? Icons.zInfo;
-  const unread = n.status === 'unread';
+  const unread = n.status === NotificationStatus.UNREAD;
 
   const body = (
     <>

@@ -7,14 +7,14 @@ import { echoTranslator, findByType } from '../helpers/element-tree';
 
 mock.module('next-intl', () => ({ useTranslations: echoTranslator, useLocale: () => 'en' }));
 
-const { BalanceLedger } = await import('@/features/settings-center/components/balance-ledger');
+const { BalanceLedger } = await import('@/features/wallet-center/components/balance-ledger');
 const { IncomeKind, LedgerEntryType, LedgerFilter } =
-  await import('@/features/settings-center/types');
-type LedgerEntry = import('@/features/settings-center/types').LedgerEntry;
-const { OtpDigitInputs } = await import('@/features/settings-center/components/otp-digit-inputs');
+  await import('@/features/wallet-center/ledger-types');
+type LedgerEntry = import('@/features/wallet-center/ledger-types').LedgerEntry;
+const { OtpDigitInputs } = await import('@/features/wallet-center/components/otp-digit-inputs');
 const { ChangeWalletOtpStep } =
-  await import('@/features/settings-center/components/change-wallet-otp-step');
-const { OTP_LENGTH } = await import('@/features/settings-center/constants');
+  await import('@/features/wallet-center/components/change-wallet-otp-step');
+const { OTP_LENGTH } = await import('@/features/wallet-center/constants');
 
 const ADDRESS = `0x${'ab'.repeat(20)}`;
 

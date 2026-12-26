@@ -2,11 +2,11 @@ import { BaseService, type RequestOptions } from '@/lib/services/base.service';
 import { parseResponse } from '@/lib/services/parse';
 import type { PaginatedResult } from '@/lib/services/service-types';
 import { LEDGER_PAGE_SIZE } from './constants';
-import { toLedgerEntry } from './mappers';
-import { ledgerWireSchema } from './schema';
-import type { LedgerEntry } from './types';
+import { toLedgerEntry } from './ledger-mappers';
+import { ledgerWireSchema } from './ledger-schema';
+import type { LedgerEntry } from './ledger-types';
 
-export class SettingsCenterService extends BaseService {
+export class LedgerService extends BaseService {
   constructor() {
     super('/api/wallet');
   }
@@ -24,4 +24,4 @@ export class SettingsCenterService extends BaseService {
   }
 }
 
-export const settingsCenterService = new SettingsCenterService();
+export const ledgerService = new LedgerService();

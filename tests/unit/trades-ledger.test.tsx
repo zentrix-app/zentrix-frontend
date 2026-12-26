@@ -16,7 +16,7 @@ import {
 import { mapTradeListItem } from '@/features/trades/mappers';
 import {
   TradeMemberTierEnum,
-  TradeScopeEnum,
+  TradeScope,
   TradeTypeFilterEnum,
   type TradeListItem
 } from '@/features/trades/types';
@@ -268,8 +268,8 @@ describe('TradesListView agency ledger UI', () => {
   });
 
   it.each([
-    [TradeScopeEnum.EXCHANGE, 'trade.list.rebateGross'],
-    [TradeScopeEnum.BRANCH, 'trade.list.rebateBranch'],
+    [TradeScope.EXCHANGE, 'trade.list.rebateGross'],
+    [TradeScope.BRANCH, 'trade.list.rebateBranch'],
     [undefined, 'trade.list.rebate<']
   ])('names whose amount the rebate column holds for scope %s', async (scope, label) => {
     const html = await renderAsync(

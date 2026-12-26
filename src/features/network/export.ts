@@ -1,6 +1,8 @@
 import type { CsvColumn } from '@/lib/csv';
 import { MISSING_VALUE } from './constants';
 import {
+  TreeMode,
+  TreeTier,
   buildNodes,
   nodeMatches,
   normalizeQuery,
@@ -13,7 +15,7 @@ type Translate = (key: string) => string;
 
 export interface NetworkExportRow {
   // Null for a trader without an F1
-  tier: 'F1' | 'F2' | null;
+  tier: TreeTier.F1 | TreeTier.F2 | null;
   name: string;
   email: string;
   // Referral code of an F1, trading account of a trader
@@ -52,7 +54,7 @@ function toNetworkRow(
     const { agent } = node;
     return {
       ...BLANK_ROW,
-      tier: 'F1',
+      tier: TreeTier.F1,
       name: agent.name,
       email: known(agent.email),
       code: known(agent.code),
@@ -76,7 +78,7 @@ function toNetworkRow(
   return node.kind === 'trader'
     ? {
         ...person,
-        tier: 'F2',
+        tier: TreeTier.F2,
         agent: agentNames.get(node.parentId ?? '') ?? '',
         received: node.trader.received
       }
@@ -87,7 +89,7 @@ function toNetworkRow(
 export function networkExportRows(data: NetworkOverview, query: string): NetworkExportRow[] {
   const needle = normalizeQuery(query);
   const agentNames = new Map(data.agents.map((agent) => [agent.id, agent.name]));
-  return buildNodes({ mode: 'network', ...data }, EMPTY_LABELS)
+  return buildNodes({ mode: TreeMode.NETWORK, ...data }, EMPTY_LABELS)
     .filter((node) => !needle || nodeMatches(node, needle))
     .flatMap((node) => toNetworkRow(node, agentNames) ?? []);
 }

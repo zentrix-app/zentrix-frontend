@@ -3,8 +3,13 @@ import { AUTH_COOKIES } from '@/lib/auth/constants';
 import { decodeTokenClaims, isTokenExpired, tierFromClaims } from '@/lib/auth/jwt';
 import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
 import { ViewPersona, PersonaTier, parsePersonaTier } from './view-persona';
-import { ReferralStatus, type AuthUser } from '@/lib/auth/types';
+import { ReferralStatus, UserStatus, UserTier, type AuthUser } from '@/lib/auth/types';
 
+const DEFAULT_NAME_BY_TIER: Record<UserTier, string> = {
+  [UserTier.F0]: 'Master IB',
+  [UserTier.F1]: 'Sub IB',
+  [UserTier.F2]: 'Trader'
+};
 const KNOWN_REFERRAL_STATUSES = new Set<string>([ReferralStatus.LINKED, ReferralStatus.UNLINKED]);
 
 function parseReferralStatus(value: unknown): ReferralStatus | undefined {
@@ -40,7 +45,8 @@ export async function getServerAuthUser(): Promise<AuthUser | null> {
 
   if (
     token &&
-    (stored.referralStatus !== ReferralStatus.LINKED || (tier === 'F2' && !stored.referralCode))
+    (stored.referralStatus !== ReferralStatus.LINKED ||
+      (tier === UserTier.F2 && !stored.referralCode))
   ) {
     try {
       const authBase =
@@ -53,11 +59,12 @@ export async function getServerAuthUser(): Promise<AuthUser | null> {
         const json = await res.json().catch(() => null);
         const data = json?.data;
         if (data) {
-          const isLinked = data.is_linked ?? (tier === 'F0' ? true : undefined);
+          const isLinked = data.is_linked ?? (tier === UserTier.F0 ? true : undefined);
           if (isLinked !== undefined) {
             stored.referralStatus = isLinked ? ReferralStatus.LINKED : ReferralStatus.UNLINKED;
           }
-          stored.referralCode = tier === 'F2' ? data.parent_referral_code : data.referral_code;
+          stored.referralCode =
+            tier === UserTier.F2 ? data.parent_referral_code : data.referral_code;
           if (data.name) stored.name = data.name;
           if (data.linked_at) stored.createdAt = data.linked_at;
         }
@@ -70,9 +77,9 @@ export async function getServerAuthUser(): Promise<AuthUser | null> {
   return {
     id: stored.id || String(claims.user_id || claims.sub || ''),
     email: stored.email || '',
-    name: stored.name || (tier === 'F0' ? 'Master IB' : tier === 'F1' ? 'Sub IB' : 'Trader'),
+    name: stored.name || DEFAULT_NAME_BY_TIER[tier],
     tier,
-    status: 'active',
+    status: UserStatus.ACTIVE,
     tenantId: claims.tenant_id,
     tenantUserId: claims.tenant_user_id,
     referralCode: stored.referralCode || undefined,
@@ -86,8 +93,8 @@ export async function getViewPersona(): Promise<ViewPersona> {
   const user = await getServerAuthUser();
   if (!user) return ViewPersona.F0;
 
-  if (user.tier === 'F0') return ViewPersona.F0;
-  if (user.tier === 'F1') return ViewPersona.F1;
+  if (user.tier === UserTier.F0) return ViewPersona.F0;
+  if (user.tier === UserTier.F1) return ViewPersona.F1;
   return user.referralStatus === ReferralStatus.UNLINKED ? ViewPersona.F2_UNLINKED : ViewPersona.F2;
 }
 

@@ -13,6 +13,7 @@ import {
   type TradeMemberOption,
   type TradesLedgerFilters
 } from './types';
+import { NetworkRole } from '@/features/network/types';
 
 export interface MemberDirectory {
   members: TradeMemberOption[];
@@ -105,7 +106,7 @@ export function buildMemberDirectory(tree: DownlineTreeDto | null): MemberDirect
   const downlines = tree.downlines ?? [];
   const agentNames = new Map<string, string>();
   for (const node of downlines) {
-    if (node.role === 'F1') {
+    if (node.role === NetworkRole.F1) {
       agentNames.set(node.id, toMemberName(node, TradeMemberTierEnum.F1));
     }
   }

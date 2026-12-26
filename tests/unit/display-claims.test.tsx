@@ -12,7 +12,7 @@ import { synthesizeCashflowChatReply } from '@/features/cashflow-agent/analyzer'
 import type { CashflowBriefing } from '@/features/cashflow-agent/types';
 import { formatLots, formatRebate } from '@/features/exchange-manager/format';
 import { NetworkRole } from '@/features/network/types';
-import { PersonaTierEnum, type PersonaTier } from '@/lib/view-persona';
+import { PersonaTier } from '@/lib/view-persona';
 import enCashflow from '@/locales/en/cashflowAgent.json';
 import enNetwork from '@/locales/en/network.json';
 import enTrade from '@/locales/en/trade.json';
@@ -177,10 +177,10 @@ describe('branch totals in the cashflow text', () => {
         t: replyTranslator(locale),
         nowIso: ''
       }).content;
-    expect(reply(PersonaTierEnum.F0, 'vi')).toContain(`Nhánh ${LAN}`);
-    expect(reply(PersonaTierEnum.F0, 'vi')).toContain('cho đại lý và trader');
-    expect(reply(PersonaTierEnum.F0, 'en')).toContain(`${LAN}'s branch`);
-    expect(reply(PersonaTierEnum.F1, 'vi')).not.toMatch(/nhánh/i);
-    expect(reply(PersonaTierEnum.F1, 'en')).toContain(`Trader ${LAN}`);
+    expect(reply(PersonaTier.F0, 'vi')).toContain(`Nhánh ${LAN}`);
+    expect(reply(PersonaTier.F0, 'vi')).toContain('cho đại lý và trader');
+    expect(reply(PersonaTier.F0, 'en')).toContain(`${LAN}'s branch`);
+    expect(reply(PersonaTier.F1, 'vi')).not.toMatch(/nhánh/i);
+    expect(reply(PersonaTier.F1, 'en')).toContain(`Trader ${LAN}`);
   });
 });

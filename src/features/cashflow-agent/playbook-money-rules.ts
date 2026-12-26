@@ -1,5 +1,5 @@
 import { ROUTES } from '@/config/routes';
-import { PersonaTierEnum } from '@/lib/view-persona';
+import { PersonaTier } from '@/lib/view-persona';
 import {
   CLAWBACK_CRITICAL_PERCENT,
   CLAWBACK_WARN_PERCENT,
@@ -68,7 +68,7 @@ export const personalSummaryRule: PlaybookRule = ({
   heldBalance,
   currency
 }) => {
-  if (tier !== PersonaTierEnum.F2) return null;
+  if (tier !== PersonaTier.F2) return null;
   const commission = totalCommission.toFixed(2);
   return {
     item: {

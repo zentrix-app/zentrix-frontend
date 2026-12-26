@@ -1,9 +1,14 @@
 import { useTranslations } from 'next-intl';
 import type { CsvColumn } from '@/lib/csv';
 import { EXPORT_PAGE_SIZE, fetchAllPages } from '@/lib/services/fetch-all-pages';
-import { matchesLedgerFilter } from './mappers';
-import { settingsCenterService } from './service';
-import { LedgerEntryType, type IncomeKind, type LedgerEntry, type LedgerFilter } from './types';
+import { matchesLedgerFilter } from './ledger-mappers';
+import { ledgerService } from './ledger-service';
+import {
+  LedgerEntryType,
+  type IncomeKind,
+  type LedgerEntry,
+  type LedgerFilter
+} from './ledger-types';
 
 /** Whole ledger as CSV, keeping only the rows of the chosen filter. */
 export function useLedgerExport(incomeKind: IncomeKind, filter: LedgerFilter) {
@@ -32,7 +37,7 @@ export function useLedgerExport(incomeKind: IncomeKind, filter: LedgerFilter) {
 
   async function loadRows(): Promise<LedgerEntry[]> {
     const rows = await fetchAllPages(
-      (page) => settingsCenterService.getLedger(page, EXPORT_PAGE_SIZE),
+      (page) => ledgerService.getLedger(page, EXPORT_PAGE_SIZE),
       (row) => row.id
     );
     return rows.filter((row) => matchesLedgerFilter(row, filter));

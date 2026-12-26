@@ -2,7 +2,7 @@ import { ROUTES } from '@/config/routes';
 import type { DownlineTreeDto } from '@/features/network/schema';
 import { TRADE_QUERY_KEYS } from '@/features/trades/constants';
 import type { TradeListItem } from '@/features/trades/types';
-import { PersonaTierEnum, type PersonaTier } from '@/lib/view-persona';
+import { PersonaTier } from '@/lib/view-persona';
 import {
   CHURN_DROP_WARN_PERCENT,
   DAYS_IN_WEEK,
@@ -21,7 +21,7 @@ export function analyzeChurnSignals(params: {
   nowIso: string;
 }): ChurnSignalItem[] {
   const { trades, tree, branches, tier, nowIso } = params;
-  if (tier === PersonaTierEnum.F2) return [];
+  if (tier === PersonaTier.F2) return [];
 
   const nowMs = Date.parse(nowIso);
   const recentStartMs = nowMs - DAYS_IN_WEEK * MS_PER_DAY;
@@ -38,10 +38,10 @@ export function analyzeChurnSignals(params: {
     const closeMs = Date.parse(trade.closeTime);
     if (!Number.isFinite(closeMs) || closeMs < priorStartMs) continue;
 
-    const key = tier === PersonaTierEnum.F0 ? trade.agentId : trade.traderId;
+    const key = tier === PersonaTier.F0 ? trade.agentId : trade.traderId;
     if (!key) continue;
 
-    const fallbackName = (tier === PersonaTierEnum.F0 ? trade.agentName : trade.traderName) || key;
+    const fallbackName = (tier === PersonaTier.F0 ? trade.agentName : trade.traderName) || key;
     const bucket = memberFlow.get(key) ?? {
       name: fallbackName,
       recent7dUsd: 0,
@@ -57,7 +57,7 @@ export function analyzeChurnSignals(params: {
 
   const signals: ChurnSignalItem[] = [];
   const filterKey =
-    tier === PersonaTierEnum.F0 ? TRADE_QUERY_KEYS.AGENT_ID : TRADE_QUERY_KEYS.TRADER_ID;
+    tier === PersonaTier.F0 ? TRADE_QUERY_KEYS.AGENT_ID : TRADE_QUERY_KEYS.TRADER_ID;
 
   for (const [id, flow] of memberFlow.entries()) {
     if (flow.prior7dUsd > 0) {

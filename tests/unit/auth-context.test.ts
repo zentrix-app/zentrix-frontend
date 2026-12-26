@@ -2,6 +2,8 @@ import React from 'react';
 import ReactDOMServer from 'react-dom/server';
 import { describe, expect, it, mock, beforeEach, afterEach } from 'bun:test';
 import {
+  UserStatus,
+  UserTier,
   AuthProvider,
   useAuthContext,
   AuthContext,
@@ -154,8 +156,8 @@ describe('Auth Context & Hooks', () => {
         id: 'usr_me_hydrate',
         email: 'me@zentrix.io',
         name: 'Me Hydrated',
-        tier: 'F1',
-        status: 'active'
+        tier: UserTier.F1,
+        status: UserStatus.ACTIVE
       };
 
       mockFetch(async () => {

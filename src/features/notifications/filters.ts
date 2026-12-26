@@ -1,4 +1,4 @@
-import { NotificationKind, type Notification } from './types';
+import { NotificationStatus, NotificationKind, type Notification } from './types';
 
 export enum NotificationFilter {
   ALL = 'all',
@@ -37,6 +37,7 @@ export function getAvailableFilters(isTrader: boolean): NotificationFilter[] {
 
 export function matchesFilter(notification: Notification, filter: NotificationFilter): boolean {
   if (filter === NotificationFilter.ALL) return true;
-  if (filter === NotificationFilter.UNREAD) return notification.status === 'unread';
+  if (filter === NotificationFilter.UNREAD)
+    return notification.status === NotificationStatus.UNREAD;
   return FILTER_KINDS.get(filter)?.has(notification.kind ?? NotificationKind.SYSTEM) ?? false;
 }

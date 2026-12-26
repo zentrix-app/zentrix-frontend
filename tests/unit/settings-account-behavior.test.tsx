@@ -23,7 +23,7 @@ mock.module('next/link', () => ({
 
 const { AccountCard } = await import('@/features/settings-center/components/account-card');
 const { AuthContext } = await import('@/lib/auth');
-const { tierOfPersona } = await import('@/lib/view-persona');
+const { PersonaTier, ViewPersona, tierOfPersona } = await import('@/lib/view-persona');
 type Profile = import('@/features/settings-center/components/account-card').UserAccountProfile;
 
 const noop = async () => {};
@@ -90,10 +90,10 @@ describe('AccountCard', () => {
 
 describe('tierOfPersona', () => {
   it.each([
-    ['f0', 'F0'],
-    ['f1', 'F1'],
-    ['f2', 'F2'],
-    ['f2-unlinked', 'F2']
+    [ViewPersona.F0, PersonaTier.F0],
+    [ViewPersona.F1, PersonaTier.F1],
+    [ViewPersona.F2, PersonaTier.F2],
+    [ViewPersona.F2_UNLINKED, PersonaTier.F2]
   ] as const)('maps persona %s to tier %s', (persona, tier) => {
     expect(tierOfPersona(persona)).toBe(tier);
   });

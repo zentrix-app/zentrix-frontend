@@ -6,9 +6,9 @@ import { useTranslations } from 'next-intl';
 import { ExportButton } from '@/components/zentrix/export-button';
 import { ZCard, ZCardBody, ZCardHeader } from '@/components/zentrix/primitives';
 import { Skeleton } from '@/components/ui/skeleton';
-import { WalletLoadError } from '@/features/wallet-center/components/wallet-load-error';
-import { useMemberLedger } from '../queries';
-import { LedgerFilter, type IncomeKind } from '../types';
+import { WalletLoadError } from './wallet-load-error';
+import { useMemberLedger } from '../ledger-queries';
+import { LedgerFilter, type IncomeKind } from '../ledger-types';
 import { useLedgerExport } from '../use-ledger-export';
 import { BalanceLedger } from './balance-ledger';
 

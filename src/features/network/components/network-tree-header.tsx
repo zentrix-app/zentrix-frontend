@@ -6,6 +6,7 @@ import { Icons } from '@/components/icons';
 import { ZButton, ZPill, zFieldClass, type ZTone } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
 import { TOUCH_TARGET } from '@/lib/touch-target';
+import { TreeMode } from '../tree-types';
 
 export interface CountChip {
   key: string;
@@ -21,7 +22,7 @@ export interface NetworkTreeHeaderProps {
   matched: number;
   people: number;
   chips: CountChip[];
-  mode: 'network' | 'branch';
+  mode: TreeMode;
   allOpen: boolean;
   onToggleAll: () => void;
 }
@@ -92,7 +93,7 @@ export function NetworkTreeHeader({
         ))}
       </div>
       {/* A branch has a single level, so the root chevron covers it */}
-      {mode === 'network' && (
+      {mode === TreeMode.NETWORK && (
         <ZButton size='sm' className='ml-auto' onClick={onToggleAll}>
           <Icons.chevronsDown
             size={15}

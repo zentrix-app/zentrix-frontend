@@ -17,7 +17,7 @@ import {
 import type { PaginationMeta } from '@/lib/services/service-types';
 
 import { LEDGER_FILTER_OPTIONS, groupLedger } from '../ledger';
-import { LedgerFilter, type IncomeKind, type LedgerEntry } from '../types';
+import { LedgerFilter, type IncomeKind, type LedgerEntry } from '../ledger-types';
 import { LedgerGapRows } from './ledger-gap-rows';
 import { LedgerRow } from './ledger-row';
 

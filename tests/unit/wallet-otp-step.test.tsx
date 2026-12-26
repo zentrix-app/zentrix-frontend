@@ -6,7 +6,7 @@ import { echoTranslator } from '../helpers/element-tree';
 
 mock.module('next-intl', () => ({ useTranslations: echoTranslator, useLocale: () => 'en' }));
 
-const sessionModule = await import('@/features/settings-center/components/use-otp-session');
+const sessionModule = await import('@/features/wallet-center/components/use-otp-session');
 const formModule = await import('@/components/ui/tanstack-form');
 // Snapshot the originals: mock.module patches the live module bindings.
 const realSession = { ...sessionModule };
@@ -20,7 +20,7 @@ let sessionOverride: SessionOverride | null = null;
 let digitsOverride: string[] | null = null;
 
 // Delegate to the real modules; only pin time and inject state while a test sets an override.
-mock.module('@/features/settings-center/components/use-otp-session', () => ({
+mock.module('@/features/wallet-center/components/use-otp-session', () => ({
   ...realSession,
   useOtpSession: () => {
     const session = realSession.useOtpSession();
@@ -42,7 +42,7 @@ mock.module('@/components/ui/tanstack-form', () => ({
 }));
 
 const { ChangeWalletOtpStep } =
-  await import('@/features/settings-center/components/change-wallet-otp-step');
+  await import('@/features/wallet-center/components/change-wallet-otp-step');
 
 const ADDRESS = `0x${'ab'.repeat(20)}`;
 const FULL_CODE = ['1', '2', '3', '4', '5', '6'];

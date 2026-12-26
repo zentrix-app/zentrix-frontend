@@ -6,11 +6,11 @@ import { useTranslations } from 'next-intl';
 import { ZCard, ZCardBody, ZCardHeader, ZGrid, ZSegmented } from '@/components/zentrix/primitives';
 import { Icons } from '@/components/icons';
 import { useAppUser } from '@/lib/auth';
-import type { ViewPersona } from '@/lib/view-persona';
+import { ViewPersona } from '@/lib/view-persona';
 import type { F1Agent, NetworkOverview } from '../types';
 import { useNetworkParams, useNetworkSearch } from '../hooks';
 import { useNetworkOverview, useSetR1 } from '../queries';
-import type { TreeData } from '../tree';
+import { TreeMode, type TreeData } from '../tree';
 import { AgentDetailCard } from './agent-detail-card';
 import { AgentList } from './agent-list';
 import { SelectionHintCard } from './selection-hint-card';
@@ -47,7 +47,10 @@ function applyR1(agent: F1Agent, rate: number): F1Agent {
   };
 }
 
-export function NetworkView({ data: initialData, persona: _persona = 'f0' }: NetworkViewProps) {
+export function NetworkView({
+  data: initialData,
+  persona: _persona = ViewPersona.F0
+}: NetworkViewProps) {
   const t = useTranslations('network.tree');
   const { user } = useAppUser();
 
@@ -70,7 +73,7 @@ export function NetworkView({ data: initialData, persona: _persona = 'f0' }: Net
   }, [data.agents]);
 
   const treeData = React.useMemo<TreeData>(
-    () => ({ mode: 'network', root: data.root, agents, unlinked: data.unlinked }),
+    () => ({ mode: TreeMode.NETWORK, root: data.root, agents, unlinked: data.unlinked }),
     [data.root, agents, data.unlinked]
   );
 

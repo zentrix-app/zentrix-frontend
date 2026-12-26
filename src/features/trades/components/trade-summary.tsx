@@ -2,7 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { ZCard, zText } from '@/components/zentrix/primitives';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import type { TradeView } from '../types';
+import { TradeScope, type TradeView } from '../types';
 import { AutoCount } from '@/components/zentrix/motion';
 
 interface TradeSummaryProps {
@@ -24,7 +24,7 @@ export async function TradeSummary({ trade }: TradeSummaryProps) {
   const clawback = trade.clawback?.amount ?? 0;
 
   let figures: SummaryFigures;
-  if (trade.scope === 'own') {
+  if (trade.scope === TradeScope.OWN) {
     figures = {
       sourceLabel: t('rebate'),
       source: trade.rebate,
@@ -36,8 +36,8 @@ export async function TradeSummary({ trade }: TradeSummaryProps) {
   } else {
     const self = trade.recipients[0];
     figures = {
-      sourceLabel: trade.scope === 'exchange' ? t('commission') : t('branchReceived'),
-      source: trade.scope === 'exchange' ? trade.commission : trade.branchAmount,
+      sourceLabel: trade.scope === TradeScope.EXCHANGE ? t('commission') : t('branchReceived'),
+      source: trade.scope === TradeScope.EXCHANGE ? trade.commission : trade.branchAmount,
       clawback,
       showNet: true,
       finalLabel: t('youKeep'),

@@ -1,4 +1,4 @@
-import { PersonaTierEnum, type PersonaTier } from '@/lib/view-persona';
+import { PersonaTier } from '@/lib/view-persona';
 import { DOWNLINE_PROMPT_PRESETS, PERSONAL_PROMPT_PRESETS } from './constants';
 import { CashflowDataSource, CashflowPeriod, ChatMessageRole, ChatTone } from './enums';
 import type { CashflowBriefingDto, CashflowChatReplyDto } from './schema';
@@ -10,7 +10,7 @@ export function mapBriefingDto(
   period: CashflowPeriod
 ): CashflowBriefing {
   const defaultPrompts =
-    tier === PersonaTierEnum.F2 ? [...PERSONAL_PROMPT_PRESETS] : [...DOWNLINE_PROMPT_PRESETS];
+    tier === PersonaTier.F2 ? [...PERSONAL_PROMPT_PRESETS] : [...DOWNLINE_PROMPT_PRESETS];
 
   return {
     generatedAt: dto.generated_at ?? new Date().toISOString(),

@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { ZAvatar, ZPill, ZTable, ZTd, ZTh } from '@/components/zentrix/primitives';
 import { formatAmount, formatPercent, formatSigned } from '@/lib/format-number';
-import type { BranchTradeDetail, TradeDetail } from '../types';
+import { RecipientRole, TradeScope, type BranchTradeDetail, type TradeDetail } from '../types';
 
 interface MoneyFlowTableProps {
   trade: TradeDetail | BranchTradeDetail;
@@ -20,7 +20,7 @@ export async function MoneyFlowTable({ trade }: MoneyFlowTableProps) {
         <tr>
           <ZTh>{t('table.recipient')}</ZTh>
           <ZTh align='right'>
-            {trade.scope === 'branch' ? t('table.branchRate') : t('table.effectiveRate')}
+            {trade.scope === TradeScope.BRANCH ? t('table.branchRate') : t('table.effectiveRate')}
           </ZTh>
           <ZTh align='right'>{t('table.original')}</ZTh>
           <ZTh align='right'>{t('table.clawback')}</ZTh>
@@ -33,7 +33,9 @@ export async function MoneyFlowTable({ trade }: MoneyFlowTableProps) {
             <ZTd>
               <span className='flex items-center gap-3'>
                 <ZAvatar initials={r.initials} tone={r.avatarTone} size='sm' />
-                <span className='font-semibold'>{r.role === 'self' ? t('you') : r.name}</span>
+                <span className='font-semibold'>
+                  {r.role === RecipientRole.SELF ? t('you') : r.name}
+                </span>
                 <ZPill tone='neu' className='h-5 text-[11px]'>
                   {r.level}
                 </ZPill>

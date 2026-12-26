@@ -12,13 +12,17 @@ import {
 } from '@/features/notifications/groups';
 import { toNotificationsResponse } from '@/features/notifications/mappers';
 import { notificationsResponseSchema } from '@/features/notifications/schema';
-import { NotificationKind, type Notification } from '@/features/notifications/types';
+import {
+  NotificationStatus,
+  NotificationKind,
+  type Notification
+} from '@/features/notifications/types';
 
 const make = (id: string, createdAt: string, extra: Partial<Notification> = {}): Notification => ({
   id,
   title: id,
   body: 'body',
-  status: 'unread',
+  status: NotificationStatus.UNREAD,
   createdAt,
   ...extra
 });
@@ -26,7 +30,7 @@ const make = (id: string, createdAt: string, extra: Partial<Notification> = {}):
 describe('notification filters', () => {
   it('matches by status and kind, treating a missing kind as system', () => {
     const rebate = make('a', '2026-11-22T10:00:00Z', { kind: NotificationKind.COMMISSION });
-    const read = make('b', '2026-11-22T10:00:00Z', { status: 'read' });
+    const read = make('b', '2026-11-22T10:00:00Z', { status: NotificationStatus.READ });
 
     expect(matchesFilter(rebate, NotificationFilter.ALL)).toBe(true);
     expect(matchesFilter(rebate, NotificationFilter.MONEY)).toBe(true);
@@ -96,7 +100,7 @@ describe('notifications schema and mapper', () => {
     const { notifications } = notificationsResponseSchema.parse({
       notifications: [{ ...item, status: 'weird' }]
     });
-    expect(notifications[0].status).toBe('unread');
+    expect(notifications[0].status).toBe(NotificationStatus.UNREAD);
   });
 
   it('derives counts when the gateway omits them', () => {

@@ -7,7 +7,7 @@ import type { BranchTrader } from '@/features/network/types';
 import { loadTradesForExport, tradeExportColumns } from '@/features/trades/export';
 import {
   TradeMemberTierEnum,
-  TradeScopeEnum,
+  TradeScope,
   TradeTypeFilterEnum,
   type TradeListItem
 } from '@/features/trades/types';
@@ -87,10 +87,10 @@ describe('what an F1 may export', () => {
   };
 
   it('has no agent column in trades, unlike the F0 file', () => {
-    const file = (scope: TradeScopeEnum) => toCsv(tradeExportColumns(key, scope), [trade]);
-    expect(file(TradeScopeEnum.BRANCH)).not.toContain('UPLINE');
-    expect(file(TradeScopeEnum.OWN)).not.toContain('UPLINE');
-    expect(file(TradeScopeEnum.EXCHANGE)).toContain('UPLINE');
+    const file = (scope: TradeScope) => toCsv(tradeExportColumns(key, scope), [trade]);
+    expect(file(TradeScope.BRANCH)).not.toContain('UPLINE');
+    expect(file(TradeScope.OWN)).not.toContain('UPLINE');
+    expect(file(TradeScope.EXCHANGE)).toContain('UPLINE');
   });
 
   it('writes only known branch fields of a trader', () => {

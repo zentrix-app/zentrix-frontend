@@ -1,4 +1,4 @@
-import type { OverviewDto } from '@/features/home/schema';
+import type { OverviewDto } from '@/features/network/overview-schema';
 import type { DownlineTreeDto } from '@/features/network/schema';
 import type { NetworkOverview } from '@/features/network/types';
 import type { TradeListItem } from '@/features/trades/types';
@@ -7,7 +7,7 @@ import {
   type WalletBalanceDto,
   type WithdrawalRecordDto
 } from '@/features/wallet-center/types';
-import { PersonaTierEnum, type PersonaTier } from '@/lib/view-persona';
+import { PersonaTier } from '@/lib/view-persona';
 import { buildBranches } from './branches';
 import { analyzeChurnSignals, computeMomentum } from './churn-analysis';
 import { analyzeClawbacks } from './clawback-analysis';
@@ -118,7 +118,7 @@ export function synthesizeCashflowBriefing(snapshot: LiveCashflowSnapshot): Cash
 
   const healthStatus = resolveHealthStatus(score);
   const headlineKey =
-    tier === PersonaTierEnum.F2 ? 'briefing.headlinePersonal' : 'briefing.headlineDownline';
+    tier === PersonaTier.F2 ? 'briefing.headlinePersonal' : 'briefing.headlineDownline';
 
   return {
     generatedAt: nowIso,
@@ -163,6 +163,6 @@ export function synthesizeCashflowBriefing(snapshot: LiveCashflowSnapshot): Cash
     symbolMix,
     viewerR2Rate,
     suggestedPrompts:
-      tier === PersonaTierEnum.F2 ? [...PERSONAL_PROMPT_PRESETS] : [...DOWNLINE_PROMPT_PRESETS]
+      tier === PersonaTier.F2 ? [...PERSONAL_PROMPT_PRESETS] : [...DOWNLINE_PROMPT_PRESETS]
   };
 }

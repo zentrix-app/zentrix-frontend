@@ -1,4 +1,4 @@
-import { overviewResponseSchema, type OverviewDto } from '@/features/home/schema';
+import { overviewResponseSchema, type OverviewDto } from '@/features/network/overview-schema';
 import type { DownlineTreeDto } from '@/features/network/schema';
 import { networkService, resolveDeal } from '@/features/network/service';
 import type { NetworkOverview } from '@/features/network/types';
@@ -8,7 +8,7 @@ import { TradeFetchStatus } from '@/features/trades/types';
 import { walletService } from '@/features/wallet-center/service';
 import { ApiError, BaseService, type RequestOptions } from '@/lib/services/base.service';
 import { parseResponse } from '@/lib/services/parse';
-import { PersonaTierEnum } from '@/lib/view-persona';
+import { PersonaTier } from '@/lib/view-persona';
 import { synthesizeCashflowChatReply } from './analyzer';
 import type { ReplyTranslator } from './chat-reply-format';
 import {
@@ -66,13 +66,13 @@ export class CashflowAgentService extends BaseService {
 
     const [tree, networkOverview, r2Deal, overview, balance, withdrawals, tradesResult] =
       await Promise.all([
-        tier === PersonaTierEnum.F2
+        tier === PersonaTier.F2
           ? Promise.resolve<DownlineTreeDto | null>(null)
           : networkService.getDownlineTree(tenantId, tenantUserId, options),
-        tier === PersonaTierEnum.F0
+        tier === PersonaTier.F0
           ? networkService.getNetworkOverview(tenantId, tenantUserId, options)
           : Promise.resolve<NetworkOverview | null>(null),
-        tier === PersonaTierEnum.F1
+        tier === PersonaTier.F1
           ? resolveDeal(networkService.getCurrentR2(tenantId, tenantUserId, options))
           : Promise.resolve(null),
         this.fetchOverview(tenantId, tenantUserId, options),
