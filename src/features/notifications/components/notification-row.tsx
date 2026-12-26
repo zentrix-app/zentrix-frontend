@@ -23,7 +23,7 @@ interface KindStyle {
 const DEFAULT_KIND_STYLE: KindStyle = { tone: 'warn', icon: 'zInfo' };
 
 const KIND_STYLES: ReadonlyMap<string, KindStyle> = new Map<string, KindStyle>([
-  [NotificationKind.COMMISSION, { tone: 'up', icon: 'zCoins' }],
+  [NotificationKind.COMMISSION, { tone: 'up', icon: 'cashPlus' }],
   [NotificationKind.CLAWBACK, { tone: 'down', icon: 'zUndo' }],
   [NotificationKind.WITHDRAWAL, { tone: 'neu', icon: 'zWallet' }],
   [NotificationKind.NETWORK, { tone: 'info', icon: 'zUserPlus' }],
@@ -33,7 +33,7 @@ const KIND_STYLES: ReadonlyMap<string, KindStyle> = new Map<string, KindStyle>([
 ]);
 
 const NOTICE_STYLES: Record<NoticeKind, KindStyle> = {
-  [NoticeKind.COMMISSION_RELEASED]: { tone: 'up', icon: 'zCoins' },
+  [NoticeKind.COMMISSION_RELEASED]: { tone: 'up', icon: 'cashPlus' },
   [NoticeKind.CLAWBACK]: { tone: 'down', icon: 'zUndo' },
   [NoticeKind.RATE_CHANGED]: { tone: 'info', icon: 'adjustments' },
   [NoticeKind.MEMBER_LINKED]: { tone: 'info', icon: 'zUserPlus' },

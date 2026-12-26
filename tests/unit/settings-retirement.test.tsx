@@ -50,8 +50,7 @@ describe('Settings page retirement and mobile user menu', () => {
     );
 
     expect(mobileHtml).toContain('min-[901px]:hidden');
-    expect(mobileHtml).toContain('aria-label="Nguyen Van A"');
-    expect(mobileHtml).toContain('F1');
+    expect(mobileHtml).toContain('aria-label="Nguyen Van A, F1"');
 
     expect(desktopHtml).toContain('max-[900px]:hidden');
     expect(desktopHtml).toContain('a@zentrix.io');
