@@ -114,6 +114,14 @@ export const QUERY_KEYS = {
 
   ai: {
     all: ['ai'] as const,
+    tradeActivity: (period: string, tenantId?: string, userId?: string) =>
+      [
+        ...QUERY_KEYS.ai.all,
+        'trade-activity',
+        period,
+        tenantId ?? 'default',
+        userId ?? 'me'
+      ] as const,
     briefing: (tier: string, period: string, locale: string, tenantId?: string, userId?: string) =>
       [
         ...QUERY_KEYS.ai.all,

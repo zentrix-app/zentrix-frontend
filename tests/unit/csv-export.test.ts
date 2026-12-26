@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, mock } from 'bun:test';
+import { afterEach, describe, expect, it, mock, setSystemTime } from 'bun:test';
 import { toCsv } from '@/lib/csv';
 import { ApiError } from '@/lib/services/api-error';
 import { fetchAllPages } from '@/lib/services/fetch-all-pages';
@@ -106,9 +106,11 @@ describe('loadTradesForExport', () => {
   const origFetch = globalThis.fetch;
   afterEach(() => {
     globalThis.fetch = origFetch;
+    setSystemTime();
   });
 
   it('applies the table filters to all pages', async () => {
+    setSystemTime(new Date('2026-12-26T10:00:00Z'));
     const urls: string[] = [];
     globalThis.fetch = mock(async (input: string) => {
       urls.push(String(input));

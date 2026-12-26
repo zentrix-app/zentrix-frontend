@@ -6,9 +6,9 @@
     },
     "header": {
       "downlineTitle": "Tình báo Dòng tiền Tuyến dưới",
-      "downlineDescription": "Phát hiện rò rỉ clawback, tối ưu tỷ lệ chia R1/R2, cảnh báo sụt giảm nhánh và dự phóng hoa hồng.",
-      "personalTitle": "Tình báo Dòng tiền Cá nhân",
-      "personalDescription": "Theo dõi tốc độ tích lũy hoàn phí, mức độ hao hụt clawback và thanh khoản giải ngân.",
+      "downlineDescription": "Phát hiện rò rỉ clawback, tối ưu tỷ lệ chia R1/R2, cảnh báo nhánh sụt giảm.",
+      "personalTitle": "Hoàn phí của bạn",
+      "personalDescription": "Hoàn phí đã nhận, số dư có thể rút và điều cần lưu ý.",
       "refresh": "Làm mới"
     },
     "periods": {
@@ -29,16 +29,11 @@
       "healthLabel": "Sức khỏe",
       "netPositiveTag": "Dòng tiền dương",
       "netNegativeTag": "Dòng tiền âm",
-      "momentumTag": "7N vs 7N trước: {pct}%",
-      "headlineDownline": "{active}/{branches} tuyến dưới đang phát sinh giao dịch với tổng hoa hồng {commission} {currency}{hasHeld, select, yes {, trong ví có {held} {currency} đang chờ đối soát} other {}}. Tốc độ hiện tại dự phóng đạt {projected} {currency}/30 ngày.",
-      "headlinePersonal": "Tài khoản ghi nhận {commission} {currency} hoàn phí{hasHeld, select, yes {, trong ví có {held} {currency} đang chờ đối soát} other {}}; tốc độ hiện tại dự phóng đạt {projected} {currency}/30 ngày."
+      "headline": "{active, plural, =0 {Chưa có {unit, select, trader {trader} other {nhánh}} nào giao dịch} other {# {unit, select, trader {trader} other {nhánh}} đang có giao dịch}}. Bạn nhận {commission} {currency} trong {days} ngày qua{hasHeld, select, yes {, trong ví có {held} {currency} đang chờ đối soát} other {}}."
     },
     "summary": {
       "netCashflow": "Dòng tiền ròng hiện có",
-      "projected30d": "Dự phóng 30 ngày",
-      "dailyRunRateHint": "Tốc độ TB {amount}/ngày",
       "downlineCommission": "Hoa hồng của bạn",
-      "personalRebate": "Hoàn phí cá nhân",
       "volumeLotsHint": "Từ {lots} lot giao dịch",
       "clawbackLoss": "Thất thoát Clawback",
       "clawbackRateHint": "{rate}% hoa hồng trước thu hồi",
@@ -47,7 +42,40 @@
       "heldHint": "Sàn thanh toán xong mới rút được",
       "pendingHint": "Đang chờ giải ngân {amount}",
       "withdrawnHint": "Đã rút {amount}",
-      "commissionDaysHint": "Trong {days} ngày gần nhất"
+      "commissionDaysHint": "Trong {days} ngày gần nhất",
+      "momentum": "Hoa hồng 7 ngày qua",
+      "momentumHint": "So với 7 ngày trước đó",
+      "momentumMissing": "Chưa đủ dữ liệu để so sánh"
+    },
+    "personal": {
+      "rebate": "Hoàn phí {days} ngày qua",
+      "trades": "{count} lệnh",
+      "lots": "{lots} lot",
+      "latestTrade": "lệnh gần nhất {day}",
+      "pending": "Đang chờ rút",
+      "pendingHint": "Yêu cầu rút đang xử lý",
+      "clawback": "Bị thu hồi",
+      "openWallet": "Mở ví",
+      "viewTrades": "Xem lệnh",
+      "noClawback": "Không có hoàn phí nào bị thu hồi trong kỳ này.",
+      "note": {
+        "noTrades": {
+          "title": "Chưa có lệnh nào",
+          "desc": "Hoàn phí được ghi nhận sau khi lệnh của bạn đóng và sàn gửi dữ liệu."
+        },
+        "idle": {
+          "title": "Chưa có lệnh mới từ {day}",
+          "desc": "Hoàn phí chỉ tăng khi có lệnh mới."
+        },
+        "up": {
+          "title": "Hoàn phí 7 ngày qua tăng {percent}%",
+          "desc": "So với 7 ngày trước đó."
+        },
+        "down": {
+          "title": "Hoàn phí 7 ngày qua giảm {percent}%",
+          "desc": "So với 7 ngày trước đó."
+        }
+      }
     },
     "playbook": {
       "sectionTitle": "Hành động Ưu tiên Định giá bằng Tiền",
@@ -76,8 +104,6 @@
       "concentrationSummary": "Phần lớn dòng tiền tuyến dưới đến từ một {unit, select, trader {trader} other {nhánh}} duy nhất, rủi ro lớn nếu volume giảm.",
       "topBranchTitle": "Đóng góp cao nhất: {unit, select, trader {trader} other {nhánh}} {name}",
       "topBranchSummary": "{unit, select, trader {Trader {name}} other {Nhánh {name}}} ghi nhận {amount} {currency} hoa hồng{unit, select, trader {} other { cho đại lý và trader}}, từ {lots} lot giao dịch.",
-      "personalSummaryTitle": "Tổng hợp hoàn phí cá nhân",
-      "personalSummaryBody": "Bạn đã tích lũy {commission} {currency} hoàn phí và hiện có {available} {currency} sẵn sàng rút.{hasHeld, select, yes { {held} {currency} đang chờ đối soát, sàn thanh toán xong mới rút được.} other {}}",
       "pendingLiquidityTitle": "Thanh khoản đang chờ duyệt rút",
       "pendingLiquiditySummary": "Có {pending} {currency} đang chờ giải ngân on-chain so với {available} {currency} khả dụng."
     },

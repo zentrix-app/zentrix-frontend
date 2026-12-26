@@ -6,9 +6,9 @@
     },
     "header": {
       "downlineTitle": "Downline Cashflow Intelligence",
-      "downlineDescription": "Detect clawback leakage, optimize R1/R2 deal margins, catch cooling branches, and project monthly rebates.",
-      "personalTitle": "Personal Cashflow Intelligence",
-      "personalDescription": "Track rebate velocity, clawback exposure by symbol, and withdrawal liquidity.",
+      "downlineDescription": "Detect clawback leakage, optimize R1/R2 deal margins, and catch cooling branches.",
+      "personalTitle": "Your rebates",
+      "personalDescription": "What you earned, what you can withdraw, and what to look at.",
       "refresh": "Refresh"
     },
     "periods": {
@@ -29,16 +29,11 @@
       "healthLabel": "Health",
       "netPositiveTag": "Positive flow",
       "netNegativeTag": "Negative flow",
-      "momentumTag": "7D vs prior 7D: {pct}%",
-      "headlineDownline": "{active}/{branches} downline branches are active with {commission} {currency} in commissions{hasHeld, select, yes {, and {held} {currency} in the wallet is awaiting settlement} other {}}. Current run-rate projects {projected} {currency} over 30 days.",
-      "headlinePersonal": "Your account recorded {commission} {currency} in rebates, projecting {projected} {currency} over 30 days at current velocity.{hasHeld, select, yes { {held} {currency} in the wallet is awaiting settlement.} other {}}"
+      "headline": "{active, plural, =0 {No {unit, select, trader {trader} other {branch}} has traded yet} one {# {unit, select, trader {trader} other {branch}} is trading} other {# {unit, select, trader {traders} other {branches}} are trading}}. You earned {commission} {currency} in the last {days} days{hasHeld, select, yes {, and {held} {currency} in the wallet is awaiting settlement} other {}}."
     },
     "summary": {
       "netCashflow": "Current Net Cashflow",
-      "projected30d": "Projected 30D Run-Rate",
-      "dailyRunRateHint": "Avg {amount}/day",
       "downlineCommission": "Your commission",
-      "personalRebate": "Personal Rebate",
       "volumeLotsHint": "Across {lots} traded lots",
       "clawbackLoss": "Clawback Leakage",
       "clawbackRateHint": "{rate}% of the amount before clawbacks",
@@ -47,7 +42,40 @@
       "heldHint": "Withdrawable once the broker pays",
       "pendingHint": "{amount} pending payout",
       "withdrawnHint": "{amount} withdrawn",
-      "commissionDaysHint": "Over the last {days} days"
+      "commissionDaysHint": "Over the last {days} days",
+      "momentum": "Commission, last 7 days",
+      "momentumHint": "Compared with the 7 days before",
+      "momentumMissing": "Not enough data to compare"
+    },
+    "personal": {
+      "rebate": "Rebates, last {days} days",
+      "trades": "{count, plural, one {# trade} other {# trades}}",
+      "lots": "{lots} lots",
+      "latestTrade": "latest trade {day}",
+      "pending": "Being withdrawn",
+      "pendingHint": "Withdrawal request in progress",
+      "clawback": "Clawed back",
+      "openWallet": "Open wallet",
+      "viewTrades": "View trades",
+      "noClawback": "No rebates were clawed back in this period.",
+      "note": {
+        "noTrades": {
+          "title": "No trades yet",
+          "desc": "Rebates appear after your trades close and the broker sends its data."
+        },
+        "idle": {
+          "title": "No new trades since {day}",
+          "desc": "Rebates only grow with new trades."
+        },
+        "up": {
+          "title": "Rebates up {percent}% in the last 7 days",
+          "desc": "Compared with the 7 days before."
+        },
+        "down": {
+          "title": "Rebates down {percent}% in the last 7 days",
+          "desc": "Compared with the 7 days before."
+        }
+      }
     },
     "playbook": {
       "sectionTitle": "Dollar-Quantified Action Playbook",
@@ -76,8 +104,6 @@
       "concentrationSummary": "Most downline flow depends on one {unit, select, trader {trader} other {branch}}; diversify volume across the others.",
       "topBranchTitle": "Top cashflow contributor: {unit, select, trader {trader {name}} other {{name}'s branch}}",
       "topBranchSummary": "{unit, select, trader {Trader {name}} other {{name}'s branch}} earned {amount} {currency} commission{unit, select, trader {} other { for the agent and traders together}}, across {lots} traded lots.",
-      "personalSummaryTitle": "Personal rebate cashflow summary",
-      "personalSummaryBody": "You have accumulated {commission} {currency} in rebates with {available} {currency} ready to withdraw.{hasHeld, select, yes { {held} {currency} is awaiting settlement and cannot be withdrawn until the broker pays.} other {}}",
       "pendingLiquidityTitle": "Liquidity queued in payout pipeline",
       "pendingLiquiditySummary": "{pending} {currency} is pending on-chain payout compared to {available} {currency} available."
     },

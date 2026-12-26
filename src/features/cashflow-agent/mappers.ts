@@ -1,6 +1,12 @@
 import { PersonaTier } from '@/lib/view-persona';
 import { DOWNLINE_PROMPT_PRESETS, PERSONAL_PROMPT_PRESETS } from './constants';
-import { CashflowDataSource, CashflowPeriod, ChatMessageRole, ChatTone } from './enums';
+import {
+  CashflowDataSource,
+  CashflowPeriod,
+  ChatMessageRole,
+  ChatTone,
+  InsightCategory
+} from './enums';
 import type { CashflowBriefingDto, CashflowChatReplyDto, ProductAnalysisDto } from './schema';
 import type { CashflowBriefing, CashflowChatMessage, ProductAnalysis } from './types';
 
@@ -49,9 +55,6 @@ export function mapBriefingDto(
     source: CashflowDataSource.AI_BACKEND,
     healthScore: dto.health_score,
     healthStatus: dto.health_status,
-    headlineKey: 'briefing.customHeadline',
-    headlineParams: {},
-    customHeadline: dto.headline,
     viewerR2Rate: dto.viewer_r2_rate ?? null,
     summary: {
       totalCommission: dto.summary.total_commission,
@@ -71,21 +74,24 @@ export function mapBriefingDto(
       unlinkedCount: dto.summary.unlinked_count,
       currency: dto.summary.currency
     },
-    playbook: dto.playbook.map((item) => ({
-      id: item.id,
-      severity: item.severity,
-      category: item.category,
-      titleKey: 'insights.custom',
-      summaryKey: 'insights.custom',
-      params: {},
-      customTitle: item.title,
-      customSummary: item.summary,
-      impactUsd: item.impact_usd ?? undefined,
-      metricValue: item.metric_value ?? undefined,
-      href: item.href ?? undefined,
-      branchId: item.branch_id ?? undefined,
-      branchName: item.branch_name ?? undefined
-    })),
+    // The backend still sends a trader's totals as an action; the page already leads with them
+    playbook: dto.playbook
+      .filter((item) => item.category !== InsightCategory.PERSONAL_PERFORMANCE)
+      .map((item) => ({
+        id: item.id,
+        severity: item.severity,
+        category: item.category,
+        titleKey: 'insights.custom',
+        summaryKey: 'insights.custom',
+        params: {},
+        customTitle: item.title,
+        customSummary: item.summary,
+        impactUsd: item.impact_usd ?? undefined,
+        metricValue: item.metric_value ?? undefined,
+        href: item.href ?? undefined,
+        branchId: item.branch_id ?? undefined,
+        branchName: item.branch_name ?? undefined
+      })),
     branches: dto.branches.map((b) => ({
       id: b.id,
       name: b.name,

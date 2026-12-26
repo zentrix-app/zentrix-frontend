@@ -84,20 +84,15 @@ describe('branch totals in the cashflow text', () => {
     );
   });
 
-  it.each([
-    'briefing.headlineDownline',
-    'briefing.headlinePersonal',
-    'insights.personalSummaryBody'
-  ])('mentions held commission in %s only when there is some', (key) => {
+  it('mentions held commission in the headline only when there is some', () => {
     const text = (locale: 'en' | 'vi', hasHeld: string) =>
       createTranslator({ locale, messages: locale === 'en' ? enCashflow : viCashflow })(
-        `cashflowAgent.${key}` as 'cashflowAgent.briefing.headlinePersonal',
+        'cashflowAgent.briefing.headline',
         {
           active: 1,
-          branches: 1,
+          unit: 'branch',
           commission: '9.00',
-          projected: '9.00',
-          available: '2.00',
+          days: 30,
           currency: 'USD',
           hasHeld,
           held: '7.00'
@@ -116,8 +111,6 @@ describe('branch totals in the cashflow text', () => {
     source: CashflowDataSource.LIVE_SYNTHESIS,
     healthScore: 80,
     healthStatus: CashflowHealthStatus.HEALTHY,
-    headlineKey: '',
-    headlineParams: {},
     summary: {
       totalCommission: 1,
       grossCommission: 1,
