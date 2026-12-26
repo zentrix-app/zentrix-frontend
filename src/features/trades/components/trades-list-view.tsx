@@ -6,14 +6,14 @@ import { ZButton, ZCard, ZCardBody } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
 import type { PaginationMeta } from '@/lib/services/service-types';
 import { FALLBACK_TRADE_SCOPE } from '../constants';
-import type { TradeListItem, TradeMemberOption, TradeScopeEnum } from '../types';
+import type { TradeListItem, TradeMemberOption, TradeScope } from '../types';
 import { TradesLedger } from './trades-ledger';
 
 interface TradesListViewProps {
   trades: TradeListItem[];
   members?: TradeMemberOption[];
   showTraderColumn?: boolean;
-  scope?: TradeScopeEnum;
+  scope?: TradeScope;
   pagination?: PaginationMeta;
 }
 

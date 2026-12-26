@@ -1,5 +1,5 @@
 import { sumMetrics } from '../mappers';
-import { PAGE_STEP, ROOT_ID, type Hierarchy, type TreeData } from '../tree';
+import { TreeMode, PAGE_STEP, ROOT_ID, type Hierarchy, type TreeData } from '../tree';
 import type { TreeTotals } from './tree-row-card';
 
 // Opens the root plus the branch holding the selection, paged far enough to show it
@@ -23,7 +23,7 @@ export function initialView(hierarchy: Hierarchy, selectedId: string, pageFirst:
 }
 
 export function computeTotals(data: TreeData): TreeTotals {
-  return data.mode === 'network'
+  return data.mode === TreeMode.NETWORK
     ? {
         agents: data.agents.length,
         traders: data.agents.reduce((sum, a) => sum + a.traders.length, 0),

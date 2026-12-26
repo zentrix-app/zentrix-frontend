@@ -5,7 +5,7 @@ import { ZCard, ZCardBody, ZIconTile, ZNote, zText } from '@/components/zentrix/
 import { ROUTES, tradeDetailHref } from '@/config/routes';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import type { TradeView } from '../types';
+import { TradeScope, type TradeView } from '../types';
 
 interface ClawbackExplainerProps {
   trade: TradeView;
@@ -13,7 +13,7 @@ interface ClawbackExplainerProps {
 
 export async function ClawbackExplainer({ trade }: ClawbackExplainerProps) {
   const t = await getTranslations('trade.explainer');
-  const own = trade.scope === 'own' ? trade : null;
+  const own = trade.scope === TradeScope.OWN ? trade : null;
 
   return (
     <ZCard aria-label={t('ariaLabel')} className='border-z-warn-soft'>

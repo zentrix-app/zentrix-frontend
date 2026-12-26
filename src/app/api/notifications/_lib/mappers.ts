@@ -1,7 +1,7 @@
 import { ROUTES, tradeDetailHref } from '@/config/routes';
 import { parseNoticeKind, resolveNotice } from '@/features/notifications/notices';
-import type { InAppNotification } from '@/features/notifications/types';
-import { NoticeKind, NotificationKindEnum } from '@/features/notifications/types';
+import { NotificationStatus, type InAppNotification } from '@/features/notifications/types';
+import { NoticeKind, NotificationKind } from '@/features/notifications/types';
 import { formatWithdrawalCode } from '@/features/wallet-center/format';
 import { isCanceledByMember } from '@/features/wallet-center/withdraw-errors';
 import { CANCELED_COPY, WITHDRAWAL_COPY, WithdrawalStatusEnum } from './withdrawal-copy';
@@ -14,12 +14,12 @@ const TRADE_TYPE = 'TRADE';
 // Missing timestamps sort last instead of looking new
 const EPOCH_ISO = new Date(0).toISOString();
 
-const KIND_BY_RAW = new Map<string, NotificationKindEnum>([
-  ['commission', NotificationKindEnum.COMMISSION],
-  ['rebate', NotificationKindEnum.COMMISSION],
-  ['clawback', NotificationKindEnum.CLAWBACK],
-  ['withdrawal', NotificationKindEnum.WITHDRAWAL],
-  ['network', NotificationKindEnum.NETWORK]
+const KIND_BY_RAW = new Map<string, NotificationKind>([
+  ['commission', NotificationKind.COMMISSION],
+  ['rebate', NotificationKind.COMMISSION],
+  ['clawback', NotificationKind.CLAWBACK],
+  ['withdrawal', NotificationKind.WITHDRAWAL],
+  ['network', NotificationKind.NETWORK]
 ]);
 
 // Legacy wallet-svc alias for CONFIRMED
@@ -66,9 +66,9 @@ export interface RawTrade {
 
 const toFixed2 = (value?: number | string): string => (Number(value) || 0).toFixed(2);
 
-export function normalizeNotificationKind(raw?: unknown): NotificationKindEnum {
-  if (typeof raw !== 'string') return NotificationKindEnum.SYSTEM;
-  return KIND_BY_RAW.get(raw.toLowerCase()) ?? NotificationKindEnum.SYSTEM;
+export function normalizeNotificationKind(raw?: unknown): NotificationKind {
+  if (typeof raw !== 'string') return NotificationKind.SYSTEM;
+  return KIND_BY_RAW.get(raw.toLowerCase()) ?? NotificationKind.SYSTEM;
 }
 
 function resolveWithdrawalStatus(raw?: string): WithdrawalStatusEnum {
@@ -97,7 +97,7 @@ export function mapPersistedNotification(n: RawNotification, role?: string): InA
     id: n.id,
     title: n.title,
     body: n.message,
-    status: n.status === 'READ' ? 'read' : 'unread',
+    status: n.status === 'READ' ? NotificationStatus.READ : NotificationStatus.UNREAD,
     createdAt: n.created_at || EPOCH_ISO,
     ...targetOf(n, role)
   };
@@ -110,10 +110,10 @@ export function mapWithdrawal(w: RawWithdrawal): InAppNotification {
   const copy = canceled ? CANCELED_COPY : WITHDRAWAL_COPY[status];
   return {
     id: `wd-${w.id}`,
-    kind: NotificationKindEnum.WITHDRAWAL,
+    kind: NotificationKind.WITHDRAWAL,
     title: copy.title(toFixed2(w.amount), w.asset || DEFAULT_ASSET),
     body: `Mã lệnh: ${formatWithdrawalCode(w.id)} · ${copy.detail}`,
-    status: 'unread',
+    status: NotificationStatus.UNREAD,
     ...(notice ? { notice } : {}),
     createdAt: w.requested_at || w.created_at || w.createdAt || EPOCH_ISO,
     href: ROUTES.DASHBOARD.WALLET
@@ -135,14 +135,14 @@ export function mapTrade(t: RawTrade, role?: string): InAppNotification {
   const account = t.tradingAccountNumber || NO_ACCOUNT;
   return {
     id: `trade-${type}-${t.ticket}`,
-    kind: clawback ? NotificationKindEnum.CLAWBACK : NotificationKindEnum.COMMISSION,
+    kind: clawback ? NotificationKind.CLAWBACK : NotificationKind.COMMISSION,
     title: clawback
       ? `${titles.clawback} ${toFixed2(rebate)} USD`
       : `${titles.commission} ${rebate >= 0 ? '+' : ''}${toFixed2(rebate)} USD`,
     body: clawback
       ? `Lệnh #${t.ticket} · ${account}`
       : `Lệnh #${t.ticket} · ${account} (${Number(t.lots) || 0} lot)`,
-    status: 'unread',
+    status: NotificationStatus.UNREAD,
     createdAt: t.closeTime || EPOCH_ISO,
     href: tradeDetailHref(t.ticket)
   };

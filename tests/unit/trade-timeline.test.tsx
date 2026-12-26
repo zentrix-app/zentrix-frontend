@@ -3,6 +3,7 @@ import { describe, expect, it, mock } from 'bun:test';
 import { echoTranslator } from '../helpers/element-tree';
 import { renderAsync } from '../helpers/render-async';
 import { SCALPING_CLAWBACK, buildExchangeTrade, buildOwnTrade } from '../helpers/trade-fixtures';
+import { TradeStatus } from '@/features/trades/types';
 
 mock.module('next-intl/server', () => ({
   getLocale: async () => 'en',
@@ -41,7 +42,7 @@ describe('TradeTimeline', () => {
 
   it('adds the clawback step with its reference', async () => {
     const html = await render(
-      buildExchangeTrade({ status: 'partialClawback', clawback: SCALPING_CLAWBACK })
+      buildExchangeTrade({ status: TradeStatus.PARTIAL_CLAWBACK, clawback: SCALPING_CLAWBACK })
     );
     expect(html).toContain('trade.timeline.clawbackTitle');
     expect(html).toContain('trade.timeline.clawbackDetail');
@@ -51,7 +52,9 @@ describe('TradeTimeline', () => {
     expect(await render(buildExchangeTrade())).toMatchSnapshot();
     expect(await render(buildOwnTrade())).toMatchSnapshot();
     expect(
-      await render(buildExchangeTrade({ status: 'partialClawback', clawback: SCALPING_CLAWBACK }))
+      await render(
+        buildExchangeTrade({ status: TradeStatus.PARTIAL_CLAWBACK, clawback: SCALPING_CLAWBACK })
+      )
     ).toMatchSnapshot();
   });
 });

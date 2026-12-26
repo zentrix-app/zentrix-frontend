@@ -2,7 +2,8 @@ import { useTranslations } from 'next-intl';
 import { ZDot, ZPill, zText } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
 import type { R1HistoryEntry } from '../types';
-import { formatDay, formatRate } from '../format';
+import { formatPercent } from '@/lib/format-number';
+import { formatDay } from '../format';
 
 interface R1HistoryProps {
   entries: R1HistoryEntry[];
@@ -29,7 +30,7 @@ export function R1History({ entries, title, hideTitle = false }: R1HistoryProps)
             <span
               className={cn('num min-w-12', active ? 'font-bold' : 'text-z-text2 font-semibold')}
             >
-              {formatRate(entry.rate)}
+              {formatPercent(entry.rate)}
             </span>
             <span className='text-z-muted flex-1 text-[11px]'>
               {entry.to === null

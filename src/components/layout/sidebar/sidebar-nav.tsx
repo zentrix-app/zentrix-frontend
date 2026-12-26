@@ -9,6 +9,7 @@ import { useNotificationStore } from '@/features/notifications/store';
 import { useNotificationsQuery } from '@/features/notifications/queries';
 import { cn } from '@/lib/utils';
 import type { PersonaTier } from '@/lib/view-persona';
+import { NotificationStatus } from '@/features/notifications/types';
 
 const NAV_LINK_CLASS =
   'flex h-10 items-center gap-3 rounded-xl px-3 font-medium text-z-text2 hover:bg-z-hover hover:text-z-fg';
@@ -24,7 +25,7 @@ export function SidebarNav({ tier }: SidebarNavProps) {
   const groups = useShellNav(tier);
 
   const unreadCount = useNotificationStore(
-    (s) => s.notifications.filter((n) => n.status === 'unread').length
+    (s) => s.notifications.filter((n) => n.status === NotificationStatus.UNREAD).length
   );
   useNotificationsQuery();
   const badgeRef = usePop<HTMLSpanElement>(unreadCount);

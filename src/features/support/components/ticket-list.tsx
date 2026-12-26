@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { ZIconTile } from '@/components/zentrix/primitives';
 import { supportTicketHref } from '@/config/routes';
-import { formatTradeDateTime } from '@/features/trades/format';
+import { formatDateTime } from '@/lib/format-date';
 import type { SupportTicket } from '../types';
 import { TicketStatusPill } from './ticket-status-pill';
 
@@ -35,7 +35,7 @@ export function TicketList({ tickets }: { tickets: SupportTicket[] }) {
               <span className='block truncate text-[14px] font-semibold'>{ticket.subject}</span>
               <span className='text-z-muted mt-0.5 block text-[12px]'>
                 {t(`category.${ticket.category}`)} ·{' '}
-                <span className='num'>{formatTradeDateTime(ticket.updatedAt)}</span>
+                <span className='num'>{formatDateTime(ticket.updatedAt)}</span>
               </span>
             </span>
             <TicketStatusPill status={ticket.status} />

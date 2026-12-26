@@ -10,7 +10,7 @@ import {
 import type { TradeClawbackDto, TradeDto, TradeListItemDto, TradeRecipientDto } from './schema';
 import {
   TradeMemberTierEnum,
-  TradeScopeEnum,
+  TradeScope,
   type AvatarTone,
   type BranchTradeDetail,
   type OwnTradeDetail,
@@ -114,10 +114,10 @@ function mapBase(dto: TradeDto) {
 
 type BaseFields = ReturnType<typeof mapBase>;
 
-const SCOPE_MAPPERS: Record<TradeScopeEnum, (dto: TradeDto, base: BaseFields) => TradeView> = {
-  [TradeScopeEnum.EXCHANGE]: (dto, base): TradeDetail => ({
+const SCOPE_MAPPERS: Record<TradeScope, (dto: TradeDto, base: BaseFields) => TradeView> = {
+  [TradeScope.EXCHANGE]: (dto, base): TradeDetail => ({
     ...base,
-    scope: TradeScopeEnum.EXCHANGE,
+    scope: TradeScope.EXCHANGE,
     commission: num(dto.commission),
     splitRates: {
       r1: rate(dto.splitRates?.r1),
@@ -125,16 +125,16 @@ const SCOPE_MAPPERS: Record<TradeScopeEnum, (dto: TradeDto, base: BaseFields) =>
     },
     recipients: (dto.recipients ?? []).map(mapRecipient)
   }),
-  [TradeScopeEnum.BRANCH]: (dto, base): BranchTradeDetail => ({
+  [TradeScope.BRANCH]: (dto, base): BranchTradeDetail => ({
     ...base,
-    scope: TradeScopeEnum.BRANCH,
+    scope: TradeScope.BRANCH,
     branchAmount: num(dto.branchAmount),
     traderRate: rate(dto.traderRate),
     recipients: (dto.recipients ?? []).map(mapRecipient)
   }),
-  [TradeScopeEnum.OWN]: (dto, base): OwnTradeDetail => ({
+  [TradeScope.OWN]: (dto, base): OwnTradeDetail => ({
     ...base,
-    scope: TradeScopeEnum.OWN,
+    scope: TradeScope.OWN,
     rebate: num(dto.rebate),
     rebateClawback: num(dto.rebateClawback),
     balanceAfterClawback: num(dto.balanceAfterClawback)

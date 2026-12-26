@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { syncAppBadge } from '@/lib/pwa-badge';
 import { useNotificationStore } from '@/features/notifications/store';
+import { NotificationStatus } from '@/features/notifications/types';
 
 export function PwaRegistration() {
   const t = useTranslations('pwa');
@@ -16,7 +17,9 @@ export function PwaRegistration() {
     syncAppBadge(initialUnread);
 
     const unsubscribe = useNotificationStore.subscribe((state) => {
-      const unread = state.notifications.filter((n) => n.status === 'unread').length;
+      const unread = state.notifications.filter(
+        (n) => n.status === NotificationStatus.UNREAD
+      ).length;
       syncAppBadge(unread);
     });
 

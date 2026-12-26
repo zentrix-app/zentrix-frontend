@@ -2,8 +2,8 @@ import * as React from 'react';
 import { Icons } from '@/components/icons';
 import type { ZTone } from '@/components/zentrix/primitives';
 import { formatAmount, formatPercent, formatSigned } from '@/lib/format-number';
-import { formatTradeDateTime } from '../format';
-import type { TradeView } from '../types';
+import { formatDateTime } from '@/lib/format-date';
+import { TradeScope, type TradeView } from '../types';
 
 export interface TimelineItem {
   key: string;
@@ -30,8 +30,8 @@ const CLAWBACK_DETAIL_KEY: Record<TradeView['scope'], string> = {
 
 // Each scope only mentions amounts and rates the viewer is allowed to see
 function getStatementDetail(trade: TradeView, t: TimelineTranslator): string {
-  const time = formatTradeDateTime(trade.statementAt, false);
-  if (trade.scope === 'exchange') {
+  const time = formatDateTime(trade.statementAt, false);
+  if (trade.scope === TradeScope.EXCHANGE) {
     return t('timeline.statementDetail', {
       time,
       amount: formatSigned(trade.commission),
@@ -40,7 +40,7 @@ function getStatementDetail(trade: TradeView, t: TimelineTranslator): string {
       r2: formatRate(trade.splitRates.r2)
     });
   }
-  if (trade.scope === 'branch') {
+  if (trade.scope === TradeScope.BRANCH) {
     return t('timeline.statementDetailBranch', {
       time,
       amount: formatSigned(trade.branchAmount),
@@ -62,7 +62,7 @@ function buildClosedItem(trade: TradeView, t: TimelineTranslator): TimelineItem 
     icon: <Icons.zCheck {...ICON_PROPS} />,
     title: t('timeline.closedTitle'),
     detail: t('timeline.closedDetail', {
-      time: formatTradeDateTime(trade.closedAt, false),
+      time: formatDateTime(trade.closedAt, false),
       symbol: trade.symbol,
       volume: formatAmount(trade.volume),
       account: trade.mt5Account
@@ -90,7 +90,7 @@ function buildClawbackItem(trade: TradeView, t: TimelineTranslator): TimelineIte
     title: t('timeline.clawbackTitle', { rate: clawback.ratePercent }),
     detail: [
       t(CLAWBACK_DETAIL_KEY[trade.scope], {
-        time: formatTradeDateTime(clawback.at, false),
+        time: formatDateTime(clawback.at, false),
         amount: formatSigned(-clawback.amount),
         currency: trade.currency
       }),

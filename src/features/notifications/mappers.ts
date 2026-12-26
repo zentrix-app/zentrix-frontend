@@ -1,5 +1,5 @@
 import type { NotificationsResponseDto } from './schema';
-import type { NotificationsResponse } from './types';
+import { NotificationStatus, type NotificationsResponse } from './types';
 
 export function emptyNotificationsResponse(): NotificationsResponse {
   return { notifications: [], total: 0, unreadCount: 0 };
@@ -12,6 +12,7 @@ export function toNotificationsResponse(dto: NotificationsResponseDto): Notifica
     ...dto,
     notifications,
     total: dto.total ?? notifications.length,
-    unreadCount: dto.unreadCount ?? notifications.filter((n) => n.status === 'unread').length
+    unreadCount:
+      dto.unreadCount ?? notifications.filter((n) => n.status === NotificationStatus.UNREAD).length
   };
 }

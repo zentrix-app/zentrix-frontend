@@ -1,8 +1,16 @@
-import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, it, mock, type Mock } from 'bun:test';
 import { ClawbackReason } from '@/config/constants';
 import { tradesService } from '@/features/trades/service';
-import { TradeFetchStatus, type TradeFetchResult, type TradeView } from '@/features/trades/types';
+import {
+  RecipientRole,
+  TradeScope,
+  TradeStatus,
+  TradeFetchStatus,
+  type TradeFetchResult,
+  type TradeView
+} from '@/features/trades/types';
 import { ACTIVE_TENANT } from '@/config/tenant';
+import { ViewPersona } from '@/lib/view-persona';
 
 const recipientDto = (overrides: Record<string, unknown> = {}) => ({
   id: 'r-1',
@@ -80,7 +88,7 @@ describe('TradesService.getTrade characterization', () => {
       await tradesService.getTrade(
         '88812345',
         { tenantId: 'tenant-1', tenantUserId: 'user-1' },
-        'f0'
+        ViewPersona.F0
       )
     );
 
@@ -93,7 +101,7 @@ describe('TradesService.getTrade characterization', () => {
       broker: 'Acme Broker',
       brokerUrl: 'https://broker.example',
       currency: 'EUR',
-      status: 'partialClawback',
+      status: TradeStatus.PARTIAL_CLAWBACK,
       closedAt: '2026-11-07T02:00:00Z',
       statementAt: '2026-11-07T03:00:00Z',
       clawback: {
@@ -103,7 +111,7 @@ describe('TradesService.getTrade characterization', () => {
         reference: 'CB-1',
         at: '2026-11-08T00:00:00Z'
       },
-      scope: 'exchange',
+      scope: TradeScope.EXCHANGE,
       commission: 200,
       splitRates: { r1: 65, r2: 35 },
       recipients: [
@@ -114,12 +122,12 @@ describe('TradesService.getTrade characterization', () => {
           initials: 'NA',
           avatarTone: 2,
           level: 'F0',
-          role: 'self',
+          role: RecipientRole.SELF,
           sharePercent: 30,
           original: 120.5,
           clawback: 0
         },
-        expect.objectContaining({ id: 'r-2', role: 'trader', sharePercent: 70 })
+        expect.objectContaining({ id: 'r-2', role: RecipientRole.TRADER, sharePercent: 70 })
       ]
     });
   });
@@ -127,7 +135,7 @@ describe('TradesService.getTrade characterization', () => {
   it('applies neutral defaults and never invents rates or accounts (exchange via persona f0)', async () => {
     payload = { ticket: 'T1', symbol: 'EURUSD', closedAt: 'a', statementAt: 'b' };
 
-    const trade = unwrap(await tradesService.getTrade('T1', VIEWER, 'f0'));
+    const trade = unwrap(await tradesService.getTrade('T1', VIEWER, ViewPersona.F0));
 
     expect(trade).toMatchObject({
       scope: 'exchange',
@@ -152,7 +160,7 @@ describe('TradesService.getTrade characterization', () => {
       recipients: [recipientDto({ level: 'F1' })]
     };
 
-    const trade = unwrap(await tradesService.getTrade('88812345', VIEWER, 'f1'));
+    const trade = unwrap(await tradesService.getTrade('88812345', VIEWER, ViewPersona.F1));
 
     expect(trade).toMatchObject({
       scope: 'branch',
@@ -172,8 +180,10 @@ describe('TradesService.getTrade characterization', () => {
       balanceAfterClawback: '500'
     };
 
-    const f2 = unwrap(await tradesService.getTrade('88812345', VIEWER, 'f2'));
-    const unlinked = unwrap(await tradesService.getTrade('88812345', VIEWER, 'f2-unlinked'));
+    const f2 = unwrap(await tradesService.getTrade('88812345', VIEWER, ViewPersona.F2));
+    const unlinked = unwrap(
+      await tradesService.getTrade('88812345', VIEWER, ViewPersona.F2_UNLINKED)
+    );
 
     expect(f2).toMatchObject({
       scope: 'own',
@@ -182,7 +192,7 @@ describe('TradesService.getTrade characterization', () => {
       balanceAfterClawback: 500,
       clawback: { reason: null, ratePercent: 10, amount: 2 }
     });
-    expect(unlinked?.scope).toBe('own');
+    expect(unlinked?.scope).toBe(TradeScope.OWN);
   });
 
   it.each([
@@ -193,7 +203,7 @@ describe('TradesService.getTrade characterization', () => {
     [null, null]
   ])('keeps the broker url %p only when it is http(s)', async (brokerUrl, expected) => {
     payload = { ...baseDto, brokerUrl };
-    const trade = unwrap(await tradesService.getTrade('T1', VIEWER, 'f0'));
+    const trade = unwrap(await tradesService.getTrade('T1', VIEWER, ViewPersona.F0));
     expect(trade?.brokerUrl).toBe(expected);
   });
 
@@ -206,22 +216,22 @@ describe('TradesService.getTrade characterization', () => {
       at: 'x'
     };
     payload = { ...baseDto, clawback };
-    const trade = unwrap(await tradesService.getTrade('T1', VIEWER, 'f0'));
+    const trade = unwrap(await tradesService.getTrade('T1', VIEWER, ViewPersona.F0));
     expect(trade?.clawback?.reason).toBeNull();
   });
 
   it('honours an explicit scope over the persona default', async () => {
     payload = { ...baseDto, scope: 'own', rebate: 1 };
 
-    const trade = unwrap(await tradesService.getTrade('88812345', VIEWER, 'f0'));
+    const trade = unwrap(await tradesService.getTrade('88812345', VIEWER, ViewPersona.F0));
 
-    expect(trade?.scope).toBe('own');
+    expect(trade?.scope).toBe(TradeScope.OWN);
   });
 
   it('never falls back to a seed user id when the viewer has no tenant user id', async () => {
     payload = { ...baseDto };
 
-    await tradesService.getTrade('T9', { tenantId: 'tenant-x' }, 'f1');
+    await tradesService.getTrade('T9', { tenantId: 'tenant-x' }, ViewPersona.F1);
 
     expect(lastUrl).toMatch(/\/trades\/T9$/);
     expect(lastUrl).not.toContain('10000000-0000-0000-0000');
@@ -408,7 +418,7 @@ describe('TradesService & Phase 3 Integration', () => {
         status: 200,
         headers: { 'Content-Type': 'application/json' }
       });
-    }) as any;
+    }) as unknown as typeof fetch;
   });
 
   afterEach(() => {
@@ -416,7 +426,7 @@ describe('TradesService & Phase 3 Integration', () => {
   });
 
   it('fetches F0 trade detail with full scope and recipients', async () => {
-    const trade = expectTrade(await tradesService.getTrade('88812345', F0_VIEWER, 'f0'));
+    const trade = expectTrade(await tradesService.getTrade('88812345', F0_VIEWER, ViewPersona.F0));
     if (trade.scope !== 'exchange') throw new Error('expected exchange scope');
     expect(trade.ticket).toBe('88812345');
     expect(trade.symbol).toBe('XAUUSD');
@@ -429,7 +439,7 @@ describe('TradesService & Phase 3 Integration', () => {
   });
 
   it('fetches F1 trade detail with branch scope and upline hidden', async () => {
-    const trade = expectTrade(await tradesService.getTrade('88812345', F1_VIEWER, 'f1'));
+    const trade = expectTrade(await tradesService.getTrade('88812345', F1_VIEWER, ViewPersona.F1));
     if (trade.scope !== 'branch') throw new Error('expected branch scope');
     expect(trade.recipients.length).toBe(2);
     expect(trade.recipients.find((r) => r.level === 'F0')).toBeUndefined();
@@ -438,17 +448,17 @@ describe('TradesService & Phase 3 Integration', () => {
   });
 
   it('fetches F2 trade detail with own rebate and clawback', async () => {
-    const trade = expectTrade(await tradesService.getTrade('88812345', F2_VIEWER, 'f2'));
+    const trade = expectTrade(await tradesService.getTrade('88812345', F2_VIEWER, ViewPersona.F2));
     if (trade.scope !== 'own') throw new Error('expected own scope');
     expect(trade.rebate).toBe(280);
     expect(trade.rebateClawback).toBe(56);
   });
 
   it('builds the path from the viewer identity and forwards auth headers', async () => {
-    await tradesService.getTrade('88812345', F1_VIEWER, 'f1', {
+    await tradesService.getTrade('88812345', F1_VIEWER, ViewPersona.F1, {
       headers: { Authorization: 'Bearer user-token' }
     });
-    const [url, init] = (globalThis.fetch as any).mock.calls[0];
+    const [url, init] = (globalThis.fetch as unknown as Mock<typeof fetch>).mock.calls[0];
     expect(String(url)).toContain(`/api/wallet/trades/${TENANT}/tu-f1-real/88812345`);
     expect(String(url)).not.toContain('10000000-0000-0000-0000');
     const headers = new Headers(init?.headers);
@@ -457,20 +467,20 @@ describe('TradesService & Phase 3 Integration', () => {
   });
 
   it('uses the caller-scoped endpoint when the viewer has no tenant claims', async () => {
-    await tradesService.getTrade('88812345', {}, 'f0');
-    const [url] = (globalThis.fetch as any).mock.calls[0];
+    await tradesService.getTrade('88812345', {}, ViewPersona.F0);
+    const [url] = (globalThis.fetch as unknown as Mock<typeof fetch>).mock.calls[0];
     expect(String(url)).toMatch(/\/api\/wallet\/trades\/88812345$/);
   });
 
   it('returns unauthorized without calling the backend when there is no viewer', async () => {
-    const result = await tradesService.getTrade('88812345', null, 'f0');
+    const result = await tradesService.getTrade('88812345', null, ViewPersona.F0);
     expect(result.status).toBe(TradeFetchStatus.UNAUTHORIZED);
-    expect((globalThis.fetch as any).mock.calls.length).toBe(0);
+    expect((globalThis.fetch as unknown as Mock<typeof fetch>).mock.calls.length).toBe(0);
   });
 
   it('maps backend failures to explicit states instead of null', async () => {
     const statusOf = async (ticket: string) =>
-      (await tradesService.getTrade(ticket, F0_VIEWER, 'f0')).status;
+      (await tradesService.getTrade(ticket, F0_VIEWER, ViewPersona.F0)).status;
     expect(await statusOf('t401')).toBe(TradeFetchStatus.UNAUTHORIZED);
     expect(await statusOf('t403')).toBe(TradeFetchStatus.NOT_FOUND);
     expect(await statusOf('t404')).toBe(TradeFetchStatus.NOT_FOUND);

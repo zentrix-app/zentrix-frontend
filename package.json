@@ -19,7 +19,7 @@
   "scripts": {
     "dev": "next dev",
     "prebuild": "bun run i18n:check",
-    "build": "bun run prebuild && next build",
+    "build": "next build",
     "start": "next start",
     "test": "bun test",
     "typecheck": "tsc --noEmit",

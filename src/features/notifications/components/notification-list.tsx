@@ -10,7 +10,7 @@ export function NotificationListSkeleton() {
       {SKELETON_ROWS.map((row) => (
         <div
           key={row}
-          className='bg-z-surface-sub border-z-line flex h-16 animate-pulse items-center rounded-xl border'
+          className='bg-z-surface2 border-z-line flex h-16 animate-pulse items-center rounded-xl border'
         />
       ))}
     </div>

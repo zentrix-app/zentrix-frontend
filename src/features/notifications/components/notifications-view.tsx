@@ -26,6 +26,7 @@ import {
   NotificationListEmpty,
   NotificationListSkeleton
 } from './notification-list';
+import { NotificationStatus } from '../types';
 
 export interface NotificationsViewProps {
   exchange: string;
@@ -43,7 +44,7 @@ export function NotificationsView({ exchange, tier }: NotificationsViewProps) {
   const markAll = useMarkAllAsReadMutation();
   const [filter, setFilter] = React.useState<NotificationFilter>(NotificationFilter.ALL);
 
-  const unread = notifications.filter((n) => n.status === 'unread').length;
+  const unread = notifications.filter((n) => n.status === NotificationStatus.UNREAD).length;
   const groups = React.useMemo(
     () => groupByDay(sortNewestFirst(notifications.filter((n) => matchesFilter(n, filter)))),
     [notifications, filter]

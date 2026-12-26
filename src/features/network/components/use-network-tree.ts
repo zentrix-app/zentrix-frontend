@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
 import {
+  TreeMode,
   buildHierarchy,
   buildNodes,
   expandableIds,
@@ -84,9 +85,9 @@ function countMatchedPeople(hierarchy: Hierarchy, filter: FilterResult | null): 
 
 export function useNetworkTree({ data, selectedId, onSelect, listRef }: UseNetworkTreeArgs) {
   const { mode } = data;
-  const copy = mode === 'branch' ? BRANCH_COPY : NETWORK_COPY;
+  const copy = mode === TreeMode.BRANCH ? BRANCH_COPY : NETWORK_COPY;
   const pageFirst = PAGE_FIRST[mode];
-  const unlinkedCount = data.mode === 'network' ? data.unlinked.length : 0;
+  const unlinkedCount = data.mode === TreeMode.NETWORK ? data.unlinked.length : 0;
 
   const hierarchy = useHierarchy(data, copy);
   const expansion = useTreeExpansion(hierarchy, selectedId, pageFirst);

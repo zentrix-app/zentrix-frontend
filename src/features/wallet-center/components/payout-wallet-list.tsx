@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { ConfirmDialog } from '@/components/zentrix/confirm-dialog';
 import { ZIconTile, ZPill, zText } from '@/components/zentrix/primitives';
-import { formatTradeDateTime } from '@/features/trades/format';
+import { formatDateTime } from '@/lib/format-date';
 import { truncateHex } from '@/lib/format-address';
 import { ApiError } from '@/lib/services/api-error';
 import { loadErrorReason } from '@/lib/services/load-error';
@@ -99,7 +99,7 @@ export function PayoutWalletList({ wallets, activeId, onAdd }: PayoutWalletListP
               </div>
               {wallet.usableAt && isCoolingDown(wallet) && (
                 <span className='num text-z-warn-text mt-0.5 block text-[12px]'>
-                  {t('usableAt', { time: formatTradeDateTime(wallet.usableAt) })}
+                  {t('usableAt', { time: formatDateTime(wallet.usableAt) })}
                 </span>
               )}
             </div>

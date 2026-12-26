@@ -105,7 +105,8 @@ export default function PageContainer({
     );
   }
 
-  const hasHeader = pageTitle || pageHeaderAction;
+  const hasHeader =
+    pageTitle || pageEyebrow || pageBreadcrumb || pageDescription || pageHeaderAction;
 
   return (
     <MotionMain

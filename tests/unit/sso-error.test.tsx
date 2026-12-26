@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
 import en from '@/locales/en/auth.json';
 import vi from '@/locales/vi/auth.json';
 import { reasonFromOAuthError, SsoErrorReason, ssoReasonOf } from '@/features/auth/sso-error';
-import { startSSOLogin, verifySSOCallback } from '@/features/auth/services/sso.service';
+import { startSSOLogin, verifySSOCallback } from '@/features/auth/sso-flow';
 
 const scope = globalThis as unknown as Record<string, unknown>;
 const saved = { fetch: scope.fetch, window: scope.window, sessionStorage: scope.sessionStorage };

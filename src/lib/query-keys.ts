@@ -112,12 +112,6 @@ export const QUERY_KEYS = {
     volumeByExchange: () => [...QUERY_KEYS.overview.all, 'volume-by-exchange'] as const
   },
 
-  home: {
-    all: ['home'] as const,
-    overview: (tier: string, tenantId?: string, userId?: string) =>
-      [...QUERY_KEYS.home.all, 'overview', tier, tenantId ?? 'default', userId ?? 'me'] as const
-  },
-
   ai: {
     all: ['ai'] as const,
     briefing: (tier: string, period: string, locale: string, tenantId?: string, userId?: string) =>
@@ -200,4 +194,3 @@ export const payoutKeys = QUERY_KEYS.payout;
 export const notificationKeys = QUERY_KEYS.notifications;
 export const exchangeKeys = QUERY_KEYS.exchange;
 export const analyticsKeys = QUERY_KEYS.overview;
-export const homeKeys = QUERY_KEYS.home;

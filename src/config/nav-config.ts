@@ -1,5 +1,5 @@
 import { Icons } from '@/components/icons';
-import type { PersonaTier } from '@/lib/view-persona';
+import { PersonaTier } from '@/lib/view-persona';
 import { ROUTES } from './routes';
 
 export interface PermissionCheck {
@@ -49,16 +49,16 @@ export const navGroups: NavGroup[] = [
       {
         title: 'Agent network',
         titleKey: 'nav.network',
-        titleKeyByTier: { F1: 'nav.branch' },
+        titleKeyByTier: { [PersonaTier.F1]: 'nav.branch' },
         shortTitleKey: 'tab.network',
         url: ROUTES.DASHBOARD.NETWORK,
         icon: 'zNetwork',
-        tiers: ['F0', 'F1']
+        tiers: [PersonaTier.F0, PersonaTier.F1]
       },
       {
         title: 'Trades',
         titleKey: 'nav.trades',
-        titleKeyByTier: { F2: 'nav.myTrades' },
+        titleKeyByTier: { [PersonaTier.F2]: 'nav.myTrades' },
         shortTitleKey: 'tab.trades',
         url: ROUTES.DASHBOARD.TRADES,
         icon: 'zTrades'

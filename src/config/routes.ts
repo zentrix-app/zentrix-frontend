@@ -1,4 +1,4 @@
-import { PersonaTierEnum } from '@/lib/view-persona';
+import { PersonaTier } from '@/lib/view-persona';
 
 export const ROUTES = {
   HOME: '/',
@@ -42,16 +42,16 @@ export const newSupportTicketHref = (category: string, reference: string): strin
 export const DEFAULT_AUTH_REDIRECT = ROUTES.DASHBOARD.TRADES;
 export const DEFAULT_UNAUTH_REDIRECT = ROUTES.AUTH.SIGN_IN;
 
-const DEFAULT_ROUTE_BY_TIER: Record<PersonaTierEnum, string> = {
-  [PersonaTierEnum.F0]: ROUTES.DASHBOARD.TRADES,
-  [PersonaTierEnum.F1]: ROUTES.DASHBOARD.TRADES,
-  [PersonaTierEnum.F2]: ROUTES.DASHBOARD.TRADES
+const DEFAULT_ROUTE_BY_TIER: Record<PersonaTier, string> = {
+  [PersonaTier.F0]: ROUTES.DASHBOARD.TRADES,
+  [PersonaTier.F1]: ROUTES.DASHBOARD.TRADES,
+  [PersonaTier.F2]: ROUTES.DASHBOARD.TRADES
 };
 
 /** Resolves the role-appropriate landing page after authentication. */
 export function getDefaultDashboardRoute(tier?: string | null): string {
   if (tier && tier in DEFAULT_ROUTE_BY_TIER) {
-    return DEFAULT_ROUTE_BY_TIER[tier as PersonaTierEnum];
+    return DEFAULT_ROUTE_BY_TIER[tier as PersonaTier];
   }
   return DEFAULT_AUTH_REDIRECT;
 }

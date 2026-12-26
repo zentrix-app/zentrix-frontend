@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 
-import { formatTradeDateTime } from '@/features/trades/format';
+import { formatDateTime } from '@/lib/format-date';
 import { cn } from '@/lib/utils';
 import { SupportAuthor, type SupportMessage } from '../types';
 
@@ -22,7 +22,7 @@ export function TicketMessages({ messages }: { messages: SupportMessage[] }) {
               <span className='text-z-text2 font-semibold'>
                 {own ? t('you') : message.authorName}
               </span>{' '}
-              · <span className='num'>{formatTradeDateTime(message.createdAt)}</span>
+              · <span className='num'>{formatDateTime(message.createdAt)}</span>
             </span>
             <p
               className={cn(

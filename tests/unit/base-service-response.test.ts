@@ -108,13 +108,9 @@ describe('BaseService & ApiError Standardized Response Handling', () => {
       { status: 422, headers: { 'Content-Type': 'application/json' } }
     );
 
-    try {
-      await service.testHandleResponse(mockRes);
-      expect(true).toBe(false); // should not reach
-    } catch (e: any) {
-      expect(e).toBeInstanceOf(ApiError);
-      expect(e.statusCode).toBe(422);
-      expect(e.getFieldError('amount')).toBe('insufficient balance');
-    }
+    const error = await service.testHandleResponse(mockRes).catch((e: unknown) => e);
+    if (!(error instanceof ApiError)) throw new Error('expected an ApiError');
+    expect(error.statusCode).toBe(422);
+    expect(error.getFieldError('amount')).toBe('insufficient balance');
   });
 });

@@ -1,5 +1,5 @@
 import React from 'react';
-import type { TradeClawback } from '@/features/trades/types';
+import { TradeStatus, type TradeClawback } from '@/features/trades/types';
 import { afterEach, describe, expect, it, mock, spyOn } from 'bun:test';
 import { echoTranslator } from '../helpers/element-tree';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
@@ -53,7 +53,10 @@ describe('TradeDetailView', () => {
   });
 
   it('renders the full clawback status for a fully clawed back trade', async () => {
-    const trade = buildExchangeTrade({ status: 'fullClawback', clawback: SCALPING_CLAWBACK });
+    const trade = buildExchangeTrade({
+      status: TradeStatus.FULL_CLAWBACK,
+      clawback: SCALPING_CLAWBACK
+    });
     const html = await renderAsync(<TradeDetailView trade={trade} />);
     expect(html).toContain('trade.status.fullClawback');
   });
@@ -74,7 +77,9 @@ describe('TradeDetailView', () => {
   it('does not name a clawback rule the backend did not give', async () => {
     const render = (clawback: TradeClawback) =>
       renderAsync(
-        <TradeDetailView trade={buildExchangeTrade({ status: 'partialClawback', clawback })} />
+        <TradeDetailView
+          trade={buildExchangeTrade({ status: TradeStatus.PARTIAL_CLAWBACK, clawback })}
+        />
       );
     expect(await render(SCALPING_CLAWBACK)).toContain('trade.explainer.cause.scalping{');
     const html = await render({ ...SCALPING_CLAWBACK, reason: null });
@@ -99,7 +104,7 @@ describe('TradeDetailView', () => {
 
   it('renders the own rebate net amount after clawback', async () => {
     const trade = buildOwnTrade({
-      status: 'partialClawback',
+      status: TradeStatus.PARTIAL_CLAWBACK,
       rebate: 80,
       rebateClawback: 20,
       clawback: SCALPING_CLAWBACK
@@ -114,13 +119,19 @@ describe('TradeDetailView', () => {
   });
 
   it('renders the clawback explainer when the trade has a clawback', async () => {
-    const trade = buildExchangeTrade({ status: 'partialClawback', clawback: SCALPING_CLAWBACK });
+    const trade = buildExchangeTrade({
+      status: TradeStatus.PARTIAL_CLAWBACK,
+      clawback: SCALPING_CLAWBACK
+    });
     const html = await renderAsync(<TradeDetailView trade={trade} />);
     expect(html).toContain('trade.explainer');
   });
 
   it('renders the summary clawback as a signed negative figure', async () => {
-    const trade = buildExchangeTrade({ status: 'partialClawback', clawback: SCALPING_CLAWBACK });
+    const trade = buildExchangeTrade({
+      status: TradeStatus.PARTIAL_CLAWBACK,
+      clawback: SCALPING_CLAWBACK
+    });
     const html = await renderAsync(<TradeDetailView trade={trade} />);
     expect(html).toContain('−100.00');
   });

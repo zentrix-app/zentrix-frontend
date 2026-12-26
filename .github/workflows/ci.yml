@@ -48,7 +48,8 @@ jobs:
       - name: Code Quality & Lint
         run: |
           bun run format:check
-          bun run lint
+          bun run lint:strict
+          bun run deadcode
 
       - name: TypeScript Check
         run: bun run typecheck

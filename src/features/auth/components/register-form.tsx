@@ -10,7 +10,7 @@ import { useAppAuth } from '@/lib/auth';
 import { useTenant } from '@/hooks/use-current-tenant';
 import { useAuthRedirect, useReferralCapture } from '../hooks';
 import { ssoReasonOf } from '../sso-error';
-import { startSSOLogin } from '../services/sso.service';
+import { startSSOLogin } from '../sso-flow';
 import { toast } from 'sonner';
 
 export function RegisterForm() {

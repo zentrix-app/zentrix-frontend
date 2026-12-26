@@ -34,18 +34,11 @@
     "backToHome": "Back to Home",
     "skipToContent": "Skip to main content",
     "new": "NEW",
-    "markAsRead": "Mark as read",
     "noAccess": "You do not have access to this page.",
     "notFound": {
       "title": "Something's missing",
       "description": "Sorry, the page you are looking for doesn't exist or has been moved.",
       "goBack": "Go back"
-    },
-    "timeAgo": {
-      "justNow": "Just now",
-      "minutes": "{count}m ago",
-      "hours": "{count}h ago",
-      "days": "{count}d ago"
     },
     "notAvailableYet": "Not available yet",
     "session": {

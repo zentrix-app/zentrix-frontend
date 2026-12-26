@@ -12,13 +12,14 @@ import { synthesizeCashflowChatReply } from '@/features/cashflow-agent/analyzer'
 import type { CashflowBriefing } from '@/features/cashflow-agent/types';
 import { formatLots, formatRebate } from '@/features/exchange-manager/format';
 import { NetworkRole } from '@/features/network/types';
-import { PersonaTierEnum, type PersonaTier } from '@/lib/view-persona';
+import { PersonaTier } from '@/lib/view-persona';
 import enCashflow from '@/locales/en/cashflowAgent.json';
 import enNetwork from '@/locales/en/network.json';
 import enTrade from '@/locales/en/trade.json';
 import viCashflow from '@/locales/vi/cashflowAgent.json';
 import viNetwork from '@/locales/vi/network.json';
 import viTrade from '@/locales/vi/trade.json';
+import { replyTranslator } from '../helpers/cashflow-reply';
 import { echoTranslator } from '../helpers/element-tree';
 
 mock.module('next-intl', () => ({ useTranslations: echoTranslator, createTranslator }));
@@ -169,13 +170,17 @@ describe('branch totals in the cashflow text', () => {
   });
 
   it.each(['top', LAN])('answers "%s" about the branch, not the person', (message) => {
-    const reply = (tier: PersonaTier, locale: string) =>
-      synthesizeCashflowChatReply({ briefing: briefing(tier), message, locale, nowIso: '' })
-        .content;
-    expect(reply(PersonaTierEnum.F0, 'vi')).toContain(`Nhánh ${LAN}`);
-    expect(reply(PersonaTierEnum.F0, 'vi')).toContain('cho đại lý và trader');
-    expect(reply(PersonaTierEnum.F0, 'en')).toContain(`${LAN}'s branch`);
-    expect(reply(PersonaTierEnum.F1, 'vi')).not.toMatch(/nhánh/i);
-    expect(reply(PersonaTierEnum.F1, 'en')).toContain(`Trader ${LAN}`);
+    const reply = (tier: PersonaTier, locale: 'en' | 'vi') =>
+      synthesizeCashflowChatReply({
+        briefing: briefing(tier),
+        message,
+        t: replyTranslator(locale),
+        nowIso: ''
+      }).content;
+    expect(reply(PersonaTier.F0, 'vi')).toContain(`Nhánh ${LAN}`);
+    expect(reply(PersonaTier.F0, 'vi')).toContain('cho đại lý và trader');
+    expect(reply(PersonaTier.F0, 'en')).toContain(`${LAN}'s branch`);
+    expect(reply(PersonaTier.F1, 'vi')).not.toMatch(/nhánh/i);
+    expect(reply(PersonaTier.F1, 'en')).toContain(`Trader ${LAN}`);
   });
 });

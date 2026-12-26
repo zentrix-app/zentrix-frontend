@@ -5,7 +5,6 @@ import {
   formatSigned,
   formatSignedPercent
 } from '@/lib/format-number';
-import { formatRate } from '@/features/network/format';
 
 describe('format-number resilient helpers', () => {
   it('formatPercent handles numbers, strings, undefined, null, and NaN without throwing', () => {
@@ -79,12 +78,5 @@ describe('format-number resilient helpers', () => {
     expect(formatSignedPercent('12.4')).toBe('+12.4%');
     expect(formatSignedPercent('-12.4')).toBe('−12.4%');
     expect(formatSignedPercent('-72.50')).toBe('−72.5%');
-  });
-
-  it('formatRate in network/format handles various inputs safely', () => {
-    expect(formatRate(40)).toBe('40%');
-    expect(formatRate('40')).toBe('40%');
-    expect(formatRate(undefined)).toBe('0%');
-    expect(formatRate(null)).toBe('0%');
   });
 });

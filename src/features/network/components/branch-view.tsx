@@ -4,7 +4,7 @@ import * as React from 'react';
 import { MotionSwap } from '@/components/zentrix/motion';
 import { ZGrid, zSpan } from '@/components/zentrix/primitives';
 import { useAppUser } from '@/lib/auth';
-import type { ViewPersona } from '@/lib/view-persona';
+import { ViewPersona } from '@/lib/view-persona';
 import { cn } from '@/lib/utils';
 import type { BranchOverview, R2HistoryEntry } from '../types';
 import { useNetworkParams } from '../hooks';
@@ -28,7 +28,10 @@ function closeActive(history: R2HistoryEntry[], rate: number): R2HistoryEntry[] 
   return [{ rate, from: today, to: null }, ...closed];
 }
 
-export function BranchView({ data: initialData, persona: _persona = 'f1' }: BranchViewProps) {
+export function BranchView({
+  data: initialData,
+  persona: _persona = ViewPersona.F1
+}: BranchViewProps) {
   const { user } = useAppUser();
 
   const tenantId = user?.tenantId;

@@ -1,7 +1,7 @@
 'use client';
 
 import { useAuthContext } from './auth-context';
-import { AuthUser, LoginRequestPayload, RegisterRequestPayload } from './types';
+import type { AuthUser } from './types';
 
 export interface AppUserHookResult {
   user: AuthUser | null;
@@ -12,8 +12,6 @@ export interface AppUserHookResult {
 export interface AppAuthHookResult {
   userId: string | undefined;
   user: AuthUser | null;
-  login: (payload: LoginRequestPayload) => Promise<boolean>;
-  register: (payload: RegisterRequestPayload) => Promise<boolean>;
   logout: () => Promise<void>;
   signOut: () => Promise<void>;
   isLoaded: boolean;
@@ -32,13 +30,10 @@ export function useAppUser(): AppUserHookResult {
 }
 
 export function useAppAuth(): AppAuthHookResult {
-  const { user, login, register, logout, isLoading, isAuthenticated, refreshUser } =
-    useAuthContext();
+  const { user, logout, isLoading, isAuthenticated, refreshUser } = useAuthContext();
   return {
     userId: user?.id,
     user,
-    login,
-    register,
     logout,
     signOut: logout,
     isLoaded: !isLoading,

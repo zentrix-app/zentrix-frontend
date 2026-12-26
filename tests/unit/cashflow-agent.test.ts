@@ -13,11 +13,12 @@ import {
 } from '@/features/cashflow-agent/enums';
 import { cashflowAgentService } from '@/features/cashflow-agent/service';
 import { synthesizeCashflowBriefing } from '@/features/cashflow-agent/synthesizer';
-import type { OverviewDto } from '@/features/home/schema';
+import type { OverviewDto } from '@/features/network/overview-schema';
 import type { NetworkOverview } from '@/features/network/types';
 import type { TradeListItem } from '@/features/trades/types';
 import { WithdrawalDtoStatus } from '@/features/wallet-center/types';
-import { PersonaTierEnum } from '@/lib/view-persona';
+import { PersonaTier } from '@/lib/view-persona';
+import { replyTranslator } from '../helpers/cashflow-reply';
 
 const node = (id: string, user_name: string) => ({
   id,
@@ -40,9 +41,9 @@ describe('Navigation order and role-based default route', () => {
 
   it('resolves default route to trades for all tiers', () => {
     expect(DEFAULT_AUTH_REDIRECT).toBe(ROUTES.DASHBOARD.TRADES);
-    expect(getDefaultDashboardRoute(PersonaTierEnum.F0)).toBe(ROUTES.DASHBOARD.TRADES);
-    expect(getDefaultDashboardRoute(PersonaTierEnum.F1)).toBe(ROUTES.DASHBOARD.TRADES);
-    expect(getDefaultDashboardRoute(PersonaTierEnum.F2)).toBe(ROUTES.DASHBOARD.TRADES);
+    expect(getDefaultDashboardRoute(PersonaTier.F0)).toBe(ROUTES.DASHBOARD.TRADES);
+    expect(getDefaultDashboardRoute(PersonaTier.F1)).toBe(ROUTES.DASHBOARD.TRADES);
+    expect(getDefaultDashboardRoute(PersonaTier.F2)).toBe(ROUTES.DASHBOARD.TRADES);
     expect(getDefaultDashboardRoute(undefined)).toBe(ROUTES.DASHBOARD.TRADES);
   });
 });
@@ -116,7 +117,7 @@ describe('synthesizeCashflowBriefing 4-pillar intelligence', () => {
 
   it('computes clawback leakage, churn 7D decay, deal margin flags, and symbol mix', () => {
     const briefing = synthesizeCashflowBriefing({
-      tier: PersonaTierEnum.F0,
+      tier: PersonaTier.F0,
       period: CashflowPeriod.THIRTY_DAYS,
       nowIso: '2026-12-06T10:00:00.000Z',
       tree: {
@@ -218,7 +219,7 @@ describe('synthesizeCashflowBriefing 4-pillar intelligence', () => {
       ...over
     });
     const { branches, clawback } = synthesizeCashflowBriefing({
-      tier: PersonaTierEnum.F1,
+      tier: PersonaTier.F1,
       period: CashflowPeriod.THIRTY_DAYS,
       nowIso: '2026-12-06T10:00:00.000Z',
       tree: {
@@ -244,7 +245,7 @@ describe('synthesizeCashflowBriefing 4-pillar intelligence', () => {
 
   it('flags critical health when available balance is negative', () => {
     const briefing = synthesizeCashflowBriefing({
-      tier: PersonaTierEnum.F2,
+      tier: PersonaTier.F2,
       period: CashflowPeriod.SEVEN_DAYS,
       nowIso: '2026-12-06T10:00:00.000Z',
       tree: null,
@@ -274,7 +275,7 @@ describe('synthesizeCashflowBriefing 4-pillar intelligence', () => {
 
 describe('synthesizeCashflowChatReply', () => {
   const sampleBriefing = synthesizeCashflowBriefing({
-    tier: PersonaTierEnum.F0,
+    tier: PersonaTier.F0,
     period: CashflowPeriod.THIRTY_DAYS,
     nowIso: '2026-12-06T10:00:00.000Z',
     tree: {
@@ -314,11 +315,33 @@ describe('synthesizeCashflowChatReply', () => {
     ]
   });
 
+  // The i18n check does not read the reply builders, so every intent is worded here
+  it.each(['vi', 'en'] as const)('has a %s text for every kind of question', (locale) => {
+    const empty = synthesizeCashflowBriefing({
+      tier: PersonaTier.F2,
+      period: CashflowPeriod.THIRTY_DAYS,
+      nowIso: '2026-12-06T10:00:00.000Z',
+      tree: null,
+      overview: null,
+      balance: null,
+      withdrawals: []
+    });
+    const questions = ['clawback', 'top', 'risk', 'withdraw', 'commission', 'hello', 'Alpha Desk'];
+    for (const briefing of [sampleBriefing, empty]) {
+      const contents = questions.map(
+        (message) =>
+          synthesizeCashflowChatReply({ briefing, message, t: replyTranslator(locale), nowIso: '' })
+            .content
+      );
+      expect(contents.join(' ')).not.toMatch(/[{}]|undefined|NaN|cashflowAgent\./);
+    }
+  });
+
   it('audits clawback breakdown by symbol when asked about clawbacks', () => {
     const reply = synthesizeCashflowChatReply({
       briefing: sampleBriefing,
       message: 'Kiểm tra các lệnh bị clawback',
-      locale: 'vi',
+      t: replyTranslator('vi'),
       nowIso: '2026-12-06T10:05:00.000Z'
     });
 
@@ -330,7 +353,7 @@ describe('synthesizeCashflowChatReply', () => {
     const reply = synthesizeCashflowChatReply({
       briefing: sampleBriefing,
       message: 'Nhánh nào đóng góp hoa hồng cao nhất?',
-      locale: 'vi',
+      t: replyTranslator('vi'),
       nowIso: '2026-12-06T10:05:00.000Z'
     });
 
@@ -343,7 +366,7 @@ describe('synthesizeCashflowChatReply', () => {
     const reply = synthesizeCashflowChatReply({
       briefing: sampleBriefing,
       message: 'Check available balance and pending payout',
-      locale: 'en',
+      t: replyTranslator('en'),
       nowIso: '2026-12-06T10:05:00.000Z'
     });
 
@@ -354,10 +377,10 @@ describe('synthesizeCashflowChatReply', () => {
 });
 
 describe('held commission in the fallback chat', () => {
-  const replyWithHeld = (heldBalance: number, message: string, locale: string) =>
+  const replyWithHeld = (heldBalance: number, message: string, locale: 'en' | 'vi') =>
     synthesizeCashflowChatReply({
       briefing: synthesizeCashflowBriefing({
-        tier: PersonaTierEnum.F2,
+        tier: PersonaTier.F2,
         period: CashflowPeriod.THIRTY_DAYS,
         nowIso: '2026-12-06T10:00:00.000Z',
         tree: null,
@@ -374,7 +397,7 @@ describe('held commission in the fallback chat', () => {
         withdrawals: []
       }),
       message,
-      locale,
+      t: replyTranslator(locale),
       nowIso: '2026-12-06T10:05:00.000Z'
     });
 
@@ -432,7 +455,7 @@ describe('CashflowAgentService backend & fallback', () => {
     const result = await cashflowAgentService.getBriefing({
       tenantId: 't1',
       tenantUserId: 'u1',
-      tier: PersonaTierEnum.F0,
+      tier: PersonaTier.F0,
       period: CashflowPeriod.THIRTY_DAYS,
       locale: 'en'
     });
@@ -490,7 +513,7 @@ describe('CashflowAgentService backend & fallback', () => {
     return cashflowAgentService.getBriefing({
       tenantId: 't1',
       tenantUserId: 'u1',
-      tier: PersonaTierEnum.F1,
+      tier: PersonaTier.F1,
       period: CashflowPeriod.THIRTY_DAYS,
       locale: 'vi'
     });

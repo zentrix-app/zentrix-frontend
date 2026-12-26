@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { ZIconTile, zText, type ZTone } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
-import { formatTradeDateTime } from '@/features/trades/format';
+import { formatDateTime } from '@/lib/format-date';
 import { cn } from '@/lib/utils';
 import { KycStatus, type KycState } from '../types';
 
@@ -36,7 +36,7 @@ export function KycStatusNote({ state }: { state: KycState }) {
         )}
         {state.status === KycStatus.PENDING && state.submittedAt && (
           <p className='num text-z-muted m-0 mt-1.5 text-[12px]'>
-            {t('submittedAt', { time: formatTradeDateTime(state.submittedAt) })}
+            {t('submittedAt', { time: formatDateTime(state.submittedAt) })}
           </p>
         )}
         {needed && <p className='text-z-warn-text m-0 mt-1.5 text-[12px]'>{t('required')}</p>}

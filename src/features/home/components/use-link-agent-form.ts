@@ -5,10 +5,7 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import { useAppForm } from '@/components/ui/tanstack-form';
-import {
-  clearStoredReferralCode,
-  getStoredReferralCode
-} from '@/features/auth/services/sso.service';
+import { clearStoredReferralCode, getStoredReferralCode } from '@/features/auth/referral-storage';
 import { useLinkReferral } from '@/features/network/queries';
 import { useAppAuth } from '@/lib/auth';
 import {

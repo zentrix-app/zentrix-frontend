@@ -1,5 +1,6 @@
 import React from 'react';
 import { describe, expect, it, mock } from 'bun:test';
+import { TradeStatus } from '@/features/trades/types';
 import { echoTranslator } from '../helpers/element-tree';
 import { renderAsync } from '../helpers/render-async';
 import {
@@ -25,7 +26,10 @@ type Trade = Parameters<typeof TradeTimeline>[0]['trade'];
 type Params = Record<string, string | number>;
 
 const STEP_TITLE = /trade\.timeline\.(closed|statement|clawback|notified)Title(?:Own)?/g;
-const CLAWBACK_ON_STATEMENT = { status: 'partialClawback', clawback: SCALPING_CLAWBACK } as const;
+const CLAWBACK_ON_STATEMENT = {
+  status: TradeStatus.PARTIAL_CLAWBACK,
+  clawback: SCALPING_CLAWBACK
+} as const;
 
 async function render(trade: Trade): Promise<string> {
   const html = await renderAsync(<TradeTimeline trade={trade} />);

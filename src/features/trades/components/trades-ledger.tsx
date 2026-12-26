@@ -23,7 +23,7 @@ import {
   TradeMemberTierEnum,
   type TradeListItem,
   type TradeMemberOption,
-  type TradeScopeEnum
+  type TradeScope
 } from '../types';
 import { useTradesFilters } from '../use-trades-filters';
 import { TradesLedgerCards } from './trades-ledger-cards';
@@ -35,7 +35,7 @@ interface TradesLedgerProps {
   trades: TradeListItem[];
   members?: TradeMemberOption[];
   showTraderColumn?: boolean;
-  scope?: TradeScopeEnum;
+  scope?: TradeScope;
   pagination?: PaginationMeta;
 }
 

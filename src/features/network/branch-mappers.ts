@@ -1,4 +1,4 @@
-import type { OverviewDto } from '@/features/home/schema';
+import type { OverviewDto } from './overview-schema';
 import { BRANCH_TRADER_AVATAR_TONE, FALLBACK_BRANCH_ROOT_INITIALS, R2_PRESETS } from './constants';
 import {
   byLotsDesc,

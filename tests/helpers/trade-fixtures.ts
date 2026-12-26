@@ -1,10 +1,12 @@
 import { ClawbackReason } from '@/config/constants';
-import type {
-  BranchTradeDetail,
-  OwnTradeDetail,
-  TradeDetail,
-  TradeRecipient,
-  TradeStatus
+import {
+  RecipientRole,
+  TradeScope,
+  type BranchTradeDetail,
+  type OwnTradeDetail,
+  type TradeDetail,
+  type TradeRecipient,
+  type TradeStatus
 } from '@/features/trades/types';
 
 export const TRADE_TICKET = '88812345';
@@ -17,7 +19,7 @@ export function buildRecipient(overrides: Partial<TradeRecipient> = {}): TradeRe
     initials: 'NA',
     avatarTone: 2,
     level: 'F0',
-    role: 'self',
+    role: RecipientRole.SELF,
     sharePercent: 30,
     original: 120.5,
     clawback: 0,
@@ -40,7 +42,7 @@ const BASE_TRADE = {
 export function buildExchangeTrade(overrides: Partial<TradeDetail> = {}): TradeDetail {
   return {
     ...BASE_TRADE,
-    scope: 'exchange',
+    scope: TradeScope.EXCHANGE,
     status: 'settled' as TradeStatus,
     clawback: null,
     commission: 400,
@@ -53,7 +55,7 @@ export function buildExchangeTrade(overrides: Partial<TradeDetail> = {}): TradeD
         shortName: 'Thi Trader',
         initials: 'TT',
         level: 'F1',
-        role: 'trader',
+        role: RecipientRole.TRADER,
         sharePercent: 70,
         original: 279.5
       })
@@ -65,7 +67,7 @@ export function buildExchangeTrade(overrides: Partial<TradeDetail> = {}): TradeD
 export function buildOwnTrade(overrides: Partial<OwnTradeDetail> = {}): OwnTradeDetail {
   return {
     ...BASE_TRADE,
-    scope: 'own',
+    scope: TradeScope.OWN,
     status: 'settled' as TradeStatus,
     clawback: null,
     rebate: 80,
@@ -86,20 +88,26 @@ export const SCALPING_CLAWBACK = {
 export function buildBranchTrade(overrides: Partial<BranchTradeDetail> = {}): BranchTradeDetail {
   return {
     ...BASE_TRADE,
-    scope: 'branch',
+    scope: TradeScope.BRANCH,
     status: 'settled' as TradeStatus,
     clawback: null,
     branchAmount: 280,
     traderRate: 50,
     recipients: [
-      buildRecipient({ id: 'r-1', level: 'F1', role: 'self', sharePercent: 50, original: 140 }),
+      buildRecipient({
+        id: 'r-1',
+        level: 'F1',
+        role: RecipientRole.SELF,
+        sharePercent: 50,
+        original: 140
+      }),
       buildRecipient({
         id: 'r-2',
         name: 'Tran Thi Trader',
         shortName: 'Thi Trader',
         initials: 'TT',
         level: 'F2',
-        role: 'trader',
+        role: RecipientRole.TRADER,
         sharePercent: 50,
         original: 140
       })
