@@ -20,6 +20,7 @@ import { PhoneWithdrawAction } from './phone-withdraw-action';
 import { RunningWithdrawal } from './running-withdrawal';
 import { WalletActivity } from './wallet-activity';
 import { WalletLoadError } from './wallet-load-error';
+import { BalanceCardSkeleton, WithdrawalHistorySkeleton } from './wallet-skeletons';
 import { WithdrawForm } from './withdraw-form';
 import { WithdrawalHistory } from './withdrawal-history';
 
@@ -45,6 +46,8 @@ export function WalletView({ persona }: WalletViewProps) {
       <ZGrid>
         {balanceQuery.isError ? (
           <WalletLoadError span={7} onRetry={() => balanceQuery.refetch()} />
+        ) : wallet.balanceLoading ? (
+          <BalanceCardSkeleton span={7} />
         ) : (
           <BalanceCard
             balances={balances}
@@ -99,6 +102,8 @@ export function WalletView({ persona }: WalletViewProps) {
           history={
             historyQuery.isError ? (
               <WalletLoadError span={12} onRetry={() => historyQuery.refetch()} />
+            ) : wallet.historyLoading ? (
+              <WithdrawalHistorySkeleton span={12} />
             ) : (
               <WithdrawalHistory
                 rows={wallet.history}

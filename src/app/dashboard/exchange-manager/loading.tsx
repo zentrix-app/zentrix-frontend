@@ -4,7 +4,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 export default function ExchangeManagerLoading() {
   return (
-    <PageShellSkeleton hasEyebrow={false} hasDescription hasActions>
+    <PageShellSkeleton hasEyebrow={false} description='w-80 max-[700px]:h-9' actions={['w-32']}>
       {/* Main Workspace Skeleton */}
       <div className='flex-1 w-full min-h-[500px] h-[calc(100vh-220px)] rounded-[20px] border border-z-line-soft bg-z-surface p-4 grid grid-cols-1 md:grid-cols-12 gap-5'>
         {/* Left Tree Directory Skeleton */}
