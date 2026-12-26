@@ -5,12 +5,7 @@ import {
   PLAYBOOK_LIMIT
 } from './constants';
 import type { PlaybookContext, PlaybookRule } from './playbook-context';
-import {
-  clawbackRule,
-  negativeBalanceRule,
-  pendingPayoutRule,
-  personalSummaryRule
-} from './playbook-money-rules';
+import { clawbackRule, negativeBalanceRule, pendingPayoutRule } from './playbook-money-rules';
 import {
   churnRule,
   dealEfficiencyRule,
@@ -29,7 +24,6 @@ const RULES: readonly PlaybookRule[] = [
   dealEfficiencyRule,
   topBranchRule,
   idleBranchRule,
-  personalSummaryRule,
   pendingPayoutRule
 ];
 

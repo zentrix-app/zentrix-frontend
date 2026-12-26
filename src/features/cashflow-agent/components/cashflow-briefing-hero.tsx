@@ -12,10 +12,14 @@ import {
   zText,
   type ZTone
 } from '@/components/zentrix/primitives';
+import { MISSING_VALUE } from '@/features/network/constants';
+import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import { PersonaTier } from '@/lib/view-persona';
+import { PERIOD_DAYS } from '../constants';
 import { CashflowHealthStatus } from '../enums';
+import { downlineUnit, heldParams } from '../playbook-context';
 import type { CashflowBriefing } from '../types';
+import { SummaryCell } from './summary-cell';
 
 const HEALTH_TONE_MAP: Record<CashflowHealthStatus, ZTone> = {
   [CashflowHealthStatus.HEALTHY]: 'up',
@@ -23,12 +27,9 @@ const HEALTH_TONE_MAP: Record<CashflowHealthStatus, ZTone> = {
   [CashflowHealthStatus.CRITICAL]: 'down'
 };
 
-function formatSignedCurrency(value: number, currency: string): string {
-  const absFormatted = Math.abs(value).toLocaleString('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  });
-  return value < 0 ? `-${absFormatted} ${currency}` : `${absFormatted} ${currency}`;
+function momentumTone(momentumPct: number | null): string {
+  if (!momentumPct) return 'text-z-fg';
+  return momentumPct > 0 ? 'text-z-up' : 'text-z-down';
 }
 
 interface CashflowBriefingHeroProps {
@@ -38,63 +39,58 @@ interface CashflowBriefingHeroProps {
 export function CashflowBriefingHero({ briefing }: CashflowBriefingHeroProps) {
   const t = useTranslations('cashflowAgent');
   const { summary } = briefing;
-  const isPersonal = briefing.tier === PersonaTier.F2;
+  const { currency, momentumPct } = summary;
   const isNetPositive = summary.netCashflow >= 0;
 
-  const headlineText = briefing.customHeadline
-    ? briefing.customHeadline
-    : t(briefing.headlineKey, briefing.headlineParams);
-
-  const velocityCells = [
-    {
-      key: 'projected',
-      label: t('summary.projected30d'),
-      value: formatSignedCurrency(summary.projected30dUsd, summary.currency),
-      hint: t('summary.dailyRunRateHint', {
-        amount: formatSignedCurrency(summary.dailyRunRateUsd, summary.currency)
-      }),
-      valueClass: 'text-z-primary-text'
-    },
+  const cells = [
     {
       key: 'commission',
-      label: isPersonal ? t('summary.personalRebate') : t('summary.downlineCommission'),
-      value: formatSignedCurrency(summary.totalCommission, summary.currency),
+      label: t('summary.downlineCommission'),
+      value: formatAmount(summary.totalCommission),
+      unit: currency,
       hint:
         summary.commissionDays === undefined
           ? t('summary.volumeLotsHint', { lots: summary.totalVolumeLots.toFixed(2) })
           : t('summary.commissionDaysHint', { days: summary.commissionDays }),
-      valueClass: 'text-z-fg'
+      valueClassName: 'text-z-fg'
     },
     {
-      key: 'clawback',
-      label: t('summary.clawbackLoss'),
-      value:
-        summary.clawbackLoss > 0
-          ? `-${formatSignedCurrency(summary.clawbackLoss, summary.currency)}`
-          : formatSignedCurrency(0, summary.currency),
-      hint: t('summary.clawbackRateHint', { rate: summary.clawbackRatePercent }),
-      valueClass: summary.clawbackLoss > 0 ? 'text-z-down' : 'text-z-up'
+      key: 'momentum',
+      label: t('summary.momentum'),
+      value: momentumPct === null ? MISSING_VALUE : `${momentumPct > 0 ? '+' : ''}${momentumPct}%`,
+      hint: t(momentumPct === null ? 'summary.momentumMissing' : 'summary.momentumHint'),
+      valueClassName: momentumTone(momentumPct)
     },
     {
       key: 'liquidity',
       label: t('summary.availableBalance'),
-      value: formatSignedCurrency(summary.availableBalance, summary.currency),
+      value: formatAmount(summary.availableBalance),
+      unit: currency,
       hint:
         summary.pendingPayout > 0
           ? t('summary.pendingHint', {
-              amount: formatSignedCurrency(summary.pendingPayout, summary.currency)
+              amount: `${formatAmount(summary.pendingPayout)} ${currency}`
             })
           : t('summary.withdrawnHint', {
-              amount: formatSignedCurrency(summary.withdrawnTotal, summary.currency)
+              amount: `${formatAmount(summary.withdrawnTotal)} ${currency}`
             }),
-      valueClass: summary.availableBalance >= 0 ? 'text-z-up' : 'text-z-down'
+      valueClassName: summary.availableBalance >= 0 ? 'text-z-up' : 'text-z-down'
     },
     {
       key: 'held',
       label: t('summary.heldBalance'),
-      value: formatSignedCurrency(summary.heldBalance, summary.currency),
+      value: formatAmount(summary.heldBalance),
+      unit: currency,
       hint: t('summary.heldHint'),
-      valueClass: summary.heldBalance > 0 ? 'text-z-warn-text' : 'text-z-fg'
+      valueClassName: summary.heldBalance > 0 ? 'text-z-warn-text' : 'text-z-fg'
+    },
+    {
+      key: 'clawback',
+      label: t('summary.clawbackLoss'),
+      value: `${summary.clawbackLoss > 0 ? '-' : ''}${formatAmount(summary.clawbackLoss)}`,
+      unit: currency,
+      hint: t('summary.clawbackRateHint', { rate: summary.clawbackRatePercent }),
+      valueClassName: summary.clawbackLoss > 0 ? 'text-z-down' : 'text-z-up'
     }
   ];
 
@@ -111,18 +107,6 @@ export function CashflowBriefingHero({ briefing }: CashflowBriefingHeroProps) {
         }
         action={
           <div className='flex flex-wrap items-center gap-2.5'>
-            {summary.momentumPct !== null && (
-              <ZPill tone={summary.momentumPct >= 0 ? 'up' : 'down'}>
-                {summary.momentumPct >= 0 ? (
-                  <Icons.trendingUp size={12} />
-                ) : (
-                  <Icons.trendingDown size={12} />
-                )}
-                {t('briefing.momentumTag', {
-                  pct: `${summary.momentumPct >= 0 ? '+' : ''}${summary.momentumPct}`
-                })}
-              </ZPill>
-            )}
             <div className='hidden items-center gap-2 sm:flex'>
               <span className='text-z-muted text-[11.5px] font-medium'>
                 {t('briefing.healthLabel')}
@@ -146,7 +130,7 @@ export function CashflowBriefingHero({ briefing }: CashflowBriefingHeroProps) {
                   isNetPositive ? 'text-z-up' : 'text-z-down'
                 )}
               >
-                {formatSignedCurrency(summary.netCashflow, summary.currency)}
+                {formatAmount(summary.netCashflow)} {currency}
               </span>
               <ZPill tone={isNetPositive ? 'up' : 'down'}>
                 {isNetPositive ? <Icons.trendingUp size={13} /> : <Icons.trendingDown size={13} />}
@@ -154,20 +138,21 @@ export function CashflowBriefingHero({ briefing }: CashflowBriefingHeroProps) {
               </ZPill>
             </div>
             <p className='text-z-text2 m-0 max-w-[70ch] text-[13.5px] leading-relaxed text-pretty'>
-              {headlineText}
+              {t('briefing.headline', {
+                active: summary.activeBranchesCount,
+                unit: downlineUnit(briefing.tier),
+                commission: formatAmount(summary.totalCommission),
+                days: summary.commissionDays || PERIOD_DAYS[briefing.period],
+                ...heldParams(summary.heldBalance),
+                currency
+              })}
             </p>
           </div>
         </div>
 
-        <div className='border-z-line-soft grid grid-cols-1 gap-4 border-t pt-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5'>
-          {velocityCells.map((cell) => (
-            <div key={cell.key} className='flex min-w-0 flex-col gap-1'>
-              <span className={zText.eyebrow}>{cell.label}</span>
-              <span className={cn('num text-[18px] font-bold tracking-tight', cell.valueClass)}>
-                {cell.value}
-              </span>
-              <span className='text-z-muted truncate text-[11.5px]'>{cell.hint}</span>
-            </div>
+        <div className='border-z-line-soft grid grid-cols-2 gap-4 border-t pt-4 lg:grid-cols-3 xl:grid-cols-5'>
+          {cells.map(({ key, ...cell }) => (
+            <SummaryCell key={key} {...cell} />
           ))}
         </div>
       </ZCardBody>

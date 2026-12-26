@@ -1,17 +1,30 @@
+'use client';
+
 import { PageShellSkeleton } from '@/components/layout/page-container';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ZCard, ZCardBody, ZCardHeader, ZGrid } from '@/components/zentrix/primitives';
 import { SkeletonLine } from '@/components/zentrix/skeleton-parts';
+import { UserTier, useAppUser } from '@/lib/auth';
+import { PersonalSummarySkeleton } from './personal-summary-skeleton';
 
 const SUMMARY_CELLS = [0, 1, 2, 3, 4];
 const FINDINGS = [0, 1];
+const HEADER_ACTIONS = ['w-[214px]', 'w-[116px]', 'w-[158px]'];
 
 export function CashflowAgentSkeleton() {
+  const { user } = useAppUser();
+
+  if (user?.tier === UserTier.F2) {
+    return (
+      <PageShellSkeleton description='w-96 max-[700px]:w-full' actions={HEADER_ACTIONS}>
+        <ZGrid>
+          <PersonalSummarySkeleton />
+        </ZGrid>
+      </PageShellSkeleton>
+    );
+  }
   return (
-    <PageShellSkeleton
-      description='w-[562px] max-[700px]:h-9'
-      actions={['w-[214px]', 'w-[116px]', 'w-[158px]']}
-    >
+    <PageShellSkeleton description='w-[562px] max-[700px]:h-9' actions={HEADER_ACTIONS}>
       <ZGrid>
         <ZCard tint span={12}>
           <ZCardHeader
@@ -29,7 +42,7 @@ export function CashflowAgentSkeleton() {
               <SkeletonLine className='h-[42px] w-56 max-[520px]:h-8 max-[520px]:w-48' />
               <SkeletonLine className='h-[22px] w-full max-w-[70ch]' />
             </div>
-            <div className='border-z-line-soft grid grid-cols-1 gap-4 border-t pt-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5'>
+            <div className='border-z-line-soft grid grid-cols-2 gap-4 border-t pt-4 lg:grid-cols-3 xl:grid-cols-5'>
               {SUMMARY_CELLS.map((cell) => (
                 <div key={cell} className='flex flex-col gap-1'>
                   <SkeletonLine className='w-28' />

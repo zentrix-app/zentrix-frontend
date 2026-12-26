@@ -170,9 +170,6 @@ export interface CashflowBriefing {
   source: CashflowDataSource;
   healthScore: number;
   healthStatus: CashflowHealthStatus;
-  headlineKey: string;
-  headlineParams: Record<string, string | number>;
-  customHeadline?: string;
   summary: CashflowSummaryMetrics;
   playbook: ActionPlaybookItem[];
   branches: DownlineCashflowNode[];
@@ -183,6 +180,13 @@ export interface CashflowBriefing {
   productAnalysis: ProductAnalysis | null;
   viewerR2Rate: number | null;
   suggestedPrompts: CashflowPromptPreset[];
+}
+
+export interface TradeActivity {
+  // Trades closed in the period
+  count: number;
+  // The newest trade of all time; null when there has never been one
+  latestAt: Date | null;
 }
 
 export interface ChatHighlight {

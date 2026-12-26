@@ -1,6 +1,4 @@
 import { ROUTES } from '@/config/routes';
-import { tradesHref } from '@/features/trades/links';
-import { PersonaTier } from '@/lib/view-persona';
 import {
   CLAWBACK_CRITICAL_PERCENT,
   CLAWBACK_WARN_PERCENT,
@@ -10,7 +8,7 @@ import {
   SCORE_PENALTY_PENDING_LOCK
 } from './constants';
 import { InsightCategory, InsightSeverity } from './enums';
-import { ALL_CLAWBACKS_HREF, heldParams, type PlaybookRule } from './playbook-context';
+import { ALL_CLAWBACKS_HREF, type PlaybookRule } from './playbook-context';
 
 export const negativeBalanceRule: PlaybookRule = ({ availableBalance, currency }) => {
   if (availableBalance >= 0) return null;
@@ -58,35 +56,6 @@ export const clawbackRule: PlaybookRule = ({ clawback, currency }) => {
       metricValue: `-${amount} ${currency}`,
       href: bySymbol[0]?.href ?? ALL_CLAWBACKS_HREF,
       actionLabelKey: 'playbook.auditClawbackCta'
-    }
-  };
-};
-
-export const personalSummaryRule: PlaybookRule = ({
-  tier,
-  totalCommission,
-  availableBalance,
-  heldBalance,
-  currency
-}) => {
-  if (tier !== PersonaTier.F2) return null;
-  const commission = totalCommission.toFixed(2);
-  return {
-    item: {
-      id: 'personal-performance',
-      severity: InsightSeverity.POSITIVE,
-      category: InsightCategory.PERSONAL_PERFORMANCE,
-      titleKey: 'insights.personalSummaryTitle',
-      summaryKey: 'insights.personalSummaryBody',
-      params: {
-        commission,
-        available: availableBalance.toFixed(2),
-        ...heldParams(heldBalance),
-        currency
-      },
-      metricValue: `${commission} ${currency}`,
-      href: tradesHref(),
-      actionLabelKey: 'playbook.inspectTradesCta'
     }
   };
 };

@@ -14,9 +14,7 @@ export interface PlaybookContext {
   clawback: ClawbackAnalysis;
   churnSignals: ChurnSignalItem[];
   availableBalance: number;
-  heldBalance: number;
   pendingPayout: number;
-  totalCommission: number;
   unlinkedCount: number;
   currency: string;
 }
