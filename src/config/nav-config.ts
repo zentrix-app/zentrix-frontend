@@ -26,6 +26,8 @@ export interface NavItem {
   kind?: 'link' | 'notifications';
   // Roles that see this item; all when omitted
   tiers?: PersonaTier[];
+  // Hidden while no identity check is required and none was sent
+  kycOnly?: boolean;
   // Compact label for the mobile tab bar
   shortTitleKey?: string;
   // Role-specific label keys
@@ -95,7 +97,8 @@ export const navGroups: NavGroup[] = [
         title: 'Identity check',
         titleKey: 'nav.kyc',
         url: ROUTES.DASHBOARD.KYC,
-        icon: 'userCheck'
+        icon: 'userCheck',
+        kycOnly: true
       },
       { title: 'Support', titleKey: 'nav.support', url: ROUTES.DASHBOARD.SUPPORT, icon: 'help' }
     ]

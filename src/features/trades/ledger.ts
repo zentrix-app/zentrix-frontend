@@ -1,3 +1,4 @@
+import { ROUTES } from '@/config/routes';
 import type { DownlineTreeDto, TreeNodeDto } from '@/features/network/schema';
 import {
   NO_ACCOUNT_PLACEHOLDER,
@@ -204,6 +205,13 @@ export function buildTradesFilterSearchParams(filters: TradesLedgerFilters): URL
   if (filters.type !== TradeTypeFilterEnum.ALL) params.set(TRADE_QUERY_KEYS.TYPE, filters.type);
   if (filters.query.trim()) params.set(TRADE_QUERY_KEYS.QUERY, filters.query.trim());
   return params;
+}
+
+export function tradesLedgerHref(filters: TradesLedgerFilters, page = 1): string {
+  const params = buildTradesFilterSearchParams(filters);
+  if (page > 1) params.set(TRADE_QUERY_KEYS.PAGE, String(page));
+  const query = params.toString();
+  return query ? `${ROUTES.DASHBOARD.TRADES}?${query}` : ROUTES.DASHBOARD.TRADES;
 }
 
 export function filterTrades(

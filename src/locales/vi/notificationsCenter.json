@@ -33,8 +33,6 @@
     "viewAll": "Xem tất cả",
     "channels": {
       "title": "Nhận thông báo qua",
-      "web": "Trên web",
-      "webHint": "Luôn bật",
       "email": "Email",
       "emailHint": "Thông báo bảo mật vẫn luôn được gửi",
       "emailAria": "Nhận thông báo qua email",

@@ -17,7 +17,7 @@ export default function TradeDetailLoading() {
     <PageShellSkeleton
       hasBreadcrumb
       description='w-[350px]'
-      actions={['w-11 min-[701px]:w-[152px]', 'w-[126px]']}
+      actions={['w-[115px]', 'w-11 min-[701px]:w-[152px]', 'w-[126px]']}
     >
       <StatStripSkeleton
         cells={SUMMARY_CELLS}

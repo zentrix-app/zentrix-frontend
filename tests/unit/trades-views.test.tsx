@@ -3,7 +3,7 @@ import { TradeStatus, type TradeClawback } from '@/features/trades/types';
 import { afterEach, describe, expect, it, mock, spyOn } from 'bun:test';
 import { echoTranslator } from '../helpers/element-tree';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
-import { renderAsync } from '../helpers/render-async';
+import { renderAsync as renderPlain } from '../helpers/render-async';
 import { withAuth } from '../helpers/with-auth';
 import {
   SCALPING_CLAWBACK,
@@ -40,6 +40,7 @@ const { tradesService } = await import('@/features/trades/service');
 const { default: TradeDetailPage } = await import('@/app/dashboard/trades/[ticket]/page');
 
 const q = (value: string) => value.replaceAll('"', '&quot;');
+const renderAsync = (element: React.ReactElement) => renderPlain(withAuth(element));
 
 describe('TradeDetailView', () => {
   it('renders the symbol and formatted volume in the page title', async () => {
@@ -148,24 +149,22 @@ describe('TradesEmptyView', () => {
 describe('TradesListView', () => {
   it('renders rows linking to each trade ticket detail page', async () => {
     const html = await renderAsync(
-      withAuth(
-        <NuqsTestingAdapter>
-          <TradesListView
-            trades={[
-              {
-                ticket: '88812345',
-                symbol: 'XAUUSD',
-                lots: 1.5,
-                type: 'TRADE',
-                rebateUsd: 12.5,
-                status: 'PROCESSED',
-                closeTime: '2026-10-20T12:00:00Z',
-                tradingAccountNumber: '51234567'
-              }
-            ]}
-          />
-        </NuqsTestingAdapter>
-      )
+      <NuqsTestingAdapter>
+        <TradesListView
+          trades={[
+            {
+              ticket: '88812345',
+              symbol: 'XAUUSD',
+              lots: 1.5,
+              type: 'TRADE',
+              rebateUsd: 12.5,
+              status: 'PROCESSED',
+              closeTime: '2026-10-20T12:00:00Z',
+              tradingAccountNumber: '51234567'
+            }
+          ]}
+        />
+      </NuqsTestingAdapter>
     );
     expect(html).toContain('#88812345');
     expect(html).toContain('/dashboard/trades/88812345');

@@ -33,8 +33,6 @@
     "viewAll": "View all",
     "channels": {
       "title": "Deliver notifications via",
-      "web": "In app",
-      "webHint": "Always on",
       "email": "Email",
       "emailHint": "Security notices are always sent",
       "emailAria": "Receive notifications by email",

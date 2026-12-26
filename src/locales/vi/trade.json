@@ -21,6 +21,7 @@
       "fullClawback": "Thu hồi toàn bộ"
     },
     "actions": {
+      "back": "Quay lại",
       "copyLink": "Sao chép link",
       "copied": "Đã sao chép link",
       "copyFailed": "Không sao chép được link",

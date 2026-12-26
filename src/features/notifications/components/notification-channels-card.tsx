@@ -1,6 +1,5 @@
 'use client';
 
-import type * as React from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
@@ -11,31 +10,7 @@ import { ZButton, ZCard, ZCardBody, ZCardHeader, ZIconTile } from '@/components/
 import { loadErrorReason } from '@/lib/services/load-error';
 import { useEmailPreference, useSetEmailPreference } from '../queries';
 
-interface ChannelRowProps {
-  icon: 'zBell' | 'mail';
-  active: boolean;
-  label: string;
-  hint: string;
-  control?: React.ReactNode;
-}
-
-function ChannelRow({ icon, active, label, hint, control }: ChannelRowProps) {
-  const Icon = Icons[icon];
-  return (
-    <div className='border-z-line-soft flex items-center gap-3 border-t py-3 first:border-t-0'>
-      <ZIconTile tone={active ? 'pri' : 'neu'} size='sm'>
-        <Icon size={16} />
-      </ZIconTile>
-      <span className='min-w-0 flex-1'>
-        <span className='block text-[13px] font-semibold'>{label}</span>
-        <span className='text-z-muted block text-[12px]'>{hint}</span>
-      </span>
-      {control}
-    </div>
-  );
-}
-
-/** The inbox is always on; email can be turned off, except for security notices. */
+/** Email can be turned off, except for security notices. The inbox has no switch, so it is not listed. */
 export function NotificationChannelsCard() {
   const t = useTranslations('notificationsCenter.channels');
   const tCommon = useTranslations('common');
@@ -79,15 +54,17 @@ export function NotificationChannelsCard() {
   return (
     <ZCard aria-label={t('title')}>
       <ZCardHeader title={t('title')} />
-      <ZCardBody className='gap-1 pt-3'>
-        <ChannelRow icon='zBell' active label={t('web')} hint={t('webHint')} />
-        <ChannelRow
-          icon='mail'
-          active={enabled === true}
-          label={t('email')}
-          hint={t('emailHint')}
-          control={renderEmailControl()}
-        />
+      <ZCardBody className='pt-3'>
+        <div className='flex items-center gap-3 py-3'>
+          <ZIconTile tone={enabled ? 'pri' : 'neu'} size='sm'>
+            <Icons.mail size={16} />
+          </ZIconTile>
+          <span className='min-w-0 flex-1'>
+            <span className='block text-[13px] font-semibold'>{t('email')}</span>
+            <span className='text-z-muted block text-[12px]'>{t('emailHint')}</span>
+          </span>
+          {renderEmailControl()}
+        </div>
       </ZCardBody>
     </ZCard>
   );
