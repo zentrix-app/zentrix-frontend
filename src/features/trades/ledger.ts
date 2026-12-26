@@ -64,15 +64,16 @@ export function hasActiveTradesFilters(filters: TradesLedgerFilters): boolean {
 
 /**
  * Ledger filters as wallet-svc takes them; it refuses the whole request for a malformed id.
- * Ranges count from `asOf` when it is set, so they stay put over midnight as well.
+ * `asOf` only cuts off later trades: it is a close time, which may lie days before today.
  */
 export function toTradeListQuery(
   filters: TradesLedgerFilters,
-  asOf?: string
+  asOf?: string,
+  now = new Date()
 ): TradeListQueryFilters {
   const memberId = (id: string) => (UUID_PATTERN.test(id) ? id : undefined);
   const snapshot = asOf ? new Date(asOf) : undefined;
-  const { from, to } = resolvePeriod(filters, snapshot ?? new Date());
+  const { from, to } = resolvePeriod(filters, now);
   const end = to && snapshot ? (to < snapshot ? to : snapshot) : (to ?? snapshot);
   return {
     from: from?.toISOString(),

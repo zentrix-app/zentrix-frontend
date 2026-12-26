@@ -71,18 +71,32 @@ describe('trade list request', () => {
 });
 
 describe('fetchTradesLedgerContext', () => {
-  it('asks the backend once with the page and filters', async () => {
+  it('asks for the filtered page and, apart from it, the newest trade', async () => {
     const list = spyOn(tradesService, 'listTrades').mockResolvedValue({
       status: TradeFetchStatus.OK,
       trades: []
     });
     await fetchTradesLedgerContext(20, 3, { ...DEFAULT_FILTERS, traderId: TRADER, query: 'XAU' });
-    expect(list).toHaveBeenCalledTimes(1);
+    expect(list).toHaveBeenCalledTimes(2);
     expect(list.mock.calls[0]?.[3]).toMatchObject({
       page: 3,
       pageSize: 20,
       traderId: TRADER,
       search: 'XAU'
     });
+    expect(list.mock.calls[1]?.slice(1)).toEqual([1, expect.anything()]);
+  });
+
+  it('tells no trades at all from a failed lookup', async () => {
+    const list = spyOn(tradesService, 'listTrades');
+    const page = { status: TradeFetchStatus.OK as const, trades: [] };
+    list.mockResolvedValueOnce(page).mockResolvedValueOnce(page);
+    expect(await fetchTradesLedgerContext()).toMatchObject({ latestAt: null });
+
+    list
+      .mockResolvedValueOnce(page)
+      .mockResolvedValueOnce({ status: TradeFetchStatus.ERROR, message: 'down' });
+    const failed = await fetchTradesLedgerContext();
+    expect(failed).toMatchObject({ status: TradeFetchStatus.OK, latestAt: undefined });
   });
 });

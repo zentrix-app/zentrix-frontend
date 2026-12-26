@@ -6,23 +6,33 @@ import { formatDateTime } from '@/lib/format-date';
 import { cn } from '@/lib/utils';
 
 interface TradesSnapshotBarProps {
-  asOf: string;
+  // Set while paging: trades that closed later are left out
+  asOf?: string;
+  latestAt?: string;
   latestHref: string;
 }
 
-/** Tells that newer trades are left out while paging, and leads back to them. */
-export function TradesSnapshotBar({ asOf, latestHref }: TradesSnapshotBarProps) {
+/** How far the listed trades reach, so a delayed feed does not look like missing trades. */
+export function TradesSnapshotBar({ asOf, latestAt, latestHref }: TradesSnapshotBarProps) {
   const t = useTranslations('trade.list');
+  if (!asOf && !latestAt) return null;
+
   return (
-    <div className='border-z-line-soft bg-z-sunken flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b px-6 py-2 text-[12px] max-[700px]:px-4'>
-      <span className='text-z-muted'>{t('snapshot', { time: formatDateTime(asOf) })}</span>
-      <Link
-        href={latestHref}
-        className={cn(zText.link, 'inline-flex items-center gap-1.5 py-1 font-semibold')}
-      >
-        <Icons.refresh size={13} />
-        {t('latest')}
-      </Link>
+    <div className='border-z-line-soft bg-z-sunken flex min-h-10 flex-wrap items-center justify-between gap-x-3 border-b px-6 py-1 text-[12px] max-[700px]:px-4'>
+      <span className='num text-z-muted'>
+        {asOf
+          ? t('snapshot', { time: formatDateTime(asOf) })
+          : latestAt && t('dataUntil', { time: formatDateTime(latestAt) })}
+      </span>
+      {asOf && (
+        <Link
+          href={latestHref}
+          className={cn(zText.link, 'inline-flex items-center gap-1.5 py-1 font-semibold')}
+        >
+          <Icons.refresh size={13} />
+          {t('latest')}
+        </Link>
+      )}
     </div>
   );
 }
