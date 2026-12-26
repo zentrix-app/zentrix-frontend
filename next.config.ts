@@ -14,15 +14,6 @@ const allowedDevOrigins = Array.from(new Set([...defaultDevOrigins, ...envDevOri
 const baseConfig: NextConfig = {
   allowedDevOrigins,
   output: process.env.BUILD_STANDALONE === 'true' ? 'standalone' : undefined,
-  images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'api.slingacademy.com',
-        port: ''
-      }
-    ]
-  },
   experimental: {
     // src/proxy.ts reads the body first and cuts it at 10 MB by default; must cover MAX_UPLOAD_BYTES
     proxyClientMaxBodySize: '17mb'
@@ -35,7 +26,7 @@ const baseConfig: NextConfig = {
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob: https://api.slingacademy.com",
+      "img-src 'self' data: blob:",
       "font-src 'self' data:",
       "connect-src 'self' ws: wss: http: https:",
       "frame-ancestors 'none'",

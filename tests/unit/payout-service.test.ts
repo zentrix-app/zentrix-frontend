@@ -50,7 +50,7 @@ describe('PayoutService & BFF Gateway', () => {
         status: 200,
         headers: { 'Content-Type': 'application/json' }
       });
-    }) as any;
+    }) as unknown as typeof fetch;
   });
 
   afterEach(() => {

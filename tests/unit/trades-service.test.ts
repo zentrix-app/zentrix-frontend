@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, it, mock, type Mock } from 'bun:test';
 import { ClawbackReason } from '@/config/constants';
 import { tradesService } from '@/features/trades/service';
 import { TradeFetchStatus, type TradeFetchResult, type TradeView } from '@/features/trades/types';
@@ -408,7 +408,7 @@ describe('TradesService & Phase 3 Integration', () => {
         status: 200,
         headers: { 'Content-Type': 'application/json' }
       });
-    }) as any;
+    }) as unknown as typeof fetch;
   });
 
   afterEach(() => {
@@ -448,7 +448,7 @@ describe('TradesService & Phase 3 Integration', () => {
     await tradesService.getTrade('88812345', F1_VIEWER, 'f1', {
       headers: { Authorization: 'Bearer user-token' }
     });
-    const [url, init] = (globalThis.fetch as any).mock.calls[0];
+    const [url, init] = (globalThis.fetch as unknown as Mock<typeof fetch>).mock.calls[0];
     expect(String(url)).toContain(`/api/wallet/trades/${TENANT}/tu-f1-real/88812345`);
     expect(String(url)).not.toContain('10000000-0000-0000-0000');
     const headers = new Headers(init?.headers);
@@ -458,14 +458,14 @@ describe('TradesService & Phase 3 Integration', () => {
 
   it('uses the caller-scoped endpoint when the viewer has no tenant claims', async () => {
     await tradesService.getTrade('88812345', {}, 'f0');
-    const [url] = (globalThis.fetch as any).mock.calls[0];
+    const [url] = (globalThis.fetch as unknown as Mock<typeof fetch>).mock.calls[0];
     expect(String(url)).toMatch(/\/api\/wallet\/trades\/88812345$/);
   });
 
   it('returns unauthorized without calling the backend when there is no viewer', async () => {
     const result = await tradesService.getTrade('88812345', null, 'f0');
     expect(result.status).toBe(TradeFetchStatus.UNAUTHORIZED);
-    expect((globalThis.fetch as any).mock.calls.length).toBe(0);
+    expect((globalThis.fetch as unknown as Mock<typeof fetch>).mock.calls.length).toBe(0);
   });
 
   it('maps backend failures to explicit states instead of null', async () => {

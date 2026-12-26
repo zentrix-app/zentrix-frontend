@@ -8,7 +8,7 @@ describe('Notification Service & Store Integration', () => {
 
   beforeEach(() => {
     fetchCalls = [];
-    (globalThis as any).fetch = mock(async (url: string | URL | Request, init?: RequestInit) => {
+    globalThis.fetch = mock(async (url: string | URL | Request, init?: RequestInit) => {
       const urlStr = url.toString();
       const method = init?.method || 'GET';
       fetchCalls.push({ url: urlStr, method });
@@ -44,11 +44,11 @@ describe('Notification Service & Store Integration', () => {
         );
       }
       return origFetch(url, init);
-    });
+    }) as unknown as typeof fetch;
   });
 
   afterEach(() => {
-    (globalThis as any).fetch = origFetch;
+    globalThis.fetch = origFetch;
   });
 
   it('starts with an empty inbox and never seeds persona stand-in items', () => {
@@ -57,7 +57,7 @@ describe('Notification Service & Store Integration', () => {
   });
 
   it('propagates gateway errors instead of returning an empty fallback', async () => {
-    (globalThis as any).fetch = mock(
+    globalThis.fetch = mock(
       async () =>
         new Response(
           JSON.stringify({
@@ -66,7 +66,7 @@ describe('Notification Service & Store Integration', () => {
           }),
           { status: 401, headers: { 'Content-Type': 'application/json' } }
         )
-    );
+    ) as unknown as typeof fetch;
     await expect(notificationService.getNotifications()).rejects.toThrow('Authentication required');
   });
 
