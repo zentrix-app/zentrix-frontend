@@ -5,6 +5,7 @@ import { fetchAllPages } from '@/lib/services/fetch-all-pages';
 import { branchExportColumns } from '@/features/network/export';
 import type { BranchTrader } from '@/features/network/types';
 import { loadTradesForExport, tradeExportColumns } from '@/features/trades/export';
+import { DEFAULT_FILTERS } from '@/features/trades/ledger';
 import {
   TradeMemberTierEnum,
   TradeScope,
@@ -124,8 +125,9 @@ describe('loadTradesForExport', () => {
     const member = { id: 'm', name: 'Hoa', tier: TradeMemberTierEnum.F2, accountNumber: '51' };
     const rows = await loadTradesForExport(
       viewer,
-      { traderId: 'm', agentId: '', account: '', type: TradeTypeFilterEnum.TRADE, query: '' },
-      [member]
+      { ...DEFAULT_FILTERS, traderId: 'm', type: TradeTypeFilterEnum.TRADE },
+      [member],
+      '2026-12-26T10:00:00.000Z'
     );
     expect(rows.map((row) => [row.ticket, row.traderName])).toEqual([
       ['t1', 'Hoa'],
@@ -133,5 +135,12 @@ describe('loadTradesForExport', () => {
     ]);
     expect(urls).toHaveLength(3);
     expect(urls[0]).toContain('type=TRADE');
+    const periods = urls.map((url) => {
+      const params = new URL(url, 'http://x').searchParams;
+      return [params.get('from'), params.get('to')];
+    });
+    expect(periods).toEqual(
+      Array(3).fill(['2026-12-19T17:00:00.000Z', '2026-12-26T10:00:00.000Z'])
+    );
   });
 });

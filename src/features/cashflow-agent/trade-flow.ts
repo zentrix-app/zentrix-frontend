@@ -22,8 +22,5 @@ export function isClawbackTrade(trade: TradeListItem): boolean {
 export const symbolOf = (trade: TradeListItem): string =>
   (trade.symbol || UNKNOWN_SYMBOL).toUpperCase();
 
-export const tradesHref = (params: Record<string, string>): string =>
-  `${ROUTES.DASHBOARD.TRADES}?${new URLSearchParams(params)}`;
-
 export const networkNodeHref = (nodeId: string): string =>
   `${ROUTES.DASHBOARD.NETWORK}?node=${encodeURIComponent(nodeId)}`;

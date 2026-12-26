@@ -120,6 +120,15 @@ export enum TradeTypeFilterEnum {
   CLAWBACK = 'CLAWBACK'
 }
 
+export enum TradeDateRange {
+  TODAY = 'today',
+  YESTERDAY = 'yesterday',
+  LAST_7_DAYS = '7d',
+  LAST_30_DAYS = '30d',
+  ALL = 'all',
+  CUSTOM = 'custom'
+}
+
 export enum TradeMemberTierEnum {
   SELF = 'SELF',
   F1 = 'F1',
@@ -158,6 +167,18 @@ export interface TradesLedgerFilters {
   account: string;
   type: TradeTypeFilterEnum;
   query: string;
+  range: TradeDateRange;
+  // Vietnam days as yyyy-mm-dd, both included; only for a custom range, empty for an open end
+  from: string;
+  to: string;
+}
+
+/** Where the viewer is in the ledger, apart from what is filtered. */
+export interface TradesLedgerPosition {
+  page?: number;
+  size?: number;
+  // Trades that closed later are left out, so pages do not shift while new ones arrive
+  asOf?: string;
 }
 
 export interface TradeListQueryFilters {
@@ -171,6 +192,9 @@ export interface TradeListQueryFilters {
   account?: string;
   // Part of a ticket, symbol, account number or trader name
   search?: string;
+  // Close time as ISO: from is included, to is not
+  from?: string;
+  to?: string;
 }
 
 export type TradesListFetchResult =

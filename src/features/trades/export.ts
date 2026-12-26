@@ -16,6 +16,7 @@ import {
   TradeFetchStatus,
   TradeScope,
   type TradeListItem,
+  type TradeListQueryFilters,
   type TradeMemberOption,
   type TradesLedgerFilters
 } from './types';
@@ -27,11 +28,11 @@ type Translate = (key: string) => string;
 
 async function loadPage(
   viewer: AuthUser,
-  filters: TradesLedgerFilters,
+  query: TradeListQueryFilters,
   page: number
 ): Promise<PaginatedResult<TradeListItem>> {
   const result = await tradesService.listTrades(viewer, EXPORT_PAGE_SIZE, undefined, {
-    ...toTradeListQuery(filters),
+    ...query,
     page,
     pageSize: EXPORT_PAGE_SIZE
   });
@@ -51,14 +52,16 @@ async function loadPage(
 export async function loadTradesForExport(
   viewer: AuthUser,
   filters: TradesLedgerFilters,
-  members: TradeMemberOption[]
+  members: TradeMemberOption[],
+  asOf?: string
 ): Promise<TradeListItem[]> {
+  const query = toTradeListQuery(filters, asOf);
   const byId = new Map(members.map((member) => [member.id, member]));
   const byAccount = new Map(
     members.flatMap((member) => (member.accountNumber ? [[member.accountNumber, member]] : []))
   );
   const trades = await fetchAllPages(
-    (page) => loadPage(viewer, filters, page),
+    (page) => loadPage(viewer, query, page),
     (item) => `${item.type}-${item.ticket}`
   );
   const enriched = enrichTradesWithMembers(trades, { members, byId, byAccount });

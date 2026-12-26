@@ -3,6 +3,7 @@ import { DEFAULT_FILTERS, toTradeListQuery } from '@/features/trades/ledger';
 import { fetchTradesLedgerContext } from '@/features/trades/server/load-trade';
 import { tradesService } from '@/features/trades/service';
 import {
+  TradeDateRange,
   TradeFetchStatus,
   TradeTypeFilterEnum,
   type TradesLedgerFilters
@@ -31,7 +32,7 @@ describe('trade list request', () => {
     await tradesService.listTrades(viewer, 20, undefined, {
       page: 1,
       pageSize: 20,
-      ...toTradeListQuery({ ...DEFAULT_FILTERS, ...filters })
+      ...toTradeListQuery({ ...DEFAULT_FILTERS, range: TradeDateRange.ALL, ...filters })
     });
     const {
       page: _page,
@@ -48,9 +49,14 @@ describe('trade list request', () => {
         query: ' Lan Pham ',
         traderId: TRADER,
         agentId: AGENT,
-        account: '51234567'
+        account: '51234567',
+        range: TradeDateRange.CUSTOM,
+        from: '2026-12-01',
+        to: '2026-12-02'
       })
     ).toEqual({
+      from: '2026-11-30T17:00:00.000Z',
+      to: '2026-12-02T17:00:00.000Z',
       type: 'CLAWBACK',
       search: 'Lan Pham',
       traderId: TRADER,

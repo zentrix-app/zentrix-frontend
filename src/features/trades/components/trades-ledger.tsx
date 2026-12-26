@@ -9,16 +9,13 @@ import { ZButton, ZCardHeader, ZPill } from '@/components/zentrix/primitives';
 import { useAppUser } from '@/lib/auth';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import { FALLBACK_TRADE_SCOPE } from '../constants';
+import { FALLBACK_TRADE_SCOPE, TRADE_PAGE_SIZES } from '../constants';
 import { loadTradesForExport, tradeExportColumns } from '../export';
-import {
-  filterTrades,
-  hasActiveTradesFilters,
-  summarizeFilteredTrades,
-  tradesLedgerHref
-} from '../ledger';
+import { filterTrades, hasActiveTradesFilters, summarizeFilteredTrades } from '../ledger';
+import { tradesLedgerHref } from '../ledger-url';
 import type { PaginationMeta } from '@/lib/services/service-types';
 import {
+  TradeDateRange,
   TradeMemberTierEnum,
   type TradeListItem,
   type TradeMemberOption,
@@ -26,10 +23,12 @@ import {
 } from '../types';
 import { useRememberLedger } from '../ledger-return';
 import { useTradesFilters } from '../use-trades-filters';
+import { TradesCustomDates, TradesDateRangeSelect } from './trades-date-range';
 import { TradesLedgerCards } from './trades-ledger-cards';
 import { TIER_LABEL_KEY, TIER_PILL_TONE } from './trades-ledger-filter-controls';
 import { TradesLedgerFilters } from './trades-ledger-filters';
 import { TradesLedgerTable } from './trades-ledger-table';
+import { TradesSnapshotBar } from './trades-snapshot-bar';
 
 interface TradesLedgerProps {
   trades: TradeListItem[];
@@ -37,6 +36,8 @@ interface TradesLedgerProps {
   showTraderColumn?: boolean;
   scope?: TradeScope;
   pagination?: PaginationMeta;
+  // When these rows were read; later pages stay at this moment
+  snapshotAt?: string;
 }
 
 export function TradesLedger({
@@ -44,13 +45,15 @@ export function TradesLedger({
   members = [],
   showTraderColumn = false,
   scope = FALLBACK_TRADE_SCOPE,
-  pagination
+  pagination,
+  snapshotAt
 }: TradesLedgerProps) {
   const t = useTranslations('trade.list');
   const { user } = useAppUser();
 
-  const { filters, isLoading, changeFilters, resetFilters } = useTradesFilters();
-  useRememberLedger(tradesLedgerHref(filters, pagination?.page));
+  const { filters, size, asOf, isLoading, changeFilters, changeSize, resetFilters } =
+    useTradesFilters();
+  useRememberLedger(tradesLedgerHref(filters, { page: pagination?.page, size, asOf }));
 
   const memberById = React.useMemo(
     () => new Map(members.map((member) => [member.id, member])),
@@ -100,7 +103,7 @@ export function TradesLedger({
           </span>
         }
         action={
-          <div className='flex items-center gap-2'>
+          <div className='flex flex-wrap items-center gap-2'>
             <ZButton
               type='button'
               size='sm'
@@ -108,24 +111,27 @@ export function TradesLedger({
               tabIndex={hasActiveFilters ? 0 : -1}
               onClick={resetFilters}
               className={cn(
-                'shrink-0 transition-opacity duration-150',
+                'shrink-0 transition-opacity duration-150 max-[700px]:order-last',
                 !hasActiveFilters && 'pointer-events-none opacity-0 max-[700px]:hidden'
               )}
             >
               <Icons.close size={13} />
               {t('resetFilters')}
             </ZButton>
+            <TradesDateRangeSelect filters={filters} onChange={changeFilters} />
             <ExportButton
               size='sm'
               label={t('export')}
               fileName='zentrix-trades'
               columns={tradeExportColumns(t, scope)}
               disabled={!user}
-              loadRows={() => (user ? loadTradesForExport(user, filters, members) : [])}
+              loadRows={() => (user ? loadTradesForExport(user, filters, members, asOf) : [])}
             />
           </div>
         }
-      />
+      >
+        <TradesCustomDates filters={filters} onChange={changeFilters} />
+      </ZCardHeader>
 
       <TradesLedgerFilters
         filters={filters}
@@ -135,6 +141,8 @@ export function TradesLedger({
         onChange={changeFilters}
         onReset={resetFilters}
       />
+
+      {asOf && <TradesSnapshotBar asOf={asOf} latestHref={tradesLedgerHref(filters, { size })} />}
 
       <div
         aria-busy={isLoading}
@@ -150,14 +158,32 @@ export function TradesLedger({
         {filteredTrades.length === 0 && (
           <div className='text-z-muted flex flex-col items-center gap-3 px-4 py-10 text-center text-[13px]'>
             <span>{t('emptyFiltered')}</span>
-            <ZButton type='button' size='sm' onClick={resetFilters}>
-              {t('resetFilters')}
-            </ZButton>
+            <div className='flex flex-wrap justify-center gap-2'>
+              {filters.range !== TradeDateRange.ALL && (
+                <ZButton
+                  type='button'
+                  size='sm'
+                  variant='soft'
+                  onClick={() => changeFilters({ range: TradeDateRange.ALL, from: '', to: '' })}
+                >
+                  {t('searchAllTime')}
+                </ZButton>
+              )}
+              {hasActiveFilters && (
+                <ZButton type='button' size='sm' onClick={resetFilters}>
+                  {t('resetFilters')}
+                </ZButton>
+              )}
+            </div>
           </div>
         )}
         <ZPagination
           pagination={pagination}
-          getHref={(targetPage) => tradesLedgerHref(filters, targetPage)}
+          getHref={(page) =>
+            tradesLedgerHref(filters, { page, size, asOf: page === 1 ? asOf : snapshotAt })
+          }
+          pageSizes={TRADE_PAGE_SIZES}
+          onPageSizeChange={changeSize}
         />
       </div>
     </div>
