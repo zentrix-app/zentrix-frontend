@@ -122,4 +122,5 @@ const nextConfig = withNextIntl(baseConfig);
 export default nextConfig;
 
 import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
-initOpenNextCloudflareForDev();
+// Starts workerd to give `next dev` the Cloudflare bindings; a build has no use for it
+if (process.env.NODE_ENV === 'development') initOpenNextCloudflareForDev();
