@@ -44,7 +44,7 @@ export function SymbolMixCard({ items, currency, span = 6 }: SymbolMixCardProps)
             <p className='text-z-muted m-0 max-w-[340px] text-[12.5px]'>{t('symbols.emptyDesc')}</p>
           </div>
         ) : (
-          <ZTable wrapperClassName='-mx-6'>
+          <ZTable wrapperClassName='-mx-6 max-[700px]:-mx-4'>
             <thead>
               <tr>
                 <ZTh>{t('symbols.colSymbol')}</ZTh>

@@ -139,6 +139,27 @@
         "unlinked": "Gắn nhánh"
       }
     },
+    "products": {
+      "title": "Phân tích sản phẩm",
+      "comparedWith": {
+        "7d": "So với 7 ngày trước đó",
+        "30d": "So với 30 ngày trước đó",
+        "90d": "So với 90 ngày trước đó"
+      },
+      "empty": "Chưa có hoa hồng từ sản phẩm nào trong kỳ này.",
+      "notComparable": "Lịch sử của bạn chưa phủ hết kỳ trước nên chưa so sánh được.",
+      "notComparableTryShorter": "Lịch sử của bạn chưa phủ hết kỳ trước nên chưa so sánh được. Hãy thử khung thời gian ngắn hơn.",
+      "noFindings": "Chưa có thay đổi nào đủ rõ để kết luận. Mỗi sản phẩm cần ít nhất {minTrades} lệnh trong một kỳ.",
+      "viewTrades": "Xem lệnh",
+      "askPrompt": "Phân tích sản phẩm {symbol}: vì sao thay đổi và tôi nên làm gì tiếp theo?",
+      "colProduct": "Sản phẩm",
+      "colLots": "Lot",
+      "colPerLot": "Còn lại mỗi lot ({currency})",
+      "colNet": "Còn lại ({currency})",
+      "colChange": "So với kỳ trước",
+      "trades": "{count} lệnh",
+      "fewTrades": "Chưa đủ lệnh"
+    },
     "symbols": {
       "title": "Cơ cấu Dòng tiền theo Cặp tiền",
       "subtitle": "{count} cặp giao dịch",

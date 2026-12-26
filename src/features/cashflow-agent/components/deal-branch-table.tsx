@@ -31,7 +31,7 @@ export function DealBranchTable({
   const t = useTranslations('cashflowAgent');
 
   return (
-    <ZTable wrapperClassName='-mx-6'>
+    <ZTable wrapperClassName='-mx-6 max-[700px]:-mx-4'>
       <thead>
         <tr>
           <ZTh>{t('branches.colBranch')}</ZTh>

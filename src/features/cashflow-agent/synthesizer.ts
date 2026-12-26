@@ -161,6 +161,7 @@ export function synthesizeCashflowBriefing(snapshot: LiveCashflowSnapshot): Cash
     clawback,
     churnSignals,
     symbolMix,
+    productAnalysis: null,
     viewerR2Rate,
     suggestedPrompts:
       tier === PersonaTier.F2 ? [...PERSONAL_PROMPT_PRESETS] : [...DOWNLINE_PROMPT_PRESETS]

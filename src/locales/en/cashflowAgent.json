@@ -139,6 +139,27 @@
         "unlinked": "Assign branch"
       }
     },
+    "products": {
+      "title": "Product analysis",
+      "comparedWith": {
+        "7d": "Compared with the previous 7 days",
+        "30d": "Compared with the previous 30 days",
+        "90d": "Compared with the previous 90 days"
+      },
+      "empty": "No product earned commission in this period.",
+      "notComparable": "Your history does not cover the whole previous period, so there is nothing to compare with yet.",
+      "notComparableTryShorter": "Your history does not cover the whole previous period, so there is nothing to compare with yet. Try a shorter period.",
+      "noFindings": "Nothing is clear enough to conclude yet. A product needs at least {minTrades} trades in a period.",
+      "viewTrades": "View trades",
+      "askPrompt": "Analyze product {symbol}: why did it change and what should I do next?",
+      "colProduct": "Product",
+      "colLots": "Lots",
+      "colPerLot": "Kept per lot ({currency})",
+      "colNet": "Kept ({currency})",
+      "colChange": "Change",
+      "trades": "{count, plural, one {# trade} other {# trades}}",
+      "fewTrades": "Too few trades"
+    },
     "symbols": {
       "title": "Cashflow Mix by Instrument",
       "subtitle": "{count} symbols",

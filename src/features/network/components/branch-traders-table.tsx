@@ -49,7 +49,7 @@ export function BranchTradersTable({ traders, total }: BranchTradersTableProps) 
           className={cn(zFieldClass, 'h-10 pl-10 text-sm')}
         />
       </div>
-      <div className='-mx-6 mt-3'>
+      <div className='-mx-6 mt-3 max-[700px]:-mx-4'>
         <ZTable>
           <thead>
             <tr>
