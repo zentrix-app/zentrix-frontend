@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { ExportButton } from '@/components/zentrix/export-button';
 import { ZCard, ZCardBody, ZCardHeader } from '@/components/zentrix/primitives';
 import { Skeleton } from '@/components/ui/skeleton';
+import { LEDGER_ID } from '../constants';
 import { WalletLoadError } from './wallet-load-error';
 import { useMemberLedger } from '../ledger-queries';
 import { LedgerFilter, type IncomeKind } from '../ledger-types';
@@ -39,7 +40,13 @@ export function LedgerSection({ incomeKind }: { incomeKind: IncomeKind }) {
   }
   if (isError) return <WalletLoadError span={12} onRetry={() => void refetch()} />;
   return (
-    <ZCard id='ledger' span={12} aria-busy='true' aria-label={t('title')}>
+    <ZCard
+      id={LEDGER_ID}
+      span={12}
+      aria-busy='true'
+      aria-label={t('title')}
+      className='scroll-mt-4 max-[900px]:scroll-mt-20'
+    >
       <ZCardHeader title={t('title')} />
       <ZCardBody className='gap-3'>
         {SKELETON_ROWS.map((row) => (

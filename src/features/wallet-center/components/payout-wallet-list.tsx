@@ -14,6 +14,7 @@ import { loadErrorReason } from '@/lib/services/load-error';
 import { TOUCH_TARGET } from '@/lib/touch-target';
 import { cn } from '@/lib/utils';
 
+import { PAYOUT_WALLETS_ID } from '../constants';
 import { isCoolingDown } from '../mappers';
 import { useRemovePayoutWallet } from '../queries';
 import { PayoutWalletStatus, type PayoutWalletDto } from '../types';
@@ -50,8 +51,8 @@ export function PayoutWalletList({ wallets, activeId, onAdd }: PayoutWalletListP
 
   return (
     <div
-      id='payout-wallets'
-      className='border-z-line bg-z-sunken scroll-mt-4 rounded-[14px] border px-4 py-1'
+      id={PAYOUT_WALLETS_ID}
+      className='border-z-line bg-z-sunken scroll-mt-4 max-[900px]:scroll-mt-20 rounded-[14px] border px-4 py-1'
     >
       <div className='flex items-center justify-between gap-3 py-2.5'>
         <span className='text-z-muted text-[12px] font-medium'>{t('title')}</span>

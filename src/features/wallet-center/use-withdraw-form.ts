@@ -33,6 +33,8 @@ interface UseWithdrawFormParams {
   tenantUserId?: string;
   lock: WithdrawLock | null;
   initialAmount?: number;
+  // A new request was accepted; not called when an old one turns out refunded
+  onCreated?: () => void;
 }
 
 export function useWithdrawForm({
@@ -42,7 +44,8 @@ export function useWithdrawForm({
   tenantId,
   tenantUserId,
   lock,
-  initialAmount
+  initialAmount,
+  onCreated
 }: UseWithdrawFormParams) {
   const t = useTranslations('walletCenter.form');
   const createWithdrawal = useCreateWithdrawal();
@@ -96,6 +99,7 @@ export function useWithdrawForm({
         });
         setTouched(false);
         form.setFieldValue('raw', '');
+        onCreated?.();
       } catch (err: unknown) {
         const known = mapWithdrawRequestError(err);
         const fallback = err instanceof Error ? err.message : WITHDRAW_MESSAGES.CREATE_FAILED;

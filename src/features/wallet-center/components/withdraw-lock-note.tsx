@@ -31,6 +31,7 @@ const KYC_LINK_KEY: ReadonlyMap<WithdrawLock, 'lock.startKyc' | 'lock.viewKyc'> 
 ]);
 
 interface WithdrawLockNoteProps {
+  id?: string;
   lock: WithdrawLock;
   available: number;
   // When a cooling down wallet can be used
@@ -39,6 +40,7 @@ interface WithdrawLockNoteProps {
 }
 
 export function WithdrawLockNote({
+  id = 'withdraw-lock',
   lock,
   available,
   usableAt,
@@ -52,7 +54,7 @@ export function WithdrawLockNote({
 
   return (
     <ZNote
-      id='withdraw-lock'
+      id={id}
       className={cn(
         'text-z-text2',
         isDanger ? 'border-z-down-soft bg-z-down-soft' : 'border-z-warn-soft bg-z-warn-soft'

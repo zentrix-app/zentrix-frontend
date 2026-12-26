@@ -16,6 +16,7 @@ import {
 } from '@/components/zentrix/primitives';
 import type { PaginationMeta } from '@/lib/services/service-types';
 
+import { LEDGER_ID } from '../constants';
 import { LEDGER_FILTER_OPTIONS, groupLedger } from '../ledger';
 import { LedgerFilter, type IncomeKind, type LedgerEntry } from '../ledger-types';
 import { LedgerGapRows } from './ledger-gap-rows';
@@ -69,7 +70,12 @@ export function BalanceLedger({
   }
 
   return (
-    <ZCard id='ledger' span={span} aria-label={t('title')} className='scroll-mt-4'>
+    <ZCard
+      id={LEDGER_ID}
+      span={span}
+      aria-label={t('title')}
+      className='scroll-mt-4 max-[900px]:scroll-mt-20'
+    >
       <ZCardHeader
         title={t('title')}
         action={
@@ -99,7 +105,7 @@ export function BalanceLedger({
             <thead>
               <tr>
                 <ZTh className='max-[700px]:hidden'>{t('columns.time')}</ZTh>
-                <ZTh className='max-[700px]:pl-6'>{t('columns.type')}</ZTh>
+                <ZTh className='max-[700px]:pl-4'>{t('columns.type')}</ZTh>
                 {BALANCE_COLUMNS.map((column) => (
                   <ZTh key={column} align='right'>
                     {t(`columns.${column}`)}

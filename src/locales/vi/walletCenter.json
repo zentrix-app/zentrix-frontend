@@ -1,5 +1,17 @@
 {
   "walletCenter": {
+    "phone": {
+      "withdraw": "Rút tiền",
+      "addWallet": "Thêm ví để rút",
+      "verifyWallet": "Xác thực ví để rút",
+      "activityLabel": "Chọn lịch sử",
+      "settings": {
+        "title": "Ví nhận và rút tự động",
+        "autoOn": "Rút tự động: bật",
+        "autoOff": "Rút tự động: tắt",
+        "autoProblem": "Rút tự động đang gặp vấn đề, bấm để xem"
+      }
+    },
     "metadata": {
       "title": "Ví & rút tiền",
       "description": "Số dư USDT, rút tiền về ví BEP-20 và lịch sử rút tiền."
