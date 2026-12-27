@@ -5,13 +5,14 @@ import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 
 import { Icons } from '@/components/icons';
-import { Dialog, DialogContent, DialogPlacement, DialogTitle } from '@/components/ui/dialog';
 import { ZCard, ZCardBody, ZCardHeader, ZPill, type ZSpan } from '@/components/zentrix/primitives';
 
 import { UNKNOWN_VALUE } from '../constants';
 import { LimitsState, type PayoutWallet, type WithdrawConfig, type WithdrawLock } from '../types';
 import { useWithdrawForm } from '../use-withdraw-form';
 import { WithdrawFormFields } from './withdraw-form-fields';
+import { WithdrawPhoneDialog } from './withdraw-phone-dialog';
+import { WithdrawSubmitButton } from './withdraw-submit-button';
 
 const ChangeWalletDialog = dynamic(
   () => import('./change-wallet-dialog').then((mod) => mod.ChangeWalletDialog),
@@ -88,6 +89,7 @@ export function WithdrawForm({
       onOpenWalletDialog={openWalletDialog}
     />
   );
+  const submit = <WithdrawSubmitButton state={state} limitsState={limitsState} />;
 
   return (
     <>
@@ -103,23 +105,21 @@ export function WithdrawForm({
               ) : null
             }
           />
-          <ZCardBody className='gap-[18px]'>{fields}</ZCardBody>
+          <ZCardBody className='gap-[18px]'>
+            {fields}
+            {submit}
+          </ZCardBody>
         </ZCard>
       )}
-      <Dialog open={phoneOpen} onOpenChange={onPhoneOpenChange}>
-        <DialogContent
-          placement={DialogPlacement.RIGHT}
-          aria-describedby={undefined}
-          className='bg-z-surface border-l-0'
-        >
-          <div className='border-z-line flex h-12 shrink-0 items-center border-b px-4 pr-14'>
-            <DialogTitle className='text-[15px]'>{t('title')}</DialogTitle>
-          </div>
-          <div className='flex min-h-0 flex-1 flex-col gap-[18px] overflow-y-auto overscroll-contain p-4'>
-            {fields}
-          </div>
-        </DialogContent>
-      </Dialog>
+      <WithdrawPhoneDialog
+        open={phoneOpen}
+        onOpenChange={onPhoneOpenChange}
+        receive={state.receive}
+        needsApproval={state.needsApproval}
+        submit={submit}
+      >
+        {fields}
+      </WithdrawPhoneDialog>
       {!onOpenWalletDialog && (
         <ChangeWalletDialog
           open={walletDialogOpen}

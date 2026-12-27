@@ -6,6 +6,9 @@ import { Icons } from '@/components/icons';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 
+// Installed on iOS, the page also fills the area behind the status bar and the notch
+const SAFE_OFFSET = { top: 'calc(1rem + env(safe-area-inset-top))' };
+
 const Toaster = ({ ...props }: ToasterProps) => {
   const isMobile = useIsMobile();
 
@@ -16,6 +19,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
       richColors={false}
       closeButton
       position={isMobile ? 'top-center' : 'bottom-right'}
+      offset={SAFE_OFFSET}
+      mobileOffset={SAFE_OFFSET}
       icons={{
         success: (
           <Icons.circleCheck size={18} className='text-z-primary shrink-0' strokeWidth={2.2} />
