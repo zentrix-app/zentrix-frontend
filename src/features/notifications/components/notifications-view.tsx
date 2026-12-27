@@ -7,14 +7,7 @@ import { MotionSwap } from '@/components/zentrix/motion';
 
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
-import {
-  ZButton,
-  ZCard,
-  ZCardBody,
-  ZGrid,
-  ZNote,
-  ZSegmented
-} from '@/components/zentrix/primitives';
+import { ZButton, ZCard, ZCardBody, ZGrid, ZSegmented } from '@/components/zentrix/primitives';
 import { PersonaTier } from '@/lib/view-persona';
 import { getAvailableFilters, matchesFilter, NotificationFilter } from '../filters';
 import { formatDayLabel, getDayKeys, groupByDay, sortNewestFirst } from '../groups';
@@ -116,14 +109,8 @@ export function NotificationsView({ exchange, tier }: NotificationsViewProps) {
             </MotionSwap>
           </ZCardBody>
         </ZCard>
-        <div className='col-span-12 flex flex-col gap-5 max-[700px]:gap-3 min-[1181px]:col-span-4'>
+        <div className='col-span-12 min-w-0 min-[1181px]:col-span-4'>
           <NotificationChannelsCard />
-          <ZNote className='text-[12px]'>
-            <span className='text-z-muted mt-0.5'>
-              <Icons.zInfo size={16} />
-            </span>
-            <span className='text-z-text2'>{t('tip')}</span>
-          </ZNote>
         </div>
       </ZGrid>
     </PageContainer>

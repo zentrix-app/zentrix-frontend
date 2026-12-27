@@ -63,12 +63,13 @@ const personNode = (id: string, kind: 'unlinked' | 'agent'): HierarchyNode => {
         shortName: id,
         initials: 'A',
         tone: 1,
-        code: id,
+        signedIn: true,
         email: '',
         joinedAt: '',
         lots: 0,
         r1: null,
         draftR1: null,
+        flow: null,
         branchPaid: 0,
         agentReceived: 0,
         youKeep: 0,
@@ -90,6 +91,7 @@ const personNode = (id: string, kind: 'unlinked' | 'agent'): HierarchyNode => {
       lots: 0,
       youKeep: 0,
       isNew: false,
+      signedIn: true,
       email: '',
       account: ''
     }

@@ -4,12 +4,8 @@ import { useTranslations } from 'next-intl';
 
 import { ExportButton } from '@/components/zentrix/export-button';
 import { useAppUser } from '@/lib/auth';
-import {
-  branchExportColumns,
-  branchExportRows,
-  networkExportColumns,
-  networkExportRows
-} from '../export';
+import { branchExportColumns, networkExportColumns, networkExportRows } from '../export';
+import { findTraders } from '../branch-search';
 import { useNetworkSearch } from '../hooks';
 import { useBranchOverview, useNetworkOverview } from '../queries';
 import type { BranchOverview, NetworkOverview } from '../types';
@@ -45,7 +41,7 @@ export function BranchExportButton({ data }: { data: BranchOverview }) {
       phoneIconOnly
       fileName='zentrix-branch'
       columns={branchExportColumns(tColumn)}
-      loadRows={() => branchExportRows(fresh ?? data, query)}
+      loadRows={() => findTraders((fresh ?? data).traders, query)}
     />
   );
 }

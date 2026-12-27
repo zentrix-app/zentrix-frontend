@@ -1,5 +1,3 @@
-import { ROUTES } from '@/config/routes';
-import type { DownlineTreeDto } from '@/features/network/schema';
 import { TRADE_QUERY_KEYS } from '@/features/trades/constants';
 import type { TradeListItem } from '@/features/trades/types';
 import { PersonaTier } from '@/lib/view-persona';
@@ -10,17 +8,16 @@ import {
   TOP_CHURN_SIGNALS_LIMIT
 } from './constants';
 import { ChurnSignalType } from './enums';
-import { isClawbackTrade, networkNodeHref, tradesHref } from './trade-flow';
+import { isClawbackTrade, memberHref, tradesHref } from './trade-flow';
 import type { ChurnSignalItem, DownlineCashflowNode } from './types';
 
 export function analyzeChurnSignals(params: {
   trades: TradeListItem[];
-  tree: DownlineTreeDto | null;
   branches: DownlineCashflowNode[];
   tier: PersonaTier;
   nowIso: string;
 }): ChurnSignalItem[] {
-  const { trades, tree, branches, tier, nowIso } = params;
+  const { trades, branches, tier, nowIso } = params;
   if (tier === PersonaTier.F2) return [];
 
   const nowMs = Date.parse(nowIso);
@@ -91,23 +88,9 @@ export function analyzeChurnSignals(params: {
         prior7dUsd: 0,
         dropPercent: null,
         atRiskUsd: 0,
-        href: networkNodeHref(branch.id)
+        href: memberHref(tier, branch.id)
       });
     }
-  }
-
-  const unlinkedCount = tree?.unlinked?.length ?? 0;
-  if (unlinkedCount > 0) {
-    signals.unshift({
-      id: 'unlinked-pool',
-      name: String(unlinkedCount),
-      type: ChurnSignalType.UNLINKED,
-      recent7dUsd: 0,
-      prior7dUsd: 0,
-      dropPercent: null,
-      atRiskUsd: 0,
-      href: ROUTES.DASHBOARD.NETWORK
-    });
   }
 
   return signals.toSorted((a, b) => b.atRiskUsd - a.atRiskUsd).slice(0, TOP_CHURN_SIGNALS_LIMIT);

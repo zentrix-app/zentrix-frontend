@@ -5,7 +5,7 @@ import {
   useQueryClient,
   type QueryClient
 } from '@tanstack/react-query';
-import { ApiError } from '@/lib/services/base.service';
+import { isUnsupportedEndpointError } from '@/lib/services/api-error';
 import type { PaginatedResult } from '@/lib/services/service-types';
 import { walletKeys } from '@/lib/query-keys';
 import { walletService } from './service';
@@ -23,13 +23,8 @@ import type {
 
 export { walletKeys };
 
-const UNSUPPORTED_ENDPOINT_STATUSES: ReadonlySet<number> = new Set([404, 405, 501]);
 // One reload is several requests, and the gateway limits requests per minute
 const BOOKING_REFRESH_MS = 10_000;
-
-export function isUnsupportedEndpointError(error: unknown): boolean {
-  return error instanceof ApiError && UNSUPPORTED_ENDPOINT_STATUSES.has(error.statusCode);
-}
 
 // Queries are disabled until both ids are known, so this only guards direct calls
 function requireIds(tenantId?: string, userId?: string): [string, string] {

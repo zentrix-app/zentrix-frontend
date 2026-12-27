@@ -23,7 +23,6 @@ const TREE = {
       role: 'F1',
       user_name: 'Lan Tran Pham',
       user_email: 'lan@example.com',
-      referral_code: 'LAN2025',
       created_at: '2026-01-15T10:00:00Z',
       linked_at: '2026-02-03T10:00:00Z',
       total_lots: '12.5',
@@ -37,6 +36,7 @@ const TREE = {
       user_name: 'Hoa',
       user_email: 'hoa@example.com',
       account_number: 'MT5-111',
+      signed_in: false,
       total_lots: 4,
       total_commission: '25.5'
     },
@@ -92,8 +92,7 @@ describe('network service characterization', () => {
 
     expect(overview.agents).toHaveLength(2);
     expect(overview.unlinked).toHaveLength(2);
-    // Lots: own 1.5 + F1s 12.5 and 0 (their traders included) + unlinked 3
-    expect(overview.root).toEqual({ initials: 'MN', lots: 17, kept: 820.4 });
+    expect(overview.root).toEqual({ initials: 'MN' });
     expect(overview.r1Presets).toEqual([60, 65, 70, 75, 80]);
     expect(overview.defaultAgentId).toBe(F1_A);
 
@@ -104,7 +103,8 @@ describe('network service characterization', () => {
       shortName: 'Pham',
       initials: 'LP',
       tone: 2,
-      code: 'LAN2025',
+      // Not told by an older backend: never marked
+      signedIn: true,
       email: 'lan@example.com',
       joinedAt: '2026-02-03',
       lots: 12.5,
@@ -127,7 +127,9 @@ describe('network service characterization', () => {
       tone: 3,
       lots: 4,
       received: 25.5,
+      flow: null,
       isNew: false,
+      signedIn: false,
       email: 'hoa@example.com',
       account: 'MT5-111'
     });
@@ -146,7 +148,6 @@ describe('network service characterization', () => {
       name: 'Agent F1 (2)',
       shortName: '(2)',
       initials: 'A(',
-      code: '—',
       email: '—',
       r1: null,
       draftR1: null,
@@ -166,6 +167,7 @@ describe('network service characterization', () => {
       lots: 2,
       youKeep: null,
       isNew: false,
+      signedIn: true,
       email: '—',
       account: '—'
     });
@@ -212,15 +214,6 @@ describe('network service characterization', () => {
     expect(unlinked[0].youKeep).toBe(12);
   });
 
-  it('gives no total when one part of it is unknown', async () => {
-    mockRoutes({
-      '/tree/': () => json({ ...TREE, unlinked: [{ id: UNLINKED }] })
-    });
-    const overview = await service.getNetworkOverview(TENANT, F0);
-    expect(overview.root.lots).toBeNull();
-    expect(overview.unlinked[0].lots).toBeNull();
-  });
-
   it('tolerates a failing or malformed history endpoint', async () => {
     mockRoutes({
       '/tree/': () => json(TREE),
@@ -249,7 +242,6 @@ describe('network service characterization', () => {
           viewer: {
             id: F1_A,
             user_name: 'Lan Tran',
-            referral_code: 'LAN2025',
             total_lots: '9',
             total_commission: '40'
           },
@@ -274,22 +266,17 @@ describe('network service characterization', () => {
     expect(branch.stats).toEqual({
       traders: 2,
       activeTraders: 1,
-      totalLots: 9,
       branchReceived: 65.5,
-      youKeep: 40
+      youKeep: 40,
+      own: 0,
+      former: 0
     });
-    expect(branch.root).toEqual({
-      initials: 'LT',
-      code: 'LAN2025',
-      lots: 9,
-      branchReceived: 65.5,
-      youKeep: 40
-    });
+    // An older backend says nothing about R1, which is not the same as no deal
+    expect(branch.receivedRate).toBeUndefined();
     expect(branch.r2).toBe(45);
     expect(branch.draftR2).toBe(45);
     expect(branch.r2Presets).toEqual([30, 35, 40, 45, 50]);
     expect(branch.history).toEqual([{ rate: 45, from: '2026-05-01', to: null }]);
-    expect(branch.referral).toEqual({ code: 'LAN2025', linkedThisMonth: 1 });
     expect(branch.traders[0]).toEqual({
       id: F2_A,
       name: 'Hoa',
@@ -299,8 +286,8 @@ describe('network service characterization', () => {
       branchReceived: 55.5,
       traderReceived: 25.5,
       youKeep: 30,
-      hasTrades: true,
-      isNew: true,
+      flow: null,
+      signedIn: false,
       email: 'hoa@example.com',
       account: 'MT5-111'
     });
@@ -310,9 +297,7 @@ describe('network service characterization', () => {
       account: '—',
       lots: 0,
       traderReceived: 0,
-      youKeep: null,
-      hasTrades: false,
-      isNew: false
+      youKeep: null
     });
   });
 
@@ -342,14 +327,11 @@ describe('network service characterization', () => {
     });
   });
 
-  it('never invents a referral code or R2 deal when endpoints are empty', async () => {
+  it('never invents an R2 deal when endpoints are empty', async () => {
     mockRoutes({ '/tree/': () => json({ viewer: { id: F1_A }, downlines: [] }) });
 
     const branch = await service.getBranchOverview(TENANT, F1_A);
 
-    expect(branch.root.initials).toBe('TL');
-    expect(branch.root.code).toBe('');
-    expect(branch.referral.code).toBe('');
     expect(branch.r2).toBeNull();
     expect(branch.draftR2).toBeNull();
     expect(branch.history).toEqual([]);
@@ -361,7 +343,7 @@ describe('network service characterization', () => {
     await expect(service.getBranchOverview(TENANT, F1_A)).rejects.toThrow('boom');
   });
 
-  it('posts snake_case payloads for agreements and referral linking', async () => {
+  it('posts snake_case payloads for agreements', async () => {
     const bodies: Record<string, unknown> = {};
     globalThis.fetch = mock(async (url: string | URL | Request, init?: RequestInit) => {
       bodies[url.toString()] = JSON.parse(String(init?.body));
@@ -370,7 +352,6 @@ describe('network service characterization', () => {
 
     await service.setR1({ tenantId: 't', f0TenantUserId: 'a', f1TenantUserId: 'b', rate: '70' });
     await service.setR2({ tenantId: 't', f1TenantUserId: 'b', rate: '40' });
-    await service.linkReferral({ tenantId: 't', tenantUserId: 'u', referralCode: 'CODE' });
 
     const byPath = (suffix: string) =>
       Object.entries(bodies).find(([url]) => url.endsWith(suffix))?.[1];
@@ -384,11 +365,6 @@ describe('network service characterization', () => {
       tenant_id: 't',
       f1_tenant_user_id: 'b',
       rate: '40'
-    });
-    expect(byPath('/tree/link')).toEqual({
-      tenant_id: 't',
-      tenant_user_id: 'u',
-      referral_code: 'CODE'
     });
   });
 });

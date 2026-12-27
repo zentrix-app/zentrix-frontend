@@ -1,3 +1,5 @@
+import { mapFlow } from '@/features/network/split';
+import { NetworkRole, RateBase } from '@/features/network/types';
 import type { AnalyticsOverviewDto, WalletTreeDto } from './schema';
 import { METRICS_LABEL } from './constants';
 import { toNumberOrNull } from './format';
@@ -28,6 +30,8 @@ export function mapWalletTree(dto: WalletTreeDto): TreeResponse {
       tierLabel: viewerTier,
       volume: toNumberOrNull(viewer.total_lots),
       rebateRate: toNumberOrNull(viewer.rebate_rate) ?? undefined,
+      // The rate an F1 viewer gives
+      rateBase: RateBase.BRANCH,
       walletAddress: null
     }
   ];
@@ -36,6 +40,7 @@ export function mapWalletTree(dto: WalletTreeDto): TreeResponse {
   for (const downline of dto.downlines ?? []) {
     const tier = toTier(downline.role, Tier.F1);
     const parentId = downline.parent_tenant_user_id ?? undefined;
+    const flow = mapFlow(downline.flow, viewerTier === Tier.F1 ? NetworkRole.F1 : 'F0');
     const downlineEmail = downline.user_email ?? '';
     nodes.push({
       id: downline.id,
@@ -47,6 +52,8 @@ export function mapWalletTree(dto: WalletTreeDto): TreeResponse {
       volume: toNumberOrNull(downline.total_lots),
       parentId,
       rebateRate: toNumberOrNull(downline.rebate_rate) ?? undefined,
+      rateBase: tier === Tier.F1 ? RateBase.TOTAL : RateBase.BRANCH,
+      viewerKeeps: flow ? flow.mine : toNumberOrNull(downline.viewer_commission),
       walletAddress: null
     });
     if (parentId) {

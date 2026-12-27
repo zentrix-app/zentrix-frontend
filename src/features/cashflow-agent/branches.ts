@@ -1,4 +1,6 @@
+import { toMetric } from '@/features/network/mappers';
 import type { DownlineTreeDto, TreeNodeDto } from '@/features/network/schema';
+import { mapFlow } from '@/features/network/split';
 import { NetworkRole, type NetworkOverview } from '@/features/network/types';
 import { PersonaTier } from '@/lib/view-persona';
 import {
@@ -70,7 +72,9 @@ export function buildBranches(params: {
     );
     // total_lots of an F1 includes their traders; total_commission is the member's own
     const volumeLots = toNumber(node.total_lots);
-    const commissionUsd = toNumber(node.total_commission) + childCommission;
+    const flow = mapFlow(node.flow, tier === PersonaTier.F0 ? 'F0' : NetworkRole.F1);
+    const flowCommission = tier === PersonaTier.F0 ? flow?.branch : flow?.trader;
+    const commissionUsd = flowCommission ?? toNumber(node.total_commission) + childCommission;
     const agentMeta = agentMetaMap.get(node.id);
     const r1Rate = tier === PersonaTier.F0 ? (agentMeta?.r1 ?? null) : null;
     const r2Rate = tier === PersonaTier.F0 ? (agentMeta?.r2 ?? null) : (viewerR2Rate ?? null);
@@ -78,14 +82,14 @@ export function buildBranches(params: {
     return {
       id: node.id,
       name: node.user_name || `${targetRole} #${index + 1}`,
-      code: node.referral_code || node.account_number || node.id.slice(0, 8),
       role: targetRole,
       volumeLots,
       commissionUsd,
+      // Null for an F1 without a split: older backends send this field to an F0 only
+      viewerUsd: flow ? flow.mine : toMetric(node.viewer_commission),
       clawbackUsd: offenderById.get(node.id)?.clawbackUsd ?? 0,
       r1Rate,
-      r2Rate,
-      subMemberCount: children.length
+      r2Rate
     };
   });
 
@@ -100,12 +104,6 @@ export function buildBranches(params: {
           : totalVolume > 0
             ? (item.volumeLots / totalVolume) * 100
             : 0;
-      const spreadMarginPct =
-        tier === PersonaTier.F0 && item.r1Rate !== null
-          ? Number((100 - item.r1Rate).toFixed(1))
-          : tier === PersonaTier.F1 && item.r2Rate !== null
-            ? Number((100 - item.r2Rate).toFixed(1))
-            : null;
       const efficiencyFlag = resolveBranchFlag({
         tier,
         rate: tier === PersonaTier.F0 ? item.r1Rate : item.r2Rate,
@@ -124,7 +122,6 @@ export function buildBranches(params: {
       return {
         ...item,
         sharePercent: Number(sharePercent.toFixed(1)),
-        spreadMarginPct,
         efficiencyFlag,
         health
       };

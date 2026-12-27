@@ -22,7 +22,6 @@ export function ExchangeDetailTabs({
   selectedNodeId,
   selectedNodeLabel,
   onSelectNode,
-  referralCode,
   tier
 }: TierParentViewProps) {
   const t = useTranslations('exchange');
@@ -67,7 +66,6 @@ export function ExchangeDetailTabs({
           selectedNodeLabel={selectedNodeLabel}
           selectedExchangeId={selectedExchangeId}
           onSelectNode={onSelectNode}
-          referralCode={referralCode}
         />
       </TabsContent>
     </Tabs>

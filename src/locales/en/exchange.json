@@ -10,7 +10,6 @@
     "pageDescription": "Affiliate management system, member tree, and fee rebate commissions",
     "accountRole": "ACCOUNT ROLE:",
     "accountRoleShort": "ROLE:",
-    "uuid": "UUID:",
     "realtimeTransactions": "Realtime Transactions",
     "detailsCommission": "Details & Commission",
     "transactionTable": {
@@ -32,7 +31,9 @@
       "noSearchFoundDesc": "No transactions match keyword: \"{query}\"",
       "noTransactionsPeriodDesc": "No new transactions occurred in this time period.",
       "loadError": "Could not load transactions",
-      "loadErrorDesc": "Please try again in a moment."
+      "loadErrorDesc": "Please try again in a moment.",
+      "colPaid": "Broker paid",
+      "colBranch": "Branch receives"
     },
     "affiliateTree": {
       "title": "Affiliate Hierarchy Tree",
@@ -53,14 +54,11 @@
     },
     "leftMetrics": {
       "overviewFrontline": "FRONTLINE OVERVIEW {tier}",
-      "uuid": "UUID:",
-      "copyRefCodeSuccess": "Referral code copied!",
-      "copyRefCodeTitle": "Copy referral code",
       "tradeVolume": "TRADING VOLUME",
-      "volumeSub": "(VOLUME)",
-      "actualProfit": "ACTUAL PROFIT",
+      "volumeSub": "(last 30 days)",
+      "actualProfit": "YOU RECEIVED",
       "f1ShareConfig": "Rebate Share Rate Config (F1)",
-      "profitShareLabel": "Shared Profit:",
+      "profitShareLabel": "This branch gets:",
       "noDealYet": "No deal yet",
       "descendantMembersLabel": "Sub-branch members:",
       "defaultF0": "Master IB F0",
@@ -69,18 +67,12 @@
       "agentF1": "Agent F1-{id}",
       "traderF2": "Trader F2-{id}",
       "volumeUnit": "lots",
-      "loadError": "Could not load metrics. Please try again."
-    },
-    "referralCard": {
-      "title": "Your Referral Code",
-      "description": "Share code to link {target} to your branch",
-      "tierLabelF0": "Master IB",
-      "tierLabelF1": "Level 1 Agent",
-      "tierLabelF2": "Trader",
-      "tierLevel": "Tier: {tier}",
-      "copySuccess": "Referral code copied!",
-      "copyBtn": "Copy",
-      "shareBtn": "Share"
+      "loadError": "Could not load metrics. Please try again.",
+      "profitSub": "(last {days} days)",
+      "allTime": "(all time)",
+      "keptFrom": "You keep from {name}",
+      "rateOfTotal": "R1: {rate} of the broker's payment",
+      "rateOfBranch": "R2: {rate} of the branch's part"
     },
     "metadata": {
       "title": "Exchange Manager",

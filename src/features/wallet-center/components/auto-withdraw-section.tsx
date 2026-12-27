@@ -7,15 +7,12 @@ import { Icons } from '@/components/icons';
 import { Switch } from '@/components/ui/switch';
 import { ZIconTile, ZPill, zText } from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
+import { isUnsupportedEndpointError } from '@/lib/services/api-error';
 import { loadErrorReason, LoadErrorReason } from '@/lib/services/load-error';
 import { cn } from '@/lib/utils';
 
 import { DEFAULT_AUTO_WITHDRAW_THRESHOLD } from '../constants';
-import {
-  isUnsupportedEndpointError,
-  useAutoWithdrawConfig,
-  useUpdateAutoWithdrawConfig
-} from '../queries';
+import { useAutoWithdrawConfig, useUpdateAutoWithdrawConfig } from '../queries';
 import type { PayoutWallet } from '../types';
 import { mapWithdrawRequestError } from '../withdraw-errors';
 import { TOUCH_TARGET } from '@/lib/touch-target';
@@ -88,31 +85,28 @@ export function AutoWithdrawSection({
       <div className='min-w-0 flex-1'>
         <div className='flex flex-wrap items-center gap-2'>
           <span className='text-[13px] font-semibold'>{t('title')}</span>
-          {backendUnsupported || switchedOff ? (
+          {backendUnsupported && (
             <ZPill tone='neu' className='h-5 text-[11px]'>
-              {backendUnsupported ? t('comingSoon') : t('paused')}
+              {t('comingSoon')}
             </ZPill>
-          ) : (
-            enabled && (
-              <ZPill tone='up' className='h-5 text-[11px]'>
-                {t('active')}
-              </ZPill>
-            )
           )}
         </div>
-        <p className='text-z-muted m-0 mt-0.5 text-[11px]'>
-          {t('description', { threshold: formatAmount(threshold, 0) })}
+        <p
+          className={cn(
+            'm-0 mt-0.5 text-[12px]',
+            switchedOff ? 'text-z-warn-text' : 'text-z-muted'
+          )}
+        >
+          {switchedOff
+            ? t('unavailable')
+            : t('description', { threshold: formatAmount(threshold, 0) })}
         </p>
-        {switchedOff && <p className='text-z-warn-text m-0 mt-1 text-[11px]'>{t('unavailable')}</p>}
-        {lastError && (
+        {lastError && !switchedOff && (
           <p className='text-z-warn-text m-0 mt-1 text-[11px] break-words'>
             {t('lastError', {
               reason: knownError ? tForm(knownError.key, knownError.values) : t('unknownReason')
             })}
           </p>
-        )}
-        {!walletVerified && (
-          <p className='text-z-warn-text m-0 mt-1 text-[11px]'>{t('requiresWallet')}</p>
         )}
         {loadFailed && (
           <button

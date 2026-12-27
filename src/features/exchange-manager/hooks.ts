@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { parseAsInteger, parseAsString, parseAsStringEnum, useQueryStates } from 'nuqs';
 import { useCurrentTenant } from '@/hooks/use-current-tenant';
 import { useAppUser } from '@/lib/auth';
+import { AgentStatus } from '@/lib/auth/types';
 import { DEFAULT_QUERY_PERIOD, TIER_LABELS } from './constants';
 import { toTier } from './tier';
 import { Period, Tier } from './types';
@@ -34,7 +35,7 @@ export function useExchangeManager() {
 
   const tier = toTier(user?.tier, Tier.F0);
   const tierLabel = TIER_LABELS.get(tier) ?? '';
-  const referralCode = user?.referralCode || null;
+  const hasNoAgent = user?.agentStatus === AgentStatus.UNLINKED;
 
   const handleSelectNode = useCallback(
     (id: string | undefined, label: string | undefined) => {
@@ -51,7 +52,7 @@ export function useExchangeManager() {
     tenant,
     tier,
     tierLabel,
-    referralCode,
+    hasNoAgent,
     activeExchangeId,
     selectedNodeId,
     selectedNodeLabel,

@@ -3,7 +3,7 @@ import { ZCard, ZCardBody, ZCardHeader, type ZSpan } from '@/components/zentrix/
 import { SKELETON_SEGMENTED, SkeletonLine } from '@/components/zentrix/skeleton-parts';
 import { cn } from '@/lib/utils';
 
-const BALANCE_STATS = [0, 1, 2];
+const BALANCE_STATS = [0, 1];
 const AMOUNT_PRESETS = [0, 1, 2, 3];
 const HISTORY_ROWS = [0, 1, 2, 3];
 
@@ -14,14 +14,14 @@ interface WalletSkeletonProps {
 export function BalanceCardSkeleton({ span }: WalletSkeletonProps) {
   return (
     <ZCard tint span={span} aria-busy='true'>
-      <ZCardBody className='justify-between gap-6 p-6 max-[700px]:gap-3.5 max-[700px]:p-4'>
+      <ZCardBody className='gap-6 p-6 max-[700px]:gap-3.5 max-[700px]:p-4'>
         <div className='flex flex-wrap items-center justify-between gap-5 max-[700px]:gap-3.5'>
           <div>
             <SkeletonLine className='w-28' />
             <SkeletonLine className='mt-1.5 h-12 w-52 max-[700px]:mt-0.5 max-[700px]:h-[37px] max-[700px]:w-40' />
           </div>
           <Skeleton className='h-12 w-full rounded-[14px] min-[701px]:hidden' />
-          <div className='flex flex-wrap gap-3 max-[700px]:grid max-[700px]:w-full max-[700px]:grid-cols-3 max-[700px]:gap-2.5'>
+          <div className='flex flex-wrap gap-3 max-[700px]:grid max-[700px]:w-full max-[700px]:grid-cols-2 max-[700px]:gap-2.5'>
             {BALANCE_STATS.map((stat) => (
               <Skeleton
                 key={stat}
@@ -30,7 +30,7 @@ export function BalanceCardSkeleton({ span }: WalletSkeletonProps) {
             ))}
           </div>
         </div>
-        <SkeletonLine className='h-9 w-full max-w-[420px]' />
+        <SkeletonLine className='h-[18px] w-64' />
         <div className='border-z-line-soft border-t pt-5 max-[700px]:pt-2'>
           <div className='flex flex-col gap-2.5 max-[700px]:hidden'>
             <Skeleton className='h-[104px] rounded-[14px]' />
@@ -50,10 +50,7 @@ export function BalanceCardSkeleton({ span }: WalletSkeletonProps) {
 export function WithdrawFormSkeleton({ span }: WalletSkeletonProps) {
   return (
     <ZCard span={span} aria-busy='true' className='max-[700px]:hidden'>
-      <ZCardHeader
-        title={<SkeletonLine className='h-[22px] w-24' />}
-        action={<Skeleton className='h-6 w-24 rounded-full' />}
-      />
+      <ZCardHeader title={<SkeletonLine className='h-[22px] w-24' />} />
       <ZCardBody className='gap-[18px]'>
         <div>
           <SkeletonLine className='mb-2 w-20' />
@@ -65,8 +62,8 @@ export function WithdrawFormSkeleton({ span }: WalletSkeletonProps) {
           </div>
           <SkeletonLine className='mt-2 h-[18px] w-48' />
         </div>
-        <Skeleton className='h-[148px] rounded-[14px]' />
-        <SkeletonLine className='h-16 w-full' />
+        <Skeleton className='h-[133px] rounded-[14px]' />
+        <SkeletonLine className='h-[17px] w-64' />
         <Skeleton className='mt-auto h-12 rounded-[14px]' />
       </ZCardBody>
     </ZCard>

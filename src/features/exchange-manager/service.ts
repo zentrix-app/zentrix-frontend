@@ -30,7 +30,7 @@ export class BrokerService extends BaseService {
     super('/api/wallet');
   }
 
-  /** Referral tree from wallet-svc; resolves to empty tree on failure. */
+  /** Agent tree from wallet-svc; resolves to empty tree on failure. */
   async getTree(
     _brokerSlug: string | null,
     _parentId: string | undefined,

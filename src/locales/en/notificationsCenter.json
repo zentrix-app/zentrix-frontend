@@ -40,7 +40,6 @@
       "emailOff": "Email notifications are off",
       "saveFailed": "Could not save your choice"
     },
-    "tip": "Click a notification to see details.",
     "markAllFailed": "Could not save the read status. Please try again."
   }
 }

@@ -1,1 +1,1 @@
-export * from './components/link-agent-card';
+export * from './components/no-agent-notice';

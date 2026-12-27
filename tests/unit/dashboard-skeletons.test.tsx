@@ -23,6 +23,11 @@ const AUTH = {
   refreshUser: noop
 };
 
+const loadingFor = (tier: UserTier, view: React.ReactNode) =>
+  renderToStaticMarkup(
+    <AuthContext.Provider value={{ ...AUTH, user: { ...USER, tier } }}>{view}</AuthContext.Provider>
+  );
+
 describe('Dashboard Skeletons & Anti-CLS Loading Views', () => {
   it('renders Skeleton with default and variant classes', () => {
     const htmlLine = renderToStaticMarkup(<Skeleton className='h-4 w-20' />);
@@ -56,7 +61,13 @@ describe('Dashboard Skeletons & Anti-CLS Loading Views', () => {
     ['trade detail', TradeDetailLoading],
     ['wallet', WalletLoading]
   ])('renders the %s page inside the page shell', (_name, Loading) => {
-    expect(renderToStaticMarkup(<Loading />)).toContain('data-slot="page-shell-skeleton"');
+    expect(loadingFor(UserTier.F0, <Loading />)).toContain('data-slot="page-shell-skeleton"');
+  });
+
+  it('gives an F1 the shape of the branch page, without a detail column', () => {
+    const blocks = (tier: UserTier) =>
+      loadingFor(tier, <NetworkLoading />).split('data-slot="skeleton"').length;
+    expect(blocks(UserTier.F1)).toBeLessThan(blocks(UserTier.F0));
   });
 
   it('drops the trader line and the network link for traders only', () => {

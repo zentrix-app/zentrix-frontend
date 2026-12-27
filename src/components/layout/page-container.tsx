@@ -27,7 +27,6 @@ function PageSkeleton() {
 export interface PageShellSkeletonProps {
   children?: React.ReactNode;
   hasEyebrow?: boolean;
-  hasBreadcrumb?: boolean;
   // Size classes of the description; a long one pushes the buttons to a second row
   description?: string;
   // One width class per header button
@@ -38,7 +37,6 @@ export interface PageShellSkeletonProps {
 export function PageShellSkeleton({
   children,
   hasEyebrow = true,
-  hasBreadcrumb = false,
   description,
   actions = [],
   className
@@ -47,11 +45,7 @@ export function PageShellSkeleton({
     <div data-slot='page-shell-skeleton' className={cn(PAGE_LAYOUT_CLASS, className)}>
       <div className={cn(PAGE_HEADER_CLASS, 'items-end')}>
         <div className='min-w-0 max-w-full'>
-          {(hasBreadcrumb || hasEyebrow) && (
-            <SkeletonLine
-              className={hasBreadcrumb ? 'mb-2 w-48' : 'mb-1 w-36 max-[700px]:mb-0.5'}
-            />
-          )}
+          {hasEyebrow && <SkeletonLine className='mb-1 w-36 max-[700px]:mb-0.5' />}
           <SkeletonLine className='h-[33px] w-52 max-[700px]:h-[26px] max-[700px]:w-40' />
           {description && <SkeletonLine className={cn('mt-1.5 h-[18px]', description)} />}
         </div>

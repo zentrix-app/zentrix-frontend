@@ -275,8 +275,7 @@ describe('frozen wallet', () => {
       walletStatus: WalletAccountStatus.FROZEN,
       available: -5,
       payoutWallet: WALLET,
-      wallets: [],
-      agentLinked: true
+      wallets: []
     });
     expect(lock).toBe(WithdrawLock.FROZEN);
     expect(renderForm(50, WithdrawLock.FROZEN)).toContain('walletCenter.form.lock.frozen');
@@ -300,10 +299,10 @@ describe('auto-withdraw section', () => {
     );
   }
 
-  it('is disabled with an explanation when switched off', () => {
-    const html = renderSection({ enabled: true, available: false });
+  it('is disabled with one line when switched off', () => {
+    const html = renderSection({ enabled: true, available: false, lastError: 'x' });
     expect(html).toContain('walletCenter.autoWithdraw.unavailable');
-    expect(html).not.toContain('walletCenter.autoWithdraw.active');
+    expect(html).not.toMatch(/walletCenter\.autoWithdraw\.(description|lastError)/);
     expect(html).toContain('disabled=""');
   });
 

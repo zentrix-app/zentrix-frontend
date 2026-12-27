@@ -18,7 +18,7 @@ export function ProfitShareInfo({ share }: ProfitShareInfoProps) {
       <div className='flex items-center justify-between p-2 rounded-xl bg-muted/10 border border-border/30'>
         <span className='text-xs font-bold text-foreground font-sans'>{t('profitShareLabel')}</span>
         <span className='font-mono font-black text-xs text-primary'>
-          {share === undefined ? t('noDealYet') : formatPercent(share)}
+          {share === undefined ? t('noDealYet') : t('rateOfTotal', { rate: formatPercent(share) })}
         </span>
       </div>
     </div>

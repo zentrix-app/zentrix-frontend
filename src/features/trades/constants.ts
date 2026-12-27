@@ -26,6 +26,7 @@ export const TRADE_FILTER_ALL = 'ALL';
 export const SELF_MEMBER_ID = 'self';
 
 export const TRADE_TYPE_CLAWBACK = 'CLAWBACK';
+export const TRADE_TYPE_ALL = 'ALL';
 
 // wallet-svc transaction statuses whose commission is not posted yet
 export const UNSETTLED_LABEL_KEY: ReadonlyMap<string, 'rebatePending' | 'rebateFailed'> = new Map([
@@ -50,6 +51,10 @@ export const REBATE_LABEL_KEY: Record<TradeScope, 'rebateGross' | 'rebateBranch'
   [TradeScope.BRANCH]: 'rebateBranch',
   [TradeScope.OWN]: 'rebate'
 };
+// 0 = all time, as the API takes it
+export const EARNINGS_PERIODS = [7, 30, 90, 0] as const;
+export const DEFAULT_EARNINGS_DAYS = 30;
+
 export const FALLBACK_TRADE_SCOPE = TradeScope.OWN;
 
 export const TRADER_ROLE = RecipientRole.TRADER;

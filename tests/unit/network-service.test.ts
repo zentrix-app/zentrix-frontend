@@ -5,8 +5,7 @@ import {
   useNetworkOverview,
   useBranchOverview,
   useSetR1,
-  useSetR2,
-  useLinkReferral
+  useSetR2
 } from '@/features/network/queries';
 
 // wallet-svc response wrapped by the BFF gateway
@@ -40,7 +39,6 @@ describe('NetworkService & React Query Keys', () => {
     expect(typeof useBranchOverview).toBe('function');
     expect(typeof useSetR1).toBe('function');
     expect(typeof useSetR2).toBe('function');
-    expect(typeof useLinkReferral).toBe('function');
   });
 
   describe('overview mapping from the wallet-svc envelope', () => {
@@ -56,13 +54,12 @@ describe('NetworkService & React Query Keys', () => {
         urls.push(u);
         if (u.includes('/tree/')) {
           return envelope({
-            viewer: { id: 'f0', user_name: 'Minh Nguyen', referral_code: 'F0CODE' },
+            viewer: { id: 'f0', user_name: 'Minh Nguyen' },
             downlines: [
               {
                 id: 'f1-a',
                 role: 'F1',
                 user_name: 'An Tran',
-                referral_code: 'F1A',
                 total_lots: '12.5'
               },
               { id: 'f1-b', role: 'F1', user_name: 'Binh Le' },
@@ -90,7 +87,6 @@ describe('NetworkService & React Query Keys', () => {
       const [a, b] = overview.agents;
       expect(a).toMatchObject({
         id: 'f1-a',
-        code: 'F1A',
         r1: 72.5,
         r2: 35,
         lots: 12.5,
@@ -112,16 +108,16 @@ describe('NetworkService & React Query Keys', () => {
     });
   });
 
-  describe('referral code and auth forwarding', () => {
+  describe('auth forwarding', () => {
     const originalFetch = globalThis.fetch;
     afterEach(() => {
       globalThis.fetch = originalFetch;
     });
 
-    function mockTree(viewer: Record<string, unknown>) {
+    function mockTree() {
       const fetchMock = mock(async (url: string | URL | Request) => {
         const body = String(url).includes('/tree/')
-          ? { success: true, data: { viewer, downlines: [] } }
+          ? { success: true, data: { viewer: {}, downlines: [] } }
           : { success: false, error: { message: 'nope', status: 404 } };
         return new Response(JSON.stringify(body), {
           status: String(url).includes('/tree/') ? 200 : 404,
@@ -132,19 +128,8 @@ describe('NetworkService & React Query Keys', () => {
       return fetchMock;
     }
 
-    it('uses the backend viewer code and never a seed code', async () => {
-      mockTree({ referral_code: 'REAL-F1', user_name: 'Real F1' });
-      const branch = await networkService.getBranchOverview('t', 'tu-f1');
-      expect(branch.referral.code).toBe('REAL-F1');
-
-      mockTree({ user_name: 'No Code' });
-      const empty = await networkService.getBranchOverview('t', 'tu-f1');
-      expect(empty.referral.code).toBe('');
-      expect(empty.root.code).not.toBe('LAN2025');
-    });
-
     it('forwards request options to every nested agreement call', async () => {
-      const fetchMock = mockTree({ referral_code: 'X' });
+      const fetchMock = mockTree();
       await networkService.getBranchOverview('t', 'tu-f1', {
         headers: { Authorization: 'Bearer user-token' }
       });

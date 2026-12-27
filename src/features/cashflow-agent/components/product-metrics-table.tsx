@@ -16,9 +16,11 @@ const UNKNOWN = '—';
 interface ProductMetricsTableProps {
   products: ProductMetric[];
   currency: string;
+  // False when there is no earlier period to compare with
+  showChange: boolean;
 }
 
-export function ProductMetricsTable({ products, currency }: ProductMetricsTableProps) {
+export function ProductMetricsTable({ products, currency, showChange }: ProductMetricsTableProps) {
   const t = useTranslations('cashflowAgent.products');
 
   function renderChange({ changePercent, enoughData }: ProductMetric) {
@@ -46,7 +48,7 @@ export function ProductMetricsTable({ products, currency }: ProductMetricsTableP
             {t('colPerLot', { currency })}
           </ZTh>
           <ZTh align='right'>{t('colNet', { currency })}</ZTh>
-          <ZTh align='right'>{t('colChange')}</ZTh>
+          {showChange && <ZTh align='right'>{t('colChange')}</ZTh>}
         </tr>
       </thead>
       <tbody>
@@ -75,7 +77,7 @@ export function ProductMetricsTable({ products, currency }: ProductMetricsTableP
             <ZTd align='right' className={cn('font-semibold', product.netUsd < 0 && 'text-z-down')}>
               {formatAmount(product.netUsd)}
             </ZTd>
-            <ZTd align='right'>{renderChange(product)}</ZTd>
+            {showChange && <ZTd align='right'>{renderChange(product)}</ZTd>}
           </tr>
         ))}
       </tbody>

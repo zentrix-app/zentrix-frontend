@@ -2,7 +2,6 @@ import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { useCurrentTenant } from '@/hooks/use-current-tenant';
 import { ZIconTile } from '@/components/zentrix/primitives';
-import { UnavailableButton } from '@/components/zentrix/unavailable-button';
 
 interface UnlinkedBannerProps {
   count: number;
@@ -23,7 +22,6 @@ export function UnlinkedBanner({ count }: UnlinkedBannerProps) {
           {t('description', { exchange: tenant.exchange.name })}
         </span>
       </span>
-      <UnavailableButton size='sm'>{t('remind')}</UnavailableButton>
     </div>
   );
 }

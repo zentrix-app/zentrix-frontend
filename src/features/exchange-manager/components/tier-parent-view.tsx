@@ -29,7 +29,6 @@ export interface TierParentViewProps {
   selectedNodeId: string | undefined;
   selectedNodeLabel: string | undefined;
   onSelectNode: (id: string | undefined, label: string | undefined) => void;
-  referralCode: string | null;
   tier: Tier.F0 | Tier.F1;
 }
 

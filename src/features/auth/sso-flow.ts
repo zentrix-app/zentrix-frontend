@@ -1,5 +1,4 @@
 import { DEFAULT_TENANT_CODE, SSO_CALLBACK_PATH, SSO_STORAGE_KEYS } from './constants';
-import { getStoredReferralCode, saveReferralCode } from './referral-storage';
 import { ssoService } from './service';
 import { SsoError, SsoErrorReason } from './sso-error';
 
@@ -21,14 +20,8 @@ function isSafeAuthorizationUrl(value: string): boolean {
 }
 
 /** Asks for the broker's authorization URL and leaves the app for it. */
-export async function startSSOLogin(
-  customTenantCode?: string,
-  referralCode?: string
-): Promise<void> {
+export async function startSSOLogin(customTenantCode?: string): Promise<void> {
   const tenantCode = customTenantCode || defaultTenantCode();
-  const activeReferral = referralCode || getStoredReferralCode();
-  if (activeReferral) saveReferralCode(activeReferral);
-
   const { authorization_url: authorizationUrl, login_ticket: loginTicket } =
     await ssoService.authorize({
       tenant_code: tenantCode,
@@ -57,7 +50,6 @@ export async function verifySSOCallback(
     ...(iss ? { iss } : {})
   });
 
-  // Keep REFERRAL_CODE until LinkAgentForm consumes it via /api/wallet/tree/link
   sessionStorage.removeItem(SSO_STORAGE_KEYS.LOGIN_TICKET);
   sessionStorage.removeItem(SSO_STORAGE_KEYS.STATE);
   sessionStorage.removeItem(SSO_STORAGE_KEYS.TENANT);

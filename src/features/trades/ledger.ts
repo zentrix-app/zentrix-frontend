@@ -3,6 +3,7 @@ import type { DownlineTreeDto, TreeNodeDto } from '@/features/network/schema';
 import {
   NO_ACCOUNT_PLACEHOLDER,
   TRADE_QUERY_KEYS,
+  TRADE_TYPE_ALL,
   TRADE_TYPE_CLAWBACK,
   UNSETTLED_LABEL_KEY
 } from './constants';
@@ -20,6 +21,8 @@ export interface MemberDirectory {
   members: TradeMemberOption[];
   byId: ReadonlyMap<string, TradeMemberOption>;
   byAccount: ReadonlyMap<string, TradeMemberOption>;
+  // The signed-in member; the tree does not always hold them
+  viewerId?: string;
 }
 
 export interface EnrichedTradesResult {
@@ -27,18 +30,11 @@ export interface EnrichedTradesResult {
   members: TradeMemberOption[];
 }
 
-export interface FilteredTradesSummary {
-  count: number;
-  totalLots: number;
-  totalRebateUsd: number;
-  clawbackCount: number;
-}
-
 export const DEFAULT_FILTERS: TradesLedgerFilters = {
   traderId: '',
   agentId: '',
   account: '',
-  type: TradeTypeFilterEnum.ALL,
+  type: TradeTypeFilterEnum.TRADE,
   query: ''
 };
 
@@ -55,7 +51,8 @@ const ROLE_TO_TIER: ReadonlyMap<string, TradeMemberTierEnum> = new Map([
 ]);
 
 const VALID_TYPE_FILTERS: ReadonlyMap<string, TradeTypeFilterEnum> = new Map([
-  [TradeTypeFilterEnum.ALL, TradeTypeFilterEnum.ALL],
+  // Links from before the list was net of recalls
+  [TRADE_TYPE_ALL, TradeTypeFilterEnum.TRADE],
   [TradeTypeFilterEnum.TRADE, TradeTypeFilterEnum.TRADE],
   [TradeTypeFilterEnum.CLAWBACK, TradeTypeFilterEnum.CLAWBACK]
 ]);
@@ -68,7 +65,7 @@ export function parseTypeFilter(raw: string): TradeTypeFilterEnum | null {
 
 export function hasActiveTradesFilters(filters: TradesLedgerFilters): boolean {
   return (
-    filters.type !== TradeTypeFilterEnum.ALL ||
+    filters.type !== TradeTypeFilterEnum.TRADE ||
     [filters.traderId, filters.agentId, filters.account, filters.query.trim()].some(Boolean)
   );
 }
@@ -99,10 +96,13 @@ function toMemberName(node: TreeNodeDto, fallbackTier: TradeMemberTierEnum): str
   );
 }
 
-export function buildMemberDirectory(tree: DownlineTreeDto | null): MemberDirectory {
+export function buildMemberDirectory(
+  tree: DownlineTreeDto | null,
+  viewerId?: string
+): MemberDirectory {
   const byId = new Map<string, TradeMemberOption>();
   const byAccount = new Map<string, TradeMemberOption>();
-  if (!tree) return { members: [], byId, byAccount };
+  if (!tree) return { members: [], byId, byAccount, viewerId };
 
   const downlines = tree.downlines ?? [];
   const agentNames = new Map<string, string>();
@@ -129,7 +129,9 @@ export function buildMemberDirectory(tree: DownlineTreeDto | null): MemberDirect
     }
   };
 
-  for (const node of downlines) registerNode(node);
+  for (const node of downlines) {
+    registerNode(node, node.id === viewerId ? TradeMemberTierEnum.SELF : undefined);
+  }
   for (const node of tree.unlinked ?? []) registerNode(node, TradeMemberTierEnum.UNLINKED);
 
   const members = Array.from(byId.values()).toSorted((a, b) => {
@@ -137,7 +139,7 @@ export function buildMemberDirectory(tree: DownlineTreeDto | null): MemberDirect
     return tierDiff !== 0 ? tierDiff : a.name.localeCompare(b.name);
   });
 
-  return { members, byId, byAccount };
+  return { members, byId, byAccount, viewerId };
 }
 
 export function enrichTradesWithMembers(
@@ -155,10 +157,15 @@ export function enrichTradesWithMembers(
       (item.traderId ? directory.byId.get(item.traderId) : undefined) ??
       (accountKey ? directory.byAccount.get(accountKey) : undefined);
 
-    if (!member && item.traderId && !extraMembers.has(item.traderId)) {
+    if (!member && item.traderId && item.traderId === directory.viewerId) {
+      return { ...item, traderTier: TradeMemberTierEnum.SELF };
+    }
+
+    // An id without a name would put a bare UUID in the member filter
+    if (!member && item.traderId && item.traderName && !extraMembers.has(item.traderId)) {
       extraMembers.set(item.traderId, {
         id: item.traderId,
-        name: item.traderName || item.traderId,
+        name: item.traderName,
         tier: item.traderTier ?? TradeMemberTierEnum.F2,
         accountNumber: accountKey || undefined,
         parentAgentId: item.agentId,
@@ -192,7 +199,7 @@ export function parseTradesLedgerFilters(
     traderId: readParam(raw[TRADE_QUERY_KEYS.TRADER_ID]),
     agentId: readParam(raw[TRADE_QUERY_KEYS.AGENT_ID]),
     account: readParam(raw[TRADE_QUERY_KEYS.ACCOUNT]),
-    type: parseTypeFilter(readParam(raw[TRADE_QUERY_KEYS.TYPE])) ?? TradeTypeFilterEnum.ALL,
+    type: parseTypeFilter(readParam(raw[TRADE_QUERY_KEYS.TYPE])) ?? DEFAULT_FILTERS.type,
     query: readParam(raw[TRADE_QUERY_KEYS.QUERY])
   };
 }
@@ -202,7 +209,7 @@ export function buildTradesFilterSearchParams(filters: TradesLedgerFilters): URL
   if (filters.traderId) params.set(TRADE_QUERY_KEYS.TRADER_ID, filters.traderId);
   if (filters.agentId) params.set(TRADE_QUERY_KEYS.AGENT_ID, filters.agentId);
   if (filters.account) params.set(TRADE_QUERY_KEYS.ACCOUNT, filters.account);
-  if (filters.type !== TradeTypeFilterEnum.ALL) params.set(TRADE_QUERY_KEYS.TYPE, filters.type);
+  if (filters.type !== DEFAULT_FILTERS.type) params.set(TRADE_QUERY_KEYS.TYPE, filters.type);
   if (filters.query.trim()) params.set(TRADE_QUERY_KEYS.QUERY, filters.query.trim());
   return params;
 }
@@ -223,10 +230,7 @@ export function filterTrades(
   const needle = filters.query.trim().toLowerCase();
 
   return trades.filter((item) => {
-    if (filters.agentId && item.agentId !== filters.agentId && item.traderId !== filters.agentId) {
-      return false;
-    }
-
+    // The server decides about `agentId`: it knows who the F1 was when the trade closed
     if (filters.traderId) {
       const matchesId = item.traderId === filters.traderId;
       const matchesMemberAccount =
@@ -239,12 +243,8 @@ export function filterTrades(
       return false;
     }
 
-    if (filters.type === TradeTypeFilterEnum.CLAWBACK && item.type !== TRADE_TYPE_CLAWBACK) {
-      return false;
-    }
-    if (filters.type === TradeTypeFilterEnum.TRADE && item.type === TRADE_TYPE_CLAWBACK) {
-      return false;
-    }
+    const wantsClawbacks = filters.type === TradeTypeFilterEnum.CLAWBACK;
+    if (wantsClawbacks !== (item.type === TRADE_TYPE_CLAWBACK)) return false;
 
     if (!needle) return true;
     const haystack = [
@@ -260,27 +260,16 @@ export function filterTrades(
   });
 }
 
-/** Before the split is posted, F1 and F2 get 0 that is not a real amount. */
-export function unsettledLabelKey({ rebateUsd, status }: TradeListItem) {
-  return rebateUsd === 0 ? UNSETTLED_LABEL_KEY.get(status.toUpperCase()) : undefined;
+/** The viewer's amount as posted: their own share, or what an older backend sends. */
+const postedAmount = ({ mine, rebateUsd }: TradeListItem) => mine?.amount ?? rebateUsd;
+
+/** Before the split is posted, the viewer gets 0 that is not a real amount. */
+export function unsettledLabelKey(item: TradeListItem) {
+  const { status } = item;
+  return postedAmount(item) === 0 ? UNSETTLED_LABEL_KEY.get(status.toUpperCase()) : undefined;
 }
 
-export function summarizeFilteredTrades(trades: TradeListItem[]): FilteredTradesSummary {
-  let totalLots = 0;
-  let totalRebateUsd = 0;
-  let clawbackCount = 0;
-
-  for (const item of trades) {
-    totalRebateUsd += item.rebateUsd;
-    // A clawback adds no volume of its own
-    if (item.type === TRADE_TYPE_CLAWBACK) clawbackCount += 1;
-    else totalLots += item.lots;
-  }
-
-  return {
-    count: trades.length,
-    totalLots,
-    totalRebateUsd,
-    clawbackCount
-  };
+/** Without own shares the list keeps the amounts and labels of an older backend. */
+export function hasOwnShares(trades: TradeListItem[]): boolean {
+  return trades.every((item) => item.mine);
 }

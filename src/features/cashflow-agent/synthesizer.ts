@@ -7,6 +7,7 @@ import {
   type WalletBalanceDto,
   type WithdrawalRecordDto
 } from '@/features/wallet-center/types';
+import { formatAmount } from '@/lib/format-number';
 import { PersonaTier } from '@/lib/view-persona';
 import { buildBranches } from './branches';
 import { analyzeChurnSignals, computeMomentum } from './churn-analysis';
@@ -15,15 +16,14 @@ import {
   DAYS_IN_MONTH,
   DEFAULT_CURRENCY,
   DOWNLINE_PROMPT_PRESETS,
-  HEALTH_CRITICAL_THRESHOLD,
-  HEALTH_WATCH_THRESHOLD,
   PERSONAL_PROMPT_PRESETS
 } from './constants';
-import { CashflowDataSource, CashflowHealthStatus, CashflowPeriod } from './enums';
+import { yesNo } from './chat-reply-format';
+import { CashflowDataSource, CashflowPeriod } from './enums';
 import { buildPlaybook } from './playbook';
-import { heldParams } from './playbook-context';
+import { downlineUnit } from './playbook-context';
 import { analyzeSymbolMix } from './symbol-mix';
-import { toNumber } from './trade-flow';
+import { toNumber, toOwnTrade } from './trade-flow';
 import type { CashflowBriefing } from './types';
 
 export interface LiveCashflowSnapshot {
@@ -47,13 +47,7 @@ const PENDING_WITHDRAWAL_STATUSES: ReadonlySet<WithdrawalDtoStatus> = new Set([
   WithdrawalDtoStatus.NEEDS_REVIEW
 ]);
 
-function resolveHealthStatus(score: number): CashflowHealthStatus {
-  if (score <= HEALTH_CRITICAL_THRESHOLD) return CashflowHealthStatus.CRITICAL;
-  if (score <= HEALTH_WATCH_THRESHOLD) return CashflowHealthStatus.WATCH;
-  return CashflowHealthStatus.HEALTHY;
-}
-
-/** Synthesizes a 4-pillar financial intelligence briefing from live portal endpoints. */
+/** The briefing from live portal endpoints, for when the AI backend does not answer. */
 export function synthesizeCashflowBriefing(snapshot: LiveCashflowSnapshot): CashflowBriefing {
   const {
     tier,
@@ -64,9 +58,9 @@ export function synthesizeCashflowBriefing(snapshot: LiveCashflowSnapshot): Cash
     viewerR2Rate = null,
     overview,
     balance,
-    withdrawals,
-    trades = []
+    withdrawals
   } = snapshot;
+  const trades = (snapshot.trades ?? []).map(toOwnTrade);
   const currency = balance?.currency || overview?.commission?.currency || DEFAULT_CURRENCY;
 
   const clawback = analyzeClawbacks(trades, tier);
@@ -82,10 +76,7 @@ export function synthesizeCashflowBriefing(snapshot: LiveCashflowSnapshot): Cash
   const commission = overview?.commission;
   const totalCommission = toNumber(commission?.total);
   const commissionDays = commission?.points?.length ?? 0;
-  const dailyRunRateUsd = toNumber(commission?.avgPerDay);
-  const projected30dUsd = Number((dailyRunRateUsd * DAYS_IN_MONTH).toFixed(2));
-  const grossCommission = clawback.grossUsd;
-  const totalVolumeLots = toNumber(overview?.metrics?.totalVolume ?? overview?.totalVolume);
+  const projected30dUsd = Number((toNumber(commission?.avgPerDay) * DAYS_IN_MONTH).toFixed(2));
 
   const availableBalance = balance?.availableBalance ?? toNumber(overview?.availableBalance);
   const heldBalance = balance?.heldBalance ?? 0;
@@ -94,29 +85,24 @@ export function synthesizeCashflowBriefing(snapshot: LiveCashflowSnapshot): Cash
     .reduce((sum, w) => sum + w.amount, 0);
   const pendingPayout = Math.max(balance?.pendingBalance ?? 0, activeWithdrawalPending);
   const withdrawnTotal = balance?.totalWithdrawn ?? toNumber(overview?.totalWithdrawn);
-  const netCashflow = availableBalance + pendingPayout;
   const activeBranchesCount = branches.filter(
     (b) => b.volumeLots > 0 || b.commissionUsd > 0
   ).length;
   const unlinkedCount = tree?.unlinked?.length ?? 0;
 
-  const churnSignals = analyzeChurnSignals({ trades, tree, branches, tier, nowIso });
+  const churnSignals = analyzeChurnSignals({ trades, branches, tier, nowIso });
   const momentumPct = computeMomentum(trades, nowIso);
 
-  const { playbook, score } = buildPlaybook({
+  const playbook = buildPlaybook({
     tier,
     branches,
     clawback,
     churnSignals,
     availableBalance,
-    heldBalance,
     pendingPayout,
-    totalCommission,
     unlinkedCount,
     currency
   });
-
-  const healthStatus = resolveHealthStatus(score);
   const headlineKey =
     tier === PersonaTier.F2 ? 'briefing.headlinePersonal' : 'briefing.headlineDownline';
 
@@ -125,35 +111,27 @@ export function synthesizeCashflowBriefing(snapshot: LiveCashflowSnapshot): Cash
     period,
     tier,
     source: CashflowDataSource.LIVE_SYNTHESIS,
-    healthScore: score,
-    healthStatus,
     headlineKey,
     headlineParams: {
+      unit: downlineUnit(tier),
+      hasBranches: yesNo(branches.length > 0),
       branches: branches.length,
       active: activeBranchesCount,
-      commission: totalCommission.toFixed(2),
-      net: netCashflow.toFixed(2),
-      projected: projected30dUsd.toFixed(2),
-      ...heldParams(heldBalance),
+      hasHeld: yesNo(heldBalance > 0),
+      held: formatAmount(heldBalance),
       currency
     },
     summary: {
       totalCommission,
       commissionDays,
-      grossCommission,
       clawbackLoss: clawback.totalLossUsd,
-      clawbackRatePercent: clawback.ratePercent,
-      totalVolumeLots,
       availableBalance,
       heldBalance,
       pendingPayout,
       withdrawnTotal,
-      netCashflow,
-      dailyRunRateUsd,
       projected30dUsd,
       momentumPct,
       activeBranchesCount,
-      unlinkedCount,
       currency
     },
     playbook,

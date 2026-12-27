@@ -12,7 +12,6 @@ import {
   DialogTrigger
 } from '@/components/ui/dialog';
 import { ZButton } from '@/components/zentrix/primitives';
-import { TradeTypeFilterEnum } from '../types';
 import {
   TradesLedgerFilterControls,
   type TradesLedgerFilterControlsProps
@@ -26,10 +25,8 @@ interface TradesFilterSheetProps extends TradesLedgerFilterControlsProps {
 /** Phone-only sheet; changes apply immediately, the footer just closes it. */
 export function TradesFilterSheet({ resultCount, onReset, ...controls }: TradesFilterSheetProps) {
   const t = useTranslations('trade.list');
-  const { traderId, agentId, account, type } = controls.filters;
-  const activeCount = [traderId, agentId, account, type !== TradeTypeFilterEnum.ALL].filter(
-    Boolean
-  ).length;
+  const { traderId, agentId, account } = controls.filters;
+  const activeCount = [traderId, agentId, account].filter(Boolean).length;
 
   return (
     <Dialog>

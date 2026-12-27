@@ -46,7 +46,16 @@ const walletTree = {
       role: 'F1',
       parent_tenant_user_id: VIEWER_ID,
       rebate_rate: '70',
-      total_lots: '0'
+      total_lots: '0',
+      flow: {
+        trades: 1,
+        lots: '1',
+        total: '100',
+        branch: '70',
+        agent: '42',
+        trader: '28',
+        mine: '30'
+      }
     },
     {
       id: F2_ID,
@@ -104,6 +113,7 @@ describe('brokerService characterization', () => {
           tierLabel: 'F0',
           volume: 7.48,
           rebateRate: undefined,
+          rateBase: 'ofBranch',
           walletAddress: null
         },
         {
@@ -116,6 +126,8 @@ describe('brokerService characterization', () => {
           volume: 0,
           parentId: VIEWER_ID,
           rebateRate: 70,
+          rateBase: 'ofTotal',
+          viewerKeeps: 30,
           walletAddress: null
         },
         expect.objectContaining({
@@ -124,7 +136,9 @@ describe('brokerService characterization', () => {
           type: 'F2',
           parentId: F1_ID,
           volume: null,
-          rebateRate: undefined
+          rebateRate: undefined,
+          rateBase: 'ofBranch',
+          viewerKeeps: null
         })
       ]);
       expect(res.edges).toEqual([

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ReferralStatus, UserStatus, UserTier } from './types';
+import { AgentStatus, UserStatus, UserTier } from './types';
 
 const optionalText = z.string().optional().catch(undefined);
 
@@ -13,8 +13,7 @@ export const sessionResponseSchema = z.object({
     status: z.enum(UserStatus),
     tenantId: optionalText,
     tenantUserId: optionalText,
-    referralCode: optionalText,
-    referralStatus: z.enum(ReferralStatus).optional().catch(undefined),
+    agentStatus: z.enum(AgentStatus).optional().catch(undefined),
     createdAt: optionalText
   })
 });

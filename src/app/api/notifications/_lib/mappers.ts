@@ -62,6 +62,8 @@ export interface RawTrade {
   lots?: number | string;
   tradingAccountNumber?: string;
   closeTime?: string;
+  // The viewer's own share
+  mine?: { amount?: number | string; state?: string } | null;
 }
 
 const toFixed2 = (value?: number | string): string => (Number(value) || 0).toFixed(2);
@@ -120,28 +122,30 @@ export function mapWithdrawal(w: RawWithdrawal): InAppNotification {
   };
 }
 
-// rebateUsd is the gross rebate for F0, the branch's part for F1 and the own part for F2
-const DEFAULT_TRADE_TITLES = { commission: 'Hoa hồng', clawback: 'Sàn thu hồi' };
-const TRADE_TITLES_BY_ROLE: ReadonlyMap<string, typeof DEFAULT_TRADE_TITLES> = new Map([
-  ['F0', { commission: 'Sàn trả hoa hồng', clawback: 'Sàn thu hồi' }],
-  ['F1', { commission: 'Nhánh nhận hoa hồng', clawback: 'Nhánh bị thu hồi' }]
+const OWN_TRADE_TITLE = 'Hoa hồng của bạn';
+// Without `mine` (older backend) rebateUsd is the gross rebate for F0, the branch's part for F1
+const DEFAULT_TRADE_TITLE = 'Hoa hồng';
+const TRADE_TITLE_BY_ROLE: ReadonlyMap<string, string> = new Map([
+  ['F0', 'Sàn trả hoa hồng'],
+  ['F1', 'Nhánh nhận hoa hồng']
+]);
+const SHARE_STATE_COPY: ReadonlyMap<string, string> = new Map([
+  ['held', 'Chờ đối soát'],
+  ['released', 'Đã vào ví'],
+  ['recalled', 'Đã thu hồi']
 ]);
 
 export function mapTrade(t: RawTrade, role?: string): InAppNotification {
-  const titles = TRADE_TITLES_BY_ROLE.get(role?.toUpperCase() ?? '') ?? DEFAULT_TRADE_TITLES;
-  const rebate = Number(t.rebateUsd) || 0;
-  const type = t.type || TRADE_TYPE;
-  const clawback = type === CLAWBACK_TYPE;
-  const account = t.tradingAccountNumber || NO_ACCOUNT;
+  const title = t.mine
+    ? OWN_TRADE_TITLE
+    : (TRADE_TITLE_BY_ROLE.get(role?.toUpperCase() ?? '') ?? DEFAULT_TRADE_TITLE);
+  const amount = Number(t.mine?.amount ?? t.rebateUsd) || 0;
+  const state = SHARE_STATE_COPY.get(t.mine?.state ?? '');
   return {
-    id: `trade-${type}-${t.ticket}`,
-    kind: clawback ? NotificationKind.CLAWBACK : NotificationKind.COMMISSION,
-    title: clawback
-      ? `${titles.clawback} ${toFixed2(rebate)} USD`
-      : `${titles.commission} ${rebate >= 0 ? '+' : ''}${toFixed2(rebate)} USD`,
-    body: clawback
-      ? `Lệnh #${t.ticket} · ${account}`
-      : `Lệnh #${t.ticket} · ${account} (${Number(t.lots) || 0} lot)`,
+    id: `trade-${t.type || TRADE_TYPE}-${t.ticket}`,
+    kind: NotificationKind.COMMISSION,
+    title: `${title} ${amount >= 0 ? '+' : ''}${toFixed2(amount)} USD`,
+    body: `Lệnh #${t.ticket} · ${t.tradingAccountNumber || NO_ACCOUNT} (${Number(t.lots) || 0} lot)${state ? ` · ${state}` : ''}`,
     status: NotificationStatus.UNREAD,
     createdAt: t.closeTime || EPOCH_ISO,
     href: tradeDetailHref(t.ticket)

@@ -10,7 +10,6 @@
     "pageDescription": "Hệ thống quản lý đại lý, cây thành viên và hoa hồng hoàn phí giao dịch",
     "accountRole": "VAI TRÒ TÀI KHOẢN:",
     "accountRoleShort": "VAI TRÒ:",
-    "uuid": "UUID:",
     "realtimeTransactions": "Giao Dịch Realtime",
     "detailsCommission": "Chi Tiết & Hoa Hồng",
     "transactionTable": {
@@ -20,7 +19,7 @@
       "colTxId": "Mã GD",
       "colTrader": "Người Thực Hiện",
       "colVolume": "Volume (lot)",
-      "colRebate": "Rebate",
+      "colRebate": "Hoàn phí",
       "colTime": "Thời Gian",
       "filterDay": "Hôm nay",
       "filterMonth": "Tháng này",
@@ -32,7 +31,9 @@
       "noSearchFoundDesc": "Không có giao dịch nào khớp với từ khóa: \"{query}\"",
       "noTransactionsPeriodDesc": "Chưa phát sinh giao dịch mới trong khoảng thời gian này.",
       "loadError": "Không tải được giao dịch",
-      "loadErrorDesc": "Vui lòng thử lại sau ít phút."
+      "loadErrorDesc": "Vui lòng thử lại sau ít phút.",
+      "colPaid": "Sàn trả",
+      "colBranch": "Nhánh nhận"
     },
     "affiliateTree": {
       "title": "Cây Phân Cấp Đại Lý",
@@ -53,14 +54,11 @@
     },
     "leftMetrics": {
       "overviewFrontline": "TỔNG QUAN TUYẾN ĐẦU {tier}",
-      "uuid": "UUID:",
-      "copyRefCodeSuccess": "Đã sao chép mã giới thiệu!",
-      "copyRefCodeTitle": "Sao chép mã giới thiệu",
       "tradeVolume": "DOANH SỐ GIAO DỊCH",
-      "volumeSub": "(VOLUME)",
-      "actualProfit": "LỢI NHUẬN THỰC TẾ",
+      "volumeSub": "(30 ngày gần nhất)",
+      "actualProfit": "BẠN NHẬN",
       "f1ShareConfig": "Thiết lập Tỷ lệ Chiết khấu (F1)",
-      "profitShareLabel": "Lợi nhuận chia sẻ:",
+      "profitShareLabel": "Nhánh này được chia:",
       "noDealYet": "Chưa có giao kèo",
       "descendantMembersLabel": "Số thành viên nhánh dưới:",
       "defaultF0": "Tổng Đại Lý F0",
@@ -69,18 +67,12 @@
       "agentF1": "Đại lý F1-{id}",
       "traderF2": "Trader F2-{id}",
       "volumeUnit": "lot",
-      "loadError": "Không tải được số liệu. Vui lòng thử lại."
-    },
-    "referralCard": {
-      "title": "Mã Giới Thiệu Của Bạn",
-      "description": "Chia sẻ mã để liên kết {target} vào nhánh",
-      "tierLabelF0": "Tổng Đại Lý",
-      "tierLabelF1": "Đại Lý Cấp 1",
-      "tierLabelF2": "Người Giao Dịch",
-      "tierLevel": "Cấp bậc: {tier}",
-      "copySuccess": "Đã sao chép mã giới thiệu!",
-      "copyBtn": "Sao chép",
-      "shareBtn": "Chia sẻ"
+      "loadError": "Không tải được số liệu. Vui lòng thử lại.",
+      "profitSub": "({days} ngày gần nhất)",
+      "allTime": "(từ trước đến nay)",
+      "keptFrom": "Bạn giữ từ {name}",
+      "rateOfTotal": "R1: {rate} số sàn trả",
+      "rateOfBranch": "R2: {rate} phần của nhánh"
     },
     "metadata": {
       "title": "Quản Lý Sàn",

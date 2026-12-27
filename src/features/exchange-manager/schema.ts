@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { FlowDtoSchema } from '@/features/network/schema';
 
 const walletTreeMemberSchema = z.looseObject({
   id: z.string(),
@@ -11,7 +12,10 @@ const walletTreeMemberSchema = z.looseObject({
 });
 
 const walletTreeDownlineSchema = walletTreeMemberSchema.extend({
-  parent_tenant_user_id: z.string().nullish()
+  parent_tenant_user_id: z.string().nullish(),
+  // What an F0 viewer keeps, on a backend without `flow`
+  viewer_commission: z.union([z.string(), z.number()]).nullish(),
+  flow: FlowDtoSchema
 });
 
 export const walletTreeSchema = z.looseObject({

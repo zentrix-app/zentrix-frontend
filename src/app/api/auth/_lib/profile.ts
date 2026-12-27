@@ -1,8 +1,8 @@
 import {
+  AgentStatus,
   type AuthUser,
   type BackendProfileDto,
   normalizeTier,
-  ReferralStatus,
   UserStatus,
   UserTier
 } from '@/lib/auth/types';
@@ -19,12 +19,8 @@ export function buildProfile(
   const tier = backendProfile?.role ? normalizeTier(backendProfile.role) : tierFromClaims(claims);
   // Unknown when the profile is unavailable; never default a user to unlinked
   const isLinked = backendProfile?.is_linked ?? (tier === UserTier.F0 ? true : undefined);
-  const referralStatus: ReferralStatus | undefined =
-    isLinked === undefined ? undefined : isLinked ? ReferralStatus.LINKED : ReferralStatus.UNLINKED;
-  const referralCode =
-    tier === UserTier.F2
-      ? backendProfile?.parent_referral_code || undefined
-      : backendProfile?.referral_code || undefined;
+  const agentStatus: AgentStatus | undefined =
+    isLinked === undefined ? undefined : isLinked ? AgentStatus.LINKED : AgentStatus.UNLINKED;
 
   return {
     id: subjectFromClaims(claims),
@@ -34,8 +30,7 @@ export function buildProfile(
     status: UserStatus.ACTIVE,
     tenantId: backendProfile?.tenant_id || claims?.tenant_id,
     tenantUserId: backendProfile?.tenant_user_id || claims?.tenant_user_id,
-    referralCode,
-    referralStatus,
+    agentStatus,
     createdAt: backendProfile?.linked_at || undefined
   };
 }

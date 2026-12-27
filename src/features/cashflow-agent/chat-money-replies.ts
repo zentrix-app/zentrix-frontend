@@ -1,14 +1,10 @@
 import { PersonaTier } from '@/lib/view-persona';
 import { highlight, money, withHeldNote, yesNo, type ReplyBuilder } from './chat-reply-format';
-import { CLAWBACK_WARN_PERCENT } from './constants';
 import { ChatTone } from './enums';
 
 export const clawbackAudit: ReplyBuilder = ({ clawback, summary: { currency } }, t) => {
   if (clawback.totalLossUsd <= 0) {
-    return {
-      content: t('clawback.none'),
-      highlights: [highlight(t('clawback.rateLabel'), '0%', ChatTone.UP)]
-    };
+    return { content: t('clawback.none') };
   }
 
   const top = clawback.bySymbol[0];
@@ -16,20 +12,12 @@ export const clawbackAudit: ReplyBuilder = ({ clawback, summary: { currency } },
   return {
     content: t('clawback.summary', {
       amount: loss,
-      rate: clawback.ratePercent,
       count: clawback.affectedTradesCount,
       hasTop: yesNo(Boolean(top)),
       symbol: top?.symbol ?? '',
       topAmount: money(top?.clawbackUsd ?? 0, currency)
     }),
-    highlights: [
-      highlight(t('clawback.lossLabel'), `-${loss}`, ChatTone.DOWN),
-      highlight(
-        t('clawback.erosionLabel'),
-        `${clawback.ratePercent}%`,
-        clawback.ratePercent >= CLAWBACK_WARN_PERCENT ? ChatTone.WARN : ChatTone.INFO
-      )
-    ],
+    highlights: [highlight(t('clawback.lossLabel'), `-${loss}`, ChatTone.DOWN)],
     table: top && {
       title: t('clawback.tableTitle'),
       columns: [t('clawback.colSymbol'), t('clawback.colTrades'), t('clawback.colClawback')],
@@ -89,7 +77,7 @@ export const commissionEfficiency: ReplyBuilder = ({ summary }, t) => {
 };
 
 export const cashflowSummary: ReplyBuilder = ({ summary, tier }, t) => {
-  const { currency, netCashflow } = summary;
+  const { currency, totalCommission } = summary;
   const projected = money(summary.projected30dUsd, currency);
   const content = t('summary.content', {
     isPersonal: yesNo(tier === PersonaTier.F2),
@@ -101,9 +89,9 @@ export const cashflowSummary: ReplyBuilder = ({ summary, tier }, t) => {
     content: withHeldNote(content, summary, t),
     highlights: [
       highlight(
-        t('summary.netLabel'),
-        money(netCashflow, currency),
-        netCashflow >= 0 ? ChatTone.UP : ChatTone.DOWN
+        t('commissionLabel'),
+        money(totalCommission, currency),
+        totalCommission >= 0 ? ChatTone.UP : ChatTone.DOWN
       ),
       highlight(t('summary.projectedLabel'), projected, ChatTone.PRI)
     ]

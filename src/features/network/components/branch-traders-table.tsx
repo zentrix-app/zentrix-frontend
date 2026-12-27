@@ -1,109 +1,77 @@
-'use client';
-
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Icons } from '@/components/icons';
-import { ZAvatar, ZPill, ZTable, ZTd, ZTh, zFieldClass } from '@/components/zentrix/primitives';
+import { ZAvatar, ZTable, ZTd, ZTh } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
 import type { BranchTrader } from '../types';
 import { buildTraderTradesHref, formatMetric } from '../format';
-import { useNetworkSearch } from '../hooks';
-import { nodeMatches, normalizeQuery, toBranchNode } from '../tree';
+import { NotSignedIn } from './not-signed-in';
+
+const COLUMNS = 4;
+// Phones have no room for a fourth column, so the lots stand under the name there
+const WIDE_ONLY = 'max-[700px]:hidden';
+const PHONE_ONLY = 'min-[701px]:hidden';
 
 interface BranchTradersTableProps {
   traders: BranchTrader[];
+  // Named when nobody matches it
+  query: string;
 }
 
-// "List" view of the F1 traders card: name search plus the full table
-export function BranchTradersTable({ traders }: BranchTradersTableProps) {
+export function BranchTradersTable({ traders, query }: BranchTradersTableProps) {
   const t = useTranslations('network.branch.traders');
-  const [query, setQuery] = useNetworkSearch();
-
-  const needle = normalizeQuery(query);
-  const visible = needle ? traders.filter((tr) => nodeMatches(toBranchNode(tr), needle)) : traders;
 
   return (
-    <div>
-      <div className='relative w-[240px] max-[700px]:w-full'>
-        <span className='text-z-muted pointer-events-none absolute inset-y-0 left-[13px] flex items-center'>
-          <Icons.zSearch size={16} />
-        </span>
-        <input
-          type='search'
-          value={query}
-          aria-label={t('searchAria')}
-          placeholder={t('searchPlaceholder')}
-          onChange={(e) => void setQuery(e.target.value)}
-          className={cn(zFieldClass, 'h-10 pl-10 text-sm')}
-        />
-      </div>
-      <div className='-mx-6 mt-3 max-[700px]:-mx-4'>
-        <ZTable>
-          <thead>
-            <tr>
-              <ZTh>{t('trader')}</ZTh>
-              <ZTh align='right'>{t('lot')}</ZTh>
-              <ZTh align='right'>{t('branchReceived')}</ZTh>
-              <ZTh align='right'>{t('traderReceived')}</ZTh>
-              <ZTh align='right'>{t('youKeep')}</ZTh>
-              <ZTh>{t('status')}</ZTh>
-            </tr>
-          </thead>
-          <tbody>
-            {visible.map((tr) => (
-              <tr key={tr.id} className='relative'>
-                <ZTd>
-                  <span className='flex min-w-0 items-center gap-2.5'>
-                    <ZAvatar initials={tr.initials} tone={tr.tone} size='sm' />
-                    <Link
-                      href={buildTraderTradesHref(tr.id)}
-                      className="text-z-fg hover:text-z-fg text-[13px] font-medium after:absolute after:inset-0 after:content-['']"
-                    >
-                      {tr.name}
-                    </Link>
-                    {tr.isNew && (
-                      <ZPill tone='info' className='h-5 text-[11px]'>
-                        {t('new')}
-                      </ZPill>
-                    )}
+    <ZTable wrapperClassName='-mx-6 max-[700px]:-mx-4'>
+      <thead>
+        <tr>
+          <ZTh>{t('trader')}</ZTh>
+          <ZTh align='right' className={WIDE_ONLY}>
+            {t('lot')}
+          </ZTh>
+          <ZTh align='right'>{t('traderReceived')}</ZTh>
+          <ZTh align='right'>{t('youKeep')}</ZTh>
+        </tr>
+      </thead>
+      <tbody>
+        {traders.map((trader) => (
+          <tr key={trader.id} className='relative'>
+            {/* max-w-0 lets a long name truncate instead of widening the table */}
+            <ZTd className='w-full max-w-0'>
+              <span className='flex min-w-0 items-center gap-2.5'>
+                <ZAvatar initials={trader.initials} tone={trader.tone} size='sm' />
+                <span className='min-w-0'>
+                  <Link
+                    href={buildTraderTradesHref(trader.id)}
+                    className="text-z-fg hover:text-z-fg block truncate text-[13px] font-medium after:absolute after:inset-0 after:content-['']"
+                  >
+                    {trader.name}
+                  </Link>
+                  <span className={cn(PHONE_ONLY, 'num text-z-muted block text-[11px]')}>
+                    {t('lots', { lots: formatMetric(trader.lots) })}
                   </span>
-                </ZTd>
-                <ZTd align='right' className='text-[13px]'>
-                  {formatMetric(tr.lots)}
-                </ZTd>
-                <ZTd align='right' className='text-[13px]'>
-                  {formatMetric(tr.branchReceived)}
-                </ZTd>
-                <ZTd align='right' className='text-[13px]'>
-                  {formatMetric(tr.traderReceived)}
-                </ZTd>
-                <ZTd align='right' className='text-[13px] font-semibold'>
-                  {formatMetric(tr.youKeep)}
-                </ZTd>
-                <ZTd>
-                  {tr.hasTrades ? (
-                    <ZPill tone='up' dot className='h-5 text-[11px]'>
-                      {t('active')}
-                    </ZPill>
-                  ) : (
-                    <ZPill tone='neu' dot className='h-5 text-[11px]'>
-                      {t('idle')}
-                    </ZPill>
-                  )}
-                </ZTd>
-              </tr>
-            ))}
-            {visible.length === 0 && (
-              <tr>
-                <ZTd colSpan={6} className='text-z-muted py-8 text-center text-[13px]'>
-                  {t('empty', { query: query.trim() })}
-                </ZTd>
-              </tr>
-            )}
-          </tbody>
-        </ZTable>
-      </div>
-      <div className='border-z-line-soft text-z-muted border-t pt-3 text-[11px]'>{t('meta')}</div>
-    </div>
+                  {!trader.signedIn && <NotSignedIn />}
+                </span>
+              </span>
+            </ZTd>
+            <ZTd align='right' className={cn(WIDE_ONLY, 'text-[13px]')}>
+              {formatMetric(trader.lots)}
+            </ZTd>
+            <ZTd align='right' className='text-[13px]'>
+              {formatMetric(trader.traderReceived)}
+            </ZTd>
+            <ZTd align='right' className='text-z-primary-text text-[13px] font-semibold'>
+              {formatMetric(trader.youKeep)}
+            </ZTd>
+          </tr>
+        ))}
+        {traders.length === 0 && (
+          <tr>
+            <ZTd colSpan={COLUMNS} className='text-z-muted py-8 text-center text-[13px]'>
+              {t('empty', { query: query.trim() })}
+            </ZTd>
+          </tr>
+        )}
+      </tbody>
+    </ZTable>
   );
 }

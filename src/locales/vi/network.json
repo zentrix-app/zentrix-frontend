@@ -2,13 +2,13 @@
   "network": {
     "metadata": {
       "title": "Mạng lưới của tôi",
-      "description": "Cây đại lý F1, trader F2 và giao kèo R1 của bạn"
+      "description": "Đại lý F1, trader và mức chia của bạn"
     },
     "eyebrow": "{exchange} · bạn là tổng đại lý",
     "title": "Mạng lưới của tôi",
+    "notSignedIn": "Chưa đăng nhập",
     "actions": {
-      "export": "Xuất danh sách",
-      "invite": "Mời đại lý F1"
+      "export": "Xuất danh sách"
     },
     "stats": {
       "ariaLabel": "Số liệu mạng lưới",
@@ -23,203 +23,153 @@
     "tree": {
       "ariaLabel": "Cây đại lý",
       "title": "Cây đại lý",
-      "hint": "Ai vào mạng lưới qua ai. Lot và tiền (USD) cộng dồn từ trước tới nay; R1 là phần hoa hồng nhánh được nhận.",
       "viewAria": "Kiểu xem",
       "diagram": "Sơ đồ",
       "list": "Danh sách",
       "rootLabel": "Bạn · F0",
-      "rootMeta": "{lots} lot · giữ {kept}",
       "treeAria": "Đại lý F1 và trader",
-      "searchPlaceholder": "Tìm tên, email, mã, số tài khoản",
+      "searchPlaceholder": "Tìm tên, email, số tài khoản",
       "searchAria": "Tìm trong cây đại lý",
       "clearSearch": "Xoá tìm kiếm",
       "resultCount": "{matched}/{total} kết quả",
-      "countsAria": "Số lượng theo tầng",
-      "countF1": "F1 {count}",
-      "countF2": "F2 {count}",
-      "countUnlinked": "Chưa liên kết {count}",
       "expandAll": "Mở hết",
       "collapseAll": "Thu gọn",
       "rootSummary": "{agents} F1 · {traders} trader",
       "lot": "lot",
-      "r1": "R1",
       "traders": "trader",
       "traderReceives": "trader nhận",
       "youKeep": "bạn giữ",
       "new": "Mới",
       "groupLabel": "Chưa liên kết",
       "groupTitle": "Chưa liên kết · {count}",
-      "groupMeta": "Chưa nhập mã F1 · bạn giữ 100%",
       "more": "Xem thêm {count} trader",
       "moreMeta": "{shown}/{total}",
       "emptyTitle": "Không tìm thấy ai",
-      "emptyDescription": "Không có đại lý hay trader nào khớp “{query}”."
+      "emptyDescription": "Không có đại lý hay trader nào khớp “{query}”.",
+      "rateBase": "số sàn trả",
+      "noRate": "chưa có mức chia"
     },
     "list": {
       "agent": "Đại lý",
-      "code": "Mã",
       "traders": "Trader",
-      "lots": "Lot",
-      "r1": "R1"
+      "youKeep": "Bạn giữ",
+      "rate": "Nhánh nhận (% số sàn trả)"
     },
     "traders": {
       "title": "{count} trader của {name}",
-      "meta": "R2 chung {rate}% · sắp theo lot",
-      "metaNoDeal": "Chưa có giao kèo R2 · sắp theo lot",
       "trader": "Trader",
       "lot": "Lot",
-      "received": "Trader nhận",
       "new": "Mới",
       "viewAll": "Xem cả {count} trader",
-      "showLess": "Thu gọn"
+      "showLess": "Thu gọn",
+      "youKeep": "Bạn giữ"
     },
     "unlinked": {
       "title": "{count} trader chưa liên kết",
-      "description": "Họ đăng nhập bằng tài khoản {exchange} của bạn nhưng chưa nhập mã F1 nào. Bạn đang giữ 100%.",
-      "remind": "Gửi nhắc"
+      "description": "Chưa có đại lý (theo dữ liệu sàn {exchange}). Bạn đang giữ 100% số sàn trả."
     },
     "detail": {
       "ariaLabel": "Chi tiết {name}",
-      "meta": "F1 · mã <mono>{code}</mono> · vào cây {date}",
-      "totalLots": "Tổng lot",
-      "branchPaid": "Sàn trả nhánh",
-      "agentReceives": "{name} nhận",
+      "meta": "F1 · vào cây {date} · {lots} lot",
+      "branchPaid": "Sàn trả cho nhánh {name}",
       "youKeep": "Bạn giữ",
-      "viewTrades": "Xem giao dịch nhánh"
+      "viewTrades": "Xem giao dịch nhánh",
+      "agentKeeps": "{name} giữ",
+      "traderRate": "{name} chia cho trader"
     },
     "traderDetail": {
       "ariaLabel": "Chi tiết {name}",
-      "meta": "F2 · thuộc đại lý {agent}",
+      "meta": "F2 · thuộc đại lý {agent} · {lots} lot",
       "account": "Tài khoản <mono>{account}</mono>",
-      "new": "Mới",
-      "totalLots": "Tổng lot",
       "received": "Trader nhận",
-      "viewTrades": "Xem giao dịch"
+      "viewTrades": "Xem giao dịch",
+      "paid": "Sàn trả cho lệnh của {name}"
     },
     "selection": {
       "ariaLabel": "Chi tiết lựa chọn",
       "emptyTitle": "Chưa chọn đại lý",
-      "emptyDescription": "Chọn một đại lý F1 trong cây để xem số liệu và giao kèo R1.",
+      "emptyDescription": "Chọn một đại lý F1 trong cây để xem số tiền và mức chia.",
       "unlinkedPill": "Chưa liên kết",
       "totalLots": "Tổng lot",
-      "youKeep": "Bạn giữ 100%",
-      "unlinkedDescription": "{name} chưa nhập mã F1 nào, nên bạn giữ toàn bộ hoa hồng sàn trả. Nhắc trader nhập mã để chia cho đại lý.",
-      "remind": "Gửi nhắc",
+      "youKeep": "Bạn giữ",
+      "unlinkedDescription": "{name} chưa có đại lý (theo dữ liệu sàn), nên bạn giữ 100% số sàn trả.",
       "viewTrades": "Xem giao dịch"
     },
     "r1": {
-      "label": "Giao kèo R1",
-      "current": "đang áp dụng {rate}",
-      "none": "chưa có giao kèo",
-      "previewTitle": "Mỗi {base} USD sàn trả cho nhánh {name}",
+      "label": "Mức chia cho nhánh",
+      "previewTitle": "Mỗi {base} USD sàn trả",
       "youKeep": "Bạn giữ",
       "note": "Chỉ áp dụng cho lệnh đóng sau lúc lưu.",
       "cancel": "Huỷ",
-      "save": "Lưu giao kèo {rate}",
-      "saveNoRate": "Lưu giao kèo",
-      "saved": "Đã lưu giao kèo R1 {rate} cho {name}",
-      "saveFailed": "Chưa lưu được giao kèo R1. Mức cũ vẫn đang áp dụng.",
-      "branchReceives": "Nhánh {name} nhận"
+      "save": "Lưu mức chia {rate}",
+      "saveNoRate": "Lưu mức chia",
+      "saved": "Đã lưu mức chia {rate} cho {name}",
+      "saveFailed": "Chưa lưu được mức chia. Mức cũ vẫn đang áp dụng.",
+      "agentKeeps": "{name} giữ",
+      "traderGets": "Trader nhận",
+      "noR2": "{name} chưa đặt mức chia cho trader nên trader đang nhận 0, {name} giữ hết phần của nhánh.",
+      "tradersLose": "Hạ mức này thì trader của {name} cũng nhận ít hơn: từ {from} xuống {to} USD trên mỗi {base} USD sàn trả.",
+      "base": "% số sàn trả",
+      "noR1": "Bạn chưa đặt mức chia nên {name} và trader đang nhận 0, bạn giữ hết."
     },
     "history": {
-      "title": "Lịch sử R1",
+      "title": "Lịch sử mức chia",
       "since": "từ {date}",
       "range": "{from} – {to}",
-      "active": "Đang áp dụng",
-      "empty": "Chưa có giao kèo nào"
+      "active": "Đang áp dụng"
     },
     "branch": {
       "metadata": {
         "title": "Nhánh của tôi",
-        "description": "Trader F2 trong nhánh, mức chia R2 và mã giới thiệu của bạn"
+        "description": "Trader trong nhánh và mức chia của bạn"
       },
       "eyebrow": "{exchange} · bạn là đại lý F1",
       "title": "Nhánh của tôi",
       "actions": {
-        "export": "Xuất danh sách",
-        "invite": "Mời trader",
-        "inviteShort": "Mời",
-        "invited": "Đã sao chép link mời trader (mã {code})",
-        "copyFailed": "Không sao chép được, hãy thử lại"
+        "export": "Xuất danh sách"
       },
       "stats": {
         "ariaLabel": "Số liệu nhánh",
         "traders": "Trader",
-        "linkedThisMonth": "+{count} tháng này",
-        "activeTraders": "Có lệnh",
-        "totalLots": "Tổng lot",
+        "activeTraders": "{count} có lệnh",
         "branchReceived": "Nhánh nhận",
-        "youKeep": "Bạn giữ"
+        "youKeep": "Bạn giữ",
+        "own": "Nhánh nhận gồm {amount} từ lệnh của chính bạn.",
+        "former": "Nhánh nhận gồm {amount} từ trader không còn trong nhánh.",
+        "allTime": "Tính bằng USD từ trước đến nay, gồm cả tiền chờ đối soát."
       },
       "traders": {
         "title": "Trader trong nhánh",
-        "searchPlaceholder": "Tìm trader",
-        "searchAria": "Tìm trader theo tên",
-        "trader": "Trader",
-        "lot": "Lot",
-        "branchReceived": "Nhánh nhận",
-        "traderReceived": "Trader nhận",
-        "youKeep": "Bạn giữ",
-        "status": "Trạng thái",
-        "active": "Có lệnh",
-        "idle": "Chưa có lệnh",
-        "new": "Mới",
-        "empty": "Không có trader nào khớp “{query}”",
-        "meta": "Đơn vị USD · sắp theo lot",
-        "viewAria": "Kiểu xem",
-        "diagram": "Sơ đồ",
-        "list": "Danh sách"
-      },
-      "tree": {
-        "rootLabel": "Bạn · F1",
-        "rootMeta": "{lots} lot · nhánh nhận {received} · bạn giữ {kept}",
-        "rootSummary": "{count} trader",
         "searchPlaceholder": "Tìm tên, email, số tài khoản",
         "searchAria": "Tìm trader trong nhánh",
-        "treeAria": "Trader trong nhánh của bạn",
-        "emptyDescription": "Không có trader nào khớp “{query}”.",
-        "countActive": "Có lệnh {count}",
-        "countNew": "Mới {count}"
-      },
-      "selected": {
-        "ariaLabel": "Trader đang chọn: {name}",
-        "title": "Trader đang chọn",
-        "close": "Bỏ chọn",
-        "new": "Mới",
-        "account": "Tài khoản <mono>{account}</mono>",
-        "lots": "Tổng lot",
-        "branchReceived": "Nhánh nhận",
-        "traderReceived": "Trader nhận",
+        "trader": "Trader",
+        "lot": "Lot",
+        "traderReceived": "Cho trader",
         "youKeep": "Bạn giữ",
-        "active": "Có lệnh",
-        "idle": "Chưa có lệnh",
-        "viewTrades": "Xem giao dịch"
+        "empty": "Không có trader nào khớp “{query}”",
+        "lots": "{lots} lot",
+        "none": "Nhánh của bạn chưa có trader nào."
       },
       "r2": {
-        "tabsAria": "Tuỳ chọn mức chia R2",
-        "tabDeal": "Mức chia R2",
-        "tabHistory": "Lịch sử R2",
-        "label": "Mức chia chung cả nhánh (R2)",
-        "current": "đang áp dụng {rate}",
-        "none": "chưa có giao kèo",
-        "previewTitle": "Mỗi {base} USD nhánh nhận",
-        "traderReceives": "Trader nhận",
+        "label": "Chia cho trader",
+        "previewTitle": "Mỗi {base} USD sàn trả",
         "youKeep": "Bạn giữ",
-        "note": "Áp dụng chung cho toàn bộ nhánh ({count} trader), với lệnh đóng sau lúc lưu.",
+        "note": "Áp dụng cho mọi trader, với lệnh đóng sau lúc lưu.",
         "cancel": "Huỷ",
         "save": "Lưu mức chia {rate}",
         "saveNoRate": "Lưu mức chia",
-        "saved": "Đã lưu mức chia {rate} cho toàn bộ nhánh ({count} trader)",
-        "saveFailed": "Chưa lưu được mức chia R2. Mức cũ vẫn đang áp dụng."
+        "saved": "Đã lưu: trader nhận {rate} phần của nhánh",
+        "saveFailed": "Chưa lưu được mức chia. Mức cũ vẫn đang áp dụng.",
+        "branchPreviewTitle": "Mỗi {base} USD nhánh nhận",
+        "toTrader": "Cho trader",
+        "base": "% phần của nhánh",
+        "noR2": "Bạn chưa đặt mức chia nên trader đang nhận 0."
       },
-      "history": {
-        "title": "Lịch sử R2"
-      },
-      "referral": {
-        "title": "Mã giới thiệu",
-        "copyAria": "Sao chép mã giới thiệu {code}",
-        "copied": "Đã sao chép mã {code}",
-        "copyFailed": "Không sao chép được, hãy thử lại"
+      "rates": {
+        "title": "Mức chia của nhánh",
+        "received": "Nhánh nhận từ sàn",
+        "noR1": "Tổng đại lý chưa đặt mức chia cho nhánh của bạn. Cho tới khi có mức chia, bạn và trader đều nhận 0.",
+        "zeroR1": "Mức chia của nhánh đang là 0%. Cho tới khi tổng đại lý đặt mức mới, bạn và trader đều nhận 0."
       }
     },
     "csv": {
@@ -227,17 +177,29 @@
       "unlinked": "Chưa liên kết",
       "name": "Tên",
       "email": "Email",
-      "code": "Mã giới thiệu",
       "account": "Tài khoản MT5",
       "agent": "Đại lý F1",
       "joinedAt": "Ngày vào cây",
-      "r1": "R1 (%)",
-      "r2": "R2 (%)",
+      "r1": "Nhánh nhận (% số sàn trả)",
+      "r2": "Chia cho trader (% phần của nhánh)",
       "lots": "Lot",
-      "branchPaid": "Sàn trả nhánh (USD)",
       "branchReceived": "Nhánh nhận (USD)",
-      "received": "Người này nhận (USD)",
-      "youKeep": "Bạn giữ (USD)"
+      "youKeep": "Bạn giữ (USD)",
+      "agentKeeps": "Đại lý F1 giữ (USD)",
+      "traderReceives": "Trader nhận (USD)",
+      "toTrader": "Chia cho trader (USD)",
+      "paid": "Sàn trả (USD)"
+    },
+    "rate": {
+      "none": "Chưa có mức chia",
+      "ofTotal": "{rate} số sàn trả",
+      "ofBranch": "{rate} phần của nhánh"
+    },
+    "flow": {
+      "youKeep": "Bạn giữ",
+      "agentKeeps": "{name} giữ",
+      "traderGets": "Trader nhận",
+      "allTime": "Số tiền tính bằng USD từ trước đến nay, gồm cả tiền chờ đối soát."
     }
   }
 }

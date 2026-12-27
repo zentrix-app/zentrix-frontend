@@ -1,5 +1,6 @@
 import { ClawbackReason } from '@/config/constants';
 import type { PaginationMeta } from '@/lib/services/service-types';
+import type { PersonaTier } from '@/lib/view-persona';
 
 export enum TradeStatus {
   SETTLED = 'settled',
@@ -16,8 +17,6 @@ export enum RecipientRole {
   TRADER = 'trader'
 }
 
-export type AvatarTone = 1 | 2 | 3 | 4 | 5;
-
 // Which slice of the trade the viewer may see: F0 whole payout, F1 own branch, F2 own rebate
 export enum TradeScope {
   EXCHANGE = 'exchange',
@@ -25,12 +24,60 @@ export enum TradeScope {
   OWN = 'own'
 }
 
+export enum ShareState {
+  HELD = 'held',
+  RELEASED = 'released',
+  RECALLED = 'recalled',
+  NONE = 'none'
+}
+
+// Why a trade paid the viewer nothing
+export enum ZeroReason {
+  NO_DEAL_R1 = 'no_deal_r1',
+  NO_DEAL_R2 = 'no_deal_r2',
+  ZERO_RATE = 'zero_rate',
+  NOT_LINKED = 'not_linked',
+  EARLIER_UPLINE = 'earlier_upline',
+  // All an F2 is told about a missing or zero rate
+  NO_REBATE = 'no_rebate'
+}
+
+export interface OwnShare {
+  // Negative on a clawback row
+  amount: number;
+  recalled: number;
+  net: number;
+  state: ShareState;
+  zeroReason: ZeroReason | null;
+  releasedAt: string | null;
+}
+
+// Original amounts with the rates stored on the trade; a null rate was not used
+export interface TradeSplit {
+  total: number;
+  r1: number | null;
+  branch: number;
+  r2: number | null;
+  agent: number;
+  trader: number;
+  // Sent to an F0 only
+  master: number | null;
+}
+
+// Absent as a whole when the backend is older than these fields
+interface OwnShareFields {
+  // The role in which the trade paid the viewer
+  viewerRole?: PersonaTier;
+  mine?: OwnShare;
+  // Never set for an F2
+  split?: TradeSplit;
+  // Set for an F2 only
+  perLot?: number | null;
+}
+
 export interface TradeRecipient {
   id: string;
   name: string;
-  shortName: string;
-  initials: string;
-  avatarTone: AvatarTone;
   level: string;
   role: RecipientRole;
   // Share of the amount the viewer sees (whole payout for F0, branch for F1), in percent
@@ -40,23 +87,17 @@ export interface TradeRecipient {
 }
 
 export interface TradeClawback {
-  ratePercent: number;
-  // Only the part inside the viewer's scope
-  amount: number;
   // Null when the backend names no known reason; none is assumed
   reason: ClawbackReason | null;
-  reference: string;
   at: string;
 }
 
-interface TradeBase {
+interface TradeBase extends OwnShareFields {
   ticket: string;
   symbol: string;
   volume: number;
   mt5Account: string;
   broker: string;
-  // Null when the backend stores no website for the broker
-  brokerUrl: string | null;
   currency: string;
   status: TradeStatus;
   closedAt: string;
@@ -67,10 +108,7 @@ interface TradeBase {
 export interface TradeDetail extends TradeBase {
   scope: TradeScope.EXCHANGE;
   commission: number;
-  // Split rates applied by the statement: R1 = branch share, R2 = trader share within branch
-  // null when the statement carries no deal rate
-  splitRates: { r1: number | null; r2: number | null };
-  // Ordered F0 → F1 → ...; index 0 is the signed-in agent, the rest form the downline branch
+  // Find the viewer by role `self`; a trade that paid them nothing has no such row
   recipients: TradeRecipient[];
 }
 
@@ -78,9 +116,7 @@ export interface TradeDetail extends TradeBase {
 export interface BranchTradeDetail extends TradeBase {
   scope: TradeScope.BRANCH;
   branchAmount: number;
-  // R2: trader share of the branch, set by the F1
-  traderRate: number | null;
-  // Index 0 is the signed-in F1, then the trader
+  // Find the viewer by role `self`; a trade that paid them nothing has no such row
   recipients: TradeRecipient[];
 }
 
@@ -115,7 +151,7 @@ export type TradeFetchResult =
   | { status: TradeFetchStatus.ERROR; message: string; statusCode?: number };
 
 export enum TradeTypeFilterEnum {
-  ALL = 'ALL',
+  // Trades net of their recalls
   TRADE = 'TRADE',
   CLAWBACK = 'CLAWBACK'
 }
@@ -127,7 +163,7 @@ export enum TradeMemberTierEnum {
   UNLINKED = 'UNLINKED'
 }
 
-export interface TradeListItem {
+export interface TradeListItem extends OwnShareFields {
   ticket: string;
   symbol: string;
   lots: number;

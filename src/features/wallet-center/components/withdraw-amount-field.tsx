@@ -11,7 +11,6 @@ import { WITHDRAW_FORM_PRESETS } from '../constants';
 interface WithdrawAmountFieldProps {
   raw: string;
   error: string | null;
-  locked: boolean;
   // Per-request limit note under the field
   hint?: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -23,7 +22,6 @@ interface WithdrawAmountFieldProps {
 export function WithdrawAmountField({
   raw,
   error,
-  locked,
   hint,
   onChange,
   onBlur,
@@ -32,11 +30,7 @@ export function WithdrawAmountField({
 }: WithdrawAmountFieldProps) {
   const t = useTranslations('walletCenter.form');
   const hintId = hint ? 'withdraw-amount-limit' : undefined;
-  const describedBy = error
-    ? ['withdraw-amount-error', hintId].filter(Boolean).join(' ')
-    : locked
-      ? 'withdraw-lock'
-      : hintId;
+  const describedBy = error ? ['withdraw-amount-error', hintId].filter(Boolean).join(' ') : hintId;
 
   return (
     <div>
@@ -49,12 +43,10 @@ export function WithdrawAmountField({
           className={cn(
             zFieldClass,
             'num h-16 pr-20 text-[28px] pointer-coarse:text-[28px] font-bold tracking-[-0.01em]',
-            error && 'border-z-down',
-            'disabled:cursor-not-allowed disabled:opacity-60'
+            error && 'border-z-down'
           )}
           value={raw}
           placeholder='0.00'
-          disabled={locked}
           inputMode='decimal'
           autoComplete='off'
           aria-invalid={error ? true : undefined}
@@ -68,17 +60,11 @@ export function WithdrawAmountField({
       </div>
       <div className='mt-2.5 flex gap-1.5'>
         {WITHDRAW_FORM_PRESETS.map((percent) => (
-          <ZButton
-            key={percent}
-            size='sm'
-            className='flex-1'
-            disabled={locked}
-            onClick={() => onPreset(percent)}
-          >
+          <ZButton key={percent} size='sm' className='flex-1' onClick={() => onPreset(percent)}>
             {percent}%
           </ZButton>
         ))}
-        <ZButton size='sm' variant='soft' className='flex-1' disabled={locked} onClick={onMax}>
+        <ZButton size='sm' variant='soft' className='flex-1' onClick={onMax}>
           {t('max')}
         </ZButton>
       </div>

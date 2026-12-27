@@ -2,7 +2,6 @@ import { describe, expect, it } from 'bun:test';
 import { formatMetric } from '@/features/network/format';
 import {
   isRecent,
-  isSameMonth,
   sumMetrics,
   toMetric,
   toRate,
@@ -37,12 +36,9 @@ describe('network figures', () => {
     ]);
   });
 
-  it('counts months in Vietnam time and 30 days as new', () => {
+  it('counts 30 days as new, but not a missing date', () => {
     const now = '2026-12-10T00:00:00Z';
-    // 18:00 UTC on 30 November is already 1 December in Vietnam
-    expect(isSameMonth('2026-11-30T18:00:00Z', now)).toBe(true);
-    expect(isSameMonth('2026-11-30T16:00:00Z', now)).toBe(false);
-    expect(isSameMonth(null, now)).toBe(false);
+    expect(isRecent(null, now)).toBe(false);
     expect(isRecent('2026-11-11T00:00:00Z', now)).toBe(true);
     expect(isRecent('2026-11-09T00:00:00Z', now)).toBe(false);
   });

@@ -3,10 +3,12 @@ import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { ZAvatar, ZCard, ZCardBody, zText } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
-import type { F1Agent } from '../types';
-import { buildAgentTradesHref, formatDay } from '../format';
+import { RateBase, type F1Agent } from '../types';
+import { buildAgentTradesHref, formatDay, formatMetric } from '../format';
+import { NetworkFlowSplit } from './flow-split';
 import { R1DealPanel } from './r1-deal-panel';
 import { R1History } from './r1-history';
+import { RateText } from './rate-text';
 import { StatTile } from './stat-tile';
 import { TOUCH_TARGET } from '@/lib/touch-target';
 
@@ -27,27 +29,38 @@ export function AgentDetailCard({ agent, presets, onSaveR1 }: AgentDetailCardPro
           <div className='min-w-0'>
             <div className='text-[17px] font-bold'>{agent.name}</div>
             <div className='text-z-muted text-[11px]'>
-              {t.rich('meta', {
-                code: agent.code,
-                date: formatDay(agent.joinedAt),
-                mono: (chunks) => <span className={zText.mono}>{chunks}</span>
-              })}
+              {t('meta', { date: formatDay(agent.joinedAt), lots: formatMetric(agent.lots) })}
             </div>
           </div>
         </div>
-        <div className='grid grid-cols-2 gap-2.5'>
-          <StatTile label={t('totalLots')} value={agent.lots} />
-          <StatTile label={t('branchPaid')} value={agent.branchPaid} />
-          <StatTile
-            label={t('agentReceives', { name: agent.shortName })}
-            value={agent.agentReceived}
+        {agent.flow ? (
+          <NetworkFlowSplit
+            flow={agent.flow}
+            totalLabel={t('branchPaid', { name: agent.shortName })}
+            agentName={agent.shortName}
           />
-          <StatTile label={t('youKeep')} value={agent.youKeep} highlight />
-        </div>
+        ) : (
+          <div className='grid grid-cols-2 gap-2.5'>
+            <StatTile label={t('youKeep')} value={agent.youKeep} highlight />
+            <StatTile
+              label={t('agentKeeps', { name: agent.shortName })}
+              value={agent.agentReceived}
+            />
+            <StatTile label={t('branchPaid', { name: agent.shortName })} value={agent.branchPaid} />
+          </div>
+        )}
+        {/* R1DealPanel warns when it is missing */}
+        {agent.r2 !== null && (
+          <div className='flex flex-wrap justify-between gap-x-3 text-[12px]'>
+            <span className='text-z-muted'>{t('traderRate', { name: agent.shortName })}</span>
+            <span className='num font-semibold'>
+              <RateText rate={agent.r2} base={RateBase.BRANCH} />
+            </span>
+          </div>
+        )}
         <div className='bg-z-line-soft h-px' />
         <R1DealPanel key={agent.id} agent={agent} presets={presets} onSave={onSaveR1} />
-        <div className='bg-z-line-soft h-px' />
-        <R1History entries={agent.history} />
+        <R1History entries={agent.history} base={RateBase.TOTAL} />
         <div className='flex justify-end pt-1'>
           <Link
             href={buildAgentTradesHref(agent.id)}

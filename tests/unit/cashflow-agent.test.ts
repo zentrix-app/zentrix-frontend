@@ -8,14 +8,13 @@ import {
   CashflowPeriod,
   ChurnSignalType,
   DealEfficiencyFlag,
-  InsightCategory,
   InsightSeverity
 } from '@/features/cashflow-agent/enums';
 import { cashflowAgentService } from '@/features/cashflow-agent/service';
 import { synthesizeCashflowBriefing } from '@/features/cashflow-agent/synthesizer';
 import type { OverviewDto } from '@/features/network/overview-schema';
 import type { NetworkOverview } from '@/features/network/types';
-import type { TradeListItem } from '@/features/trades/types';
+import { ShareState, type TradeListItem } from '@/features/trades/types';
 import { WithdrawalDtoStatus } from '@/features/wallet-center/types';
 import { PersonaTier } from '@/lib/view-persona';
 import { replyTranslator } from '../helpers/cashflow-reply';
@@ -127,7 +126,6 @@ describe('synthesizeCashflowBriefing 4-pillar intelligence', () => {
             id: 'f1-alpha',
             role: 'F1',
             user_name: 'Alpha Desk',
-            referral_code: 'ALPHA01',
             total_lots: '120',
             total_commission: '900'
           },
@@ -135,7 +133,6 @@ describe('synthesizeCashflowBriefing 4-pillar intelligence', () => {
             id: 'f1-beta',
             role: 'F1',
             user_name: 'Beta Desk',
-            referral_code: 'BETA02',
             total_lots: '6',
             total_commission: '100'
           }
@@ -186,9 +183,7 @@ describe('synthesizeCashflowBriefing 4-pillar intelligence', () => {
     expect(briefing.clawback.offenders[0]?.id).toBe('f1-alpha');
 
     expect(briefing.branches[1]?.efficiencyFlag).toBe(DealEfficiencyFlag.HIGH_RATE_LOW_VOL);
-    expect(briefing.branches[1]?.spreadMarginPct).toBe(28);
 
-    expect(briefing.churnSignals.some((s) => s.type === ChurnSignalType.UNLINKED)).toBe(true);
     expect(
       briefing.churnSignals.some(
         (s) => s.type === ChurnSignalType.COOLING && s.id === 'f1-beta' && s.atRiskUsd === 240
@@ -200,13 +195,14 @@ describe('synthesizeCashflowBriefing 4-pillar intelligence', () => {
     expect(briefing.summary).toMatchObject({
       totalCommission: 80,
       commissionDays: 8,
-      dailyRunRateUsd: 10,
-      projected30dUsd: 300,
-      totalVolumeLots: 77
+      projected30dUsd: 300
     });
-    expect(briefing.playbook.some((p) => p.category === InsightCategory.CLAWBACK_EROSION)).toBe(
-      true
-    );
+    expect(briefing.playbook.map((item) => item.id)).toEqual([
+      'clawback-erosion',
+      'churn-cooling',
+      'unlinked-pool',
+      'deal-efficiency'
+    ]);
   });
 
   it('compares branch clawbacks with rebates of the same trades, not with commission', () => {
@@ -243,7 +239,48 @@ describe('synthesizeCashflowBriefing 4-pillar intelligence', () => {
     expect(clawback).toMatchObject({ grossUsd: 200, totalLossUsd: 40, ratePercent: 20 });
   });
 
-  it('flags critical health when available balance is negative', () => {
+  it('uses the own share of a trade, not what the broker paid or recalled', () => {
+    const own = (amount: number) => ({
+      amount,
+      recalled: 0,
+      net: amount,
+      state: ShareState.HELD,
+      zeroReason: null,
+      releasedAt: null
+    });
+    // P = 100 with 20 recalled; the F0 keeps 30%
+    const { clawback, symbolMix } = synthesizeCashflowBriefing({
+      tier: PersonaTier.F0,
+      period: CashflowPeriod.THIRTY_DAYS,
+      nowIso: '2026-12-06T10:00:00.000Z',
+      tree: null,
+      overview: null,
+      balance: null,
+      withdrawals: [],
+      trades: [
+        { ...sampleTrades[0], rebateUsd: 100, mine: own(30) },
+        { ...sampleTrades[1], rebateUsd: -20, mine: own(-6) }
+      ]
+    });
+    expect(clawback).toMatchObject({ grossUsd: 30, totalLossUsd: 6, ratePercent: 20 });
+    expect(symbolMix[0]).toMatchObject({ netRebateUsd: 24, clawbackUsd: 6 });
+  });
+
+  it('blames no single trader of an F1 for the rate that all of them share', () => {
+    const { playbook } = synthesizeCashflowBriefing({
+      tier: PersonaTier.F1,
+      period: CashflowPeriod.THIRTY_DAYS,
+      nowIso: '2026-12-06T10:00:00.000Z',
+      tree: { downlines: [node('f2-1', 'Trader One')] },
+      viewerR2Rate: 70,
+      overview: null,
+      balance: null,
+      withdrawals: []
+    });
+    expect(playbook.map((item) => item.id)).not.toContain('deal-efficiency');
+  });
+
+  it('puts a negative balance first', () => {
     const briefing = synthesizeCashflowBriefing({
       tier: PersonaTier.F2,
       period: CashflowPeriod.SEVEN_DAYS,
@@ -263,13 +300,10 @@ describe('synthesizeCashflowBriefing 4-pillar intelligence', () => {
       trades: []
     });
 
-    expect(briefing.healthStatus).toBe(CashflowHealthStatus.WATCH);
-    expect(
-      briefing.playbook.some(
-        (i) =>
-          i.category === InsightCategory.NEGATIVE_BALANCE && i.severity === InsightSeverity.CRITICAL
-      )
-    ).toBe(true);
+    expect(briefing.playbook[0]).toMatchObject({
+      id: 'negative-balance',
+      severity: InsightSeverity.CRITICAL
+    });
   });
 });
 
@@ -284,7 +318,6 @@ describe('synthesizeCashflowChatReply', () => {
           id: 'f1-alpha',
           role: 'F1',
           user_name: 'Alpha Desk',
-          referral_code: 'ALPHA01',
           total_lots: 50,
           total_commission: 400
         }
@@ -461,7 +494,6 @@ describe('CashflowAgentService backend & fallback', () => {
     });
 
     expect(result.source).toBe(CashflowDataSource.AI_BACKEND);
-    expect(result.healthScore).toBe(91);
     expect(result.customHeadline).toBe('All branches growing smoothly.');
     expect(result.summary.heldBalance).toBe(45.5);
   });
@@ -527,10 +559,8 @@ describe('CashflowAgentService backend & fallback', () => {
     expect(result.summary.pendingPayout).toBe(80);
     // Held commission stays out of the money the member already has
     expect(result.summary.heldBalance).toBe(150);
-    expect(result.summary.netCashflow).toBe(400);
     // A real zero stays zero
     expect(result.summary.totalCommission).toBe(0);
-    expect(result.summary.totalVolumeLots).toBe(5);
   });
 
   it.each(['/analytics/overview/', '/balances/', '/withdrawals', '/trades/', '/tree/', '/r2/'])(

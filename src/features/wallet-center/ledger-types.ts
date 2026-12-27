@@ -25,6 +25,18 @@ export enum LedgerFilter {
   CORRECTION = 'correction'
 }
 
+export enum LedgerBucket {
+  AVAILABLE = 'available',
+  HELD = 'held',
+  PROCESSING = 'processing'
+}
+
+export interface LedgerAmount {
+  bucket: LedgerBucket;
+  // Signed
+  value: number;
+}
+
 export interface LedgerBalanceMove {
   change: number;
   after: number;

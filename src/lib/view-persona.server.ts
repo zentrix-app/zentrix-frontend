@@ -3,18 +3,18 @@ import { AUTH_COOKIES } from '@/lib/auth/constants';
 import { decodeTokenClaims, isTokenExpired, tierFromClaims } from '@/lib/auth/jwt';
 import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
 import { ViewPersona, PersonaTier, parsePersonaTier } from './view-persona';
-import { ReferralStatus, UserStatus, UserTier, type AuthUser } from '@/lib/auth/types';
+import { AgentStatus, UserStatus, UserTier, type AuthUser } from '@/lib/auth/types';
 
 const DEFAULT_NAME_BY_TIER: Record<UserTier, string> = {
   [UserTier.F0]: 'Master IB',
   [UserTier.F1]: 'Sub IB',
   [UserTier.F2]: 'Trader'
 };
-const KNOWN_REFERRAL_STATUSES = new Set<string>([ReferralStatus.LINKED, ReferralStatus.UNLINKED]);
+const KNOWN_AGENT_STATUSES = new Set<string>(Object.values(AgentStatus));
 
-function parseReferralStatus(value: unknown): ReferralStatus | undefined {
-  return typeof value === 'string' && KNOWN_REFERRAL_STATUSES.has(value)
-    ? (value as ReferralStatus)
+function parseAgentStatus(value: unknown): AgentStatus | undefined {
+  return typeof value === 'string' && KNOWN_AGENT_STATUSES.has(value)
+    ? (value as AgentStatus)
     : undefined;
 }
 
@@ -43,11 +43,7 @@ export async function getServerAuthUser(): Promise<AuthUser | null> {
 
   const tier = tierFromClaims(claims);
 
-  if (
-    token &&
-    (stored.referralStatus !== ReferralStatus.LINKED ||
-      (tier === UserTier.F2 && !stored.referralCode))
-  ) {
+  if (token && stored.agentStatus !== AgentStatus.LINKED) {
     try {
       const authBase =
         SERVICE_CONFIGS.AUTH.baseUrl + (SERVICE_CONFIGS.AUTH.prefix || '/api/v1/auth');
@@ -61,10 +57,8 @@ export async function getServerAuthUser(): Promise<AuthUser | null> {
         if (data) {
           const isLinked = data.is_linked ?? (tier === UserTier.F0 ? true : undefined);
           if (isLinked !== undefined) {
-            stored.referralStatus = isLinked ? ReferralStatus.LINKED : ReferralStatus.UNLINKED;
+            stored.agentStatus = isLinked ? AgentStatus.LINKED : AgentStatus.UNLINKED;
           }
-          stored.referralCode =
-            tier === UserTier.F2 ? data.parent_referral_code : data.referral_code;
           if (data.name) stored.name = data.name;
           if (data.linked_at) stored.createdAt = data.linked_at;
         }
@@ -82,9 +76,8 @@ export async function getServerAuthUser(): Promise<AuthUser | null> {
     status: UserStatus.ACTIVE,
     tenantId: claims.tenant_id,
     tenantUserId: claims.tenant_user_id,
-    referralCode: stored.referralCode || undefined,
     // Undefined means unknown; never default to unlinked
-    referralStatus: parseReferralStatus(stored.referralStatus),
+    agentStatus: parseAgentStatus(stored.agentStatus),
     createdAt: stored.createdAt
   };
 }
@@ -95,7 +88,7 @@ export async function getViewPersona(): Promise<ViewPersona> {
 
   if (user.tier === UserTier.F0) return ViewPersona.F0;
   if (user.tier === UserTier.F1) return ViewPersona.F1;
-  return user.referralStatus === ReferralStatus.UNLINKED ? ViewPersona.F2_UNLINKED : ViewPersona.F2;
+  return user.agentStatus === AgentStatus.UNLINKED ? ViewPersona.F2_UNLINKED : ViewPersona.F2;
 }
 
 export async function getServerUserTier(): Promise<PersonaTier> {

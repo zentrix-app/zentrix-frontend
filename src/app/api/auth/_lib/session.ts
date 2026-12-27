@@ -8,7 +8,7 @@ import {
 } from '@/lib/proxy/token-refresh';
 import { isSignedOut } from '@/lib/proxy/session-state';
 import {
-  ReferralStatus,
+  AgentStatus,
   UserTier,
   type AuthTokenBackendResponse,
   type AuthUser
@@ -29,8 +29,6 @@ import {
   setSessionCookies
 } from './cookies';
 import { buildProfile } from './profile';
-
-const REFERRAL_REQUIRED_TIER = UserTier.F2;
 
 function failWithClearedCookies(message: string, status: number, code: string): NextResponse {
   const res = errorResponse(message, status, code);
@@ -116,9 +114,8 @@ function readCachedProfile(
       cached &&
       cached.id === subjectFromClaims(claims) &&
       cached.tier === trustedTier &&
-      cached.referralStatus &&
-      (trustedTier !== REFERRAL_REQUIRED_TIER ||
-        (cached.referralStatus === ReferralStatus.LINKED && Boolean(cached.referralCode)));
+      cached.agentStatus &&
+      (trustedTier !== UserTier.F2 || cached.agentStatus === AgentStatus.LINKED);
     return isValid ? cached : null;
   } catch {
     return null; // Cached profile corrupted, re-fetch

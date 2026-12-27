@@ -50,7 +50,7 @@ function withdrawal(
   };
 }
 
-const baseLock = { loadFailed: false, available: 100, agentLinked: true };
+const baseLock = { loadFailed: false, available: 100 };
 
 describe('selectPayoutWallet', () => {
   it('returns null when there is no ACTIVE wallet', () => {
@@ -122,13 +122,10 @@ describe('computeWithdrawLock', () => {
     ).toBe(WithdrawLock.UNVERIFIED);
   });
 
-  it('locks as noWallet / unlinked when there is no wallet at all', () => {
+  it('locks as noWallet when there is no wallet at all', () => {
     expect(computeWithdrawLock({ ...baseLock, wallets: [], payoutWallet: null })).toBe(
       WithdrawLock.NO_WALLET
     );
-    expect(
-      computeWithdrawLock({ ...baseLock, agentLinked: false, wallets: [], payoutWallet: null })
-    ).toBe(WithdrawLock.UNLINKED);
   });
 });
 

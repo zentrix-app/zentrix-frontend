@@ -2,14 +2,13 @@
   "walletCenter": {
     "phone": {
       "withdraw": "Rút tiền",
-      "addWallet": "Thêm ví để rút",
-      "verifyWallet": "Xác thực ví để rút",
       "activityLabel": "Chọn lịch sử",
       "settings": {
         "title": "Ví nhận và rút tự động",
         "autoOn": "Rút tự động: bật",
         "autoOff": "Rút tự động: tắt",
-        "autoProblem": "Rút tự động đang gặp vấn đề, bấm để xem"
+        "autoProblem": "Rút tự động đang gặp vấn đề, bấm để xem",
+        "autoPaused": "Rút tự động: tạm dừng"
       }
     },
     "metadata": {
@@ -29,7 +28,7 @@
       "processing": "Đang xử lý",
       "withdrawn": "Đã rút",
       "held": "Chờ đối soát",
-      "heldHint": "Hoa hồng mới nằm ở Chờ đối soát cho đến khi sàn thanh toán, sau đó chuyển sang Khả dụng để rút."
+      "heldHint": "Tiền chờ đối soát vào ví khi sàn thanh toán."
     },
     "running": {
       "status": "Đang chạy",
@@ -62,7 +61,6 @@
     "form": {
       "ariaLabel": "Rút USDT",
       "title": "Rút USDT",
-      "verified": "Ví đã xác thực",
       "amount": "Số tiền",
       "unit": "USDT",
       "max": "Tối đa",
@@ -70,30 +68,23 @@
       "summaryFee": "Phí mạng",
       "summaryReceive": "Bạn nhận",
       "summaryValue": "{amount} USDT",
-      "summaryAfter": "Khả dụng sau khi rút",
       "submit": "Rút {amount} USDT",
       "submitEmpty": "Rút USDT",
-      "note": "Xử lý 1–3 phút · lỗi chain tự hoàn tiền.",
+      "note": "Xử lý trong 1–3 phút. Nếu lỗi, tiền tự hoàn về ví.",
       "errorEmpty": "Nhập số tiền muốn rút",
       "errorMin": "Tối thiểu {min} USDT",
       "errorMax": "Vượt quá số dư khả dụng ({available} USDT)",
       "toastSuccess": "Đã tạo lệnh rút {amount} USDT",
       "toastDescription": "Bạn sẽ nhận {receive} USDT về ví {wallet}.",
-      "addWallet": "Thêm ví",
-      "submitLocked": "Chưa rút được",
       "lock": {
-        "loadFailed": "Không tải được dữ liệu ví. Vui lòng thử lại.",
+        "loadFailed": "Không tải được dữ liệu ví.",
         "negative": "Số dư đang âm. Hoa hồng được đối soát tiếp theo sẽ bù trước.",
         "noWallet": "Cần thêm và xác thực ví BEP-20 để rút tiền.",
         "unverified": "Ví đang chờ xác thực OTP qua email.",
-        "unlinked": "Chưa liên kết đại lý và chưa có ví nhận.",
-        "linkAgent": "Nhập mã đại lý",
-        "frozen": "Ví đang bị khóa nên bạn chưa thể rút tiền. Số dư vẫn giữ nguyên. Vui lòng liên hệ hỗ trợ.",
+        "frozen": "Ví đang bị khóa nên bạn chưa thể rút tiền. Số dư vẫn giữ nguyên.",
         "coolingDown": "Vì an toàn, ví mới dùng được từ {time}.",
         "kycRequired": "Cần xác minh danh tính trước khi rút tiền.",
-        "kycPending": "Hồ sơ xác minh đang chờ duyệt. Duyệt xong bạn sẽ rút được tiền.",
-        "startKyc": "Xác minh ngay",
-        "viewKyc": "Xem hồ sơ"
+        "kycPending": "Hồ sơ xác minh đang chờ duyệt. Duyệt xong bạn sẽ rút được tiền."
       },
       "errorLimit": "Vượt hạn mức {max} USDT cho mỗi lệnh rút",
       "errorPrecision": "Chỉ nhập tối đa {decimals} chữ số thập phân",
@@ -115,7 +106,15 @@
       "errorAddressRefused": "Địa chỉ ví này không được hỗ trợ. Vui lòng dùng ví khác.",
       "errorSuspended": "Tài khoản đang bị khóa nên không thể rút tiền. Vui lòng liên hệ hỗ trợ.",
       "errorInsufficient": "Số dư khả dụng không đủ.",
-      "errorStateChanged": "Lệnh đã được duyệt hoặc đã xử lý xong."
+      "errorStateChanged": "Lệnh đã được duyệt hoặc đã xử lý xong.",
+      "lockAction": {
+        "noWallet": "Thêm ví nhận tiền",
+        "unverified": "Xác thực ví nhận tiền",
+        "kycRequired": "Xác minh ngay",
+        "kycPending": "Xem hồ sơ",
+        "frozen": "Liên hệ hỗ trợ",
+        "loadFailed": "Thử lại"
+      }
     },
     "history": {
       "ariaLabel": "Lịch sử rút tiền",
@@ -156,12 +155,6 @@
       "auto": "Tự động",
       "refundNote": "Lý do: {reason}"
     },
-    "negative": {
-      "title": "Số dư khả dụng đang âm {balance} USDT",
-      "body": "<link>Lệnh #{ticket}</link> bị sàn thu hồi {amount} USDT (<mono>{reference}</mono>). Hoa hồng được đối soát tiếp theo sẽ bù {deficit} USDT trước, sau đó mới rút được.",
-      "bodyGeneric": "Một khoản sàn thu hồi đã trừ vào số dư. Hoa hồng được đối soát tiếp theo sẽ bù {deficit} USDT trước, sau đó mới rút được.",
-      "pendingSafe": "Lệnh rút đang chạy (nếu có) không bị ảnh hưởng."
-    },
     "loadError": {
       "title": "Không tải được dữ liệu",
       "description": "Tài khoản của bạn không thay đổi. Kiểm tra kết nối rồi thử lại.",
@@ -171,15 +164,12 @@
       "ariaLabel": "Bật hoặc tắt tự động rút về ví",
       "title": "Tự động rút về ví",
       "description": "Khi số dư ≥ {threshold} USDT, tự động rút hết về ví BEP-20.",
-      "active": "Đang bật",
       "comingSoon": "Sắp ra mắt",
-      "requiresWallet": "Cần thêm và xác thực ví BEP-20 trước khi bật.",
       "retry": "Thử tải lại",
       "toastEnabled": "Đã bật tự động rút khi số dư ≥ {threshold} USDT",
       "toastDisabled": "Đã tắt tự động rút về ví",
       "toastError": "Không cập nhật được cài đặt tự động rút",
-      "paused": "Tạm dừng",
-      "unavailable": "Hệ thống đang tạm tắt tự động rút. Cài đặt của bạn vẫn được giữ, bạn vẫn có thể rút thủ công.",
+      "unavailable": "Hệ thống đang tạm dừng, cài đặt của bạn vẫn được giữ.",
       "lastError": "Lần tự động rút gần nhất không thành công: {reason}",
       "unknownReason": "lỗi không xác định"
     },
@@ -194,7 +184,6 @@
     "payoutWallets": {
       "title": "Ví nhận tiền (BEP-20)",
       "add": "Thêm ví",
-      "empty": "Chưa có ví BEP-20",
       "active": "Đang dùng",
       "unverified": "Chờ xác thực",
       "usableAt": "Dùng được từ {time}",

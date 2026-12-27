@@ -23,10 +23,7 @@ function TimelineStep({ item, isLast }: TimelineStepProps) {
       </ZIconTile>
       <div className='min-w-0 flex-1 pt-1'>
         <div className='text-[13px] font-semibold'>{item.title}</div>
-        <div className='text-z-muted text-[11px]'>{item.detail}</div>
-        {item.reference && (
-          <div className='text-z-muted mt-1 font-mono text-[12.5px]'>{item.reference}</div>
-        )}
+        <div className='num text-z-muted text-[12px]'>{item.detail}</div>
       </div>
     </div>
   );

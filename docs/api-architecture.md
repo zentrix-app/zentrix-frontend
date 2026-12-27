@@ -375,7 +375,7 @@ Tầng Client Service cung cấp các đối tượng service có kiểu dữ li
 src/lib/services/
 ├── base.service.ts      # BaseService, ApiError, query builder, request interceptors
 ├── auth.service.ts      # AuthService: Clerk token exchange, user profile, wallet linking
-├── broker.service.ts    # BrokerService: Exchanges, Referral Tree, Metrics, Rebates
+├── broker.service.ts    # BrokerService: Exchanges, Agent Tree, Metrics, Rebates
 ├── overview.service.ts  # OverviewService: Composited service for Dashboard Overview
 └── index.ts             # Barrel export cho toàn bộ services và types
 ```

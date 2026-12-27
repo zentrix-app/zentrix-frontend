@@ -56,17 +56,15 @@ export const topContributors: ReplyBuilder = ({ branches, summary, tier }, t) =>
 };
 
 export const riskAndAlerts: ReplyBuilder = (briefing, t) => {
-  const { summary, branches, churnSignals, healthScore, healthStatus } = briefing;
+  const { summary, branches, churnSignals } = briefing;
   const topShare = branches[0]?.sharePercent ?? 0;
   return {
     content: t('risk.summary', {
-      score: healthScore,
       isNegative: yesNo(summary.availableBalance < 0),
       signals: churnSignals.length,
       idle: branches.filter((b) => b.volumeLots <= 0 && b.commissionUsd <= 0).length
     }),
     highlights: [
-      highlight(t('risk.scoreLabel'), `${healthScore}/100`, HEALTH_TONE_MAP[healthStatus]),
       highlight(
         t('risk.topShareLabel'),
         `${topShare}%`,
@@ -92,7 +90,6 @@ export const branchDrilldown: ReplyBuilder = (briefing, t, message) => {
     content: t('drilldown.summary', {
       unit,
       name: matched.name,
-      code: matched.code,
       commission,
       lots,
       share: matched.sharePercent,

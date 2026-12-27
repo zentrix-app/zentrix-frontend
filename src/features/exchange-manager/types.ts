@@ -1,3 +1,5 @@
+import type { RateBase } from '@/features/network/types';
+
 export enum Tier {
   F0 = 'F0',
   F1 = 'F1',
@@ -50,6 +52,10 @@ export interface TreeNode {
   tier?: Tier;
   tierLabel?: Tier;
   rebateRate?: number;
+  // What `rebateRate` is a percentage of
+  rateBase?: RateBase;
+  // All-time amount the viewer keeps from this member; null when unknown, absent on the viewer
+  viewerKeeps?: number | null;
   walletAddress?: string | null;
 }
 

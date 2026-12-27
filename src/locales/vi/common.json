@@ -15,9 +15,7 @@
     "noData": "Không có dữ liệu",
     "copy": "Sao chép",
     "copied": "Đã sao chép!",
-    "copiedCode": "Đã sao chép mã {code}",
     "copyFailed": "Không sao chép được, hãy thử lại",
-    "copyRefCode": "Sao chép mã giới thiệu",
     "dashboardDescription": "Tổng quan hiệu suất giao dịch và hoa hồng đối tác",
     "error": "Lỗi",
     "success": "Thành công",
@@ -40,7 +38,6 @@
       "description": "Rất tiếc, trang bạn đang tìm không tồn tại hoặc đã được di chuyển.",
       "goBack": "Quay lại"
     },
-    "notAvailableYet": "Chưa hỗ trợ",
     "session": {
       "locked": {
         "title": "Tài khoản đang bị khóa",

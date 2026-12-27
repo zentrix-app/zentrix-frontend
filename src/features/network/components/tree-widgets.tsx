@@ -25,7 +25,7 @@ export function Highlight({ text, needle }: HighlightProps) {
   );
 }
 
-// When only an email / account / code matched, show it under the name
+// When only an email or account matched, show it under the name
 export function MatchedKey({ node, needle }: { node: HierarchyNode; needle: string }) {
   if (!needle || matchRange(node.name, needle)) return null;
   const key = node.keys.find((k) => matchRange(k, needle));

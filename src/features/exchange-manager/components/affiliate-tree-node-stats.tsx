@@ -1,5 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
+import { RateBase } from '@/features/network/types';
+import { formatPercent } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import { CHILD_TIER_BY_TIER } from '../constants';
 import { formatLots } from '../format';
@@ -44,8 +46,10 @@ export function AffiliateTreeNodeStats({
       )}
 
       {node.rebateRate !== undefined && node.rebateRate > 0 && (
-        <span className='hidden md:inline-flex text-[10px] text-muted-foreground/80 bg-muted/30 px-1.5 py-0.5 rounded border border-border/30'>
-          {node.rebateRate}%
+        <span className='hidden md:inline-flex text-[10px] text-muted-foreground/80 bg-muted/30 px-1.5 py-0.5 rounded border border-border/30 whitespace-nowrap'>
+          {t(node.rateBase === RateBase.TOTAL ? 'rateOfTotal' : 'rateOfBranch', {
+            rate: formatPercent(node.rebateRate)
+          })}
         </span>
       )}
     </div>

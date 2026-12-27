@@ -1,7 +1,10 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useAppUser } from '@/lib/auth';
 import { Card, CardContent } from '@/components/ui/card';
+import { toTier } from '../tier';
+import { Tier } from '../types';
 import { useTransactionFeed } from '../use-transaction-feed';
 import { TransactionTableHeader } from './transaction-table-header';
 import { TransactionEmptyRow, TransactionRow, TransactionSkeletonRows } from './transaction-rows';
@@ -20,8 +23,17 @@ const COLUMN_CLASSES = [
   { key: 'colTime', className: 'py-2.5 px-3.5 text-center w-24 whitespace-nowrap' }
 ] as const;
 
+// The amount a trade shows is a different one for each tier
+const AMOUNT_LABELS = {
+  [Tier.F0]: 'colPaid',
+  [Tier.F1]: 'colBranch',
+  [Tier.F2]: 'colRebate'
+} as const;
+
 export function TransactionTable({ selectedExchangeId, selectedNodeId }: TransactionTableProps) {
   const t = useTranslations('exchange.transactionTable');
+  const { user } = useAppUser();
+  const amountKey = AMOUNT_LABELS[toTier(user?.tier, Tier.F0)];
   const feed = useTransactionFeed(selectedExchangeId, selectedNodeId);
 
   return (
@@ -41,7 +53,7 @@ export function TransactionTable({ selectedExchangeId, selectedNodeId }: Transac
             <tr className='text-[10px] font-black text-muted-foreground uppercase tracking-wider'>
               {COLUMN_CLASSES.map(({ key, className }) => (
                 <th key={key} className={className}>
-                  {t(key)}
+                  {t(key === 'colRebate' ? amountKey : key)}
                 </th>
               ))}
             </tr>

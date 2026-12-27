@@ -19,8 +19,7 @@ import {
 } from '@/features/wallet-center/types';
 import { walletService } from '@/features/wallet-center/service';
 import { normalizeAutoWithdrawConfig } from '@/features/wallet-center/normalizers';
-import { isUnsupportedEndpointError } from '@/features/wallet-center/queries';
-import { ApiError } from '@/lib/services/base.service';
+import { ApiError, isUnsupportedEndpointError } from '@/lib/services/api-error';
 import { ResponseSchemaError } from '@/lib/services/parse';
 
 const CREATED_AT = '2026-03-04T08:09:00Z';
@@ -147,15 +146,13 @@ describe('wallet-center mappers', () => {
       loadFailed: false,
       available: 10,
       wallets: active,
-      payoutWallet: toPayoutWallet(active),
-      agentLinked: true
+      payoutWallet: toPayoutWallet(active)
     };
     expect(computeWithdrawLock({ ...base, loadFailed: true })).toBe(WithdrawLock.LOAD_FAILED);
     expect(computeWithdrawLock({ ...base, available: -1 })).toBe(WithdrawLock.NEGATIVE);
     expect(computeWithdrawLock(base)).toBeNull();
     const none = { ...base, wallets: [], payoutWallet: null };
     expect(computeWithdrawLock(none)).toBe(WithdrawLock.NO_WALLET);
-    expect(computeWithdrawLock({ ...none, agentLinked: false })).toBe(WithdrawLock.UNLINKED);
   });
 });
 

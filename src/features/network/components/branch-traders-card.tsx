@@ -1,55 +1,51 @@
 'use client';
 
-import * as React from 'react';
 import { useTranslations } from 'next-intl';
-import { MotionSwap } from '@/components/zentrix/motion';
-import { ZCard, ZCardBody, ZCardHeader, ZSegmented } from '@/components/zentrix/primitives';
-import type { BranchRoot, BranchTrader } from '../types';
-import { TreeMode, type TreeData } from '../tree';
+import { Icons } from '@/components/icons';
+import { ZCard, ZCardBody, ZCardHeader, zFieldClass } from '@/components/zentrix/primitives';
+import { cn } from '@/lib/utils';
+import { findTraders, isSearchable } from '../branch-search';
+import { useNetworkSearch } from '../hooks';
+import type { BranchTrader } from '../types';
 import { BranchTradersTable } from './branch-traders-table';
-import { NetworkTree } from './network-tree';
-
-type TradersView = 'diagram' | 'list';
 
 interface BranchTradersCardProps {
-  root: BranchRoot;
   traders: BranchTrader[];
-  selectedId: string;
-  onSelect: (id: string | null) => void;
 }
 
-export function BranchTradersCard({ root, traders, selectedId, onSelect }: BranchTradersCardProps) {
+/** The F1's traders as one flat list. */
+export function BranchTradersCard({ traders }: BranchTradersCardProps) {
   const t = useTranslations('network.branch.traders');
-  const [view, setView] = React.useState<TradersView>('diagram');
-  const treeData = React.useMemo<TreeData>(
-    () => ({ mode: TreeMode.BRANCH, root, traders }),
-    [root, traders]
-  );
+  const [query, setQuery] = useNetworkSearch();
 
   return (
     <ZCard span={8} className='self-start' aria-label={t('title')}>
       <ZCardHeader
         title={t('title')}
         action={
-          <ZSegmented
-            ariaLabel={t('viewAria')}
-            value={view}
-            onValueChange={setView}
-            options={[
-              { value: 'diagram', label: t('diagram') },
-              { value: 'list', label: t('list') }
-            ]}
-          />
+          isSearchable(traders) && (
+            <div className='relative w-[240px] max-[700px]:w-full'>
+              <span className='text-z-muted pointer-events-none absolute inset-y-0 left-[13px] flex items-center'>
+                <Icons.zSearch size={16} />
+              </span>
+              <input
+                type='search'
+                value={query}
+                aria-label={t('searchAria')}
+                placeholder={t('searchPlaceholder')}
+                onChange={(e) => void setQuery(e.target.value)}
+                className={cn(zFieldClass, 'h-10 pl-10 text-sm')}
+              />
+            </div>
+          )
         }
       />
-      <ZCardBody className='items-stretch gap-0 pt-5 max-[700px]:pt-3'>
-        <MotionSwap swapKey={view}>
-          {view === 'diagram' ? (
-            <NetworkTree data={treeData} selectedId={selectedId} onSelect={onSelect} />
-          ) : (
-            <BranchTradersTable traders={traders} />
-          )}
-        </MotionSwap>
+      <ZCardBody className='pt-3'>
+        {traders.length === 0 ? (
+          <p className='text-z-muted m-0 py-6 text-center text-[13px]'>{t('none')}</p>
+        ) : (
+          <BranchTradersTable traders={findTraders(traders, query)} query={query} />
+        )}
       </ZCardBody>
     </ZCard>
   );

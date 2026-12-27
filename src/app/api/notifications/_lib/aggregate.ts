@@ -25,9 +25,6 @@ const RESULT_NOTICES: ReadonlySet<unknown> = new Set([
   NoticeKind.WITHDRAWAL_FAILED,
   NoticeKind.PAYOUT_RECEIPT
 ]);
-const CLAWBACK_NOTICES: ReadonlySet<unknown> = new Set([NoticeKind.CLAWBACK]);
-// Id of a clawback the broker gave none: this prefix and the ticket of the trade, which is the notice's ref
-const CLAWBACK_ID_PREFIX = /^CB-\d{4}-\d{2}-\d{2}-/;
 
 /** What the inbox already covers, so an item derived from wallet data does not repeat it. */
 function refsOf(notices: RawNotification[], kinds: ReadonlySet<unknown>): ReadonlySet<unknown> {
@@ -78,7 +75,6 @@ export async function collectNotifications(
   });
   for (const n of persisted) out.push(mapPersistedNotification(n, role));
   const settledWithdrawals = refsOf(persisted, RESULT_NOTICES);
-  const clawbackNotices = refsOf(persisted, CLAWBACK_NOTICES);
 
   // Wallet data needs a tenant membership in the token
   if (!tenantId || !userId) return;
@@ -96,10 +92,10 @@ export async function collectNotifications(
     headers
   );
   for (const t of trades.slice(0, MAX_DERIVED_ITEMS)) {
-    const tradeTicket = String(t.ticket).replace(CLAWBACK_ID_PREFIX, '');
-    if (t.type === CLAWBACK_TYPE && clawbackNotices.has(tradeTicket)) continue;
+    // wallet-svc tells every member about each recall itself, with their own amount
+    if (t.type === CLAWBACK_TYPE) continue;
     // A zero slice (e.g. a trade closed before linking) paid the viewer nothing
-    if (Number(t.rebateUsd)) out.push(mapTrade(t, role));
+    if (Number(t.mine?.amount ?? t.rebateUsd)) out.push(mapTrade(t, role));
   }
 }
 

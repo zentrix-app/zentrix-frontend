@@ -8,8 +8,7 @@ export function NetworkTreeSkeleton() {
   return (
     <div aria-busy='true'>
       <div className='flex flex-wrap items-center gap-2.5'>
-        <Skeleton className='h-10 min-w-0 flex-[1_1_240px] rounded-xl' />
-        <Skeleton className='h-6 w-[200px] rounded-full' />
+        <Skeleton className='h-10 min-w-0 flex-[1_1_200px] rounded-xl' />
         <Skeleton className='ml-auto h-8 w-[92px] rounded-[10px] pointer-coarse:h-11' />
       </div>
       <div className='mt-4 flex flex-col gap-0.5 py-0.5'>

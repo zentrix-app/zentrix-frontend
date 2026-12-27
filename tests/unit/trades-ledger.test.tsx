@@ -10,8 +10,7 @@ import {
   buildTradesFilterSearchParams,
   enrichTradesWithMembers,
   filterTrades,
-  parseTradesLedgerFilters,
-  summarizeFilteredTrades
+  parseTradesLedgerFilters
 } from '@/features/trades/ledger';
 import { mapTradeListItem } from '@/features/trades/mappers';
 import {
@@ -51,7 +50,6 @@ mock.module('next-intl/server', () => ({
 }));
 
 const { TradesListView } = await import('@/features/trades');
-const { BranchSelectedCard } = await import('@/features/network/components/branch-selected-card');
 const { BranchTradersTable } = await import('@/features/network/components/branch-traders-table');
 const { AgentDetailCard } = await import('@/features/network/components/agent-detail-card');
 const { TraderPanel } = await import('@/features/network/components/trader-panel');
@@ -153,7 +151,7 @@ describe('trades ledger enrichment and filtering', () => {
         traderId: 'f2-hoa',
         agentId: '',
         account: '',
-        type: TradeTypeFilterEnum.ALL,
+        type: TradeTypeFilterEnum.TRADE,
         query: ''
       }).map((t) => t.ticket)
     ).toEqual(['1001']);
@@ -173,7 +171,7 @@ describe('trades ledger enrichment and filtering', () => {
         traderId: '',
         agentId: '',
         account: '',
-        type: TradeTypeFilterEnum.ALL,
+        type: TradeTypeFilterEnum.TRADE,
         query: 'Nam Le'
       }).map((t) => t.ticket)
     ).toEqual(['1003']);
@@ -197,14 +195,13 @@ describe('trades ledger enrichment and filtering', () => {
     expect(params.toString()).toBe('traderId=f2-hoa&type=CLAWBACK&q=XAU');
   });
 
-  it('summarizes filtered trades totals accurately', () => {
-    expect(summarizeFilteredTrades(SAMPLE_TRADES)).toEqual({
-      count: 3,
-      // The clawback row adds no volume
-      totalLots: 3.5,
-      totalRebateUsd: 40.75,
-      clawbackCount: 1
-    });
+  it.each([
+    [undefined, TradeTypeFilterEnum.TRADE],
+    ['ALL', TradeTypeFilterEnum.TRADE],
+    ['TRADE', TradeTypeFilterEnum.TRADE],
+    ['CLAWBACK', TradeTypeFilterEnum.CLAWBACK]
+  ])('opens a link with type %p in its tab', (type, expected) => {
+    expect(parseTradesLedgerFilters({ type }).type).toBe(expected);
   });
 
   it('maps optional snake_case and camelCase trader metadata on trade list DTOs', () => {
@@ -247,7 +244,6 @@ describe('TradesListView agency ledger UI', () => {
     expect(html).toContain('trade.list.trader');
     expect(html).toContain('Hoa Nguyen');
     expect(html).toContain('trade.list.filteringFor');
-    expect(html).toContain('trade.list.backToNetwork');
     expect(html).toContain('trade.list.resetFilters');
     expect(html).toContain('#1001');
     expect(html).not.toContain('#1002');
@@ -305,7 +301,7 @@ describe('TradesListView agency ledger UI', () => {
 });
 
 describe('Network member trade filter links', () => {
-  it('links F1 BranchSelectedCard and BranchTradersTable to filtered trades by traderId', () => {
+  it('links the F1 list of traders to filtered trades by traderId', () => {
     const trader = {
       id: 'f2-hoa',
       name: 'Hoa Nguyen',
@@ -315,24 +311,15 @@ describe('Network member trade filter links', () => {
       branchReceived: 20,
       traderReceived: 8,
       youKeep: 12,
-      hasTrades: true,
-      isNew: false,
-      tradeId: null,
+      flow: null,
+      signedIn: false,
       email: 'hoa@example.com',
       account: '51234567'
     };
 
-    const selectedHtml = renderToStaticMarkup(
-      <BranchSelectedCard trader={trader} onClose={() => {}} />
-    );
-    const tableHtml = renderToStaticMarkup(
-      <NuqsTestingAdapter>
-        <BranchTradersTable traders={[trader]} />
-      </NuqsTestingAdapter>
-    );
-
-    expect(selectedHtml).toContain(`href="${buildTraderTradesHref('f2-hoa')}"`);
+    const tableHtml = renderToStaticMarkup(<BranchTradersTable traders={[trader]} query='' />);
     expect(tableHtml).toContain(`href="${buildTraderTradesHref('f2-hoa')}"`);
+    expect(tableHtml).toContain('network.notSignedIn');
   });
 
   it('links F0 AgentDetailCard, TraderPanel, and SelectionHintCard to filtered trades', () => {
@@ -342,12 +329,13 @@ describe('Network member trade filter links', () => {
       shortName: 'Pham',
       initials: 'LP',
       tone: 2 as const,
-      code: 'LAN2025',
+      signedIn: true,
       email: 'lan@example.com',
       joinedAt: '2026-02-03',
       lots: 12,
       r1: 70,
       draftR1: 70,
+      flow: null,
       branchPaid: 100,
       agentReceived: 70,
       youKeep: 30,
@@ -361,7 +349,9 @@ describe('Network member trade filter links', () => {
           tone: 3 as const,
           lots: 4,
           received: 12,
+          flow: null,
           isNew: false,
+          signedIn: true,
           tradeId: 'tr-f2hoa',
           email: 'hoa@example.com',
           account: '51234567'
@@ -378,6 +368,7 @@ describe('Network member trade filter links', () => {
       lots: 2,
       youKeep: 20,
       isNew: false,
+      signedIn: true,
       email: 'nam@example.com',
       account: '58888888'
     };

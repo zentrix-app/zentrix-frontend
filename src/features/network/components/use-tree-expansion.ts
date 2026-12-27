@@ -2,8 +2,8 @@ import * as React from 'react';
 import { ROOT_ID, type Hierarchy } from '../tree';
 import { initialView } from './tree-view-state';
 
-export function useTreeExpansion(hierarchy: Hierarchy, selectedId: string, pageFirst: number) {
-  const [view] = React.useState(() => initialView(hierarchy, selectedId, pageFirst));
+export function useTreeExpansion(hierarchy: Hierarchy, selectedId: string) {
+  const [view] = React.useState(() => initialView(hierarchy, selectedId));
   const [expanded, setExpanded] = React.useState<Set<string>>(view.expanded);
   const [limits, setLimits] = React.useState<Record<string, number>>(view.limits);
 

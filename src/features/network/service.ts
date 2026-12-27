@@ -1,4 +1,5 @@
 import { overviewResponseSchema } from './overview-schema';
+import { tradesService } from '@/features/trades/service';
 import { ApiError, BaseService, type RequestOptions } from '@/lib/services/base.service';
 import { parseResponse, parseResponseOr } from '@/lib/services/parse';
 import { z } from 'zod';
@@ -16,7 +17,6 @@ import {
 import { NetworkRole } from './types';
 import type {
   BranchOverview,
-  LinkReferralPayload,
   NetworkOverview,
   NetworkPeriod,
   SetR1Payload,
@@ -25,6 +25,7 @@ import type {
 
 const MutationAckSchema = z.unknown();
 const HTTP_NOT_FOUND = 404;
+const ALL_TIME_DAYS = 0;
 
 interface ActiveDeal {
   // Null renders as "no deal yet"; never substitute a made-up rate
@@ -98,15 +99,6 @@ export class NetworkService extends BaseService {
       rate: String(payload.rate)
     });
     return parseResponse(MutationAckSchema, raw, 'set R2 agreement');
-  }
-
-  async linkReferral(payload: LinkReferralPayload): Promise<unknown> {
-    const raw = await this.post<unknown>('/tree/link', {
-      tenant_id: payload.tenantId,
-      tenant_user_id: payload.tenantUserId,
-      referral_code: payload.referralCode
-    });
-    return parseResponse(MutationAckSchema, raw, 'link referral');
   }
 
   /** History is optional context: any failure or malformed payload yields an empty list. */
@@ -191,10 +183,13 @@ export class NetworkService extends BaseService {
     options?: RequestOptions
   ): Promise<BranchOverview> {
     const tree = await this.getDownlineTree(tenantId, f1TenantUserId, options);
-    const [deal, history, keptByTrader] = await Promise.all([
+    const [deal, history, keptByTrader, earnings, myRates] = await Promise.all([
       resolveDeal(this.getCurrentR2(tenantId, f1TenantUserId, options)),
       this.getHistoryOrEmpty(tenantId, f1TenantUserId, options),
-      this.getKeptByTrader(tenantId, f1TenantUserId, options)
+      this.getKeptByTrader(tenantId, f1TenantUserId, options),
+      // Null when the backend cannot answer: what these two add then stays away
+      tradesService.getEarningsSummary(ALL_TIME_DAYS, options).catch(() => null),
+      tradesService.getMyRates(options).catch(() => null)
     ]);
     return mapBranchOverview({
       tree,
@@ -202,7 +197,8 @@ export class NetworkService extends BaseService {
       r2: deal.rate,
       r2Since: deal.since,
       keptByTrader,
-      now: new Date().toISOString()
+      earnings,
+      myRates
     });
   }
 }

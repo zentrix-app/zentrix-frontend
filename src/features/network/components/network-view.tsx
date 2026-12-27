@@ -14,11 +14,10 @@ import {
 } from '@/components/zentrix/primitives';
 import { useAppUser } from '@/lib/auth';
 import { cn } from '@/lib/utils';
-import { ViewPersona } from '@/lib/view-persona';
 import type { F1Agent, NetworkOverview, NetworkTrader } from '../types';
 import { useNetworkParams, useNetworkSearch } from '../hooks';
 import { useNetworkOverview, useSetR1 } from '../queries';
-import { TreeMode, type TreeData } from '../tree';
+import type { TreeData } from '../tree';
 import { AgentDetailCard } from './agent-detail-card';
 import { AgentList } from './agent-list';
 import { NetworkTreeSkeleton } from './network-tree-skeleton';
@@ -40,7 +39,6 @@ type TreeView = 'diagram' | 'list';
 interface NetworkViewProps {
   // Server-loaded snapshot; the client query only refreshes it
   data: NetworkOverview;
-  persona?: ViewPersona;
 }
 
 function applyR1(agent: F1Agent, rate: number): F1Agent {
@@ -55,11 +53,9 @@ function applyR1(agent: F1Agent, rate: number): F1Agent {
   };
 }
 
-export function NetworkView({
-  data: initialData,
-  persona: _persona = ViewPersona.F0
-}: NetworkViewProps) {
+export function NetworkView({ data: initialData }: NetworkViewProps) {
   const t = useTranslations('network.tree');
+  const tFlow = useTranslations('network.flow');
   const tSelection = useTranslations('network.selection');
   const { user } = useAppUser();
 
@@ -82,7 +78,7 @@ export function NetworkView({
   }, [data.agents]);
 
   const treeData = React.useMemo<TreeData>(
-    () => ({ mode: TreeMode.NETWORK, root: data.root, agents, unlinked: data.unlinked }),
+    () => ({ root: data.root, agents, unlinked: data.unlinked }),
     [data.root, agents, data.unlinked]
   );
 
@@ -126,7 +122,13 @@ export function NetworkView({
 
   function renderDetail(): React.ReactNode {
     if (pickedTrader) {
-      return <TraderDetailCard trader={pickedTrader.trader} agentName={pickedTrader.agent.name} />;
+      return (
+        <TraderDetailCard
+          trader={pickedTrader.trader}
+          agentName={pickedTrader.agent.name}
+          agentShortName={pickedTrader.agent.shortName}
+        />
+      );
     }
     if (selected) {
       return <AgentDetailCard agent={selected} presets={data.r1Presets} onSaveR1={handleSaveR1} />;
@@ -152,7 +154,6 @@ export function NetworkView({
           }
         />
         <ZCardBody className='items-stretch gap-0 pt-5 max-[700px]:pt-3'>
-          <p className='text-z-muted m-0 mb-4 text-[12px]'>{t('hint')}</p>
           <MotionSwap swapKey={view}>
             {view === 'diagram' ? (
               <NetworkTree data={treeData} selectedId={node} onSelect={detail.select} />
@@ -167,9 +168,10 @@ export function NetworkView({
                   <TraderPanel agent={selected} />
                 </MotionSwap>
               )}
-              <UnlinkedBanner count={data.unlinked.length} />
+              {data.unlinked.length > 0 && <UnlinkedBanner count={data.unlinked.length} />}
             </>
           )}
+          <p className='text-z-muted m-0 mt-4 text-[11px]'>{tFlow('allTime')}</p>
         </ZCardBody>
       </ZCard>
       <div className={cn(zSpan(4), zHiddenWhenStacked, 'min-w-0 self-start')}>{renderDetail()}</div>

@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { ROUTES } from '@/config/routes';
 import { useAppAuth } from '@/lib/auth';
 import { useTenant } from '@/hooks/use-current-tenant';
-import { useAuthRedirect, useReferralCapture } from '../hooks';
+import { useAuthRedirect } from '../hooks';
 import { ssoReasonOf } from '../sso-error';
 import { startSSOLogin } from '../sso-flow';
 import { toast } from 'sonner';
@@ -19,7 +19,6 @@ export function RegisterForm() {
   const tenant = useTenant();
   const { isAuthenticated } = useAppAuth();
   const { redirectToTarget } = useAuthRedirect();
-  const referralCode = useReferralCapture();
   const [isSSOLoading, setIsSSOLoading] = useState(false);
 
   useEffect(() => {
@@ -32,7 +31,7 @@ export function RegisterForm() {
     if (isSSOLoading) return;
     setIsSSOLoading(true);
     try {
-      await startSSOLogin(undefined, referralCode ?? undefined);
+      await startSSOLogin();
     } catch (err) {
       setIsSSOLoading(false);
       toast.error(tError(ssoReasonOf(err)));
@@ -65,16 +64,6 @@ export function RegisterForm() {
         <h1 className='text-2xl font-bold tracking-tight'>{t('title')}</h1>
         <p className='text-sm text-muted-foreground'>{t('subtitle')}</p>
       </div>
-
-      {referralCode && (
-        <div
-          data-slot='referral-badge'
-          className='flex items-center gap-2 rounded-lg border border-z-primary/30 bg-z-primary/10 px-3.5 py-2.5 text-xs font-medium text-z-primary-text'
-        >
-          <Icons.sparkles className='size-4 shrink-0 text-z-primary' />
-          <span>{t('referredBy', { code: referralCode })}</span>
-        </div>
-      )}
 
       <div className='space-y-3 rounded-lg border border-border bg-card/50 p-4'>
         {benefits.map((item, idx) => {

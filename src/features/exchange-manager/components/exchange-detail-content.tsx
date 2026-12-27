@@ -5,7 +5,7 @@ import { TierParentView } from './tier-parent-view';
 interface ExchangeDetailContentProps {
   tier: Tier;
   selectedExchangeId: string;
-  referralCode: string | null;
+  hasNoAgent: boolean;
   selectedNodeId: string | undefined;
   onSelectNode: (id: string | undefined, label: string | undefined) => void;
   selectedNodeLabel: string | undefined;
@@ -14,7 +14,7 @@ interface ExchangeDetailContentProps {
 export function ExchangeDetailContent({
   tier,
   selectedExchangeId,
-  referralCode,
+  hasNoAgent,
   selectedNodeId,
   onSelectNode,
   selectedNodeLabel
@@ -23,7 +23,7 @@ export function ExchangeDetailContent({
     return (
       <TierChildrenView
         selectedExchangeId={selectedExchangeId}
-        referralCode={referralCode}
+        hasNoAgent={hasNoAgent}
         selectedNodeId={selectedNodeId}
         selectedNodeLabel={selectedNodeLabel}
       />
@@ -36,7 +36,6 @@ export function ExchangeDetailContent({
       selectedNodeId={selectedNodeId}
       selectedNodeLabel={selectedNodeLabel}
       onSelectNode={onSelectNode}
-      referralCode={referralCode}
       tier={tier}
     />
   );

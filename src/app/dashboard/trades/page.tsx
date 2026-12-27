@@ -9,6 +9,8 @@ import {
 } from '@/features/trades/constants';
 import { hasActiveTradesFilters, parseTradesLedgerFilters } from '@/features/trades/ledger';
 import {
+  fetchEarningsForViewer,
+  fetchRatesForViewer,
   fetchTradesLedgerContext,
   redirectToSignIn,
   throwLoadFailure
@@ -30,12 +32,14 @@ function parsePageParam(raw?: Record<string, string | string[] | undefined>): nu
 
 export default async function TradesPage({ searchParams }: TradesPageProps) {
   const persona = await getViewPersona();
-  if (persona === ViewPersona.F2_UNLINKED) return <TradesEmptyView showLinkForm />;
-
   const resolvedParams = searchParams ? await searchParams : undefined;
   const page = parsePageParam(resolvedParams);
   const filters = parseTradesLedgerFilters(resolvedParams);
-  const result = await fetchTradesLedgerContext(TRADE_CONSTANTS.DEFAULT_PAGE_SIZE, page, filters);
+  const [result, earnings, rates] = await Promise.all([
+    fetchTradesLedgerContext(TRADE_CONSTANTS.DEFAULT_PAGE_SIZE, page, filters),
+    fetchEarningsForViewer(),
+    fetchRatesForViewer()
+  ]);
 
   if (result.status === TradeFetchStatus.UNAUTHORIZED) {
     return redirectToSignIn(ROUTES.DASHBOARD.TRADES);
@@ -43,7 +47,7 @@ export default async function TradesPage({ searchParams }: TradesPageProps) {
   if (result.status === TradeFetchStatus.ERROR) throwLoadFailure(result);
 
   if (result.trades.length === 0 && page === 1 && !hasActiveTradesFilters(filters)) {
-    return <TradesEmptyView />;
+    return <TradesEmptyView persona={persona} rates={rates} />;
   }
 
   return (
@@ -53,6 +57,9 @@ export default async function TradesPage({ searchParams }: TradesPageProps) {
       showTraderColumn={result.showTraderColumn}
       scope={SCOPE_BY_PERSONA.get(persona) ?? FALLBACK_TRADE_SCOPE}
       pagination={result.pagination}
+      earnings={earnings}
+      rates={rates}
+      hasNoAgent={persona === ViewPersona.F2_UNLINKED}
     />
   );
 }

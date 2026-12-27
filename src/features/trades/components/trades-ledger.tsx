@@ -7,19 +7,20 @@ import { ExportButton } from '@/components/zentrix/export-button';
 import { ZPagination } from '@/components/zentrix/pagination';
 import { ZButton, ZCardHeader, ZPill } from '@/components/zentrix/primitives';
 import { useAppUser } from '@/lib/auth';
-import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import { FALLBACK_TRADE_SCOPE } from '../constants';
 import { loadTradesForExport, tradeExportColumns } from '../export';
 import {
+  DEFAULT_FILTERS,
   filterTrades,
   hasActiveTradesFilters,
-  summarizeFilteredTrades,
+  hasOwnShares,
   tradesLedgerHref
 } from '../ledger';
 import type { PaginationMeta } from '@/lib/services/service-types';
 import {
   TradeMemberTierEnum,
+  TradeTypeFilterEnum,
   type TradeListItem,
   type TradeMemberOption,
   type TradeScope
@@ -58,7 +59,10 @@ export function TradesLedger({
   );
 
   const filteredTrades = filterTrades(trades, filters, memberById);
-  const summary = summarizeFilteredTrades(filteredTrades);
+  const ownShares = hasOwnShares(trades);
+  // A trader with one account needs no account number on every row
+  const showAccount =
+    !showTraderColumn && new Set(trades.map((item) => item.tradingAccountNumber)).size > 1;
 
   const selectedTrader = filters.traderId ? memberById.get(filters.traderId) : undefined;
   const selectedAgent = filters.agentId ? memberById.get(filters.agentId) : undefined;
@@ -70,7 +74,7 @@ export function TradesLedger({
   const activeTier = selectedTrader?.tier ?? (selectedAgent ? TradeMemberTierEnum.F1 : undefined);
   const activeTierKey = activeTier ? TIER_LABEL_KEY.get(activeTier) : undefined;
 
-  const hasActiveFilters = hasActiveTradesFilters(filters);
+  const hasActiveFilters = hasActiveTradesFilters({ ...filters, type: DEFAULT_FILTERS.type });
 
   return (
     <div>
@@ -79,17 +83,14 @@ export function TradesLedger({
         title={
           <span className='flex flex-wrap items-center gap-x-2.5 gap-y-1'>
             <span>{t('title')}</span>
-            <span className='num text-z-muted text-[12px] font-normal'>
-              {t('summaryLine', {
-                count: summary.count,
-                lots: formatAmount(summary.totalLots),
-                rebate: formatSigned(summary.totalRebateUsd)
-              })}
-            </span>
             {activeScopeLabel && (
               <ZPill
                 tone={activeTier ? (TIER_PILL_TONE.get(activeTier) ?? 'pri') : 'pri'}
-                className='h-5 max-w-[260px] text-[11px]'
+                // Wide screens name the member in the select of the filter row
+                className={cn(
+                  'h-5 max-w-[260px] text-[11px]',
+                  (selectedTrader || selectedAgent) && 'min-[701px]:hidden'
+                )}
               >
                 <span className='truncate'>
                   {t('filteringFor')}: {activeScopeLabel}
@@ -119,7 +120,7 @@ export function TradesLedger({
               size='sm'
               label={t('export')}
               fileName='zentrix-trades'
-              columns={tradeExportColumns(t, scope)}
+              columns={tradeExportColumns(t, scope, ownShares, filters.type)}
               disabled={!user}
               loadRows={() => (user ? loadTradesForExport(user, filters, members) : [])}
             />
@@ -144,15 +145,30 @@ export function TradesLedger({
           trades={filteredTrades}
           scope={scope}
           showTraderColumn={showTraderColumn}
-          onSelectTrader={(traderId) => changeFilters({ traderId })}
+          showAccount={showAccount}
+          ownShares={ownShares}
         />
-        <TradesLedgerCards trades={filteredTrades} showTrader={showTraderColumn} />
+        <TradesLedgerCards
+          trades={filteredTrades}
+          scope={scope}
+          showTrader={showTraderColumn}
+          showAccount={showAccount}
+          ownShares={ownShares}
+        />
         {filteredTrades.length === 0 && (
           <div className='text-z-muted flex flex-col items-center gap-3 px-4 py-10 text-center text-[13px]'>
-            <span>{t('emptyFiltered')}</span>
-            <ZButton type='button' size='sm' onClick={resetFilters}>
-              {t('resetFilters')}
-            </ZButton>
+            <span>
+              {t(
+                filters.type === TradeTypeFilterEnum.CLAWBACK && !hasActiveFilters
+                  ? 'emptyRecalls'
+                  : 'emptyFiltered'
+              )}
+            </span>
+            {hasActiveFilters && (
+              <ZButton type='button' size='sm' onClick={resetFilters}>
+                {t('resetFilters')}
+              </ZButton>
+            )}
           </div>
         )}
         <ZPagination

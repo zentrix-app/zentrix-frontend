@@ -8,7 +8,6 @@ import type { ClawbackAnalysis } from './types';
 interface OffenderTotals {
   id: string;
   name: string;
-  branchName?: string;
   clawbackUsd: number;
   grossUsd: number;
   clawbackCount: number;
@@ -31,7 +30,6 @@ function offenderOf(
   const created: OffenderTotals = {
     id,
     name: (isF0 ? trade.agentName || trade.traderName : trade.traderName) || id,
-    branchName: trade.agentName,
     clawbackUsd: 0,
     grossUsd: 0,
     clawbackCount: 0
@@ -40,8 +38,8 @@ function offenderOf(
   return created;
 }
 
-// rebateUsd is the gross rebate for F0, the branch's part for F1 and the own part for F2,
-// so ratios here only compare amounts taken from the same trades.
+// rebateUsd is the viewer's own share (see toOwnTrade); ratios here only compare amounts taken
+// from the same trades.
 export function analyzeClawbacks(trades: TradeListItem[], tier: PersonaTier): ClawbackAnalysis {
   let grossUsd = 0;
   let totalLossUsd = 0;

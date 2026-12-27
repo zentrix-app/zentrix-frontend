@@ -3,11 +3,17 @@ import { parseResponse } from '@/lib/services/parse';
 import type { PaginationMeta } from '@/lib/services/service-types';
 import { ViewPersona } from '@/lib/view-persona';
 import { TRADE_CONSTANTS, TRADES_API_BASE_PATH } from './constants';
+import {
+  earningsSummarySchema,
+  mapEarningsSummary,
+  mapMyRates,
+  myRatesSchema
+} from './earnings-schema';
+import type { EarningsSummary, MyRates } from './earnings-types';
 import { mapTradeDto, mapTradeListItem } from './mappers';
 import { tradeDtoSchema, tradeListDtoSchema } from './schema';
 import {
   TradeFetchStatus,
-  TradeTypeFilterEnum,
   type TradeFetchResult,
   type TradeListQueryFilters,
   type TradesListFetchResult,
@@ -79,7 +85,7 @@ export class TradesService extends BaseService {
       ...(filters?.page !== undefined
         ? { page: filters.page, page_size: pageSize }
         : { limit: pageSize }),
-      ...(filters?.type && filters.type !== TradeTypeFilterEnum.ALL ? { type: filters.type } : {}),
+      ...(filters?.type ? { type: filters.type } : {}),
       ...(filters?.traderId ? { traderId: filters.traderId } : {}),
       ...(filters?.agentId ? { agentId: filters.agentId } : {}),
       ...(filters?.account ? { account: filters.account } : {}),
@@ -108,6 +114,18 @@ export class TradesService extends BaseService {
         statusCode
       };
     }
+  }
+
+  /** GET /earnings/summary: the caller's own money of trades closed in the period; 0 days = all time. */
+  async getEarningsSummary(days: number, options?: RequestOptions): Promise<EarningsSummary> {
+    const data = await this.get<unknown>('/earnings/summary', { days }, options);
+    return mapEarningsSummary(parseResponse(earningsSummarySchema, data, 'earnings summary'));
+  }
+
+  /** GET /agreements/mine: the rates the caller receives and gives. */
+  async getMyRates(options?: RequestOptions): Promise<MyRates> {
+    const data = await this.get<unknown>('/agreements/mine', options);
+    return mapMyRates(parseResponse(myRatesSchema, data, 'own rates'));
   }
 }
 

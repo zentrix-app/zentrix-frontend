@@ -16,12 +16,12 @@ import {
   isRecent,
   mapHistoryEntry,
   orMissing,
-  sumMetrics,
   toIsoDate,
   toMetric,
   withActiveDealFallback
 } from './mappers';
 import type { OverviewDto } from './overview-schema';
+import { mapFlow } from './split';
 import type { AgreementHistoryItemDto, DownlineTreeDto, TreeNodeDto } from './schema';
 import {
   NetworkRole,
@@ -65,14 +65,17 @@ function groupBy<T, K>(items: T[], keyOf: (item: T) => K | null | undefined): Ma
 
 function mapTrader(node: TreeNodeDto, index: number, now: string): NetworkTrader {
   const name = node.user_name || `Trader ${index + 1}`;
+  const flow = mapFlow(node.flow, 'F0');
   return {
     id: node.id,
     name,
     initials: getInitials(node.user_name || FALLBACK_TRADER_INITIALS),
     tone: (((index + TRADER_TONE_OFFSET) % AVATAR_TONE_COUNT) + 1) as NetworkAvatarTone,
     lots: toMetric(node.total_lots),
-    received: toMetric(node.total_commission),
+    received: flow ? flow.trader : toMetric(node.total_commission),
+    flow,
     isNew: isRecent(node.linked_at, now),
+    signedIn: node.signed_in !== false,
     email: orMissing(node.user_email),
     account: orMissing(node.account_number)
   };
@@ -90,22 +93,24 @@ function mapAgent(
     .map((trader, position) => mapTrader(trader, position, now))
     .toSorted(byLotsDesc);
   const name = node.user_name || `Agent F1 (${index + 1})`;
+  const flow = mapFlow(node.flow, 'F0');
   return {
     id: node.id,
     name,
     shortName: getShortName(name),
     initials: getInitials(name),
     tone: F1_AVATAR_TONE,
-    code: orMissing(node.referral_code),
+    signedIn: node.signed_in !== false,
     email: orMissing(node.user_email),
     joinedAt: node.linked_at ? toIsoDate(node.linked_at) : MISSING_VALUE,
     // total_lots of an F1 already includes their traders
     lots: toMetric(node.total_lots),
     r1: rates.r1,
     draftR1: rates.r1,
-    branchPaid: toMetric(node.branch_rebate),
-    agentReceived: toMetric(node.total_commission),
-    youKeep: toMetric(node.viewer_commission),
+    flow,
+    branchPaid: flow ? flow.total : toMetric(node.branch_rebate),
+    agentReceived: flow ? flow.agent : toMetric(node.total_commission),
+    youKeep: flow ? flow.mine : toMetric(node.viewer_commission),
     r2: rates.r2,
     traderCount: traders.length,
     traders,
@@ -123,6 +128,7 @@ function mapUnlinked(node: TreeNodeDto, index: number, now: string): UnlinkedTra
     lots: toMetric(node.total_lots),
     youKeep: toMetric(node.viewer_commission),
     isNew: isRecent(node.created_at, now),
+    signedIn: node.signed_in !== false,
     email: orMissing(node.user_email),
     account: orMissing(node.account_number)
   };
@@ -169,18 +175,9 @@ export function mapNetworkOverview({
   const unlinked = (tree.unlinked ?? [])
     .map((node, index) => mapUnlinked(node, index, now))
     .toSorted(byLotsDesc);
-  const totalLots = sumMetrics([
-    toMetric(tree.viewer?.total_lots),
-    ...agents.map((agent) => agent.lots),
-    ...unlinked.map((trader) => trader.lots)
-  ]);
 
   return {
-    root: {
-      initials: getInitials(tree.viewer?.user_name || FALLBACK_NETWORK_ROOT_INITIALS),
-      lots: totalLots,
-      kept: toMetric(tree.viewer?.total_commission)
-    },
+    root: { initials: getInitials(tree.viewer?.user_name || FALLBACK_NETWORK_ROOT_INITIALS) },
     agents,
     unlinked,
     r1Presets: [...R1_PRESETS],

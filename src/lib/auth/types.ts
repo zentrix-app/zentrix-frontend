@@ -9,7 +9,8 @@ export enum UserStatus {
   BANNED = 'banned'
 }
 
-export enum ReferralStatus {
+/** Whether the broker placed the member under an agent. */
+export enum AgentStatus {
   LINKED = 'linked',
   UNLINKED = 'unlinked'
 }
@@ -22,8 +23,7 @@ export interface AuthUser {
   status: UserStatus;
   tenantId?: string;
   tenantUserId?: string;
-  referralCode?: string;
-  referralStatus?: ReferralStatus;
+  agentStatus?: AgentStatus;
   createdAt?: string;
 }
 
@@ -44,8 +44,6 @@ export interface BackendProfileDto {
   role?: string;
   tenant_id?: string;
   tenant_user_id?: string;
-  referral_code?: string;
-  parent_referral_code?: string;
   linked_at?: string | null;
   is_linked?: boolean;
 }
@@ -74,8 +72,7 @@ export function normalizeTier(role?: string | null): UserTier {
 export function mapBackendUserToAuthUser(
   rawUser: Partial<BackendUserDto> | null | undefined,
   role?: string,
-  referralCode?: string,
-  referralStatus?: ReferralStatus,
+  agentStatus?: AgentStatus,
   tenantId?: string,
   tenantUserId?: string
 ): AuthUser {
@@ -87,8 +84,7 @@ export function mapBackendUserToAuthUser(
     status: UserStatus.ACTIVE,
     tenantId,
     tenantUserId,
-    referralCode: referralCode || undefined,
-    referralStatus,
+    agentStatus,
     createdAt: rawUser?.created_at
   };
 }

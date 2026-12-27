@@ -11,7 +11,7 @@ export function ExchangeManagerView() {
     tenant,
     tier,
     tierLabel,
-    referralCode,
+    hasNoAgent,
     activeExchangeId,
     selectedNodeId,
     selectedNodeLabel,
@@ -40,7 +40,7 @@ export function ExchangeManagerView() {
         <ExchangeDetailContent
           tier={tier}
           selectedExchangeId={activeExchangeId}
-          referralCode={referralCode}
+          hasNoAgent={hasNoAgent}
           selectedNodeId={selectedNodeId}
           selectedNodeLabel={selectedNodeLabel}
           onSelectNode={handleSelectNode}

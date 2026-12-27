@@ -113,14 +113,21 @@ describe('product analysis', () => {
     expect(html).not.toContain('products.noFindings');
   });
 
+  it('is hidden for a single product without a finding', () => {
+    const single = { min_trades: 20, comparable: true, products: [product('XAUUSD', '5', true)] };
+    expect(render({ ...single, insights: [] })).toBe('');
+    expect(render({ ...single, insights: [insight('quality', {})] })).toContain('colChange');
+  });
+
   it('suggests a shorter period only when there is one', () => {
     const analysis = {
       min_trades: 20,
       comparable: false,
-      products: [product('XAUUSD', null, true)],
+      products: [product('XAUUSD', null, true), product('EURUSD', null, true)],
       insights: []
     };
     expect(render(analysis)).toContain('products.notComparableTryShorter');
+    expect(render(analysis)).not.toMatch(/colChange|comparedWith/);
     expect(render(analysis, CashflowPeriod.SEVEN_DAYS)).not.toContain('TryShorter');
   });
 });

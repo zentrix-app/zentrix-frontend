@@ -18,7 +18,7 @@ const FILTER_PARSERS = {
   type: createParser<TradeTypeFilterEnum>({
     parse: parseTypeFilter,
     serialize: String
-  }).withDefault(TradeTypeFilterEnum.ALL),
+  }).withDefault(TradeTypeFilterEnum.TRADE),
   page: parseAsInteger
 };
 
@@ -48,5 +48,9 @@ export function useTradesFilters() {
     void setParams(patch, { limitUrlUpdates: debounce(SEARCH_DEBOUNCE_MS) });
   };
 
-  return { filters, isLoading, changeFilters, resetFilters: () => void setParams(null) };
+  // The tab stays: it is where the member is, not a filter
+  const resetFilters = () =>
+    void setParams({ traderId: null, agentId: null, account: null, query: null, page: null });
+
+  return { filters, isLoading, changeFilters, resetFilters };
 }

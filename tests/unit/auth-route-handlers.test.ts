@@ -62,12 +62,12 @@ describe('auth route characterization', () => {
     expect((await res.json()).error.message).toBe('redirect_uri is required');
   });
 
-  it('sso authorize accepts localhost absolute URI and forwards payload', async () => {
+  it('sso authorize accepts localhost absolute URI and forwards only known fields', async () => {
     const f = setFetch(async () => json({ data: { redirect_url: 'x' } }));
     const res = await post(['sso', 'authorize'], {
       redirect_uri: 'http://localhost:9/cb',
       tenant_code: ' acme ',
-      referral_code: ' R1 '
+      unknown_field: 'x'
     });
     expect(res.status).toBe(200);
     expect(JSON.parse(String((f.mock.calls[0]![1] as RequestInit).body))).toEqual({
@@ -196,7 +196,7 @@ describe('auth route characterization', () => {
       name: 'A',
       tier: 'F1',
       status: 'active',
-      referralStatus: 'unlinked'
+      agentStatus: 'unlinked'
     };
     const res = await get(
       ['me'],

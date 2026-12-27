@@ -19,11 +19,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function NetworkPage() {
-  const persona = await getViewPersona();
-  const tier = tierOfPersona(persona);
+  const tier = tierOfPersona(await getViewPersona());
   // Traders have no tree page
   if (tier === PersonaTier.F2) redirect(ROUTES.DASHBOARD.TRADES);
-  if (tier === PersonaTier.F1) return <BranchPage persona={persona} />;
+  if (tier === PersonaTier.F1) return <BranchPage />;
 
-  return <NetworkOverviewPage persona={persona} />;
+  return <NetworkOverviewPage />;
 }

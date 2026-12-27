@@ -70,6 +70,24 @@ describe('BalanceLedger rows', () => {
     expect(html).toContain('−20.00');
     expect(html).toContain('−200.00');
   });
+
+  it.each([
+    ['a release once, as available', { held: -80, available: 80 }, ['+80.00', 'available']],
+    ['a requested withdrawal', { available: -50, processing: 50 }, ['−50.00', 'available']],
+    ['a paid withdrawal', { processing: -50 }, ['−50.00', 'processing']],
+    [
+      'a recall from both balances',
+      { held: -30, available: -10 },
+      ['−10.00', 'available', '−30.00', 'held']
+    ]
+  ])('shows %s', (_, changes, expected) => {
+    const moves = Object.entries({ held: 0, available: 0, processing: 0, ...changes }).map(
+      ([bucket, change]) => [bucket, { change, after: 1000 }]
+    );
+    const row = renderLedger([buildEntry(Object.fromEntries(moves))]).split('<tbody>')[1]!;
+    const shown = [...row.matchAll(/[+−][\d.]+|(?<=ledger\.columns\.)\w+/g)].map(([text]) => text);
+    expect(shown).toEqual(expected);
+  });
 });
 
 const type = (input: { props: Record<string, unknown> }, value: string) =>
