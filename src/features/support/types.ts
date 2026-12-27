@@ -2,6 +2,7 @@ export enum SupportCategory {
   WITHDRAWAL = 'WITHDRAWAL',
   COMMISSION = 'COMMISSION',
   ACCOUNT = 'ACCOUNT',
+  FEEDBACK = 'FEEDBACK',
   OTHER = 'OTHER'
 }
 

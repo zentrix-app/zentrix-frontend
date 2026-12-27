@@ -3,11 +3,13 @@ import { loadErrorReason } from '@/lib/services/load-error';
 
 export enum SupportErrorKey {
   TOO_MANY_OPEN = 'tooManyOpen',
+  TOO_MUCH_FEEDBACK = 'tooMuchFeedback',
   CLOSED = 'closed'
 }
 
 const KEY_BY_CODE: ReadonlyMap<string, SupportErrorKey> = new Map([
   ['too_many_open_tickets', SupportErrorKey.TOO_MANY_OPEN],
+  ['too_much_feedback', SupportErrorKey.TOO_MUCH_FEEDBACK],
   ['ticket_closed', SupportErrorKey.CLOSED]
 ]);
 
