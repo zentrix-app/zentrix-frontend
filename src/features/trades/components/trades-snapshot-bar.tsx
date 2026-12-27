@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { zText } from '@/components/zentrix/primitives';
 import { formatDateTime } from '@/lib/format-date';
+import { TOUCH_TARGET } from '@/lib/touch-target';
 import { cn } from '@/lib/utils';
 
 interface TradesSnapshotBarProps {
@@ -18,7 +19,7 @@ export function TradesSnapshotBar({ asOf, latestAt, latestHref }: TradesSnapshot
   if (!asOf && !latestAt) return null;
 
   return (
-    <div className='border-z-line-soft bg-z-sunken flex min-h-10 flex-wrap items-center justify-between gap-x-3 border-b px-6 py-1 text-[12px] max-[700px]:px-4'>
+    <div className='border-z-line-soft bg-z-sunken flex min-h-10 flex-wrap items-center justify-between gap-x-3 border-b px-6 py-1 text-[12px] max-[700px]:px-4 pointer-coarse:min-h-12'>
       <span className='num text-z-muted'>
         {asOf
           ? t('snapshot', { time: formatDateTime(asOf) })
@@ -27,7 +28,11 @@ export function TradesSnapshotBar({ asOf, latestAt, latestHref }: TradesSnapshot
       {asOf && (
         <Link
           href={latestHref}
-          className={cn(zText.link, 'inline-flex items-center gap-1.5 py-1 font-semibold')}
+          className={cn(
+            TOUCH_TARGET,
+            zText.link,
+            'inline-flex items-center gap-1.5 py-1 font-semibold'
+          )}
         >
           <Icons.refresh size={13} />
           {t('latest')}
