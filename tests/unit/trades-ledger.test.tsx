@@ -57,6 +57,7 @@ const { TradesListView } = await import('@/features/trades');
 const { BranchSelectedCard } = await import('@/features/network/components/branch-selected-card');
 const { BranchTradersTable } = await import('@/features/network/components/branch-traders-table');
 const { AgentDetailCard } = await import('@/features/network/components/agent-detail-card');
+const { createRateDrafts } = await import('@/features/network/components/rate-drafts');
 const { TraderPanel } = await import('@/features/network/components/trader-panel');
 const { SelectionHintCard } = await import('@/features/network/components/selection-hint-card');
 
@@ -373,7 +374,12 @@ describe('Network member trade filter links', () => {
     };
 
     const agentHtml = renderToStaticMarkup(
-      <AgentDetailCard agent={agent} presets={[60, 70, 80]} onSaveR1={async () => {}} />
+      <AgentDetailCard
+        agent={agent}
+        presets={[60, 70, 80]}
+        rateDrafts={createRateDrafts()}
+        onSaveR1={async () => {}}
+      />
     );
     const panelHtml = renderToStaticMarkup(<TraderPanel agent={agent} />);
     const hintHtml = renderToStaticMarkup(<SelectionHintCard trader={unlinked} />);

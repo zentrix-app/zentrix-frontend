@@ -5,6 +5,7 @@ import { formatAmount, formatPercent } from '@/lib/format-number';
 import type { F1Agent } from '../types';
 import { shareOf } from '../format';
 import { DealRateForm } from './deal-rate-form';
+import type { RateDrafts } from './rate-drafts';
 import { ShareRow } from './share-row';
 
 // Preview base: every 1,000 USD the exchange pays the branch
@@ -13,11 +14,12 @@ const PREVIEW_BASE = 1000;
 interface R1DealPanelProps {
   agent: F1Agent;
   presets: number[];
+  drafts: RateDrafts;
   // Resolves once the backend stored the rate; rejects on failure
   onSave: (agentId: string, rate: number) => Promise<void>;
 }
 
-export function R1DealPanel({ agent, presets, onSave }: R1DealPanelProps) {
+export function R1DealPanel({ agent, presets, drafts, onSave }: R1DealPanelProps) {
   const t = useTranslations('network.r1');
 
   return (
@@ -25,6 +27,8 @@ export function R1DealPanel({ agent, presets, onSave }: R1DealPanelProps) {
       t={t}
       currentRate={agent.r1}
       draft={agent.draftR1 ?? null}
+      typedText={drafts.read(agent.id)}
+      onTextChange={(text) => drafts.write(agent.id, text, agent.r1)}
       presets={presets}
       previewTitle={t('previewTitle', {
         base: formatAmount(PREVIEW_BASE, 0),

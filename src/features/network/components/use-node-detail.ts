@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Z_GRID_COLUMNS_MIN_WIDTH } from '@/components/zentrix/primitives';
 import { useIsBelow } from '@/hooks/use-is-below';
+import { isDetailOpen, syncNodeDetail, type NodeDetailState } from './node-detail-state';
 
 /**
  * Selection of a tree node plus its detail dialog. With one column the detail would sit below the
@@ -8,8 +9,15 @@ import { useIsBelow } from '@/hooks/use-is-below';
  */
 export function useNodeDetail(node: string, setNode: (id: string) => void) {
   const isStacked = useIsBelow(Z_GRID_COLUMNS_MIN_WIDTH);
-  // Compared with `node`, so browser Back closes the dialog instead of swapping its content
-  const [openedId, setOpenedId] = React.useState<string | null>(null);
+  const [state, setState] = React.useState<NodeDetailState>({ node, openedId: null });
+
+  // Adjusted during render, so a stale dialog never paints
+  const synced = syncNodeDetail(state, node, isStacked);
+  if (synced !== state) setState(synced);
+
+  function setOpenedId(openedId: string | null): void {
+    setState((prev) => ({ ...prev, openedId }));
+  }
 
   // Null means the selected node was picked again
   function select(id: string | null): void {
@@ -20,7 +28,8 @@ export function useNodeDetail(node: string, setNode: (id: string) => void) {
   }
 
   return {
-    isOpen: isStacked && node !== '' && openedId === node,
+    isStacked,
+    isOpen: isDetailOpen(synced),
     select,
     close: () => setOpenedId(null)
   };
