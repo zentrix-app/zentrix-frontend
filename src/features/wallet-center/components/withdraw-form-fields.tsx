@@ -2,26 +2,22 @@
 
 import { useTranslations } from 'next-intl';
 
-import { ZButton } from '@/components/zentrix/primitives';
-import { formatAmount } from '@/lib/format-number';
-
-import { WITHDRAW_MESSAGES } from '../constants';
 import { formatLimit } from '../format';
-import { LimitsState, type PayoutWallet, type WithdrawConfig } from '../types';
-import type { useWithdrawForm } from '../use-withdraw-form';
+import type { LimitsState, PayoutWallet, WithdrawConfig } from '../types';
+import type { WithdrawFormState } from '../use-withdraw-form';
 import { WithdrawAmountField } from './withdraw-amount-field';
 import { WithdrawProcessingNote } from './withdraw-processing-note';
 import { WithdrawSummary } from './withdraw-summary';
 
 export interface WithdrawFormFieldsProps {
-  state: ReturnType<typeof useWithdrawForm>;
+  state: WithdrawFormState;
   config: WithdrawConfig;
   limitsState: LimitsState;
   onRetryLimits?: () => void;
   payoutWallet: PayoutWallet | null;
 }
 
-/** Everything inside the withdraw card or dialog; its ids allow one instance on the page. */
+/** The withdraw card or dialog without its submit button; its ids allow one instance on the page. */
 export function WithdrawFormFields({
   state,
   config,
@@ -30,14 +26,6 @@ export function WithdrawFormFields({
   payoutWallet
 }: WithdrawFormFieldsProps) {
   const t = useTranslations('walletCenter.form');
-
-  function submitLabel(): string {
-    if (state.isPending) return WITHDRAW_MESSAGES.SUBMITTING;
-    if (state.amount <= 0) return t('submitEmpty');
-    return t('submit', { amount: formatAmount(state.amount) });
-  }
-
-  const hasWarning = state.needsApproval || limitsState === LimitsState.FAILED;
 
   const limitHint =
     config.maxAmount !== undefined
@@ -69,16 +57,6 @@ export function WithdrawFormFields({
         needsApproval={state.needsApproval}
         onRetryLimits={onRetryLimits}
       />
-      <ZButton
-        variant='primary'
-        size='lg'
-        className='w-full'
-        disabled={!state.canSubmit || state.isPending}
-        aria-describedby={hasWarning ? 'withdraw-approval' : undefined}
-        onClick={() => state.form.handleSubmit()}
-      >
-        {submitLabel()}
-      </ZButton>
     </>
   );
 }

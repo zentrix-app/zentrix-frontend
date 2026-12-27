@@ -13,10 +13,6 @@
       "30d": "30 days",
       "90d": "90 days"
     },
-    "briefing": {
-      "headlineDownline": "{hasBranches, select, yes {{active} of {branches} {unit, select, trader {traders} other {branches}} have trades.} other {}}{hasHeld, select, yes { {held} {currency} is awaiting settlement and can be withdrawn once the broker pays.} other {}}",
-      "headlinePersonal": "{hasHeld, select, yes {{held} {currency} is awaiting settlement and can be withdrawn once the broker pays.} other {}}"
-    },
     "products": {
       "title": "Product analysis",
       "comparedWith": {
@@ -126,8 +122,32 @@
       "title": "Your money",
       "earned": "You earned in the last {days} days",
       "trend": "Last 7 days: {percent} vs the week before",
+      "active": "{count, plural, =0 {No {unit, select, trader {trader} other {branch}} has traded yet.} one {# {unit, select, trader {trader} other {branch}} is trading.} other {# {unit, select, trader {traders} other {branches}} are trading.}}",
       "projected": "Estimate for the next 30 days: {amount} {currency}",
       "sourceLive": "Live data"
+    },
+    "personal": {
+      "trades": "{count, plural, one {# trade} other {# trades}}",
+      "latestTrade": "latest trade {day}",
+      "viewTrades": "View trades",
+      "note": {
+        "noTrades": {
+          "title": "No trades yet",
+          "desc": "Rebates appear after your trades close and the broker sends its data."
+        },
+        "idle": {
+          "title": "No new trades since {day}",
+          "desc": "Rebates only grow with new trades."
+        },
+        "up": {
+          "title": "Rebates up {percent}% in the last 7 days",
+          "desc": "Compared with the 7 days before."
+        },
+        "down": {
+          "title": "Rebates down {percent}% in the last 7 days",
+          "desc": "Compared with the 7 days before."
+        }
+      }
     },
     "actions": {
       "title": "What to do",

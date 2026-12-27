@@ -1,8 +1,8 @@
 {
   "feedback": {
-    "open": "Feedback",
-    "title": "Send feedback",
-    "description": "Describe a problem you hit or something you would like improved.",
+    "open": "Report a bug (test)",
+    "title": "Report a bug in the test version",
+    "description": "Goes straight to the engineers. If you need an answer, use Support.",
     "kindLabel": "Feedback type",
     "kinds": {
       "bug": "Report a bug",

@@ -4,7 +4,11 @@ import { networkService, resolveDeal } from '@/features/network/service';
 import type { NetworkOverview } from '@/features/network/types';
 import { buildMemberDirectory, enrichTradesWithMembers } from '@/features/trades/ledger';
 import { tradesService } from '@/features/trades/service';
-import { TradeFetchStatus } from '@/features/trades/types';
+import {
+  TradeFetchStatus,
+  TradeTypeFilterEnum,
+  type TradeListQueryFilters
+} from '@/features/trades/types';
 import { walletService } from '@/features/wallet-center/service';
 import { ApiError, BaseService, type RequestOptions } from '@/lib/services/base.service';
 import { parseResponse } from '@/lib/services/parse';
@@ -19,7 +23,9 @@ import {
   FALLBACK_HTTP_STATUSES,
   INTEL_TRADES_SAMPLE_LIMIT,
   MAX_CHAT_HISTORY_CONTEXT,
-  OVERVIEW_PARSE_CONTEXT
+  MS_PER_DAY,
+  OVERVIEW_PARSE_CONTEXT,
+  PERIOD_DAYS
 } from './constants';
 import { mapBriefingDto, mapChatReplyDto } from './mappers';
 import { CashflowBriefingDtoSchema, CashflowChatReplyDtoSchema } from './schema';
@@ -28,7 +34,8 @@ import type {
   CashflowBriefing,
   CashflowBriefingRequest,
   CashflowChatMessage,
-  CashflowChatRequest
+  CashflowChatRequest,
+  TradeActivity
 } from './types';
 
 function shouldFallbackToSynthesis(err: unknown): boolean {
@@ -122,6 +129,34 @@ export class CashflowAgentService extends BaseService {
       }
       throw err;
     }
+  }
+
+  /** How much and how lately the viewer traded; null when that cannot be read. */
+  async getTradeActivity(
+    { tenantId, tenantUserId, period }: Omit<CashflowBriefingRequest, 'tier' | 'locale'>,
+    options?: RequestOptions
+  ): Promise<TradeActivity | null> {
+    const newest = async (filters: TradeListQueryFilters) => {
+      const result = await tradesService.listTrades({ tenantId, tenantUserId }, 1, options, {
+        page: 1,
+        pageSize: 1,
+        type: TradeTypeFilterEnum.TRADE,
+        ...filters
+      });
+      if (result.status !== TradeFetchStatus.OK) return null;
+      const [trade] = result.trades;
+      if (trade && !trade.closeTime) return null;
+      return {
+        count: result.pagination?.total_items ?? result.trades.length,
+        latestAt: trade ? new Date(trade.closeTime) : null
+      };
+    };
+
+    const from = new Date(Date.now() - PERIOD_DAYS[period] * MS_PER_DAY).toISOString();
+    const inPeriod = await newest({ from });
+    if (!inPeriod || inPeriod.latestAt) return inPeriod;
+    const ever = await newest({});
+    return ever && { count: 0, latestAt: ever.latestAt };
   }
 
   /** `t` words the answer that replaces an unavailable AI backend. */

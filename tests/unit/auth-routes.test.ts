@@ -209,7 +209,10 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
       expect(body.data.user.email).toBe('real@zentrix.io');
     });
 
-    it('GET me maps user tokens to F1', async () => {
+    it('GET me maps user tokens to F1 while auth-svc is unreachable', async () => {
+      setFetch(async () => {
+        throw new TypeError('fetch failed');
+      });
       const req = new NextRequest('http://localhost:3000/api/auth/me', {
         headers: { cookie: `${ACCESS_COOKIE}=${userAccess}` }
       });

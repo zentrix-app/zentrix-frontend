@@ -1,12 +1,6 @@
-import { ROUTES } from '@/config/routes';
 import type { DownlineTreeDto, TreeNodeDto } from '@/features/network/schema';
-import {
-  NO_ACCOUNT_PLACEHOLDER,
-  TRADE_QUERY_KEYS,
-  TRADE_TYPE_ALL,
-  TRADE_TYPE_CLAWBACK,
-  UNSETTLED_LABEL_KEY
-} from './constants';
+import { NO_ACCOUNT_PLACEHOLDER, TRADE_TYPE_CLAWBACK, UNSETTLED_LABEL_KEY } from './constants';
+import { DEFAULT_DATE_RANGE, resolvePeriod } from './date-range';
 import {
   TradeMemberTierEnum,
   TradeTypeFilterEnum,
@@ -34,8 +28,12 @@ export const DEFAULT_FILTERS: TradesLedgerFilters = {
   traderId: '',
   agentId: '',
   account: '',
+  // Trades net of their recalls
   type: TradeTypeFilterEnum.TRADE,
-  query: ''
+  query: '',
+  range: DEFAULT_DATE_RANGE,
+  from: '',
+  to: ''
 };
 
 const TIER_SORT_ORDER: ReadonlyMap<TradeMemberTierEnum, number> = new Map([
@@ -50,41 +48,38 @@ const ROLE_TO_TIER: ReadonlyMap<string, TradeMemberTierEnum> = new Map([
   ['F2', TradeMemberTierEnum.F2]
 ]);
 
-const VALID_TYPE_FILTERS: ReadonlyMap<string, TradeTypeFilterEnum> = new Map([
-  // Links from before the list was net of recalls
-  [TRADE_TYPE_ALL, TradeTypeFilterEnum.TRADE],
-  [TradeTypeFilterEnum.TRADE, TradeTypeFilterEnum.TRADE],
-  [TradeTypeFilterEnum.CLAWBACK, TradeTypeFilterEnum.CLAWBACK]
-]);
-
 const UUID_PATTERN = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-
-export function parseTypeFilter(raw: string): TradeTypeFilterEnum | null {
-  return VALID_TYPE_FILTERS.get(raw.trim().toUpperCase()) ?? null;
-}
 
 export function hasActiveTradesFilters(filters: TradesLedgerFilters): boolean {
   return (
-    filters.type !== TradeTypeFilterEnum.TRADE ||
+    filters.type !== DEFAULT_FILTERS.type ||
+    filters.range !== DEFAULT_DATE_RANGE ||
     [filters.traderId, filters.agentId, filters.account, filters.query.trim()].some(Boolean)
   );
 }
 
-/** Ledger filters as wallet-svc takes them; it refuses the whole request for a malformed id. */
-export function toTradeListQuery(filters: TradesLedgerFilters): TradeListQueryFilters {
+/**
+ * Ledger filters as wallet-svc takes them; it refuses the whole request for a malformed id.
+ * `asOf` only cuts off later trades: it is a close time, which may lie days before today.
+ */
+export function toTradeListQuery(
+  filters: TradesLedgerFilters,
+  asOf?: string,
+  now = new Date()
+): TradeListQueryFilters {
   const memberId = (id: string) => (UUID_PATTERN.test(id) ? id : undefined);
+  const snapshot = asOf ? new Date(asOf) : undefined;
+  const { from, to } = resolvePeriod(filters, now);
+  const end = to && snapshot ? (to < snapshot ? to : snapshot) : (to ?? snapshot);
   return {
+    from: from?.toISOString(),
+    to: end?.toISOString(),
     type: filters.type,
     traderId: memberId(filters.traderId),
     agentId: memberId(filters.agentId),
     account: filters.account || undefined,
     search: filters.query.trim() || undefined
   };
-}
-
-function readParam(value: string | string[] | undefined): string {
-  if (Array.isArray(value)) return value[0]?.trim() ?? '';
-  return value?.trim() ?? '';
 }
 
 function toMemberName(node: TreeNodeDto, fallbackTier: TradeMemberTierEnum): string {
@@ -189,36 +184,6 @@ export function enrichTradesWithMembers(
     trades: enriched,
     members: [...directory.members, ...extraMembers.values()]
   };
-}
-
-export function parseTradesLedgerFilters(
-  raw?: Record<string, string | string[] | undefined>
-): TradesLedgerFilters {
-  if (!raw) return { ...DEFAULT_FILTERS };
-  return {
-    traderId: readParam(raw[TRADE_QUERY_KEYS.TRADER_ID]),
-    agentId: readParam(raw[TRADE_QUERY_KEYS.AGENT_ID]),
-    account: readParam(raw[TRADE_QUERY_KEYS.ACCOUNT]),
-    type: parseTypeFilter(readParam(raw[TRADE_QUERY_KEYS.TYPE])) ?? DEFAULT_FILTERS.type,
-    query: readParam(raw[TRADE_QUERY_KEYS.QUERY])
-  };
-}
-
-export function buildTradesFilterSearchParams(filters: TradesLedgerFilters): URLSearchParams {
-  const params = new URLSearchParams();
-  if (filters.traderId) params.set(TRADE_QUERY_KEYS.TRADER_ID, filters.traderId);
-  if (filters.agentId) params.set(TRADE_QUERY_KEYS.AGENT_ID, filters.agentId);
-  if (filters.account) params.set(TRADE_QUERY_KEYS.ACCOUNT, filters.account);
-  if (filters.type !== DEFAULT_FILTERS.type) params.set(TRADE_QUERY_KEYS.TYPE, filters.type);
-  if (filters.query.trim()) params.set(TRADE_QUERY_KEYS.QUERY, filters.query.trim());
-  return params;
-}
-
-export function tradesLedgerHref(filters: TradesLedgerFilters, page = 1): string {
-  const params = buildTradesFilterSearchParams(filters);
-  if (page > 1) params.set(TRADE_QUERY_KEYS.PAGE, String(page));
-  const query = params.toString();
-  return query ? `${ROUTES.DASHBOARD.TRADES}?${query}` : ROUTES.DASHBOARD.TRADES;
 }
 
 export function filterTrades(

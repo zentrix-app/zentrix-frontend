@@ -1,5 +1,6 @@
 import { ROUTES } from '@/config/routes';
 import { TRADE_QUERY_KEYS, TRADE_TYPE_CLAWBACK } from '@/features/trades/constants';
+import { tradesHref } from '@/features/trades/links';
 import type { TradeListItem } from '@/features/trades/types';
 import { PersonaTier } from '@/lib/view-persona';
 
@@ -29,9 +30,6 @@ export function isClawbackTrade(trade: TradeListItem): boolean {
 
 export const symbolOf = (trade: TradeListItem): string =>
   (trade.symbol || UNKNOWN_SYMBOL).toUpperCase();
-
-export const tradesHref = (params: Record<string, string>): string =>
-  `${ROUTES.DASHBOARD.TRADES}?${new URLSearchParams(params)}`;
 
 export const networkNodeHref = (nodeId: string): string =>
   `${ROUTES.DASHBOARD.NETWORK}?node=${encodeURIComponent(nodeId)}`;

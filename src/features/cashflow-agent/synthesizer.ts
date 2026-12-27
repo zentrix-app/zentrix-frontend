@@ -7,7 +7,6 @@ import {
   type WalletBalanceDto,
   type WithdrawalRecordDto
 } from '@/features/wallet-center/types';
-import { formatAmount } from '@/lib/format-number';
 import { PersonaTier } from '@/lib/view-persona';
 import { buildBranches } from './branches';
 import { analyzeChurnSignals, computeMomentum } from './churn-analysis';
@@ -18,10 +17,8 @@ import {
   DOWNLINE_PROMPT_PRESETS,
   PERSONAL_PROMPT_PRESETS
 } from './constants';
-import { yesNo } from './chat-reply-format';
 import { CashflowDataSource, CashflowPeriod } from './enums';
 import { buildPlaybook } from './playbook';
-import { downlineUnit } from './playbook-context';
 import { analyzeSymbolMix } from './symbol-mix';
 import { toNumber, toOwnTrade } from './trade-flow';
 import type { CashflowBriefing } from './types';
@@ -103,24 +100,12 @@ export function synthesizeCashflowBriefing(snapshot: LiveCashflowSnapshot): Cash
     unlinkedCount,
     currency
   });
-  const headlineKey =
-    tier === PersonaTier.F2 ? 'briefing.headlinePersonal' : 'briefing.headlineDownline';
 
   return {
     generatedAt: nowIso,
     period,
     tier,
     source: CashflowDataSource.LIVE_SYNTHESIS,
-    headlineKey,
-    headlineParams: {
-      unit: downlineUnit(tier),
-      hasBranches: yesNo(branches.length > 0),
-      branches: branches.length,
-      active: activeBranchesCount,
-      hasHeld: yesNo(heldBalance > 0),
-      held: formatAmount(heldBalance),
-      currency
-    },
     summary: {
       totalCommission,
       commissionDays,

@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { mapBriefingDto } from '@/features/cashflow-agent/mappers';
 import { CashflowPeriod } from '@/features/cashflow-agent/enums';
 import { CashflowBriefingDtoSchema } from '@/features/cashflow-agent/schema';
+import type { TradeActivity } from '@/features/cashflow-agent/types';
 import { AuthContext, UserStatus, UserTier } from '@/lib/auth';
 import { SessionAccess } from '@/lib/auth/session-access';
 import { QUERY_KEYS } from '@/lib/query-keys';
@@ -46,7 +47,6 @@ const USER = {
 };
 
 const QUIET = {
-  headline: '1/1 nhánh đang có lệnh.',
   summary: {
     total_commission: '30',
     projected_30d_usd: '45',
@@ -99,13 +99,22 @@ const COOLING = {
   at_risk_usd: '8'
 };
 
-function render(persona: ViewPersona, tier: PersonaTier, extra: object = {}): string {
+const DAY_MS = 86_400_000;
+const ACTIVITY: TradeActivity = { count: 22, latestAt: new Date() };
+
+function render(
+  persona: ViewPersona,
+  tier: PersonaTier,
+  extra: object = {},
+  activity = ACTIVITY
+): string {
   const dto = CashflowBriefingDtoSchema.parse({ ...QUIET, ...extra });
   const client = new QueryClient();
   client.setQueryData(
     QUERY_KEYS.ai.briefing(tier, PERIOD, 'vi', TENANT, VIEWER),
     mapBriefingDto(dto, tier, PERIOD)
   );
+  client.setQueryData(QUERY_KEYS.ai.tradeActivity(PERIOD, TENANT, VIEWER), activity);
   return renderToStaticMarkup(
     <AuthContext.Provider value={{ ...AUTH, user: { ...USER, tier: UserTier[tier] } }}>
       <QueryClientProvider client={client}>
@@ -178,6 +187,34 @@ describe('AI page', () => {
 
   it('shows a trader neither rates nor other people', () => {
     const text = render(ViewPersona.F2, PersonaTier.F2, { churn_signals: [COOLING] });
-    expect(text).not.toMatch(/Thử mức chia|Radar|phần của nhánh|số sàn trả/);
+    expect(text).toContain('Bạn nhận trong 30 ngày qua');
+    expect(text).not.toMatch(/Thử mức chia|Radar|nhánh|số sàn trả/);
+    expect(text).not.toMatch(JARGON);
+  });
+
+  it('tells a trader about a pause once, without the balance his wallet shows', () => {
+    const active = render(ViewPersona.F2, PersonaTier.F2);
+    expect(active).toContain('22 lệnh · lệnh gần nhất');
+    expect(active).not.toContain('777');
+    const idle = render(
+      ViewPersona.F2,
+      PersonaTier.F2,
+      {},
+      {
+        count: 22,
+        latestAt: new Date(Date.now() - 9 * DAY_MS)
+      }
+    );
+    expect(idle).toContain('Chưa có lệnh mới từ');
+    expect(idle).not.toContain('lệnh gần nhất');
+  });
+
+  it.each([
+    [ViewPersona.F0, PersonaTier.F0],
+    [ViewPersona.F2, PersonaTier.F2]
+  ])('mentions held money to %s only when there is some', (persona, tier) => {
+    const held = { summary: { ...QUIET.summary, held_balance: '7' } };
+    expect(render(persona, tier, held)).toContain('7.00 USD đang chờ đối soát');
+    expect(render(persona, tier)).not.toContain('đối soát');
   });
 });

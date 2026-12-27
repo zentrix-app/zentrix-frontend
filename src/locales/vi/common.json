@@ -79,7 +79,11 @@
     "installApp": "Cài đặt App"
   },
   "pagination": {
-    "summary": "Trang {page} / {totalPages} · {totalItems} mục",
+    "ariaLabel": "Phân trang",
+    "summary": "{from}–{to} trong {total}",
+    "page": "Trang {page}",
+    "size": "{size} dòng",
+    "sizeAria": "Số dòng mỗi trang",
     "previous": "Trước",
     "next": "Sau"
   }

@@ -91,6 +91,7 @@
       "limitHint": "Tối thiểu {min} – tối đa {max} USDT mỗi lệnh",
       "minHint": "Rút tối thiểu {min} USDT",
       "approvalNotice": "Lệnh rút trên {threshold} USDT cần duyệt thủ công. Tiền sẽ được giữ đến khi Admin duyệt; nếu bị từ chối, tiền được hoàn lại.",
+      "approvalShort": "Lệnh này cần Admin duyệt trước khi gửi",
       "toastApproval": "Lệnh đang chờ Admin duyệt trước khi gửi.",
       "errorFrozen": "Ví đang bị khóa nên không thể rút tiền. Vui lòng liên hệ hỗ trợ.",
       "errorDisabled": "Tính năng rút tiền đang tạm dừng. Vui lòng thử lại sau.",

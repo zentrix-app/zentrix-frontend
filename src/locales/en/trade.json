@@ -84,6 +84,23 @@
       "filterTypeAria": "Trades or amounts taken back",
       "resetFilters": "Clear filters",
       "emptyFiltered": "No trades match the current filters.",
+      "searchAllTime": "Search all time",
+      "rangeAria": "Close date range",
+      "ranges": {
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "7d": "Last 7 days",
+        "30d": "Last 30 days",
+        "all": "All time",
+        "custom": "Custom dates"
+      },
+      "dates": {
+        "from": "From",
+        "to": "To"
+      },
+      "dataUntil": "Data up to {time}",
+      "snapshot": "Showing trades up to {time}",
+      "latest": "Back to latest",
       "filteringFor": "Filtering by",
       "tierSelf": "You",
       "tierF1": "F1",
@@ -96,6 +113,7 @@
       "filterButtonCount": "Filters ({count})",
       "filterSheetHint": "Narrow down the trade list.",
       "showResults": "Show {count} results",
+      "loadingResults": "Loading…",
       "rebateGross": "Broker paid",
       "rebateBranch": "Branch receives",
       "rebatePending": "Pending",

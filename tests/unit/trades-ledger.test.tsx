@@ -6,12 +6,15 @@ import { echoTranslator } from '../helpers/element-tree';
 import { renderAsync as renderPlain } from '../helpers/render-async';
 import { withAuth } from '../helpers/with-auth';
 import {
+  DEFAULT_FILTERS,
   buildMemberDirectory,
-  buildTradesFilterSearchParams,
   enrichTradesWithMembers,
-  filterTrades,
-  parseTradesLedgerFilters
+  filterTrades
 } from '@/features/trades/ledger';
+import {
+  buildTradesFilterSearchParams,
+  parseTradesLedgerFilters
+} from '@/features/trades/ledger-url';
 import { mapTradeListItem } from '@/features/trades/mappers';
 import {
   TradeMemberTierEnum,
@@ -52,8 +55,11 @@ mock.module('next-intl/server', () => ({
 const { TradesListView } = await import('@/features/trades');
 const { BranchTradersTable } = await import('@/features/network/components/branch-traders-table');
 const { AgentDetailCard } = await import('@/features/network/components/agent-detail-card');
+const { createRateDrafts } = await import('@/features/network/components/rate-drafts');
 const { TraderPanel } = await import('@/features/network/components/trader-panel');
 const { SelectionHintCard } = await import('@/features/network/components/selection-hint-card');
+
+const hrefAttribute = (href: string) => `href="${href.replaceAll('&', '&amp;')}"`;
 
 const SAMPLE_TREE = {
   downlines: [
@@ -147,33 +153,19 @@ describe('trades ledger enrichment and filtering', () => {
     const { trades } = enrichTradesWithMembers(SAMPLE_TRADES, directory);
 
     expect(
-      filterTrades(trades, {
-        traderId: 'f2-hoa',
-        agentId: '',
-        account: '',
-        type: TradeTypeFilterEnum.TRADE,
-        query: ''
-      }).map((t) => t.ticket)
+      filterTrades(trades, { ...DEFAULT_FILTERS, traderId: 'f2-hoa' }).map((t) => t.ticket)
     ).toEqual(['1001']);
 
     expect(
       filterTrades(trades, {
-        traderId: '',
+        ...DEFAULT_FILTERS,
         agentId: 'f1-lan',
-        account: '',
-        type: TradeTypeFilterEnum.CLAWBACK,
-        query: ''
+        type: TradeTypeFilterEnum.CLAWBACK
       }).map((t) => t.ticket)
     ).toEqual(['1002']);
 
     expect(
-      filterTrades(trades, {
-        traderId: '',
-        agentId: '',
-        account: '',
-        type: TradeTypeFilterEnum.TRADE,
-        query: 'Nam Le'
-      }).map((t) => t.ticket)
+      filterTrades(trades, { ...DEFAULT_FILTERS, query: 'Nam Le' }).map((t) => t.ticket)
     ).toEqual(['1003']);
   });
 
@@ -184,9 +176,8 @@ describe('trades ledger enrichment and filtering', () => {
       q: 'XAU'
     });
     expect(parsed).toEqual({
+      ...DEFAULT_FILTERS,
       traderId: 'f2-hoa',
-      agentId: '',
-      account: '',
       type: TradeTypeFilterEnum.CLAWBACK,
       query: 'XAU'
     });
@@ -318,7 +309,7 @@ describe('Network member trade filter links', () => {
     };
 
     const tableHtml = renderToStaticMarkup(<BranchTradersTable traders={[trader]} query='' />);
-    expect(tableHtml).toContain(`href="${buildTraderTradesHref('f2-hoa')}"`);
+    expect(tableHtml).toContain(hrefAttribute(buildTraderTradesHref('f2-hoa')));
     expect(tableHtml).toContain('network.notSignedIn');
   });
 
@@ -374,13 +365,18 @@ describe('Network member trade filter links', () => {
     };
 
     const agentHtml = renderToStaticMarkup(
-      <AgentDetailCard agent={agent} presets={[60, 70, 80]} onSaveR1={async () => {}} />
+      <AgentDetailCard
+        agent={agent}
+        presets={[60, 70, 80]}
+        rateDrafts={createRateDrafts()}
+        onSaveR1={async () => {}}
+      />
     );
     const panelHtml = renderToStaticMarkup(<TraderPanel agent={agent} />);
     const hintHtml = renderToStaticMarkup(<SelectionHintCard trader={unlinked} />);
 
-    expect(agentHtml).toContain(`href="${buildAgentTradesHref('f1-lan')}"`);
-    expect(panelHtml).toContain(`href="${buildTraderTradesHref('f2-hoa')}"`);
-    expect(hintHtml).toContain(`href="${buildTraderTradesHref('unl-nam')}"`);
+    expect(agentHtml).toContain(hrefAttribute(buildAgentTradesHref('f1-lan')));
+    expect(panelHtml).toContain(hrefAttribute(buildTraderTradesHref('f2-hoa')));
+    expect(hintHtml).toContain(hrefAttribute(buildTraderTradesHref('unl-nam')));
   });
 });

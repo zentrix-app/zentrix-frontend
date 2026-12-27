@@ -79,7 +79,11 @@
     "installApp": "Install App"
   },
   "pagination": {
-    "summary": "Page {page} of {totalPages} · {totalItems} items",
+    "ariaLabel": "Pagination",
+    "summary": "{from}–{to} of {total}",
+    "page": "Page {page}",
+    "size": "{size} rows",
+    "sizeAria": "Rows per page",
     "previous": "Previous",
     "next": "Next"
   }

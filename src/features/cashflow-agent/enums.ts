@@ -17,6 +17,13 @@ export enum InsightSeverity {
   CRITICAL = 'critical'
 }
 
+export enum PersonalNoteKind {
+  NO_TRADES = 'noTrades',
+  IDLE = 'idle',
+  UP = 'up',
+  DOWN = 'down'
+}
+
 export enum ProductInsightKind {
   TREND = 'trend',
   QUALITY = 'quality',

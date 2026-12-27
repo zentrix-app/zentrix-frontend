@@ -12,18 +12,27 @@ import {
   DialogTrigger
 } from '@/components/ui/dialog';
 import { ZButton } from '@/components/zentrix/primitives';
+import { formatAmount } from '@/lib/format-number';
 import {
   TradesLedgerFilterControls,
   type TradesLedgerFilterControlsProps
 } from './trades-ledger-filter-controls';
 
 interface TradesFilterSheetProps extends TradesLedgerFilterControlsProps {
+  // Matching trades on every page, as counted by the server
   resultCount: number;
+  // The count still belongs to the previous filters
+  isLoading: boolean;
   onReset: () => void;
 }
 
 /** Phone-only sheet; changes apply immediately, the footer just closes it. */
-export function TradesFilterSheet({ resultCount, onReset, ...controls }: TradesFilterSheetProps) {
+export function TradesFilterSheet({
+  resultCount,
+  isLoading,
+  onReset,
+  ...controls
+}: TradesFilterSheetProps) {
   const t = useTranslations('trade.list');
   const { traderId, agentId, account } = controls.filters;
   const activeCount = [traderId, agentId, account].filter(Boolean).length;
@@ -50,7 +59,9 @@ export function TradesFilterSheet({ resultCount, onReset, ...controls }: TradesF
           </ZButton>
           <DialogClose asChild>
             <ZButton variant='primary' size='lg' className='flex-1'>
-              {t('showResults', { count: resultCount })}
+              {isLoading
+                ? t('loadingResults')
+                : t('showResults', { count: formatAmount(resultCount, 0) })}
             </ZButton>
           </DialogClose>
         </div>

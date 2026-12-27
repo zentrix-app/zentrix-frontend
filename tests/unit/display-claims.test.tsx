@@ -47,33 +47,11 @@ describe('branch totals in the cashflow text', () => {
     expect(title('vi', 'trader')).toBe(`Phần lớn hoa hồng đến từ trader ${LAN}`);
   });
 
-  it.each(['briefing.headlineDownline', 'briefing.headlinePersonal'])(
-    'mentions held commission in %s only when there is some',
-    (key) => {
-      const text = (locale: 'en' | 'vi', hasHeld: string) =>
-        translate(locale, key, {
-          unit: 'branch',
-          hasBranches: 'yes',
-          active: 1,
-          branches: 2,
-          currency: 'USD',
-          hasHeld,
-          held: '7.00'
-        });
-      expect(text('en', 'yes')).toContain('7.00 USD is awaiting settlement');
-      expect(text('vi', 'yes')).toContain('7.00 USD đang chờ đối soát');
-      expect(text('en', 'no')).not.toContain('settlement');
-      expect(text('vi', 'no')).not.toContain('đối soát');
-    }
-  );
-
   const briefing = (tier: PersonaTier): CashflowBriefing => ({
     generatedAt: '',
     period: CashflowPeriod.THIRTY_DAYS,
     tier,
     source: CashflowDataSource.LIVE_SYNTHESIS,
-    headlineKey: '',
-    headlineParams: {},
     summary: {
       totalCommission: 1,
       clawbackLoss: 0,

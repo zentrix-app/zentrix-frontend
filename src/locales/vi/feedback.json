@@ -1,8 +1,8 @@
 {
   "feedback": {
-    "open": "Góp ý",
-    "title": "Gửi góp ý",
-    "description": "Mô tả lỗi bạn gặp hoặc điều bạn muốn cải thiện.",
+    "open": "Báo lỗi (test)",
+    "title": "Báo lỗi bản thử nghiệm",
+    "description": "Gửi thẳng cho đội kỹ thuật. Nếu cần trả lời, hãy dùng trang Hỗ trợ.",
     "kindLabel": "Loại góp ý",
     "kinds": {
       "bug": "Báo lỗi",

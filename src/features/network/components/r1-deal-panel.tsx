@@ -7,11 +7,13 @@ import { formatShare } from '../format';
 import { PREVIEW_BASE, splitPreview } from '../split';
 import { DealPreview, DealWarning } from './deal-preview';
 import { DealRateForm } from './deal-rate-form';
+import type { RateDrafts } from './rate-drafts';
 import { ShareRow } from './share-row';
 
 interface R1DealPanelProps {
   agent: F1Agent;
   presets: number[];
+  drafts: RateDrafts;
   // Resolves once the backend stored the rate; rejects on failure
   onSave: (agentId: string, rate: number) => Promise<void>;
 }
@@ -22,7 +24,7 @@ function missingRateKey({ r1, r2 }: F1Agent): 'noR1' | 'noR2' | null {
   return r2 === null ? 'noR2' : null;
 }
 
-export function R1DealPanel({ agent, presets, onSave }: R1DealPanelProps) {
+export function R1DealPanel({ agent, presets, drafts, onSave }: R1DealPanelProps) {
   const t = useTranslations('network.r1');
   const base = formatAmount(PREVIEW_BASE, 0);
   const name = agent.shortName;
@@ -60,6 +62,8 @@ export function R1DealPanel({ agent, presets, onSave }: R1DealPanelProps) {
         t={t}
         currentRate={agent.r1}
         draft={agent.draftR1 ?? null}
+        typedText={drafts.read(agent.id)}
+        onTextChange={(text) => drafts.write(agent.id, text, agent.r1)}
         presets={presets}
         renderPreview={renderPreview}
         savedText={(rate) => t('saved', { rate: formatPercent(rate), name: agent.name })}

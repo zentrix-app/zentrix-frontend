@@ -494,7 +494,6 @@ describe('CashflowAgentService backend & fallback', () => {
     });
 
     expect(result.source).toBe(CashflowDataSource.AI_BACKEND);
-    expect(result.customHeadline).toBe('All branches growing smoothly.');
     expect(result.summary.heldBalance).toBe(45.5);
   });
 

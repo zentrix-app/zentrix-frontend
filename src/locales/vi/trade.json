@@ -84,6 +84,23 @@
       "filterTypeAria": "Chọn lệnh hoặc khoản thu hồi",
       "resetFilters": "Xóa bộ lọc",
       "emptyFiltered": "Không có giao dịch nào khớp bộ lọc hiện tại.",
+      "searchAllTime": "Tìm trong tất cả thời gian",
+      "rangeAria": "Khoảng ngày đóng lệnh",
+      "ranges": {
+        "today": "Hôm nay",
+        "yesterday": "Hôm qua",
+        "7d": "7 ngày qua",
+        "30d": "30 ngày qua",
+        "all": "Tất cả thời gian",
+        "custom": "Tự chọn ngày"
+      },
+      "dates": {
+        "from": "Từ ngày",
+        "to": "Đến ngày"
+      },
+      "dataUntil": "Dữ liệu tới {time}",
+      "snapshot": "Đang xem lệnh tới {time}",
+      "latest": "Về mới nhất",
       "filteringFor": "Đang lọc theo",
       "tierSelf": "Bạn",
       "tierF1": "F1",
@@ -96,6 +113,7 @@
       "filterButtonCount": "Lọc ({count})",
       "filterSheetHint": "Thu hẹp danh sách giao dịch.",
       "showResults": "Xem {count} kết quả",
+      "loadingResults": "Đang tải…",
       "rebateGross": "Sàn trả",
       "rebateBranch": "Nhánh nhận",
       "rebatePending": "Đang chờ chia",

@@ -54,7 +54,6 @@ describe('Dashboard Skeletons & Anti-CLS Loading Views', () => {
   });
 
   it.each([
-    ['AI', AiCashflowLoading],
     ['network', NetworkLoading],
     ['notifications', NotificationsLoading],
     ['trade detail', TradeDetailLoading],
@@ -69,13 +68,19 @@ describe('Dashboard Skeletons & Anti-CLS Loading Views', () => {
     expect(blocks(UserTier.F1)).toBeLessThan(blocks(UserTier.F0));
   });
 
-  it('drops the trader line and the network link for traders only', () => {
-    const blocks = (tier: UserTier) =>
-      renderToStaticMarkup(
+  it.each([
+    ['trades', TradesLoading],
+    ['AI', AiCashflowLoading]
+  ])('renders fewer blocks on the %s page for traders only', (_name, Loading) => {
+    const blocks = (tier: UserTier) => {
+      const html = renderToStaticMarkup(
         <AuthContext.Provider value={{ ...AUTH, user: { ...USER, tier } }}>
-          <TradesLoading />
+          <Loading />
         </AuthContext.Provider>
-      ).split('data-slot="skeleton"').length;
+      );
+      expect(html).toContain('data-slot="page-shell-skeleton"');
+      return html.split('data-slot="skeleton"').length;
+    };
 
     expect(blocks(UserTier.F0)).toBe(blocks(UserTier.F1));
     expect(blocks(UserTier.F2)).toBeLessThan(blocks(UserTier.F1));

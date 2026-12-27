@@ -103,11 +103,19 @@ export function TradesLedgerSkeleton() {
       <ZCard>
         <ZCardHeader
           title={<SkeletonLine className='h-[22px] w-20' />}
-          action={<Skeleton className='h-8 w-28 rounded-[10px] pointer-coarse:h-11' />}
+          action={
+            <div className='flex gap-2'>
+              <Skeleton className='h-8 w-[150px] rounded-[10px] pointer-coarse:h-11' />
+              <Skeleton className='h-8 w-28 rounded-[10px] pointer-coarse:h-11' />
+            </div>
+          }
         />
         <div className='border-z-line-soft flex items-center gap-2.5 border-b px-6 pt-3 pb-4 max-[700px]:flex-col max-[700px]:items-stretch max-[700px]:px-4 max-[700px]:pb-2.5'>
           <Skeleton className={cn(SKELETON_SEGMENTED, 'w-36 max-[700px]:w-full')} />
           <Skeleton className='h-10 flex-1 rounded-xl max-[700px]:h-11 max-[700px]:flex-none' />
+        </div>
+        <div className='border-z-line-soft bg-z-sunken flex min-h-10 items-center border-b px-6 max-[700px]:px-4'>
+          <SkeletonLine className='h-[18px] w-52' />
         </div>
         <PhoneRows isTrader={isTrader} />
         <WideRows isTrader={isTrader} />

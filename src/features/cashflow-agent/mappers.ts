@@ -52,9 +52,6 @@ export function mapBriefingDto(
     period: dto.period ?? period,
     tier,
     source: CashflowDataSource.AI_BACKEND,
-    headlineKey: 'briefing.customHeadline',
-    headlineParams: {},
-    customHeadline: dto.headline,
     viewerR2Rate: dto.viewer_r2_rate ?? null,
     summary: {
       totalCommission: dto.summary.total_commission,

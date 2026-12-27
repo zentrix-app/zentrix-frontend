@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { withAllTime } from '@/features/trades/links';
 import {
   CashflowHealthStatus,
   CashflowPeriod,
@@ -29,6 +30,8 @@ const nullableNumLike = z
     return Number.isFinite(parsed) ? parsed : null;
   });
 
+const hrefSchema = z.string().transform(withAllTime);
+
 const toneSchema = z.nativeEnum(ChatTone).catch(ChatTone.NEU);
 
 export const PlaybookItemDtoSchema = z.object({
@@ -36,7 +39,7 @@ export const PlaybookItemDtoSchema = z.object({
   severity: z.nativeEnum(InsightSeverity).catch(InsightSeverity.INFO),
   title: z.string(),
   summary: z.string(),
-  href: z.string().nullish(),
+  href: hrefSchema.nullish(),
   branch_id: z.string().nullish()
 });
 
@@ -67,7 +70,7 @@ export const ProductAnalysisDtoSchema = z.object({
       net_per_lot_usd: nullableNumLike,
       change_percent: nullableNumLike,
       enough_data: z.boolean(),
-      href: z.string()
+      href: hrefSchema
     })
   ),
   insights: z.array(
@@ -82,7 +85,7 @@ export const ProductAnalysisDtoSchema = z.object({
       recommendation: z.string(),
       impact_usd: numLike,
       percent: nullableNumLike,
-      href: z.string()
+      href: hrefSchema
     })
   )
 });
@@ -90,7 +93,6 @@ export const ProductAnalysisDtoSchema = z.object({
 export const CashflowBriefingDtoSchema = z.object({
   generated_at: z.string().optional(),
   period: z.nativeEnum(CashflowPeriod).optional(),
-  headline: z.string(),
   viewer_r2_rate: nullableNumLike,
   summary: z.object({
     total_commission: numLike,
@@ -120,7 +122,7 @@ export const CashflowBriefingDtoSchema = z.object({
             gross_usd: numLike,
             erosion_percent: numLike,
             clawback_count: numLike,
-            href: z.string().default('')
+            href: hrefSchema.default('')
           })
         )
         .default([]),
@@ -131,7 +133,7 @@ export const CashflowBriefingDtoSchema = z.object({
             name: z.string(),
             clawback_usd: numLike,
             clawback_count: numLike,
-            href: z.string().default('')
+            href: hrefSchema.default('')
           })
         )
         .default([])
@@ -150,7 +152,7 @@ export const CashflowBriefingDtoSchema = z.object({
         prior_7d_usd: numLike,
         drop_percent: nullableNumLike,
         at_risk_usd: numLike,
-        href: z.string().default('')
+        href: hrefSchema.default('')
       })
     )
     .default([]),
@@ -162,7 +164,7 @@ export const CashflowBriefingDtoSchema = z.object({
         net_rebate_usd: numLike,
         clawback_usd: numLike,
         trades_count: numLike,
-        href: z.string().default('')
+        href: hrefSchema.default('')
       })
     )
     .default([]),

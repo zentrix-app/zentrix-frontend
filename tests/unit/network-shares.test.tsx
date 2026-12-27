@@ -22,6 +22,7 @@ const { BranchRatesCard, NoR1Warning } =
 const { BranchStats } = await import('@/features/network/components/branch-stats');
 const { BranchTradersTable } = await import('@/features/network/components/branch-traders-table');
 const { R1DealPanel } = await import('@/features/network/components/r1-deal-panel');
+const { createRateDrafts } = await import('@/features/network/components/rate-drafts');
 const { R2DealPanel } = await import('@/features/network/components/r2-deal-panel');
 
 const textOf = (element: React.ReactElement): string => plain(renderToStaticMarkup(element));
@@ -92,7 +93,14 @@ describe('what the F0 sees of a branch', () => {
     ]
   ])('adds up %s', async (_case, amounts, expected) => {
     const agent = await loadAgent({ total_commission: '999', flow: flowDto(amounts) });
-    const text = textOf(<AgentDetailCard agent={agent} presets={[]} onSaveR1={async () => {}} />);
+    const text = textOf(
+      <AgentDetailCard
+        agent={agent}
+        presets={[]}
+        rateDrafts={createRateDrafts()}
+        onSaveR1={async () => {}}
+      />
+    );
     expect(text).toContain(`Sàn trả cho nhánh ${expected}`);
     expect(text).toContain('An chia cho trader 40% phần của nhánh');
     expect(text).not.toMatch(JARGON);
@@ -165,7 +173,14 @@ describe('rate form previews per 100 USD the broker pays', () => {
     draftR1: rates.draftR1 ?? rates.r1
   });
   const r1Form = async (rates: Parameters<typeof agentWith>[0]) =>
-    textOf(<R1DealPanel agent={await agentWith(rates)} presets={[]} onSave={async () => {}} />);
+    textOf(
+      <R1DealPanel
+        agent={await agentWith(rates)}
+        presets={[]}
+        drafts={createRateDrafts()}
+        onSave={async () => {}}
+      />
+    );
   const r2Form = (receivedRate: number | null | undefined, rate: number | null = 40) =>
     textOf(
       <R2DealPanel

@@ -2,12 +2,12 @@
 
 import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
-import { ZCard, ZCardBody, ZPill, zText } from '@/components/zentrix/primitives';
-import { formatAmount, formatSigned, formatSignedPercent } from '@/lib/format-number';
-import { cn } from '@/lib/utils';
-import { PERIOD_DAYS } from '../constants';
-import { CashflowDataSource } from '../enums';
+import { ZPill } from '@/components/zentrix/primitives';
+import { formatAmount, formatSignedPercent } from '@/lib/format-number';
+import { withHeldNote } from '../chat-reply-format';
+import { downlineUnit } from '../playbook-context';
 import type { CashflowBriefing } from '../types';
+import { EarnedCard } from './earned-card';
 
 interface CashflowBriefingHeroProps {
   briefing: CashflowBriefing;
@@ -24,57 +24,30 @@ function TrendPill({ percent }: { percent: number }) {
   );
 }
 
-/** The viewer's own money of the period, what happened to it and where it is heading. */
+/** What an F0 or F1 earned, whether the network trades and where the money is heading. */
 export function CashflowBriefingHero({ briefing }: CashflowBriefingHeroProps) {
   const t = useTranslations('cashflowAgent.summary');
-  const tRoot = useTranslations('cashflowAgent');
-  const { totalCommission, commissionDays, projected30dUsd, momentumPct, currency } =
+  const tReply = useTranslations('cashflowAgent.reply');
+  const { totalCommission, projected30dUsd, momentumPct, activeBranchesCount, currency } =
     briefing.summary;
   const projected = formatAmount(projected30dUsd);
   // The same figure twice says nothing about the next 30 days
   const showProjection = projected30dUsd > 0 && projected !== formatAmount(totalCommission);
-  const headline = (
-    briefing.customHeadline ?? tRoot(briefing.headlineKey, briefing.headlineParams)
-  ).trim();
+  const active = t('active', { count: activeBranchesCount, unit: downlineUnit(briefing.tier) });
 
   return (
-    <ZCard tint span={12} aria-label={t('title')}>
-      <ZCardBody className='gap-2 pt-6 max-[700px]:pt-4'>
-        <div className='flex flex-wrap items-center justify-between gap-x-3 gap-y-2'>
-          <span className={zText.eyebrow}>
-            {t('earned', { days: commissionDays ?? PERIOD_DAYS[briefing.period] })}
-          </span>
-          {briefing.source !== CashflowDataSource.AI_BACKEND && (
-            <ZPill tone='info'>{t('sourceLive')}</ZPill>
-          )}
-        </div>
-        <div className='flex flex-wrap items-center gap-x-3 gap-y-1.5'>
-          <span className='flex items-baseline gap-2'>
-            <span
-              className={cn(
-                zText.big,
-                'max-[700px]:text-[34px]',
-                totalCommission > 0 && 'text-z-primary-text',
-                totalCommission < 0 && 'text-z-down-text'
-              )}
-            >
-              {totalCommission < 0 ? formatSigned(totalCommission) : formatAmount(totalCommission)}
-            </span>
-            <span className={zText.unit}>{currency}</span>
-          </span>
-          {momentumPct !== null && momentumPct !== 0 && <TrendPill percent={momentumPct} />}
-        </div>
-        {headline && (
-          <p className='text-z-text2 m-0 max-w-[70ch] text-[13.5px] leading-relaxed text-pretty'>
-            {headline}
-          </p>
-        )}
-        {showProjection && (
-          <p className='num text-z-muted m-0 text-[12.5px]'>
-            {t('projected', { amount: projected, currency })}
-          </p>
-        )}
-      </ZCardBody>
-    </ZCard>
+    <EarnedCard
+      briefing={briefing}
+      aside={momentumPct !== null && momentumPct !== 0 && <TrendPill percent={momentumPct} />}
+    >
+      <p className='text-z-text2 m-0 max-w-[70ch] text-[13.5px] leading-relaxed text-pretty'>
+        {withHeldNote(active, briefing.summary, tReply)}
+      </p>
+      {showProjection && (
+        <p className='num text-z-muted m-0 text-[12.5px]'>
+          {t('projected', { amount: projected, currency })}
+        </p>
+      )}
+    </EarnedCard>
   );
 }

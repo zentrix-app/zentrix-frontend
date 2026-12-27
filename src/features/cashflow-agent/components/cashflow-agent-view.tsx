@@ -8,7 +8,7 @@ import { useAppAuth } from '@/lib/auth';
 import { PersonaTier, tierOfPersona, type ViewPersona } from '@/lib/view-persona';
 import { DEFAULT_LOCALE } from '../constants';
 import { CashflowPeriod } from '../enums';
-import { useCashflowBriefingQuery } from '../queries';
+import { useCashflowBriefingQuery, useTradeActivityQuery } from '../queries';
 import { useCashflowChat } from '../use-cashflow-chat';
 import { ActionPlaybookCard } from './action-playbook-card';
 import { AiCopilotDrawer } from './ai-copilot-drawer';
@@ -19,6 +19,7 @@ import { CashflowHeaderActions } from './cashflow-header-actions';
 import { ChurnRadarCard } from './churn-radar-card';
 import { ClawbackMonitorCard, hasRecallDetails } from './clawback-monitor-card';
 import { DealMarginSimulator } from './deal-margin-simulator';
+import { PersonalSummaryCard } from './personal-summary-card';
 import { ProductAnalysisCard } from './product-analysis-card';
 import { SymbolMixCard } from './symbol-mix-card';
 
@@ -35,6 +36,7 @@ export function CashflowAgentView({ persona, locale = DEFAULT_LOCALE }: Cashflow
   const [period, setPeriod] = React.useState<CashflowPeriod>(CashflowPeriod.THIRTY_DAYS);
 
   const briefingQuery = useCashflowBriefingQuery(persona, period, locale);
+  const activityQuery = useTradeActivityQuery(period, isPersonal);
   const briefing = briefingQuery.data;
   const chat = useCashflowChat({ briefing, tier, period, locale });
   const hasTenantContext = Boolean(user?.tenantId && user?.tenantUserId);
@@ -47,7 +49,7 @@ export function CashflowAgentView({ persona, locale = DEFAULT_LOCALE }: Cashflow
       />
     );
   }
-  if (!briefing) return <CashflowAgentSkeleton />;
+  if (!briefing || (isPersonal && activityQuery.isPending)) return <CashflowAgentSkeleton />;
 
   const { productAnalysis, churnSignals, clawback, symbolMix, branches } = briefing;
   const { currency } = briefing.summary;
@@ -67,13 +69,20 @@ export function CashflowAgentView({ persona, locale = DEFAULT_LOCALE }: Cashflow
           period={period}
           onPeriodChange={setPeriod}
           isRefreshing={briefingQuery.isFetching}
-          onRefresh={() => void briefingQuery.refetch()}
+          onRefresh={() => {
+            void briefingQuery.refetch();
+            if (isPersonal) void activityQuery.refetch();
+          }}
           onOpenChat={() => chat.setIsOpen(true)}
         />
       }
     >
       <ZGrid className='items-stretch'>
-        <CashflowBriefingHero briefing={briefing} />
+        {isPersonal ? (
+          <PersonalSummaryCard briefing={briefing} activity={activityQuery.data ?? null} />
+        ) : (
+          <CashflowBriefingHero briefing={briefing} />
+        )}
         <ActionPlaybookCard
           items={briefing.playbook}
           onAskAi={(prompt, branchId) =>

@@ -1,4 +1,5 @@
-import { ROUTES } from '@/config/routes';
+import { TRADE_QUERY_KEYS } from '@/features/trades/constants';
+import { tradesHref } from '@/features/trades/links';
 import { formatAmount, formatPercent } from '@/lib/format-number';
 import { MISSING_VALUE } from './constants';
 
@@ -49,13 +50,11 @@ export function parseRate(input: string): number | null {
 }
 
 export function buildTraderTradesHref(traderId: string): string {
-  const params = new URLSearchParams({ traderId });
-  return `${ROUTES.DASHBOARD.TRADES}?${params.toString()}`;
+  return tradesHref({ [TRADE_QUERY_KEYS.TRADER_ID]: traderId });
 }
 
 export function buildAgentTradesHref(agentId: string): string {
-  const params = new URLSearchParams({ agentId });
-  return `${ROUTES.DASHBOARD.TRADES}?${params.toString()}`;
+  return tradesHref({ [TRADE_QUERY_KEYS.AGENT_ID]: agentId });
 }
 
 // Part of `base` that a percentage rate gives, in cents precision

@@ -21,6 +21,8 @@ interface TradesListViewProps {
   rates?: MyRates | null;
   // The broker can take a trader out of a branch; his past trades stay
   hasNoAgent?: boolean;
+  snapshotAt?: string;
+  latestAt?: string;
 }
 
 export async function TradesListView({
@@ -29,6 +31,8 @@ export async function TradesListView({
   showTraderColumn = false,
   scope = FALLBACK_TRADE_SCOPE,
   pagination,
+  snapshotAt,
+  latestAt,
   earnings,
   rates = null,
   hasNoAgent = false
@@ -47,6 +51,8 @@ export async function TradesListView({
             showTraderColumn={showTraderColumn}
             scope={scope}
             pagination={pagination}
+            snapshotAt={snapshotAt}
+            latestAt={latestAt}
           />
         </ZCardBody>
       </ZCard>

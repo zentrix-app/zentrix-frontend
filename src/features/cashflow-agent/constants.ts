@@ -17,11 +17,16 @@ export const PERIOD_OPTIONS: readonly CashflowPeriod[] = [
   CashflowPeriod.NINETY_DAYS
 ];
 
-export const PERIOD_DAYS: Record<CashflowPeriod, number> = {
+export const PERIOD_DAYS: Readonly<Record<CashflowPeriod, number>> = {
   [CashflowPeriod.SEVEN_DAYS]: 7,
   [CashflowPeriod.THIRTY_DAYS]: 30,
   [CashflowPeriod.NINETY_DAYS]: 90
 };
+
+// Without a trade for this long, a trader is told that rebates stopped growing
+export const IDLE_TRADER_DAYS = 7;
+// Smaller week-on-week changes are ordinary for one trader
+export const NOTABLE_CHANGE_PERCENT = 20;
 
 export const FALLBACK_HTTP_STATUSES: ReadonlySet<number> = new Set([404, 405, 501, 502, 503]);
 

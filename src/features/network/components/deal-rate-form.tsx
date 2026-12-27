@@ -17,6 +17,9 @@ interface DealRateFormProps {
   // Null when no deal is set yet
   currentRate: number | null;
   draft: number | null;
+  // Unsaved text from an earlier mount; wins over `draft`
+  typedText?: string;
+  onTextChange?: (text: string) => void;
   presets: number[];
   // Example for the current rate and the typed one
   renderPreview: (currentRate: number, nextRate: number) => React.ReactNode;
@@ -30,6 +33,8 @@ export function DealRateForm({
   t,
   currentRate,
   draft,
+  typedText,
+  onTextChange,
   presets,
   renderPreview,
   savedText,
@@ -40,7 +45,10 @@ export function DealRateForm({
   const currentText = String(currentRate ?? '');
 
   const form = useAppForm({
-    defaultValues: { rate: draft === null ? currentText : String(draft) },
+    defaultValues: { rate: typedText ?? (draft === null ? currentText : String(draft)) },
+    listeners: {
+      onChange: ({ formApi }) => onTextChange?.(formApi.state.values.rate)
+    },
     onSubmit: async ({ value }) => {
       const rate = parseRate(value.rate);
       if (rate === null || rate === currentRate) return;

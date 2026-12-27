@@ -1,25 +1,35 @@
 # Zentrix Frontend Portal
 
-> Production-ready White-Label Multi-Tenant Rebate Portal built with Next.js 16 (App Router), React 19, Tailwind CSS v4, TypeScript, and OpenNext for Cloudflare Workers.
+White-label, multi-tenant rebate portal for broker and exchange users. Built with Next.js 16, React 19, TypeScript, and OpenNext for Cloudflare Workers. Tenant branding is selected at build time; browser requests use the same-origin Next.js BFF rather than calling backend services directly.
 
----
+## Development
 
-## Overview & Multi-Tenant Architecture
+Requires Bun (see `package.json`).
 
-Zentrix is engineered as a **White-Label, Multi-Tenant Platform** where each broker / exchange partner runs on an independent domain with its own branding, OKLCH color palette, logo, and direct exchange management workflow.
+```bash
+bun install
+bun run dev
+```
 
-### Key Capabilities
+Set `APP_TENANT` to scope local work to a tenant, for example `APP_TENANT=binance bun run dev`. Tenant settings and validation are available through `bun run tenant:list` and `bun run tenant:validate`. Copy `.env.example` to `.env.local` and configure the backend URL and tenant variables as needed.
 
-- **Independent Tenant Builds:** Build and deploy standalone Cloudflare Workers bundles per exchange domain (e.g. `binance.zentrix.io`, `okx.zentrix.io`) with zero cross-tenant asset leakage.
-- **Direct Exchange Flow:** `/dashboard/exchange-manager` loads the active tenant's exchange configuration directly.
-- **Native Go Auth (BFF):** Authentication runs through Next.js 16 Route Handlers (`src/app/api/auth/*`) using secure `httpOnly` cookies (`zentrix_access_token`, `zentrix_refresh_token`) and `src/proxy.ts` route protection.
-- **PWA & i18n:** Manifest/service worker support and `next-intl` (`en` / `vi`) verified on every build (`i18n:check`).
+Useful checks and builds:
 
----
+```bash
+bun run typecheck
+bun run lint:strict
+bun test
+bun run verify
+bun run build
+```
 
-## Architecture & Operational Flows
+`build` runs `i18n:check` first. Cloudflare development/deployment scripts are `bun run preview`, `bun run deploy:staging`, and `bun run deploy:production`.
 
-### 1. End-User OIDC Broker SSO Login & Session Flow
+## System flow
+
+The App Router UI and feature services call same-origin `/api/*` routes. Those route handlers forward to `zentrix-backend-go` and manage authentication cookies server-side. `src/proxy.ts` handles route protection. OpenNext packages the app for Cloudflare Workers; separate tenant configuration is supplied at build/deploy time.
+
+### Broker SSO login
 
 ```mermaid
 sequenceDiagram
@@ -42,14 +52,12 @@ sequenceDiagram
     BFF-->>Browser: Set httpOnly cookies & redirect /dashboard/overview
 ```
 
-### 2. Two-Tier BFF Gateway & Client Data Layer
-
-Browser code talks only to same-origin `/api/*` endpoints. Server-side handlers forward requests to `zentrix-backend-go` (`SERVICE_CONFIGS` in `src/lib/gateway/constants.ts`) and keep upstream URLs/API keys off the client.
+### BFF gateway
 
 ```mermaid
 flowchart TD
     subgraph Browser["Client (React 19 + TanStack Query v5)"]
-        Pages["Dashboard Routes\noverview | trades | network |\nwallet | exchange-manager |\nnotifications | setting"]
+        Pages["Dashboard Routes\noverview | trades | network |\nwallet | notifications | setting"]
         Services["Feature Services\nsrc/features/*/"]
         Pages --> Services
     end
@@ -81,7 +89,7 @@ flowchart TD
     AiAPI --> AiSvc
 ```
 
-### 3. White-Label Build & Cloudflare Edge Deployment
+### Tenant build and deploy
 
 ```mermaid
 flowchart LR
@@ -90,111 +98,6 @@ flowchart LR
     Build --> OpenNext["opennextjs-cloudflare build"]
     OpenNext --> Deploy["Cloudflare Workers\n(staging / production)"]
 ```
-
----
-
-## Dynamic White-Label Configuration
-
-The portal operates from a **single dynamic source of truth**:
-- **Default (Unassigned):** Uses **Zentrix** branding, logo, and theme tokens.
-- **Dynamic Exchange Mode:** Supply environment variables at build/deploy time to brand the bundle for any partner exchange.
-
-```bash
-# Inspect active tenant resolution
-bun run tenant:list
-
-# Validate tenant schema configurations
-bun run tenant:validate
-```
-
-Example `.env.local`:
-
-```env
-NEXT_PUBLIC_APP_TENANT="bybit"
-NEXT_PUBLIC_EXCHANGE_NAME="Bybit"
-NEXT_PUBLIC_APP_NAME="Zentrix Bybit"
-NEXT_PUBLIC_PRIMARY_COLOR="#00FF7F"
-BACKEND_API_URL="http://localhost:8080"
-```
-
-| Token Property | Role / Usage |
-|---|---|
-| `primaryColor` | Main brand accent for primary buttons, active tabs, and highlighted borders |
-| `primaryForeground` | High-contrast text/icon color layered over `--primary` |
-
----
-
-## Routes & Project Structure
-
-- **Auth routes:** `/auth/sign-in`, `/auth/sign-up`, `/auth/sso/callback`
-- **Dashboard routes:** `/dashboard/overview`, `/dashboard/trades`, `/dashboard/trades/[ticket]`, `/dashboard/network`, `/dashboard/wallet`, `/dashboard/exchange-manager`, `/dashboard/notifications`, `/dashboard/setting`
-- **BFF API routes:** `/api/auth/[...path]`, `/api/wallet/[...path]`, `/api/payout/[...path]`, `/api/analytics/[...path]`, `/api/notifications` & `/api/notifications/[...path]`, `/api/ai/[...path]`
-
-```text
-src/
-├── proxy.ts                # Next.js 16 route protection & session handling
-├── app/                    # App Router pages (auth, dashboard, offline) & BFF api/
-├── config/                 # Tenant resolver, routes, nav-config, theme config
-├── features/               # auth, cashflow-agent, exchange-manager, home, network, notifications, payout, trades, wallet-center
-├── components/             # Shared UI primitives & layout components
-├── hooks/                  # Theme, tenant, mobile, nav, PWA install hooks
-├── i18n/ & locales/        # next-intl setup (en / vi)
-└── lib/                    # auth, gateway, proxy, services, tree helpers, query client
-tests/                      # Unit tests (bun test) & Playwright E2E smoke tests
-scripts/                    # tenant-cli, i18n-check, generate-pwa-icons, capture-screenshots
-```
-
----
-
-## Development & Build Workflows
-
-```bash
-# Default tenant
-bun run dev
-
-# Scoped to a specific tenant
-APP_TENANT=binance bun run dev
-APP_TENANT=okx bun run build
-
-# Full local verification pipeline
-bun run verify
-```
-
----
-
-## Tech Stack
-
-- **Framework:** Next.js 16 (App Router, Turbopack), React 19, TypeScript
-- **UI & Styling:** Tailwind CSS v4, Radix UI / shadcn/ui (OKLCH variables), GSAP
-- **Data & Forms:** TanStack React Query v5, TanStack Form, Nuqs, Zustand, Zod
-- **Deployment:** `@opennextjs/cloudflare` + Wrangler (Cloudflare Workers)
-- **Quality & Testing:** Bun Test, Playwright E2E, `oxlint`, `oxfmt`, `knip`
-
----
-
-## Available Scripts
-
-| Command | Description |
-|---|---|
-| `bun run dev` | Start development server |
-| `bun run build` | Run `i18n:check` (`prebuild`) and build Next.js production bundle |
-| `bun run start` | Start Node production server |
-| `bun test` | Run unit test suite |
-| `bun run typecheck` | Run TypeScript compiler check (`tsc --noEmit`) |
-| `bun run lint` / `lint:strict` | Run `oxlint` (or deny warnings) |
-| `bun run format` / `format:check` | Format or verify formatting with `oxfmt` (`src`, `tests`) |
-| `bun run i18n:check` | Validate `en` / `vi` locale key parity |
-| `bun run deadcode` | Run `knip` unused file/export analysis |
-| `bun run verify` | Run `typecheck`, `lint:strict`, `format:check`, `test`, `i18n:check`, and `deadcode` |
-| `bun run tenant:list` / `create` / `env` / `validate` | Manage & validate dynamic tenant configs |
-| `bun run icons:generate` | Generate PWA icons |
-| `bun run screenshots:capture` | Capture UI screenshots |
-| `bun run preview` | Build & preview OpenNext bundle locally |
-| `bun run deploy:staging` / `deploy:production` | Build & deploy OpenNext bundle to Cloudflare |
-| `bun run deploy --env <name>` / `upload --env <name>` | Same for one environment; refused without `--env` |
-| `bun run cf-typegen` | Generate Cloudflare Worker binding types |
-
----
 
 ## Public Origin (`APP_ORIGIN`)
 
@@ -207,11 +110,8 @@ State-changing `/api` requests are accepted only from the app's own origin. In p
 - **`bun run start` / `preview`:** production mode too, so set it to the local address, for example
   `APP_ORIGIN=http://localhost:3000 bun run start`, or put it in `.dev.vars` for `preview`.
 
----
+## Canonical docs
 
-## CI/CD & Related Documentation
-
-- **Workflows:** `.github/workflows/ci.yml`, `docker.yml`, `deploy-cloudflare.yml`, `merge-forward-feat.yml`, `merge-forward-reusable.yml`
-- [API Gateway & Client Service Architecture](docs/api-architecture.md)
-- [Product Spec](docs/spec.md)
-- [Design System](DESIGN.md)
+- [API gateway and client architecture](docs/api-architecture.md)
+- [Product specification](docs/spec.md)
+- [Design system](DESIGN.md)

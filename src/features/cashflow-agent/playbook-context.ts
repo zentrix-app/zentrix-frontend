@@ -1,6 +1,6 @@
 import { TRADE_QUERY_KEYS, TRADE_TYPE_CLAWBACK } from '@/features/trades/constants';
+import { tradesHref } from '@/features/trades/links';
 import { PersonaTier } from '@/lib/view-persona';
-import { tradesHref } from './trade-flow';
 import type {
   ActionPlaybookItem,
   ChurnSignalItem,

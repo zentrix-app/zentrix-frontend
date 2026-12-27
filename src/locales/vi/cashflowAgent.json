@@ -13,10 +13,6 @@
       "30d": "30 ngày",
       "90d": "90 ngày"
     },
-    "briefing": {
-      "headlineDownline": "{hasBranches, select, yes {{active}/{branches} {unit, select, trader {trader} other {nhánh}} đang có lệnh.} other {}}{hasHeld, select, yes { {held} {currency} đang chờ đối soát, sàn trả xong mới rút được.} other {}}",
-      "headlinePersonal": "{hasHeld, select, yes {{held} {currency} đang chờ đối soát, sàn trả xong mới rút được.} other {}}"
-    },
     "products": {
       "title": "Phân tích sản phẩm",
       "comparedWith": {
@@ -126,8 +122,32 @@
       "title": "Tiền của bạn",
       "earned": "Bạn nhận trong {days} ngày qua",
       "trend": "7 ngày qua: {percent} so với tuần trước",
+      "active": "{count, plural, =0 {Chưa có {unit, select, trader {trader} other {nhánh}} nào có lệnh.} other {# {unit, select, trader {trader} other {nhánh}} đang có lệnh.}}",
       "projected": "Ước tính 30 ngày tới: {amount} {currency}",
       "sourceLive": "Dữ liệu trực tiếp"
+    },
+    "personal": {
+      "trades": "{count} lệnh",
+      "latestTrade": "lệnh gần nhất {day}",
+      "viewTrades": "Xem lệnh",
+      "note": {
+        "noTrades": {
+          "title": "Chưa có lệnh nào",
+          "desc": "Hoàn phí được ghi nhận sau khi lệnh của bạn đóng và sàn gửi dữ liệu."
+        },
+        "idle": {
+          "title": "Chưa có lệnh mới từ {day}",
+          "desc": "Hoàn phí chỉ tăng khi có lệnh mới."
+        },
+        "up": {
+          "title": "Hoàn phí 7 ngày qua tăng {percent}%",
+          "desc": "So với 7 ngày trước đó."
+        },
+        "down": {
+          "title": "Hoàn phí 7 ngày qua giảm {percent}%",
+          "desc": "So với 7 ngày trước đó."
+        }
+      }
     },
     "actions": {
       "title": "Việc nên làm",
