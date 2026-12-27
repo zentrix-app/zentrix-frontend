@@ -11,22 +11,37 @@ export interface LogoProps {
   priority?: boolean;
 }
 
+const LOGO_IMAGE_CLASS = 'group-data-[collapsible=icon]:hidden h-7 w-auto object-contain';
+const HIDDEN_IN_LIGHT = '[[data-theme=light]_&]:hidden';
+const HIDDEN_IN_DARK = '[[data-theme=dark]_&]:hidden';
+
 export function Logo({ className, href, priority = true }: LogoProps) {
   const tenant = useCurrentTenant();
-  const logoSrc = tenant.brand.logo.light || '/assets/logo.svg';
+  const { light, dark } = tenant.brand.logo;
+  // The theme is only known in the browser, so both images render and CSS shows one
+  const logos =
+    light === dark
+      ? [{ src: light, hidden: '' }]
+      : [
+          { src: light, hidden: HIDDEN_IN_DARK },
+          { src: dark, hidden: HIDDEN_IN_LIGHT }
+        ];
   const logoAlt = tenant.brand.logo.alt || `${tenant.brand.name} Logo`;
   const iconSrc = tenant.brand.favicon || '/assets/icon.png';
 
   const content = (
     <>
-      <Image
-        src={logoSrc}
-        alt={logoAlt}
-        width={tenant.brand.logo.width || 120}
-        height={tenant.brand.logo.height || 32}
-        className='group-data-[collapsible=icon]:hidden h-7 w-auto object-contain'
-        priority={priority}
-      />
+      {logos.map(({ src, hidden }) => (
+        <Image
+          key={src}
+          src={src}
+          alt={logoAlt}
+          width={tenant.brand.logo.width || 120}
+          height={tenant.brand.logo.height || 32}
+          className={cn(LOGO_IMAGE_CLASS, hidden)}
+          priority={priority}
+        />
+      ))}
       <Image
         src={iconSrc}
         alt={`${tenant.brand.name} Icon`}
