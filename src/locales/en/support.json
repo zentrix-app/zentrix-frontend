@@ -1,7 +1,7 @@
 {
   "support": {
     "title": "Support",
-    "description": "Ask a question and read the answers from Zentrix.",
+    "description": "Ask a question, send feedback and read the answers from Zentrix.",
     "new": "New request",
     "listTitle": "Your requests",
     "ask": "Need help?",
@@ -11,6 +11,7 @@
       "WITHDRAWAL": "Withdrawal",
       "COMMISSION": "Commission",
       "ACCOUNT": "Account",
+      "FEEDBACK": "Feedback / Bug report",
       "OTHER": "Other"
     },
     "status": {
@@ -20,7 +21,7 @@
     },
     "empty": {
       "title": "No requests yet",
-      "body": "Create one when you need help with a withdrawal, commission or your account."
+      "body": "Create one when you need help with a withdrawal, commission or your account, or want to send feedback or report a bug."
     },
     "closeTicket": "Close request",
     "closeConfirm": {
