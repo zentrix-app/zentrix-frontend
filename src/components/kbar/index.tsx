@@ -93,7 +93,7 @@ const KBarComponent = ({ children }: { children: React.ReactNode }) => {
             <div className='bg-card border-border sticky top-0 z-10 border-b'>
               <KBarSearch
                 defaultPlaceholder={t('search.placeholder')}
-                className='bg-card w-full border-none px-6 py-4 text-lg outline-hidden focus:ring-0 focus:ring-offset-0 focus:outline-hidden'
+                className='bg-card placeholder:text-muted-foreground w-full border-none px-6 py-4 text-lg outline-hidden focus:ring-0 focus:ring-offset-0 focus:outline-hidden'
               />
             </div>
             {/* Small screens keep the list above the on-screen keyboard */}

@@ -54,6 +54,8 @@ body {
   --ring: var(--z-primary);
   --secondary: var(--z-primary-soft);
   --secondary-foreground: var(--z-primary-text);
+  --destructive: var(--z-down);
+  --destructive-foreground: #ffffff;
 
   --sidebar: oklch(0.99 0.002 247.8);
   --sidebar-foreground: oklch(0.145 0.01 247.8);
