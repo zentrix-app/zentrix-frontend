@@ -39,7 +39,7 @@ export function DescendantMembersList({
   return (
     <div className='mt-6 space-y-3 relative z-10 animate-in fade-in slide-in-from-top-1.5 duration-200'>
       <div className='flex items-center justify-between px-0.5'>
-        <span className='text-[10px] text-muted-foreground/60 uppercase font-black tracking-wider block'>
+        <span className='text-[10px] text-muted-foreground uppercase font-black tracking-wider block'>
           {t('descendantMembersLabel')}
         </span>
         <span className='text-[13px] text-primary font-black font-sans bg-primary/10 px-2 py-0.5 rounded border border-primary/25 shadow-sm leading-none shrink-0'>
@@ -83,7 +83,7 @@ export function DescendantMembersList({
                   >
                     {name}
                   </span>
-                  <span className='text-[9px] text-muted-foreground/60 font-mono leading-none mt-0.5'>
+                  <span className='text-[9px] text-muted-foreground font-mono leading-none mt-0.5'>
                     {member.email || PLACEHOLDER_EMAIL}
                   </span>
                 </div>

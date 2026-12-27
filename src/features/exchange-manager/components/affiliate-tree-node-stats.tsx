@@ -44,7 +44,7 @@ export function AffiliateTreeNodeStats({
       )}
 
       {node.rebateRate !== undefined && node.rebateRate > 0 && (
-        <span className='hidden md:inline-flex text-[10px] text-muted-foreground/80 bg-muted/30 px-1.5 py-0.5 rounded border border-border/30'>
+        <span className='hidden md:inline-flex text-[10px] text-muted-foreground bg-muted/30 px-1.5 py-0.5 rounded border border-border/30'>
           {node.rebateRate}%
         </span>
       )}

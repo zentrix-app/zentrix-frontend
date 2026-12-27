@@ -72,9 +72,9 @@ export function AffiliateTreeBody({
   if (isEmpty) {
     return (
       <div className='flex flex-col items-center justify-center py-12 px-4 text-center space-y-2 text-muted-foreground'>
-        <Icons.userX className='size-8 stroke-1 text-muted-foreground/60' />
+        <Icons.userX className='size-8 stroke-1 text-muted-foreground' />
         <p className='text-xs font-medium'>{t('empty')}</p>
-        <p className='text-[11px] text-muted-foreground/70'>{t('emptyDesc')}</p>
+        <p className='text-[11px] text-muted-foreground'>{t('emptyDesc')}</p>
       </div>
     );
   }
@@ -82,9 +82,9 @@ export function AffiliateTreeBody({
   if (roots.length === 0) {
     return (
       <div className='flex flex-col items-center justify-center py-10 px-4 text-center space-y-2 text-muted-foreground'>
-        <Icons.search className='size-7 stroke-1 text-muted-foreground/60' />
+        <Icons.search className='size-7 stroke-1 text-muted-foreground' />
         <p className='text-xs font-medium'>{t('notFound')}</p>
-        <p className='text-[11px] text-muted-foreground/70'>
+        <p className='text-[11px] text-muted-foreground'>
           {t('notFoundDesc', { query: searchQuery })}
         </p>
         <Button

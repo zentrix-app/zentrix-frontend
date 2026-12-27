@@ -12,7 +12,7 @@ export function ProfitShareInfo({ share }: ProfitShareInfoProps) {
 
   return (
     <div className='mt-5 pt-4 border-t border-border/10 space-y-2 relative z-10 animate-in fade-in slide-in-from-top-1 duration-200'>
-      <span className='text-[10px] text-muted-foreground/60 uppercase font-black tracking-wider block'>
+      <span className='text-[10px] text-muted-foreground uppercase font-black tracking-wider block'>
         {t('f1ShareConfig')}
       </span>
       <div className='flex items-center justify-between p-2 rounded-xl bg-muted/10 border border-border/30'>

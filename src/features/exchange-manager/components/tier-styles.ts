@@ -11,15 +11,15 @@ export interface TierStyle {
 
 export const TIER_STYLES: Record<Tier, TierStyle> = {
   [Tier.F0]: {
-    badgeClass: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
-    borderClass: 'border-amber-500/30 hover:border-amber-500/60',
-    bgHoverClass: 'hover:bg-amber-500/5',
-    textClass: 'text-amber-400',
-    dotClass: 'bg-amber-500',
-    accentGlow: 'shadow-amber-500/10'
+    badgeClass: 'bg-z-exchange/10 text-z-exchange border-z-exchange/30',
+    borderClass: 'border-z-exchange/30 hover:border-z-exchange/60',
+    bgHoverClass: 'hover:bg-z-exchange/5',
+    textClass: 'text-z-exchange',
+    dotClass: 'bg-z-exchange',
+    accentGlow: 'shadow-z-exchange/10'
   },
   [Tier.F1]: {
-    badgeClass: 'bg-primary/15 text-primary border-primary/30',
+    badgeClass: 'bg-primary/10 text-primary border-primary/30',
     borderClass: 'border-primary/30 hover:border-primary/60',
     bgHoverClass: 'hover:bg-primary/5',
     textClass: 'text-primary',
@@ -27,7 +27,7 @@ export const TIER_STYLES: Record<Tier, TierStyle> = {
     accentGlow: 'shadow-primary/10'
   },
   [Tier.F2]: {
-    badgeClass: 'bg-z-primary/15 text-z-primary border-z-primary/30',
+    badgeClass: 'bg-z-primary/10 text-z-primary border-z-primary/30',
     borderClass: 'border-z-primary/30 hover:border-z-primary/60',
     bgHoverClass: 'hover:bg-z-primary/5',
     textClass: 'text-z-primary',
@@ -38,7 +38,7 @@ export const TIER_STYLES: Record<Tier, TierStyle> = {
 
 /** Lighter badge tint used by the tier distribution summary. */
 export const TIER_SUMMARY_BADGE_CLASS: Record<Tier, string> = {
-  [Tier.F0]: 'bg-amber-500/10 text-amber-400 border-amber-500/30',
+  [Tier.F0]: 'bg-z-exchange/10 text-z-exchange border-z-exchange/30',
   [Tier.F1]: 'bg-primary/10 text-primary border-primary/30',
   [Tier.F2]: 'bg-z-primary/10 text-z-primary border-z-primary/30'
 };
@@ -47,13 +47,13 @@ const MEMBER_BADGE_BY_TIER = new Map<Tier, { avatar: string; chip: string }>([
   [
     Tier.F1,
     {
-      avatar: 'bg-indigo-500/15 text-indigo-400 border border-indigo-500/20',
-      chip: 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/10'
+      avatar: 'bg-z-av3-bg text-z-av3 border border-z-av3/20',
+      chip: 'bg-z-av3-bg text-z-av3 border border-z-av3/10'
     }
   ]
 ]);
 const DEFAULT_MEMBER_BADGE = {
-  avatar: 'bg-primary/15 text-primary border border-primary/20',
+  avatar: 'bg-primary/10 text-primary border border-primary/20',
   chip: 'bg-primary/10 text-primary border border-primary/10'
 };
 

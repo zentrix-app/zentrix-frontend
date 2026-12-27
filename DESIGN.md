@@ -34,7 +34,7 @@ colors:
   data-3: "#9D8CFF"
   data-4: "#FFC53D"
   data-5: "#FF9B71"
-  light-primary: "#007D34"
+  light-primary: "#007A32"
   light-on-primary: "#FFFFFF"
   light-placeholder: "#5F6E84"
 rounded:
@@ -79,7 +79,7 @@ loudest signals on screen. Multi-tenant: `primary` is overridable per tenant via
 - **Semantic:** `up` / `down` for PnL and direction, `warn`, `info`. Use the `*-text` variant for text on tinted soft backgrounds.
 - **Data series:** `data-1..5` in order; `data-1` is always the brand green.
 - **Exchange (#FFCF00):** reserved for exchange-owner (F0) identity only.
-- **Light theme:** secondary theme via `[data-theme='light']`; primary shifts to `light-primary`, a darker shade derived from the tenant color, with white text (≥ 4.5:1). Set `--tenant-primary` only; never override `--primary` or `--z-primary` directly.
+- **Light theme:** secondary theme via `[data-theme='light']`; primary shifts to `light-primary`, a darker shade derived from the tenant color, with white text (≥ 4.5:1). `up`, `down`, `warn`, `info` and `muted` are darker too, because they color text and figures. Set `--tenant-primary` only; never override `--primary` or `--z-primary` directly.
 - Purple appears only inside `data-3` and avatar hues, never as a UI accent.
 
 ## Typography

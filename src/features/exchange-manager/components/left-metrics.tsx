@@ -78,13 +78,13 @@ export const LeftMetrics = memo(function LeftMetrics({
 
         <div className='space-y-1.5 select-text relative z-10 flex items-start justify-between'>
           <div className='space-y-1 min-w-0 flex-1 pr-4'>
-            <span className='text-[10px] text-muted-foreground/60 uppercase font-black tracking-widest block'>
+            <span className='text-[10px] text-muted-foreground uppercase font-black tracking-widest block'>
               {t('overviewFrontline', { tier })}
             </span>
             <h2 className='text-xl sm:text-2xl font-black text-foreground tracking-tight truncate'>
               {displayName} ({tier})
             </h2>
-            <span className='text-xs text-muted-foreground/80 font-mono block mt-0.5 truncate'>
+            <span className='text-xs text-muted-foreground font-mono block mt-0.5 truncate'>
               {PLACEHOLDER_EMAIL}
             </span>
           </div>
@@ -115,10 +115,10 @@ export const LeftMetrics = memo(function LeftMetrics({
 
         <div className='grid grid-cols-2 gap-4 relative z-10'>
           <div className='space-y-1'>
-            <span className='text-[10px] text-muted-foreground/70 uppercase font-black tracking-wider block leading-tight'>
+            <span className='text-[10px] text-muted-foreground uppercase font-black tracking-wider block leading-tight'>
               {t('tradeVolume')}
             </span>
-            <span className='text-[9px] text-muted-foreground/45 uppercase font-bold tracking-widest block leading-none'>
+            <span className='text-[9px] text-muted-foreground uppercase font-bold tracking-widest block leading-none'>
               {t('volumeSub')}
             </span>
             <h3 className='text-xl sm:text-2xl font-black font-mono text-foreground mt-2 tracking-tight'>
@@ -128,7 +128,7 @@ export const LeftMetrics = memo(function LeftMetrics({
           </div>
 
           <div className='space-y-1'>
-            <span className='text-[10px] text-muted-foreground/70 uppercase font-black tracking-wider block leading-tight'>
+            <span className='text-[10px] text-muted-foreground uppercase font-black tracking-wider block leading-tight'>
               {t('actualProfit')}
             </span>
             <div className='h-[10px]' />

@@ -15,7 +15,7 @@ export function HighlightText({ text, query }: HighlightTextProps) {
   return (
     <>
       {text.slice(0, matchIndex)}
-      <mark className='bg-amber-400/30 text-foreground rounded-xs px-0.5 font-semibold'>
+      <mark className='bg-z-warn/30 text-foreground rounded-xs px-0.5 font-semibold'>
         {text.slice(matchIndex, matchEnd)}
       </mark>
       {text.slice(matchEnd)}

@@ -41,11 +41,11 @@ export function TransactionEmptyRow({ title, description }: TransactionEmptyRowP
     <tr>
       <td colSpan={TRANSACTION_COLUMN_COUNT} className='py-12 text-center text-muted-foreground'>
         <div className='flex flex-col items-center justify-center space-y-2.5'>
-          <div className='size-10 rounded-full bg-muted/30 flex items-center justify-center border border-border/50 text-muted-foreground/60'>
+          <div className='size-10 rounded-full bg-muted/30 flex items-center justify-center border border-border/50 text-muted-foreground'>
             <Icons.info className='size-5' />
           </div>
           <span className='font-bold text-xs'>{title}</span>
-          <p className='text-[10px] max-w-xs text-center leading-normal text-muted-foreground/70'>
+          <p className='text-[10px] max-w-xs text-center leading-normal text-muted-foreground'>
             {description}
           </p>
         </div>
