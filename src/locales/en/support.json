@@ -32,12 +32,13 @@
     "closeFailed": "Could not close the request",
     "closedNote": "This request is closed. Create a new one if you need more help.",
     "errors": {
-      "tooManyOpen": "You have 5 requests waiting for an answer. Wait for a reply or close one first.",
+      "tooManyOpen": "You have 5 requests waiting for an answer. Wait for a reply or close one first. You can still send feedback.",
+      "tooMuchFeedback": "You sent 20 pieces of feedback in the last 24 hours. Try again later.",
       "closed": "This request is closed."
     },
     "form": {
       "title": "New support request",
-      "description": "The answer appears on this page and in your notifications.",
+      "description": "No need to wait after sending. You get a notification and an email when there is an answer.",
       "category": "Topic",
       "reference": "Reference (optional)",
       "referencePlaceholder": "Withdrawal or trade",

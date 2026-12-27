@@ -32,12 +32,13 @@
     "closeFailed": "Chưa đóng được yêu cầu",
     "closedNote": "Yêu cầu đã đóng. Nếu cần thêm trợ giúp, hãy tạo yêu cầu mới.",
     "errors": {
-      "tooManyOpen": "Bạn đang có 5 yêu cầu chờ trả lời. Đợi trả lời hoặc đóng bớt rồi tạo mới.",
+      "tooManyOpen": "Bạn đang có 5 yêu cầu chờ trả lời. Đợi trả lời hoặc đóng bớt rồi tạo mới. Góp ý thì vẫn gửi được.",
+      "tooMuchFeedback": "Bạn đã gửi 20 góp ý trong 24 giờ qua. Hãy gửi tiếp sau.",
       "closed": "Yêu cầu này đã đóng."
     },
     "form": {
       "title": "Tạo yêu cầu hỗ trợ",
-      "description": "Trả lời sẽ hiện ở trang này và trong thông báo.",
+      "description": "Gửi xong bạn không cần chờ. Khi có trả lời, bạn sẽ nhận thông báo và email.",
       "category": "Chủ đề",
       "reference": "Mã lệnh (nếu có)",
       "referencePlaceholder": "Lệnh rút hoặc giao dịch",
