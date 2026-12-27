@@ -100,7 +100,6 @@ export const CashflowBriefingDtoSchema = z.object({
   period: z.nativeEnum(CashflowPeriod).optional(),
   health_score: numLike,
   health_status: z.nativeEnum(CashflowHealthStatus).catch(CashflowHealthStatus.HEALTHY),
-  headline: z.string(),
   viewer_r2_rate: nullableNumLike,
   summary: z.object({
     total_commission: numLike,

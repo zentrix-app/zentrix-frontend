@@ -42,6 +42,24 @@ export function useCashflowBriefingQuery(
   });
 }
 
+/** Only a trader's page asks for it; null data means the trades could not be read. */
+export function useTradeActivityQuery(period: CashflowPeriod, isTrader: boolean) {
+  const { user } = useAppAuth();
+  const tenantId = user?.tenantId;
+  const tenantUserId = user?.tenantUserId;
+
+  return useQuery({
+    queryKey: QUERY_KEYS.ai.tradeActivity(period, tenantId, tenantUserId),
+    queryFn: ({ signal }) => {
+      if (!tenantId || !tenantUserId) {
+        throw new Error('Missing authenticated tenant context');
+      }
+      return cashflowAgentService.getTradeActivity({ tenantId, tenantUserId, period }, { signal });
+    },
+    enabled: isTrader && Boolean(tenantId && tenantUserId)
+  });
+}
+
 export function useCashflowChatMutation() {
   const t = useTranslations('cashflowAgent.reply');
   return useMutation<CashflowChatMessage, Error, CashflowChatRequest>({

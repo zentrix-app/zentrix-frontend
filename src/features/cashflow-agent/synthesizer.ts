@@ -21,7 +21,6 @@ import {
 } from './constants';
 import { CashflowDataSource, CashflowHealthStatus, CashflowPeriod } from './enums';
 import { buildPlaybook } from './playbook';
-import { heldParams } from './playbook-context';
 import { analyzeSymbolMix } from './symbol-mix';
 import { toNumber } from './trade-flow';
 import type { CashflowBriefing } from './types';
@@ -109,16 +108,12 @@ export function synthesizeCashflowBriefing(snapshot: LiveCashflowSnapshot): Cash
     clawback,
     churnSignals,
     availableBalance,
-    heldBalance,
     pendingPayout,
-    totalCommission,
     unlinkedCount,
     currency
   });
 
   const healthStatus = resolveHealthStatus(score);
-  const headlineKey =
-    tier === PersonaTier.F2 ? 'briefing.headlinePersonal' : 'briefing.headlineDownline';
 
   return {
     generatedAt: nowIso,
@@ -127,16 +122,6 @@ export function synthesizeCashflowBriefing(snapshot: LiveCashflowSnapshot): Cash
     source: CashflowDataSource.LIVE_SYNTHESIS,
     healthScore: score,
     healthStatus,
-    headlineKey,
-    headlineParams: {
-      branches: branches.length,
-      active: activeBranchesCount,
-      commission: totalCommission.toFixed(2),
-      net: netCashflow.toFixed(2),
-      projected: projected30dUsd.toFixed(2),
-      ...heldParams(heldBalance),
-      currency
-    },
     summary: {
       totalCommission,
       commissionDays,

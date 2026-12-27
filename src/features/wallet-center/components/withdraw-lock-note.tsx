@@ -72,7 +72,10 @@ export function WithdrawLockNote({
         {kycLinkKey && (
           <>
             {' '}
-            <Link href={ROUTES.DASHBOARD.KYC} className={cn(zText.link, 'font-semibold')}>
+            <Link
+              href={ROUTES.DASHBOARD.KYC}
+              className={cn(TOUCH_TARGET, zText.link, 'inline-block font-semibold')}
+            >
               {t(kycLinkKey)}
             </Link>
           </>
@@ -82,7 +85,7 @@ export function WithdrawLockNote({
             {' '}
             <Link
               href={`${ROUTES.DASHBOARD.TRADES}#link-agent`}
-              className={cn(zText.link, 'font-semibold')}
+              className={cn(TOUCH_TARGET, zText.link, 'inline-block font-semibold')}
             >
               {t('lock.linkAgent')}
             </Link>

@@ -183,6 +183,7 @@
       "filterButtonCount": "Filters ({count})",
       "filterSheetHint": "Narrow down the trade list.",
       "showResults": "Show {count} trades",
+      "loadingResults": "Loading…",
       "rebateGross": "Broker rebate",
       "rebateBranch": "Branch receives",
       "rebatePending": "Pending",

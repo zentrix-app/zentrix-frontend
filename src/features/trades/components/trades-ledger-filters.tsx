@@ -13,6 +13,7 @@ interface TradesLedgerFiltersProps {
   members: TradeMemberOption[];
   showTraderColumn: boolean;
   resultCount: number;
+  isLoading: boolean;
   onChange: (patch: Partial<LedgerFiltersState>) => void;
   onReset: () => void;
 }
@@ -22,6 +23,7 @@ export function TradesLedgerFilters({
   members,
   showTraderColumn,
   resultCount,
+  isLoading,
   onChange,
   onReset
 }: TradesLedgerFiltersProps) {
@@ -49,7 +51,12 @@ export function TradesLedgerFilters({
       <div className='contents max-[700px]:hidden'>
         <TradesLedgerFilterControls {...controls} />
       </div>
-      <TradesFilterSheet {...controls} resultCount={resultCount} onReset={onReset} />
+      <TradesFilterSheet
+        {...controls}
+        resultCount={resultCount}
+        isLoading={isLoading}
+        onReset={onReset}
+      />
     </div>
   );
 }

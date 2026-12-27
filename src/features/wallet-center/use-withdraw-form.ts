@@ -37,6 +37,8 @@ interface UseWithdrawFormParams {
   onCreated?: () => void;
 }
 
+export type WithdrawFormState = ReturnType<typeof useWithdrawForm>;
+
 export function useWithdrawForm({
   available,
   config,

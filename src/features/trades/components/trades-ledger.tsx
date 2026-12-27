@@ -140,7 +140,8 @@ export function TradesLedger({
         filters={filters}
         members={members}
         showTraderColumn={showTraderColumn}
-        resultCount={filteredTrades.length}
+        resultCount={pagination?.total_items ?? filteredTrades.length}
+        isLoading={isLoading}
         onChange={changeFilters}
         onReset={resetFilters}
       />

@@ -7,16 +7,18 @@ import type { F1Agent } from '../types';
 import { buildAgentTradesHref, formatDay } from '../format';
 import { R1DealPanel } from './r1-deal-panel';
 import { R1History } from './r1-history';
+import type { RateDrafts } from './rate-drafts';
 import { StatTile } from './stat-tile';
 import { TOUCH_TARGET } from '@/lib/touch-target';
 
 interface AgentDetailCardProps {
   agent: F1Agent;
   presets: number[];
+  rateDrafts: RateDrafts;
   onSaveR1: (agentId: string, rate: number) => Promise<void>;
 }
 
-export function AgentDetailCard({ agent, presets, onSaveR1 }: AgentDetailCardProps) {
+export function AgentDetailCard({ agent, presets, rateDrafts, onSaveR1 }: AgentDetailCardProps) {
   const t = useTranslations('network.detail');
 
   return (
@@ -45,7 +47,13 @@ export function AgentDetailCard({ agent, presets, onSaveR1 }: AgentDetailCardPro
           <StatTile label={t('youKeep')} value={agent.youKeep} highlight />
         </div>
         <div className='bg-z-line-soft h-px' />
-        <R1DealPanel key={agent.id} agent={agent} presets={presets} onSave={onSaveR1} />
+        <R1DealPanel
+          key={agent.id}
+          agent={agent}
+          presets={presets}
+          drafts={rateDrafts}
+          onSave={onSaveR1}
+        />
         <div className='bg-z-line-soft h-px' />
         <R1History entries={agent.history} />
         <div className='flex justify-end pt-1'>

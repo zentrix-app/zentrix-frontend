@@ -13,9 +13,13 @@ import {
   ZTh,
   type ZSpan
 } from '@/components/zentrix/primitives';
+import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import type { SymbolMixItem } from '../types';
 import { TOUCH_TARGET } from '@/lib/touch-target';
+
+// Left out on phones, where the table would scroll sideways
+const WIDE_ONLY = 'max-[700px]:hidden';
 
 interface SymbolMixCardProps {
   items: SymbolMixItem[];
@@ -50,7 +54,7 @@ export function SymbolMixCard({ items, currency, span = 6 }: SymbolMixCardProps)
                 <ZTh>{t('symbols.colSymbol')}</ZTh>
                 <ZTh align='right'>{t('symbols.colLots')}</ZTh>
                 <ZTh align='right'>{t('symbols.colNet')}</ZTh>
-                <ZTh>{t('symbols.colShare')}</ZTh>
+                <ZTh className={WIDE_ONLY}>{t('symbols.colShare')}</ZTh>
               </tr>
             </thead>
             <tbody>
@@ -70,7 +74,7 @@ export function SymbolMixCard({ items, currency, span = 6 }: SymbolMixCardProps)
                       </span>
                     </Link>
                   </ZTd>
-                  <ZTd align='right'>{item.lots.toFixed(2)}</ZTd>
+                  <ZTd align='right'>{formatAmount(item.lots)}</ZTd>
                   <ZTd
                     align='right'
                     className={cn(
@@ -78,9 +82,9 @@ export function SymbolMixCard({ items, currency, span = 6 }: SymbolMixCardProps)
                       item.netRebateUsd >= 0 ? 'text-z-up' : 'text-z-down'
                     )}
                   >
-                    {item.netRebateUsd.toFixed(2)} {currency}
+                    {formatAmount(item.netRebateUsd)} <span className={WIDE_ONLY}>{currency}</span>
                   </ZTd>
-                  <ZTd>
+                  <ZTd className={WIDE_ONLY}>
                     <div className='flex min-w-[90px] items-center gap-2'>
                       <ZBar value={item.sharePercent} className='flex-1' />
                       <span className='num text-z-text2 w-10 text-right text-[12px]'>

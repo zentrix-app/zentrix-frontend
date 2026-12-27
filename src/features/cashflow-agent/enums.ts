@@ -28,6 +28,13 @@ export enum InsightCategory {
   CHURN_RISK = 'churnRisk'
 }
 
+export enum PersonalNoteKind {
+  NO_TRADES = 'noTrades',
+  IDLE = 'idle',
+  UP = 'up',
+  DOWN = 'down'
+}
+
 export enum ProductInsightKind {
   TREND = 'trend',
   QUALITY = 'quality',

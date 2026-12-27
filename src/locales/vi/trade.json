@@ -183,6 +183,7 @@
       "filterButtonCount": "Lọc ({count})",
       "filterSheetHint": "Thu hẹp danh sách giao dịch.",
       "showResults": "Xem {count} lệnh",
+      "loadingResults": "Đang tải…",
       "rebateGross": "Sàn trả",
       "rebateBranch": "Nhánh nhận",
       "rebatePending": "Đang chờ chia",
