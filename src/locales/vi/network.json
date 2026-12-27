@@ -118,7 +118,7 @@
       "save": "Lưu giao kèo {rate}",
       "saveNoRate": "Lưu giao kèo",
       "saved": "Đã lưu giao kèo R1 {rate} cho {name}",
-      "saveFailed": "Chưa lưu được giao kèo R1. Mức cũ vẫn đang áp dụng.",
+      "saveFailed": "Chưa lưu được giao kèo R1",
       "branchReceives": "Nhánh {name} nhận"
     },
     "history": {
@@ -139,8 +139,7 @@
         "export": "Xuất danh sách",
         "invite": "Mời trader",
         "inviteShort": "Mời",
-        "invited": "Đã sao chép link mời trader (mã {code})",
-        "copyFailed": "Không sao chép được, hãy thử lại"
+        "invited": "Đã sao chép link mời trader (mã {code})"
       },
       "stats": {
         "ariaLabel": "Số liệu nhánh",
@@ -210,7 +209,7 @@
         "save": "Lưu mức chia {rate}",
         "saveNoRate": "Lưu mức chia",
         "saved": "Đã lưu mức chia {rate} cho toàn bộ nhánh ({count} trader)",
-        "saveFailed": "Chưa lưu được mức chia R2. Mức cũ vẫn đang áp dụng."
+        "saveFailed": "Chưa lưu được mức chia R2"
       },
       "history": {
         "title": "Lịch sử R2"
@@ -218,8 +217,7 @@
       "referral": {
         "title": "Mã giới thiệu",
         "copyAria": "Sao chép mã giới thiệu {code}",
-        "copied": "Đã sao chép mã {code}",
-        "copyFailed": "Không sao chép được, hãy thử lại"
+        "copied": "Đã sao chép mã {code}"
       }
     },
     "csv": {

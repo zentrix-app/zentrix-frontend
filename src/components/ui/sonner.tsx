@@ -65,5 +65,3 @@ const Toaster = ({ ...props }: ToasterProps) => {
 };
 
 export { Toaster };
-export { toast } from 'sonner';
-export { appToast } from '@/lib/toast';

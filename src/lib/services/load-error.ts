@@ -32,3 +32,9 @@ export function loadErrorReason(error: unknown): LoadErrorReason {
   if (status >= HTTP_SERVER_ERROR) return LoadErrorReason.UNAVAILABLE;
   return REASON_BY_STATUS.get(status) ?? LoadErrorReason.GENERIC;
 }
+
+/** Key in `common` for a save or send that failed; the generic load text would not fit there. */
+export function actionErrorKey(error: unknown): string {
+  const reason = loadErrorReason(error);
+  return reason === LoadErrorReason.GENERIC ? 'actionFailed' : `loadErrors.${reason}`;
+}

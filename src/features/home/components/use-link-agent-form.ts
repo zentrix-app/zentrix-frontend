@@ -2,12 +2,12 @@
 
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
 
 import { useAppForm } from '@/components/ui/tanstack-form';
 import { clearStoredReferralCode, getStoredReferralCode } from '@/features/auth/referral-storage';
 import { useLinkReferral } from '@/features/network/queries';
 import { useAppAuth } from '@/lib/auth';
+import { saveFlashToast } from '@/lib/flash-toast';
 import {
   LinkReferralErrorEnum,
   mapLinkReferralError,
@@ -35,9 +35,9 @@ export function useLinkAgentForm() {
       return;
     }
     clearStoredReferralCode();
-    toast.success(t('success', { code }), { description: t('successDesc') });
     form.reset();
     await refreshUser?.();
+    saveFlashToast({ title: t('success', { code }), description: t('successDesc') });
     window.location.reload();
   }
 

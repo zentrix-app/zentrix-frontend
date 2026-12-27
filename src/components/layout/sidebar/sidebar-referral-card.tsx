@@ -1,13 +1,12 @@
 'use client';
 
-import * as React from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
 
 import { Icons } from '@/components/icons';
 import { ZButton } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
+import { useCopyText } from '@/hooks/use-copy-text';
 import { cn } from '@/lib/utils';
 
 import type { ShellReferral } from './shell-referral';
@@ -15,30 +14,10 @@ import type { ShellReferral } from './shell-referral';
 const CARD_BASE = 'rounded-xl border p-3 max-[900px]:hidden';
 const LABEL_CLASS = 'text-z-muted text-[10px] font-semibold tracking-[0.04em] uppercase';
 const CODE_CLASS = 'font-mono text-[15px] font-bold tracking-[0.05em] text-z-fg';
-const COPY_FEEDBACK_MS = 1800;
 
 function OwnReferralCard({ referral }: { referral: Extract<ShellReferral, { kind: 'own' }> }) {
   const t = useTranslations('portal');
-  const [copied, setCopied] = React.useState(false);
-  const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  React.useEffect(() => {
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  const copyReferral = async (): Promise<void> => {
-    try {
-      await navigator.clipboard.writeText(referral.code);
-      setCopied(true);
-      if (timerRef.current) clearTimeout(timerRef.current);
-      timerRef.current = setTimeout(() => setCopied(false), COPY_FEEDBACK_MS);
-      toast.success(t('referral.copied'));
-    } catch {
-      // Clipboard can be blocked; nothing else to do
-    }
-  };
+  const copyText = useCopyText();
 
   return (
     <div className={cn(CARD_BASE, 'border-z-primary-line bg-z-primary-softer border-dashed')}>
@@ -50,10 +29,10 @@ function OwnReferralCard({ referral }: { referral: Extract<ShellReferral, { kind
           size='sm'
           className='h-7 shrink-0 px-2.5 text-[11.5px]'
           aria-label={t('referral.copyAria')}
-          onClick={copyReferral}
+          onClick={() => void copyText(referral.code, t('referral.copied'))}
         >
-          {copied ? <Icons.zCheck size={13} /> : <Icons.zCopy size={13} />}
-          {copied ? t('referral.copiedShort') : t('referral.copy')}
+          <Icons.zCopy size={13} />
+          {t('referral.copy')}
         </ZButton>
       </div>
       <p className='text-z-muted m-0 mt-2 text-[11px] leading-[1.45]'>

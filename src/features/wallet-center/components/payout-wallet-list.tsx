@@ -7,10 +7,10 @@ import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { ConfirmDialog } from '@/components/zentrix/confirm-dialog';
 import { ZIconTile, ZPill, zText } from '@/components/zentrix/primitives';
+import { useActionErrorText } from '@/hooks/use-action-error-text';
 import { formatDateTime } from '@/lib/format-date';
 import { truncateHex } from '@/lib/format-address';
 import { ApiError } from '@/lib/services/api-error';
-import { loadErrorReason } from '@/lib/services/load-error';
 import { TOUCH_TARGET } from '@/lib/touch-target';
 import { cn } from '@/lib/utils';
 
@@ -31,7 +31,7 @@ interface PayoutWalletListProps {
 
 export function PayoutWalletList({ wallets, activeId, onAdd }: PayoutWalletListProps) {
   const t = useTranslations('walletCenter.payoutWallets');
-  const tCommon = useTranslations('common');
+  const actionErrorText = useActionErrorText();
   const removeWallet = useRemovePayoutWallet();
   const [removing, setRemoving] = React.useState<PayoutWalletDto | null>(null);
   const visible = wallets?.filter((item) => item.status !== PayoutWalletStatus.DISABLED);
@@ -43,7 +43,7 @@ export function PayoutWalletList({ wallets, activeId, onAdd }: PayoutWalletListP
     } catch (error) {
       const inUse = error instanceof ApiError && error.code === WALLET_IN_USE_CODE;
       toast.error(t('removeFailed'), {
-        description: inUse ? t('inUse') : tCommon(`loadErrors.${loadErrorReason(error)}`)
+        description: inUse ? t('inUse') : actionErrorText(error)
       });
     }
     setRemoving(null);

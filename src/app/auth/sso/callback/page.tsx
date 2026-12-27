@@ -1,9 +1,8 @@
 'use client';
 
 import React, { Suspense, useEffect, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
 import { DEFAULT_AUTH_REDIRECT, ROUTES } from '@/config/routes';
 import { reasonFromOAuthError, SsoErrorReason, ssoReasonOf } from '@/features/auth/sso-error';
 import { verifySSOCallback } from '@/features/auth/sso-flow';
@@ -13,7 +12,6 @@ import { useTenant } from '@/hooks/use-current-tenant';
 import Link from 'next/link';
 
 function SSOCallbackHandler() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const t = useTranslations('auth');
   const tenant = useTenant();
@@ -47,18 +45,15 @@ function SSOCallbackHandler() {
     async function handleExchange() {
       try {
         await verifySSOCallback(code as string, state as string, searchParams.get('iss'));
-        toast.success(t('notifications.loginSuccess'));
         // Use full page reload to refresh cookies and Server Components
         window.location.href = DEFAULT_AUTH_REDIRECT;
       } catch (err) {
-        const reason = ssoReasonOf(err);
-        setErrorReason(reason);
-        toast.error(t(`ssoErrors.${reason}`));
+        setErrorReason(ssoReasonOf(err));
       }
     }
 
     void handleExchange();
-  }, [searchParams, router, t]);
+  }, [searchParams]);
 
   if (errorReason) {
     return (

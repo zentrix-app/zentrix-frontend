@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Icons } from '@/components/icons';
 import { toast } from 'sonner';
+import { useCopyText } from '@/hooks/use-copy-text';
 import { shareContent } from '@/lib/web-share';
 import { Tier } from '../types';
 
@@ -22,17 +23,14 @@ interface ReferralCodeCardProps {
 
 export function ReferralCodeCard({ tier, referralCode }: ReferralCodeCardProps) {
   const t = useTranslations('exchange.referralCard');
+  const tCommon = useTranslations('common');
+  const copyText = useCopyText();
 
   if (!referralCode) {
     return null;
   }
 
   const tierLabel = t(TIER_LABEL_KEY[tier]);
-
-  const handleCopy = () => {
-    navigator.clipboard.writeText(referralCode);
-    toast.success(t('copySuccess'));
-  };
 
   const handleShare = async () => {
     const inviteUrl =
@@ -46,9 +44,10 @@ export function ReferralCodeCard({ tier, referralCode }: ReferralCodeCardProps) 
       url: inviteUrl
     });
 
-    if (result.method === 'clipboard' && result.shared) {
-      toast.success(t('copySuccess'));
-    }
+    // The native share sheet gives its own feedback
+    if (result.method === 'native') return;
+    if (result.shared) toast.success(t('copySuccess'));
+    else toast.error(tCommon('copyFailed'));
   };
 
   return (
@@ -94,7 +93,7 @@ export function ReferralCodeCard({ tier, referralCode }: ReferralCodeCardProps) 
             <Button
               variant='outline'
               size='sm'
-              onClick={handleCopy}
+              onClick={() => void copyText(referralCode, t('copySuccess'))}
               className='h-9 px-3 rounded-lg bg-muted/40 border-border/60 hover:bg-muted text-muted-foreground hover:text-foreground font-bold text-xs gap-1.5'
               title='Copy mã giới thiệu'
             >

@@ -15,6 +15,7 @@ type NotificationState = {
   // Syncs remote notifications while preserving persisted read states
   syncWithRemote: (items: Notification[]) => void;
   markAsRead: (id: string) => void;
+  // Local only; useMarkAllAsReadMutation saves it on the server first
   markAllAsRead: () => void;
   removeNotification: (id: string) => void;
   addNotification: (notification: Omit<Notification, 'status'>) => void;
@@ -50,7 +51,7 @@ export const useNotificationStore = create<NotificationState>()(
         void notificationService.markAsRead(id);
       },
 
-      markAllAsRead: () => {
+      markAllAsRead: () =>
         set((state) => {
           const allIds = state.notifications.map((n) => n.id);
           const newReadIds = Array.from(new Set([...state.readIds, ...allIds]));
@@ -61,9 +62,7 @@ export const useNotificationStore = create<NotificationState>()(
               status: NotificationStatus.READ
             }))
           };
-        });
-        void notificationService.markAllAsRead();
-      },
+        }),
 
       removeNotification: (id) =>
         set((state) => ({

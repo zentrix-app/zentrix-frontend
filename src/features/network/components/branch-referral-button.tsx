@@ -1,9 +1,9 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { ZButton } from '@/components/zentrix/primitives';
+import { useCopyText } from '@/hooks/use-copy-text';
 import { cn } from '@/lib/utils';
 
 const EMPTY_CODE_PLACEHOLDER = '—';
@@ -16,16 +16,11 @@ interface BranchReferralButtonProps {
 /** Compact header chip displaying the full F1 referral code with one-click copy. */
 export function BranchReferralButton({ code }: BranchReferralButtonProps) {
   const t = useTranslations('network.branch.referral');
+  const copyText = useCopyText();
   const hasCode = Boolean(code && code.length > 0);
 
   async function handleCopy(): Promise<void> {
-    if (!code) return;
-    try {
-      await navigator.clipboard.writeText(code);
-      toast.success(t('copied', { code }));
-    } catch {
-      toast.error(t('copyFailed'));
-    }
+    if (code) await copyText(code, t('copied', { code }));
   }
 
   return (

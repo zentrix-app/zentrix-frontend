@@ -1,10 +1,10 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { ZButton } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
+import { useCopyText } from '@/hooks/use-copy-text';
 
 interface BranchInviteButtonProps {
   // Null while the real referral code is unknown; the action is disabled then
@@ -14,16 +14,12 @@ interface BranchInviteButtonProps {
 // Copies the sign-up link carrying the F1 referral code
 export function BranchInviteButton({ code }: BranchInviteButtonProps) {
   const t = useTranslations('network.branch.actions');
+  const copyText = useCopyText();
 
   async function handleInvite(): Promise<void> {
     if (!code) return;
     const link = `${window.location.origin}${ROUTES.AUTH.SIGN_UP}?ref=${encodeURIComponent(code)}`;
-    try {
-      await navigator.clipboard.writeText(link);
-      toast.success(t('invited', { code }));
-    } catch {
-      toast.error(t('copyFailed'));
-    }
+    await copyText(link, t('invited', { code }));
   }
 
   return (

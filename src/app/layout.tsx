@@ -1,4 +1,5 @@
 import Providers from '@/components/layout/providers';
+import { FlashToast } from '@/components/layout/flash-toast';
 import { Toaster } from '@/components/ui/sonner';
 import { fontVariables } from '@/components/themes/font.config';
 import { getCurrentTenant } from '@/config/current-tenant';
@@ -110,6 +111,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Providers>
               <PwaRegistration />
               <Toaster />
+              <FlashToast />
               {children}
             </Providers>
           </NuqsAdapter>

@@ -27,7 +27,6 @@
     "referral": {
       "title": "Your referral code",
       "copy": "Copy",
-      "copiedShort": "Copied",
       "copyAria": "Copy code",
       "copied": "Referral code copied",
       "hintF1": "Send it to F1 agents so they join your tree.",
