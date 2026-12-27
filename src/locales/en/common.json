@@ -60,6 +60,7 @@
       "unavailable": "The service is temporarily unavailable. Please try again later.",
       "generic": "Could not load the data. Please try again."
     },
+    "actionFailed": "Please try again.",
     "goBack": "Go back",
     "export": {
       "working": "Exporting…",
@@ -75,10 +76,10 @@
     "setting": "Settings"
   },
   "pwa": {
-    "updateTitle": "New update available!",
+    "updateTitle": "New update available",
     "updateDesc": "Click reload to apply the latest improvements.",
     "reload": "Reload",
-    "installed": "Application installed successfully!",
+    "installed": "App installed",
     "installTitle": "Install {brand} to device",
     "installApp": "Install App"
   },

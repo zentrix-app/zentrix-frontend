@@ -6,8 +6,8 @@ import { toast } from 'sonner';
 
 import { ConfirmDialog } from '@/components/zentrix/confirm-dialog';
 import { ZButton } from '@/components/zentrix/primitives';
+import { useActionErrorText } from '@/hooks/use-action-error-text';
 import { formatAmount } from '@/lib/format-number';
-import { loadErrorReason } from '@/lib/services/load-error';
 
 import { useCancelWithdrawal } from '../queries';
 import { mapWithdrawRequestError } from '../withdraw-errors';
@@ -20,7 +20,7 @@ interface CancelWithdrawalButtonProps {
 export function CancelWithdrawalButton({ id, amount }: CancelWithdrawalButtonProps) {
   const t = useTranslations('walletCenter.cancel');
   const tForm = useTranslations('walletCenter.form');
-  const tCommon = useTranslations('common');
+  const actionErrorText = useActionErrorText();
   const cancelWithdrawal = useCancelWithdrawal();
   const [open, setOpen] = React.useState(false);
   const values = { amount: formatAmount(amount) };
@@ -32,9 +32,7 @@ export function CancelWithdrawalButton({ id, amount }: CancelWithdrawalButtonPro
     } catch (error) {
       const known = mapWithdrawRequestError(error);
       toast.error(t('failed'), {
-        description: known
-          ? tForm(known.key, known.values)
-          : tCommon(`loadErrors.${loadErrorReason(error)}`)
+        description: known ? tForm(known.key, known.values) : actionErrorText(error)
       });
     }
     setOpen(false);

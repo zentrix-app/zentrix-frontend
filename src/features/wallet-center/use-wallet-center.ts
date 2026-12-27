@@ -9,10 +9,8 @@ import { ViewPersona } from '@/lib/view-persona';
 
 import {
   computeWithdrawLock,
-  findPayoutsToPoll,
   mergePayoutStatuses,
   toPayoutWallet,
-  toRunningWithdrawals,
   toWalletBalances,
   toWithdrawalHistory
 } from './mappers';
@@ -24,6 +22,8 @@ import {
   useWithdrawalsHistory,
   useWithdrawalsHistoryPaginated
 } from './queries';
+import { findPayoutsToPoll } from './running-withdrawals';
+import { useTrackedWithdrawals } from './use-tracked-withdrawals';
 
 const HISTORY_PAGE_SIZE = 10;
 
@@ -56,6 +56,10 @@ export function useWalletCenter(persona: ViewPersona) {
   const historyRows = historyQuery.data?.data;
   const recentRows = recentQuery.data ?? historyRows;
   const payouts = usePayoutStatuses(findPayoutsToPoll(recentRows));
+  const { running, dismiss } = useTrackedWithdrawals(
+    recentRows,
+    mergePayoutStatuses(recentRows, payouts)
+  );
 
   // Without ids the queries never start, so waiting for them would never end
   const canLoad = !isLoaded || Boolean(tenantId && tenantUserId);
@@ -86,7 +90,8 @@ export function useWalletCenter(persona: ViewPersona) {
     balances,
     payoutWallet,
     history: toWithdrawalHistory(mergePayoutStatuses(historyRows, payouts)),
-    running: toRunningWithdrawals(mergePayoutStatuses(recentRows, payouts)),
+    running,
+    dismissWithdrawal: dismiss,
     lock: computeWithdrawLock({
       loadFailed: balanceQuery.isError || walletsQuery.isError,
       walletStatus: balanceQuery.data?.status,

@@ -54,7 +54,7 @@
     "leftMetrics": {
       "overviewFrontline": "TỔNG QUAN TUYẾN ĐẦU {tier}",
       "uuid": "UUID:",
-      "copyRefCodeSuccess": "Đã sao chép mã giới thiệu!",
+      "copyRefCodeSuccess": "Đã sao chép mã giới thiệu",
       "copyRefCodeTitle": "Sao chép mã giới thiệu",
       "tradeVolume": "DOANH SỐ GIAO DỊCH",
       "volumeSub": "(VOLUME)",
@@ -78,7 +78,7 @@
       "tierLabelF1": "Đại Lý Cấp 1",
       "tierLabelF2": "Người Giao Dịch",
       "tierLevel": "Cấp bậc: {tier}",
-      "copySuccess": "Đã sao chép mã giới thiệu!",
+      "copySuccess": "Đã sao chép mã giới thiệu",
       "copyBtn": "Sao chép",
       "shareBtn": "Chia sẻ"
     },

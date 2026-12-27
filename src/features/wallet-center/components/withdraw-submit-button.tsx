@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 import { ZButton } from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
 
-import { WITHDRAW_MESSAGES } from '../constants';
 import { LimitsState } from '../types';
 import type { WithdrawFormState } from '../use-withdraw-form';
 
@@ -19,7 +18,7 @@ export function WithdrawSubmitButton({ state, limitsState }: WithdrawSubmitButto
   const { locked } = state;
 
   function submitLabel(): string {
-    if (state.isPending) return WITHDRAW_MESSAGES.SUBMITTING;
+    if (state.isPending) return t('submitting');
     if (locked) return t('submitLocked');
     if (state.amount <= 0) return t('submitEmpty');
     return t('submit', { amount: formatAmount(state.amount) });

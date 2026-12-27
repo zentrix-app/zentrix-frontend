@@ -6,12 +6,13 @@ import { useTranslations } from 'next-intl';
 
 import PageContainer from '@/components/layout/page-container';
 import { ZCard, ZCardBody, ZGrid } from '@/components/zentrix/primitives';
+import { useIsBelow } from '@/hooks/use-is-below';
 import { LedgerSection } from './ledger-section';
 import { maskEmail } from '../format';
 import { incomeKindOfPersona } from '../ledger-mappers';
 import type { ViewPersona } from '@/lib/view-persona';
 
-import { UNKNOWN_VALUE, WITHDRAW_CONFIG } from '../constants';
+import { UNKNOWN_VALUE, WITHDRAW_AMOUNT_ID, WITHDRAW_CONFIG } from '../constants';
 import { toLimitsState } from '../mappers';
 import { useWalletCenter } from '../use-wallet-center';
 import { BalanceCard } from './balance-card';
@@ -29,6 +30,9 @@ const ChangeWalletDialog = dynamic(
   { ssr: false }
 );
 
+// The withdraw form is a dialog below this width
+const FORM_CARD_MIN_WIDTH = 701;
+
 interface WalletViewProps {
   persona: ViewPersona;
 }
@@ -40,6 +44,12 @@ export function WalletView({ persona }: WalletViewProps) {
   const [walletDialogOpen, setWalletDialogOpen] = React.useState(false);
   const [phoneWithdrawOpen, setPhoneWithdrawOpen] = React.useState(false);
   const maskedEmail = user?.email ? maskEmail(user.email) : UNKNOWN_VALUE;
+  const isPhone = useIsBelow(FORM_CARD_MIN_WIDTH);
+
+  function openWithdrawForm(): void {
+    if (isPhone) setPhoneWithdrawOpen(true);
+    else document.getElementById(WITHDRAW_AMOUNT_ID)?.focus();
+  }
 
   return (
     <PageContainer pageEyebrow={t('eyebrow')} pageTitle={t('title')}>
@@ -93,7 +103,12 @@ export function WalletView({ persona }: WalletViewProps) {
           <ZCard span={12}>
             <ZCardBody className='gap-4 p-5 max-[700px]:gap-3 max-[700px]:p-3'>
               {wallet.running.map((withdrawal, index) => (
-                <RunningWithdrawal key={`${withdrawal.code}-${index}`} withdrawal={withdrawal} />
+                <RunningWithdrawal
+                  key={withdrawal.id || index}
+                  withdrawal={withdrawal}
+                  onRetry={wallet.lock === null ? openWithdrawForm : undefined}
+                  onDismiss={() => wallet.dismissWithdrawal(withdrawal.id)}
+                />
               ))}
             </ZCardBody>
           </ZCard>

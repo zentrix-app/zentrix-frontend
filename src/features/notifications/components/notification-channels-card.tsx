@@ -7,13 +7,14 @@ import { Icons } from '@/components/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import { ZButton, ZCard, ZCardBody, ZCardHeader, ZIconTile } from '@/components/zentrix/primitives';
-import { loadErrorReason } from '@/lib/services/load-error';
+import { useActionErrorText } from '@/hooks/use-action-error-text';
 import { useEmailPreference, useSetEmailPreference } from '../queries';
 
 /** Email can be turned off, except for security notices. The inbox has no switch, so it is not listed. */
 export function NotificationChannelsCard() {
   const t = useTranslations('notificationsCenter.channels');
   const tCommon = useTranslations('common');
+  const actionErrorText = useActionErrorText();
   const preference = useEmailPreference();
   const setPreference = useSetEmailPreference();
   // The switch follows the finger while saving and returns if that fails
@@ -24,9 +25,7 @@ export function NotificationChannelsCard() {
       await setPreference.mutateAsync(next);
       toast.success(t(next ? 'emailOn' : 'emailOff'));
     } catch (error) {
-      toast.error(t('saveFailed'), {
-        description: tCommon(`loadErrors.${loadErrorReason(error)}`)
-      });
+      toast.error(t('saveFailed'), { description: actionErrorText(error) });
     }
   }
 

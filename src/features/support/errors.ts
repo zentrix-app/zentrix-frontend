@@ -1,5 +1,5 @@
 import { ApiError } from '@/lib/services/api-error';
-import { loadErrorReason } from '@/lib/services/load-error';
+import { actionErrorKey } from '@/lib/services/load-error';
 
 export enum SupportErrorKey {
   TOO_MANY_OPEN = 'tooManyOpen',
@@ -16,5 +16,5 @@ const KEY_BY_CODE: ReadonlyMap<string, SupportErrorKey> = new Map([
 /** Message key in the `support` or `common` namespace. */
 export function supportErrorKey(error: unknown): `support.errors.${SupportErrorKey}` | string {
   const known = error instanceof ApiError && error.code ? KEY_BY_CODE.get(error.code) : undefined;
-  return known ? `support.errors.${known}` : `common.loadErrors.${loadErrorReason(error)}`;
+  return known ? `support.errors.${known}` : `common.${actionErrorKey(error)}`;
 }

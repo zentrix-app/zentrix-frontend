@@ -38,8 +38,10 @@ const FAILED_STATUSES: ReadonlySet<WithdrawalStatus> = new Set([
 
 const RUNNING_STATUSES: ReadonlySet<WithdrawalStatus> = new Set([
   WithdrawalStatus.PENDING_APPROVAL,
+  WithdrawalStatus.QUEUED,
   WithdrawalStatus.CONFIRMING,
-  WithdrawalStatus.UNDER_REVIEW
+  WithdrawalStatus.UNDER_REVIEW,
+  WithdrawalStatus.REFUNDING
 ]);
 
 const FILTER_MATCH: Record<WithdrawalFilter, (status: WithdrawalStatus) => boolean> = {

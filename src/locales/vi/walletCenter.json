@@ -38,12 +38,31 @@
       "viewTx": "Xem giao dịch {hash} trên BscScan",
       "steps": {
         "created": "Tạo lệnh, giữ tiền",
+        "approval": "Admin duyệt",
         "broadcast": "Gửi lên BNB Chain",
-        "confirming": "Đang xác nhận",
-        "completed": "Hoàn tất"
+        "confirming": "Xác nhận trên chain",
+        "completed": "Hoàn tất",
+        "refund": "Đã hoàn tiền",
+        "refunding": "Đang hoàn tiền"
       },
+      "outcome": {
+        "completed": "Hoàn tất",
+        "refunding": "Thất bại · đang hoàn",
+        "refunded": "Thất bại · đã hoàn",
+        "canceled": "Bạn đã hủy · đã hoàn"
+      },
+      "sendingHint": "Đang chuẩn bị giao dịch",
+      "notSentHint": "Chưa gửi được",
+      "chainFailedHint": "Giao dịch không thành công",
+      "refundingHint": "{amount} USDT đang về số dư khả dụng",
+      "refundedHint": "{amount} USDT đã về số dư khả dụng",
+      "retry": "Rút lại",
+      "dismiss": "Đóng",
+      "toastCompleted": "{amount} USDT đã vào ví của bạn",
+      "toastRefunded": "Lệnh rút thất bại, đã hoàn {amount} USDT",
       "blocks": "{done}/{required} block",
-      "completedHint": "tiền vào ví của bạn",
+      "blocksDone": "Đủ {required} block xác nhận",
+      "completedHint": "Tiền đã vào ví của bạn",
       "statusReview": "Đang kiểm tra",
       "reviewHint": "Admin đang kiểm tra trước khi hoàn tất",
       "blocksRequired": "Cần {required} block xác nhận",
@@ -79,6 +98,10 @@
       "errorMax": "Vượt quá số dư khả dụng ({available} USDT)",
       "toastSuccess": "Đã tạo lệnh rút {amount} USDT",
       "toastDescription": "Bạn sẽ nhận {receive} USDT về ví {wallet}.",
+      "toastFailed": "Chưa tạo được lệnh rút",
+      "toastUnconfirmed": "Chưa rõ lệnh rút đã được tạo hay chưa",
+      "toastUnconfirmedDescription": "Hãy xem lịch sử rút trước khi thử lại.",
+      "submitting": "Đang gửi yêu cầu…",
       "addWallet": "Thêm ví",
       "submitLocked": "Chưa rút được",
       "lock": {
@@ -136,6 +159,8 @@
         "tx": "Giao dịch"
       },
       "status": {
+        "queued": "Đang xếp hàng",
+        "refunding": "Thất bại · đang hoàn",
         "confirming": "Đang xác nhận",
         "underReview": "Đang kiểm tra",
         "success": "Thành công",

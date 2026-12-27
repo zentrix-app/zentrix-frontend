@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { Icons } from '@/components/icons';
 import { useAppForm } from '@/components/ui/tanstack-form';
 import { ZButton, zFieldClass, zText } from '@/components/zentrix/primitives';
+import { useActionErrorText } from '@/hooks/use-action-error-text';
 import { formatPercent } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import { parseRate } from '../format';
@@ -44,6 +45,7 @@ export function DealRateForm({
   savedText,
   onSave
 }: DealRateFormProps) {
+  const actionErrorText = useActionErrorText();
   const inputId = React.useId();
   const current = currentRate ?? 0;
 
@@ -58,8 +60,8 @@ export function DealRateForm({
       try {
         await onSave(rate);
         toast.success(savedText(rate));
-      } catch {
-        toast.error(t('saveFailed'));
+      } catch (error) {
+        toast.error(t('saveFailed'), { description: actionErrorText(error) });
       }
     }
   });

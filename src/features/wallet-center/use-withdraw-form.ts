@@ -6,10 +6,11 @@ import { toast } from 'sonner';
 import { useStore } from '@tanstack/react-form';
 
 import { useAppForm } from '@/components/ui/tanstack-form';
+import { useActionErrorText } from '@/hooks/use-action-error-text';
 import { truncateHex } from '@/lib/format-address';
 import { formatAmount } from '@/lib/format-number';
 
-import { WITHDRAW_AMOUNT_DECIMALS, WITHDRAW_MESSAGES } from './constants';
+import { WITHDRAW_AMOUNT_DECIMALS } from './constants';
 import {
   formatInputAmount,
   formatLimit,
@@ -22,7 +23,7 @@ import { useCreateWithdrawal } from './queries';
 import { WithdrawAmountErrorEnum, fractionDigits, withdrawAmountError } from './schema';
 import type { PayoutWallet, WithdrawConfig, WithdrawLock } from './types';
 import { createWithdrawAttemptKey } from './withdraw-attempt-key';
-import { mapWithdrawRequestError } from './withdraw-errors';
+import { isWithdrawOutcomeUnknown, mapWithdrawRequestError } from './withdraw-errors';
 import { submitWithdrawAttempt, WithdrawOutcomeEnum } from './withdraw-submission';
 
 interface UseWithdrawFormParams {
@@ -50,6 +51,7 @@ export function useWithdrawForm({
   onCreated
 }: UseWithdrawFormParams) {
   const t = useTranslations('walletCenter.form');
+  const actionErrorText = useActionErrorText();
   const createWithdrawal = useCreateWithdrawal();
   const locked = lock !== null;
   const attemptKey = React.useState(createWithdrawAttemptKey)[0];
@@ -66,7 +68,7 @@ export function useWithdrawForm({
       const requested = parseAmount(value.raw);
       if (locked || withdrawAmountError(value.raw, limits) !== null) return;
       if (!payoutWallet?.id || !tenantId || !tenantUserId) {
-        toast.error(WITHDRAW_MESSAGES.WALLET_REQUIRED);
+        toast.error(t('lock.noWallet'));
         return;
       }
       try {
@@ -104,8 +106,13 @@ export function useWithdrawForm({
         onCreated?.();
       } catch (err: unknown) {
         const known = mapWithdrawRequestError(err);
-        const fallback = err instanceof Error ? err.message : WITHDRAW_MESSAGES.CREATE_FAILED;
-        toast.error(known ? t(known.key, known.values) : fallback);
+        if (known) {
+          toast.error(t(known.key, known.values));
+        } else if (isWithdrawOutcomeUnknown(err)) {
+          toast.error(t('toastUnconfirmed'), { description: t('toastUnconfirmedDescription') });
+        } else {
+          toast.error(t('toastFailed'), { description: actionErrorText(err) });
+        }
       }
     }
   });
@@ -144,7 +151,7 @@ export function useWithdrawForm({
     },
     // Reformat without rounding; over-precise input stays as typed so the error shows
     onBlur: () => {
-      setTouched(true);
+      if (raw) setTouched(true);
       const tooPrecise = fractionDigits(raw.replace(/,/g, '').trim()) > WITHDRAW_AMOUNT_DECIMALS;
       if (!Number.isNaN(parsed) && !tooPrecise)
         form.setFieldValue('raw', formatInputAmount(parsed));

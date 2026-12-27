@@ -2,7 +2,7 @@
 
 import { memo, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
+import { useCopyText } from '@/hooks/use-copy-text';
 
 import { Icons } from '@/components/icons';
 import { Card } from '@/components/ui/card';
@@ -41,6 +41,7 @@ export const LeftMetrics = memo(function LeftMetrics({
   referralCode
 }: LeftMetricsProps) {
   const t = useTranslations('exchange.leftMetrics');
+  const copyText = useCopyText();
   const brokerSlug = selectedExchangeId || null;
   const { data, isLoading, isError } = useBrokerMetrics(
     brokerSlug,
@@ -95,10 +96,7 @@ export const LeftMetrics = memo(function LeftMetrics({
             <span>{t('uuid')}</span>
             <button
               type='button'
-              onClick={() => {
-                navigator.clipboard.writeText(displayCode);
-                toast.success(t('copyRefCodeSuccess'));
-              }}
+              onClick={() => void copyText(displayCode, t('copyRefCodeSuccess'))}
               className={cn(
                 TOUCH_TARGET,
                 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-primary/5 hover:bg-primary/10 border border-primary/20 text-primary cursor-pointer active:scale-95 transition-all shadow-sm'
