@@ -16,22 +16,25 @@ interface WithdrawSubmitButtonProps {
 
 export function WithdrawSubmitButton({ state, limitsState }: WithdrawSubmitButtonProps) {
   const t = useTranslations('walletCenter.form');
+  const { locked } = state;
 
   function submitLabel(): string {
     if (state.isPending) return WITHDRAW_MESSAGES.SUBMITTING;
+    if (locked) return t('submitLocked');
     if (state.amount <= 0) return t('submitEmpty');
     return t('submit', { amount: formatAmount(state.amount) });
   }
 
   const hasWarning = state.needsApproval || limitsState === LimitsState.FAILED;
+  const approvalNoteId = hasWarning ? 'withdraw-approval' : undefined;
 
   return (
     <ZButton
       variant='primary'
       size='lg'
       className='w-full'
-      disabled={!state.canSubmit || state.isPending}
-      aria-describedby={hasWarning ? 'withdraw-approval' : undefined}
+      disabled={locked || !state.canSubmit || state.isPending}
+      aria-describedby={locked ? 'withdraw-lock' : approvalNoteId}
       onClick={() => state.form.handleSubmit()}
     >
       {submitLabel()}

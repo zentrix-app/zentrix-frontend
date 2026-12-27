@@ -6,14 +6,15 @@ import type { PaginatedResult } from '@/lib/services/service-types';
 import { NO_ACCOUNT_PLACEHOLDER, REBATE_LABEL_KEY, TRADE_TYPE_CLAWBACK } from './constants';
 import { formatDateTime } from '@/lib/format-date';
 import {
+  amountLabelKey,
   enrichTradesWithMembers,
   filterTrades,
+  ownAmount,
   toTradeListQuery,
   unsettledLabelKey
 } from './ledger';
 import { tradesService } from './service';
 import {
-  ShareState,
   TradeFetchStatus,
   TradeMemberTierEnum,
   TradeScope,
@@ -28,13 +29,6 @@ const HTTP_UNAUTHORIZED = 401;
 const HTTP_SERVER_ERROR = 500;
 
 type Translate = (key: string) => string;
-
-const STATE_LABEL_KEY: Record<ShareState, string> = {
-  [ShareState.HELD]: 'stateHeld',
-  [ShareState.RELEASED]: 'stateReleased',
-  [ShareState.RECALLED]: 'stateRecalled',
-  [ShareState.NONE]: 'stateNone'
-};
 
 async function loadPage(
   viewer: AuthUser,
@@ -83,42 +77,29 @@ export async function loadTradesForExport(
   return filterTrades(enriched.trades, filters, byId);
 }
 
-function shareStateLabel(row: TradeListItem, t: Translate): string {
-  const pending = unsettledLabelKey(row);
-  if (pending) return t(pending);
-  if (!row.mine) return '';
-  if (row.type === TRADE_TYPE_CLAWBACK) return t('stateRecalled');
-  return t(STATE_LABEL_KEY[row.mine.state]);
-}
-
-/**
- * What is left of the viewer's share and what was recalled of it: together their part of the
- * original amounts beside them. A file of recalls has the negative amounts only.
- */
-function ownShareColumns(
+/** The base amount of an agent beside the own share, and what a list of trades alone leaves out. */
+function amountColumns(
   t: Translate,
   scope: TradeScope,
+  ownShares: boolean,
   type: TradeTypeFilterEnum
 ): CsvColumn<TradeListItem>[] {
-  const recalled: CsvColumn<TradeListItem> = {
-    header: `${t('csvRecalled')} (USD)`,
-    value: (row) => row.mine?.recalled
-  };
-  const split: CsvColumn<TradeListItem>[] = [
-    { header: `${t('rebateGross')} (USD)`, value: (row) => row.split?.total },
-    { header: t('csvBranchRate'), value: (row) => row.split?.r1 },
-    { header: `${t('rebateBranch')} (USD)`, value: (row) => row.split?.branch },
-    { header: t('csvTraderRate'), value: (row) => row.split?.r2 },
-    { header: `${t('csvTraderReceives')} (USD)`, value: (row) => row.split?.trader }
-  ];
+  const column = (
+    label: string,
+    amount: (row: TradeListItem) => number | undefined
+  ): CsvColumn<TradeListItem> => ({
+    header: `${t(label)} (USD)`,
+    value: (row) => (unsettledLabelKey(row) ? '' : amount(row))
+  });
+  const base = column(REBATE_LABEL_KEY[scope], (row) => row.rebateUsd);
+  if (!ownShares) return [base];
   return [
-    {
-      header: `${t('own')} (USD)`,
-      value: (row) => (unsettledLabelKey(row) ? '' : row.mine?.net)
-    },
-    ...(type === TradeTypeFilterEnum.TRADE ? [recalled] : []),
-    { header: t('csvStatus'), value: (row) => shareStateLabel(row, t) },
-    ...(scope === TradeScope.OWN ? [] : split)
+    ...(scope === TradeScope.OWN ? [] : [base]),
+    // A row without the own share stays empty: the base is not the viewer's money
+    column(amountLabelKey(scope, true), (row) => ownAmount(row, type)),
+    ...(type === TradeTypeFilterEnum.TRADE
+      ? [column('csvRecalled', (row) => row.mine?.recalled)]
+      : [])
   ];
 }
 
@@ -132,7 +113,7 @@ export function tradeExportColumns(
   const trader: CsvColumn<TradeListItem> = {
     header: t('trader'),
     value: (row) =>
-      row.traderTier === TradeMemberTierEnum.SELF ? t('tierSelf') : (row.traderName ?? '')
+      row.traderName ?? (row.traderTier === TradeMemberTierEnum.SELF ? t('tierSelf') : '')
   };
   const agent: CsvColumn<TradeListItem> = {
     header: t('csvAgent'),
@@ -140,6 +121,10 @@ export function tradeExportColumns(
   };
   return [
     { header: t('ticket'), value: (row) => row.ticket },
+    {
+      header: t('csvType'),
+      value: (row) => t(row.type === TRADE_TYPE_CLAWBACK ? 'typeClawback' : 'typeTrade')
+    },
     ...(scope === TradeScope.OWN ? [] : [trader]),
     ...(scope === TradeScope.EXCHANGE ? [agent] : []),
     { header: t('symbol'), value: (row) => row.symbol },
@@ -149,18 +134,11 @@ export function tradeExportColumns(
         row.tradingAccountNumber === NO_ACCOUNT_PLACEHOLDER ? '' : row.tradingAccountNumber
     },
     { header: t('volume'), value: (row) => row.lots },
-    ...(ownShares
-      ? ownShareColumns(t, scope, type)
-      : [
-          {
-            header: `${t(REBATE_LABEL_KEY[scope])} (USD)`,
-            value: (row: TradeListItem) => (unsettledLabelKey(row) ? '' : row.rebateUsd)
-          },
-          {
-            header: t('csvStatus'),
-            value: (row: TradeListItem) => t(unsettledLabelKey(row) ?? 'csvSettled')
-          }
-        ]),
+    ...amountColumns(t, scope, ownShares, type),
+    {
+      header: t('csvStatus'),
+      value: (row) => t(unsettledLabelKey(row) ?? 'csvSettled')
+    },
     {
       header: t('closedAt'),
       value: (row) => (row.closeTime ? formatDateTime(row.closeTime) : '')

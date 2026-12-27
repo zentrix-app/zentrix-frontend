@@ -1,12 +1,13 @@
 import { afterEach, describe, expect, it, mock } from 'bun:test';
 import type * as React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { retainedDelta, sumTotals } from '@/features/cashflow-agent/use-deal-simulation';
-import { findTraders } from '@/features/network/branch-search';
 import { branchExportColumns } from '@/features/network/export';
 import { NetworkService } from '@/features/network/service';
 import { mapFlow } from '@/features/network/split';
-import { NetworkRole, type BranchTrader } from '@/features/network/types';
+import { TreeMode } from '@/features/network/tree';
+import { NetworkRole } from '@/features/network/types';
 import { toCsv } from '@/lib/csv';
 import { renderAsync } from '../helpers/render-async';
 import { viTranslator } from '../helpers/vi-translator';
@@ -17,22 +18,21 @@ mock.module('next-intl/server', () => ({
 }));
 
 const { AgentDetailCard } = await import('@/features/network/components/agent-detail-card');
-const { BranchRatesCard, NoR1Warning } =
-  await import('@/features/network/components/branch-rates-card');
+const { BranchSelectedCard } = await import('@/features/network/components/branch-selected-card');
 const { BranchStats } = await import('@/features/network/components/branch-stats');
 const { BranchTradersTable } = await import('@/features/network/components/branch-traders-table');
+const { NetworkTree } = await import('@/features/network/components/network-tree');
 const { R1DealPanel } = await import('@/features/network/components/r1-deal-panel');
 const { createRateDrafts } = await import('@/features/network/components/rate-drafts');
 const { R2DealPanel } = await import('@/features/network/components/r2-deal-panel');
 
-const textOf = (element: React.ReactElement): string => plain(renderToStaticMarkup(element));
 const plain = (html: string): string =>
   html
     .replace(/<[^>]+>/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-
-const JARGON = /\bR[12]\b|clawback|giao kèo|tuyến dưới/i;
+const textOf = (element: React.ReactElement): string =>
+  plain(renderToStaticMarkup(<NuqsTestingAdapter>{element}</NuqsTestingAdapter>));
 
 const service = new NetworkService();
 const origFetch = globalThis.fetch;
@@ -78,20 +78,23 @@ describe('what the F0 sees of a branch', () => {
     [
       'after a clawback',
       { total: '80', branch: '56', agent: '33.6', trader: '22.4', mine: '24', master: '24' },
-      'An 80.00 USD Bạn giữ 24.00 USD An giữ 33.60 USD Trader nhận 22.40 USD'
+      'Sàn trả nhánh 80.00 Nhánh An nhận 56.00 Bạn giữ 24.00',
+      33.6
     ],
     [
       // The trader sits in another branch now; the money of his old trades stays whole
       'after its trader moved away',
       { total: '100', branch: '70', agent: '42', trader: '28', mine: '30', master: '30' },
-      'An 100.00 USD Bạn giữ 30.00 USD An giữ 42.00 USD Trader nhận 28.00 USD'
+      'Sàn trả nhánh 100.00 Nhánh An nhận 70.00 Bạn giữ 30.00',
+      42
     ],
     [
       'with fractions of a cent',
       { total: '10', branch: '6.67', agent: '3.335', trader: '3.335', mine: '3.33' },
-      'An 10.00 USD Bạn giữ 3.33 USD An giữ 3.33 USD Trader nhận 3.34 USD'
+      'Sàn trả nhánh 10.00 Nhánh An nhận 6.67 Bạn giữ 3.33',
+      3.33
     ]
-  ])('adds up %s', async (_case, amounts, expected) => {
+  ])('adds up %s', async (_case, amounts, expected, agentReceived) => {
     const agent = await loadAgent({ total_commission: '999', flow: flowDto(amounts) });
     const text = textOf(
       <AgentDetailCard
@@ -101,9 +104,8 @@ describe('what the F0 sees of a branch', () => {
         onSaveR1={async () => {}}
       />
     );
-    expect(text).toContain(`Sàn trả cho nhánh ${expected}`);
-    expect(text).toContain('An chia cho trader 40% phần của nhánh');
-    expect(text).not.toMatch(JARGON);
+    expect(text).toContain(expected);
+    expect(agent.agentReceived).toBe(agentReceived);
   });
 
   it('keeps the older figures when the backend sends no split', async () => {
@@ -112,7 +114,12 @@ describe('what the F0 sees of a branch', () => {
       viewer_commission: '30',
       branch_rebate: '100'
     });
-    expect(agent).toMatchObject({ flow: null, branchPaid: 100, agentReceived: 42, youKeep: 30 });
+    expect(agent).toMatchObject({
+      branchPaid: 100,
+      branchReceived: 70,
+      agentReceived: 42,
+      youKeep: 30
+    });
   });
 
   it('never adjusts the own amount for rounding', () => {
@@ -131,115 +138,35 @@ describe('what the F0 sees of a branch', () => {
   });
 });
 
-const HISTORY = [
-  { rate: 40, from: '2026-11-25', to: null },
-  { rate: 35, from: '2026-09-01', to: '2026-11-24' }
-];
-const ratesCard = (receivedRate: number | null | undefined, history = HISTORY) =>
-  textOf(
-    <BranchRatesCard
-      receivedRate={receivedRate}
-      rate={40}
-      draft={40}
-      presets={[]}
-      history={history}
-      onSave={async () => {}}
-    />
-  );
-
-describe('earlier rates', () => {
-  it('are listed only when there are any', () => {
-    expect(ratesCard(70)).toContain('35% phần của nhánh');
-    expect(ratesCard(70, HISTORY.slice(0, 1))).not.toContain('Lịch sử');
-  });
-});
-
-describe('search in the list of traders', () => {
-  it('ignores a query in the URL while the list is too short for a search box', () => {
-    const traders = Array.from({ length: 8 }, (_, i) => ({
-      name: `T${i}`,
-      email: '—',
-      account: `51${i}`
-    })) as BranchTrader[];
-    expect(findTraders(traders.slice(0, 7), '513')).toHaveLength(7);
-    expect(findTraders(traders, '513')).toHaveLength(1);
-  });
-});
-
-describe('rate form previews per 100 USD the broker pays', () => {
-  const agentWith = async (rates: { r1: number | null; r2: number | null; draftR1?: number }) => ({
-    ...(await loadAgent({})),
-    ...rates,
-    draftR1: rates.draftR1 ?? rates.r1
-  });
-  const r1Form = async (rates: Parameters<typeof agentWith>[0]) =>
+describe('rate form previews', () => {
+  const r1Form = async (rates: { r1: number | null; draftR1: number | null }) =>
     textOf(
       <R1DealPanel
-        agent={await agentWith(rates)}
+        agent={{ ...(await loadAgent({})), ...rates }}
         presets={[]}
         drafts={createRateDrafts()}
         onSave={async () => {}}
       />
     );
-  const r2Form = (receivedRate: number | null | undefined, rate: number | null = 40) =>
+  const r2Form = (rate: number | null, draft = rate) =>
     textOf(
-      <R2DealPanel
-        rate={rate}
-        draft={rate}
-        receivedRate={receivedRate}
-        presets={[]}
-        onSave={async () => {}}
-      />
+      <R2DealPanel rate={rate} draft={draft} presets={[]} traderCount={3} onSave={async () => {}} />
     );
 
-  it('shows 30 / 42 / 28 to the F0', async () => {
-    const text = await r1Form({ r1: 70, r2: 40 });
-    expect(text).toContain('Mỗi 100 USD sàn trả Bạn giữ 30 An giữ 42 Trader nhận 28');
+  it('splits what the broker pays between the F0 and the branch', async () => {
+    expect(await r1Form({ r1: 70, draftR1: 70 })).toContain('Bạn giữ 300 Nhánh An nhận 700');
+    expect(await r1Form({ r1: 70, draftR1: 60 })).toContain(
+      'Bạn giữ 300 → 400 (+100) Nhánh An nhận 700 → 600 (−100)'
+    );
   });
 
-  it('offers to undo only a changed rate', async () => {
-    expect(await r1Form({ r1: 70, r2: 40 })).not.toContain('Huỷ');
-    expect(await r1Form({ r1: 70, r2: 40, draftR1: 60 })).toContain('Huỷ');
+  it('splits what the branch receives between the trader and the F1', () => {
+    expect(r2Form(40)).toContain('Mỗi 100 USD nhánh nhận Trader nhận 40 Bạn giữ 60');
   });
 
-  it('tells the F0 that a lower R1 takes money from the traders', async () => {
-    const text = await r1Form({ r1: 70, r2: 40, draftR1: 60 });
-    expect(text).toContain('Bạn giữ 30 → 40 (+10) An giữ 42 → 36 (−6) Trader nhận 28 → 24 (−4)');
-    expect(text).toContain('từ 28 xuống 24 USD');
-    expect(await r1Form({ r1: 70, r2: 40, draftR1: 80 })).not.toContain('cũng nhận ít hơn');
-  });
-
-  it('says that traders get 0 while the F1 has no R2', async () => {
-    const text = await r1Form({ r1: 70, r2: null });
-    expect(text).toContain('Trader nhận 0');
-    expect(text).toContain('An chưa đặt mức chia cho trader nên trader đang nhận 0');
-  });
-
-  it('names one missing rate at a time to the F0', async () => {
-    const text = await r1Form({ r1: null, r2: null });
-    expect(text).toContain('Bạn chưa đặt mức chia nên An và trader đang nhận 0');
-    expect(text).not.toContain('An chưa đặt mức chia');
-  });
-
-  it('shows 42 / 28 to the F1', () => {
-    const text = r2Form(70);
-    expect(text).toContain('Mỗi 100 USD sàn trả Bạn giữ 42 Cho trader 28');
-    expect(text).not.toContain('Bạn chưa đặt mức chia');
-  });
-
-  it('warns an F1 who has not set a rate for his traders', () => {
-    expect(r2Form(70, null)).toContain('Bạn chưa đặt mức chia nên trader đang nhận 0');
-  });
-
-  it.each([null, 0])('warns an F1 whose R1 is %p instead of previewing money', (rate) => {
-    expect(r2Form(rate)).not.toContain('Mỗi 100 USD');
-    expect(textOf(<NoR1Warning receivedRate={rate} />)).toContain('bạn và trader đều nhận 0');
-  });
-
-  it('does not claim a missing R1 when the backend does not tell', () => {
-    expect(r2Form(undefined)).toContain('Mỗi 100 USD nhánh nhận');
-    expect(ratesCard(undefined)).not.toContain('Nhánh nhận từ sàn');
-    expect(textOf(<NoR1Warning receivedRate={undefined} />)).toBe('');
+  it('counts a missing rate as 0%: the upline keeps everything', async () => {
+    expect(await r1Form({ r1: null, draftR1: null })).toContain('Bạn giữ 1,000 Nhánh An nhận 0');
+    expect(r2Form(null)).toContain('Trader nhận 0 Bạn giữ 100');
   });
 });
 
@@ -259,16 +186,18 @@ describe('what the F1 sees of his branch', () => {
     mockApi({
       '/tree/': {
         viewer: { id: 'an', user_name: 'Tran An', total_commission: '1', total_lots: '4' },
-        downlines: [{ id: 'binh', role: 'F2', user_name: 'Binh', flow: flowDto(TRADER_FLOW) }]
+        downlines: [
+          {
+            id: 'binh',
+            role: 'F2',
+            user_name: 'Binh',
+            signed_in: false,
+            flow: flowDto(TRADER_FLOW)
+          }
+        ]
       },
       '/agreements/history/': [{ rate: '40', effective_from: '2026-11-25T00:00:00Z' }],
       '/agreements/r2/': { rate: '40' },
-      '/agreements/mine': {
-        role: 'F1',
-        received: { rate: '70', of: 'total' },
-        given: { rate: '40', of: 'branch' },
-        earns: true
-      },
       '/earnings/summary': {
         role: 'F1',
         days: 0,
@@ -292,9 +221,10 @@ describe('what the F1 sees of his branch', () => {
     return service.getBranchOverview('t', 'an');
   }
 
-  it('explains the part of the total that no trader row shows', async () => {
-    const { stats } = await loadBranch();
-    expect(stats).toMatchObject({ branchReceived: 214.9, youKeep: 156.94, own: 70, former: 70 });
+  it('totals every trade that paid him, also those no trader row shows', async () => {
+    const { stats, root } = await loadBranch();
+    expect(stats).toMatchObject({ branchReceived: 214.9, youKeep: 156.94 });
+    expect(root).toMatchObject({ branchReceived: 214.9, youKeep: 156.94 });
   });
 
   it('adds up per trader and never shows the share of the F0', async () => {
@@ -304,14 +234,18 @@ describe('what the F1 sees of his branch', () => {
       youKeep: 44.94,
       traderReceived: 29.96
     });
+    const treeData = { mode: TreeMode.BRANCH, root: data.root, traders: data.traders } as const;
+    const selected = textOf(<BranchSelectedCard trader={data.traders[0]} />);
     const rendered = [
       plain(await renderAsync(<BranchStats stats={data.stats} />)),
-      textOf(<BranchTradersTable traders={data.traders} query='' />),
-      ratesCard(data.receivedRate)
+      textOf(<BranchTradersTable traders={data.traders} />),
+      textOf(<NetworkTree data={treeData} selectedId='' onSelect={() => {}} />),
+      selected
     ].join('\n');
-    expect(rendered).toContain('29.96 44.94');
-    expect(rendered).toContain('Nhánh nhận từ sàn 70% số sàn trả');
-    expect(rendered).not.toMatch(JARGON);
+    expect(rendered).toContain('Nhánh nhận 214.90 Bạn giữ 156.94');
+    expect(rendered).toContain('74.90 29.96 44.94');
+    expect(rendered).toContain('nhánh nhận 214.90 · bạn giữ 156.94');
+    expect(selected).toContain('Chưa đăng nhập');
 
     const screens = [
       rendered,
@@ -321,8 +255,8 @@ describe('what the F1 sees of his branch', () => {
       ),
       JSON.stringify(data)
     ].join('\n');
-    // 32.1 of this flow, 30 per 100 in the preview
-    expect(screens).not.toMatch(/32\.1|F0 (giữ|nhận)|\b30 →/);
+    // What the broker paid for this trader, and the F0's part of it
+    expect(screens).not.toMatch(/32\.1|\b107\b|F0/);
   });
 });
 

@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
 import {
+  TreeMode,
   buildHierarchy,
   buildNodes,
   expandableIds,
@@ -27,19 +28,26 @@ interface UseNetworkTreeArgs {
   listRef: React.RefObject<HTMLDivElement | null>;
 }
 
-function useHierarchy(data: TreeData): Hierarchy {
-  const t = useTranslations('network.tree');
+// Copy that differs by mode lives under `branch.tree`
+const BRANCH_COPY = 'branch.tree';
+const NETWORK_COPY = 'tree';
+
+function useHierarchy(data: TreeData, copy: string): Hierarchy {
+  const t = useTranslations('network');
   return React.useMemo(
     () =>
-      buildHierarchy(buildNodes(data, { rootName: t('rootLabel'), groupName: t('groupLabel') })),
-    [data, t]
+      buildHierarchy(
+        buildNodes(data, { rootName: t(`${copy}.rootLabel`), groupName: t('tree.groupLabel') })
+      ),
+    [data, copy, t]
   );
 }
 
 function useVisibleRows(
   hierarchy: Hierarchy,
   filter: FilterResult | null,
-  state: { expanded: Set<string>; limits: Record<string, number> }
+  state: { expanded: Set<string>; limits: Record<string, number> },
+  pageFirst: number
 ): TreeRow[] {
   const { expanded, limits } = state;
   return React.useMemo(
@@ -47,10 +55,10 @@ function useVisibleRows(
       flattenVisible(filter ? filter.roots : hierarchy.roots, {
         expanded,
         limits,
-        pageFirst: PAGE_FIRST,
+        pageFirst,
         paging: !filter
       }),
-    [filter, hierarchy, expanded, limits]
+    [filter, hierarchy, expanded, limits, pageFirst]
   );
 }
 
@@ -76,8 +84,13 @@ function countMatchedPeople(hierarchy: Hierarchy, filter: FilterResult | null): 
 }
 
 export function useNetworkTree({ data, selectedId, onSelect, listRef }: UseNetworkTreeArgs) {
-  const hierarchy = useHierarchy(data);
-  const expansion = useTreeExpansion(hierarchy, selectedId);
+  const { mode } = data;
+  const copy = mode === TreeMode.BRANCH ? BRANCH_COPY : NETWORK_COPY;
+  const pageFirst = PAGE_FIRST[mode];
+  const unlinkedCount = data.mode === TreeMode.NETWORK ? data.unlinked.length : 0;
+
+  const hierarchy = useHierarchy(data, copy);
+  const expansion = useTreeExpansion(hierarchy, selectedId, pageFirst);
   const [query, setQuery] = useNetworkSearch();
 
   const needle = normalizeQuery(query);
@@ -85,7 +98,7 @@ export function useNetworkTree({ data, selectedId, onSelect, listRef }: UseNetwo
     () => (needle ? filterHierarchy(hierarchy.roots, needle) : null),
     [hierarchy, needle]
   );
-  const rows = useVisibleRows(hierarchy, filter, expansion);
+  const rows = useVisibleRows(hierarchy, filter, expansion, pageFirst);
 
   const totals: TreeTotals = React.useMemo(() => computeTotals(data), [data]);
   const allExpandable = React.useMemo(() => expandableIds(hierarchy.roots), [hierarchy]);
@@ -107,13 +120,15 @@ export function useNetworkTree({ data, selectedId, onSelect, listRef }: UseNetwo
   }, [filter, openAll]);
 
   return {
+    mode,
+    copy,
     query,
     needle,
     rows,
     totals,
     allOpen,
     tabbableId: findTabbableId(rows, focusedId, selectedId),
-    people: totals.agents + totals.traders + data.unlinked.length,
+    people: totals.agents + totals.traders + unlinkedCount,
     matched: countMatchedPeople(hierarchy, filter),
     toggle: expansion.toggle,
     toggleAll: () => expansion.toggleAll(allExpandable, allOpen),

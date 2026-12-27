@@ -99,17 +99,28 @@ describe('TradesService.getTrade characterization', () => {
       volume: 1.5,
       mt5Account: 'MT5-111',
       broker: 'Acme Broker',
+      brokerUrl: 'https://broker.example',
       currency: 'EUR',
       status: TradeStatus.PARTIAL_CLAWBACK,
       closedAt: '2026-11-07T02:00:00Z',
       statementAt: '2026-11-07T03:00:00Z',
-      clawback: { reason: ClawbackReason.SCALPING, at: '2026-11-08T00:00:00Z' },
+      clawback: {
+        ratePercent: 25,
+        amount: 10,
+        reason: ClawbackReason.SCALPING,
+        reference: 'CB-1',
+        at: '2026-11-08T00:00:00Z'
+      },
       scope: TradeScope.EXCHANGE,
       commission: 200,
+      splitRates: { r1: 65, r2: 35 },
       recipients: [
         {
           id: 'r-1',
           name: 'Nguyen Van A',
+          shortName: 'Van A',
+          initials: 'NA',
+          avatarTone: 2,
           level: 'F0',
           role: RecipientRole.SELF,
           sharePercent: 30,
@@ -121,7 +132,7 @@ describe('TradesService.getTrade characterization', () => {
     });
   });
 
-  it('applies neutral defaults and never invents an account (exchange via persona f0)', async () => {
+  it('applies neutral defaults and never invents rates or accounts (exchange via persona f0)', async () => {
     payload = { ticket: 'T1', symbol: 'EURUSD', closedAt: 'a', statementAt: 'b' };
 
     const trade = unwrap(await tradesService.getTrade('T1', VIEWER, ViewPersona.F0));
@@ -131,10 +142,12 @@ describe('TradesService.getTrade characterization', () => {
       volume: 0,
       mt5Account: '—',
       broker: ACTIVE_TENANT.name,
+      brokerUrl: null,
       currency: 'USD',
       status: 'settled',
       clawback: null,
       commission: 0,
+      splitRates: { r1: null, r2: null },
       recipients: []
     });
   });
@@ -152,6 +165,7 @@ describe('TradesService.getTrade characterization', () => {
     expect(trade).toMatchObject({
       scope: 'branch',
       branchAmount: 84,
+      traderRate: null,
       clawback: null
     });
     expect(trade && 'recipients' in trade && trade.recipients).toHaveLength(1);
@@ -176,9 +190,21 @@ describe('TradesService.getTrade characterization', () => {
       rebate: 33.6,
       rebateClawback: 3,
       balanceAfterClawback: 500,
-      clawback: { reason: null }
+      clawback: { reason: null, ratePercent: 10, amount: 2 }
     });
     expect(unlinked?.scope).toBe(TradeScope.OWN);
+  });
+
+  it.each([
+    ['https://broker.example', 'https://broker.example'],
+    ['javascript:alert(1)', null],
+    ['broker.example', null],
+    ['', null],
+    [null, null]
+  ])('keeps the broker url %p only when it is http(s)', async (brokerUrl, expected) => {
+    payload = { ...baseDto, brokerUrl };
+    const trade = unwrap(await tradesService.getTrade('T1', VIEWER, ViewPersona.F0));
+    expect(trade?.brokerUrl).toBe(expected);
   });
 
   it('drops a clawback reason the app does not know', async () => {
@@ -406,7 +432,10 @@ describe('TradesService & Phase 3 Integration', () => {
     expect(trade.symbol).toBe('XAUUSD');
     expect(trade.recipients.length).toBe(3);
     expect(trade.commission).toBe(1000);
-    expect(trade.clawback?.reason).toBe(ClawbackReason.SCALPING);
+    expect(trade.splitRates.r1).toBe(70);
+    expect(trade.splitRates.r2).toBe(40);
+    expect(trade.clawback?.amount).toBe(200);
+    expect(trade.clawback?.ratePercent).toBe(20);
   });
 
   it('fetches F1 trade detail with branch scope and upline hidden', async () => {
@@ -415,6 +444,7 @@ describe('TradesService & Phase 3 Integration', () => {
     expect(trade.recipients.length).toBe(2);
     expect(trade.recipients.find((r) => r.level === 'F0')).toBeUndefined();
     expect(trade.branchAmount).toBe(700);
+    expect(trade.traderRate).toBe(40);
   });
 
   it('fetches F2 trade detail with own rebate and clawback', async () => {

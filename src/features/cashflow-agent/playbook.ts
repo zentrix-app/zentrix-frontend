@@ -1,10 +1,16 @@
-import { PLAYBOOK_LIMIT } from './constants';
+import {
+  HEALTHY_SCORE_BASELINE,
+  MAX_HEALTH_SCORE,
+  MIN_HEALTH_SCORE,
+  PLAYBOOK_LIMIT
+} from './constants';
 import type { PlaybookContext, PlaybookRule } from './playbook-context';
 import { clawbackRule, negativeBalanceRule, pendingPayoutRule } from './playbook-money-rules';
 import {
   churnRule,
-  concentrationRule,
   dealEfficiencyRule,
+  idleBranchRule,
+  topBranchRule,
   unlinkedRule
 } from './playbook-network-rules';
 import type { ActionPlaybookItem } from './types';
@@ -16,9 +22,19 @@ const RULES: readonly PlaybookRule[] = [
   churnRule,
   unlinkedRule,
   dealEfficiencyRule,
-  concentrationRule,
+  topBranchRule,
+  idleBranchRule,
   pendingPayoutRule
 ];
 
-export const buildPlaybook = (context: PlaybookContext): ActionPlaybookItem[] =>
-  RULES.flatMap((rule) => rule(context) ?? []).slice(0, PLAYBOOK_LIMIT);
+export function buildPlaybook(context: PlaybookContext): {
+  playbook: ActionPlaybookItem[];
+  score: number;
+} {
+  const findings = RULES.flatMap((rule) => rule(context) ?? []);
+  const penalty = findings.reduce((sum, finding) => sum + (finding.penalty ?? 0), 0);
+  return {
+    playbook: findings.flatMap((finding) => finding.item ?? []).slice(0, PLAYBOOK_LIMIT),
+    score: Math.max(MIN_HEALTH_SCORE, Math.min(MAX_HEALTH_SCORE, HEALTHY_SCORE_BASELINE - penalty))
+  };
+}

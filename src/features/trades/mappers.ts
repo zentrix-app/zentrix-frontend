@@ -1,5 +1,5 @@
 import { ACTIVE_TENANT } from '@/config/tenant';
-import { PersonaTier, type ViewPersona } from '@/lib/view-persona';
+import type { ViewPersona } from '@/lib/view-persona';
 import {
   DEFAULT_TRADE_CURRENCY,
   DEFAULT_TRADE_STATUS,
@@ -11,8 +11,9 @@ import type { TradeClawbackDto, TradeDto, TradeListItemDto, TradeRecipientDto } 
 import {
   TradeMemberTierEnum,
   TradeScope,
-  ZeroReason,
+  type AvatarTone,
   type BranchTradeDetail,
+  type OwnShare,
   type OwnTradeDetail,
   type TradeClawback,
   type TradeDetail,
@@ -52,10 +53,31 @@ function num(value: LooseNumber, fallback = 0): number {
   return Number(value) || fallback;
 }
 
+/** Rates stay null when absent or non-numeric; no deal is ever invented. */
+function rate(value: LooseNumber): number | null {
+  if (value === null || value === undefined || value === '') return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+const HTTP_PROTOCOLS: ReadonlySet<string> = new Set(['http:', 'https:']);
+
+function httpUrlOrNull(value: string | null | undefined): string | null {
+  if (!value) return null;
+  try {
+    return HTTP_PROTOCOLS.has(new URL(value).protocol) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
 function mapClawback(dto: TradeClawbackDto | null | undefined): TradeClawback | null {
   if (!dto) return null;
   return {
+    ratePercent: num(dto.ratePercent),
+    amount: num(dto.amount),
     reason: dto.reason ?? null,
+    reference: dto.reference,
     at: dto.at
   };
 }
@@ -64,6 +86,9 @@ function mapRecipient(dto: TradeRecipientDto): TradeRecipient {
   return {
     id: dto.id,
     name: dto.name,
+    shortName: dto.shortName,
+    initials: dto.initials,
+    avatarTone: dto.avatarTone as AvatarTone,
     level: dto.level,
     role: dto.role,
     sharePercent: num(dto.sharePercent),
@@ -72,48 +97,10 @@ function mapRecipient(dto: TradeRecipientDto): TradeRecipient {
   };
 }
 
-// An F2 is never told whose rate is missing
-const F2_ZERO_REASON: ReadonlyMap<ZeroReason, ZeroReason> = new Map([
-  [ZeroReason.NO_DEAL_R1, ZeroReason.NO_REBATE],
-  [ZeroReason.NO_DEAL_R2, ZeroReason.NO_REBATE],
-  [ZeroReason.ZERO_RATE, ZeroReason.NO_REBATE]
-]);
-const SPLIT_VIEWERS: ReadonlySet<PersonaTier> = new Set([PersonaTier.F0, PersonaTier.F1]);
-
-function mapOwnShare({
-  viewerRole,
-  mine,
-  split,
-  perLot
-}: Pick<TradeDto, 'viewerRole' | 'mine' | 'split' | 'perLot'>) {
-  if (!mine || !viewerRole) return {};
-  const isTrader = viewerRole === PersonaTier.F2;
-  const reason = mine.zeroReason ?? null;
-  return {
-    viewerRole,
-    mine: {
-      amount: mine.amount,
-      recalled: mine.recalled,
-      net: mine.net,
-      state: mine.state,
-      zeroReason: (isTrader && reason && F2_ZERO_REASON.get(reason)) || reason,
-      releasedAt: mine.releasedAt ?? null
-    },
-    ...(split && SPLIT_VIEWERS.has(viewerRole)
-      ? {
-          split: {
-            total: split.total,
-            r1: split.r1 ?? null,
-            branch: split.branch,
-            r2: split.r2 ?? null,
-            agent: split.agent ?? 0,
-            trader: split.trader ?? 0,
-            master: split.master ?? null
-          }
-        }
-      : {}),
-    ...(isTrader ? { perLot: perLot ?? null } : {})
-  };
+function mapOwnShare({ mine }: Pick<TradeDto, 'mine'>): { mine?: OwnShare } {
+  if (!mine) return {};
+  const { amount, recalled, net, state } = mine;
+  return { mine: { amount, recalled, net, state } };
 }
 
 function mapBase(dto: TradeDto) {
@@ -123,6 +110,7 @@ function mapBase(dto: TradeDto) {
     volume: num(dto.volume),
     mt5Account: dto.mt5Account || NO_ACCOUNT_PLACEHOLDER,
     broker: dto.broker || ACTIVE_TENANT.name,
+    brokerUrl: httpUrlOrNull(dto.brokerUrl),
     currency: dto.currency || DEFAULT_TRADE_CURRENCY,
     status: dto.status || DEFAULT_TRADE_STATUS,
     closedAt: dto.closedAt,
@@ -139,12 +127,17 @@ const SCOPE_MAPPERS: Record<TradeScope, (dto: TradeDto, base: BaseFields) => Tra
     ...base,
     scope: TradeScope.EXCHANGE,
     commission: num(dto.commission),
+    splitRates: {
+      r1: rate(dto.splitRates?.r1),
+      r2: rate(dto.splitRates?.r2)
+    },
     recipients: (dto.recipients ?? []).map(mapRecipient)
   }),
   [TradeScope.BRANCH]: (dto, base): BranchTradeDetail => ({
     ...base,
     scope: TradeScope.BRANCH,
     branchAmount: num(dto.branchAmount),
+    traderRate: rate(dto.traderRate),
     recipients: (dto.recipients ?? []).map(mapRecipient)
   }),
   [TradeScope.OWN]: (dto, base): OwnTradeDetail => ({

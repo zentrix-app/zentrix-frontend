@@ -5,19 +5,15 @@ interface ShareRowProps {
   label: string;
   from: number;
   to: number;
-  // The viewer's own part
-  isYou?: boolean;
 }
 
 // One row of a deal preview: "from → to (delta)", or just the amount while nothing changes
-export function ShareRow({ label, from, to, isYou = false }: ShareRowProps) {
+export function ShareRow({ label, from, to }: ShareRowProps) {
   const delta = Math.round((to - from) * 100) / 100;
   return (
-    <div className='border-z-line-soft flex justify-between gap-3 border-t px-3.5 py-2.5'>
-      <span className={cn('min-w-0 text-[12px]', isYou && 'text-z-primary-text font-semibold')}>
-        {label}
-      </span>
-      <span className='num shrink-0 text-[12px]'>
+    <div className='border-z-line-soft flex justify-between border-t px-3.5 py-2.5'>
+      <span className='text-[12px]'>{label}</span>
+      <span className='num text-[12px]'>
         {delta !== 0 && <span className='text-z-muted'>{formatShare(from)} → </span>}
         <b>{formatShare(to)}</b>
         {delta !== 0 && (

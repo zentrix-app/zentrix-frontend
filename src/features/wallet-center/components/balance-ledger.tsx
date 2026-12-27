@@ -22,7 +22,8 @@ import { LedgerFilter, type IncomeKind, type LedgerEntry } from '../ledger-types
 import { LedgerGapRows } from './ledger-gap-rows';
 import { LedgerRow } from './ledger-row';
 
-const COLUMN_COUNT = 4;
+const BALANCE_COLUMNS = ['held', 'available', 'processing'] as const;
+const COLUMN_COUNT = 2 + BALANCE_COLUMNS.length;
 
 interface BalanceLedgerProps {
   entries: LedgerEntry[];
@@ -105,10 +106,11 @@ export function BalanceLedger({
               <tr>
                 <ZTh className='max-[700px]:hidden'>{t('columns.time')}</ZTh>
                 <ZTh className='max-[700px]:pl-4'>{t('columns.type')}</ZTh>
-                <ZTh align='right'>{t('columns.amount')}</ZTh>
-                <ZTh align='right' className='max-[700px]:whitespace-normal'>
-                  {t('columns.availableAfter')}
-                </ZTh>
+                {BALANCE_COLUMNS.map((column) => (
+                  <ZTh key={column} align='right'>
+                    {t(`columns.${column}`)}
+                  </ZTh>
+                ))}
               </tr>
             </thead>
             <tbody>

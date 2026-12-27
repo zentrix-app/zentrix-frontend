@@ -20,7 +20,7 @@ const FILTER_PARSERS = {
   type: createParser<TradeTypeFilterEnum>({
     parse: parseTypeFilter,
     serialize: String
-  }).withDefault(DEFAULT_FILTERS.type),
+  }).withDefault(TradeTypeFilterEnum.ALL),
   range: createParser<TradeDateRange>({
     parse: parseDateRange,
     serialize: String
@@ -75,7 +75,7 @@ export function useTradesFilters() {
     isLoading,
     changeFilters,
     changeSize: (next: number) => void setParams({ size: next, ...LATEST }),
-    // The tab is where the member is and rows per page a preference: neither is a filter
-    resetFilters: () => void setParams({ ...DEFAULT_FILTERS, type: filters.type, ...LATEST })
+    // Rows per page is a preference, not a filter
+    resetFilters: () => void setParams({ ...DEFAULT_FILTERS, ...LATEST })
   };
 }

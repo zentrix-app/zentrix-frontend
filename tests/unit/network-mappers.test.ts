@@ -92,7 +92,8 @@ describe('network service characterization', () => {
 
     expect(overview.agents).toHaveLength(2);
     expect(overview.unlinked).toHaveLength(2);
-    expect(overview.root).toEqual({ initials: 'MN' });
+    // Lots: own 1.5 + F1s 12.5 and 0 (their traders included) + unlinked 3
+    expect(overview.root).toEqual({ initials: 'MN', lots: 17, kept: 820.4 });
     expect(overview.r1Presets).toEqual([60, 65, 70, 75, 80]);
     expect(overview.defaultAgentId).toBe(F1_A);
 
@@ -105,6 +106,7 @@ describe('network service characterization', () => {
       tone: 2,
       // Not told by an older backend: never marked
       signedIn: true,
+      account: '—',
       email: 'lan@example.com',
       joinedAt: '2026-02-03',
       lots: 12.5,
@@ -127,7 +129,6 @@ describe('network service characterization', () => {
       tone: 3,
       lots: 4,
       received: 25.5,
-      flow: null,
       isNew: false,
       signedIn: false,
       email: 'hoa@example.com',
@@ -209,9 +210,18 @@ describe('network service characterization', () => {
         })
     });
     const { agents, unlinked } = await service.getNetworkOverview(TENANT, F0);
-    expect(agents[0]).toMatchObject({ branchPaid: 500.5, youKeep: 0 });
-    expect(agents[1]).toMatchObject({ branchPaid: null, youKeep: null });
+    expect(agents[0]).toMatchObject({ branchPaid: 500.5, branchReceived: 500.5, youKeep: 0 });
+    expect(agents[1]).toMatchObject({ branchPaid: null, branchReceived: null, youKeep: null });
     expect(unlinked[0].youKeep).toBe(12);
+  });
+
+  it('gives no total when one part of it is unknown', async () => {
+    mockRoutes({
+      '/tree/': () => json({ ...TREE, unlinked: [{ id: UNLINKED }] })
+    });
+    const overview = await service.getNetworkOverview(TENANT, F0);
+    expect(overview.root.lots).toBeNull();
+    expect(overview.unlinked[0].lots).toBeNull();
   });
 
   it('tolerates a failing or malformed history endpoint', async () => {
@@ -265,14 +275,18 @@ describe('network service characterization', () => {
 
     expect(branch.stats).toEqual({
       traders: 2,
+      linkedThisMonth: 1,
       activeTraders: 1,
+      totalLots: 9,
       branchReceived: 65.5,
-      youKeep: 40,
-      own: 0,
-      former: 0
+      youKeep: 40
     });
-    // An older backend says nothing about R1, which is not the same as no deal
-    expect(branch.receivedRate).toBeUndefined();
+    expect(branch.root).toEqual({
+      initials: 'LT',
+      lots: 9,
+      branchReceived: 65.5,
+      youKeep: 40
+    });
     expect(branch.r2).toBe(45);
     expect(branch.draftR2).toBe(45);
     expect(branch.r2Presets).toEqual([30, 35, 40, 45, 50]);
@@ -286,7 +300,8 @@ describe('network service characterization', () => {
       branchReceived: 55.5,
       traderReceived: 25.5,
       youKeep: 30,
-      flow: null,
+      hasTrades: true,
+      isNew: true,
       signedIn: false,
       email: 'hoa@example.com',
       account: 'MT5-111'
@@ -297,7 +312,9 @@ describe('network service characterization', () => {
       account: '—',
       lots: 0,
       traderReceived: 0,
-      youKeep: null
+      youKeep: null,
+      hasTrades: false,
+      isNew: false
     });
   });
 
@@ -332,6 +349,7 @@ describe('network service characterization', () => {
 
     const branch = await service.getBranchOverview(TENANT, F1_A);
 
+    expect(branch.root.initials).toBe('TL');
     expect(branch.r2).toBeNull();
     expect(branch.draftR2).toBeNull();
     expect(branch.history).toEqual([]);

@@ -1,5 +1,6 @@
 import { buildHierarchyIndex } from '@/lib/tree/hierarchy';
 import {
+  TreeMode,
   TreeTier,
   ROOT_ID,
   UNLINKED_ID,
@@ -8,9 +9,44 @@ import {
   type TreeData,
   type TreeLabels
 } from './tree-types';
+import type { BranchRoot, BranchTrader } from './types';
+
+export function toBranchNode(trader: BranchTrader): NetworkTreeNode {
+  return {
+    kind: 'branchTrader',
+    trader,
+    id: trader.id,
+    parentId: ROOT_ID,
+    tier: TreeTier.F2,
+    name: trader.name,
+    keys: [trader.email, trader.account]
+  };
+}
+
+// Branch view: the F1 themself at the root, their F2 traders below, nothing above
+function buildBranchNodes(
+  root: BranchRoot,
+  traders: BranchTrader[],
+  rootName: string
+): NetworkTreeNode[] {
+  return [
+    {
+      kind: 'branchRoot',
+      root,
+      id: ROOT_ID,
+      parentId: null,
+      tier: TreeTier.F1,
+      name: rootName,
+      keys: []
+    },
+    ...traders.map(toBranchNode)
+  ];
+}
 
 // Flat parentId list, the same shape the API tree returns
 export function buildNodes(data: TreeData, labels: TreeLabels): NetworkTreeNode[] {
+  if (data.mode === TreeMode.BRANCH)
+    return buildBranchNodes(data.root, data.traders, labels.rootName);
   const nodes: NetworkTreeNode[] = [
     {
       kind: 'root',
@@ -30,7 +66,7 @@ export function buildNodes(data: TreeData, labels: TreeLabels): NetworkTreeNode[
       parentId: ROOT_ID,
       tier: TreeTier.F1,
       name: agent.name,
-      keys: [agent.email]
+      keys: [agent.email, agent.account]
     });
     for (const trader of agent.traders) {
       nodes.push({
@@ -44,8 +80,6 @@ export function buildNodes(data: TreeData, labels: TreeLabels): NetworkTreeNode[
       });
     }
   }
-  // An empty group says nothing
-  if (data.unlinked.length === 0) return nodes;
   nodes.push({
     kind: 'group',
     id: UNLINKED_ID,

@@ -5,6 +5,7 @@ import { useKycState } from '@/features/kyc/queries';
 import { usePayoutStatuses } from '@/features/payout/queries';
 import { PayoutStatus } from '@/features/payout/types';
 import { useAppUser } from '@/lib/auth';
+import { ViewPersona } from '@/lib/view-persona';
 
 import {
   computeWithdrawLock,
@@ -32,7 +33,7 @@ const TERMINAL_PAYOUT_STATUSES: ReadonlySet<PayoutStatus> = new Set([
 ]);
 
 /** Everything the wallet page shows, for the signed-in member only. */
-export function useWalletCenter() {
+export function useWalletCenter(persona: ViewPersona) {
   const { user, isLoaded } = useAppUser();
   // Queries stay disabled until both ids are known
   const tenantId = user?.tenantId;
@@ -80,9 +81,6 @@ export function useWalletCenter() {
     limitsQuery,
     historyQuery,
     balanceLoading: canLoad && balanceQuery.isPending,
-    // Everything the lock depends on: a guess would flash the wrong step
-    lockLoading:
-      canLoad && (balanceQuery.isPending || walletsQuery.isPending || kycQuery.isLoading),
     historyLoading: canLoad && historyQuery.isPending,
     setHistoryPage,
     balances,
@@ -95,6 +93,7 @@ export function useWalletCenter() {
       available: balances.available,
       payoutWallet,
       wallets: walletsQuery.data,
+      agentLinked: persona !== ViewPersona.F2_UNLINKED,
       kyc: kycQuery.data
     })
   };

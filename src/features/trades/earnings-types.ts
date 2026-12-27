@@ -40,15 +40,3 @@ export interface EarningsSummary {
   // `sum` by kind of trade; empty for an F2
   groups: EarningsGroup[];
 }
-
-export interface DealRate {
-  rate: number;
-}
-
-// Rates that concern the viewer; null means no deal
-export interface MyRates {
-  role: PersonaTier;
-  received: DealRate | null;
-  given: DealRate | null;
-  earns: boolean;
-}

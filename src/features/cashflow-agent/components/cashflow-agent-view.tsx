@@ -3,11 +3,11 @@
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
 import PageContainer from '@/components/layout/page-container';
-import { ZGrid, type ZSpan } from '@/components/zentrix/primitives';
+import { ZGrid, ZPill } from '@/components/zentrix/primitives';
 import { useAppAuth } from '@/lib/auth';
 import { PersonaTier, tierOfPersona, type ViewPersona } from '@/lib/view-persona';
 import { DEFAULT_LOCALE } from '../constants';
-import { CashflowPeriod } from '../enums';
+import { CashflowDataSource, CashflowPeriod } from '../enums';
 import { useCashflowBriefingQuery, useTradeActivityQuery } from '../queries';
 import { useCashflowChat } from '../use-cashflow-chat';
 import { ActionPlaybookCard } from './action-playbook-card';
@@ -17,9 +17,9 @@ import { CashflowAgentSkeleton } from './cashflow-agent-skeleton';
 import { CashflowBriefingHero } from './cashflow-briefing-hero';
 import { CashflowHeaderActions } from './cashflow-header-actions';
 import { ChurnRadarCard } from './churn-radar-card';
-import { ClawbackMonitorCard, hasRecallDetails } from './clawback-monitor-card';
+import { ClawbackMonitorCard } from './clawback-monitor-card';
 import { DealMarginSimulator } from './deal-margin-simulator';
-import { PersonalSummaryCard } from './personal-summary-card';
+import { PersonalCashflowSections } from './personal-cashflow-sections';
 import { ProductAnalysisCard } from './product-analysis-card';
 import { SymbolMixCard } from './symbol-mix-card';
 
@@ -51,19 +51,24 @@ export function CashflowAgentView({ persona, locale = DEFAULT_LOCALE }: Cashflow
   }
   if (!briefing || (isPersonal && activityQuery.isPending)) return <CashflowAgentSkeleton />;
 
-  const { productAnalysis, churnSignals, clawback, symbolMix, branches } = briefing;
+  const { productAnalysis } = briefing;
   const { currency } = briefing.summary;
-  const showRadar = !isPersonal && churnSignals.length > 0;
-  const showRecalls = hasRecallDetails(clawback);
-  const showSymbols = !productAnalysis && symbolMix.length > 1;
-  // Two cards share a row; the symbols come last, so they take a row alone when they are third
-  const detailCards = [showRadar, showRecalls, showSymbols].filter(Boolean).length;
-  const detailSpan: ZSpan = detailCards === 1 ? 12 : 6;
-  const symbolSpan: ZSpan = detailCards === 2 ? 6 : 12;
+  const isAiSource = briefing.source === CashflowDataSource.AI_BACKEND;
 
   return (
     <PageContainer
-      pageTitle={t('meta.title')}
+      pageEyebrow={
+        <span className='inline-flex items-center gap-2'>
+          <span>{t('meta.title')}</span>
+          <ZPill tone='info' dot className='h-5 text-[11px]'>
+            {isAiSource ? t('briefing.sourceAi') : t('briefing.sourceLive')}
+          </ZPill>
+        </span>
+      }
+      pageTitle={isPersonal ? t('header.personalTitle') : t('header.downlineTitle')}
+      pageDescription={
+        isPersonal ? t('header.personalDescription') : t('header.downlineDescription')
+      }
       pageHeaderAction={
         <CashflowHeaderActions
           period={period}
@@ -79,45 +84,55 @@ export function CashflowAgentView({ persona, locale = DEFAULT_LOCALE }: Cashflow
     >
       <ZGrid className='items-stretch'>
         {isPersonal ? (
-          <PersonalSummaryCard briefing={briefing} activity={activityQuery.data ?? null} />
+          <PersonalCashflowSections
+            briefing={briefing}
+            activity={activityQuery.data ?? null}
+            onAsk={(prompt) => chat.ask(prompt)}
+          />
         ) : (
-          <CashflowBriefingHero briefing={briefing} />
+          <>
+            <CashflowBriefingHero briefing={briefing} />
+            {productAnalysis && (
+              <ProductAnalysisCard
+                analysis={productAnalysis}
+                period={briefing.period}
+                currency={currency}
+                onAskAi={(prompt) => chat.ask(prompt)}
+              />
+            )}
+            <ActionPlaybookCard
+              items={briefing.playbook}
+              onAskAi={(prompt, branchId) =>
+                chat.ask(
+                  prompt,
+                  briefing.branches.find((b) => b.id === branchId)
+                )
+              }
+            />
+            <DealMarginSimulator
+              tier={tier}
+              branches={briefing.branches}
+              viewerR2Rate={briefing.viewerR2Rate}
+              currency={currency}
+              onAskBranch={(branch) =>
+                chat.ask(t('branches.analyzePrompt', { name: branch.name }), branch)
+              }
+            />
+            <ClawbackMonitorCard
+              clawback={briefing.clawback}
+              currency={currency}
+              onAskClawback={() => chat.ask(t('prompts.clawbackText'))}
+            />
+            <ChurnRadarCard
+              signals={briefing.churnSignals}
+              currency={currency}
+              span={productAnalysis ? 12 : 6}
+            />
+            {!productAnalysis && (
+              <SymbolMixCard items={briefing.symbolMix} currency={currency} span={6} />
+            )}
+          </>
         )}
-        <ActionPlaybookCard
-          items={briefing.playbook}
-          onAskAi={(prompt, branchId) =>
-            chat.ask(
-              prompt,
-              branches.find((b) => b.id === branchId)
-            )
-          }
-        />
-        {productAnalysis && (
-          <ProductAnalysisCard
-            analysis={productAnalysis}
-            period={briefing.period}
-            currency={currency}
-            onAskAi={(prompt) => chat.ask(prompt)}
-          />
-        )}
-        {!isPersonal && branches.length > 0 && (
-          <DealMarginSimulator
-            tier={tier}
-            branches={branches}
-            viewerR2Rate={briefing.viewerR2Rate}
-            currency={currency}
-            onAskBranch={(branch) =>
-              chat.ask(t('dealMargin.askPrompt', { name: branch.name }), branch)
-            }
-          />
-        )}
-        {showRadar && (
-          <ChurnRadarCard signals={churnSignals} currency={currency} span={detailSpan} />
-        )}
-        {showRecalls && (
-          <ClawbackMonitorCard clawback={clawback} currency={currency} span={detailSpan} />
-        )}
-        {showSymbols && <SymbolMixCard items={symbolMix} currency={currency} span={symbolSpan} />}
       </ZGrid>
 
       <AiCopilotDrawer

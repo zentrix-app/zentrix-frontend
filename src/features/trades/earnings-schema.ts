@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { PersonaTier } from '@/lib/view-persona';
-import { EarningsGroupKind, type EarningsSummary, type MyRates } from './earnings-types';
+import { EarningsGroupKind, type EarningsSummary } from './earnings-types';
 import { decimalSchema } from './schema';
 
 const sumSchema = z.object({
@@ -31,15 +31,6 @@ export const earningsSummarySchema = z.looseObject({
   groups: z.array(groupSchema).nullish()
 });
 
-const dealSchema = z.looseObject({ rate: decimalSchema }).nullable();
-
-export const myRatesSchema = z.looseObject({
-  role: z.enum(PersonaTier),
-  received: dealSchema,
-  given: dealSchema,
-  earns: z.boolean()
-});
-
 export function mapEarningsSummary(dto: z.output<typeof earningsSummarySchema>): EarningsSummary {
   const isTrader = dto.role === PersonaTier.F2;
   const { net, recalled, held, released } = dto.mine;
@@ -54,9 +45,4 @@ export function mapEarningsSummary(dto: z.output<typeof earningsSummarySchema>):
     sum: isTrader ? null : (dto.sum ?? null),
     groups: isTrader ? [] : (dto.groups ?? [])
   };
-}
-
-export function mapMyRates(dto: z.output<typeof myRatesSchema>): MyRates {
-  const { role, received, given, earns } = dto;
-  return { role, received, given, earns };
 }

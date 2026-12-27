@@ -1,7 +1,6 @@
 import React from 'react';
 import { TradeStatus, type TradeClawback } from '@/features/trades/types';
 import { afterEach, describe, expect, it, mock, spyOn } from 'bun:test';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { echoTranslator } from '../helpers/element-tree';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { renderAsync as renderPlain } from '../helpers/render-async';
@@ -13,7 +12,6 @@ import {
   buildOwnTrade
 } from '../helpers/trade-fixtures';
 import { TradeFetchStatus, type TradeListItem } from '@/features/trades/types';
-import { PersonaTier, ViewPersona } from '@/lib/view-persona';
 
 const richTranslator = (namespace?: string) => {
   const t = echoTranslator(namespace);
@@ -74,6 +72,19 @@ describe('TradeDetailView', () => {
     expect(html).toContain('trade.status.fullClawback');
   });
 
+  it('links the broker button to the broker url in a new tab', async () => {
+    const html = await renderAsync(<TradeDetailView trade={buildExchangeTrade()} />);
+    expect(html).toContain('href="https://broker.example/trades/88812345"');
+  });
+
+  it('hides the broker button without a broker url', async () => {
+    const html = await renderAsync(
+      <TradeDetailView trade={buildExchangeTrade({ brokerUrl: null })} />
+    );
+    expect(html).not.toContain('trade.actions.openOnBroker');
+    expect(html).not.toContain('target="_blank"');
+  });
+
   it('does not name a clawback rule the backend did not give', async () => {
     const render = (clawback: TradeClawback) =>
       renderAsync(
@@ -84,14 +95,22 @@ describe('TradeDetailView', () => {
     expect(await render(SCALPING_CLAWBACK)).toContain('trade.explainer.cause.scalping{');
     const html = await render({ ...SCALPING_CLAWBACK, reason: null });
     expect(html).toContain('trade.explainer.cause.unknown{');
+    expect(html).not.toContain('trade.reasons.scalping');
   });
 
-  it('names who else was paid, but not on the trade of a trader', async () => {
-    expect(await renderAsync(<TradeDetailView trade={buildExchangeTrade()} />)).toContain(
-      'Tran Thi Trader'
-    );
-    const own = await renderAsync(<TradeDetailView trade={buildOwnTrade()} />);
-    expect(own).not.toContain('trade.money.brokerPaid');
+  it('shows the trader name in the breadcrumb for an exchange scope trade', async () => {
+    const html = await renderAsync(<TradeDetailView trade={buildExchangeTrade()} />);
+    expect(html).toContain('Tran Thi Trader');
+  });
+
+  it('uses the "my trades" root crumb for an own scope trade', async () => {
+    const html = await renderAsync(<TradeDetailView trade={buildOwnTrade()} />);
+    expect(html).toContain('trade.breadcrumb.myTrades');
+  });
+
+  it('renders the own rebate card instead of the money flow for an own scope trade', async () => {
+    const html = await renderAsync(<TradeDetailView trade={buildOwnTrade()} />);
+    expect(html).toContain('trade.rebate.title');
   });
 
   it('renders the own rebate net amount after clawback', async () => {
@@ -102,8 +121,7 @@ describe('TradeDetailView', () => {
       clawback: SCALPING_CLAWBACK
     });
     const html = await renderAsync(<TradeDetailView trade={trade} />);
-    expect(html).toContain('60.00');
-    expect(html).toContain('−20.00');
+    expect(html).toContain('60.00 USD');
   });
 
   it('omits the clawback explainer when the trade has no clawback', async () => {
@@ -119,48 +137,30 @@ describe('TradeDetailView', () => {
     const html = await renderAsync(<TradeDetailView trade={trade} />);
     expect(html).toContain('trade.explainer');
   });
-});
 
-describe('TradesEmptyView', () => {
-  it.each([ViewPersona.F0, ViewPersona.F1, ViewPersona.F2])(
-    'tells %s that trades come with the statement',
-    async (persona) => {
-      const html = await renderAsync(<TradesEmptyView persona={persona} />);
-      expect(html).toContain(`trade.empty.${persona}.heading`);
-      expect(html).not.toContain('home.noAgent');
-    }
-  );
-
-  it('tells a member without an agent, with nothing to fill in', async () => {
-    const html = await renderAsync(<TradesEmptyView persona={ViewPersona.F2_UNLINKED} />);
-    expect(html).toContain('home.noAgent.title');
-    expect(html).not.toMatch(/<(form|input|button)/);
+  it('renders the summary clawback as a signed negative figure', async () => {
+    const trade = buildExchangeTrade({
+      status: TradeStatus.PARTIAL_CLAWBACK,
+      clawback: SCALPING_CLAWBACK
+    });
+    const html = await renderAsync(<TradeDetailView trade={trade} />);
+    expect(html).toContain('−100.00');
   });
 });
 
-describe('TradesListView', () => {
-  it('renders rows linking to each trade ticket detail page', async () => {
-    const html = await renderAsync(
-      <NuqsTestingAdapter>
-        <TradesListView
-          trades={[
-            {
-              ticket: '88812345',
-              symbol: 'XAUUSD',
-              lots: 1.5,
-              type: 'TRADE',
-              rebateUsd: 12.5,
-              status: 'PROCESSED',
-              closeTime: '2026-10-20T12:00:00Z',
-              tradingAccountNumber: '51234567'
-            }
-          ]}
-        />
-      </NuqsTestingAdapter>
-    );
-    expect(html).toContain('#88812345');
-    expect(html).toContain('/dashboard/trades/88812345');
-    expect(html).toContain('XAUUSD');
+describe('TradesEmptyView', () => {
+  it('says that trades come with the statement', async () => {
+    const html = await renderAsync(<TradesEmptyView />);
+    expect(html).toContain('trade.empty.heading');
+    expect(html).toContain('trade.empty.body');
+    expect(html).not.toContain('home.noAgent');
+  });
+
+  it('tells a member without an agent, with nothing to fill in', async () => {
+    const html = await renderAsync(<TradesEmptyView hasNoAgent />);
+    expect(html).toContain('home.noAgent.title');
+    expect(html).toContain('home.noAgent.text');
+    expect(html).not.toMatch(/<(form|input|button)|link-agent/);
   });
 });
 
@@ -191,47 +191,45 @@ describe('TradesPage of a member without an agent', () => {
       Response.json({ data: { is_linked: false } })
     ) as unknown as typeof fetch;
     spyOn(tradesService, 'listTrades').mockResolvedValue({ status: TradeFetchStatus.OK, trades });
-    spyOn(tradesService, 'getEarningsSummary').mockResolvedValue({
-      role: PersonaTier.F2,
-      days: 30,
-      mine: { net: 12.5, recalled: 0, held: 0, released: 12.5 },
-      trades: 1,
-      lots: 1.5,
-      perLot: 8.33,
-      sum: null,
-      groups: []
-    });
-    spyOn(tradesService, 'getMyRates').mockResolvedValue({
-      role: PersonaTier.F2,
-      received: null,
-      given: null,
-      earns: false
-    });
-    return renderAsync(
-      withAuth(
-        <QueryClientProvider client={new QueryClient()}>
-          <NuqsTestingAdapter>{await TradesPage({})}</NuqsTestingAdapter>
-        </QueryClientProvider>
-      )
-    );
+    return renderAsync(<NuqsTestingAdapter>{await TradesPage({})}</NuqsTestingAdapter>);
   }
 
-  it('keeps his summary and past trades below the notice', async () => {
+  it('keeps his past trades below the notice', async () => {
     const html = await renderPage([trade]);
-    const positions = ['home.noAgent.title', 'trade.earnings.title', '#88812345'].map((text) =>
-      html.indexOf(text)
-    );
-    expect(positions).not.toContain(-1);
-    expect(positions.toSorted((a, b) => a - b)).toEqual(positions);
-    // The notice already says why there is no rebate
-    expect(html).not.toContain('trade.rates');
+    expect(html).toContain('home.noAgent.title');
+    expect(html.indexOf('#88812345')).toBeGreaterThan(html.indexOf('home.noAgent.title'));
   });
 
   it('shows only the notice when he has no trade', async () => {
     const html = await renderPage([]);
     expect(html).toContain('home.noAgent.title');
-    expect(html).not.toContain('trade.earnings');
-    expect(html).not.toContain('trade.rates');
+    expect(html).not.toContain('trade.list');
+  });
+});
+
+describe('TradesListView', () => {
+  it('renders rows linking to each trade ticket detail page', async () => {
+    const html = await renderAsync(
+      <NuqsTestingAdapter>
+        <TradesListView
+          trades={[
+            {
+              ticket: '88812345',
+              symbol: 'XAUUSD',
+              lots: 1.5,
+              type: 'TRADE',
+              rebateUsd: 12.5,
+              status: 'PROCESSED',
+              closeTime: '2026-10-20T12:00:00Z',
+              tradingAccountNumber: '51234567'
+            }
+          ]}
+        />
+      </NuqsTestingAdapter>
+    );
+    expect(html).toContain('#88812345');
+    expect(html).toContain('/dashboard/trades/88812345');
+    expect(html).toContain('XAUUSD');
   });
 });
 
@@ -267,6 +265,6 @@ describe('TradeDetailPage', () => {
       trade: buildOwnTrade()
     });
     const element = await TradeDetailPage({ params: Promise.resolve({ ticket: TRADE_TICKET }) });
-    expect(await renderAsync(element)).toContain('trade.money.own');
+    expect(await renderAsync(element)).toContain('trade.rebate.title');
   });
 });

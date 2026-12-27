@@ -42,9 +42,7 @@ export const TreeViewerDtoSchema = z.looseObject({
   user_name: z.string().nullish(),
   created_at: z.string().nullish(),
   total_lots: numericLike.nullish(),
-  total_commission: numericLike.nullish(),
-  // R1 of an F1 viewer; null without a deal, absent on an older backend
-  received_rate: newNumber
+  total_commission: numericLike.nullish()
 });
 
 export const DownlineTreeDtoSchema = z.looseObject({

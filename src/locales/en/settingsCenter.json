@@ -6,28 +6,26 @@
       "filters": {
         "all": "All",
         "payout": "Withdrawals",
-        "correction": "Taken back & adjusted"
+        "correction": "Clawbacks & adjustments"
       },
       "income": {
         "commission": "Commission",
         "rebate": "Rebate"
       },
       "types": {
-        "clawback": "Taken back by the broker",
+        "clawback": "Exchange clawback",
         "withdrawHold": "Withdrawal hold",
         "withdrawSuccess": "Withdrawal sent · funds left",
         "withdrawRefund": "Withdrawal refunded",
-        "release": "In your wallet",
+        "release": "Moved to available",
         "adjustment": "Adjusted by Zentrix"
       },
       "columns": {
         "time": "Time",
-        "type": "Details",
+        "type": "Type",
         "held": "Awaiting settlement",
         "available": "Available",
-        "processing": "Processing",
-        "amount": "Amount",
-        "availableAfter": "Available after"
+        "processing": "Processing"
       },
       "gap": {
         "label": "{count, plural, one {# other row hidden} other {# other rows hidden}}",
@@ -36,8 +34,8 @@
       },
       "empty": {
         "title": "No balance activity yet",
-        "commission": "Commissions, withdrawals and amounts the broker takes back show up here.",
-        "rebate": "Rebates, withdrawals and amounts the broker takes back show up here."
+        "commission": "Commissions, withdrawals and clawbacks show up here.",
+        "rebate": "Rebates, withdrawals and clawbacks show up here."
       },
       "export": "Export CSV",
       "reason": "Reason: {reason}",

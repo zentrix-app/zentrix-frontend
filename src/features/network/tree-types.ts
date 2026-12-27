@@ -1,10 +1,26 @@
-import type { F1Agent, NetworkOverview, NetworkRoot, NetworkTrader, UnlinkedTrader } from './types';
+import type {
+  BranchRoot,
+  BranchTrader,
+  F1Agent,
+  NetworkRoot,
+  NetworkTrader,
+  UnlinkedTrader
+} from './types';
 
 export const ROOT_ID = 'root';
 export const UNLINKED_ID = 'unlinked';
 
+// network = F0 sees F0 → F1 → F2; branch = an F1 sees only F1 → F2
+export enum TreeMode {
+  NETWORK = 'network',
+  BRANCH = 'branch'
+}
+
 // F2 rows shown per parent before "show more", then the step size
-export const PAGE_FIRST = 6;
+export const PAGE_FIRST: Record<TreeMode, number> = {
+  [TreeMode.NETWORK]: 6,
+  [TreeMode.BRANCH]: 10
+};
 export const PAGE_STEP = 10;
 
 export enum TreeTier {
@@ -18,7 +34,9 @@ export type NodeData =
   | { kind: 'agent'; agent: F1Agent }
   | { kind: 'trader'; trader: NetworkTrader }
   | { kind: 'group' }
-  | { kind: 'unlinked'; trader: UnlinkedTrader };
+  | { kind: 'unlinked'; trader: UnlinkedTrader }
+  | { kind: 'branchRoot'; root: BranchRoot }
+  | { kind: 'branchTrader'; trader: BranchTrader };
 
 export type NetworkTreeNode = NodeData & {
   id: string;
@@ -34,7 +52,9 @@ export type HierarchyNode = NetworkTreeNode & {
   totalDescendants: number;
 };
 
-export type TreeData = Pick<NetworkOverview, 'root' | 'agents' | 'unlinked'>;
+export type TreeData =
+  | { mode: TreeMode.NETWORK; root: NetworkRoot; agents: F1Agent[]; unlinked: UnlinkedTrader[] }
+  | { mode: TreeMode.BRANCH; root: BranchRoot; traders: BranchTrader[] };
 
 export interface TreeLabels {
   rootName: string;
@@ -43,7 +63,7 @@ export interface TreeLabels {
 
 // Selectable people, as opposed to the root and the unlinked group
 export function isPerson(kind: NodeData['kind']): boolean {
-  return kind === 'agent' || kind === 'trader' || kind === 'unlinked';
+  return kind === 'agent' || kind === 'trader' || kind === 'unlinked' || kind === 'branchTrader';
 }
 
 export interface Hierarchy {

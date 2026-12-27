@@ -1,5 +1,5 @@
 import { ROUTES } from '@/config/routes';
-import { TRADE_PAGE_SIZES, TRADE_QUERY_KEYS, TRADE_TYPE_ALL } from './constants';
+import { TRADE_PAGE_SIZES, TRADE_QUERY_KEYS } from './constants';
 import { DEFAULT_DATE_RANGE, parseDateRange } from './date-range';
 import { DEFAULT_FILTERS } from './ledger';
 import {
@@ -11,8 +11,7 @@ import {
 } from './types';
 
 const VALID_TYPE_FILTERS: ReadonlyMap<string, TradeTypeFilterEnum> = new Map([
-  // Links from before the list was net of recalls
-  [TRADE_TYPE_ALL, TradeTypeFilterEnum.TRADE],
+  [TradeTypeFilterEnum.ALL, TradeTypeFilterEnum.ALL],
   [TradeTypeFilterEnum.TRADE, TradeTypeFilterEnum.TRADE],
   [TradeTypeFilterEnum.CLAWBACK, TradeTypeFilterEnum.CLAWBACK]
 ]);
@@ -34,7 +33,7 @@ export function parseTradesLedgerFilters(
     traderId: readParam(raw[TRADE_QUERY_KEYS.TRADER_ID]),
     agentId: readParam(raw[TRADE_QUERY_KEYS.AGENT_ID]),
     account: readParam(raw[TRADE_QUERY_KEYS.ACCOUNT]),
-    type: parseTypeFilter(readParam(raw[TRADE_QUERY_KEYS.TYPE])) ?? DEFAULT_FILTERS.type,
+    type: parseTypeFilter(readParam(raw[TRADE_QUERY_KEYS.TYPE])) ?? TradeTypeFilterEnum.ALL,
     query: readParam(raw[TRADE_QUERY_KEYS.QUERY]),
     range: parseDateRange(readParam(raw[TRADE_QUERY_KEYS.RANGE])) ?? DEFAULT_DATE_RANGE,
     from: readParam(raw[TRADE_QUERY_KEYS.FROM]),
@@ -69,7 +68,7 @@ export function buildTradesFilterSearchParams(filters: TradesLedgerFilters): URL
   if (filters.traderId) params.set(TRADE_QUERY_KEYS.TRADER_ID, filters.traderId);
   if (filters.agentId) params.set(TRADE_QUERY_KEYS.AGENT_ID, filters.agentId);
   if (filters.account) params.set(TRADE_QUERY_KEYS.ACCOUNT, filters.account);
-  if (filters.type !== DEFAULT_FILTERS.type) params.set(TRADE_QUERY_KEYS.TYPE, filters.type);
+  if (filters.type !== TradeTypeFilterEnum.ALL) params.set(TRADE_QUERY_KEYS.TYPE, filters.type);
   if (filters.query.trim()) params.set(TRADE_QUERY_KEYS.QUERY, filters.query.trim());
   if (filters.range !== DEFAULT_DATE_RANGE) params.set(TRADE_QUERY_KEYS.RANGE, filters.range);
   if (filters.range === TradeDateRange.CUSTOM) {

@@ -1,9 +1,8 @@
 import { useTranslations } from 'next-intl';
-import { ZAvatar, ZTable, ZTd, ZTh } from '@/components/zentrix/primitives';
+import { ZAvatar, ZTable, ZTd, ZTh, zText } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
 import type { F1Agent } from '../types';
 import { formatMetric, formatR1 } from '../format';
-import { NotSignedIn } from './not-signed-in';
 
 interface AgentListProps {
   agents: F1Agent[];
@@ -20,9 +19,10 @@ export function AgentList({ agents, selectedId, onSelect }: AgentListProps) {
         <thead>
           <tr>
             <ZTh>{t('agent')}</ZTh>
+            <ZTh>{t('account')}</ZTh>
             <ZTh align='right'>{t('traders')}</ZTh>
-            <ZTh align='right'>{t('rate')}</ZTh>
-            <ZTh align='right'>{t('youKeep')}</ZTh>
+            <ZTh align='right'>{t('lots')}</ZTh>
+            <ZTh align='right'>{t('r1')}</ZTh>
           </tr>
         </thead>
         <tbody>
@@ -40,14 +40,16 @@ export function AgentList({ agents, selectedId, onSelect }: AgentListProps) {
                     <ZAvatar initials={agent.initials} tone={agent.tone} size='sm' />
                     <span className={cn('text-[13px]', selected ? 'font-semibold' : 'font-medium')}>
                       {agent.name}
-                      {!agent.signedIn && <NotSignedIn />}
                     </span>
                   </button>
                 </ZTd>
+                <ZTd className={cn(zText.mono, 'text-z-text2')}>{agent.account}</ZTd>
                 <ZTd align='right'>{agent.traderCount}</ZTd>
-                <ZTd align='right'>{formatR1(agent.r1)}</ZTd>
-                <ZTd align='right' className='text-z-primary-text font-semibold'>
-                  {formatMetric(agent.youKeep)}
+                <ZTd align='right' className='font-semibold'>
+                  {formatMetric(agent.lots)}
+                </ZTd>
+                <ZTd align='right' className='font-semibold'>
+                  {formatR1(agent.r1)}
                 </ZTd>
               </tr>
             );

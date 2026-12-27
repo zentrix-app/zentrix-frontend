@@ -21,8 +21,10 @@ interface DealRateFormProps {
   typedText?: string;
   onTextChange?: (text: string) => void;
   presets: number[];
-  // Example for the current rate and the typed one
+  previewTitle: string;
+  // Rows for the current rate and the typed one
   renderPreview: (currentRate: number, nextRate: number) => React.ReactNode;
+  note: string;
   savedText: (rate: number) => string;
   // Resolves once the backend stored the rate; rejects on failure
   onSave: (rate: number) => Promise<void>;
@@ -36,16 +38,17 @@ export function DealRateForm({
   typedText,
   onTextChange,
   presets,
+  previewTitle,
   renderPreview,
+  note,
   savedText,
   onSave
 }: DealRateFormProps) {
   const inputId = React.useId();
   const current = currentRate ?? 0;
-  const currentText = String(currentRate ?? '');
 
   const form = useAppForm({
-    defaultValues: { rate: typedText ?? (draft === null ? currentText : String(draft)) },
+    defaultValues: { rate: typedText ?? String(draft ?? currentRate ?? '') },
     listeners: {
       onChange: ({ formApi }) => onTextChange?.(formApi.state.values.rate)
     },
@@ -84,7 +87,11 @@ export function DealRateForm({
                   <label className={cn(zText.label, 'm-0')} htmlFor={inputId}>
                     {t('label')}
                   </label>
-                  <span className='text-z-muted text-[11px] whitespace-nowrap'>{t('base')}</span>
+                  <span className='text-z-muted text-[11px] whitespace-nowrap'>
+                    {currentRate === null
+                      ? t('none')
+                      : t('current', { rate: formatPercent(currentRate) })}
+                  </span>
                 </div>
                 <div className='relative mt-2'>
                   <form.AppField name='rate'>
@@ -122,20 +129,23 @@ export function DealRateForm({
                   ))}
                 </div>
               </div>
-              {renderPreview(current, rate ?? current)}
+              <div className='border-z-line overflow-hidden rounded-[14px] border'>
+                <div className='bg-z-sunken text-z-muted px-3.5 py-2.5 text-[11px]'>
+                  {previewTitle}
+                </div>
+                {renderPreview(current, rate ?? current)}
+              </div>
               <div className='text-z-muted flex gap-2 text-[11px]'>
                 <Icons.zInfo size={14} className='shrink-0' />
-                <span>{t('note')}</span>
+                <span>{note}</span>
               </div>
               <div className='flex gap-2.5'>
-                {text !== currentText && (
-                  <ZButton
-                    className='flex-1'
-                    onClick={() => form.setFieldValue('rate', currentText)}
-                  >
-                    {t('cancel')}
-                  </ZButton>
-                )}
+                <ZButton
+                  className='flex-1'
+                  onClick={() => form.setFieldValue('rate', String(currentRate ?? ''))}
+                >
+                  {t('cancel')}
+                </ZButton>
                 <ZButton
                   type='submit'
                   variant='primary'

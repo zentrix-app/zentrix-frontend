@@ -7,7 +7,7 @@ import { BranchExportButton } from './network-export-buttons';
 import { getNetworkViewer } from '../server/network-viewer';
 import { networkService } from '../service';
 
-// F1 "my branch" page: own F2 traders and the common R2 deal
+// F1 "my branch" page: own F2 traders and common R2 deal
 export async function BranchPage() {
   const { tenantId, tenantUserId, authOptions } = await getNetworkViewer();
 

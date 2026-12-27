@@ -228,6 +228,7 @@ export interface WithdrawLockInput {
   available: number;
   payoutWallet: PayoutWallet | null;
   wallets: PayoutWalletDto[] | undefined;
+  agentLinked: boolean;
   // Undefined while unknown; wallet-svc still refuses the request itself
   kyc?: Pick<KycState, 'required' | 'status'>;
 }
@@ -243,6 +244,7 @@ export function computeWithdrawLock({
   available,
   payoutWallet,
   wallets,
+  agentLinked,
   kyc
 }: WithdrawLockInput): WithdrawLock | null {
   if (loadFailed) return WithdrawLock.LOAD_FAILED;
@@ -254,5 +256,5 @@ export function computeWithdrawLock({
   if (wallets?.some((w) => w.status === PayoutWalletStatus.PENDING_OTP)) {
     return WithdrawLock.UNVERIFIED;
   }
-  return WithdrawLock.NO_WALLET;
+  return agentLinked ? WithdrawLock.NO_WALLET : WithdrawLock.UNLINKED;
 }

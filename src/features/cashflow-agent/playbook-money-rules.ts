@@ -1,52 +1,85 @@
 import { ROUTES } from '@/config/routes';
-import { formatAmount } from '@/lib/format-number';
-import { CLAWBACK_CRITICAL_PERCENT, PENDING_LOCK_WARN_PERCENT } from './constants';
-import { InsightSeverity } from './enums';
+import {
+  CLAWBACK_CRITICAL_PERCENT,
+  CLAWBACK_WARN_PERCENT,
+  PENDING_LOCK_WARN_PERCENT,
+  SCORE_PENALTY_CLAWBACK_HIGH,
+  SCORE_PENALTY_NEGATIVE_BALANCE,
+  SCORE_PENALTY_PENDING_LOCK
+} from './constants';
+import { InsightCategory, InsightSeverity } from './enums';
 import { ALL_CLAWBACKS_HREF, type PlaybookRule } from './playbook-context';
 
 export const negativeBalanceRule: PlaybookRule = ({ availableBalance, currency }) => {
   if (availableBalance >= 0) return null;
+  const owed = Math.abs(availableBalance);
   return {
-    id: 'negative-balance',
-    severity: InsightSeverity.CRITICAL,
-    titleKey: 'insights.negativeBalanceTitle',
-    summaryKey: 'insights.negativeBalanceSummary',
-    params: { amount: formatAmount(Math.abs(availableBalance)), currency },
-    href: ALL_CLAWBACKS_HREF
+    penalty: SCORE_PENALTY_NEGATIVE_BALANCE,
+    item: {
+      id: 'negative-balance',
+      severity: InsightSeverity.CRITICAL,
+      category: InsightCategory.NEGATIVE_BALANCE,
+      titleKey: 'insights.negativeBalanceTitle',
+      summaryKey: 'insights.negativeBalanceSummary',
+      params: { amount: owed.toFixed(2), currency },
+      impactUsd: owed,
+      metricValue: `${availableBalance.toFixed(2)} ${currency}`,
+      href: ALL_CLAWBACKS_HREF,
+      actionLabelKey: 'playbook.auditClawbackCta'
+    }
   };
 };
 
 export const clawbackRule: PlaybookRule = ({ clawback, currency }) => {
   const { totalLossUsd, ratePercent, affectedTradesCount, bySymbol } = clawback;
-  const top = bySymbol[0];
-  if (totalLossUsd <= 0 || !top) return null;
+  if (totalLossUsd <= 0) return null;
+  const amount = totalLossUsd.toFixed(2);
   return {
-    id: 'clawback-erosion',
-    severity:
-      ratePercent >= CLAWBACK_CRITICAL_PERCENT ? InsightSeverity.CRITICAL : InsightSeverity.WARNING,
-    titleKey: 'insights.clawbackTitle',
-    summaryKey: 'insights.clawbackSummary',
-    params: {
-      amount: formatAmount(totalLossUsd),
-      symbol: top.symbol,
-      count: affectedTradesCount,
-      currency
-    },
-    href: top.href
+    penalty: ratePercent >= CLAWBACK_WARN_PERCENT ? SCORE_PENALTY_CLAWBACK_HIGH : 0,
+    item: {
+      id: 'clawback-erosion',
+      severity:
+        ratePercent >= CLAWBACK_CRITICAL_PERCENT
+          ? InsightSeverity.CRITICAL
+          : InsightSeverity.WARNING,
+      category: InsightCategory.CLAWBACK_EROSION,
+      titleKey: 'insights.clawbackTitle',
+      summaryKey: 'insights.clawbackSummary',
+      params: {
+        amount,
+        rate: ratePercent,
+        symbol: bySymbol[0]?.symbol ?? 'ALL',
+        count: affectedTradesCount,
+        currency
+      },
+      impactUsd: totalLossUsd,
+      metricValue: `-${amount} ${currency}`,
+      href: bySymbol[0]?.href ?? ALL_CLAWBACKS_HREF,
+      actionLabelKey: 'playbook.auditClawbackCta'
+    }
   };
 };
 
 export const pendingPayoutRule: PlaybookRule = ({ availableBalance, pendingPayout, currency }) => {
   if (pendingPayout <= 0) return null;
   const lockPercent =
-    availableBalance > 0 ? (pendingPayout / (availableBalance + pendingPayout)) * 100 : 100;
+    availableBalance > 0
+      ? Math.round((pendingPayout / (availableBalance + pendingPayout)) * 100)
+      : 100;
+  const isLocked = lockPercent >= PENDING_LOCK_WARN_PERCENT;
+  const pending = pendingPayout.toFixed(2);
   return {
-    id: 'pending-liquidity',
-    severity:
-      lockPercent >= PENDING_LOCK_WARN_PERCENT ? InsightSeverity.WARNING : InsightSeverity.INFO,
-    titleKey: 'insights.pendingLiquidityTitle',
-    summaryKey: 'insights.pendingLiquiditySummary',
-    params: { pending: formatAmount(pendingPayout), currency },
-    href: ROUTES.DASHBOARD.WALLET
+    penalty: isLocked ? SCORE_PENALTY_PENDING_LOCK : 0,
+    item: {
+      id: 'pending-liquidity',
+      severity: isLocked ? InsightSeverity.WARNING : InsightSeverity.INFO,
+      category: InsightCategory.WITHDRAWAL_LIQUIDITY,
+      titleKey: 'insights.pendingLiquidityTitle',
+      summaryKey: 'insights.pendingLiquiditySummary',
+      params: { pending, available: availableBalance.toFixed(2), currency },
+      metricValue: `${pending} ${currency}`,
+      href: ROUTES.DASHBOARD.WALLET,
+      actionLabelKey: 'playbook.openWalletCta'
+    }
   };
 };

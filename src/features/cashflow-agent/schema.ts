@@ -6,12 +6,11 @@ import {
   ChatTone,
   ChurnSignalType,
   DealEfficiencyFlag,
+  InsightCategory,
   InsightSeverity,
   ProductInsightKind,
   TrendDirection
 } from './enums';
-
-export const UNLINKED_SIGNAL = 'unlinked';
 
 const numLike = z
   .union([z.number(), z.string()])
@@ -37,10 +36,14 @@ const toneSchema = z.nativeEnum(ChatTone).catch(ChatTone.NEU);
 export const PlaybookItemDtoSchema = z.object({
   id: z.string(),
   severity: z.nativeEnum(InsightSeverity).catch(InsightSeverity.INFO),
+  category: z.nativeEnum(InsightCategory).catch(InsightCategory.COMMISSION_SPLIT),
   title: z.string(),
   summary: z.string(),
+  impact_usd: nullableNumLike,
+  metric_value: z.string().nullish(),
   href: hrefSchema.nullish(),
-  branch_id: z.string().nullish()
+  branch_id: z.string().nullish(),
+  branch_name: z.string().nullish()
 });
 
 export const DownlineCashflowNodeDtoSchema = z.object({
@@ -54,6 +57,7 @@ export const DownlineCashflowNodeDtoSchema = z.object({
   share_percent: numLike,
   r1_rate: nullableNumLike,
   r2_rate: nullableNumLike,
+  spread_margin_pct: nullableNumLike,
   efficiency_flag: z.nativeEnum(DealEfficiencyFlag).catch(DealEfficiencyFlag.BALANCED),
   health: z.nativeEnum(CashflowHealthStatus).catch(CashflowHealthStatus.HEALTHY)
 });
@@ -93,17 +97,25 @@ export const ProductAnalysisDtoSchema = z.object({
 export const CashflowBriefingDtoSchema = z.object({
   generated_at: z.string().optional(),
   period: z.nativeEnum(CashflowPeriod).optional(),
+  health_score: numLike,
+  health_status: z.nativeEnum(CashflowHealthStatus).catch(CashflowHealthStatus.HEALTHY),
   viewer_r2_rate: nullableNumLike,
   summary: z.object({
     total_commission: numLike,
+    gross_commission: numLike.default(0),
     clawback_loss: numLike.default(0),
+    clawback_rate_percent: numLike.default(0),
+    total_volume_lots: numLike,
     available_balance: numLike,
     held_balance: numLike.default(0),
     pending_payout: numLike,
     withdrawn_total: numLike,
+    net_cashflow: numLike,
+    daily_run_rate_usd: numLike.default(0),
     projected_30d_usd: numLike.default(0),
     momentum_pct: nullableNumLike,
     active_branches_count: numLike,
+    unlinked_count: numLike.default(0),
     currency: z.string().default('USD')
   }),
   playbook: z.array(PlaybookItemDtoSchema).default([]),
@@ -131,6 +143,7 @@ export const CashflowBriefingDtoSchema = z.object({
           z.object({
             id: z.string(),
             name: z.string(),
+            branch_name: z.string().nullish(),
             clawback_usd: numLike,
             clawback_count: numLike,
             href: hrefSchema.default('')
@@ -144,10 +157,7 @@ export const CashflowBriefingDtoSchema = z.object({
       z.object({
         id: z.string(),
         name: z.string(),
-        // Traders without a branch are an action of the playbook, not somebody who trades less
-        type: z
-          .union([z.nativeEnum(ChurnSignalType), z.literal(UNLINKED_SIGNAL)])
-          .catch(ChurnSignalType.COOLING),
+        type: z.nativeEnum(ChurnSignalType).catch(ChurnSignalType.COOLING),
         recent_7d_usd: numLike,
         prior_7d_usd: numLike,
         drop_percent: nullableNumLike,
@@ -163,6 +173,7 @@ export const CashflowBriefingDtoSchema = z.object({
         lots: numLike,
         net_rebate_usd: numLike,
         clawback_usd: numLike,
+        share_percent: numLike,
         trades_count: numLike,
         href: hrefSchema.default('')
       })

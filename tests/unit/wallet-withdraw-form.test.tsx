@@ -5,7 +5,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { walletKeys } from '@/lib/query-keys';
 import { echoTranslator, findByType } from '../helpers/element-tree';
 
-mock.module('next-intl', () => ({ useTranslations: echoTranslator }));
+const richTranslator = (namespace?: string) =>
+  Object.assign(echoTranslator(namespace), {
+    rich: (key: string, { support }: { support: (chunks: string) => React.ReactNode }) =>
+      support(`${namespace}.${key}`)
+  });
+
+mock.module('next-intl', () => ({ useTranslations: richTranslator }));
 mock.module('next/dynamic', () => ({ default: () => () => null }));
 mock.module('next/link', () => ({
   default: ({ href, children }: { href: string; children: React.ReactNode }) => (
@@ -97,37 +103,55 @@ describe('WithdrawForm validation and submit state', () => {
     expect(html).not.toContain('role="alert"');
   });
 
-  it('keeps the form with its hint when the balance is below the minimum', () => {
-    const html = renderForm({ available: 5 });
-    expect(html).toContain('id="withdraw-amount"');
-    expect(html).toContain('walletCenter.form.minHint');
+  it('disables the amount input when the form is locked', () => {
+    const html = renderForm({ lock: WithdrawLock.NEGATIVE, available: -20 });
+    expect(html).toMatch(/<input[^>]*id="withdraw-amount"[^>]*disabled/);
   });
 
-  it.each(Object.values(WithdrawLock))(
-    'replaces the form by the reason when locked: %s',
-    (lock) => {
-      const html = renderForm({ lock, initialAmount: 50 });
-      expect(html).toContain(`walletCenter.form.lock.${lock}`);
-      expect(html).not.toMatch(/<input|disabled=""|role="alert"|summaryReceive|form\.note/);
-    }
-  );
+  it('shows the locked label on submit when locked', () => {
+    const html = renderForm({ lock: WithdrawLock.NO_WALLET });
+    expect(html).toContain('walletCenter.form.submitLocked');
+  });
 
-  it.each([
-    [WithdrawLock.NO_WALLET, '<button'],
-    [WithdrawLock.UNVERIFIED, '<button'],
-    [WithdrawLock.LOAD_FAILED, '<button'],
-    [WithdrawLock.KYC_REQUIRED, 'href="/dashboard/kyc"'],
-    [WithdrawLock.KYC_PENDING, 'href="/dashboard/kyc"'],
-    [WithdrawLock.FROZEN, 'href="/dashboard/support"']
-  ])('offers the step that resolves %s', (lock, target) => {
-    const html = renderForm({ lock });
-    expect(html).toContain(`walletCenter.form.lockAction.${lock}`);
-    expect(html).toContain(target);
+  it('sends a member without an agent to the broker and support, not to a code', () => {
+    const html = renderForm({ lock: WithdrawLock.UNLINKED });
+    expect(html).toContain('walletCenter.form.lock.unlinked');
+    expect(html).toContain('<a href="/dashboard/support">home.noAgent.text</a>');
+    expect(html).not.toContain('link-agent');
+  });
+
+  it('disables submit when locked', () => {
+    const html = renderForm({ lock: WithdrawLock.NO_WALLET });
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-describedby="withdraw-lock"/);
+  });
+
+  it('hides field errors while locked and renders the lock note instead', () => {
+    const html = renderForm({ lock: WithdrawLock.NEGATIVE, available: -20 });
+    expect(html).not.toContain('role="alert"');
+    expect(html).toContain('id="withdraw-lock"');
+  });
+
+  it('shows the verified pill only for a verified payout wallet', () => {
+    expect(renderForm()).toContain('walletCenter.form.verified');
+  });
+
+  it('omits the duplicated withdrawal amount row from the summary', () => {
+    const html = renderForm();
+    expect(html).not.toContain('walletCenter.form.summaryAmount');
+    expect(html).toContain('walletCenter.form.summaryFee');
+    expect(html).toContain('walletCenter.form.summaryAfter');
+    expect(html).toContain('walletCenter.form.summaryReceive');
+  });
+
+  it('renders an inline add-wallet button instead of a settings link when wallet is missing', () => {
+    const html = renderForm({ lock: WithdrawLock.NO_WALLET });
+    expect(html).toContain('walletCenter.form.addWallet');
+    expect(html).not.toContain('walletCenter.form.lock.settingsLink');
   });
 });
 
 describe('BalanceCard hub layout', () => {
-  it('leaves a missing payout wallet to the withdraw box, once the list was loaded', () => {
+  it('says there is no payout wallet only when the list was loaded', () => {
     const render = (wallets?: []) =>
       renderToStaticMarkup(
         <QueryClientProvider client={new QueryClient()}>
@@ -137,9 +161,8 @@ describe('BalanceCard hub layout', () => {
           />
         </QueryClientProvider>
       );
-    expect(render()).toContain('walletCenter.payoutWallets.title');
-    expect(render([])).not.toMatch(/walletCenter\.(payoutWallets|autoWithdraw)/);
-    expect(render([])).not.toContain('walletCenter.balance.heldHint');
+    expect(render()).not.toContain('walletCenter.payoutWallets.empty');
+    expect(render([])).toContain('walletCenter.payoutWallets.empty');
   });
 
   it('renders wallet row and auto-withdraw switch inside BalanceCard without idle placeholder', () => {
@@ -163,20 +186,22 @@ describe('phone wallet layout', () => {
   function renderAction(lock: React.ComponentProps<typeof PhoneWithdrawAction>['lock']) {
     return renderToStaticMarkup(
       <PhoneWithdrawAction
+        available={50}
         lock={lock}
         loading={false}
-        onRetry={() => undefined}
         onWithdraw={() => undefined}
         onOpenWalletDialog={() => undefined}
       />
     );
   }
 
-  it('offers to withdraw, or the step that is needed first', () => {
-    expect(renderAction(null)).toContain('walletCenter.phone.withdraw');
+  it('offers the missing wallet step, and explains locks the member cannot resolve here', () => {
     const noWallet = renderAction(WithdrawLock.NO_WALLET);
-    expect(noWallet).toContain('walletCenter.form.lockAction.noWallet');
-    expect(noWallet).not.toContain('walletCenter.phone.withdraw');
+    expect(noWallet).toContain('walletCenter.phone.addWallet');
+    expect(noWallet).not.toContain('disabled=""');
+    const frozen = renderAction(WithdrawLock.FROZEN);
+    expect(frozen).toContain('disabled=""');
+    expect(frozen).toContain('walletCenter.form.lock.frozen');
   });
 
   it('shows auto-withdraw problems on the collapsed row', () => {
@@ -196,15 +221,13 @@ describe('phone wallet layout', () => {
     };
     const problem = 'walletCenter.phone.settings.autoProblem';
     expect(render({ enabled: true, available: true })).not.toContain(problem);
-    const paused = render({ enabled: true, available: false, lastError: 'x' });
-    expect(paused).toContain('walletCenter.phone.settings.autoPaused');
-    expect(paused).not.toContain(problem);
+    expect(render({ enabled: true, available: false })).toContain(problem);
     expect(render({ enabled: false, available: true, lastError: 'x' })).toContain(problem);
   });
 });
 
 describe('AutoWithdrawSection', () => {
-  it('renders the >= 100 USDT rule and stays off without a verified wallet', () => {
+  it('renders the >= 100 USDT rule and prompts for wallet verification when unverified', () => {
     const html = renderToStaticMarkup(
       <QueryClientProvider client={new QueryClient()}>
         <AutoWithdrawSection payoutWallet={null} />
@@ -214,8 +237,19 @@ describe('AutoWithdrawSection', () => {
     expect(html).toContain(
       'walletCenter.autoWithdraw.description{&quot;threshold&quot;:&quot;100&quot;}'
     );
+    expect(html).toContain('walletCenter.autoWithdraw.requiresWallet');
     expect(html).toContain('role="switch"');
     expect(html).toContain('disabled=""');
+  });
+
+  it('hides the wallet verification warning when payout wallet is verified', () => {
+    const html = renderToStaticMarkup(
+      <QueryClientProvider client={new QueryClient()}>
+        <AutoWithdrawSection payoutWallet={WALLET} />
+      </QueryClientProvider>
+    );
+    expect(html).not.toContain('walletCenter.autoWithdraw.requiresWallet');
+    expect(html).toContain('role="switch"');
   });
 });
 
@@ -225,6 +259,7 @@ describe('WithdrawAmountField behavior', () => {
     const element = WithdrawAmountField({
       raw: '1,000.00',
       error: null,
+      locked: false,
       onChange: (e) => calls.change.push(e.target.value),
       onBlur: () => {
         calls.blur += 1;
@@ -270,5 +305,10 @@ describe('WithdrawAmountField behavior', () => {
   it('renders the error text in an alert region', () => {
     const html = renderToStaticMarkup(buildField({ error: 'too much' }).element);
     expect(html).toMatch(/role="alert"[^>]*>too much</);
+  });
+
+  it('disables input and every quick button while locked', () => {
+    const html = renderToStaticMarkup(buildField({ locked: true }).element);
+    expect((html.match(/disabled=""/g) ?? []).length).toBe(5);
   });
 });

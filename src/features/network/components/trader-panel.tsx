@@ -7,10 +7,8 @@ import { ZAvatar, ZPill, zText } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
 import { buildTraderTradesHref, formatMetric } from '../format';
 import type { F1Agent } from '../types';
-import { NotSignedIn } from './not-signed-in';
 
-const ROW_COLS =
-  'grid grid-cols-[minmax(0,1fr)_72px_90px] gap-3 max-[700px]:grid-cols-[minmax(0,1fr)_48px_72px]';
+const ROW_COLS = 'grid grid-cols-[minmax(0,1fr)_72px_90px] gap-3';
 // Rows shown before "view all"
 const PANEL_ROWS = 6;
 
@@ -25,13 +23,18 @@ export function TraderPanel({ agent }: TraderPanelProps) {
 
   return (
     <div className='border-z-primary-line bg-z-primary-softer rounded-2xl border p-2'>
-      <div className='px-3 pt-1.5 pb-2.5 text-[13px] font-semibold'>
-        {t('title', { count: agent.traderCount, name: agent.name })}
+      <div className='flex flex-wrap items-center justify-between gap-2 px-3 pt-1.5 pb-2.5'>
+        <span className='text-[13px] font-semibold'>
+          {t('title', { count: agent.traderCount, name: agent.name })}
+        </span>
+        <span className='text-z-muted text-[11px]'>
+          {agent.r2 === null ? t('metaNoDeal') : t('meta', { rate: agent.r2 })}
+        </span>
       </div>
       <div className={cn(ROW_COLS, 'text-z-muted px-3 pb-1.5 text-[11px]')}>
         <span>{t('trader')}</span>
         <span className='text-right'>{t('lot')}</span>
-        <span className='text-right'>{t('youKeep')}</span>
+        <span className='text-right'>{t('received')}</span>
       </div>
       {rows.map((tr) => (
         <Link
@@ -44,23 +47,16 @@ export function TraderPanel({ agent }: TraderPanelProps) {
         >
           <span className='flex min-w-0 items-center gap-2.5'>
             <ZAvatar initials={tr.initials} tone={tr.tone} size='sm' />
-            <span className='min-w-0'>
-              <span className='block truncate text-[13px] font-medium'>{tr.name}</span>
-              {!tr.signedIn && <NotSignedIn />}
-            </span>
+            <span className='truncate text-[13px] font-medium'>{tr.name}</span>
             {tr.isNew && (
-              <ZPill
-                tone='info'
-                // No room for both marks beside the name on phones
-                className={cn('h-5 text-[11px]', !tr.signedIn && 'max-[700px]:hidden')}
-              >
+              <ZPill tone='info' className='h-5 text-[11px]'>
                 {t('new')}
               </ZPill>
             )}
           </span>
           <span className='num text-right text-[12px]'>{formatMetric(tr.lots)}</span>
-          <span className='num text-z-primary-text text-right text-[12px] font-semibold'>
-            {formatMetric(tr.flow?.mine ?? null)}
+          <span className='num text-right text-[12px] font-semibold'>
+            {formatMetric(tr.received)}
           </span>
         </Link>
       ))}

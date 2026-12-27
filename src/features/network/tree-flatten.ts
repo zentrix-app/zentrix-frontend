@@ -35,7 +35,8 @@ export function flattenVisible(roots: HierarchyNode[], options: FlattenOptions):
     if (!expanded) return;
 
     const limit = options.limits[node.id] ?? options.pageFirst;
-    const paged = options.paging && (node.kind === 'agent' || isGroup);
+    const paged =
+      options.paging && (node.kind === 'agent' || node.kind === 'branchRoot' || isGroup);
     const visible = paged ? node.children.slice(0, limit) : node.children;
     const hasMore = paged && visible.length < node.children.length;
     const size = visible.length + (hasMore ? 1 : 0);

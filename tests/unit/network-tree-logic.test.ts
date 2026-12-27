@@ -10,7 +10,11 @@ import {
   matchRange,
   nodeMatches,
   normalizeQuery,
+  PAGE_FIRST,
+  PAGE_STEP,
   ROOT_ID,
+  TreeMode,
+  TreeTier,
   UNLINKED_ID,
   type FlattenOptions,
   type TreeData,
@@ -41,6 +45,7 @@ function agent(id: string, name: string, traders: NetworkTrader[]): F1Agent {
     name,
     initials: 'AA',
     email: `${id}@agent.test`,
+    account: `ACC-${id}`,
     traders
   } as unknown as F1Agent;
 }
@@ -56,13 +61,23 @@ function unlinked(id: string, name: string): UnlinkedTrader {
 }
 
 const NETWORK: TreeData = {
-  root: { initials: 'F0' },
+  mode: TreeMode.NETWORK,
+  root: { initials: 'F0', lots: 1, kept: 1 },
   agents: [
     agent('a1', 'Đạt Nguyễn', [trader('t1', 'Alice'), trader('t2', 'Bob')]),
     agent('a2', 'Carol', [])
   ],
   unlinked: [unlinked('u1', 'Dave'), unlinked('u2', 'Erin')]
 };
+
+const BRANCH: TreeData = {
+  mode: 'branch',
+  root: { initials: 'F1', lots: 1, branchReceived: 1, youKeep: 1 },
+  traders: [
+    { id: 'b1', name: 'Frank', email: 'f@b.test', account: 'B-1' },
+    { id: 'b2', name: 'Gina', email: 'g@b.test', account: 'B-2' }
+  ] as unknown as never[]
+} as TreeData;
 
 const OPTIONS: FlattenOptions = {
   expanded: new Set([ROOT_ID]),
@@ -75,11 +90,22 @@ function nodeRows(rows: TreeRow[]) {
   return rows.map((r) => r.id);
 }
 
-describe('network tree logic: predicates', () => {
+describe('network tree logic: constants and predicates', () => {
+  it('exposes mode paging defaults and enums', () => {
+    expect(PAGE_FIRST).toEqual({ network: 6, branch: 10 });
+    expect(PAGE_STEP).toBe(10);
+    expect(String(TreeMode.NETWORK)).toBe('network');
+    expect(String(TreeTier.F2)).toBe('F2');
+    expect(UNLINKED_ID).toBe('unlinked');
+  });
+
   it('flags only selectable people', () => {
-    expect((['agent', 'trader', 'unlinked'] as const).every(isPerson)).toBe(true);
+    expect(['agent', 'trader', 'unlinked', 'branchTrader'].every((k) => isPerson(k as never))).toBe(
+      true
+    );
     expect(isPerson('root')).toBe(false);
     expect(isPerson('group')).toBe(false);
+    expect(isPerson('branchRoot')).toBe(false);
   });
 });
 
@@ -97,14 +123,19 @@ describe('network tree logic: build', () => {
       ['u2', 'unlinked', null, 'unlinked']
     ]);
     expect(nodes[0]?.name).toBe('You');
-    expect(nodes[1]?.keys).toEqual(['a1@agent.test']);
+    expect(nodes[1]?.keys).toEqual(['a1@agent.test', 'ACC-a1']);
     expect(nodes[2]?.keys).toEqual(['t1@mail.test', 'ACC-t1']);
     expect(nodes[5]?.name).toBe('Unlinked');
   });
 
-  it('has no unlinked group while everybody is in a branch', () => {
-    const nodes = buildNodes({ ...NETWORK, unlinked: [] }, LABELS);
-    expect(nodes.map((n) => n.kind)).not.toContain('group');
+  it('builds branch nodes with the F1 at the root', () => {
+    const nodes = buildNodes(BRANCH, LABELS);
+    expect(nodes.map((n) => [n.id, n.parentId, n.tier, n.kind])).toEqual([
+      ['root', null, 'F1', 'branchRoot'],
+      ['b1', 'root', 'F2', 'branchTrader'],
+      ['b2', 'root', 'F2', 'branchTrader']
+    ]);
+    expect(nodes[1]?.keys).toEqual(['f@b.test', 'B-1']);
   });
 
   it('builds a hierarchy with descendant counts and total', () => {
@@ -117,7 +148,7 @@ describe('network tree logic: build', () => {
   });
 
   it('treats nodes with a missing parent as roots', () => {
-    const nodes = buildNodes(NETWORK, LABELS).filter((n) => n.kind === 'agent');
+    const nodes = buildNodes(BRANCH, LABELS).slice(1);
     const h = buildHierarchy(nodes.map((n) => ({ ...n, parentId: 'ghost' })));
     expect(h.roots).toHaveLength(2);
   });
@@ -222,5 +253,11 @@ describe('network tree logic: flatten and expand', () => {
       stem: { show: true, dashed: false }
     });
     expect(rows[2]).toMatchObject({ depth: 2, rails: [{ show: true, dashed: false }] });
+  });
+
+  it('pages branch root children by pageFirst', () => {
+    const bh = buildHierarchy(buildNodes(BRANCH, LABELS));
+    const rows = flattenVisible(bh.roots, { ...OPTIONS, pageFirst: 1 });
+    expect(nodeRows(rows)).toEqual(['root', 'b1', 'root::more']);
   });
 });

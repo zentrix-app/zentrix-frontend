@@ -2,9 +2,13 @@
   "cashflowAgent": {
     "meta": {
       "title": "AI Cashflow",
-      "description": "Your money, what to do next and what another rate would change"
+      "description": "Clawback leakage audit, R1/R2 deal margin optimizer, churn radar, and cashflow forecast"
     },
     "header": {
+      "downlineTitle": "Downline Cashflow Intelligence",
+      "downlineDescription": "Detect clawback leakage, optimize R1/R2 deal margins, and catch cooling branches.",
+      "personalTitle": "Your rebates",
+      "personalDescription": "What you earned, what you can withdraw, and what to look at.",
       "refresh": "Refresh"
     },
     "periods": {
@@ -13,123 +17,47 @@
       "30d": "30 days",
       "90d": "90 days"
     },
-    "products": {
-      "title": "Product analysis",
-      "comparedWith": {
-        "7d": "Compared with the previous 7 days",
-        "30d": "Compared with the previous 30 days",
-        "90d": "Compared with the previous 90 days"
-      },
-      "empty": "No product earned commission in this period.",
-      "notComparable": "Your history does not cover the whole previous period, so there is nothing to compare with yet.",
-      "notComparableTryShorter": "Your history does not cover the whole previous period, so there is nothing to compare with yet. Try a shorter period.",
-      "noFindings": "Nothing is clear enough to conclude yet. A product needs at least {minTrades} trades in a period.",
-      "viewTrades": "View trades",
-      "askPrompt": "Analyze product {symbol}: why did it change and what should I do next?",
-      "colProduct": "Product",
-      "colLots": "Lots",
-      "colPerLot": "You earn per lot ({currency})",
-      "colNet": "You earn ({currency})",
-      "colChange": "Change",
-      "trades": "{count, plural, one {# trade} other {# trades}}",
-      "fewTrades": "Too few trades"
+    "health": {
+      "healthy": "Healthy · {score}/100",
+      "watch": "Watch · {score}/100",
+      "critical": "Critical · {score}/100"
     },
-    "prompts": {
-      "clawbackLabel": "Recalls",
-      "clawbackText": "Which trades did the broker take money back for, and on which pair most?",
-      "topBranchesLabel": "Who brings in most",
-      "topBranchesText": "Who brings in the most commission?",
-      "riskLabel": "Who is slowing down",
-      "riskText": "Is anybody trading less or not at all?",
-      "liquidityLabel": "Withdrawals",
-      "liquidityText": "How much can I withdraw and which withdrawals are not finished?",
-      "personalSummaryLabel": "Summary",
-      "personalSummaryText": "Summarize what I earned and what the broker took back"
-    },
-    "chat": {
-      "openDrawerCta": "Ask AI",
-      "title": "Ask AI",
-      "branchFocus": "About: {name}",
-      "reset": "Reset",
-      "readyTitle": "What would you like to know?",
-      "quickPromptsTitle": "Quick prompts",
-      "emptyHint": "Pick a question below or type your own.",
-      "thinking": "AI is looking at your figures…",
-      "placeholder": "Ask about your money…",
-      "send": "Send",
-      "errorToasts": {
-        "disabled": "AI Cashflow is currently turned off.",
-        "rateLimited": "You're asking too fast. Please wait a minute and try again.",
-        "generic": "Unable to reach the AI. Please try again."
-      }
-    },
-    "loadErrors": {
-      "disabled": "AI Cashflow is currently turned off for your account. Please try again later.",
-      "rateLimited": "Too many requests. Please wait a minute and try again.",
-      "generic": "Unable to load this page. Please try again."
-    },
-    "reply": {
-      "commissionLabel": "Commission",
-      "unitTitle": "{unit, select, trader {Trader {name}} other {{name}'s branch}}",
-      "unitCommission": "{unit, select, trader {Commission} other {Branch commission}}",
-      "heldNote": "{amount} is awaiting settlement and cannot be withdrawn until the broker pays.",
-      "clawback": {
-        "none": "The broker took nothing back recently.",
-        "summary": "The broker took back {amount} on {count, plural, one {# trade} other {# trades}}.{hasTop, select, yes { Most of it on {symbol} ({topAmount}).} other {}}",
-        "lossLabel": "Taken back",
-        "tableTitle": "Taken back by pair",
-        "colSymbol": "Pair",
-        "colTrades": "Trades",
-        "colClawback": "Taken back"
-      },
-      "contributors": {
-        "none": "Nobody in your network has trades yet.",
-        "summary": "Top contributor: {unit, select, trader {Trader {name}} other {{name}'s branch}}, with {amount} commission{unit, select, trader {} other { for the agent and traders together}}, {share}% of the total.",
-        "activeLabel": "Trading",
-        "tableTitle": "Top contributors",
-        "colUnit": "{unit, select, trader {Trader} other {Branch}}",
-        "colVolume": "Lots",
-        "colShare": "Share"
-      },
-      "risk": {
-        "summary": "{isNegative, select, yes {Your available balance is negative.} other {Your available balance is not negative.}} {signals} trading less, {idle} with no trades yet.",
-        "topShareLabel": "Top contributor has",
-        "signalsLabel": "Trading less"
-      },
-      "liquidity": {
-        "summary": "You can withdraw {available}. {pending} is being withdrawn and {withdrawn} has been withdrawn.",
-        "availableLabel": "Available",
-        "heldLabel": "Awaiting settlement",
-        "pendingLabel": "Pending",
-        "withdrawnLabel": "Withdrawn"
-      },
-      "efficiency": {
-        "summary": "Your commission{hasDays, select, yes { over the last {days} days} other {}} is {commission}, about {projected} over the next 30 days.",
-        "runRateLabel": "Next 30 days"
-      },
-      "drilldown": {
-        "summary": "{unit, select, trader {Trader {name}} other {{name}'s branch}} earned {commission} commission{unit, select, trader {} other { for the agent and traders together}}, from {lots} lots{hasR1, select, yes {; the branch gets {r1}% of the broker''s payment} other {}}.",
-        "volumeLabel": "Volume",
-        "lots": "{lots} lots",
-        "clawbackLabel": "Taken back"
-      },
-      "summary": {
-        "content": "{isPersonal, select, yes {Your rebates are} other {Your own commission is}} {commission}; the broker took back {clawback}. About {projected} over the next 30 days.",
-        "projectedLabel": "Next 30 days"
-      }
+    "briefing": {
+      "title": "Executive Cashflow Briefing",
+      "sourceAi": "AI Backend",
+      "sourceLive": "Live Data Engine",
+      "healthLabel": "Health",
+      "netPositiveTag": "Positive flow",
+      "netNegativeTag": "Negative flow",
+      "headline": "{active, plural, =0 {No {unit, select, trader {trader} other {branch}} has traded yet} one {# {unit, select, trader {trader} other {branch}} is trading} other {# {unit, select, trader {traders} other {branches}} are trading}}. You earned {commission} {currency} in the last {days} days{hasHeld, select, yes {, and {held} {currency} in the wallet is awaiting settlement} other {}}."
     },
     "summary": {
-      "title": "Your money",
-      "earned": "You earned in the last {days} days",
-      "trend": "Last 7 days: {percent} vs the week before",
-      "active": "{count, plural, =0 {No {unit, select, trader {trader} other {branch}} has traded yet.} one {# {unit, select, trader {trader} other {branch}} is trading.} other {# {unit, select, trader {traders} other {branches}} are trading.}}",
-      "projected": "Estimate for the next 30 days: {amount} {currency}",
-      "sourceLive": "Live data"
+      "netCashflow": "Current Net Cashflow",
+      "downlineCommission": "Your commission",
+      "volumeLotsHint": "Across {lots} traded lots",
+      "clawbackLoss": "Clawback Leakage",
+      "clawbackRateHint": "{rate}% of the amount before clawbacks",
+      "availableBalance": "Available Balance",
+      "heldBalance": "Awaiting settlement",
+      "heldHint": "Withdrawable once the broker pays",
+      "pendingHint": "{amount} pending payout",
+      "withdrawnHint": "{amount} withdrawn",
+      "commissionDaysHint": "Over the last {days} days",
+      "momentum": "Commission, last 7 days",
+      "momentumHint": "Compared with the 7 days before",
+      "momentumMissing": "Not enough data to compare"
     },
     "personal": {
+      "rebate": "Rebates, last {days} days",
       "trades": "{count, plural, one {# trade} other {# trades}}",
+      "lots": "{lots} lots",
       "latestTrade": "latest trade {day}",
+      "pending": "Being withdrawn",
+      "pendingHint": "Withdrawal request in progress",
+      "clawback": "Clawed back",
+      "openWallet": "Open wallet",
       "viewTrades": "View trades",
+      "noClawback": "No rebates were clawed back in this period.",
       "note": {
         "noTrades": {
           "title": "No trades yet",
@@ -149,71 +77,221 @@
         }
       }
     },
-    "actions": {
-      "title": "What to do",
-      "open": "Open",
-      "ask": "Ask AI: {topic}",
-      "askPrompt": "Why is this and what should I do: {topic}"
+    "playbook": {
+      "sectionTitle": "Dollar-Quantified Action Playbook",
+      "count": "{count} actions",
+      "defaultCta": "Inspect now",
+      "auditClawbackCta": "Audit clawbacks",
+      "inspectTradesCta": "Inspect trades",
+      "openNetworkCta": "Open network",
+      "adjustDealCta": "Adjust deal",
+      "openWalletCta": "Check wallet"
     },
     "insights": {
-      "negativeBalanceTitle": "Your balance is short by {amount} {currency}",
-      "negativeBalanceSummary": "The broker took back more than your wallet held. Check the trades it took money back for.",
-      "clawbackTitle": "The broker took back {amount} {currency}",
-      "clawbackSummary": "{count, plural, one {# trade} other {# trades}}, mostly on {symbol}. Review them.",
-      "churnTitle": "{unit, select, trader {{name}} other {{name}''s branch}} is trading less",
-      "churnSummary": "You earned {atRisk} {currency} less than in the 7 days before. Get in touch soon.",
-      "unlinkedTitle": "{count, plural, one {# trader is} other {# traders are}} in no branch",
-      "unlinkedSummary": "You keep 100% of the broker's payment for their trades until the broker puts them in a branch.",
-      "dealInefficientTitle": "{name}'s branch has only {lots} lots",
-      "dealInefficientSummary": "It gets {rate}% of the broker's payment, which is high for that volume. Try another rate below.",
-      "concentrationTitle": "Most commission comes from {unit, select, trader {{name}} other {{name}''s branch}}",
-      "concentrationSummary": "If they stop trading, what you earn falls sharply.",
-      "pendingLiquidityTitle": "A withdrawal of {pending} {currency} is not finished",
-      "pendingLiquiditySummary": "See its state in your wallet."
+      "askCta": "Ask AI",
+      "askPrompt": "Analyze root causes and recommended actions for: {topic}",
+      "negativeBalanceTitle": "Negative available balance",
+      "negativeBalanceSummary": "Available balance is -{amount} {currency} due to clawbacks. Audit affected trades before requesting payouts.",
+      "clawbackTitle": "{amount} {currency} lost to Clawbacks ({rate}%)",
+      "clawbackSummary": "{count} trade(s) suffered commission clawbacks, concentrated in {symbol}. Review trading behavior immediately.",
+      "churnTitle": "{unit, select, trader {Trader {name}} other {{name}'s branch}} dropped {drop}% ({atRisk} {currency} at risk)",
+      "churnSummary": "Last 7 days of commissions fell sharply compared to the prior 7 days. Follow up to prevent branch churn.",
+      "unlinkedTitle": "{count} unlinked F2 trader(s) outside tree",
+      "unlinkedSummary": "These traders have no upline agent in the tree yet. You keep the full broker rebate on their trades.",
+      "dealInefficientTitle": "{name}'s branch has {rate}% R1 with only {lots} lots",
+      "dealInefficientSummary": "Deal split is high relative to volume delivered. Use the simulator below to model retained margin.",
+      "concentrationTitle": "{share}% revenue concentration in {unit, select, trader {trader {name}} other {{name}'s branch}}",
+      "concentrationSummary": "Most downline flow depends on one {unit, select, trader {trader} other {branch}}; diversify volume across the others.",
+      "topBranchTitle": "Top cashflow contributor: {unit, select, trader {trader {name}} other {{name}'s branch}}",
+      "topBranchSummary": "{unit, select, trader {Trader {name}} other {{name}'s branch}} earned {amount} {currency} commission{unit, select, trader {} other { for the agent and traders together}}, across {lots} traded lots.",
+      "pendingLiquidityTitle": "Liquidity queued in payout pipeline",
+      "pendingLiquiditySummary": "{pending} {currency} is pending on-chain payout compared to {available} {currency} available."
+    },
+    "categories": {
+      "concentration": "Branch Concentration",
+      "commissionSplit": "R1/R2 Deal Margin",
+      "withdrawalLiquidity": "Wallet Liquidity",
+      "negativeBalance": "Balance Alert",
+      "personalPerformance": "Personal Performance",
+      "idleNetwork": "Network Coverage",
+      "clawbackErosion": "Clawback Leakage",
+      "churnRisk": "Churn Risk"
     },
     "dealMargin": {
-      "title": "Try another rate",
-      "rateOfBranch": "Rate for {name}'s branch",
-      "rateOfTraders": "Rate for your traders",
-      "base": "of {base, select, total {the broker''s payment} other {the branch''s part}}",
-      "currentRate": "now {rate}%",
-      "noCurrentRate": "no rate yet, counted as 0%",
-      "youKeepMore": "You keep more",
-      "youKeepLess": "You keep less",
-      "sliderAria": "Drag to try a rate",
-      "applyOnNetwork": "Change the rate",
-      "totalHint": "Based on {amount} {currency} {base, select, total {the broker paid for this branch} other {the branch received from traders'' trades}}, all time.",
-      "totalUnknown": "The amount {base, select, total {the broker paid for this branch} other {the branch received}} is not available, so the difference cannot be calculated.",
-      "askPrompt": "Analyze the money, the recalls and the rate of {name}",
-      "colPerson": "Person",
-      "colRate": "Branch gets (% of broker's payment)",
-      "colLots": "Lots",
-      "colYours": "You earn from them ({currency})",
-      "colRemark": "Remark",
+      "title": "Deal Margin & What-If Optimizer",
+      "f0Badge": "R1 Simulator (F0 → F1)",
+      "f1Badge": "R2 Simulator (F1 → F2)",
+      "simulatingBranch": "Simulating deal for branch: {name}",
+      "simulatingR2": "Simulating branch-wide R2 trader share",
+      "currentRateLabel": "(Current: {rate}%)",
+      "projectedDelta": "Projected retained delta",
+      "sliderAria": "Adjust simulated deal rate",
+      "keptMarginHint": "You retain {pct}% of this branch's commission flow",
+      "applyOnNetwork": "Apply on Network",
+      "colMargin": "Kept Margin",
+      "colStatus": "Efficiency",
       "flags": {
-        "topPerformer": "Brings in a lot",
-        "highRateLowVol": "High rate, few lots",
-        "noDeal": "No rate yet"
+        "topPerformer": "Top Driver",
+        "highRateLowVol": "High Rate · Low Vol",
+        "noDeal": "No Deal",
+        "balanced": "Balanced"
       }
     },
     "clawback": {
-      "title": "Where the broker took money back",
-      "byPair": "By pair",
-      "byPerson": "By person",
-      "trades": "{count, plural, one {# trade} other {# trades}}"
+      "title": "Clawback Leakage Monitor",
+      "cleanTitle": "Zero clawback leakage detected",
+      "cleanDesc": "100% of tracked rebates in recent trades are clean with no broker clawbacks.",
+      "totalLostLabel": "Total clawed-back rebate",
+      "affectedCount": "Affected trades",
+      "bySymbolTitle": "Highest-leakage symbols",
+      "tradesUnit": "trades",
+      "offendersTitle": "Top clawback sources",
+      "viewAllCta": "View all clawback trades"
     },
     "churn": {
-      "title": "Who is slowing down",
+      "title": "Churn & Momentum Decay (7D vs Prior 7D)",
+      "count": "{count} signals",
+      "healthyTitle": "Network momentum is steady",
+      "healthyDesc": "No downline branches or traders dropped significantly compared to the prior week.",
+      "unlinkedName": "{count} unlinked F2 trader(s)",
       "desc": {
-        "cooling": "You earned {recent} {currency} in the last 7 days, {prior} {currency} in the 7 before",
-        "silent": "No trades in the last 7 days"
+        "cooling": "Last 7D: {recent} {currency} vs prior 7D: {prior} {currency} (-{drop}%)",
+        "silent": "Zero recent trading activity recorded in this window",
+        "unlinked": "The broker lists no upline for them yet"
+      },
+      "cta": {
+        "cooling": "Inspect trades",
+        "silent": "Open branch",
+        "unlinked": "Open network"
       }
     },
-    "symbols": {
-      "title": "What you earn per pair",
-      "colSymbol": "Pair",
+    "products": {
+      "title": "Product analysis",
+      "comparedWith": {
+        "7d": "Compared with the previous 7 days",
+        "30d": "Compared with the previous 30 days",
+        "90d": "Compared with the previous 90 days"
+      },
+      "empty": "No product earned commission in this period.",
+      "notComparable": "Your history does not cover the whole previous period, so there is nothing to compare with yet.",
+      "notComparableTryShorter": "Your history does not cover the whole previous period, so there is nothing to compare with yet. Try a shorter period.",
+      "noFindings": "Nothing is clear enough to conclude yet. A product needs at least {minTrades} trades in a period.",
+      "viewTrades": "View trades",
+      "askPrompt": "Analyze product {symbol}: why did it change and what should I do next?",
+      "colProduct": "Product",
       "colLots": "Lots",
-      "colNet": "You earn ({currency})"
+      "colPerLot": "Kept per lot ({currency})",
+      "colNet": "Kept ({currency})",
+      "colChange": "Change",
+      "trades": "{count, plural, one {# trade} other {# trades}}",
+      "fewTrades": "Too few trades"
+    },
+    "symbols": {
+      "title": "Cashflow Mix by Instrument",
+      "subtitle": "{count} symbols",
+      "emptyTitle": "No symbol cashflow data yet",
+      "emptyDesc": "Once downline trades close, volume and net rebate distribution by symbol will appear here.",
+      "colSymbol": "Symbol",
+      "colLots": "Volume (Lots)",
+      "colNet": "Net Rebate",
+      "colShare": "Share"
+    },
+    "branches": {
+      "emptyTitle": "No downline branches yet",
+      "emptyDesc": "Once F1 agents or F2 traders join your tree, deal margins and branch analytics will appear here.",
+      "colBranch": "Branch",
+      "colVolume": "Volume (Lots)",
+      "colCommission": "You receive",
+      "analyzeCta": "Ask AI",
+      "analyzePrompt": "Analyze cashflow, clawback exposure, and deal margin for branch {name}"
+    },
+    "prompts": {
+      "clawbackLabel": "Clawback audit",
+      "clawbackText": "Analyze clawback trades and highest-leakage symbols in detail",
+      "topBranchesLabel": "Top contributors",
+      "topBranchesText": "Which downline branches contribute the largest cashflow?",
+      "riskLabel": "Churn & risks",
+      "riskText": "Are there any cooling branches, idle accounts, or balance risks?",
+      "liquidityLabel": "Payout liquidity",
+      "liquidityText": "Check available balance and pending payout withdrawals",
+      "personalSummaryLabel": "Cashflow summary",
+      "personalSummaryText": "Summarize my rebates, clawbacks, and 30-day projected run-rate"
+    },
+    "chat": {
+      "openDrawerCta": "Ask AI",
+      "title": "Cashflow AI Analyst",
+      "branchFocus": "Branch: {name}",
+      "reset": "Reset",
+      "readyTitle": "Context-aware analyst ready",
+      "quickPromptsTitle": "Quick prompts",
+      "emptyHint": "Pick a quick prompt below or ask directly about clawbacks, R1/R2 deal margins, or cooling branches.",
+      "thinking": "AI is analyzing cashflow data…",
+      "placeholder": "Ask about clawbacks, R1/R2 margins, cooling branches…",
+      "send": "Send",
+      "errorToasts": {
+        "disabled": "AI Cashflow is currently turned off.",
+        "rateLimited": "You're asking too fast. Please wait a minute and try again.",
+        "generic": "Unable to reach the AI Agent. Please try again."
+      }
+    },
+    "loadErrors": {
+      "disabled": "AI Cashflow is currently turned off for your account. Please try again later.",
+      "rateLimited": "Too many requests. Please wait a minute and try again.",
+      "generic": "Unable to load cashflow intelligence briefing. Please try again."
+    },
+    "reply": {
+      "commissionLabel": "Commission",
+      "unitTitle": "{unit, select, trader {Trader {name}} other {{name}'s branch}}",
+      "unitCommission": "{unit, select, trader {Commission} other {Branch commission}}",
+      "heldNote": "{amount} is awaiting settlement and cannot be withdrawn until the broker pays.",
+      "clawback": {
+        "none": "No clawbacks were detected across your tracked trades in this window.",
+        "rateLabel": "Clawback Rate",
+        "summary": "Clawbacks eroded {amount} ({rate}% of the amount before clawbacks) across {count} trade(s).{hasTop, select, yes { {symbol} is the top source (-{topAmount}).} other {}}",
+        "lossLabel": "Clawback Loss",
+        "erosionLabel": "Erosion Rate",
+        "tableTitle": "Clawback by Symbol",
+        "colSymbol": "Symbol",
+        "colTrades": "Trades",
+        "colClawback": "Clawback"
+      },
+      "contributors": {
+        "none": "No active downline branches with recorded volume or commission were found yet.",
+        "summary": "Top contributor: {unit, select, trader {Trader {name}} other {{name}'s branch}}, accounting for {share}% of tracked downline flow ({amount}{unit, select, trader {} other { for the agent and traders together}}).",
+        "activeLabel": "Active",
+        "tableTitle": "Top Downline Contributors",
+        "colUnit": "{unit, select, trader {Trader} other {Branch}}",
+        "colVolume": "Volume (Lots)",
+        "colShare": "Share"
+      },
+      "risk": {
+        "summary": "Health score is {score}/100. {isNegative, select, yes {Critical: available balance is negative due to clawbacks.} other {No negative balance detected.}} {signals} churn/decay signal(s) and {idle} idle branch(es) tracked.",
+        "scoreLabel": "Health Score",
+        "topShareLabel": "Top Share",
+        "signalsLabel": "Churn Signals"
+      },
+      "liquidity": {
+        "summary": "Available balance is {available}, with {pending} pending payout and {withdrawn} withdrawn historically.",
+        "availableLabel": "Available",
+        "heldLabel": "Awaiting settlement",
+        "pendingLabel": "Pending",
+        "withdrawnLabel": "Withdrawn"
+      },
+      "efficiency": {
+        "summary": "Your commission{hasDays, select, yes { over the last {days} days} other {}} is {commission}, a 30-day projected run-rate of {projected}.",
+        "runRateLabel": "30D Run-Rate"
+      },
+      "drilldown": {
+        "summary": "{unit, select, trader {Trader {name}} other {{name}'s branch}} earned {commission} commission{unit, select, trader {} other { for the agent and traders together}}, from {lots} lots ({share}% share){hasR1, select, yes { at {r1}% R1 deal} other {}}.",
+        "volumeLabel": "Volume",
+        "lots": "{lots} lots",
+        "clawbackLabel": "Clawback"
+      },
+      "summary": {
+        "content": "{isPersonal, select, yes {Personal cashflow} other {Downline cashflow}} stands at {commission} commission, {clawback} clawback loss, and {projected} 30D projected run-rate.",
+        "netLabel": "Net Cashflow",
+        "projectedLabel": "30D Projected"
+      }
     }
   }
 }

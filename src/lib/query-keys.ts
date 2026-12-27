@@ -39,9 +39,7 @@ export const QUERY_KEYS = {
   },
 
   trades: {
-    all: ['trades'] as const,
-    earnings: (userId: string | undefined, days: number) =>
-      [...QUERY_KEYS.trades.all, 'earnings', userId ?? 'me', days] as const
+    all: ['trades'] as const
   },
 
   support: {

@@ -17,6 +17,17 @@ export enum InsightSeverity {
   CRITICAL = 'critical'
 }
 
+export enum InsightCategory {
+  CONCENTRATION = 'concentration',
+  COMMISSION_SPLIT = 'commissionSplit',
+  WITHDRAWAL_LIQUIDITY = 'withdrawalLiquidity',
+  NEGATIVE_BALANCE = 'negativeBalance',
+  PERSONAL_PERFORMANCE = 'personalPerformance',
+  IDLE_NETWORK = 'idleNetwork',
+  CLAWBACK_EROSION = 'clawbackErosion',
+  CHURN_RISK = 'churnRisk'
+}
+
 export enum PersonalNoteKind {
   NO_TRADES = 'noTrades',
   IDLE = 'idle',
@@ -44,7 +55,8 @@ export enum DealEfficiencyFlag {
 
 export enum ChurnSignalType {
   COOLING = 'cooling',
-  SILENT = 'silent'
+  SILENT = 'silent',
+  UNLINKED = 'unlinked'
 }
 
 export enum CashflowDataSource {

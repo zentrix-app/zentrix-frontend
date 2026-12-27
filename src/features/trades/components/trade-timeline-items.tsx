@@ -1,8 +1,9 @@
 import * as React from 'react';
 import { Icons } from '@/components/icons';
 import type { ZTone } from '@/components/zentrix/primitives';
+import { formatAmount, formatPercent, formatSigned } from '@/lib/format-number';
 import { formatDateTime } from '@/lib/format-date';
-import { ShareState, type TradeView } from '../types';
+import { TradeScope, type TradeView } from '../types';
 
 export interface TimelineItem {
   key: string;
@@ -10,63 +11,105 @@ export interface TimelineItem {
   icon: React.ReactNode;
   title: string;
   detail: string;
+  reference?: string;
 }
 
-export type TimelineTranslator = (key: string) => string;
+export type TimelineTranslator = (key: string, values?: Record<string, string | number>) => string;
 
 const ICON_PROPS = { size: 15 };
+const NO_RATE = '—';
 
-const time = (value: string): string => formatDateTime(value, false);
+const formatRate = (value: number | null): string =>
+  value === null ? NO_RATE : formatPercent(value);
 
-/** Whether the viewer's money already reached the wallet; unknown with an older backend. */
-function buildWalletItem({ mine }: TradeView, t: TimelineTranslator): TimelineItem | null {
-  if (mine?.releasedAt) {
-    return {
-      key: 'released',
-      tone: 'up',
-      icon: <Icons.zWallet {...ICON_PROPS} />,
-      title: t('share.state.released'),
-      detail: time(mine.releasedAt)
-    };
+const CLAWBACK_DETAIL_KEY: Record<TradeView['scope'], string> = {
+  exchange: 'timeline.clawbackDetail',
+  branch: 'timeline.clawbackDetailBranch',
+  own: 'timeline.clawbackDetailOwn'
+};
+
+// Each scope only mentions amounts and rates the viewer is allowed to see
+function getStatementDetail(trade: TradeView, t: TimelineTranslator): string {
+  const time = formatDateTime(trade.statementAt, false);
+  if (trade.scope === TradeScope.EXCHANGE) {
+    return t('timeline.statementDetail', {
+      time,
+      amount: formatSigned(trade.commission),
+      currency: trade.currency,
+      r1: formatRate(trade.splitRates.r1),
+      r2: formatRate(trade.splitRates.r2)
+    });
   }
-  if (mine?.state !== ShareState.HELD) return null;
-  return {
-    key: 'held',
-    tone: 'warn',
-    icon: <Icons.clock {...ICON_PROPS} />,
-    title: t('share.state.held'),
-    detail: t('timeline.heldDetail')
-  };
+  if (trade.scope === TradeScope.BRANCH) {
+    return t('timeline.statementDetailBranch', {
+      time,
+      amount: formatSigned(trade.branchAmount),
+      currency: trade.currency,
+      r2: formatRate(trade.traderRate)
+    });
+  }
+  return t('timeline.statementDetailOwn', {
+    time,
+    amount: formatSigned(trade.rebate),
+    currency: trade.currency
+  });
 }
 
-export function buildTimelineItems(trade: TradeView, t: TimelineTranslator): TimelineItem[] {
-  const { clawback, mine } = trade;
-  const closed: TimelineItem = {
+function buildClosedItem(trade: TradeView, t: TimelineTranslator): TimelineItem {
+  return {
     key: 'closed',
     tone: 'up',
     icon: <Icons.zCheck {...ICON_PROPS} />,
     title: t('timeline.closedTitle'),
-    detail: time(trade.closedAt)
+    detail: t('timeline.closedDetail', {
+      time: formatDateTime(trade.closedAt, false),
+      symbol: trade.symbol,
+      volume: formatAmount(trade.volume),
+      account: trade.mt5Account
+    })
   };
-  const statement: TimelineItem = {
+}
+
+function buildStatementItem(trade: TradeView, t: TimelineTranslator): TimelineItem {
+  return {
     key: 'statement',
     tone: 'pri',
     icon: <Icons.zLayers {...ICON_PROPS} />,
     title: t('timeline.statementTitle'),
-    detail: time(trade.statementAt)
+    detail: getStatementDetail(trade, t)
   };
-  const recall: TimelineItem | null = clawback && {
+}
+
+function buildClawbackItem(trade: TradeView, t: TimelineTranslator): TimelineItem | null {
+  const { clawback } = trade;
+  if (!clawback) return null;
+  return {
     key: 'clawback',
     tone: 'down',
     icon: <Icons.zUndo {...ICON_PROPS} />,
-    title: t('timeline.clawbackTitle'),
-    detail: time(clawback.at)
+    // An F2 is told no rate
+    title:
+      trade.scope === TradeScope.OWN
+        ? t('timeline.clawbackTitleOwn')
+        : t('timeline.clawbackTitle', { rate: clawback.ratePercent }),
+    detail: [
+      t(CLAWBACK_DETAIL_KEY[trade.scope], {
+        time: formatDateTime(clawback.at, false),
+        amount: formatSigned(-clawback.amount),
+        currency: trade.currency
+      }),
+      clawback.reason && t('timeline.clawbackReason', { reason: t(`reasons.${clawback.reason}`) })
+    ]
+      .filter(Boolean)
+      .join(' · '),
+    reference: clawback.reference
   };
-  const wallet = buildWalletItem(trade, t);
-  const recalledAfterRelease = clawback && mine?.releasedAt && clawback.at > mine.releasedAt;
+}
+
+export function buildTimelineItems(trade: TradeView, t: TimelineTranslator): TimelineItem[] {
   return [
-    closed,
-    statement,
-    ...(recalledAfterRelease ? [wallet, recall] : [recall, wallet])
+    buildClosedItem(trade, t),
+    buildStatementItem(trade, t),
+    buildClawbackItem(trade, t)
   ].filter((item): item is TimelineItem => item !== null);
 }

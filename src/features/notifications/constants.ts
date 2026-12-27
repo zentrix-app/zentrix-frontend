@@ -27,7 +27,7 @@ export const KAFKA_FALLBACK_ID_PREFIX = 'kafka-';
 
 /** Vietnamese in-app copy for realtime (Kafka) events. */
 export const KAFKA_COPY = {
-  REBATE_TITLE: 'Hoa hồng mới',
+  REBATE_TITLE: 'Hoa hồng mới nhận được',
   REBATE_ACTION: 'Xem hoa hồng',
   WITHDRAWAL_REQUESTED_TITLE: 'Yêu cầu rút tiền đang chờ xử lý',
   WITHDRAWAL_HISTORY_ACTION: 'Xem lịch sử rút',

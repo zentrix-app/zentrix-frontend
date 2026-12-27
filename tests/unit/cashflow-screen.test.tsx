@@ -47,9 +47,12 @@ const USER = {
 };
 
 const QUIET = {
+  health_score: 90,
   summary: {
     total_commission: '30',
     projected_30d_usd: '45',
+    total_volume_lots: '2',
+    net_cashflow: '777',
     available_balance: '777',
     pending_payout: '0',
     withdrawn_total: '0',
@@ -66,6 +69,7 @@ const QUIET = {
       share_percent: '100',
       r1_rate: '70',
       r2_rate: '40',
+      spread_margin_pct: '30',
       efficiency_flag: 'topPerformer',
       health: 'healthy'
     }
@@ -73,7 +77,16 @@ const QUIET = {
   churn_signals: [
     { id: 'pool', name: '3', type: 'unlinked', recent_7d_usd: 0, prior_7d_usd: 0, at_risk_usd: 0 }
   ],
-  symbol_mix: [{ symbol: 'XAUUSD', lots: 2, net_rebate_usd: 30, clawback_usd: 0, trades_count: 1 }]
+  symbol_mix: [
+    {
+      symbol: 'XAUUSD',
+      lots: 2,
+      net_rebate_usd: 30,
+      clawback_usd: 0,
+      share_percent: 100,
+      trades_count: 1
+    }
+  ]
 };
 const RECALL = {
   total_loss_usd: '6',
@@ -99,22 +112,16 @@ const COOLING = {
   at_risk_usd: '8'
 };
 
-const DAY_MS = 86_400_000;
 const ACTIVITY: TradeActivity = { count: 22, latestAt: new Date() };
 
-function render(
-  persona: ViewPersona,
-  tier: PersonaTier,
-  extra: object = {},
-  activity = ACTIVITY
-): string {
+function render(persona: ViewPersona, tier: PersonaTier, extra: object = {}): string {
   const dto = CashflowBriefingDtoSchema.parse({ ...QUIET, ...extra });
   const client = new QueryClient();
   client.setQueryData(
     QUERY_KEYS.ai.briefing(tier, PERIOD, 'vi', TENANT, VIEWER),
     mapBriefingDto(dto, tier, PERIOD)
   );
-  client.setQueryData(QUERY_KEYS.ai.tradeActivity(PERIOD, TENANT, VIEWER), activity);
+  client.setQueryData(QUERY_KEYS.ai.tradeActivity(PERIOD, TENANT, VIEWER), ACTIVITY);
   return renderToStaticMarkup(
     <AuthContext.Provider value={{ ...AUTH, user: { ...USER, tier: UserTier[tier] } }}>
       <QueryClientProvider client={client}>
@@ -126,95 +133,51 @@ function render(
     .replace(/\s+/g, ' ');
 }
 
-const JARGON =
-  /\bR[12]\b|clawback|rò rỉ|thất thoát|tình báo|volume|\bdeal\b|tuyến dưới|AI Backend/i;
-
 describe('AI page', () => {
-  it('shows no radar, recalls, actions or pairs when there is nothing to say', () => {
+  it('shows an F0 what he keeps of a branch, not what the branch received', () => {
     const text = render(ViewPersona.F0, PersonaTier.F0);
-    expect(text).toContain('Bạn nhận trong 30 ngày qua');
-    expect(text).toContain('Ước tính 30 ngày tới: 45.00 USD');
-    for (const title of ['Radar sụt giảm', 'Sàn thu hồi', 'Việc nên làm', 'Bạn nhận theo cặp']) {
-      expect(text).not.toContain(title);
-    }
-    // The wallet page owns the balance
-    expect(text).not.toContain('777');
-    expect(text).not.toMatch(JARGON);
+    expect(text).toContain('Hoa hồng của bạn 30.00 USD');
+    // R1, margin, lots, own commission
+    expect(text).toContain('An F1 70% 30% 2.00 30.00 USD');
+    expect(text).not.toContain('70.00 USD');
   });
 
-  it('shows who trades less and where money was taken back', () => {
+  it('shows a dash when the backend does not tell the own part', () => {
+    const [{ viewer_commission_usd: _own, ...branch }] = QUIET.branches;
+    const text = render(ViewPersona.F0, PersonaTier.F0, { branches: [branch] });
+    expect(text).toContain('70% 30% 2.00 —');
+    // Without the split of the tree the simulator has nothing to apply a rate to
+    expect(text).toContain('Chênh lệch giữ lại dự kiến —');
+  });
+
+  it('counts a missing rate as 0%, never as a usual one', () => {
+    const text = render(ViewPersona.F1, PersonaTier.F1);
+    expect(text).toContain('(Hiện tại: 0%)');
+    expect(text).toContain('Bạn giữ lại 100%');
+  });
+
+  it('keeps the health score, the radar and the clawback monitor', () => {
     const text = render(ViewPersona.F0, PersonaTier.F0, {
+      health_score: 68,
+      health_status: 'watch',
       clawback: RECALL,
-      churn_signals: [COOLING]
+      churn_signals: [...QUIET.churn_signals, COOLING]
     });
-    expect(text).toContain('Radar sụt giảm');
-    expect(text).toContain('Theo cặp');
-    // One person alone has the whole amount
-    expect(text).not.toContain('Theo người');
-    expect(text).not.toMatch(JARGON);
-  });
-
-  it('leaves a recall of one pair and one person to the action', () => {
-    const text = render(ViewPersona.F1, PersonaTier.F1, {
-      clawback: { ...RECALL, by_symbol: RECALL.by_symbol.slice(0, 1) }
-    });
-    expect(text).not.toContain('Sàn thu hồi từ đâu');
-  });
-
-  it('remarks on people only when that tells three or more apart', () => {
-    const people = (...flags: string[]) => ({
-      branches: flags.map((efficiency_flag, i) => ({
-        ...QUIET.branches[0],
-        id: `p${i}`,
-        efficiency_flag
-      }))
-    });
-    const remarks = (...flags: string[]) =>
-      render(ViewPersona.F1, PersonaTier.F1, people(...flags)).includes('Nhận xét');
-    expect(remarks('topPerformer', 'topPerformer', 'balanced')).toBe(true);
-    expect(remarks('topPerformer', 'topPerformer', 'topPerformer')).toBe(false);
-    expect(remarks('topPerformer', 'balanced')).toBe(false);
-  });
-
-  it('lets only an F0 compare the rates of his people', () => {
-    const f0 = render(ViewPersona.F0, PersonaTier.F0);
-    expect(f0).toContain('Nhánh nhận (% số sàn trả)');
-    expect(f0).toContain('70% 2.00 30.00');
-    const f1 = render(ViewPersona.F1, PersonaTier.F1);
-    expect(f1).toContain('Bạn nhận từ họ');
-    expect(f1).not.toContain('số sàn trả');
+    expect(text).toContain('Cần theo dõi · 68/100');
+    expect(text).toContain('-6.00 USD');
+    expect(text).toContain('-8.00 USD');
+    expect(text).toContain('3 trader F2 chưa có đại lý');
   });
 
   it('shows a trader neither rates nor other people', () => {
     const text = render(ViewPersona.F2, PersonaTier.F2, { churn_signals: [COOLING] });
-    expect(text).toContain('Bạn nhận trong 30 ngày qua');
-    expect(text).not.toMatch(/Thử mức chia|Radar|nhánh|số sàn trả/);
-    expect(text).not.toMatch(JARGON);
+    expect(text).toContain('30.00 USD');
+    expect(text).not.toMatch(/\bR[12]\b|Radar|nhánh|sàn trả|70%|\bAn\b/i);
   });
 
-  it('tells a trader about a pause once, without the balance his wallet shows', () => {
-    const active = render(ViewPersona.F2, PersonaTier.F2);
-    expect(active).toContain('22 lệnh · lệnh gần nhất');
-    expect(active).not.toContain('777');
-    const idle = render(
-      ViewPersona.F2,
-      PersonaTier.F2,
-      {},
-      {
-        count: 22,
-        latestAt: new Date(Date.now() - 9 * DAY_MS)
-      }
-    );
-    expect(idle).toContain('Chưa có lệnh mới từ');
-    expect(idle).not.toContain('lệnh gần nhất');
-  });
-
-  it.each([
-    [ViewPersona.F0, PersonaTier.F0],
-    [ViewPersona.F2, PersonaTier.F2]
-  ])('mentions held money to %s only when there is some', (persona, tier) => {
+  it('tells a trader about held money only when there is some', () => {
     const held = { summary: { ...QUIET.summary, held_balance: '7' } };
-    expect(render(persona, tier, held)).toContain('7.00 USD đang chờ đối soát');
-    expect(render(persona, tier)).not.toContain('đối soát');
+    expect(render(ViewPersona.F2, PersonaTier.F2, held)).toContain('Chờ đối soát 7.00 USD');
+    expect(render(ViewPersona.F2, PersonaTier.F2)).not.toContain('đối soát');
   });
 });

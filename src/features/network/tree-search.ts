@@ -25,12 +25,9 @@ export function matchRange(text: string, needle: string): [number, number] | nul
   return index < 0 ? null : [index, index + needle.length];
 }
 
-export function matchesAny(texts: string[], needle: string): boolean {
-  return texts.some((text) => matchRange(text, needle));
-}
-
 export function nodeMatches(node: NetworkTreeNode, needle: string): boolean {
-  if (matchesAny([node.name, ...node.keys], needle)) return true;
+  if (matchRange(node.name, needle)) return true;
+  if (node.keys.some((key) => matchRange(key, needle))) return true;
   return !!node.tier && node.tier.toLowerCase().includes(needle);
 }
 

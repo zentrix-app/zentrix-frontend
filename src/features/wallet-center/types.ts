@@ -121,6 +121,13 @@ export enum WithdrawalFilter {
   FAILED = 'failed'
 }
 
+// Latest broker clawback that hit the available balance
+export interface WalletClawback {
+  reference: string;
+  ticket: string;
+  amount: number;
+}
+
 // Why the form cannot create a withdrawal right now
 export enum WithdrawLock {
   LOAD_FAILED = 'loadFailed',
@@ -130,7 +137,19 @@ export enum WithdrawLock {
   UNVERIFIED = 'unverified',
   COOLING_DOWN = 'coolingDown',
   KYC_REQUIRED = 'kycRequired',
-  KYC_PENDING = 'kycPending'
+  KYC_PENDING = 'kycPending',
+  UNLINKED = 'unlinked'
+}
+
+export interface WalletCenterData {
+  balances: WalletBalances;
+  config: WithdrawConfig;
+  // Null until a BEP-20 wallet is ACTIVE (verified by email OTP)
+  payoutWallet: PayoutWallet | null;
+  agentLinked: boolean;
+  running: RunningWithdrawal | null;
+  lastClawback: WalletClawback | null;
+  history: WithdrawalRecord[];
 }
 
 // ---------------------------------------------------------------------------

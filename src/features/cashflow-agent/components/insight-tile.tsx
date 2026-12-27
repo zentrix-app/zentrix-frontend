@@ -1,11 +1,12 @@
 'use client';
 
+import type * as React from 'react';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 
 import { Icons, type Icon } from '@/components/icons';
 import { ZButton, ZIconTile, ZPill, type ZTone } from '@/components/zentrix/primitives';
 import { InsightSeverity } from '../enums';
-import { AskAiButton } from './ask-ai-button';
 
 const SEVERITY_CONFIG: Record<InsightSeverity, { tone: ZTone; icon: Icon }> = {
   [InsightSeverity.POSITIVE]: { tone: 'up', icon: Icons.trendingUp },
@@ -19,23 +20,24 @@ interface InsightTileProps {
   title: string;
   summary: string;
   metric?: string;
-  recommendation?: string;
+  footnote: React.ReactNode;
   href?: string;
   linkLabel: string;
   onAskAi: () => void;
 }
 
-/** One finding: what happened and what to do next. */
+/** One finding: what happened, the number behind it, and what to do next. */
 export function InsightTile({
   severity,
   title,
   summary,
   metric,
-  recommendation,
+  footnote,
   href,
   linkLabel,
   onAskAi
 }: InsightTileProps) {
+  const t = useTranslations('cashflowAgent');
   const { tone, icon: SeverityIcon } = SEVERITY_CONFIG[severity];
 
   return (
@@ -58,15 +60,16 @@ export function InsightTile({
         </p>
       </div>
 
-      <div className='flex flex-wrap items-center justify-between gap-2'>
-        {recommendation && (
-          <div className='text-z-fg min-w-0 text-[12.5px] font-medium'>{recommendation}</div>
-        )}
+      <div className='border-z-line-soft flex flex-wrap items-center justify-between gap-2 border-t pt-2.5'>
+        <div className='text-z-muted min-w-0 text-[11.5px]'>{footnote}</div>
         <div className='ml-auto flex items-center gap-2'>
-          <AskAiButton topic={title} onClick={onAskAi} />
+          <ZButton variant='soft' size='sm' onClick={onAskAi}>
+            <Icons.zAiAgent size={13} />
+            {t('insights.askCta')}
+          </ZButton>
           {href && (
             <ZButton asChild variant='default' size='sm'>
-              <Link href={href} aria-label={`${linkLabel}: ${title}`}>
+              <Link href={href}>
                 {linkLabel}
                 <Icons.zChevronRight size={13} />
               </Link>

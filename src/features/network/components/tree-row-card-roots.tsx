@@ -1,7 +1,13 @@
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
+import { formatMetric } from '../format';
 import { Highlight, cardBase } from './tree-widgets';
 import type { CardCommonProps, NodeOfKind, TreeTotals } from './tree-row-card-types';
+
+const ROOT_CARD_CLASS =
+  'bg-z-primary text-z-on-primary min-h-14 rounded-2xl border-transparent py-2.5 pr-4';
+const ROOT_AVATAR_CLASS =
+  'inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-black/16 text-[11px] font-bold';
 
 interface RootCardProps extends Pick<CardCommonProps, 'needle' | 'chevron'> {
   node: NodeOfKind<'root'>;
@@ -11,21 +17,52 @@ interface RootCardProps extends Pick<CardCommonProps, 'needle' | 'chevron'> {
 export function RootCard({ node, totals, needle, chevron }: RootCardProps) {
   const t = useTranslations('network.tree');
   return (
-    <div
-      className={cn(
-        cardBase,
-        'bg-z-primary text-z-on-primary min-h-14 rounded-2xl border-transparent py-2.5 pr-4'
-      )}
-    >
+    <div className={cn(cardBase, ROOT_CARD_CLASS)}>
       {chevron}
-      <span className='inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-black/16 text-[11px] font-bold'>
-        {node.root.initials}
+      <span className={ROOT_AVATAR_CLASS}>{node.root.initials}</span>
+      <span className='min-w-0 flex-1 leading-[1.25]'>
+        <span className='block truncate font-bold'>
+          <Highlight text={node.name} needle={needle} />
+        </span>
+        <span className='num block truncate text-[11px] opacity-85'>
+          {t('rootMeta', {
+            lots: formatMetric(node.root.lots),
+            kept: formatMetric(node.root.kept)
+          })}
+        </span>
       </span>
-      <span className='min-w-0 flex-1 truncate font-bold'>
-        <Highlight text={node.name} needle={needle} />
-      </span>
-      <span className='num shrink-0 text-[12px] font-semibold opacity-85'>
+      <span className='num hidden shrink-0 text-[12px] font-semibold opacity-85 @min-[460px]:block'>
         {t('rootSummary', { agents: totals.agents, traders: totals.traders })}
+      </span>
+    </div>
+  );
+}
+
+interface BranchRootCardProps extends Pick<CardCommonProps, 'needle' | 'chevron'> {
+  node: NodeOfKind<'branchRoot'>;
+  totals: TreeTotals;
+}
+
+export function BranchRootCard({ node, totals, needle, chevron }: BranchRootCardProps) {
+  const tb = useTranslations('network.branch.tree');
+  return (
+    <div className={cn(cardBase, ROOT_CARD_CLASS)}>
+      {chevron}
+      <span className={ROOT_AVATAR_CLASS}>{node.root.initials}</span>
+      <span className='min-w-0 flex-1 leading-[1.25]'>
+        <span className='block truncate font-bold'>
+          <Highlight text={node.name} needle={needle} />
+        </span>
+        <span className='num block text-[11px] opacity-85'>
+          {tb('rootMeta', {
+            lots: formatMetric(node.root.lots),
+            received: formatMetric(node.root.branchReceived),
+            kept: formatMetric(node.root.youKeep)
+          })}
+        </span>
+      </span>
+      <span className='num hidden shrink-0 text-[12px] font-semibold opacity-85 @min-[560px]:block'>
+        {tb('rootSummary', { count: totals.traders })}
       </span>
     </div>
   );

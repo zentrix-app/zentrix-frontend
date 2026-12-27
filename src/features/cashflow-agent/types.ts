@@ -7,6 +7,7 @@ import type {
   ChatTone,
   ChurnSignalType,
   DealEfficiencyFlag,
+  InsightCategory,
   InsightSeverity,
   ProductInsightKind,
   TrendDirection
@@ -16,28 +17,39 @@ export interface CashflowSummaryMetrics {
   // The viewer's own commission; live synthesis only knows the last `commissionDays` days
   totalCommission: number;
   commissionDays?: number;
+  grossCommission: number;
   clawbackLoss: number;
+  clawbackRatePercent: number;
+  totalVolumeLots: number;
   availableBalance: number;
-  // Commission waiting for the broker's payment; not withdrawable yet
+  // Commission waiting for the broker's payment; not withdrawable and not part of netCashflow
   heldBalance: number;
   pendingPayout: number;
   withdrawnTotal: number;
+  netCashflow: number;
+  dailyRunRateUsd: number;
   projected30dUsd: number;
   momentumPct: number | null;
   activeBranchesCount: number;
+  unlinkedCount: number;
   currency: string;
 }
 
 export interface ActionPlaybookItem {
   id: string;
   severity: InsightSeverity;
+  category: InsightCategory;
   titleKey: string;
   summaryKey: string;
   params: Record<string, string | number>;
   customTitle?: string;
   customSummary?: string;
+  impactUsd?: number;
+  metricValue?: string;
   href?: string;
+  actionLabelKey?: string;
   branchId?: string;
+  branchName?: string;
 }
 
 export interface DownlineCashflowNode {
@@ -53,6 +65,7 @@ export interface DownlineCashflowNode {
   sharePercent: number;
   r1Rate: number | null;
   r2Rate: number | null;
+  spreadMarginPct: number | null;
   efficiencyFlag: DealEfficiencyFlag;
   health: CashflowHealthStatus;
 }
@@ -69,6 +82,7 @@ export interface SymbolClawbackItem {
 export interface ClawbackOffenderItem {
   id: string;
   name: string;
+  branchName?: string;
   clawbackUsd: number;
   // Same basis as clawbackUsd; set only by live synthesis
   grossUsd?: number;
@@ -101,6 +115,7 @@ export interface SymbolMixItem {
   lots: number;
   netRebateUsd: number;
   clawbackUsd: number;
+  sharePercent: number;
   tradesCount: number;
   href: string;
 }
@@ -154,6 +169,8 @@ export interface CashflowBriefing {
   period: CashflowPeriod;
   tier: PersonaTier;
   source: CashflowDataSource;
+  healthScore: number;
+  healthStatus: CashflowHealthStatus;
   summary: CashflowSummaryMetrics;
   playbook: ActionPlaybookItem[];
   branches: DownlineCashflowNode[];

@@ -146,13 +146,15 @@ describe('wallet-center mappers', () => {
       loadFailed: false,
       available: 10,
       wallets: active,
-      payoutWallet: toPayoutWallet(active)
+      payoutWallet: toPayoutWallet(active),
+      agentLinked: true
     };
     expect(computeWithdrawLock({ ...base, loadFailed: true })).toBe(WithdrawLock.LOAD_FAILED);
     expect(computeWithdrawLock({ ...base, available: -1 })).toBe(WithdrawLock.NEGATIVE);
     expect(computeWithdrawLock(base)).toBeNull();
     const none = { ...base, wallets: [], payoutWallet: null };
     expect(computeWithdrawLock(none)).toBe(WithdrawLock.NO_WALLET);
+    expect(computeWithdrawLock({ ...none, agentLinked: false })).toBe(WithdrawLock.UNLINKED);
   });
 });
 

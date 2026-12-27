@@ -114,8 +114,8 @@ export function useWithdrawForm({
   const parsed = parseAmount(raw);
   const amount = Number.isNaN(parsed) ? 0 : parsed;
 
-  // Untouched empty inputs stay clean
-  const rawError = withdrawAmountError(raw, limits);
+  // A locked form shows its reason instead of field errors; untouched empty inputs stay clean
+  const rawError = locked ? null : withdrawAmountError(raw, limits);
   const visibleError = rawError === WithdrawAmountErrorEnum.EMPTY && !touched ? null : rawError;
   const errorMessages: Record<WithdrawAmountErrorEnum, () => string> = {
     [WithdrawAmountErrorEnum.EMPTY]: () => t('errorEmpty'),
@@ -132,9 +132,11 @@ export function useWithdrawForm({
     raw,
     amount,
     receive: amount > 0 ? Math.max(0, amount - config.networkFee) : 0,
+    after: available - amount,
     error: visibleError ? errorMessages[visibleError]() : null,
     canSubmit: !locked && rawError === null,
-    needsApproval: rawError === null && needsApproval(amount, config),
+    needsApproval: !locked && rawError === null && needsApproval(amount, config),
+    locked,
     isPending: createWithdrawal.isPending,
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
       setTouched(true);

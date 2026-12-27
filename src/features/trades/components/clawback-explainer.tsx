@@ -2,8 +2,8 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Icons } from '@/components/icons';
 import { ZCard, ZCardBody, ZIconTile, ZNote, zText } from '@/components/zentrix/primitives';
-import { ROUTES } from '@/config/routes';
-import { formatSigned } from '@/lib/format-number';
+import { ROUTES, tradeDetailHref } from '@/config/routes';
+import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import { TradeScope, type TradeView } from '../types';
 
@@ -25,8 +25,13 @@ export async function ClawbackExplainer({ trade }: ClawbackExplainerProps) {
           <h2 className='m-0 text-[15px] font-bold'>{t('title')}</h2>
         </div>
         <p className='text-z-text2 m-0 text-[12px]'>
-          {t(`cause.${trade.clawback?.reason ?? 'unknown'}`, { broker: trade.broker })}
-          {!own && ` ${t('effect')}`}
+          {t(`cause.${trade.clawback?.reason ?? 'unknown'}`, { broker: trade.broker })}{' '}
+          {own
+            ? t('effectOwn', {
+                amount: formatAmount(own.rebateClawback),
+                currency: trade.currency
+              })
+            : t('effect')}
         </p>
         {own && own.balanceAfterClawback < 0 && (
           <ZNote className='border-z-down-soft bg-z-down-soft text-z-text2'>
@@ -45,6 +50,12 @@ export async function ClawbackExplainer({ trade }: ClawbackExplainerProps) {
             </span>
           </ZNote>
         )}
+        <Link
+          href={tradeDetailHref(trade.ticket)}
+          className={cn(zText.link, 'text-[12px] font-semibold')}
+        >
+          {t('rulesLink')}
+        </Link>
       </ZCardBody>
     </ZCard>
   );

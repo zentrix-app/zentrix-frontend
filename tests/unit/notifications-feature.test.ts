@@ -104,7 +104,7 @@ describe('mapKafkaEventToNotification characterization', () => {
 
     expect(n).toEqual({
       id: 'evt-1',
-      title: 'Hoa hồng mới',
+      title: 'Hoa hồng mới nhận được',
       body: 'msg',
       createdAt: '2026-11-07T12:00:00Z',
       kind: NotificationKind.COMMISSION,

@@ -65,8 +65,8 @@ describe('trade list request', () => {
     });
   });
 
-  it('asks for trades only by default, without ids the backend would refuse', async () => {
-    expect(await sentParams({ traderId: 'broken', agentId: 'x' })).toEqual({ type: 'TRADE' });
+  it('sends nothing for empty filters or ids the backend would refuse', async () => {
+    expect(await sentParams({ traderId: 'broken', agentId: 'x' })).toEqual({});
   });
 });
 

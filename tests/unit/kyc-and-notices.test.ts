@@ -209,7 +209,7 @@ describe('trade items beside the inbox', () => {
 describe('payout wallet cooldown and KYC lock', () => {
   const usableAt = new Date(Date.now() + HOUR).toISOString();
   const fresh = wallet('new', { isDefault: true, usableAt });
-  const base = { loadFailed: false, available: 50, wallets: [] };
+  const base = { loadFailed: false, available: 50, agentLinked: true, wallets: [] };
 
   it('keeps paying to the older address until the new default can be used', () => {
     expect(toPayoutWallet([fresh, wallet('old')])?.id).toBe('old');

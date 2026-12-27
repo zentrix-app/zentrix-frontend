@@ -48,7 +48,6 @@ export function useDealSimulation({ tier, branches, viewerR2Rate, totals }: Deal
     currentRate,
     simulatedRate,
     setSimulatedRate,
-    total,
     retainedDeltaUsd: total === null ? null : retainedDelta(total, currentRate, simulatedRate)
   };
 }

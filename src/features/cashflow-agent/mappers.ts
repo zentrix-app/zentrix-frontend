@@ -1,12 +1,13 @@
 import { PersonaTier } from '@/lib/view-persona';
 import { DOWNLINE_PROMPT_PRESETS, PERSONAL_PROMPT_PRESETS } from './constants';
-import { CashflowDataSource, CashflowPeriod, ChatMessageRole, ChatTone } from './enums';
 import {
-  UNLINKED_SIGNAL,
-  type CashflowBriefingDto,
-  type CashflowChatReplyDto,
-  type ProductAnalysisDto
-} from './schema';
+  CashflowDataSource,
+  CashflowPeriod,
+  ChatMessageRole,
+  ChatTone,
+  InsightCategory
+} from './enums';
+import type { CashflowBriefingDto, CashflowChatReplyDto, ProductAnalysisDto } from './schema';
 import type { CashflowBriefing, CashflowChatMessage, ProductAnalysis } from './types';
 
 function mapProductAnalysis(dto: ProductAnalysisDto): ProductAnalysis {
@@ -52,30 +53,45 @@ export function mapBriefingDto(
     period: dto.period ?? period,
     tier,
     source: CashflowDataSource.AI_BACKEND,
+    healthScore: dto.health_score,
+    healthStatus: dto.health_status,
     viewerR2Rate: dto.viewer_r2_rate ?? null,
     summary: {
       totalCommission: dto.summary.total_commission,
+      grossCommission: dto.summary.gross_commission,
       clawbackLoss: dto.summary.clawback_loss,
+      clawbackRatePercent: dto.summary.clawback_rate_percent,
+      totalVolumeLots: dto.summary.total_volume_lots,
       availableBalance: dto.summary.available_balance,
       heldBalance: dto.summary.held_balance,
       pendingPayout: dto.summary.pending_payout,
       withdrawnTotal: dto.summary.withdrawn_total,
+      netCashflow: dto.summary.net_cashflow,
+      dailyRunRateUsd: dto.summary.daily_run_rate_usd,
       projected30dUsd: dto.summary.projected_30d_usd,
       momentumPct: dto.summary.momentum_pct ?? null,
       activeBranchesCount: dto.summary.active_branches_count,
+      unlinkedCount: dto.summary.unlinked_count,
       currency: dto.summary.currency
     },
-    playbook: dto.playbook.map((item) => ({
-      id: item.id,
-      severity: item.severity,
-      titleKey: 'insights.custom',
-      summaryKey: 'insights.custom',
-      params: {},
-      customTitle: item.title,
-      customSummary: item.summary,
-      href: item.href ?? undefined,
-      branchId: item.branch_id ?? undefined
-    })),
+    // The backend still sends a trader's totals as an action; the page already leads with them
+    playbook: dto.playbook
+      .filter((item) => item.category !== InsightCategory.PERSONAL_PERFORMANCE)
+      .map((item) => ({
+        id: item.id,
+        severity: item.severity,
+        category: item.category,
+        titleKey: 'insights.custom',
+        summaryKey: 'insights.custom',
+        params: {},
+        customTitle: item.title,
+        customSummary: item.summary,
+        impactUsd: item.impact_usd ?? undefined,
+        metricValue: item.metric_value ?? undefined,
+        href: item.href ?? undefined,
+        branchId: item.branch_id ?? undefined,
+        branchName: item.branch_name ?? undefined
+      })),
     branches: dto.branches.map((b) => ({
       id: b.id,
       name: b.name,
@@ -87,6 +103,7 @@ export function mapBriefingDto(
       sharePercent: b.share_percent,
       r1Rate: b.r1_rate ?? null,
       r2Rate: b.r2_rate ?? null,
+      spreadMarginPct: b.spread_margin_pct ?? null,
       efficiencyFlag: b.efficiency_flag,
       health: b.health
     })),
@@ -107,6 +124,7 @@ export function mapBriefingDto(
           offenders: dto.clawback.offenders.map((o) => ({
             id: o.id,
             name: o.name,
+            branchName: o.branch_name ?? undefined,
             clawbackUsd: o.clawback_usd,
             clawbackCount: o.clawback_count,
             href: o.href
@@ -114,31 +132,28 @@ export function mapBriefingDto(
         }
       : {
           totalLossUsd: dto.summary.clawback_loss,
-          grossUsd: 0,
-          ratePercent: 0,
+          grossUsd: dto.summary.gross_commission,
+          ratePercent: dto.summary.clawback_rate_percent,
           affectedTradesCount: 0,
           bySymbol: [],
           offenders: []
         },
-    churnSignals: dto.churn_signals.flatMap(({ type, ...c }) =>
-      type === UNLINKED_SIGNAL
-        ? []
-        : {
-            id: c.id,
-            name: c.name,
-            type,
-            recent7dUsd: c.recent_7d_usd,
-            prior7dUsd: c.prior_7d_usd,
-            dropPercent: c.drop_percent ?? null,
-            atRiskUsd: c.at_risk_usd,
-            href: c.href
-          }
-    ),
+    churnSignals: dto.churn_signals.map((c) => ({
+      id: c.id,
+      name: c.name,
+      type: c.type,
+      recent7dUsd: c.recent_7d_usd,
+      prior7dUsd: c.prior_7d_usd,
+      dropPercent: c.drop_percent ?? null,
+      atRiskUsd: c.at_risk_usd,
+      href: c.href
+    })),
     symbolMix: dto.symbol_mix.map((s) => ({
       symbol: s.symbol,
       lots: s.lots,
       netRebateUsd: s.net_rebate_usd,
       clawbackUsd: s.clawback_usd,
+      sharePercent: s.share_percent,
       tradesCount: s.trades_count,
       href: s.href
     })),

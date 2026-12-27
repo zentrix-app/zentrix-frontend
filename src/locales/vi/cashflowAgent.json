@@ -2,9 +2,13 @@
   "cashflowAgent": {
     "meta": {
       "title": "AI Dòng tiền",
-      "description": "Tiền của bạn, việc nên làm và mức chia thử"
+      "description": "Phân tích rò rỉ clawback, tối ưu biên deal R1/R2, radar rời bỏ và dự báo dòng tiền tuyến dưới"
     },
     "header": {
+      "downlineTitle": "Tình báo Dòng tiền Tuyến dưới",
+      "downlineDescription": "Phát hiện rò rỉ clawback, tối ưu tỷ lệ chia R1/R2, cảnh báo nhánh sụt giảm.",
+      "personalTitle": "Hoàn phí của bạn",
+      "personalDescription": "Hoàn phí đã nhận, số dư có thể rút và điều cần lưu ý.",
       "refresh": "Làm mới"
     },
     "periods": {
@@ -13,123 +17,47 @@
       "30d": "30 ngày",
       "90d": "90 ngày"
     },
-    "products": {
-      "title": "Phân tích sản phẩm",
-      "comparedWith": {
-        "7d": "So với 7 ngày trước đó",
-        "30d": "So với 30 ngày trước đó",
-        "90d": "So với 90 ngày trước đó"
-      },
-      "empty": "Chưa có hoa hồng từ sản phẩm nào trong kỳ này.",
-      "notComparable": "Lịch sử của bạn chưa phủ hết kỳ trước nên chưa so sánh được.",
-      "notComparableTryShorter": "Lịch sử của bạn chưa phủ hết kỳ trước nên chưa so sánh được. Hãy thử khung thời gian ngắn hơn.",
-      "noFindings": "Chưa có thay đổi nào đủ rõ để kết luận. Mỗi sản phẩm cần ít nhất {minTrades} lệnh trong một kỳ.",
-      "viewTrades": "Xem lệnh",
-      "askPrompt": "Phân tích sản phẩm {symbol}: vì sao thay đổi và tôi nên làm gì tiếp theo?",
-      "colProduct": "Sản phẩm",
-      "colLots": "Lot",
-      "colPerLot": "Bạn nhận mỗi lot ({currency})",
-      "colNet": "Bạn nhận ({currency})",
-      "colChange": "So với kỳ trước",
-      "trades": "{count} lệnh",
-      "fewTrades": "Chưa đủ lệnh"
+    "health": {
+      "healthy": "Ổn định · {score}/100",
+      "watch": "Cần theo dõi · {score}/100",
+      "critical": "Cảnh báo · {score}/100"
     },
-    "prompts": {
-      "clawbackLabel": "Sàn thu hồi",
-      "clawbackText": "Sàn đã thu hồi những lệnh nào, nhiều nhất ở cặp nào?",
-      "topBranchesLabel": "Ai đóng góp nhiều nhất",
-      "topBranchesText": "Ai đang mang lại nhiều hoa hồng nhất?",
-      "riskLabel": "Ai đang giảm",
-      "riskText": "Có ai giảm hoặc ngừng giao dịch không?",
-      "liquidityLabel": "Rút tiền",
-      "liquidityText": "Tôi rút được bao nhiêu và lệnh rút nào chưa xong?",
-      "personalSummaryLabel": "Tóm tắt",
-      "personalSummaryText": "Tóm tắt số tiền tôi nhận và phần bị sàn thu hồi"
-    },
-    "chat": {
-      "openDrawerCta": "Hỏi AI",
-      "title": "Hỏi AI",
-      "branchFocus": "Về: {name}",
-      "reset": "Mới",
-      "readyTitle": "Bạn muốn biết gì?",
-      "quickPromptsTitle": "Câu hỏi gợi ý",
-      "emptyHint": "Chọn một câu hỏi bên dưới hoặc tự gõ câu hỏi của bạn.",
-      "thinking": "AI đang xem số liệu của bạn…",
-      "placeholder": "Hỏi về tiền của bạn…",
-      "send": "Gửi",
-      "errorToasts": {
-        "disabled": "AI Dòng tiền hiện đang tắt.",
-        "rateLimited": "Bạn hỏi hơi nhanh. Vui lòng chờ một phút rồi thử lại.",
-        "generic": "Chưa hỏi được AI. Vui lòng thử lại."
-      }
-    },
-    "loadErrors": {
-      "disabled": "AI Dòng tiền hiện đang tắt với tài khoản của bạn. Vui lòng thử lại sau.",
-      "rateLimited": "Bạn gửi quá nhiều yêu cầu. Vui lòng chờ một phút rồi thử lại.",
-      "generic": "Chưa tải được trang này. Vui lòng thử lại."
-    },
-    "reply": {
-      "commissionLabel": "Hoa hồng",
-      "unitTitle": "{unit, select, trader {Trader {name}} other {Nhánh {name}}}",
-      "unitCommission": "{unit, select, trader {Hoa hồng} other {Hoa hồng của nhánh}}",
-      "heldNote": "{amount} đang chờ đối soát, sàn thanh toán xong mới rút được.",
-      "clawback": {
-        "none": "Sàn không thu hồi lệnh nào gần đây.",
-        "summary": "Sàn đã thu hồi {amount} trên {count} lệnh.{hasTop, select, yes { Nhiều nhất ở cặp {symbol} ({topAmount}).} other {}}",
-        "lossLabel": "Sàn thu hồi",
-        "tableTitle": "Sàn thu hồi theo cặp",
-        "colSymbol": "Cặp",
-        "colTrades": "Số lệnh",
-        "colClawback": "Thu hồi"
-      },
-      "contributors": {
-        "none": "Chưa có ai trong mạng lưới phát sinh lệnh.",
-        "summary": "Đóng góp nhiều nhất: {unit, select, trader {Trader {name}} other {Nhánh {name}}}, với {amount} hoa hồng{unit, select, trader {} other { cho đại lý và trader}}, chiếm {share}%.",
-        "activeLabel": "Có lệnh",
-        "tableTitle": "Đóng góp nhiều nhất",
-        "colUnit": "{unit, select, trader {Trader} other {Nhánh}}",
-        "colVolume": "Lot",
-        "colShare": "Tỷ trọng"
-      },
-      "risk": {
-        "summary": "{isNegative, select, yes {Số dư khả dụng đang âm.} other {Số dư khả dụng không âm.}} {signals} người đang giảm giao dịch, {idle} người chưa có lệnh.",
-        "topShareLabel": "Người đóng góp nhiều nhất chiếm",
-        "signalsLabel": "Đang giảm"
-      },
-      "liquidity": {
-        "summary": "Bạn rút được {available}. Đang chờ rút {pending}, đã rút {withdrawn}.",
-        "availableLabel": "Khả dụng",
-        "heldLabel": "Chờ đối soát",
-        "pendingLabel": "Đang chờ rút",
-        "withdrawnLabel": "Đã rút"
-      },
-      "efficiency": {
-        "summary": "Hoa hồng của bạn{hasDays, select, yes { trong {days} ngày gần nhất} other {}} là {commission}, ước tính 30 ngày tới khoảng {projected}.",
-        "runRateLabel": "Ước tính 30 ngày tới"
-      },
-      "drilldown": {
-        "summary": "{unit, select, trader {Trader {name}} other {Nhánh {name}}} có {commission} hoa hồng{unit, select, trader {} other { cho đại lý và trader}}, từ {lots} lot{hasR1, select, yes {; nhánh nhận {r1}% số sàn trả} other {}}.",
-        "volumeLabel": "Khối lượng",
-        "lots": "{lots} lot",
-        "clawbackLabel": "Sàn thu hồi"
-      },
-      "summary": {
-        "content": "{isPersonal, select, yes {Hoàn phí của bạn} other {Hoa hồng của riêng bạn}} là {commission}, sàn thu hồi {clawback}. Ước tính 30 ngày tới khoảng {projected}.",
-        "projectedLabel": "Ước tính 30 ngày tới"
-      }
+    "briefing": {
+      "title": "Tóm tắt Điều hành Dòng tiền",
+      "sourceAi": "AI Backend",
+      "sourceLive": "Dữ liệu trực tiếp",
+      "healthLabel": "Sức khỏe",
+      "netPositiveTag": "Dòng tiền dương",
+      "netNegativeTag": "Dòng tiền âm",
+      "headline": "{active, plural, =0 {Chưa có {unit, select, trader {trader} other {nhánh}} nào giao dịch} other {# {unit, select, trader {trader} other {nhánh}} đang có giao dịch}}. Bạn nhận {commission} {currency} trong {days} ngày qua{hasHeld, select, yes {, trong ví có {held} {currency} đang chờ đối soát} other {}}."
     },
     "summary": {
-      "title": "Tiền của bạn",
-      "earned": "Bạn nhận trong {days} ngày qua",
-      "trend": "7 ngày qua: {percent} so với tuần trước",
-      "active": "{count, plural, =0 {Chưa có {unit, select, trader {trader} other {nhánh}} nào có lệnh.} other {# {unit, select, trader {trader} other {nhánh}} đang có lệnh.}}",
-      "projected": "Ước tính 30 ngày tới: {amount} {currency}",
-      "sourceLive": "Dữ liệu trực tiếp"
+      "netCashflow": "Dòng tiền ròng hiện có",
+      "downlineCommission": "Hoa hồng của bạn",
+      "volumeLotsHint": "Từ {lots} lot giao dịch",
+      "clawbackLoss": "Thất thoát Clawback",
+      "clawbackRateHint": "{rate}% hoa hồng trước thu hồi",
+      "availableBalance": "Số dư khả dụng",
+      "heldBalance": "Chờ đối soát",
+      "heldHint": "Sàn thanh toán xong mới rút được",
+      "pendingHint": "Đang chờ giải ngân {amount}",
+      "withdrawnHint": "Đã rút {amount}",
+      "commissionDaysHint": "Trong {days} ngày gần nhất",
+      "momentum": "Hoa hồng 7 ngày qua",
+      "momentumHint": "So với 7 ngày trước đó",
+      "momentumMissing": "Chưa đủ dữ liệu để so sánh"
     },
     "personal": {
+      "rebate": "Hoàn phí {days} ngày qua",
       "trades": "{count} lệnh",
+      "lots": "{lots} lot",
       "latestTrade": "lệnh gần nhất {day}",
+      "pending": "Đang chờ rút",
+      "pendingHint": "Yêu cầu rút đang xử lý",
+      "clawback": "Bị thu hồi",
+      "openWallet": "Mở ví",
       "viewTrades": "Xem lệnh",
+      "noClawback": "Không có hoàn phí nào bị thu hồi trong kỳ này.",
       "note": {
         "noTrades": {
           "title": "Chưa có lệnh nào",
@@ -149,71 +77,221 @@
         }
       }
     },
-    "actions": {
-      "title": "Việc nên làm",
-      "open": "Mở",
-      "ask": "Hỏi AI: {topic}",
-      "askPrompt": "Vì sao có việc này và tôi nên làm gì: {topic}"
+    "playbook": {
+      "sectionTitle": "Hành động Ưu tiên Định giá bằng Tiền",
+      "count": "{count} đề xuất",
+      "defaultCta": "Kiểm tra ngay",
+      "auditClawbackCta": "Soi lệnh clawback",
+      "inspectTradesCta": "Xem chi tiết lệnh",
+      "openNetworkCta": "Mở cây mạng lưới",
+      "adjustDealCta": "Điều chỉnh Deal",
+      "openWalletCta": "Kiểm tra ví"
     },
     "insights": {
-      "negativeBalanceTitle": "Số dư đang âm {amount} {currency}",
-      "negativeBalanceSummary": "Sàn đã thu hồi nhiều hơn số tiền còn trong ví. Hãy xem các lệnh bị thu hồi.",
-      "clawbackTitle": "Sàn thu hồi {amount} {currency}",
-      "clawbackSummary": "{count} lệnh bị thu hồi, nhiều nhất ở cặp {symbol}. Nên xem lại các lệnh này.",
-      "churnTitle": "{unit, select, trader {Trader} other {Nhánh}} {name} đang giảm giao dịch",
-      "churnSummary": "Bạn nhận ít hơn {atRisk} {currency} so với 7 ngày trước đó. Nên liên hệ sớm.",
-      "unlinkedTitle": "{count} trader chưa thuộc nhánh nào",
-      "unlinkedSummary": "Bạn giữ 100% số sàn trả từ lệnh của họ, cho tới khi sàn xếp họ vào một nhánh.",
-      "dealInefficientTitle": "Nhánh {name} mới có {lots} lot",
-      "dealInefficientSummary": "Nhánh này nhận {rate}% số sàn trả, cao so với khối lượng. Thử mức khác ở bên dưới.",
-      "concentrationTitle": "Phần lớn hoa hồng đến từ {unit, select, trader {trader} other {nhánh}} {name}",
-      "concentrationSummary": "Nếu họ ngừng giao dịch, số bạn nhận sẽ giảm mạnh.",
-      "pendingLiquidityTitle": "Lệnh rút {pending} {currency} chưa xong",
-      "pendingLiquiditySummary": "Xem trạng thái trong ví."
+      "askCta": "Hỏi AI",
+      "askPrompt": "Phân tích nguyên nhân và đề xuất phương án xử lý cho: {topic}",
+      "negativeBalanceTitle": "Số dư khả dụng đang âm",
+      "negativeBalanceSummary": "Tài khoản đang âm {amount} {currency} do thu hồi hoàn phí. Cần kiểm tra các lệnh clawback trước khi rút mới.",
+      "clawbackTitle": "Rò rỉ {amount} {currency} do Clawback ({rate}%)",
+      "clawbackSummary": "Có {count} lệnh bị thu hồi hoa hồng, tập trung mạnh nhất ở cặp {symbol}. Cần rà soát trader giao dịch bất thường.",
+      "churnTitle": "{unit, select, trader {Trader {name}} other {Nhánh {name}}} sụt giảm {drop}% (nguy cơ mất {atRisk} {currency})",
+      "churnSummary": "Dòng hoa hồng 7 ngày gần nhất giảm mạnh so với 7 ngày trước đó. Nên liên hệ kiểm tra ngay.",
+      "unlinkedTitle": "{count} trader F2 chưa được gắn vào nhánh",
+      "unlinkedSummary": "Các trader này chưa có đại lý tuyến trên trong cây. Bạn giữ toàn bộ hoa hồng sàn trả cho lệnh của họ.",
+      "dealInefficientTitle": "Nhánh {name} nhận R1 {rate}% nhưng mới chạy {lots} lot",
+      "dealInefficientSummary": "Mức chia đang cao hơn sản lượng thực tế. Dùng bộ giả lập bên dưới để tính biên lợi nhuận giữ lại nếu điều chỉnh R1.",
+      "concentrationTitle": "Phụ thuộc {share}% vào {unit, select, trader {trader} other {nhánh}} {name}",
+      "concentrationSummary": "Phần lớn dòng tiền tuyến dưới đến từ một {unit, select, trader {trader} other {nhánh}} duy nhất, rủi ro lớn nếu volume giảm.",
+      "topBranchTitle": "Đóng góp cao nhất: {unit, select, trader {trader} other {nhánh}} {name}",
+      "topBranchSummary": "{unit, select, trader {Trader {name}} other {Nhánh {name}}} ghi nhận {amount} {currency} hoa hồng{unit, select, trader {} other { cho đại lý và trader}}, từ {lots} lot giao dịch.",
+      "pendingLiquidityTitle": "Thanh khoản đang chờ duyệt rút",
+      "pendingLiquiditySummary": "Có {pending} {currency} đang chờ giải ngân on-chain so với {available} {currency} khả dụng."
+    },
+    "categories": {
+      "concentration": "Phân bổ nhánh",
+      "commissionSplit": "Tối ưu Deal R1/R2",
+      "withdrawalLiquidity": "Thanh khoản ví",
+      "negativeBalance": "Cảnh báo số dư",
+      "personalPerformance": "Hiệu suất cá nhân",
+      "idleNetwork": "Độ phủ mạng lưới",
+      "clawbackErosion": "Rò rỉ Clawback",
+      "churnRisk": "Rủi ro sụt giảm"
     },
     "dealMargin": {
-      "title": "Thử mức chia khác",
-      "rateOfBranch": "Mức chia cho nhánh {name}",
-      "rateOfTraders": "Mức chia cho trader",
-      "base": "{base, select, total {số sàn trả} other {phần của nhánh}}",
-      "currentRate": "đang là {rate}%",
-      "noCurrentRate": "chưa có mức chia, tính là 0%",
-      "youKeepMore": "Bạn giữ thêm",
-      "youKeepLess": "Bạn giữ ít hơn",
-      "sliderAria": "Kéo để thử mức chia",
-      "applyOnNetwork": "Đổi mức chia",
-      "totalHint": "Tính trên {amount} {currency} {base, select, total {sàn đã trả cho nhánh này} other {nhánh đã nhận từ lệnh của trader}} từ trước đến nay.",
-      "totalUnknown": "Chưa có số tiền {base, select, total {sàn trả cho nhánh này} other {nhánh nhận}} nên chưa tính được chênh lệch.",
-      "askPrompt": "Phân tích số tiền, phần bị thu hồi và mức chia của {name}",
-      "colPerson": "Người",
-      "colRate": "Nhánh nhận (% số sàn trả)",
-      "colLots": "Lot",
-      "colYours": "Bạn nhận từ họ ({currency})",
-      "colRemark": "Nhận xét",
+      "title": "Biên Lợi nhuận & Giả lập Tối ưu Deal",
+      "f0Badge": "Giả lập R1 (F0 → F1)",
+      "f1Badge": "Giả lập R2 (F1 → F2)",
+      "simulatingBranch": "Đang giả lập deal cho nhánh: {name}",
+      "simulatingR2": "Đang giả lập tỷ lệ chia R2 cho toàn nhánh",
+      "currentRateLabel": "(Hiện tại: {rate}%)",
+      "projectedDelta": "Chênh lệch giữ lại dự kiến",
+      "sliderAria": "Kéo để giả lập tỷ lệ deal",
+      "keptMarginHint": "Bạn giữ lại {pct}% biên lợi nhuận trên dòng hoa hồng nhánh này",
+      "applyOnNetwork": "Áp dụng trên Mạng lưới",
+      "colMargin": "Biên giữ",
+      "colStatus": "Đánh giá",
       "flags": {
-        "topPerformer": "Đóng góp nhiều",
-        "highRateLowVol": "Mức chia cao, ít lot",
-        "noDeal": "Chưa có mức chia"
+        "topPerformer": "Chủ lực",
+        "highRateLowVol": "Rate cao · Vol thấp",
+        "noDeal": "Chưa có Deal",
+        "balanced": "Cân bằng"
       }
     },
     "clawback": {
-      "title": "Sàn thu hồi từ đâu",
-      "byPair": "Theo cặp",
-      "byPerson": "Theo người",
-      "trades": "{count} lệnh"
+      "title": "Giám sát Rò rỉ Clawback",
+      "cleanTitle": "Không phát hiện rò rỉ Clawback",
+      "cleanDesc": "100% hoa hồng trong tập giao dịch gần đây đều hợp lệ, chưa ghi nhận thu hồi phí.",
+      "totalLostLabel": "Tổng hoa hồng bị thu hồi",
+      "affectedCount": "Số lệnh bị trừ",
+      "bySymbolTitle": "Cặp tiền gây thất thoát nhiều nhất",
+      "tradesUnit": "lệnh",
+      "offendersTitle": "Đối tượng phát sinh Clawback cao",
+      "viewAllCta": "Xem toàn bộ lệnh Clawback"
     },
     "churn": {
-      "title": "Radar sụt giảm",
+      "title": "Radar Sụt giảm & Rời bỏ (7N vs 7N trước)",
+      "count": "{count} cảnh báo",
+      "healthyTitle": "Mạng lưới duy trì nhịp độ ổn định",
+      "healthyDesc": "Chưa phát hiện nhánh hay trader nào sụt giảm mạnh so với tuần trước.",
+      "unlinkedName": "{count} trader F2 chưa có đại lý",
       "desc": {
-        "cooling": "Bạn nhận {recent} {currency} trong 7 ngày qua, 7 ngày trước đó {prior} {currency}",
-        "silent": "Không có lệnh trong 7 ngày qua"
+        "cooling": "7N qua đạt {recent} {currency} (tuần trước {prior} {currency}, giảm {drop}%)",
+        "silent": "Chưa phát sinh giao dịch mới trong kỳ theo dõi",
+        "unlinked": "Sàn chưa ghi tuyến trên trong cây đại lý"
+      },
+      "cta": {
+        "cooling": "Kiểm tra lệnh",
+        "silent": "Xem nhánh",
+        "unlinked": "Mở mạng lưới"
       }
     },
-    "symbols": {
-      "title": "Bạn nhận theo cặp",
-      "colSymbol": "Cặp",
+    "products": {
+      "title": "Phân tích sản phẩm",
+      "comparedWith": {
+        "7d": "So với 7 ngày trước đó",
+        "30d": "So với 30 ngày trước đó",
+        "90d": "So với 90 ngày trước đó"
+      },
+      "empty": "Chưa có hoa hồng từ sản phẩm nào trong kỳ này.",
+      "notComparable": "Lịch sử của bạn chưa phủ hết kỳ trước nên chưa so sánh được.",
+      "notComparableTryShorter": "Lịch sử của bạn chưa phủ hết kỳ trước nên chưa so sánh được. Hãy thử khung thời gian ngắn hơn.",
+      "noFindings": "Chưa có thay đổi nào đủ rõ để kết luận. Mỗi sản phẩm cần ít nhất {minTrades} lệnh trong một kỳ.",
+      "viewTrades": "Xem lệnh",
+      "askPrompt": "Phân tích sản phẩm {symbol}: vì sao thay đổi và tôi nên làm gì tiếp theo?",
+      "colProduct": "Sản phẩm",
       "colLots": "Lot",
-      "colNet": "Bạn nhận ({currency})"
+      "colPerLot": "Còn lại mỗi lot ({currency})",
+      "colNet": "Còn lại ({currency})",
+      "colChange": "So với kỳ trước",
+      "trades": "{count} lệnh",
+      "fewTrades": "Chưa đủ lệnh"
+    },
+    "symbols": {
+      "title": "Cơ cấu Dòng tiền theo Cặp tiền",
+      "subtitle": "{count} cặp giao dịch",
+      "emptyTitle": "Chưa có dữ liệu giao dịch theo cặp tiền",
+      "emptyDesc": "Khi tuyến dưới phát sinh lệnh, tỷ trọng volume và hoàn phí theo từng cặp tiền sẽ hiển thị tại đây.",
+      "colSymbol": "Cặp tiền",
+      "colLots": "Volume (Lot)",
+      "colNet": "Hoa hồng ròng",
+      "colShare": "Tỷ trọng"
+    },
+    "branches": {
+      "emptyTitle": "Chưa có nhánh tuyến dưới",
+      "emptyDesc": "Khi có đại lý F1 hoặc trader F2 vào cây, hệ thống sẽ tính biên lợi nhuận và phân tích từng nhánh tại đây.",
+      "colBranch": "Tuyến dưới",
+      "colVolume": "Volume (Lot)",
+      "colCommission": "Bạn nhận",
+      "analyzeCta": "Hỏi AI nhánh",
+      "analyzePrompt": "Phân tích chi tiết dòng tiền, clawback và hiệu quả deal của nhánh {name}"
+    },
+    "prompts": {
+      "clawbackLabel": "Kiểm toán Clawback",
+      "clawbackText": "Phân tích chi tiết các lệnh bị clawback và cặp tiền gây thất thoát nhiều nhất",
+      "topBranchesLabel": "Xếp hạng đóng góp",
+      "topBranchesText": "Nhánh tuyến dưới nào đang đóng góp dòng tiền lớn nhất?",
+      "riskLabel": "Rủi ro & Rời bỏ",
+      "riskText": "Có nhánh nào sụt giảm volume, ngủ đông hoặc rủi ro số dư không?",
+      "liquidityLabel": "Thanh khoản & chờ rút",
+      "liquidityText": "Kiểm tra số dư khả dụng và các lệnh rút tiền đang chờ xử lý",
+      "personalSummaryLabel": "Tóm tắt dòng tiền",
+      "personalSummaryText": "Tóm tắt tình hình hoàn phí, clawback và tốc độ dự phóng 30 ngày của tôi"
+    },
+    "chat": {
+      "openDrawerCta": "Hỏi sâu AI",
+      "title": "Trợ lý AI Dòng tiền",
+      "branchFocus": "Nhánh: {name}",
+      "reset": "Mới",
+      "readyTitle": "Sẵn sàng phân tích theo ngữ cảnh",
+      "quickPromptsTitle": "Câu hỏi gợi ý",
+      "emptyHint": "Chọn một gợi ý nhanh bên dưới hoặc hỏi trực tiếp về clawback, biên R1/R2 và hiệu suất từng nhánh.",
+      "thinking": "AI đang phân tích dữ liệu dòng tiền…",
+      "placeholder": "Hỏi về clawback, deal R1/R2, nhánh sụt giảm…",
+      "send": "Gửi",
+      "errorToasts": {
+        "disabled": "AI Dòng tiền hiện đang tắt.",
+        "rateLimited": "Bạn hỏi hơi nhanh. Vui lòng chờ một phút rồi thử lại.",
+        "generic": "Không thể kết nối tới AI Agent. Vui lòng thử lại."
+      }
+    },
+    "loadErrors": {
+      "disabled": "AI Dòng tiền hiện đang tắt với tài khoản của bạn. Vui lòng thử lại sau.",
+      "rateLimited": "Bạn gửi quá nhiều yêu cầu. Vui lòng chờ một phút rồi thử lại.",
+      "generic": "Không thể tải báo cáo phân tích dòng tiền. Vui lòng thử lại."
+    },
+    "reply": {
+      "commissionLabel": "Hoa hồng",
+      "unitTitle": "{unit, select, trader {Trader {name}} other {Nhánh {name}}}",
+      "unitCommission": "{unit, select, trader {Hoa hồng} other {Hoa hồng của nhánh}}",
+      "heldNote": "{amount} đang chờ đối soát, sàn thanh toán xong mới rút được.",
+      "clawback": {
+        "none": "Không ghi nhận khoản khấu trừ hoàn phí (clawback) nào trong tập lệnh được phân tích.",
+        "rateLabel": "Tỷ lệ Clawback",
+        "summary": "Tổng thất thoát do clawback là {amount} (chiếm {rate}% hoa hồng trước thu hồi) trên {count} lệnh.{hasTop, select, yes { Cặp {symbol} gây rò rỉ nhiều nhất (-{topAmount}).} other {}}",
+        "lossLabel": "Thất thoát Clawback",
+        "erosionLabel": "Tỷ lệ ăn mòn",
+        "tableTitle": "Clawback theo cặp tiền",
+        "colSymbol": "Cặp tiền",
+        "colTrades": "Số lệnh",
+        "colClawback": "Bị trừ"
+      },
+      "contributors": {
+        "none": "Hiện chưa ghi nhận nhánh tuyến dưới nào phát sinh volume hoặc hoa hồng trong hệ thống.",
+        "summary": "Dẫn đầu hiện tại: {unit, select, trader {Trader {name}} other {Nhánh {name}}}, chiếm {share}% tổng dòng hoa hồng tuyến dưới ({amount}{unit, select, trader {} other { cho đại lý và trader}}).",
+        "activeLabel": "Đang hoạt động",
+        "tableTitle": "Bảng xếp hạng dòng tiền tuyến dưới",
+        "colUnit": "{unit, select, trader {Trader} other {Nhánh}}",
+        "colVolume": "Volume (Lot)",
+        "colShare": "Tỷ trọng"
+      },
+      "risk": {
+        "summary": "Điểm sức khỏe dòng tiền hiện tại là {score}/100. {isNegative, select, yes {Cảnh báo nghiêm trọng: số dư khả dụng đang âm.} other {Số dư khả dụng đang an toàn.}} Phát hiện {signals} tín hiệu sụt giảm/chờ gán và {idle} tuyến chưa phát sinh giao dịch.",
+        "scoreLabel": "Điểm sức khỏe",
+        "topShareLabel": "Tập trung lớn nhất",
+        "signalsLabel": "Tín hiệu sụt giảm"
+      },
+      "liquidity": {
+        "summary": "Số dư khả dụng hiện là {available}, đang có {pending} chờ giải ngân và tổng đã rút {withdrawn}.",
+        "availableLabel": "Khả dụng",
+        "heldLabel": "Chờ đối soát",
+        "pendingLabel": "Đang chờ rút",
+        "withdrawnLabel": "Đã rút"
+      },
+      "efficiency": {
+        "summary": "Hoa hồng của bạn{hasDays, select, yes { trong {days} ngày gần nhất} other {}} là {commission}, dự phóng 30 ngày khoảng {projected}.",
+        "runRateLabel": "Dự phóng 30 ngày"
+      },
+      "drilldown": {
+        "summary": "{unit, select, trader {Trader {name}} other {Nhánh {name}}} ghi nhận {commission} hoa hồng{unit, select, trader {} other { cho đại lý và trader}}, từ {lots} lot (chiếm {share}% tỷ trọng){hasR1, select, yes { với mức deal R1 {r1}%} other {}}.",
+        "volumeLabel": "Volume",
+        "lots": "{lots} lots",
+        "clawbackLabel": "Thu hồi"
+      },
+      "summary": {
+        "content": "{isPersonal, select, yes {Dòng tiền cá nhân} other {Dòng tiền tuyến dưới}} hiện ghi nhận {commission} hoa hồng, thất thoát clawback {clawback}, và tốc độ dự phóng 30 ngày đạt {projected}.",
+        "netLabel": "Dòng tiền ròng",
+        "projectedLabel": "Dự phóng 30N"
+      }
     }
   }
 }

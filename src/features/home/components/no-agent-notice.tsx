@@ -9,10 +9,23 @@ import { ROUTES } from '@/config/routes';
 import { useCurrentTenant } from '@/hooks/use-current-tenant';
 import { cn } from '@/lib/utils';
 
-/** Tells a member without an agent that only the broker's data can place him under one. */
-export function NoAgentNotice() {
+/** Only the broker's data can place a member under an agent. */
+export function NoAgentText() {
   const t = useTranslations('home.noAgent');
   const tenant = useCurrentTenant();
+
+  return t.rich('text', {
+    broker: tenant.exchange.name,
+    support: (chunks) => (
+      <Link href={ROUTES.DASHBOARD.SUPPORT} className={cn(zText.link, 'font-semibold')}>
+        {chunks}
+      </Link>
+    )
+  });
+}
+
+export function NoAgentNotice() {
+  const t = useTranslations('home.noAgent');
 
   return (
     <ZCard aria-label={t('title')}>
@@ -23,14 +36,7 @@ export function NoAgentNotice() {
         <div className='min-w-0'>
           <h2 className='m-0 text-[15px] font-semibold'>{t('title')}</h2>
           <p className='text-z-text2 m-0 mt-1 max-w-[640px] text-[13px]'>
-            {t.rich('text', {
-              broker: tenant.exchange.name,
-              support: (chunks) => (
-                <Link href={ROUTES.DASHBOARD.SUPPORT} className={cn(zText.link, 'font-semibold')}>
-                  {chunks}
-                </Link>
-              )
-            })}
+            <NoAgentText />
           </p>
         </div>
       </ZCardBody>

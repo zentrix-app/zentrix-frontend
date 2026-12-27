@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils';
 import type { F1Agent, NetworkOverview, NetworkTrader } from '../types';
 import { useNetworkParams, useNetworkSearch } from '../hooks';
 import { useNetworkOverview, useSetR1 } from '../queries';
-import type { TreeData } from '../tree';
+import { TreeMode, type TreeData } from '../tree';
 import { AgentDetailCard } from './agent-detail-card';
 import { AgentList } from './agent-list';
 import { NetworkTreeSkeleton } from './network-tree-skeleton';
@@ -56,7 +56,6 @@ function applyR1(agent: F1Agent, rate: number): F1Agent {
 
 export function NetworkView({ data: initialData }: NetworkViewProps) {
   const t = useTranslations('network.tree');
-  const tFlow = useTranslations('network.flow');
   const tSelection = useTranslations('network.selection');
   const { user } = useAppUser();
 
@@ -81,7 +80,7 @@ export function NetworkView({ data: initialData }: NetworkViewProps) {
   }, [data.agents]);
 
   const treeData = React.useMemo<TreeData>(
-    () => ({ root: data.root, agents, unlinked: data.unlinked }),
+    () => ({ mode: TreeMode.NETWORK, root: data.root, agents, unlinked: data.unlinked }),
     [data.root, agents, data.unlinked]
   );
 
@@ -127,13 +126,7 @@ export function NetworkView({ data: initialData }: NetworkViewProps) {
 
   function renderDetail(): React.ReactNode {
     if (pickedTrader) {
-      return (
-        <TraderDetailCard
-          trader={pickedTrader.trader}
-          agentName={pickedTrader.agent.name}
-          agentShortName={pickedTrader.agent.shortName}
-        />
-      );
+      return <TraderDetailCard trader={pickedTrader.trader} agentName={pickedTrader.agent.name} />;
     }
     if (selected) {
       return (
@@ -166,6 +159,7 @@ export function NetworkView({ data: initialData }: NetworkViewProps) {
           }
         />
         <ZCardBody className='items-stretch gap-0 pt-5 max-[700px]:pt-3'>
+          <p className='text-z-muted m-0 mb-4 text-[12px]'>{t('hint')}</p>
           <MotionSwap swapKey={view}>
             {view === 'diagram' ? (
               <NetworkTree data={treeData} selectedId={node} onSelect={detail.select} />
@@ -181,10 +175,9 @@ export function NetworkView({ data: initialData }: NetworkViewProps) {
                   <TraderPanel agent={selected} />
                 </MotionSwap>
               )}
-              {data.unlinked.length > 0 && <UnlinkedBanner count={data.unlinked.length} />}
+              <UnlinkedBanner count={data.unlinked.length} />
             </>
           )}
-          <p className='text-z-muted m-0 mt-4 text-[11px]'>{tFlow('allTime')}</p>
         </ZCardBody>
       </ZCard>
       {/* CSS hides it before hydration; one mounted form at a time keeps the typed rate in sync */}

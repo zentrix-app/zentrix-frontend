@@ -68,6 +68,11 @@ export function PayoutWalletList({ wallets, activeId, onAdd }: PayoutWalletListP
           {t('add')}
         </button>
       </div>
+      {visible?.length === 0 && (
+        <p className='border-z-line-soft text-z-text2 m-0 border-t py-3 text-[13px]'>
+          {t('empty')}
+        </p>
+      )}
       <ul className='m-0 list-none p-0'>
         {visible?.map((wallet) => (
           <li

@@ -1,32 +1,9 @@
-import { shareOf } from './format';
 import { toMetric } from './mappers';
 import type { FlowDto } from './schema';
 import { NetworkRole, type MoneyFlow } from './types';
 
-/** Every rate form previews this same amount paid by the broker. */
-export const PREVIEW_BASE = 100;
-
-export interface PreviewSplit {
-  master: number;
-  branch: number;
-  agent: number;
-  trader: number;
-}
-
 // `|| 0` also turns -0 into 0
-const toCents = (value: number): number => Math.round(value * 100) / 100 || 0;
-
-/** R1 is a share of the broker's payment, R2 a share of what the branch receives. */
-export function splitPreview(r1: number, r2: number): PreviewSplit {
-  const branch = shareOf(PREVIEW_BASE, r1);
-  const trader = shareOf(branch, r2);
-  return {
-    master: toCents(PREVIEW_BASE - branch),
-    branch,
-    agent: toCents(branch - trader),
-    trader
-  };
-}
+export const toCents = (value: number): number => Math.round(value * 100) / 100 || 0;
 
 /** Splits `sum` like a : b in whole cents; the larger part takes the rounding difference. */
 function fitCents(sum: number, a: number, b: number): [number, number] {

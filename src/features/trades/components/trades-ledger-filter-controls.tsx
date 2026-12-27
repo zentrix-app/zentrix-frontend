@@ -9,11 +9,12 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select';
-import type { ZTone } from '@/components/zentrix/primitives';
+import { ZSegmented, type ZTone } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
 import { TRADE_FILTER_ALL } from '../constants';
 import {
   TradeMemberTierEnum,
+  TradeTypeFilterEnum,
   type TradeMemberOption,
   type TradesLedgerFilters as LedgerFiltersState
 } from '../types';
@@ -35,6 +36,7 @@ export const TIER_LABEL_KEY: ReadonlyMap<TradeMemberTierEnum, string> = new Map(
 export interface TradesLedgerFilterControlsProps {
   filters: LedgerFiltersState;
   members: TradeMemberOption[];
+  showMembers: boolean;
   onChange: (patch: Partial<LedgerFiltersState>) => void;
   triggerClassName?: string;
 }
@@ -42,6 +44,7 @@ export interface TradesLedgerFilterControlsProps {
 export function TradesLedgerFilterControls({
   filters,
   members,
+  showMembers,
   onChange,
   triggerClassName
 }: TradesLedgerFilterControlsProps) {
@@ -59,7 +62,7 @@ export function TradesLedgerFilterControls({
 
   return (
     <>
-      {f1Agents.length > 0 && (
+      {showMembers && f1Agents.length > 0 && (
         <Select
           value={filters.agentId || TRADE_FILTER_ALL}
           onValueChange={(value) =>
@@ -86,7 +89,7 @@ export function TradesLedgerFilterControls({
         </Select>
       )}
 
-      {visibleMembers.length > 0 && (
+      {showMembers && visibleMembers.length > 0 && (
         <Select
           value={filters.traderId || TRADE_FILTER_ALL}
           onValueChange={(value) => onChange({ traderId: value === TRADE_FILTER_ALL ? '' : value })}
@@ -111,6 +114,17 @@ export function TradesLedgerFilterControls({
           </SelectContent>
         </Select>
       )}
+
+      <ZSegmented
+        ariaLabel={t('filterTypeAria')}
+        value={filters.type}
+        onValueChange={(type) => onChange({ type })}
+        options={[
+          { value: TradeTypeFilterEnum.ALL, label: t('typeAll') },
+          { value: TradeTypeFilterEnum.TRADE, label: t('typeTrade') },
+          { value: TradeTypeFilterEnum.CLAWBACK, label: t('typeClawback') }
+        ]}
+      />
     </>
   );
 }

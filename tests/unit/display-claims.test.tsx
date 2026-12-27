@@ -32,19 +32,46 @@ describe('promises of a message', () => {
 });
 
 describe('branch totals in the cashflow text', () => {
-  const translate = (locale: 'en' | 'vi', key: string, values: Record<string, string | number>) =>
+  const values = { name: LAN, amount: '1302.09', currency: 'USD', lots: '5' };
+  const summary = (locale: 'en' | 'vi', unit: string) =>
     createTranslator({ locale, messages: locale === 'en' ? enCashflow : viCashflow })(
-      `cashflowAgent.${key}` as 'cashflowAgent.meta.title',
-      values as never
+      'cashflowAgent.insights.topBranchSummary',
+      { ...values, unit }
     );
 
   it('names the branch for an F0 and the trader for an F1', () => {
-    const title = (locale: 'en' | 'vi', unit: string) =>
-      translate(locale, 'insights.concentrationTitle', { name: LAN, unit });
-    expect(title('en', 'branch')).toBe(`Most commission comes from ${LAN}'s branch`);
-    expect(title('vi', 'branch')).toBe(`Phần lớn hoa hồng đến từ nhánh ${LAN}`);
-    expect(title('en', 'trader')).toBe(`Most commission comes from ${LAN}`);
-    expect(title('vi', 'trader')).toBe(`Phần lớn hoa hồng đến từ trader ${LAN}`);
+    expect(summary('en', 'branch')).toBe(
+      `${LAN}'s branch earned 1302.09 USD commission for the agent and traders together, across 5 traded lots.`
+    );
+    expect(summary('vi', 'branch')).toBe(
+      `Nhánh ${LAN} ghi nhận 1302.09 USD hoa hồng cho đại lý và trader, từ 5 lot giao dịch.`
+    );
+    expect(summary('en', 'trader')).toBe(
+      `Trader ${LAN} earned 1302.09 USD commission, across 5 traded lots.`
+    );
+    expect(summary('vi', 'trader')).toBe(
+      `Trader ${LAN} ghi nhận 1302.09 USD hoa hồng, từ 5 lot giao dịch.`
+    );
+  });
+
+  it('mentions held commission in the headline only when there is some', () => {
+    const text = (locale: 'en' | 'vi', hasHeld: string) =>
+      createTranslator({ locale, messages: locale === 'en' ? enCashflow : viCashflow })(
+        'cashflowAgent.briefing.headline',
+        {
+          active: 1,
+          unit: 'branch',
+          commission: '9.00',
+          days: 30,
+          currency: 'USD',
+          hasHeld,
+          held: '7.00'
+        }
+      );
+    expect(text('en', 'yes')).toMatch(/7\.00 USD (in the wallet )?is awaiting settlement/);
+    expect(text('vi', 'yes')).toContain('7.00 USD đang chờ đối soát');
+    expect(text('en', 'no')).not.toContain('settlement');
+    expect(text('vi', 'no')).not.toContain('đối soát');
   });
 
   const briefing = (tier: PersonaTier): CashflowBriefing => ({
@@ -52,16 +79,24 @@ describe('branch totals in the cashflow text', () => {
     period: CashflowPeriod.THIRTY_DAYS,
     tier,
     source: CashflowDataSource.LIVE_SYNTHESIS,
+    healthScore: 80,
+    healthStatus: CashflowHealthStatus.HEALTHY,
     summary: {
       totalCommission: 1,
+      grossCommission: 1,
       clawbackLoss: 0,
+      clawbackRatePercent: 0,
+      totalVolumeLots: 5,
       availableBalance: 1,
       heldBalance: 0,
       pendingPayout: 0,
       withdrawnTotal: 0,
+      netCashflow: 1,
+      dailyRunRateUsd: 0,
       projected30dUsd: 0,
       momentumPct: null,
       activeBranchesCount: 1,
+      unlinkedCount: 0,
       currency: 'USD'
     },
     playbook: [],
@@ -77,6 +112,7 @@ describe('branch totals in the cashflow text', () => {
         sharePercent: 100,
         r1Rate: null,
         r2Rate: null,
+        spreadMarginPct: null,
         efficiencyFlag: DealEfficiencyFlag.BALANCED,
         health: CashflowHealthStatus.HEALTHY
       }

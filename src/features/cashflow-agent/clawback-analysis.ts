@@ -9,6 +9,7 @@ import type { ClawbackAnalysis } from './types';
 interface OffenderTotals {
   id: string;
   name: string;
+  branchName?: string;
   clawbackUsd: number;
   grossUsd: number;
   clawbackCount: number;
@@ -31,6 +32,7 @@ function offenderOf(
   const created: OffenderTotals = {
     id,
     name: (isF0 ? trade.agentName || trade.traderName : trade.traderName) || id,
+    branchName: trade.agentName,
     clawbackUsd: 0,
     grossUsd: 0,
     clawbackCount: 0

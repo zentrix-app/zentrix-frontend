@@ -85,28 +85,31 @@ export function AutoWithdrawSection({
       <div className='min-w-0 flex-1'>
         <div className='flex flex-wrap items-center gap-2'>
           <span className='text-[13px] font-semibold'>{t('title')}</span>
-          {backendUnsupported && (
+          {backendUnsupported || switchedOff ? (
             <ZPill tone='neu' className='h-5 text-[11px]'>
-              {t('comingSoon')}
+              {backendUnsupported ? t('comingSoon') : t('paused')}
             </ZPill>
+          ) : (
+            enabled && (
+              <ZPill tone='up' className='h-5 text-[11px]'>
+                {t('active')}
+              </ZPill>
+            )
           )}
         </div>
-        <p
-          className={cn(
-            'm-0 mt-0.5 text-[12px]',
-            switchedOff ? 'text-z-warn-text' : 'text-z-muted'
-          )}
-        >
-          {switchedOff
-            ? t('unavailable')
-            : t('description', { threshold: formatAmount(threshold, 0) })}
+        <p className='text-z-muted m-0 mt-0.5 text-[11px]'>
+          {t('description', { threshold: formatAmount(threshold, 0) })}
         </p>
-        {lastError && !switchedOff && (
+        {switchedOff && <p className='text-z-warn-text m-0 mt-1 text-[11px]'>{t('unavailable')}</p>}
+        {lastError && (
           <p className='text-z-warn-text m-0 mt-1 text-[11px] break-words'>
             {t('lastError', {
               reason: knownError ? tForm(knownError.key, knownError.values) : t('unknownReason')
             })}
           </p>
+        )}
+        {!walletVerified && (
+          <p className='text-z-warn-text m-0 mt-1 text-[11px]'>{t('requiresWallet')}</p>
         )}
         {loadFailed && (
           <button

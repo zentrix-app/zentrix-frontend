@@ -1,7 +1,7 @@
 import type { TreeRow } from '../tree';
 import { MoreCard } from './tree-row-card-pager';
 import { AgentCard, GroupCard, TraderCard } from './tree-row-card-people';
-import { RootCard } from './tree-row-card-roots';
+import { BranchRootCard, RootCard } from './tree-row-card-roots';
 import type { TreeTotals } from './tree-row-card-types';
 import { Chevron } from './tree-widgets';
 
@@ -29,12 +29,15 @@ export function RowCard({ row, totals, selected, needle, onToggle }: RowCardProp
   switch (node.kind) {
     case 'root':
       return <RootCard node={node} totals={totals} needle={needle} chevron={chevron} />;
+    case 'branchRoot':
+      return <BranchRootCard node={node} totals={totals} needle={needle} chevron={chevron} />;
     case 'agent':
       return <AgentCard node={node} needle={needle} selected={selected} chevron={chevron} />;
     case 'group':
       return <GroupCard node={node} totals={totals} expanded={expanded} onToggle={toggle} />;
     case 'trader':
     case 'unlinked':
+    case 'branchTrader':
       return <TraderCard node={node} needle={needle} selected={selected} />;
   }
 }

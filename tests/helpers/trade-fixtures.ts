@@ -15,6 +15,9 @@ export function buildRecipient(overrides: Partial<TradeRecipient> = {}): TradeRe
   return {
     id: 'r-1',
     name: 'Nguyen Van A',
+    shortName: 'Van A',
+    initials: 'NA',
+    avatarTone: 2,
     level: 'F0',
     role: RecipientRole.SELF,
     sharePercent: 30,
@@ -30,6 +33,7 @@ const BASE_TRADE = {
   volume: 1.5,
   mt5Account: 'MT5-111',
   broker: 'Acme Broker',
+  brokerUrl: 'https://broker.example/trades/88812345',
   currency: 'USD',
   closedAt: '2026-11-07T02:00:00Z',
   statementAt: '2026-11-07T03:00:00Z'
@@ -42,11 +46,14 @@ export function buildExchangeTrade(overrides: Partial<TradeDetail> = {}): TradeD
     status: 'settled' as TradeStatus,
     clawback: null,
     commission: 400,
+    splitRates: { r1: 70, r2: 50 },
     recipients: [
       buildRecipient(),
       buildRecipient({
         id: 'r-2',
         name: 'Tran Thi Trader',
+        shortName: 'Thi Trader',
+        initials: 'TT',
         level: 'F1',
         role: RecipientRole.TRADER,
         sharePercent: 70,
@@ -71,7 +78,10 @@ export function buildOwnTrade(overrides: Partial<OwnTradeDetail> = {}): OwnTrade
 }
 
 export const SCALPING_CLAWBACK = {
+  ratePercent: 25,
+  amount: 100,
   reason: ClawbackReason.SCALPING,
+  reference: 'CB-1',
   at: '2026-11-08T00:00:00Z'
 };
 
@@ -82,6 +92,7 @@ export function buildBranchTrade(overrides: Partial<BranchTradeDetail> = {}): Br
     status: 'settled' as TradeStatus,
     clawback: null,
     branchAmount: 280,
+    traderRate: 50,
     recipients: [
       buildRecipient({
         id: 'r-1',
@@ -93,6 +104,8 @@ export function buildBranchTrade(overrides: Partial<BranchTradeDetail> = {}): Br
       buildRecipient({
         id: 'r-2',
         name: 'Tran Thi Trader',
+        shortName: 'Thi Trader',
+        initials: 'TT',
         level: 'F2',
         role: RecipientRole.TRADER,
         sharePercent: 50,

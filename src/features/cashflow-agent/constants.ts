@@ -31,6 +31,7 @@ export const NOTABLE_CHANGE_PERCENT = 20;
 export const FALLBACK_HTTP_STATUSES: ReadonlySet<number> = new Set([404, 405, 501, 502, 503]);
 
 export const CONCENTRATION_WARN_PERCENT = 65;
+export const CLAWBACK_WARN_PERCENT = 10;
 export const CLAWBACK_CRITICAL_PERCENT = 20;
 export const CHURN_DROP_WARN_PERCENT = 40;
 export const HIGH_RATE_THRESHOLD_PERCENT = 65;
@@ -42,6 +43,18 @@ export const PENDING_LOCK_WARN_PERCENT = 50;
 export const SIMULATOR_MIN_RATE = 0;
 export const SIMULATOR_MAX_RATE = 100;
 export const SIMULATOR_STEP_RATE = 1;
+
+export const HEALTHY_SCORE_BASELINE = 86;
+export const SCORE_PENALTY_NEGATIVE_BALANCE = 35;
+export const SCORE_PENALTY_CLAWBACK_HIGH = 18;
+export const SCORE_PENALTY_CONCENTRATION = 10;
+export const SCORE_PENALTY_CHURN = 12;
+export const SCORE_PENALTY_IDLE = 8;
+export const SCORE_PENALTY_PENDING_LOCK = 6;
+export const MIN_HEALTH_SCORE = 15;
+export const MAX_HEALTH_SCORE = 100;
+export const HEALTH_WATCH_THRESHOLD = 75;
+export const HEALTH_CRITICAL_THRESHOLD = 45;
 
 export const PLAYBOOK_LIMIT = 4;
 export const TOP_BRANCHES_LIMIT = 10;

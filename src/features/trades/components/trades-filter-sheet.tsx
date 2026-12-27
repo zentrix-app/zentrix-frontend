@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dialog';
 import { ZButton } from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
+import { TradeTypeFilterEnum } from '../types';
 import {
   TradesLedgerFilterControls,
   type TradesLedgerFilterControlsProps
@@ -34,8 +35,10 @@ export function TradesFilterSheet({
   ...controls
 }: TradesFilterSheetProps) {
   const t = useTranslations('trade.list');
-  const { traderId, agentId, account } = controls.filters;
-  const activeCount = [traderId, agentId, account].filter(Boolean).length;
+  const { traderId, agentId, account, type } = controls.filters;
+  const activeCount = [traderId, agentId, account, type !== TradeTypeFilterEnum.ALL].filter(
+    Boolean
+  ).length;
 
   return (
     <Dialog>

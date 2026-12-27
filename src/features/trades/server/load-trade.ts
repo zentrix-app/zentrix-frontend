@@ -1,13 +1,12 @@
 import { notFound, redirect } from 'next/navigation';
 import { ROUTES } from '@/config/routes';
 import { networkService } from '@/features/network/service';
-import { ApiError, isUnsupportedEndpointError } from '@/lib/services/api-error';
+import { ApiError } from '@/lib/services/api-error';
 import { getServerAuthRequestOptions } from '@/lib/services/server-auth';
 import type { PaginationMeta } from '@/lib/services/service-types';
 import { tierOfPersona } from '@/lib/view-persona';
 import { getServerAuthUser, getViewPersona } from '@/lib/view-persona.server';
-import { DEFAULT_EARNINGS_DAYS, TRADE_CONSTANTS } from '../constants';
-import type { EarningsSummary, MyRates } from '../earnings-types';
+import { TRADE_CONSTANTS } from '../constants';
 import {
   DEFAULT_FILTERS,
   buildMemberDirectory,
@@ -33,21 +32,6 @@ export async function fetchTradeForViewer(ticket: string): Promise<TradeFetchRes
     getServerAuthRequestOptions()
   ]);
   return tradesService.getTrade(ticket, user, persona, authOptions);
-}
-
-/** Undefined when the backend has no such endpoint yet, null when loading failed. */
-export async function fetchEarningsForViewer(): Promise<EarningsSummary | null | undefined> {
-  const authOptions = await getServerAuthRequestOptions();
-  try {
-    return await tradesService.getEarningsSummary(DEFAULT_EARNINGS_DAYS, authOptions);
-  } catch (error) {
-    return isUnsupportedEndpointError(error) ? undefined : null;
-  }
-}
-
-/** Null when unknown: the page then says nothing about rates. */
-export async function fetchRatesForViewer(): Promise<MyRates | null> {
-  return tradesService.getMyRates(await getServerAuthRequestOptions()).catch(() => null);
 }
 
 export type TradesLedgerLoadResult =

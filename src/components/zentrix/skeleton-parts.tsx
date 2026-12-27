@@ -22,7 +22,6 @@ interface StatStripSkeletonProps {
   gridClassName: string;
   cellClassName?: string;
   header?: React.ReactNode;
-  footer?: React.ReactNode;
 }
 
 /** Stands in for a card built with `zStatStrip`. */
@@ -30,8 +29,7 @@ export function StatStripSkeleton({
   cells,
   gridClassName,
   cellClassName,
-  header,
-  footer
+  header
 }: StatStripSkeletonProps) {
   return (
     <ZCard>
@@ -44,7 +42,6 @@ export function StatStripSkeleton({
           </div>
         ))}
       </div>
-      {footer}
     </ZCard>
   );
 }

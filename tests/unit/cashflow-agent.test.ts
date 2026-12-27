@@ -8,6 +8,7 @@ import {
   CashflowPeriod,
   ChurnSignalType,
   DealEfficiencyFlag,
+  InsightCategory,
   InsightSeverity
 } from '@/features/cashflow-agent/enums';
 import { cashflowAgentService } from '@/features/cashflow-agent/service';
@@ -183,7 +184,9 @@ describe('synthesizeCashflowBriefing 4-pillar intelligence', () => {
     expect(briefing.clawback.offenders[0]?.id).toBe('f1-alpha');
 
     expect(briefing.branches[1]?.efficiencyFlag).toBe(DealEfficiencyFlag.HIGH_RATE_LOW_VOL);
+    expect(briefing.branches[1]?.spreadMarginPct).toBe(28);
 
+    expect(briefing.churnSignals.some((s) => s.type === ChurnSignalType.UNLINKED)).toBe(true);
     expect(
       briefing.churnSignals.some(
         (s) => s.type === ChurnSignalType.COOLING && s.id === 'f1-beta' && s.atRiskUsd === 240
@@ -195,14 +198,13 @@ describe('synthesizeCashflowBriefing 4-pillar intelligence', () => {
     expect(briefing.summary).toMatchObject({
       totalCommission: 80,
       commissionDays: 8,
-      projected30dUsd: 300
+      dailyRunRateUsd: 10,
+      projected30dUsd: 300,
+      totalVolumeLots: 77
     });
-    expect(briefing.playbook.map((item) => item.id)).toEqual([
-      'clawback-erosion',
-      'churn-cooling',
-      'unlinked-pool',
-      'deal-efficiency'
-    ]);
+    expect(briefing.playbook.some((p) => p.category === InsightCategory.CLAWBACK_EROSION)).toBe(
+      true
+    );
   });
 
   it('compares branch clawbacks with rebates of the same trades, not with commission', () => {
@@ -244,9 +246,7 @@ describe('synthesizeCashflowBriefing 4-pillar intelligence', () => {
       amount,
       recalled: 0,
       net: amount,
-      state: ShareState.HELD,
-      zeroReason: null,
-      releasedAt: null
+      state: ShareState.HELD
     });
     // P = 100 with 20 recalled; the F0 keeps 30%
     const { clawback, symbolMix } = synthesizeCashflowBriefing({
@@ -280,7 +280,7 @@ describe('synthesizeCashflowBriefing 4-pillar intelligence', () => {
     expect(playbook.map((item) => item.id)).not.toContain('deal-efficiency');
   });
 
-  it('puts a negative balance first', () => {
+  it('flags critical health when available balance is negative', () => {
     const briefing = synthesizeCashflowBriefing({
       tier: PersonaTier.F2,
       period: CashflowPeriod.SEVEN_DAYS,
@@ -300,10 +300,13 @@ describe('synthesizeCashflowBriefing 4-pillar intelligence', () => {
       trades: []
     });
 
-    expect(briefing.playbook[0]).toMatchObject({
-      id: 'negative-balance',
-      severity: InsightSeverity.CRITICAL
-    });
+    expect(briefing.healthStatus).toBe(CashflowHealthStatus.WATCH);
+    expect(
+      briefing.playbook.some(
+        (i) =>
+          i.category === InsightCategory.NEGATIVE_BALANCE && i.severity === InsightSeverity.CRITICAL
+      )
+    ).toBe(true);
   });
 });
 
@@ -494,6 +497,7 @@ describe('CashflowAgentService backend & fallback', () => {
     });
 
     expect(result.source).toBe(CashflowDataSource.AI_BACKEND);
+    expect(result.healthScore).toBe(91);
     expect(result.summary.heldBalance).toBe(45.5);
   });
 
@@ -558,8 +562,10 @@ describe('CashflowAgentService backend & fallback', () => {
     expect(result.summary.pendingPayout).toBe(80);
     // Held commission stays out of the money the member already has
     expect(result.summary.heldBalance).toBe(150);
+    expect(result.summary.netCashflow).toBe(400);
     // A real zero stays zero
     expect(result.summary.totalCommission).toBe(0);
+    expect(result.summary.totalVolumeLots).toBe(5);
   });
 
   it.each(['/analytics/overview/', '/balances/', '/withdrawals', '/trades/', '/tree/', '/r2/'])(

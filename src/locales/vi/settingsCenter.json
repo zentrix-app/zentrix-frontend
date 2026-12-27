@@ -17,17 +17,15 @@
         "withdrawHold": "Giữ tiền rút",
         "withdrawSuccess": "Rút thành công · tiền đã ra ví",
         "withdrawRefund": "Hoàn tiền rút",
-        "release": "Đã vào ví",
+        "release": "Chuyển sang khả dụng",
         "adjustment": "Zentrix điều chỉnh số dư"
       },
       "columns": {
         "time": "Thời gian",
-        "type": "Nội dung",
+        "type": "Loại",
         "held": "Chờ đối soát",
         "available": "Khả dụng",
-        "processing": "Đang xử lý",
-        "amount": "Số tiền",
-        "availableAfter": "Khả dụng sau đó"
+        "processing": "Đang xử lý"
       },
       "gap": {
         "label": "{count} dòng khác đang ẩn",

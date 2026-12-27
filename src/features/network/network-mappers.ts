@@ -16,12 +16,13 @@ import {
   isRecent,
   mapHistoryEntry,
   orMissing,
+  sumMetrics,
   toIsoDate,
   toMetric,
   withActiveDealFallback
 } from './mappers';
 import type { OverviewDto } from './overview-schema';
-import { mapFlow } from './split';
+import { mapFlow, toCents } from './split';
 import type { AgreementHistoryItemDto, DownlineTreeDto, TreeNodeDto } from './schema';
 import {
   NetworkRole,
@@ -73,7 +74,6 @@ function mapTrader(node: TreeNodeDto, index: number, now: string): NetworkTrader
     tone: (((index + TRADER_TONE_OFFSET) % AVATAR_TONE_COUNT) + 1) as NetworkAvatarTone,
     lots: toMetric(node.total_lots),
     received: flow ? flow.trader : toMetric(node.total_commission),
-    flow,
     isNew: isRecent(node.linked_at, now),
     signedIn: node.signed_in !== false,
     email: orMissing(node.user_email),
@@ -94,6 +94,8 @@ function mapAgent(
     .toSorted(byLotsDesc);
   const name = node.user_name || `Agent F1 (${index + 1})`;
   const flow = mapFlow(node.flow, 'F0');
+  const branchPaid = flow ? flow.total : toMetric(node.branch_rebate);
+  const youKeep = flow ? flow.mine : toMetric(node.viewer_commission);
   return {
     id: node.id,
     name,
@@ -102,15 +104,16 @@ function mapAgent(
     tone: F1_AVATAR_TONE,
     signedIn: node.signed_in !== false,
     email: orMissing(node.user_email),
+    account: orMissing(node.account_number),
     joinedAt: node.linked_at ? toIsoDate(node.linked_at) : MISSING_VALUE,
     // total_lots of an F1 already includes their traders
     lots: toMetric(node.total_lots),
     r1: rates.r1,
     draftR1: rates.r1,
-    flow,
-    branchPaid: flow ? flow.total : toMetric(node.branch_rebate),
+    branchPaid,
+    branchReceived: branchPaid === null || youKeep === null ? null : toCents(branchPaid - youKeep),
     agentReceived: flow ? flow.agent : toMetric(node.total_commission),
-    youKeep: flow ? flow.mine : toMetric(node.viewer_commission),
+    youKeep,
     r2: rates.r2,
     traderCount: traders.length,
     traders,
@@ -175,9 +178,18 @@ export function mapNetworkOverview({
   const unlinked = (tree.unlinked ?? [])
     .map((node, index) => mapUnlinked(node, index, now))
     .toSorted(byLotsDesc);
+  const totalLots = sumMetrics([
+    toMetric(tree.viewer?.total_lots),
+    ...agents.map((agent) => agent.lots),
+    ...unlinked.map((trader) => trader.lots)
+  ]);
 
   return {
-    root: { initials: getInitials(tree.viewer?.user_name || FALLBACK_NETWORK_ROOT_INITIALS) },
+    root: {
+      initials: getInitials(tree.viewer?.user_name || FALLBACK_NETWORK_ROOT_INITIALS),
+      lots: totalLots,
+      kept: toMetric(tree.viewer?.total_commission)
+    },
     agents,
     unlinked,
     r1Presets: [...R1_PRESETS],

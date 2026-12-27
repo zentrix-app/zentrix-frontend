@@ -4,13 +4,13 @@ import * as React from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 
-import { ZCard, ZCardBody, ZCardHeader, type ZSpan } from '@/components/zentrix/primitives';
+import { Icons } from '@/components/icons';
+import { ZCard, ZCardBody, ZCardHeader, ZPill, type ZSpan } from '@/components/zentrix/primitives';
 
 import { UNKNOWN_VALUE } from '../constants';
 import { LimitsState, type PayoutWallet, type WithdrawConfig, type WithdrawLock } from '../types';
 import { useWithdrawForm } from '../use-withdraw-form';
 import { WithdrawFormFields } from './withdraw-form-fields';
-import { WithdrawLockPanel } from './withdraw-lock-panel';
 import { WithdrawPhoneDialog } from './withdraw-phone-dialog';
 import { WithdrawSubmitButton } from './withdraw-submit-button';
 
@@ -28,9 +28,8 @@ interface WithdrawFormProps {
   maskedEmail?: string;
   tenantId?: string;
   tenantUserId?: string;
-  // Set when nothing can be withdrawn; the reason and its step replace the form
+  // Set when withdrawing is not possible yet; the whole form is disabled
   lock: WithdrawLock | null;
-  onRetryLoad?: () => void;
   initialAmount?: number;
   onOpenWalletDialog?: () => void;
   // Phones show the form in a full-screen dialog instead of the card
@@ -53,7 +52,6 @@ export function WithdrawForm({
   tenantId,
   tenantUserId,
   lock,
-  onRetryLoad = () => undefined,
   initialAmount,
   onOpenWalletDialog,
   phoneOpen = false,
@@ -79,32 +77,36 @@ export function WithdrawForm({
     else setWalletDialogOpen(true);
   }
 
-  const content = lock ? (
-    <WithdrawLockPanel
-      lock={lock}
-      usableAt={payoutWallet?.usableAt}
-      onOpenWalletDialog={openWalletDialog}
-      onRetry={onRetryLoad}
-    />
-  ) : (
+  const fields = (
     <WithdrawFormFields
       state={state}
+      available={available}
       config={config}
       limitsState={limitsState}
       onRetryLimits={onRetryLimits}
       payoutWallet={payoutWallet}
+      lock={lock}
+      onOpenWalletDialog={openWalletDialog}
     />
   );
-  // The lock panel brings its own action
-  const submit = lock ? null : <WithdrawSubmitButton state={state} limitsState={limitsState} />;
+  const submit = <WithdrawSubmitButton state={state} limitsState={limitsState} />;
 
   return (
     <>
       {!phoneOpen && (
         <ZCard span={span} aria-label={t('ariaLabel')} className='max-[700px]:hidden'>
-          <ZCardHeader title={t('title')} />
+          <ZCardHeader
+            title={t('title')}
+            action={
+              payoutWallet?.verified ? (
+                <ZPill tone='up'>
+                  <Icons.zShieldCheck size={13} strokeWidth={2.2} /> {t('verified')}
+                </ZPill>
+              ) : null
+            }
+          />
           <ZCardBody className='gap-[18px]'>
-            {content}
+            {fields}
             {submit}
           </ZCardBody>
         </ZCard>
@@ -116,7 +118,7 @@ export function WithdrawForm({
         needsApproval={state.needsApproval}
         submit={submit}
       >
-        {content}
+        {fields}
       </WithdrawPhoneDialog>
       {!onOpenWalletDialog && (
         <ChangeWalletDialog

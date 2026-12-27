@@ -2,27 +2,91 @@
   "trade": {
     "meta": {
       "title": "Trade details #{ticket}",
-      "description": "What you receive from trade #{ticket}"
+      "description": "Commission flow and broker clawback for trade #{ticket}"
+    },
+    "you": "You",
+    "breadcrumb": {
+      "ariaLabel": "Breadcrumb",
+      "trades": "Trades",
+      "ticket": "#{ticket}",
+      "myTrades": "My trades"
     },
     "header": {
       "title": "{symbol} · {volume} lot",
-      "description": "Trade <mono>#{ticket}</mono> · MT5 {account} · closed {closedAt}"
+      "description": "Ticket <mono>#{ticket}</mono> · MT5 {account} · closed {closedAt}"
     },
     "status": {
-      "settled": "Recorded",
-      "partialClawback": "Partly taken back",
-      "fullClawback": "Fully taken back"
+      "settled": "Fully paid",
+      "partialClawback": "Partially clawed back",
+      "fullClawback": "Fully clawed back"
     },
     "actions": {
       "back": "Back",
+      "copyLink": "Copy link",
+      "copied": "Link copied",
+      "copyFailed": "Couldn't copy the link",
+      "openOnBroker": "Open on {broker}",
       "askSupport": "Ask support"
+    },
+    "summary": {
+      "ariaLabel": "Trade summary",
+      "commission": "Broker commission",
+      "clawback": "Broker clawback",
+      "net": "Net shared",
+      "youKeep": "You keep in the end",
+      "branchReceived": "Branch receives",
+      "rebate": "Rebate",
+      "youReceive": "You receive in the end"
+    },
+    "flow": {
+      "title": "Money flow for this trade",
+      "subtitle": "Each band is sized by amount · red figures are after the broker clawback",
+      "viewMode": "View mode",
+      "viewDiagram": "Diagram",
+      "viewTable": "Table"
+    },
+    "diagram": {
+      "source": "{broker} pays",
+      "sourceAmount": "{amount} {currency}",
+      "selfNode": "You · {level} · {percent}",
+      "branchNode": "{name}'s branch · {percent}",
+      "memberNode": "{name} · {level}",
+      "ariaLabel": "Trade {ticket}: the broker paid {total} {currency}, you received {self}, {branch}'s branch {branchAmount}, of which {members}. The broker clawed back {rate}%: deducting {deductions}.",
+      "ariaLabelNoClawback": "Trade {ticket}: the broker paid {total} {currency}, you received {self}, {branch}'s branch {branchAmount}, of which {members}.",
+      "ariaAgent": "{name} keeps {amount}",
+      "ariaTrader": "trader {name} gets {amount}",
+      "tipShare": "Effective share",
+      "tipOriginal": "Original",
+      "tipClawback": "Clawback",
+      "tipFinal": "Final",
+      "branchSource": "Branch receives",
+      "ariaLabelBranch": "Trade {ticket}: your branch received {total} {currency}, you keep {self}, {members}. The broker clawed back {rate}%: deducting {deductions}.",
+      "ariaLabelBranchNoClawback": "Trade {ticket}: your branch received {total} {currency}, you keep {self}, {members}.",
+      "tipBranchShare": "Share of branch"
+    },
+    "table": {
+      "recipient": "Recipient",
+      "effectiveRate": "Effective rate",
+      "original": "Original",
+      "clawback": "Clawback",
+      "final": "Final ({currency})",
+      "total": "Total",
+      "branchRate": "Share of branch"
     },
     "timeline": {
       "title": "Timeline",
       "closedTitle": "Trade closed on MT5",
-      "statementTitle": "Recorded by Zentrix",
-      "clawbackTitle": "Taken back by the broker",
-      "heldDetail": "Reaches your wallet when the broker pays"
+      "closedDetail": "{time} · {symbol} {volume} lot · account {account}",
+      "statementTitle": "Commission recorded in statement",
+      "statementDetail": "{time} · {amount} {currency}, split by R1 {r1} · R2 {r2}",
+      "clawbackTitle": "Broker clawed back {rate}%",
+      "clawbackTitleOwn": "Broker clawback",
+      "clawbackDetail": "{time} · {amount} {currency}",
+      "statementDetailBranch": "{time} · branch received {amount} {currency}, trader share R2 {r2}",
+      "statementDetailOwn": "{time} · rebate of {amount} {currency} to you",
+      "clawbackDetailBranch": "{time} · branch deducted {amount} {currency}",
+      "clawbackDetailOwn": "{time} · you were deducted {amount} {currency}",
+      "clawbackReason": "reason: {reason}"
     },
     "reasons": {
       "scalping": "held too briefly (scalping)",
@@ -31,8 +95,9 @@
       "other": "another reason"
     },
     "explainer": {
-      "ariaLabel": "Why was it taken back",
-      "title": "Why was it taken back?",
+      "ariaLabel": "Why was it clawed back",
+      "title": "Why was it clawed back?",
+      "rulesLink": "Read the clawback rules",
       "negativeBalance": "Your available balance is now <strong>{balance} {currency}</strong>. The next released rebates cover it before you can withdraw.",
       "walletLink": "View wallet",
       "cause": {
@@ -42,46 +107,48 @@
         "other": "{broker} recalled the commission of this trade for another reason.",
         "unknown": "{broker} recalled the commission of this trade."
       },
-      "effect": "Everyone gives back the same share they received, so no one covers for anyone else."
+      "effect": "Everyone gives back the same share they received, so no one covers for anyone else.",
+      "effectOwn": "{amount} {currency} was taken from the rebate of this trade."
+    },
+    "rebate": {
+      "title": "Rebate for this trade",
+      "intro": "Rebate based on {volume} lot. It stays in Awaiting settlement until {broker} pays.",
+      "symbol": "Symbol",
+      "volume": "Volume",
+      "volumeValue": "{volume} lot",
+      "account": "MT5 account",
+      "closedAt": "Closed",
+      "before": "Original rebate",
+      "clawback": "Broker clawback",
+      "after": "You receive in the end",
+      "note": "Amounts are in USD and withdrawn as USDT at 1:1."
     },
     "empty": {
-      "unlinked": {
-        "title": "My trades"
-      },
-      "f0": {
-        "title": "Trades",
-        "heading": "No trades in your network yet",
-        "body": "Trades show up here once the broker sends its statement."
-      },
-      "f1": {
-        "title": "Trades",
-        "heading": "Traders in your branch have no trades yet",
-        "body": "Trades show up here once the broker sends its statement."
-      },
-      "f2": {
-        "title": "My trades",
-        "heading": "No trades closed since you got an agent",
-        "body": "Trades show up here once the broker sends its statement."
-      }
+      "title": "My trades",
+      "heading": "No rebated trades yet",
+      "body": "Trades show up here once the broker sends its statement."
     },
     "list": {
       "title": "Trades",
-      "ticket": "Trade",
+      "description": "Recent closed trades and clawbacks in your scope.",
+      "ticket": "Ticket",
       "trader": "Trader",
       "symbol": "Symbol",
       "account": "MT5 account",
-      "volume": "Lots",
+      "volume": "Volume",
       "rebate": "Rebate",
       "closedAt": "Closed",
-      "typeTrade": "Trades",
-      "typeClawback": "Taken back",
-      "searchPlaceholder": "Search trade number, symbol, account, name...",
+      "typeTrade": "Trade",
+      "typeClawback": "Clawback",
+      "typeAll": "All",
+      "viewDetail": "Details",
+      "searchPlaceholder": "Search ticket, symbol, account, name...",
       "searchAria": "Search trades",
       "filterMemberAria": "Filter by member",
       "filterAgentAria": "Filter by F1 branch",
       "allMembers": "All members",
       "allAgents": "All F1 branches",
-      "filterTypeAria": "Trades or amounts taken back",
+      "filterTypeAria": "Trade type",
       "resetFilters": "Clear filters",
       "emptyFiltered": "No trades match the current filters.",
       "searchAllTime": "Search all time",
@@ -102,6 +169,8 @@
       "snapshot": "Showing trades up to {time}",
       "latest": "Back to latest",
       "filteringFor": "Filtering by",
+      "backToNetwork": "Back to network",
+      "summaryLine": "This page: {count} trades · {lots} lots · {rebate} USD",
       "tierSelf": "You",
       "tierF1": "F1",
       "tierF2": "F2",
@@ -112,87 +181,19 @@
       "filterButton": "Filters",
       "filterButtonCount": "Filters ({count})",
       "filterSheetHint": "Narrow down the trade list.",
-      "showResults": "Show {count} results",
+      "showResults": "Show {count} trades",
       "loadingResults": "Loading…",
-      "rebateGross": "Broker paid",
+      "rebateGross": "Broker rebate",
       "rebateBranch": "Branch receives",
+      "own": "You receive",
+      "csvRecalled": "Your part clawed back",
       "rebatePending": "Pending",
       "rebateFailed": "Not settled",
       "export": "Export CSV",
       "csvAgent": "F1 agent",
+      "csvType": "Type",
       "csvStatus": "Status",
-      "csvSettled": "Recorded",
-      "own": "You receive",
-      "state": "Status",
-      "csvTraderReceives": "Trader receives",
-      "stateHeld": "Awaiting settlement",
-      "stateReleased": "In your wallet",
-      "stateRecalled": "Taken back",
-      "stateNone": "No share for you",
-      "csvBranchRate": "Branch rate (% of the broker's payment)",
-      "csvTraderRate": "Trader rate (% of the branch's part)",
-      "csvRecalled": "Your part taken back",
-      "emptyRecalls": "The broker has not taken anything back."
-    },
-    "share": {
-      "state": {
-        "held": "Awaiting settlement",
-        "released": "In your wallet",
-        "recalled": "Taken back"
-      },
-      "zero": {
-        "no_deal_r1": "Branch has no rate",
-        "no_deal_r2": "No trader rate set",
-        "zero_rate": "Your share is set to 0",
-        "not_linked": "Not linked at close",
-        "earlier_upline": "Paid to the person before you",
-        "no_rebate": "No rebate on this trade",
-        "unknown": "No share for you"
-      },
-      "brokerPaid": "broker paid {amount}",
-      "brokerRecalled": "broker took back {amount}",
-      "branchReceived": "branch received {amount}",
-      "branchRecalled": "branch gave back {amount}",
-      "recalledPart": "{amount} already taken back",
-      "countedInTrade": "Counted in its trade"
-    },
-    "earnings": {
-      "title": "Your money",
-      "periodAria": "Choose a period",
-      "periodOption": "{days, plural, =0 {All} other {# days}}",
-      "period": "{days, plural, =0 {You receive from all closed trades} other {You receive from trades closed in the last # days}}",
-      "none": "No trade paid you in this period.",
-      "held": "Awaiting settlement",
-      "released": "In your wallet",
-      "recalled": "Taken back",
-      "volume": "{trades, plural, one {# trade} other {# trades}} · {lots} lots",
-      "perLot": "{amount} USD per lot",
-      "you": "You",
-      "agent": "F1",
-      "trader": "Trader",
-      "brokerPaid": "Broker paid",
-      "branchReceived": "Branch receives",
-      "ofBroker": "broker paid {total}"
-    },
-    "rates": {
-      "noBranchRate": "F0 has not set a rate for your branch, so trades earn no commission yet.",
-      "zeroBranchRate": "Your branch rate is 0% of the broker payment, so trades earn no commission. Ask your F0.",
-      "noTraderRate": "You have not set a rate for traders, so traders in your branch get no rebate yet.",
-      "setTraderRate": "Set it on the branch page",
-      "noRebate": "Your trades earn no rebate at the moment. Ask your agent."
-    },
-    "money": {
-      "title": "Money of this trade",
-      "own": "You receive",
-      "brokerPaid": "Broker paid",
-      "branchReceived": "Branch receives",
-      "ofBroker": "{percent} of the broker's payment",
-      "ofBranch": "{percent} of the branch's part",
-      "volume": "Volume",
-      "lots": "{lots} lots",
-      "perLot": "Per lot",
-      "yourPart": "your part",
-      "recalled": "Taken back by the broker"
+      "csvSettled": "Settled"
     }
   }
 }

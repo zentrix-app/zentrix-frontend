@@ -1,5 +1,5 @@
 import { BLOCKCHAIN_EXPLORERS } from '@/config/constants';
-import { formatAmount } from '@/lib/format-number';
+import { formatAmount, formatSigned } from '@/lib/format-number';
 import { WITHDRAW_AMOUNT_DECIMALS } from './constants';
 import type { WithdrawConfig } from './types';
 
@@ -49,6 +49,10 @@ export function needsApproval(
 ): boolean {
   const limit = autoApproveRemaining ?? approvalThreshold;
   return limit !== undefined && amount > limit;
+}
+
+export function formatBalance(value: number): string {
+  return value < 0 ? formatSigned(value) : formatAmount(value);
 }
 
 /**

@@ -1,8 +1,15 @@
 import type { DownlineTreeDto, TreeNodeDto } from '@/features/network/schema';
-import { NO_ACCOUNT_PLACEHOLDER, TRADE_TYPE_CLAWBACK, UNSETTLED_LABEL_KEY } from './constants';
+import {
+  NO_ACCOUNT_PLACEHOLDER,
+  REBATE_LABEL_KEY,
+  TRADE_TYPE_CLAWBACK,
+  UNSETTLED_LABEL_KEY
+} from './constants';
 import { DEFAULT_DATE_RANGE, resolvePeriod } from './date-range';
 import {
   TradeMemberTierEnum,
+  TradeScope,
+  TradeStatus,
   TradeTypeFilterEnum,
   type TradeListItem,
   type TradeListQueryFilters,
@@ -24,12 +31,17 @@ export interface EnrichedTradesResult {
   members: TradeMemberOption[];
 }
 
+export interface FilteredTradesSummary {
+  count: number;
+  totalLots: number;
+  totalUsd: number;
+}
+
 export const DEFAULT_FILTERS: TradesLedgerFilters = {
   traderId: '',
   agentId: '',
   account: '',
-  // Trades net of their recalls
-  type: TradeTypeFilterEnum.TRADE,
+  type: TradeTypeFilterEnum.ALL,
   query: '',
   range: DEFAULT_DATE_RANGE,
   from: '',
@@ -208,8 +220,12 @@ export function filterTrades(
       return false;
     }
 
-    const wantsClawbacks = filters.type === TradeTypeFilterEnum.CLAWBACK;
-    if (wantsClawbacks !== (item.type === TRADE_TYPE_CLAWBACK)) return false;
+    if (filters.type === TradeTypeFilterEnum.CLAWBACK && item.type !== TRADE_TYPE_CLAWBACK) {
+      return false;
+    }
+    if (filters.type === TradeTypeFilterEnum.TRADE && item.type === TRADE_TYPE_CLAWBACK) {
+      return false;
+    }
 
     if (!needle) return true;
     const haystack = [
@@ -237,4 +253,47 @@ export function unsettledLabelKey(item: TradeListItem) {
 /** Without own shares the list keeps the amounts and labels of an older backend. */
 export function hasOwnShares(trades: TradeListItem[]): boolean {
   return trades.every((item) => item.mine);
+}
+
+/** An F2's rebate is their own share already. */
+export function amountLabelKey(scope: TradeScope, ownShares: boolean) {
+  return ownShares && scope !== TradeScope.OWN ? 'own' : REBATE_LABEL_KEY[scope];
+}
+
+/**
+ * The viewer's own share as posted where recalls are rows of their own, so a recall counts once;
+ * net of recalls where only trades are listed.
+ */
+export function ownAmount({ mine }: TradeListItem, type: TradeTypeFilterEnum): number | undefined {
+  return type === TradeTypeFilterEnum.TRADE ? mine?.net : mine?.amount;
+}
+
+/** What the amount column shows. */
+export function listedAmount(
+  item: TradeListItem,
+  type: TradeTypeFilterEnum,
+  ownShares: boolean
+): number {
+  return (ownShares ? ownAmount(item, type) : undefined) ?? item.rebateUsd;
+}
+
+/** Status of a trade the broker took the viewer's share back from; undefined for any other row. */
+export function recallStatus({ mine }: TradeListItem) {
+  if (!mine || mine.recalled === 0) return undefined;
+  return mine.net === 0 ? TradeStatus.FULL_CLAWBACK : TradeStatus.PARTIAL_CLAWBACK;
+}
+
+export function summarizeFilteredTrades(
+  trades: TradeListItem[],
+  type: TradeTypeFilterEnum,
+  ownShares: boolean
+): FilteredTradesSummary {
+  let totalLots = 0;
+  let totalUsd = 0;
+  for (const item of trades) {
+    totalUsd += listedAmount(item, type, ownShares);
+    // A clawback adds no volume of its own
+    if (item.type !== TRADE_TYPE_CLAWBACK) totalLots += item.lots;
+  }
+  return { count: trades.length, totalLots, totalUsd };
 }

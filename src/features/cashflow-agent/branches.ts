@@ -104,6 +104,12 @@ export function buildBranches(params: {
           : totalVolume > 0
             ? (item.volumeLots / totalVolume) * 100
             : 0;
+      const spreadMarginPct =
+        tier === PersonaTier.F0 && item.r1Rate !== null
+          ? Number((100 - item.r1Rate).toFixed(1))
+          : tier === PersonaTier.F1 && item.r2Rate !== null
+            ? Number((100 - item.r2Rate).toFixed(1))
+            : null;
       const efficiencyFlag = resolveBranchFlag({
         tier,
         rate: tier === PersonaTier.F0 ? item.r1Rate : item.r2Rate,
@@ -122,6 +128,7 @@ export function buildBranches(params: {
       return {
         ...item,
         sharePercent: Number(sharePercent.toFixed(1)),
+        spreadMarginPct,
         efficiencyFlag,
         health
       };

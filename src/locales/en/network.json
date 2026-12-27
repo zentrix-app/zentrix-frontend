@@ -2,7 +2,7 @@
   "network": {
     "metadata": {
       "title": "My network",
-      "description": "Your F1 agents, traders and rates"
+      "description": "Your F1 agent tree, F2 traders and R1 deals"
     },
     "eyebrow": "{exchange} · you are the master agent",
     "title": "My network",
@@ -17,111 +17,119 @@
       "kept": "You keep",
       "lots": "Lots",
       "activeTraders": "Active traders",
-      "clawback": "Taken back by broker",
+      "clawback": "Clawed back",
       "unlinked": "Unlinked"
     },
     "tree": {
       "ariaLabel": "Agent tree",
       "title": "Agent tree",
+      "hint": "Who joined under whom. Lots and money (USD) are all-time totals; R1 is the share of commission a branch receives.",
       "viewAria": "View mode",
       "diagram": "Diagram",
       "list": "List",
       "rootLabel": "You · F0",
+      "rootMeta": "{lots} lots · keep {kept}",
       "treeAria": "F1 agents and traders",
       "searchPlaceholder": "Search name, email, account",
       "searchAria": "Search the agent tree",
       "clearSearch": "Clear search",
       "resultCount": "{matched}/{total} results",
+      "countsAria": "Count by tier",
+      "countF1": "F1 {count}",
+      "countF2": "F2 {count}",
+      "countUnlinked": "Unlinked {count}",
       "expandAll": "Expand all",
       "collapseAll": "Collapse",
       "rootSummary": "{agents} F1 · {traders} traders",
       "lot": "lots",
+      "r1": "R1",
       "traders": "traders",
       "traderReceives": "trader gets",
       "youKeep": "you keep",
       "new": "New",
       "groupLabel": "Unlinked",
       "groupTitle": "Unlinked · {count}",
+      "groupMeta": "No agent yet · you keep 100%",
       "more": "Show {count} more",
       "moreMeta": "{shown}/{total}",
       "emptyTitle": "No one found",
-      "emptyDescription": "No agent or trader matches “{query}”.",
-      "rateBase": "of broker pay",
-      "noRate": "no rate yet"
+      "emptyDescription": "No agent or trader matches “{query}”."
     },
     "list": {
       "agent": "Agent",
+      "account": "Account",
       "traders": "Traders",
-      "youKeep": "You keep",
-      "rate": "Branch gets (% of broker's payment)"
+      "lots": "Lots",
+      "r1": "R1"
     },
     "traders": {
       "title": "{count} traders under {name}",
+      "meta": "Shared R2 {rate}% · sorted by lots",
+      "metaNoDeal": "No R2 deal yet · sorted by lots",
       "trader": "Trader",
       "lot": "Lots",
+      "received": "Trader gets",
       "new": "New",
       "viewAll": "View all {count} traders",
-      "showLess": "Show less",
-      "youKeep": "You keep"
+      "showLess": "Show less"
     },
     "unlinked": {
       "title": "{count} unlinked traders",
-      "description": "No agent (per {exchange} data). You keep 100% of the broker's payment."
+      "description": "{exchange} lists them under your account without an F1 agent. You keep 100%."
     },
     "detail": {
       "ariaLabel": "{name} details",
-      "meta": "F1 · joined {date} · {lots} lots",
-      "branchPaid": "Broker paid for {name}'s branch",
+      "meta": "F1 · account <mono>{account}</mono> · joined {date}",
+      "totalLots": "Total lots",
+      "branchPaid": "Paid to branch",
+      "branchReceives": "{name}'s branch gets",
       "youKeep": "You keep",
-      "viewTrades": "View branch trades",
-      "agentKeeps": "{name} keeps",
-      "traderRate": "{name} passes to traders"
+      "viewTrades": "View branch trades"
     },
     "traderDetail": {
       "ariaLabel": "{name} details",
-      "meta": "F2 · under agent {agent} · {lots} lots",
+      "meta": "F2 · under agent {agent}",
       "account": "Account <mono>{account}</mono>",
+      "new": "New",
+      "totalLots": "Total lots",
       "received": "Trader gets",
-      "viewTrades": "View trades",
-      "paid": "Broker paid for {name}'s trades"
+      "viewTrades": "View trades"
     },
     "selection": {
       "ariaLabel": "Selection details",
       "emptyTitle": "No agent selected",
-      "emptyDescription": "Pick an F1 agent in the tree to see their money and rate.",
+      "emptyDescription": "Pick an F1 agent in the tree to see their figures and R1 deal.",
       "unlinkedPill": "Unlinked",
       "totalLots": "Total lots",
-      "youKeep": "You keep",
-      "unlinkedDescription": "{name} has no agent (per broker data), so you keep 100% of the broker's payment.",
+      "youKeep": "You keep 100%",
+      "unlinkedDescription": "The broker’s data lists no F1 agent for {name}, so you keep the full exchange rebate.",
       "viewTrades": "View trades"
     },
     "r1": {
-      "label": "Rate for the branch",
-      "previewTitle": "Per {base} USD the broker pays",
+      "label": "R1 deal",
+      "current": "currently {rate}",
+      "none": "no deal yet",
+      "previewTitle": "Per {base} USD the exchange pays {name}'s branch",
       "youKeep": "You keep",
       "note": "Only applies to trades closed after saving.",
       "cancel": "Cancel",
-      "save": "Save {rate}",
-      "saveNoRate": "Save",
-      "saved": "{rate} saved for {name}",
-      "saveFailed": "Couldn’t save the rate. The previous one still applies.",
-      "agentKeeps": "{name} keeps",
-      "traderGets": "Traders get",
-      "noR2": "{name} has not set a rate for the traders, so they get 0 and {name} keeps the whole branch part.",
-      "tradersLose": "A lower rate also lowers what {name}'s traders get: from {from} to {to} USD per {base} USD the broker pays.",
-      "base": "% of the broker's payment",
-      "noR1": "You have not set a rate, so {name} and the traders get 0 and you keep everything."
+      "save": "Save {rate} deal",
+      "saveNoRate": "Save deal",
+      "saved": "R1 deal of {rate} saved for {name}",
+      "saveFailed": "Couldn’t save the R1 deal. The previous rate still applies.",
+      "branchReceives": "{name}'s branch gets"
     },
     "history": {
-      "title": "Earlier rates",
+      "title": "R1 history",
       "since": "since {date}",
       "range": "{from} – {to}",
-      "active": "Active"
+      "active": "Active",
+      "empty": "No deals yet"
     },
     "branch": {
       "metadata": {
         "title": "My branch",
-        "description": "Your traders and the rate you give them"
+        "description": "Your F2 traders and R2 share"
       },
       "eyebrow": "{exchange} · you are an F1 agent",
       "title": "My branch",
@@ -131,45 +139,72 @@
       "stats": {
         "ariaLabel": "Branch figures",
         "traders": "Traders",
-        "activeTraders": "{count} trading",
+        "linkedThisMonth": "+{count} this month",
+        "activeTraders": "Trading",
+        "totalLots": "Total lots",
         "branchReceived": "Branch receives",
-        "youKeep": "You keep",
-        "own": "The branch amount includes {amount} from your own trades.",
-        "former": "The branch amount includes {amount} from traders no longer in the branch.",
-        "allTime": "In USD, all time, including money awaiting settlement."
+        "youKeep": "You keep"
       },
       "traders": {
         "title": "Traders in your branch",
-        "searchPlaceholder": "Search name, email, account",
-        "searchAria": "Search traders in your branch",
+        "searchPlaceholder": "Search traders",
+        "searchAria": "Search traders by name",
         "trader": "Trader",
         "lot": "Lots",
-        "traderReceived": "To trader",
+        "branchReceived": "Branch receives",
+        "traderReceived": "Trader gets",
         "youKeep": "You keep",
+        "status": "Status",
+        "active": "Trading",
+        "idle": "No trades yet",
+        "new": "New",
         "empty": "No trader matches “{query}”",
-        "lots": "{lots} lots",
-        "none": "Your branch has no traders yet."
+        "meta": "Amounts in USD · sorted by lots",
+        "viewAria": "View mode",
+        "diagram": "Diagram",
+        "list": "List"
+      },
+      "tree": {
+        "rootLabel": "You · F1",
+        "rootMeta": "{lots} lots · branch gets {received} · you keep {kept}",
+        "rootSummary": "{count} traders",
+        "searchPlaceholder": "Search name, email, account",
+        "searchAria": "Search traders in your branch",
+        "treeAria": "Traders in your branch",
+        "emptyDescription": "No trader matches “{query}”.",
+        "countActive": "Trading {count}",
+        "countNew": "New {count}"
+      },
+      "selected": {
+        "ariaLabel": "Selected trader: {name}",
+        "title": "Selected trader",
+        "close": "Deselect",
+        "new": "New",
+        "account": "Account <mono>{account}</mono>",
+        "lots": "Total lots",
+        "branchReceived": "Branch receives",
+        "traderReceived": "Trader gets",
+        "youKeep": "You keep",
+        "active": "Trading",
+        "idle": "No trades yet",
+        "viewTrades": "View trades"
       },
       "r2": {
-        "label": "Pass to traders",
-        "previewTitle": "Per {base} USD the broker pays",
+        "tabsAria": "R2 share options",
+        "tabDeal": "R2 share",
+        "tabHistory": "R2 history",
+        "label": "Branch-wide share (R2)",
+        "current": "currently {rate}",
+        "none": "no deal yet",
+        "previewTitle": "Per {base} USD the branch receives",
+        "traderReceives": "Trader gets",
         "youKeep": "You keep",
-        "note": "Applies to every trader, for trades closed after saving.",
+        "note": "Applies branch-wide ({count, plural, one {# trader} other {# traders}}), for trades closed after saving.",
         "cancel": "Cancel",
-        "save": "Save {rate}",
-        "saveNoRate": "Save",
-        "saved": "Saved: traders get {rate} of the branch's part",
-        "saveFailed": "Couldn’t save the rate. The previous one still applies.",
-        "branchPreviewTitle": "Per {base} USD the branch receives",
-        "toTrader": "To trader",
-        "base": "% of the branch's part",
-        "noR2": "You have not set a rate, so your traders get 0."
-      },
-      "rates": {
-        "title": "Your branch's rates",
-        "received": "Branch gets from the broker",
-        "noR1": "Your master agent has not set a rate for your branch. Until then, you and your traders get 0.",
-        "zeroR1": "Your branch's rate is 0%. Until your master agent sets a new one, you and your traders get 0."
+        "save": "Save {rate} share",
+        "saveNoRate": "Save share",
+        "saved": "{rate} branch-wide share saved for {count, plural, one {# trader} other {# traders}}",
+        "saveFailed": "Couldn’t save the R2 share. The previous rate still applies."
       }
     },
     "csv": {
@@ -180,26 +215,13 @@
       "account": "MT5 account",
       "agent": "F1 agent",
       "joinedAt": "Joined",
-      "r1": "Branch gets (% of broker's payment)",
-      "r2": "Passed to traders (% of the branch's part)",
+      "r1": "R1 (%)",
+      "r2": "R2 (%)",
       "lots": "Lots",
-      "branchReceived": "Branch receives (USD)",
-      "youKeep": "You keep (USD)",
-      "agentKeeps": "F1 agent keeps (USD)",
-      "traderReceives": "Trader gets (USD)",
-      "toTrader": "Passed to trader (USD)",
-      "paid": "Broker paid (USD)"
-    },
-    "rate": {
-      "none": "No rate yet",
-      "ofTotal": "{rate} of the broker's payment",
-      "ofBranch": "{rate} of the branch's part"
-    },
-    "flow": {
-      "youKeep": "You keep",
-      "agentKeeps": "{name} keeps",
-      "traderGets": "Traders get",
-      "allTime": "Amounts in USD, all time, including money awaiting settlement."
+      "branchPaid": "Broker paid branch (USD)",
+      "branchReceived": "Branch received (USD)",
+      "received": "Person received (USD)",
+      "youKeep": "You keep (USD)"
     }
   }
 }

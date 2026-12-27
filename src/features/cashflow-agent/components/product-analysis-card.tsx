@@ -36,9 +36,6 @@ export function ProductAnalysisCard({
   const t = useTranslations('cashflowAgent.products');
   const { comparable, insights, minTrades, products } = analysis;
 
-  // One product without a finding is the member's whole amount again
-  if (products.length === 1 && insights.length === 0) return null;
-
   function note(): string | null {
     if (products.length === 0) return t('empty');
     if (!comparable) {
@@ -55,11 +52,7 @@ export function ProductAnalysisCard({
     <ZCard span={12} aria-label={t('title')}>
       <ZCardHeader
         title={t('title')}
-        action={
-          comparable && (
-            <span className='text-z-muted text-[12px]'>{t(`comparedWith.${period}`)}</span>
-          )
-        }
+        action={<span className='text-z-muted text-[12px]'>{t(`comparedWith.${period}`)}</span>}
       />
       <ZCardBody className='gap-4 pt-3 max-[700px]:gap-3'>
         {noteText && (
@@ -77,7 +70,11 @@ export function ProductAnalysisCard({
                 title={insight.title}
                 summary={insight.summary}
                 metric={metricOf(insight, currency)}
-                recommendation={insight.recommendation}
+                footnote={
+                  <span className='text-z-fg text-[12.5px] font-medium'>
+                    {insight.recommendation}
+                  </span>
+                }
                 href={insight.href}
                 linkLabel={t('viewTrades')}
                 onAskAi={() => onAskAi(t('askPrompt', { symbol: insight.symbol }))}
@@ -85,9 +82,7 @@ export function ProductAnalysisCard({
             ))}
           </div>
         )}
-        {products.length > 0 && (
-          <ProductMetricsTable products={products} currency={currency} showChange={comparable} />
-        )}
+        {products.length > 0 && <ProductMetricsTable products={products} currency={currency} />}
       </ZCardBody>
     </ZCard>
   );

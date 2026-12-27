@@ -9,8 +9,6 @@ import {
   tradesLedgerHref
 } from '@/features/trades/ledger-url';
 import {
-  fetchEarningsForViewer,
-  fetchRatesForViewer,
   fetchTradesLedgerContext,
   redirectToSignIn,
   throwLoadFailure
@@ -25,14 +23,11 @@ interface TradesPageProps {
 
 export default async function TradesPage({ searchParams }: TradesPageProps) {
   const persona = await getViewPersona();
+  const hasNoAgent = persona === ViewPersona.F2_UNLINKED;
   const resolvedParams = searchParams ? await searchParams : undefined;
   const { page, size, asOf } = parseLedgerPosition(resolvedParams);
   const filters = parseTradesLedgerFilters(resolvedParams);
-  const [result, earnings, rates] = await Promise.all([
-    fetchTradesLedgerContext(size, page, filters, asOf),
-    fetchEarningsForViewer(),
-    fetchRatesForViewer()
-  ]);
+  const result = await fetchTradesLedgerContext(size, page, filters, asOf);
 
   if (result.status === TradeFetchStatus.UNAUTHORIZED) {
     return redirectToSignIn(ROUTES.DASHBOARD.TRADES);
@@ -40,7 +35,7 @@ export default async function TradesPage({ searchParams }: TradesPageProps) {
   if (result.status === TradeFetchStatus.ERROR) throwLoadFailure(result);
 
   if (result.trades.length === 0) {
-    if (result.latestAt === null) return <TradesEmptyView persona={persona} rates={rates} />;
+    if (result.latestAt === null) return <TradesEmptyView hasNoAgent={hasNoAgent} />;
 
     const lastPage = result.pagination?.total_pages ?? 0;
     if (lastPage > 0 && page > lastPage) {
@@ -57,9 +52,7 @@ export default async function TradesPage({ searchParams }: TradesPageProps) {
       showTraderColumn={result.showTraderColumn}
       scope={SCOPE_BY_PERSONA.get(persona) ?? FALLBACK_TRADE_SCOPE}
       pagination={result.pagination}
-      earnings={earnings}
-      rates={rates}
-      hasNoAgent={persona === ViewPersona.F2_UNLINKED}
+      hasNoAgent={hasNoAgent}
       snapshotAt={result.snapshotAt}
       latestAt={result.latestAt ?? undefined}
     />

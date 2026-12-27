@@ -1,13 +1,19 @@
 'use client';
 
 import * as React from 'react';
-import { ZGrid, zSpan } from '@/components/zentrix/primitives';
+import { useTranslations } from 'next-intl';
+import { MotionSwap } from '@/components/zentrix/motion';
+import { ZGrid, zHiddenWhenStacked, zSpan } from '@/components/zentrix/primitives';
 import { useAppUser } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 import type { BranchOverview, R2HistoryEntry } from '../types';
+import { useNetworkParams } from '../hooks';
 import { useBranchOverview, useSetR2 } from '../queries';
-import { BranchRatesCard, NoR1Warning } from './branch-rates-card';
+import { BranchR2Card } from './branch-r2-card';
+import { BranchSelectedCard } from './branch-selected-card';
 import { BranchTradersCard } from './branch-traders-card';
+import { NodeDetailDialog } from './node-detail-dialog';
+import { useNodeDetail } from './use-node-detail';
 
 interface BranchViewProps {
   // Server-loaded snapshot; the client query only refreshes it
@@ -24,6 +30,7 @@ function closeActive(history: R2HistoryEntry[], rate: number): R2HistoryEntry[] 
 }
 
 export function BranchView({ data: initialData }: BranchViewProps) {
+  const t = useTranslations('network.branch.selected');
   const { user } = useAppUser();
 
   const tenantId = user?.tenantId;
@@ -34,6 +41,8 @@ export function BranchView({ data: initialData }: BranchViewProps) {
 
   const [r2, setR2] = React.useState(data.r2);
   const [history, setHistory] = React.useState(data.history);
+  // Nothing is selected by default; ids outside this branch are ignored
+  const [{ node }, setParams] = useNetworkParams('');
   const setR2Mutation = useSetR2();
 
   // Server data wins after a refetch; null stays "no deal yet"
@@ -42,7 +51,14 @@ export function BranchView({ data: initialData }: BranchViewProps) {
     setHistory(data.history);
   }, [data.r2, data.history]);
 
-  // Rejections propagate to DealRateForm, which shows the failure toast
+  const traderMap = React.useMemo(() => {
+    return new Map(data.traders.map((tr) => [tr.id, tr]));
+  }, [data.traders]);
+
+  const selected = traderMap.get(node);
+  const detail = useNodeDetail(node, (id) => void setParams({ node: id }));
+
+  // Rejections propagate to R2DealPanel, which shows the failure toast
   async function handleSaveR2(rate: number): Promise<void> {
     if (!tenantId || !tenantUserId) throw new Error('Missing tenant scope');
     await setR2Mutation.mutateAsync({
@@ -55,21 +71,33 @@ export function BranchView({ data: initialData }: BranchViewProps) {
   }
 
   return (
-    <>
-      <NoR1Warning receivedRate={data.receivedRate} />
-      <ZGrid>
-        <BranchTradersCard traders={data.traders} />
-        <div className={cn(zSpan(4), 'min-w-0 self-start')}>
-          <BranchRatesCard
-            receivedRate={data.receivedRate}
-            rate={r2}
-            draft={data.draftR2}
-            presets={data.r2Presets}
-            history={history}
-            onSave={handleSaveR2}
-          />
-        </div>
-      </ZGrid>
-    </>
+    <ZGrid>
+      <BranchTradersCard
+        root={data.root}
+        traders={data.traders}
+        selectedId={node}
+        onSelect={detail.select}
+      />
+      <div className={cn(zSpan(4), 'flex min-w-0 flex-col gap-5 self-start max-[700px]:gap-3')}>
+        <BranchR2Card
+          rate={r2}
+          draft={data.draftR2}
+          presets={data.r2Presets}
+          traderCount={data.stats.traders}
+          history={history}
+          onSave={handleSaveR2}
+        />
+        {selected && (
+          <MotionSwap swapKey={selected.id} className={zHiddenWhenStacked}>
+            <BranchSelectedCard trader={selected} onClose={() => detail.select(null)} />
+          </MotionSwap>
+        )}
+      </div>
+      {selected && (
+        <NodeDetailDialog title={t('title')} open={detail.isOpen} onClose={detail.close}>
+          <BranchSelectedCard trader={selected} />
+        </NodeDetailDialog>
+      )}
+    </ZGrid>
   );
 }

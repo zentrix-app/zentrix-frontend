@@ -14,6 +14,7 @@ import {
 import { cn } from '@/lib/utils';
 import { buildTraderTradesHref, formatMetric } from '../format';
 import type { UnlinkedTrader } from '../types';
+import { NotSignedIn } from './not-signed-in';
 
 interface SelectionHintCardProps {
   // Selected unlinked trader, if any; otherwise nothing is selected
@@ -51,6 +52,7 @@ export function SelectionHintCard({ trader }: SelectionHintCardProps) {
               </ZPill>
               <span className={cn(zText.mono, 'text-z-muted text-[11px]')}>{trader.account}</span>
             </div>
+            {!trader.signedIn && <NotSignedIn />}
           </div>
         </div>
         <div className='grid grid-cols-2 gap-2.5'>

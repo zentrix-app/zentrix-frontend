@@ -183,13 +183,12 @@ export class NetworkService extends BaseService {
     options?: RequestOptions
   ): Promise<BranchOverview> {
     const tree = await this.getDownlineTree(tenantId, f1TenantUserId, options);
-    const [deal, history, keptByTrader, earnings, myRates] = await Promise.all([
+    const [deal, history, keptByTrader, earnings] = await Promise.all([
       resolveDeal(this.getCurrentR2(tenantId, f1TenantUserId, options)),
       this.getHistoryOrEmpty(tenantId, f1TenantUserId, options),
       this.getKeptByTrader(tenantId, f1TenantUserId, options),
-      // Null when the backend cannot answer: what these two add then stays away
-      tradesService.getEarningsSummary(ALL_TIME_DAYS, options).catch(() => null),
-      tradesService.getMyRates(options).catch(() => null)
+      // Null when the backend cannot answer: the totals then come from the tree
+      tradesService.getEarningsSummary(ALL_TIME_DAYS, options).catch(() => null)
     ]);
     return mapBranchOverview({
       tree,
@@ -198,7 +197,7 @@ export class NetworkService extends BaseService {
       r2Since: deal.since,
       keptByTrader,
       earnings,
-      myRates
+      now: new Date().toISOString()
     });
   }
 }

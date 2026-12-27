@@ -1,8 +1,6 @@
 import { ROUTES } from '@/config/routes';
-import { TRADE_QUERY_KEYS, TRADE_TYPE_CLAWBACK } from '@/features/trades/constants';
-import { tradesHref } from '@/features/trades/links';
+import { TRADE_TYPE_CLAWBACK } from '@/features/trades/constants';
 import type { TradeListItem } from '@/features/trades/types';
-import { PersonaTier } from '@/lib/view-persona';
 
 const UNKNOWN_SYMBOL = 'OTHER';
 
@@ -33,7 +31,3 @@ export const symbolOf = (trade: TradeListItem): string =>
 
 export const networkNodeHref = (nodeId: string): string =>
   `${ROUTES.DASHBOARD.NETWORK}?node=${encodeURIComponent(nodeId)}`;
-
-/** An F0 has a detail per member on the network page; an F1's list links to the trades. */
-export const memberHref = (tier: PersonaTier, id: string): string =>
-  tier === PersonaTier.F0 ? networkNodeHref(id) : tradesHref({ [TRADE_QUERY_KEYS.TRADER_ID]: id });

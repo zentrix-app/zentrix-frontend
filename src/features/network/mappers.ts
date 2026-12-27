@@ -1,4 +1,10 @@
-import { FALLBACK_INITIALS, ISO_DATE_LENGTH, MISSING_VALUE, NEW_MEMBER_DAYS } from './constants';
+import {
+  FALLBACK_INITIALS,
+  ISO_DATE_LENGTH,
+  MISSING_VALUE,
+  NETWORK_TIME_ZONE,
+  NEW_MEMBER_DAYS
+} from './constants';
 import type { AgreementHistoryItemDto } from './schema';
 import type { R1HistoryEntry } from './types';
 
@@ -49,10 +55,25 @@ export function byLotsDesc(a: { lots: number | null }, b: { lots: number | null 
 }
 
 const MS_PER_DAY = 86_400_000;
+const monthFormat = new Intl.DateTimeFormat('en-CA', {
+  timeZone: NETWORK_TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit'
+});
+
+function parseTime(iso: string | null | undefined): number | null {
+  const time = Date.parse(iso ?? '');
+  return Number.isNaN(time) ? null : time;
+}
 
 export function isRecent(iso: string | null | undefined, now: string): boolean {
-  // False for a missing date: every comparison with NaN is
-  return Date.parse(now) - Date.parse(iso ?? '') < NEW_MEMBER_DAYS * MS_PER_DAY;
+  const time = parseTime(iso);
+  return time !== null && Date.parse(now) - time < NEW_MEMBER_DAYS * MS_PER_DAY;
+}
+
+export function isSameMonth(iso: string | null | undefined, now: string): boolean {
+  const time = parseTime(iso);
+  return time !== null && monthFormat.format(time) === monthFormat.format(Date.parse(now));
 }
 
 /** A missing rate keeps the fallback; 0% is a real deal. */

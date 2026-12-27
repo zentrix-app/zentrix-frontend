@@ -7,10 +7,10 @@ import { Icons } from '@/components/icons';
 import { zText } from '@/components/zentrix/primitives';
 import { useHashTarget } from '@/hooks/use-hash-target';
 import { truncateHex } from '@/lib/format-address';
-import { isUnsupportedEndpointError } from '@/lib/services/api-error';
 import { cn } from '@/lib/utils';
 
 import { PAYOUT_WALLETS_ID } from '../constants';
+import { isUnsupportedEndpointError } from '@/lib/services/api-error';
 import { useAutoWithdrawConfig } from '../queries';
 import type { PayoutWallet, PayoutWalletDto } from '../types';
 import { AutoWithdrawSection } from './auto-withdraw-section';
@@ -38,11 +38,10 @@ export function PayoutSettings({
   const { data: auto, error: autoError } = useAutoWithdrawConfig(tenantId, tenantUserId);
   useHashTarget(PAYOUT_WALLETS_ID, () => setOpen(true));
 
-  // Only an explicit false from the backend means the platform switched it off
-  const paused = auto?.available === false;
+  const paused = auto?.enabled === true && auto.available === false;
   const loadFailed = autoError !== null && !isUnsupportedEndpointError(autoError);
-  const needsAttention = loadFailed || (Boolean(auto?.lastError) && !paused);
-  const autoLabel = auto && t(paused ? 'autoPaused' : auto.enabled ? 'autoOn' : 'autoOff');
+  const needsAttention = Boolean(auto?.lastError) || paused || loadFailed;
+  const autoLabel = auto && t(auto.enabled ? 'autoOn' : 'autoOff');
 
   return (
     <div className='border-z-line-soft border-t pt-5 max-[700px]:pt-2'>

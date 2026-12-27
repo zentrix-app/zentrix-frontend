@@ -20,14 +20,6 @@ export type NetworkAvatarTone = 1 | 2 | 3 | 4 | 5;
 
 // In every figure below null means the API gives this viewer no value; it renders as '—'
 
-/** What a rate is a percentage of; also the key of its wording under `network.rate`. */
-export enum RateBase {
-  // R1: of what the broker pays
-  TOTAL = 'ofTotal',
-  // R2: of what the branch receives, not of the broker's payment
-  BRANCH = 'ofBranch'
-}
-
 /**
  * All-time amounts of one set of trades, net of clawbacks and in whole cents.
  * branch = agent + trader; for an F0 viewer also total = mine + branch.
@@ -57,6 +49,10 @@ export interface NetworkPeriod {
 
 export interface NetworkRoot {
   initials: string;
+  // All-time lots of every member
+  lots: number | null;
+  // The F0's own commission
+  kept: number | null;
 }
 
 export interface NetworkTrader {
@@ -66,8 +62,6 @@ export interface NetworkTrader {
   tone: NetworkAvatarTone;
   lots: number | null;
   received: number | null;
-  // Null when the backend sends no split yet
-  flow: MoneyFlow | null;
   isNew: boolean;
   // False for a member the broker reported who never opened Zentrix
   signedIn: boolean;
@@ -105,16 +99,19 @@ export interface F1Agent {
   tone: NetworkAvatarTone;
   signedIn: boolean;
   email: string;
+  // Exchange trading account number
+  account: string;
   joinedAt: string;
   lots: number | null;
   // Active R1 share in percent; null when no deal is set yet
   r1: number | null;
   // Rate pre-filled in the deal editor, if any
   draftR1: number | null;
-  // Null when the backend sends no split yet; the three figures below then come from older fields
-  flow: MoneyFlow | null;
-  // What the broker paid for the branch
+  // What the broker paid for the branch: branchReceived + youKeep
   branchPaid: number | null;
+  // What the F1 and the traders got together
+  branchReceived: number | null;
+  // The F1's own part of it
   agentReceived: number | null;
   // The F0's cut of this branch
   youKeep: number | null;
@@ -133,17 +130,16 @@ export interface NetworkOverview {
   defaultAgentId: string;
 }
 
-// F1 "my branch" view: the F1's own line (broker payment, R1, R2), never the F0's share
+// F1 "my branch" view: only the F1 → F2 branch, nothing about F0
 
-/** All-time amounts of every trade that paid the F1. */
+/** All-time figures; the amounts cover every trade that paid the F1. */
 export interface BranchStats {
   traders: number;
+  linkedThisMonth: number;
   activeTraders: number;
+  totalLots: number | null;
   branchReceived: number | null;
   youKeep: number | null;
-  // Parts of `branchReceived` that no trader row shows: own trades and traders who left
-  own: number;
-  former: number;
 }
 
 export interface BranchTrader {
@@ -155,20 +151,27 @@ export interface BranchTrader {
   branchReceived: number | null;
   traderReceived: number | null;
   youKeep: number | null;
-  // Null when the backend sends no split yet
-  flow: MoneyFlow | null;
+  hasTrades: boolean;
+  isNew: boolean;
   signedIn: boolean;
   email: string;
   account: string;
+}
+
+// Tree root of the F1 view: the F1 themself
+export interface BranchRoot {
+  initials: string;
+  lots: number | null;
+  branchReceived: number | null;
+  youKeep: number | null;
 }
 
 export type R2HistoryEntry = R1HistoryEntry;
 
 export interface BranchOverview {
   stats: BranchStats;
+  root: BranchRoot;
   traders: BranchTrader[];
-  // The F1's R1: null without a deal, undefined when the backend does not tell
-  receivedRate: number | null | undefined;
   // Active R2 share in percent, common to every F2; null when no deal is set yet
   r2: number | null;
   // Rate pre-filled in the R2 editor, if any

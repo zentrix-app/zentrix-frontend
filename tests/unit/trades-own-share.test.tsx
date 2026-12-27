@@ -1,14 +1,8 @@
 import React from 'react';
 import { describe, expect, it, mock } from 'bun:test';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createTranslator } from 'next-intl';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
-import {
-  earningsSummarySchema,
-  mapEarningsSummary,
-  mapMyRates,
-  myRatesSchema
-} from '@/features/trades/earnings-schema';
+import { earningsSummarySchema, mapEarningsSummary } from '@/features/trades/earnings-schema';
 import { tradeExportColumns } from '@/features/trades/export';
 import {
   buildMemberDirectory,
@@ -18,16 +12,20 @@ import {
 } from '@/features/trades/ledger';
 import { mapTradeDto, mapTradeListItem } from '@/features/trades/mappers';
 import { tradeDtoSchema, tradeListItemDtoSchema } from '@/features/trades/schema';
-import { TradeMemberTierEnum, TradeScope, TradeTypeFilterEnum } from '@/features/trades/types';
+import {
+  TradeMemberTierEnum,
+  TradeScope,
+  TradeTypeFilterEnum,
+  type TradeListItem
+} from '@/features/trades/types';
 import { toCsv } from '@/lib/csv';
 import { ViewPersona } from '@/lib/view-persona';
 import common from '@/locales/vi/common.json';
-import network from '@/locales/vi/network.json';
 import trade from '@/locales/vi/trade.json';
 import { renderAsync } from '../helpers/render-async';
 import { withAuth } from '../helpers/with-auth';
 
-const messages = { ...common, ...network, ...trade };
+const messages = { ...common, ...trade };
 const translator = (namespace?: string) =>
   createTranslator({ locale: 'vi', messages, namespace: namespace as 'trade' });
 
@@ -55,7 +53,6 @@ const mine = (amount: string, over: Record<string, unknown> = {}) => ({
   recalled: '0',
   net: amount,
   state: 'held',
-  zeroReason: null,
   ...over
 });
 const row = (over: Record<string, unknown> = {}) =>
@@ -81,22 +78,21 @@ const text = (html: string) =>
     .replace(/<[^>]+>/g, ' ')
     .replace(/\s+/g, ' ');
 
-const render = async (element: React.ReactElement) =>
+const render = async (element: React.ReactElement, searchParams = '') =>
   text(
     await renderAsync(
-      withAuth(
-        <QueryClientProvider client={new QueryClient()}>
-          <NuqsTestingAdapter>{element}</NuqsTestingAdapter>
-        </QueryClientProvider>
-      )
+      withAuth(<NuqsTestingAdapter searchParams={searchParams}>{element}</NuqsTestingAdapter>)
     )
   );
-const renderList = (item: ReturnType<typeof row>, scope: TradeScope) =>
-  render(<TradesListView trades={[item]} scope={scope} />);
+const renderList = (items: TradeListItem[], scope: TradeScope, type = TradeTypeFilterEnum.ALL) =>
+  render(<TradesListView trades={items} scope={scope} />, `?type=${type}`);
 
 const recipient = (id: string, level: string, role: string, original: string, share: string) => ({
   id,
   name: `Name ${id}`,
+  shortName: id,
+  initials: 'NN',
+  avatarTone: 1,
   level,
   role,
   sharePercent: share,
@@ -125,17 +121,19 @@ const detail = (over: Record<string, unknown>, persona: ViewPersona) =>
   );
 
 describe('trade list', () => {
-  it('shows an F1 their 42, with the 70 of the branch as its base', async () => {
-    const html = await renderList(row(F1_ROW), TradeScope.BRANCH);
+  it.each([
+    [TradeScope.BRANCH, '42', '70'],
+    [TradeScope.EXCHANGE, '30', '100']
+  ])('shows an agent of scope %s their own share', async (scope, own, base) => {
+    const html = await renderList([row({ mine: mine(own), rebateUsd: base })], scope);
     expect(html).toContain('Bạn nhận');
-    expect(html).toContain('+42.00');
-    expect(html).toContain('nhánh nhận 70.00');
-    expect(html).toContain('Chờ đối soát');
-    expect(html).not.toContain('+70.00');
+    expect(html).toContain(`+${own}.00 USD`);
+    expect(html).toContain(`1.00 lot · +${own}.00 USD`);
+    expect(html).not.toContain(`${base}.00`);
   });
 
   it('keeps the amount and the label of a backend without own shares', async () => {
-    const html = await renderList(row(), TradeScope.BRANCH);
+    const html = await renderList([row()], TradeScope.BRANCH);
     expect(html).toContain('Nhánh nhận');
     expect(html).toContain('+70.00');
     expect(html).not.toContain('Bạn nhận');
@@ -145,25 +143,13 @@ describe('trade list', () => {
     expect(row({ ...F1_ROW, mine: { ...mine('42'), net: 'n/a' } }).mine).toBeUndefined();
   });
 
-  it('says why a trade paid nothing, and tells an F2 no rate', async () => {
-    const none = (role: string, zeroReason: string) =>
-      row({ viewerRole: role, mine: mine('0', { state: 'none', zeroReason }), split: SPLIT });
-    expect(await renderList(none('F1', 'no_deal_r1'), TradeScope.BRANCH)).toContain(
-      'Nhánh chưa có tỷ lệ'
-    );
-    expect(await renderList(none('F2', 'no_deal_r1'), TradeScope.OWN)).toContain(
-      'Lệnh không được hoàn phí'
-    );
-  });
-
-  it('never keeps a split for an F2, even when one is sent', () => {
+  it('never keeps a split, even when one is sent to an F2', () => {
     const item = row({ viewerRole: 'F2', mine: mine('28'), split: SPLIT, perLot: '28' });
-    expect(item.split).toBeUndefined();
-    expect(item.perLot).toBe(28);
+    expect(item).not.toHaveProperty('split');
   });
 });
 
-describe('trade file', () => {
+describe('a recalled trade', () => {
   const recalled = row({
     ...F1_ROW,
     mine: mine('42', { recalled: '8.4', net: '33.6' })
@@ -177,32 +163,53 @@ describe('trade file', () => {
     split: { ...SPLIT, total: '-20', branch: '-14', agent: '-8.4', trader: '-5.6', master: '-6' }
   });
 
-  const read = (type: TradeTypeFilterEnum, item: typeof recalled) => {
-    const [header, cells] = toCsv(
+  const read = (type: TradeTypeFilterEnum, items: TradeListItem[]) => {
+    const [header, ...lines] = toCsv(
       tradeExportColumns((key) => key, TradeScope.BRANCH, true, type),
-      [item]
+      items
     )
       .slice(1)
       .trim()
       .split('\r\n')
       .map((line) => line.split(','));
-    return new Map(header!.map((name, index) => [name, cells![index]]));
+    return lines.map((cells) => new Map(header!.map((name, index) => [name, cells[index]])));
   };
 
-  it('adds up for a partly recalled trade', () => {
-    const file = read(TradeTypeFilterEnum.TRADE, recalled);
-    const amount = (name: string) => Number(file.get(`${name} (USD)`));
-    expect(amount('own')).toBe(33.6);
-    expect(amount('own') + amount('csvRecalled') + amount('csvTraderReceives')).toBeCloseTo(70);
-    expect(amount('rebateBranch')).toBe(70);
-    expect(amount('rebateGross')).toBe(100);
-    expect([file.get('csvBranchRate'), file.get('csvTraderRate')]).toEqual(['70', '40']);
+  it('counts the recall once, whether it is a row of its own or not', async () => {
+    const all = await renderList([recalled, clawback], TradeScope.BRANCH);
+    expect(all).toContain('+42.00 USD');
+    expect(all).toContain('−8.40 USD');
+    expect(all).toContain('2 lệnh · 1.00 lot · +33.60 USD');
+    expect(all).toContain('Thu hồi một phần');
+
+    const trades = await renderList(
+      [recalled, clawback],
+      TradeScope.BRANCH,
+      TradeTypeFilterEnum.TRADE
+    );
+    expect(trades).toContain('1 lệnh · 1.00 lot · +33.60 USD');
+    expect(trades).toContain('Thu hồi một phần');
+    expect(trades).not.toMatch(/42\.00|8\.40/);
+
+    const allFile = read(TradeTypeFilterEnum.ALL, [recalled, clawback]);
+    expect(allFile.map((line) => line.get('own (USD)'))).toEqual(['42', '-8.4']);
+    expect(allFile[0]!.has('csvRecalled (USD)')).toBe(false);
+
+    const [tradeLine] = read(TradeTypeFilterEnum.TRADE, [recalled]);
+    expect(tradeLine!.get('own (USD)')).toBe('33.6');
+    expect(tradeLine!.get('csvRecalled (USD)')).toBe('8.4');
+    expect(tradeLine!.get('rebateBranch (USD)')).toBe('70');
+  });
+
+  it('keeps the posted amount when its recall is on another page', async () => {
+    const html = await renderList([recalled], TradeScope.BRANCH);
+    expect(html).toContain('1 lệnh · 1.00 lot · +42.00 USD');
   });
 
   it('holds only the negative amounts in the file of recalls', () => {
-    const file = read(TradeTypeFilterEnum.CLAWBACK, clawback);
-    expect(file.get('own (USD)')).toBe('-8.4');
-    expect(file.has('csvRecalled (USD)')).toBe(false);
+    const [line] = read(TradeTypeFilterEnum.CLAWBACK, [clawback]);
+    expect(line!.get('own (USD)')).toBe('-8.4');
+    expect(line!.has('csvRecalled (USD)')).toBe(false);
   });
 });
 
@@ -224,8 +231,6 @@ describe('a second trading account', () => {
   });
 });
 
-const times = (html: string, part: string): number => html.split(part).length - 1;
-
 describe('trade detail', () => {
   const F1_DETAIL = {
     ...F1_ROW,
@@ -237,24 +242,21 @@ describe('trade detail', () => {
     ]
   };
 
-  it('shows an F1 every figure once, with the base of every rate', async () => {
+  it('finds the row of an F1 wherever it is, and names nothing above the branch', async () => {
     const html = await detail(F1_DETAIL, ViewPersona.F1);
-    for (const amount of ['100.00', '70.00', '28.00', '42.00']) {
-      expect([amount, times(html, amount)]).toEqual([amount, 1]);
-    }
-    expect(html).toMatch(/Bạn nhận 42\.00/);
-    expect(html).toMatch(/Nhánh nhận · 70% số sàn trả 70\.00/);
-    expect(html).toMatch(/Name b · 40% phần của nhánh 28\.00/);
-    expect(html).not.toContain('Đã ghi nhận');
+    expect(html).toMatch(/Nhánh nhận 70\.00/);
+    expect(html).toMatch(/Bạn giữ cuối cùng 42\.00/);
+    expect(html).toContain('Bạn · F1 · 60%');
+    expect(html).toContain('Name b · F2');
+    expect(html).not.toContain('100.00');
   });
 
-  it('takes a recall off the amount of an F1, so the rows still lead to it', async () => {
+  it('takes a recall off the final amount of an F1', async () => {
     const html = await detail(
       { ...F1_DETAIL, mine: mine('42', { recalled: '8.4', net: '33.6' }) },
       ViewPersona.F1
     );
-    expect(html).toMatch(/Bạn nhận 33\.60/);
-    expect(html).toMatch(/Sàn thu hồi · phần của bạn −8\.40/);
+    expect(html).toMatch(/Bạn giữ cuối cùng 33\.60/);
   });
 
   const F0_NOTHING = {
@@ -271,8 +273,11 @@ describe('trade detail', () => {
     ['from an older backend', {}]
   ])('shows an F0 who gave away 100%% a zero, never the 60 of the F1 (%s)', async (_, own) => {
     const html = await detail({ ...F0_NOTHING, ...own }, ViewPersona.F0);
-    expect(html).toContain('Bạn nhận 0.00');
-    expect(html).toMatch(/Name a F1 · 60% số sàn trả 60\.00/);
+    expect(html).toContain('Bạn giữ cuối cùng 0.00');
+    expect(html).toMatch(/Name a F1 60% 60\.00/);
+    // Every member is in the branch of the diagram, none stands for the viewer
+    expect(html).toContain('Nhánh Name a · 100%');
+    expect(html).not.toContain('Bạn · ');
   });
 
   it('shows an F2 no percentage and no money of others', async () => {
@@ -301,63 +306,28 @@ describe('trade detail', () => {
       },
       ViewPersona.F2
     );
-    expect(times(html, '22.40')).toBe(1);
-    expect(html).toContain('Mỗi lot 11.20 USD');
+    expect(html).toContain('Bạn nhận cuối cùng 22.40');
     expect(html).toContain('Sàn thu hồi −5.60');
-    expect(html).toContain('Đã vào ví 22/12 10:00');
     expect(html).not.toContain('%');
     expect(html).not.toMatch(/100\.00|70\.00|42\.00/);
   });
 });
 
-const deal = (rate: string) => ({ rate, of: 'total', since: '2026-11-10T00:00:00Z' });
-
-describe('earnings card and rate notice', () => {
-  const summary = (over: Record<string, unknown>) =>
-    mapEarningsSummary(
+describe('earnings summary', () => {
+  it('drops the money of others for an F2', () => {
+    const sum = { total: '200', branch: '140', agent: '112', trader: '28', mine: '28' };
+    const own = mapEarningsSummary(
       earningsSummarySchema.parse({
-        role: 'F1',
+        role: 'F2',
         days: 30,
-        mine: { earned: '112', recalled: '0', net: '112', held: '42', released: '70' },
-        trades: 2,
-        lots: '2',
-        perLot: null,
-        ...over
+        mine: { recalled: '0', net: '28', held: '0', released: '28' },
+        trades: 1,
+        lots: '1',
+        perLot: '28',
+        sum,
+        groups: [{ kind: 'own', ...sum }]
       })
     );
-  const renderCard = (earnings: ReturnType<typeof summary>) =>
-    render(<TradesListView trades={[row(F1_ROW)]} scope={TradeScope.BRANCH} earnings={earnings} />);
-
-  const SUM = { total: '200', branch: '140', agent: '112', trader: '28', mine: '112' };
-
-  it('leads with the own amount and splits the total in amounts, not in percentages', async () => {
-    const html = await renderCard(summary({ sum: SUM }));
-    expect(html).toMatch(/30 ngày qua 112\.00 USD/);
-    expect(html).toMatch(
-      /Nhánh nhận · sàn\s+trả\s+200\.00 140\.00 USD Bạn 112\.00 USD Trader 28\.00/
-    );
-    expect(html).not.toContain('%');
-    expect(html).not.toContain('Sàn thu hồi');
-  });
-
-  it('hides a split whose parts do not add up to its total', async () => {
-    const html = await renderCard(summary({ sum: { ...SUM, mine: '70' } }));
-    expect(html).not.toContain('140.00');
-  });
-
-  it('drops the money of others for an F2', () => {
-    const own = summary({ role: 'F2', perLot: '28', sum: SUM, groups: [{ kind: 'own', ...SUM }] });
     expect([own.sum, own.groups, own.perLot]).toEqual([null, [], 28]);
-  });
-
-  it.each([
-    ['F1', null, deal('40'), false, 'F0 chưa đặt tỷ lệ cho nhánh của bạn'],
-    ['F1', deal('70'), null, true, 'Bạn chưa đặt tỷ lệ cho trader'],
-    ['F2', null, null, false, 'Lệnh của bạn hiện chưa được hoàn phí']
-  ])('tells %s who gets nothing', async (role, received, given, earns, message) => {
-    const rates = mapMyRates(myRatesSchema.parse({ role, received, given, earns }));
-    expect(await render(<TradesListView trades={[row(F1_ROW)]} rates={rates} />)).toContain(
-      message
-    );
   });
 });
