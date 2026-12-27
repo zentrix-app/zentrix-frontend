@@ -23,6 +23,7 @@ import { AgentDetailCard } from './agent-detail-card';
 import { AgentList } from './agent-list';
 import { NetworkTreeSkeleton } from './network-tree-skeleton';
 import { NodeDetailDialog } from './node-detail-dialog';
+import { createRateDrafts } from './rate-drafts';
 import { SelectionHintCard } from './selection-hint-card';
 import { TraderDetailCard } from './trader-detail-card';
 import { TraderPanel } from './trader-panel';
@@ -74,6 +75,8 @@ export function NetworkView({
   const [{ node }, setParams] = useNetworkParams(data.defaultAgentId);
   const [, setSearch] = useNetworkSearch();
   const setR1Mutation = useSetR1();
+  // Not reactive: a keystroke in the rate form must not re-render the tree
+  const [rateDrafts] = React.useState(createRateDrafts);
 
   React.useEffect(() => {
     if (data.agents && data.agents.length > 0) {
@@ -104,7 +107,8 @@ export function NetworkView({
   const pickedTrader = traderMap.get(node);
   // F1 in focus: the picked one, or the owner of the picked trader
   const selected = pickedTrader?.agent ?? agentMap.get(node);
-  const detail = useNodeDetail(node, (id) => void setParams({ node: id }));
+  const selectNode = (id: string): void => void setParams({ node: id });
+  const detail = useNodeDetail(node, selectNode);
 
   function handleView(next: TreeView): void {
     setView(next);
@@ -121,6 +125,7 @@ export function NetworkView({
       f1TenantUserId: agentId,
       rate: rate.toFixed(2)
     });
+    rateDrafts.clear(agentId);
     setAgents((prev) => prev.map((agent) => (agent.id === agentId ? applyR1(agent, rate) : agent)));
   }
 
@@ -129,7 +134,14 @@ export function NetworkView({
       return <TraderDetailCard trader={pickedTrader.trader} agentName={pickedTrader.agent.name} />;
     }
     if (selected) {
-      return <AgentDetailCard agent={selected} presets={data.r1Presets} onSaveR1={handleSaveR1} />;
+      return (
+        <AgentDetailCard
+          agent={selected}
+          presets={data.r1Presets}
+          rateDrafts={rateDrafts}
+          onSaveR1={handleSaveR1}
+        />
+      );
     }
     return <SelectionHintCard trader={unlinkedMap.get(node)} />;
   }
@@ -157,7 +169,8 @@ export function NetworkView({
             {view === 'diagram' ? (
               <NetworkTree data={treeData} selectedId={node} onSelect={detail.select} />
             ) : (
-              <AgentList agents={agents} selectedId={selected?.id ?? ''} onSelect={detail.select} />
+              // No dialog here: it would cover the trader panel this list opens
+              <AgentList agents={agents} selectedId={selected?.id ?? ''} onSelect={selectNode} />
             )}
           </MotionSwap>
           {view === 'list' && (
@@ -172,7 +185,10 @@ export function NetworkView({
           )}
         </ZCardBody>
       </ZCard>
-      <div className={cn(zSpan(4), zHiddenWhenStacked, 'min-w-0 self-start')}>{renderDetail()}</div>
+      {/* CSS hides it before hydration; one mounted form at a time keeps the typed rate in sync */}
+      <div className={cn(zSpan(4), zHiddenWhenStacked, 'min-w-0 self-start')}>
+        {!detail.isStacked && renderDetail()}
+      </div>
       <NodeDetailDialog title={tSelection('ariaLabel')} open={detail.isOpen} onClose={detail.close}>
         {renderDetail()}
       </NodeDetailDialog>
