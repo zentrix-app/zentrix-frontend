@@ -68,7 +68,6 @@
   "nav": {
     "overview": "Overview",
     "dashboard": "Dashboard",
-    "exchangeManager": "Exchange Manager",
     "setting": "Settings"
   },
   "pwa": {
