@@ -38,6 +38,8 @@ export const MAX_POLLED_PAYOUTS = 5;
 // Shown when a real value (e.g. the signed-in email) is not known
 export const UNKNOWN_VALUE = '—';
 
+export const WITHDRAW_AMOUNT_ID = 'withdraw-amount';
+
 // Notification links point at these sections
 export const LEDGER_ID = 'ledger';
 export const PAYOUT_WALLETS_ID = 'payout-wallets';

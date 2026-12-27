@@ -1,4 +1,4 @@
-import { MAX_POLLED_PAYOUTS, UNKNOWN_VALUE, WALLET_DISPLAY_LOCALE } from './constants';
+import { UNKNOWN_VALUE, WALLET_DISPLAY_LOCALE } from './constants';
 import { formatWithdrawalCode } from './format';
 import { KycStatus, type KycState } from '@/features/kyc/types';
 import { PayoutStatus, type PayoutDetailDto } from '@/features/payout/types';
@@ -10,17 +10,13 @@ import {
   WithdrawalDtoStatus,
   WithdrawalSource,
   WithdrawalStatus,
-  WithdrawalStepKey,
-  WithdrawalStepState,
   type PayoutWallet,
   type PayoutWalletDto,
-  type RunningWithdrawal,
   type WalletBalanceDto,
   type WalletBalances,
   type WithdrawConfig,
   type WithdrawalRecord,
-  type WithdrawalRecordDto,
-  type WithdrawalStep
+  type WithdrawalRecordDto
 } from './types';
 import { describeRefund, isCanceledByMember } from './withdraw-errors';
 
@@ -35,14 +31,6 @@ const PAYOUT_TO_WITHDRAWAL_STATUS = new Map<PayoutStatus, WithdrawalDtoStatus>([
   [PayoutStatus.NEEDS_REVIEW, WithdrawalDtoStatus.NEEDS_REVIEW]
 ]);
 
-const RUNNING_STATUSES: ReadonlySet<WithdrawalDtoStatus | undefined> = new Set([
-  WithdrawalDtoStatus.REQUESTED,
-  WithdrawalDtoStatus.PENDING_APPROVAL,
-  WithdrawalDtoStatus.PENDING,
-  WithdrawalDtoStatus.BROADCAST,
-  WithdrawalDtoStatus.NEEDS_REVIEW
-]);
-
 const confirming = () => WithdrawalStatus.CONFIRMING;
 const HISTORY_STATUS_MAP: Record<
   WithdrawalDtoStatus,
@@ -50,12 +38,14 @@ const HISTORY_STATUS_MAP: Record<
 > = {
   [WithdrawalDtoStatus.REQUESTED]: confirming,
   [WithdrawalDtoStatus.PENDING_APPROVAL]: () => WithdrawalStatus.PENDING_APPROVAL,
-  [WithdrawalDtoStatus.PENDING]: confirming,
+  [WithdrawalDtoStatus.PENDING]: (w) =>
+    w.queue ? WithdrawalStatus.QUEUED : WithdrawalStatus.CONFIRMING,
   [WithdrawalDtoStatus.BROADCAST]: confirming,
   [WithdrawalDtoStatus.NEEDS_REVIEW]: () => WithdrawalStatus.UNDER_REVIEW,
   [WithdrawalDtoStatus.CONFIRMED]: () => WithdrawalStatus.SUCCESS,
   // Refunds only happen before broadcast (no txHash) or on a chain-reported failure
   [WithdrawalDtoStatus.FAILED]: (w) => {
+    if (w.refundPending) return WithdrawalStatus.REFUNDING;
     if (isCanceledByMember(w.failureReason)) return WithdrawalStatus.CANCELED;
     return w.txHash ? WithdrawalStatus.FAILED_REFUNDED : WithdrawalStatus.FAILED_BEFORE_SEND;
   }
@@ -121,7 +111,8 @@ export function mapWithdrawalStatus(w: WithdrawalRecordDto): WithdrawalStatus {
 
 export function toWithdrawalRecord(w: WithdrawalRecordDto, index: number): WithdrawalRecord {
   const id = w.id || `wd-${index}`;
-  const refund = w.status === WithdrawalDtoStatus.FAILED ? describeRefund(w.failureReason) : {};
+  const refunded = w.status === WithdrawalDtoStatus.FAILED && !w.refundPending;
+  const refund = refunded ? describeRefund(w.failureReason) : {};
   return {
     id,
     // No backend id: no code to show rather than a made-up one
@@ -140,31 +131,16 @@ export function toWithdrawalHistory(dtos: WithdrawalRecordDto[] | undefined): Wi
   return (dtos ?? []).map(toWithdrawalRecord);
 }
 
-export function findRunningWithdrawals(
-  dtos: WithdrawalRecordDto[] | undefined
-): WithdrawalRecordDto[] {
-  return (dtos ?? []).filter((w) => RUNNING_STATUSES.has(w.status));
-}
-
-// payout-svc has no record until an admin approves, so asking it would only return 404
-function hasPayoutRecord(w: WithdrawalRecordDto): boolean {
-  return Boolean(w.id) && w.status !== WithdrawalDtoStatus.PENDING_APPROVAL;
-}
-
-// Several can run at once: queued payouts wait together
-export function findPayoutsToPoll(dtos: WithdrawalRecordDto[] | undefined): string[] {
-  return findRunningWithdrawals(dtos)
-    .filter(hasPayoutRecord)
-    .slice(0, MAX_POLLED_PAYOUTS)
-    .map((w) => w.id);
-}
-
 function applyPayout(item: WithdrawalRecordDto, payout: PayoutDetailDto): WithdrawalRecordDto {
   const mappedStatus = PAYOUT_TO_WITHDRAWAL_STATUS.get(payout.status);
+  const failed = mappedStatus === WithdrawalDtoStatus.FAILED;
   return {
     ...item,
     ...(mappedStatus ? { status: mappedStatus } : {}),
+    ...(failed && item.status !== WithdrawalDtoStatus.FAILED ? { refundPending: true } : {}),
     ...(payout.txHash ? { txHash: payout.txHash } : {}),
+    // Before there is a transaction this is only when payout-svc picked it up
+    ...(payout.txHash && payout.broadcastAt ? { broadcastAt: payout.broadcastAt } : {}),
     ...(payout.confirmedBlock !== undefined ? { confirmedBlock: payout.confirmedBlock } : {}),
     ...(payout.errorReason ? { failureReason: payout.errorReason } : {}),
     ...(payout.status === PayoutStatus.QUEUED
@@ -184,42 +160,6 @@ export function mergePayoutStatuses(
     const payout = item.id ? byWithdrawal.get(item.id) : undefined;
     return payout ? applyPayout(item, payout) : item;
   });
-}
-
-function buildSteps(w: WithdrawalRecordDto): WithdrawalStep[] {
-  const sent = w.status === WithdrawalDtoStatus.BROADCAST || Boolean(w.txHash);
-  const reviewing = w.status === WithdrawalDtoStatus.NEEDS_REVIEW;
-  return [
-    {
-      key: WithdrawalStepKey.CREATED,
-      state: WithdrawalStepState.DONE,
-      time: formatDateTime(w.createdAt, { timeStyle: 'short' })
-    },
-    {
-      key: WithdrawalStepKey.BROADCAST,
-      state: sent ? WithdrawalStepState.DONE : WithdrawalStepState.ACTIVE,
-      txHash: w.txHash
-    },
-    {
-      key: WithdrawalStepKey.CONFIRMING,
-      state: sent || reviewing ? WithdrawalStepState.ACTIVE : WithdrawalStepState.PENDING
-    },
-    { key: WithdrawalStepKey.COMPLETED, state: WithdrawalStepState.PENDING }
-  ];
-}
-
-// No confirmation count: the backend exposes no live block progress
-export function toRunningWithdrawals(dtos: WithdrawalRecordDto[] | undefined): RunningWithdrawal[] {
-  return findRunningWithdrawals(dtos).map((w) => ({
-    id: w.id,
-    code: w.id ? formatWithdrawalCode(w.id) : UNKNOWN_VALUE,
-    amount: w.amount,
-    received: w.netAmount,
-    underReview: w.status === WithdrawalDtoStatus.NEEDS_REVIEW,
-    awaitingApproval: w.status === WithdrawalDtoStatus.PENDING_APPROVAL,
-    ...(w.queue ? { queue: w.queue } : {}),
-    steps: buildSteps(w)
-  }));
 }
 
 export interface WithdrawLockInput {

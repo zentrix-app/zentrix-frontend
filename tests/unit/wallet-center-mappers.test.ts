@@ -1,16 +1,19 @@
 import { describe, expect, it } from 'bun:test';
 import {
   computeWithdrawLock,
+  mergePayoutStatuses,
   toPayoutWallet,
-  toRunningWithdrawals,
   toWalletBalances,
   toWithdrawalHistory
 } from '@/features/wallet-center/mappers';
+import { toRunningWithdrawals } from '@/features/wallet-center/running-withdrawals';
+import { PayoutStatus, type PayoutDetailDto } from '@/features/payout/types';
 import {
   ChainType,
   PayoutWalletStatus,
   WithdrawLock,
   WithdrawalDtoStatus,
+  WithdrawalOutcome,
   WithdrawalStatus,
   WithdrawalStepKey,
   WithdrawalStepState,
@@ -140,6 +143,88 @@ describe('wallet-center mappers', () => {
       expect(toRunningWithdrawals([withdrawal({ status })])).toHaveLength(1);
     }
   );
+
+  const { DONE, ACTIVE, PENDING, FAILED } = WithdrawalStepState;
+  const { CREATED, APPROVAL, BROADCAST, CONFIRMING, COMPLETED, REFUND } = WithdrawalStepKey;
+  const APPROVED_AT = '2026-03-04T09:00:00Z';
+  const track = (overrides: Partial<WithdrawalRecordDto>) => {
+    const row = withdrawal(overrides);
+    const [card] = toRunningWithdrawals([row], new Set([row.id]));
+    return { outcome: card.outcome, steps: card.steps.map((s) => [s.key, s.state]) };
+  };
+
+  it('waits on the approval step before anything is sent', () => {
+    expect(track({ status: WithdrawalDtoStatus.PENDING_APPROVAL }).steps).toEqual([
+      [CREATED, DONE],
+      [APPROVAL, ACTIVE],
+      [BROADCAST, PENDING],
+      [CONFIRMING, PENDING],
+      [COMPLETED, PENDING]
+    ]);
+    const approved = track({ status: WithdrawalDtoStatus.PENDING, approvedAt: APPROVED_AT });
+    expect(approved.steps.slice(1, 3)).toEqual([
+      [APPROVAL, DONE],
+      [BROADCAST, ACTIVE]
+    ]);
+  });
+
+  it('has one active step for a review that starts before the payout is sent', () => {
+    const { steps } = track({ status: WithdrawalDtoStatus.NEEDS_REVIEW });
+    expect(steps.filter(([, state]) => state === ACTIVE)).toEqual([[BROADCAST, ACTIVE]]);
+  });
+
+  it('keeps a tracked withdrawal listed with how it ended', () => {
+    expect(track({ status: WithdrawalDtoStatus.CONFIRMED, txHash: TX_HASH })).toEqual({
+      outcome: WithdrawalOutcome.COMPLETED,
+      steps: [
+        [CREATED, DONE],
+        [BROADCAST, DONE],
+        [CONFIRMING, DONE],
+        [COMPLETED, DONE]
+      ]
+    });
+    expect(track({ status: WithdrawalDtoStatus.FAILED })).toEqual({
+      outcome: WithdrawalOutcome.REFUNDED,
+      steps: [
+        [CREATED, DONE],
+        [BROADCAST, FAILED],
+        [REFUND, DONE]
+      ]
+    });
+    expect(track({ status: WithdrawalDtoStatus.FAILED, txHash: TX_HASH }).steps).toEqual([
+      [CREATED, DONE],
+      [BROADCAST, DONE],
+      [CONFIRMING, FAILED],
+      [REFUND, DONE]
+    ]);
+    const canceled = { status: WithdrawalDtoStatus.FAILED, failureReason: 'canceled_by_member' };
+    expect(track(canceled)).toEqual({
+      outcome: WithdrawalOutcome.CANCELED,
+      steps: [
+        [CREATED, DONE],
+        [REFUND, DONE]
+      ]
+    });
+  });
+
+  it('says refunded only after wallet-svc has booked the refund', () => {
+    const row = withdrawal({ status: WithdrawalDtoStatus.PENDING });
+    const payout = {
+      withdrawalId: row.id,
+      status: PayoutStatus.FAILED,
+      errorReason: 'daily payout limit reached'
+    } as PayoutDetailDto;
+    const live = mergePayoutStatuses([row], [payout]) ?? [];
+    expect(track(live[0]).outcome).toBe(WithdrawalOutcome.REFUNDING);
+    expect(track(live[0]).steps.at(-1)).toEqual([REFUND, ACTIVE]);
+    const [refunding] = toWithdrawalHistory(live);
+    expect(refunding.status).toBe(WithdrawalStatus.REFUNDING);
+    expect(refunding.refundReason).toBeUndefined();
+
+    const booked = { ...row, status: WithdrawalDtoStatus.FAILED };
+    const [settled] = mergePayoutStatuses([booked], [payout]) ?? [];
+    expect(track(settled).outcome).toBe(WithdrawalOutcome.REFUNDED);
+  });
 
   it('computeWithdrawLock resolves locks in priority order', () => {
     const active = [wallet({ isDefault: true })];

@@ -8,13 +8,15 @@ import { cashflowErrorKind, shouldRetryCashflow } from '@/features/cashflow-agen
 import { CashflowErrorKind } from '@/features/cashflow-agent/enums';
 import {
   computeWithdrawLock,
-  findRunningWithdrawals,
-  findPayoutsToPoll,
   toLimitsState,
   mapWithdrawalStatus,
-  toRunningWithdrawals,
   toWithdrawalRecord
 } from '@/features/wallet-center/mappers';
+import {
+  findPayoutsToPoll,
+  findRunningWithdrawals,
+  toRunningWithdrawals
+} from '@/features/wallet-center/running-withdrawals';
 import { createWithdrawAttemptKey } from '@/features/wallet-center/withdraw-attempt-key';
 import {
   submitWithdrawAttempt,

@@ -36,21 +36,34 @@ export interface PayoutWallet {
 
 export enum WithdrawalStepKey {
   CREATED = 'created',
+  // Only for withdrawals an admin has to approve
+  APPROVAL = 'approval',
   BROADCAST = 'broadcast',
   CONFIRMING = 'confirming',
-  COMPLETED = 'completed'
+  COMPLETED = 'completed',
+  // Replaces the steps that no longer happen
+  REFUND = 'refund'
 }
 
 export enum WithdrawalStepState {
   DONE = 'done',
   ACTIVE = 'active',
-  PENDING = 'pending'
+  PENDING = 'pending',
+  FAILED = 'failed'
+}
+
+export enum WithdrawalOutcome {
+  COMPLETED = 'completed',
+  // The payout failed; the money is not back in the available balance yet
+  REFUNDING = 'refunding',
+  REFUNDED = 'refunded',
+  CANCELED = 'canceled'
 }
 
 export interface WithdrawalStep {
   key: WithdrawalStepKey;
   state: WithdrawalStepState;
-  // Display time (HH:mm) when the step finished
+  // Display time (dd/MM HH:mm) when the step finished
   time?: string;
   txHash?: string;
 }
@@ -76,14 +89,20 @@ export interface RunningWithdrawal {
   awaitingApproval: boolean;
   // Set while the payout waits its turn, before anything is signed
   queue?: WithdrawalQueue;
+  // Set once it no longer runs
+  outcome?: WithdrawalOutcome;
+  refundReason?: WithdrawalRefundReason;
+  refundNote?: string;
   steps: WithdrawalStep[];
 }
 
 export enum WithdrawalStatus {
   PENDING_APPROVAL = 'pendingApproval',
+  QUEUED = 'queued',
   CONFIRMING = 'confirming',
   UNDER_REVIEW = 'underReview',
   SUCCESS = 'success',
+  REFUNDING = 'refunding',
   FAILED_REFUNDED = 'failedRefunded',
   FAILED_BEFORE_SEND = 'failedBeforeSend',
   CANCELED = 'canceled'
@@ -251,6 +270,12 @@ export interface WithdrawalRecordDto {
   source?: WithdrawalSource;
   // From payout-svc while the payout is queued
   queue?: WithdrawalQueue;
+  // payout-svc reported the failure, wallet-svc has not returned the money yet
+  refundPending?: boolean;
+  approvedAt?: string;
+  broadcastAt?: string;
+  // When it was paid or refunded
+  completedAt?: string;
   createdAt: string;
   updatedAt?: string;
 }

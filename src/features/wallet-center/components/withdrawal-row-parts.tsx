@@ -12,9 +12,11 @@ import { cn } from '@/lib/utils';
 
 const STATUS_TONE: Record<WithdrawalStatus, ZTone> = {
   [WithdrawalStatus.PENDING_APPROVAL]: 'warn',
+  [WithdrawalStatus.QUEUED]: 'warn',
   [WithdrawalStatus.CONFIRMING]: 'info',
   [WithdrawalStatus.UNDER_REVIEW]: 'warn',
   [WithdrawalStatus.SUCCESS]: 'up',
+  [WithdrawalStatus.REFUNDING]: 'warn',
   [WithdrawalStatus.FAILED_REFUNDED]: 'down',
   [WithdrawalStatus.FAILED_BEFORE_SEND]: 'down',
   [WithdrawalStatus.CANCELED]: 'neu'
