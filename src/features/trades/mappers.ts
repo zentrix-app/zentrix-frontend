@@ -136,6 +136,7 @@ const SCOPE_MAPPERS: Record<TradeScope, (dto: TradeDto, base: BaseFields) => Tra
   [TradeScope.BRANCH]: (dto, base): BranchTradeDetail => ({
     ...base,
     scope: TradeScope.BRANCH,
+    payout: dto.split?.total,
     branchAmount: num(dto.branchAmount),
     traderRate: rate(dto.traderRate),
     recipients: (dto.recipients ?? []).map(mapRecipient)

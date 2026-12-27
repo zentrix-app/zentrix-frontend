@@ -69,6 +69,7 @@ export const tradeDtoSchema = z.looseObject({
   splitRates: z.looseObject({ r1: looseNumberSchema, r2: looseNumberSchema }).nullish(),
   recipients: z.array(recipientDtoSchema).nullish(),
   // branch scope
+  split: z.looseObject({ total: decimalSchema }).nullish().catch(undefined),
   branchAmount: looseNumberSchema,
   traderRate: looseNumberSchema,
   // own scope

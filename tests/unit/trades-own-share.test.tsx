@@ -242,13 +242,16 @@ describe('trade detail', () => {
     ]
   };
 
-  it('finds the row of an F1 wherever it is, and names nothing above the branch', async () => {
+  it('finds the row of an F1 wherever it is, and leads its money through the F0 without his part', async () => {
     const html = await detail(F1_DETAIL, ViewPersona.F1);
     expect(html).toMatch(/Nhánh nhận 70\.00/);
     expect(html).toMatch(/Bạn giữ cuối cùng 42\.00/);
-    expect(html).toContain('Bạn · F1 · 60%');
-    expect(html).toContain('Name b · F2');
-    expect(html).not.toContain('100.00');
+    expect(html).toMatch(
+      /trả 100\.00 USD.*Tổng đại lý · F0 chia 70% cho nhánh.*Bạn · F1 giữ 42\.00.*b · F2 nhận 28\.00/
+    );
+    expect(html).toContain('70% · 70.00');
+    expect(html).toContain('40% · 28.00');
+    expect(html).not.toContain('30.00');
   });
 
   it('takes a recall off the final amount of an F1', async () => {
@@ -275,9 +278,39 @@ describe('trade detail', () => {
     const html = await detail({ ...F0_NOTHING, ...own }, ViewPersona.F0);
     expect(html).toContain('Bạn giữ cuối cùng 0.00');
     expect(html).toMatch(/Name a F1 60% 60\.00/);
-    // Every member is in the branch of the diagram, none stands for the viewer
-    expect(html).toContain('Nhánh Name a · 100%');
-    expect(html).not.toContain('Bạn · ');
+    // The money still goes through the F0
+    expect(html).toMatch(/Bạn · F0 giữ 0\.00.*a · F1 giữ 60\.00.*b · F2 nhận 40\.00/);
+  });
+
+  it('keeps the F1 on the way when they gave the whole branch part to the trader', async () => {
+    const html = await detail(
+      {
+        scope: 'exchange',
+        commission: '100',
+        viewerRole: 'F0',
+        mine: mine('30'),
+        recipients: [
+          recipient('m', 'F0', 'self', '30', '30'),
+          recipient('b', 'F2', 'trader', '70', '70')
+        ]
+      },
+      ViewPersona.F0
+    );
+    expect(html).toMatch(/Bạn · F0 giữ 30\.00.*Đại lý · F1 giữ 0\.00.*b · F2 nhận 70\.00/);
+    expect(html).toContain('100% · 70.00');
+  });
+
+  it('ends at the F0 when nothing was passed down', async () => {
+    const html = await detail(
+      {
+        scope: 'exchange',
+        commission: '100',
+        recipients: [recipient('m', 'F0', 'self', '100', '100')]
+      },
+      ViewPersona.F0
+    );
+    expect(html).toContain('Bạn · F0 nhận 100.00');
+    expect(html).not.toMatch(/· F1|· F2|NaN/);
   });
 
   it('shows an F2 no percentage and no money of others', async () => {

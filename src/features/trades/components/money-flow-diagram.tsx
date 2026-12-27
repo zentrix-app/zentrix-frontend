@@ -1,192 +1,138 @@
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { formatAmount, formatPercent, formatSigned } from '@/lib/format-number';
-import {
-  RecipientRole,
-  TradeScope,
-  type BranchTradeDetail,
-  type TradeDetail,
-  type TradeRecipient
-} from '../types';
 import { formatCompactAmount } from '../format';
-import { findSelf } from '../own-share';
-import type { FlowTooltip, FlowTooltipLine } from './flow-hover';
+import { flowSteps, type FlowStep } from '../flow-steps';
+import { RecipientRole, TradeScope, type BranchTradeDetail, type TradeDetail } from '../types';
+import type { FlowTooltip } from './flow-hover';
 import { FlowSankey, type FlowModel, type FlowNode } from './flow-sankey';
 
 interface MoneyFlowDiagramProps {
   trade: TradeDetail | BranchTradeDetail;
 }
 
+type FlowTrade = MoneyFlowDiagramProps['trade'];
 type DiagramT = Awaited<ReturnType<typeof getTranslations<'trade.diagram'>>>;
 type Formatter = Awaited<ReturnType<typeof getFormatter>>;
 
-const BRANCH = 'branch';
+const VIEWER_LEVEL = { [TradeScope.EXCHANGE]: 'F0', [TradeScope.BRANCH]: 'F1' } as const;
 
-function amountLines(t: DiagramT, original: number, clawback: number): FlowTooltipLine[] {
-  return [
-    { label: t('tipOriginal'), value: formatAmount(original) },
-    ...(clawback > 0
-      ? [{ label: t('tipClawback'), value: formatSigned(-clawback), tone: 'down' as const }]
-      : []),
-    { label: t('tipFinal'), value: formatAmount(original - clawback), tone: 'strong' as const }
-  ];
+// An F1 sees that the money comes through the F0, never what the F0 kept
+const isUpline = (trade: FlowTrade, step: FlowStep): boolean =>
+  trade.scope === TradeScope.BRANCH && step.level === 'F0';
+
+const passedPercent = ({ passed, received }: FlowStep): string =>
+  formatPercent((passed / received) * 100);
+
+// A longer name would push its level past the card; the table below has it in full
+const NAME_LIMIT = 14;
+const fitName = (name: string): string =>
+  name.length > NAME_LIMIT ? `${name.slice(0, NAME_LIMIT - 1)}…` : name;
+
+function stepName(trade: FlowTrade, step: FlowStep, t: DiagramT): string {
+  if (isUpline(trade, step)) return t('master');
+  const { recipient, level } = step;
+  const isViewer = recipient
+    ? recipient.role === RecipientRole.SELF
+    : level === VIEWER_LEVEL[trade.scope];
+  return isViewer ? t('you') : (recipient?.shortName ?? t('agent'));
 }
 
-function recipientTip(t: DiagramT, r: TradeRecipient, title: string, shareLabel: string) {
+function stepNode(trade: FlowTrade, step: FlowStep, t: DiagramT): FlowNode {
+  const { level, recipient, received, passed } = step;
+  const name = stepName(trade, step, t);
+  const original = recipient?.original ?? 0;
+  const clawback = recipient?.clawback ?? 0;
+  const amount = formatAmount(original);
+  return {
+    key: level,
+    title: t('node', { name: fitName(name), level }),
+    detail: isUpline(trade, step)
+      ? t('handsOver', { percent: passedPercent(step) })
+      : t(passed > 0 ? 'keeps' : 'gets', { amount }),
+    after: clawback > 0 ? formatAmount(original - clawback) : undefined,
+    received,
+    passed,
+    passedLabel: t('passed', { percent: passedPercent(step), amount: formatAmount(passed) }),
+    tone: name === t('you') ? 'self' : recipient?.role === RecipientRole.TRADER ? 'trader' : 'agent'
+  };
+}
+
+function stepTip(trade: FlowTrade, step: FlowStep, title: string, t: DiagramT): FlowTooltip {
+  const handOver = { label: t('tipPassed'), value: formatAmount(step.passed) };
+  if (isUpline(trade, step)) return { title, lines: [handOver] };
+  const { sharePercent = 0, original = 0, clawback = 0 } = step.recipient ?? {};
   return {
     title,
     lines: [
-      { label: shareLabel, value: formatPercent(r.sharePercent) },
-      ...amountLines(t, r.original, r.clawback)
+      ...(step.passed > 0
+        ? [{ label: t('tipReceived'), value: formatAmount(step.received) }, handOver]
+        : []),
+      {
+        label: t(trade.scope === TradeScope.BRANCH ? 'tipBranchShare' : 'tipShare'),
+        value: formatPercent(sharePercent)
+      },
+      { label: t('tipOriginal'), value: formatAmount(original) },
+      ...(clawback > 0
+        ? [{ label: t('tipClawback'), value: formatSigned(-clawback), tone: 'down' as const }]
+        : []),
+      { label: t('tipFinal'), value: formatAmount(original - clawback), tone: 'strong' as const }
     ]
   };
 }
 
-function leaf(r: TradeRecipient, key: string, title: string): FlowNode {
-  return {
-    key,
-    title,
-    original: r.original,
-    clawback: r.clawback,
-    tone:
-      r.role === RecipientRole.TRADER ? 'trader' : r.role === RecipientRole.SELF ? 'self' : 'agent'
-  };
-}
-
-// F0: broker payout → self + downline branch → branch members
-function exchangeModel(trade: TradeDetail, t: DiagramT, format: Formatter): FlowModel | null {
-  const { recipients, commission: total } = trade;
-  // Nothing to draw: the trade paid nobody
-  if (recipients.length === 0 || total <= 0) return null;
-
-  // An F0 who gave everything away has no part of their own
-  const self = findSelf(recipients);
-  const members = recipients.filter((r) => r !== self);
-  const branchAmount = members.reduce((sum, m) => sum + m.original, 0);
-  const branchClawback = members.reduce((sum, m) => sum + m.clawback, 0);
-  const branchHead = members[0];
-  const branchTitle = t('branchNode', {
-    name: branchHead?.name ?? '',
-    percent: formatPercent((branchAmount / total) * 100)
-  });
-  const memberTitle = (m: TradeRecipient): string =>
-    t('memberNode', { name: m.name, level: m.level });
-
-  const ariaParams = {
-    ticket: trade.ticket,
-    total: formatCompactAmount(total),
-    currency: trade.currency,
-    self: formatCompactAmount(self?.original ?? 0),
-    branch: branchHead?.name ?? '',
-    branchAmount: formatCompactAmount(branchAmount),
-    members: format.list(
-      members.map((m) =>
-        m.role === RecipientRole.TRADER
-          ? t('ariaTrader', { name: m.name, amount: formatCompactAmount(m.original) })
-          : t('ariaAgent', { name: m.shortName, amount: formatCompactAmount(m.original) })
-      ),
-      { type: 'conjunction' }
-    )
-  };
-  const ariaLabel = trade.clawback
-    ? t('ariaLabel', {
-        ...ariaParams,
-        rate: trade.clawback.ratePercent,
-        deductions: format.list(
-          trade.recipients.map((r) => formatCompactAmount(r.clawback)),
-          { type: 'conjunction' }
-        )
-      })
-    : t('ariaLabelNoClawback', ariaParams);
-
-  const nodes: FlowNode[] = [];
-  const tooltips: Record<string, FlowTooltip> = {};
-  if (self) {
-    const title = t('selfNode', { level: self.level, percent: formatPercent(self.sharePercent) });
-    nodes.push(leaf(self, 'self', title));
-    tooltips.self = recipientTip(t, self, title, t('tipShare'));
-  }
-  if (branchHead) {
-    nodes.push({
-      key: BRANCH,
-      title: branchTitle,
-      original: branchAmount,
-      clawback: branchClawback,
-      tone: 'group',
-      children: members.map((m) => leaf(m, m.id, memberTitle(m)))
-    });
-    tooltips[BRANCH] = {
-      title: branchTitle,
-      lines: amountLines(t, branchAmount, branchClawback)
+function ariaLabel(trade: FlowTrade, steps: FlowStep[], t: DiagramT, format: Formatter): string {
+  const way = steps.map((step, i) => {
+    const next = steps[i + 1];
+    const values = {
+      name: stepName(trade, step, t),
+      kept: formatCompactAmount(step.recipient?.original ?? 0),
+      passed: formatCompactAmount(step.passed),
+      next: next ? stepName(trade, next, t) : ''
     };
-    for (const m of members) tooltips[m.id] = recipientTip(t, m, memberTitle(m), t('tipShare'));
-  }
-
-  return {
-    sourceTitle: t('source', { broker: trade.broker }),
-    sourceValue: t('sourceAmount', { amount: formatAmount(total), currency: trade.currency }),
-    total,
-    nodes,
-    ariaLabel,
-    tooltips
-  };
-}
-
-// F1: branch amount → self + each trader; nothing above the branch
-function branchModel(trade: BranchTradeDetail, t: DiagramT, format: Formatter): FlowModel | null {
-  if (trade.recipients.length === 0 || trade.branchAmount <= 0) return null;
-
-  const self = findSelf(trade.recipients);
-  const members = trade.recipients.filter((r) => r !== self);
-  const title = (r: TradeRecipient): string =>
-    r.role === RecipientRole.SELF
-      ? t('selfNode', { level: r.level, percent: formatPercent(r.sharePercent) })
-      : t('memberNode', { name: r.name, level: r.level });
-
-  const ariaParams = {
+    if (!next) return t('ariaGets', values);
+    return t(isUpline(trade, step) ? 'ariaPasses' : 'ariaKeeps', values);
+  });
+  const values = {
     ticket: trade.ticket,
-    total: formatCompactAmount(trade.branchAmount),
+    total: formatCompactAmount(steps[0]!.received),
     currency: trade.currency,
-    self: formatCompactAmount(self?.original ?? 0),
-    members: format.list(
-      members.map((m) =>
-        t('ariaTrader', { name: m.name, amount: formatCompactAmount(m.original) })
-      ),
+    steps: format.list(way, { type: 'unit' })
+  };
+  if (!trade.clawback) return t('ariaLabel', values);
+  return t('ariaLabelClawback', {
+    ...values,
+    rate: trade.clawback.ratePercent,
+    deductions: format.list(
+      trade.recipients.map((r) => formatCompactAmount(r.clawback)),
       { type: 'conjunction' }
     )
-  };
-  const ariaLabel = trade.clawback
-    ? t('ariaLabelBranch', {
-        ...ariaParams,
-        rate: trade.clawback.ratePercent,
-        deductions: format.list(
-          trade.recipients.map((r) => formatCompactAmount(r.clawback)),
-          { type: 'conjunction' }
-        )
-      })
-    : t('ariaLabelBranchNoClawback', ariaParams);
+  });
+}
 
+// Broker → F0 → F1 → F2, as far down as the trade paid someone
+function flowModel(trade: FlowTrade, t: DiagramT, format: Formatter): FlowModel | null {
+  const steps = flowSteps(trade);
+  const [first] = steps;
+  // Nothing to draw: the trade paid nobody the viewer may see
+  if (!first || first.received <= 0) return null;
+
+  const nodes = steps.map((step) => stepNode(trade, step, t));
   return {
-    sourceTitle: t('branchSource'),
+    sourceTitle: first.level === 'F0' ? t('source', { broker: trade.broker }) : t('branchSource'),
     sourceValue: t('sourceAmount', {
-      amount: formatAmount(trade.branchAmount),
+      amount: formatAmount(first.received),
       currency: trade.currency
     }),
-    total: trade.branchAmount,
-    nodes: trade.recipients.map((r) => leaf(r, r.id, title(r))),
-    ariaLabel,
+    nodes,
+    ariaLabel: ariaLabel(trade, steps, t, format),
     tooltips: Object.fromEntries(
-      trade.recipients.map((r) => [r.id, recipientTip(t, r, title(r), t('tipBranchShare'))])
+      steps.map((step, i) => [step.level, stepTip(trade, step, nodes[i]!.title, t)])
     )
   };
 }
 
 export async function MoneyFlowDiagram({ trade }: MoneyFlowDiagramProps) {
   const t = await getTranslations('trade.diagram');
-  const format = await getFormatter();
-  const model =
-    trade.scope === TradeScope.EXCHANGE
-      ? exchangeModel(trade, t, format)
-      : branchModel(trade, t, format);
-  if (!model) return null;
-  return <FlowSankey model={model} />;
+  const model = flowModel(trade, t, await getFormatter());
+  return model && <FlowSankey model={model} />;
 }

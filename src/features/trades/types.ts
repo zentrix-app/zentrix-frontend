@@ -92,9 +92,11 @@ export interface TradeDetail extends TradeBase {
   recipients: TradeRecipient[];
 }
 
-// F1 view: starts at the branch amount, nothing about the upline
+// F1 view: what the broker paid and the branch's part of it; the F0's own part is never named
 export interface BranchTradeDetail extends TradeBase {
   scope: TradeScope.BRANCH;
+  // What the broker paid for the trade; absent when the backend is older than this field
+  payout?: number;
   branchAmount: number;
   // R2: trader share of the branch, set by the F1
   traderRate: number | null;

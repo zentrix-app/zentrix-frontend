@@ -1,21 +1,25 @@
 import type { FlowTooltip } from './flow-hover';
 
-// self = viewer's own share, group = aggregated branch, agent/trader = individual downline
-export type FlowNodeTone = 'self' | 'group' | 'agent' | 'trader';
+// self = the viewer, agent/trader = the others on the way
+export type FlowNodeTone = 'self' | 'agent' | 'trader';
 
 export interface FlowNode {
   key: string;
   title: string;
-  original: number;
-  clawback: number;
+  // Second line of the label; `after` is the amount left once the broker took its part back
+  detail: string;
+  after?: string;
+  received: number;
+  passed: number;
+  // On the band that leaves this node
+  passedLabel: string;
   tone: FlowNodeTone;
-  children?: FlowNode[];
 }
 
 export interface FlowModel {
   sourceTitle: string;
   sourceValue: string;
-  total: number;
+  // In the order the money takes; the first one receives the whole source
   nodes: FlowNode[];
   ariaLabel: string;
   tooltips: Record<string, FlowTooltip>;

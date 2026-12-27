@@ -1,136 +1,124 @@
-import { formatAmount } from '@/lib/format-number';
 import type { FlowNode, FlowNodeTone } from './flow-sankey-types';
 
-// Layout of the 900-wide sankey: source column, first-level column, optional children column
-export const WIDTH = 900;
-export const TOP = 20;
-export const SOURCE_HEIGHT = 240;
-export const GAP = 28;
-export const BAR = 14;
-export const X_SOURCE = 150;
-export const X_LEVEL1 = 430;
-export const X_LEVEL2 = 690;
-// First-level column when no node has children
-export const X_LEVEL1_FLAT = 560;
-export const LABEL_OFFSET = 26;
+// Layout of the 640-wide staircase: every step starts lower than the one before it, so its label
+// above the bar has free space to the right
+export const WIDTH = 640;
+export const LAST_X = 430;
+export const SOURCE_HEIGHT = 180;
+export const STEP_DOWN = 54;
+export const BAR = 12;
+const THIN_BAND = 26;
 
-export const titleClass = 'fill-z-fg text-[14px] font-semibold';
-export const valueClass = 'fill-z-muted text-[13px] [font-variant-numeric:tabular-nums]';
+// The drawing shrinks to half its size on a phone, so its text is larger there
+const titleClass = 'fill-z-fg text-[14px] font-semibold max-[700px]:text-[19px]';
+const valueClass =
+  'fill-z-muted text-[13px] [font-variant-numeric:tabular-nums] max-[700px]:text-[17px]';
+const bandClass =
+  'fill-z-fg text-[13px] font-semibold [font-variant-numeric:tabular-nums] max-[700px]:text-[16px]';
 
-export const RIBBON: Record<FlowNodeTone, { fill: string; opacity: string; bar: string }> = {
-  self: { fill: 'var(--z-primary)', opacity: '.30', bar: '1' },
-  group: { fill: 'var(--z-primary)', opacity: '.14', bar: '0.55' },
-  agent: { fill: 'var(--z-primary)', opacity: '.20', bar: '0.55' },
-  trader: { fill: 'var(--z-info)', opacity: '.22', bar: '1' }
+const TONE: Record<FlowNodeTone, { fill: string; band: string; kept: string }> = {
+  self: { fill: 'var(--z-primary)', band: '.30', kept: '1' },
+  agent: { fill: 'var(--z-primary)', band: '.20', kept: '.7' },
+  trader: { fill: 'var(--z-info)', band: '.24', kept: '1' }
 };
+const PASSED_OPACITY = '.4';
 
-// Tags an element with its own hover key plus the keys that keep it highlighted
-export function flow(
-  key: string,
-  alsoIn: string[] = []
-): { 'data-flow': string; 'data-flow-key': string } {
-  return { 'data-flow': [key, ...alsoIn].join(' '), 'data-flow-key': key };
+export interface PlacedNode {
+  node: FlowNode;
+  x: number;
+  top: number;
+  height: number;
+  // Height of what goes on, at the bottom of the bar
+  passedHeight: number;
+  // Nodes further down: their money came through here
+  below: string[];
 }
 
 export function f(n: number): string {
   return n.toFixed(1);
 }
 
-// Horizontal band between two vertical spans, curved through the midpoint
-function ribbon(
-  x0: number,
-  y0Top: number,
-  y0Bot: number,
-  x1: number,
-  y1Top: number,
-  y1Bot: number
-): string {
-  const cx = f((x0 + x1) / 2);
-  return (
-    `M${f(x0)} ${f(y0Top)} C${cx} ${f(y0Top)} ${cx} ${f(y1Top)} ${f(x1)} ${f(y1Top)} ` +
-    `L${f(x1)} ${f(y1Bot)} C${cx} ${f(y1Bot)} ${cx} ${f(y0Bot)} ${f(x0)} ${f(y0Bot)}Z`
-  );
+// Hovering a node keeps its whole way from the source lit
+const flow = ({ node, below }: PlacedNode) => ({
+  'data-flow': [node.key, ...below].join(' '),
+  'data-flow-key': node.key
+});
+
+interface BandProps {
+  from: { x: number; top: number };
+  to: PlacedNode;
+  label?: string;
 }
 
-function AmountLabel({ x, y, node }: { x: number; y: number; node: FlowNode }) {
+/** What one level hands to the next. */
+export function Band({ from, to, label }: BandProps) {
+  const x0 = from.x + BAR;
+  const cx = f((x0 + to.x) / 2);
+  const [y0, y1, h] = [from.top, to.top, to.height];
+  const tone = TONE[to.node.tone];
+  const middle = (y0 + y1 + h) / 2;
   return (
-    <text x={x} y={y} textAnchor='start' className={valueClass}>
-      {node.clawback > 0 ? `${formatAmount(node.original)} →` : formatAmount(node.original)}
-      {node.clawback > 0 && (
-        <tspan className='fill-z-down font-semibold'>
-          {` ${formatAmount(node.original - node.clawback)}`}
-        </tspan>
+    <g {...flow(to)}>
+      <path
+        d={
+          `M${f(x0)} ${f(y0)} C${cx} ${f(y0)} ${cx} ${f(y1)} ${f(to.x)} ${f(y1)} ` +
+          `L${f(to.x)} ${f(y1 + h)} C${cx} ${f(y1 + h)} ${cx} ${f(y0 + h)} ${f(x0)} ${f(y0 + h)}Z`
+        }
+        style={{ fill: tone.fill }}
+        fillOpacity={tone.band}
+      />
+      {label && (
+        <text
+          x={cx}
+          // Under a band too thin to hold it
+          y={f(h < THIN_BAND ? middle + h / 2 + 20 : middle + 5)}
+          textAnchor={h < THIN_BAND ? 'end' : 'middle'}
+          className={bandClass}
+        >
+          {label}
+        </text>
       )}
-    </text>
+    </g>
   );
 }
 
-export interface PlacedNode {
-  node: FlowNode;
+export function StepBar({ placed }: { placed: PlacedNode }) {
+  const { x, top, height, passedHeight, node } = placed;
+  const { fill, kept } = TONE[node.tone];
+  return (
+    <g {...flow(placed)} style={{ fill }}>
+      <rect x={x} y={f(top)} width={BAR} height={f(height)} rx='4' fillOpacity={PASSED_OPACITY} />
+      <rect
+        x={x}
+        y={f(top)}
+        width={BAR}
+        height={f(Math.max(0, height - passedHeight))}
+        rx='4'
+        fillOpacity={kept}
+      />
+    </g>
+  );
+}
+
+interface StepLabelProps {
+  x: number;
   top: number;
-  height: number;
-  // Where its ribbon leaves the parent bar
-  sourceTop: number;
-  alsoIn: string[];
+  title: string;
+  detail: string;
+  after?: string;
+  placed?: PlacedNode;
 }
 
-export function Ribbon({ placed, fromX, toX }: { placed: PlacedNode; fromX: number; toX: number }) {
-  const tone = RIBBON[placed.node.tone];
+export function StepLabel({ x, top, title, detail, after, placed }: StepLabelProps) {
   return (
-    <path
-      {...flow(placed.node.key, placed.alsoIn)}
-      d={ribbon(
-        fromX,
-        placed.sourceTop,
-        placed.sourceTop + placed.height,
-        toX,
-        placed.top,
-        placed.top + placed.height
-      )}
-      style={{ fill: tone.fill }}
-      fillOpacity={tone.opacity}
-    />
-  );
-}
-
-export function Bar({ placed, x }: { placed: PlacedNode; x: number }) {
-  const tone = RIBBON[placed.node.tone];
-  return (
-    <rect
-      {...flow(placed.node.key, placed.alsoIn)}
-      x={x}
-      y={f(placed.top)}
-      width={BAR}
-      height={f(placed.height)}
-      rx='4'
-      style={{ fill: tone.fill }}
-      fillOpacity={tone.bar}
-    />
-  );
-}
-
-// Leaves get a centered title + amount; groups get a title above the bar
-export function Label({ placed, x }: { placed: PlacedNode; x: number }) {
-  const { node } = placed;
-  if (node.children?.length) {
-    return (
-      <g {...flow(node.key, placed.alsoIn)}>
-        <text x={x} y={f(placed.top - 26)} textAnchor='start' className={titleClass}>
-          {node.title}
-        </text>
-        <text x={x} y={f(placed.top - 7)} textAnchor='start' className={valueClass}>
-          {formatAmount(node.original)}
-        </text>
-      </g>
-    );
-  }
-  const center = placed.top + placed.height / 2;
-  return (
-    <g {...flow(node.key, placed.alsoIn)}>
-      <text x={x} y={f(center - 6)} textAnchor='start' className={titleClass}>
-        {node.title}
+    <g {...(placed && flow(placed))}>
+      <text x={x} y={f(top - 30)} className={titleClass}>
+        {title}
       </text>
-      <AmountLabel x={x} y={center + 13} node={node} />
+      <text x={x} y={f(top - 9)} className={valueClass}>
+        {after ? `${detail} →` : detail}
+        {after && <tspan className='fill-z-down font-semibold'>{` ${after}`}</tspan>}
+      </text>
     </g>
   );
 }
