@@ -40,8 +40,12 @@ export async function shareContent(data: ShareOptions): Promise<ShareResult> {
   // Fallback to clipboard
   if (typeof navigator !== 'undefined' && navigator.clipboard) {
     const textToCopy = [data.title, data.text, data.url].filter(Boolean).join('\n');
-    await navigator.clipboard.writeText(textToCopy);
-    return { shared: true, method: 'clipboard' };
+    try {
+      await navigator.clipboard.writeText(textToCopy);
+      return { shared: true, method: 'clipboard' };
+    } catch {
+      // Blocked by the browser; reported as not shared below
+    }
   }
 
   return { shared: false, method: 'clipboard' };

@@ -92,4 +92,23 @@ describe('Web Share API Helper', () => {
     expect(copiedText).toContain('Zentrix Title');
     expect(copiedText).toContain('https://zentrix.app');
   });
+
+  it('reports a blocked clipboard as not shared instead of throwing', async () => {
+    Object.defineProperty(globalThis, 'navigator', {
+      value: {
+        clipboard: {
+          writeText: async () => {
+            throw new DOMException('Blocked', 'NotAllowedError');
+          }
+        }
+      },
+      writable: true,
+      configurable: true
+    });
+
+    expect(await shareContent({ title: 'Zentrix' })).toEqual({
+      shared: false,
+      method: 'clipboard'
+    });
+  });
 });

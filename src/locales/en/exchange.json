@@ -54,7 +54,7 @@
     "leftMetrics": {
       "overviewFrontline": "FRONTLINE OVERVIEW {tier}",
       "uuid": "UUID:",
-      "copyRefCodeSuccess": "Referral code copied!",
+      "copyRefCodeSuccess": "Referral code copied",
       "copyRefCodeTitle": "Copy referral code",
       "tradeVolume": "TRADING VOLUME",
       "volumeSub": "(VOLUME)",
@@ -78,7 +78,7 @@
       "tierLabelF1": "Level 1 Agent",
       "tierLabelF2": "Trader",
       "tierLevel": "Tier: {tier}",
-      "copySuccess": "Referral code copied!",
+      "copySuccess": "Referral code copied",
       "copyBtn": "Copy",
       "shareBtn": "Share"
     },

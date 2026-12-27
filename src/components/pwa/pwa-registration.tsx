@@ -7,6 +7,9 @@ import { syncAppBadge } from '@/lib/pwa-badge';
 import { useNotificationStore } from '@/features/notifications/store';
 import { NotificationStatus } from '@/features/notifications/types';
 
+// One id, so a second check replaces the prompt instead of stacking another
+const UPDATE_TOAST_ID = 'pwa-update';
+
 export function PwaRegistration() {
   const t = useTranslations('pwa');
   // Synchronize native OS app badge with unread notifications
@@ -49,9 +52,29 @@ export function PwaRegistration() {
       }
     });
 
+    // Stays until answered: missing it would leave the user on the old version
+    const promptUpdate = (worker: ServiceWorker) =>
+      toast.info(t('updateTitle'), {
+        id: UPDATE_TOAST_ID,
+        description: t('updateDesc'),
+        duration: Infinity,
+        action: {
+          label: t('reload'),
+          onClick: () => {
+            // ServiceWorker.postMessage does not accept targetOrigin
+            // oxlint-disable-next-line eslint-plugin-unicorn(require-post-message-target-origin)
+            worker.postMessage({ type: 'SKIP_WAITING' });
+          }
+        }
+      });
+
     navigator.serviceWorker
       .register('/sw.js', { scope: '/' })
       .then((registration) => {
+        // Installed during an earlier visit, so `updatefound` does not fire again
+        if (registration.waiting && navigator.serviceWorker.controller) {
+          promptUpdate(registration.waiting);
+        }
         // Check for updates periodically
         registration.addEventListener('updatefound', () => {
           const installingWorker = registration.installing;
@@ -59,19 +82,7 @@ export function PwaRegistration() {
 
           installingWorker.addEventListener('statechange', () => {
             if (installingWorker.state === 'installed' && navigator.serviceWorker.controller) {
-              // A new version is available
-              toast.info(t('updateTitle'), {
-                description: t('updateDesc'),
-                duration: 10000,
-                action: {
-                  label: t('reload'),
-                  onClick: () => {
-                    // ServiceWorker.postMessage does not accept targetOrigin
-                    // oxlint-disable-next-line eslint-plugin-unicorn(require-post-message-target-origin)
-                    installingWorker.postMessage({ type: 'SKIP_WAITING' });
-                  }
-                }
-              });
+              promptUpdate(installingWorker);
             }
           });
         });

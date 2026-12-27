@@ -24,7 +24,6 @@
       "back": "Back",
       "copyLink": "Copy link",
       "copied": "Link copied",
-      "copyFailed": "Couldn't copy the link",
       "openOnBroker": "Open on {broker}",
       "askSupport": "Ask support"
     },

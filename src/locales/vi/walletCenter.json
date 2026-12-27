@@ -98,6 +98,10 @@
       "errorMax": "Vượt quá số dư khả dụng ({available} USDT)",
       "toastSuccess": "Đã tạo lệnh rút {amount} USDT",
       "toastDescription": "Bạn sẽ nhận {receive} USDT về ví {wallet}.",
+      "toastFailed": "Chưa tạo được lệnh rút",
+      "toastUnconfirmed": "Chưa rõ lệnh rút đã được tạo hay chưa",
+      "toastUnconfirmedDescription": "Hãy xem lịch sử rút trước khi thử lại.",
+      "submitting": "Đang gửi yêu cầu…",
       "addWallet": "Thêm ví",
       "submitLocked": "Chưa rút được",
       "lock": {

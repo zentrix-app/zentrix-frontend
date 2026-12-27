@@ -98,6 +98,10 @@
       "errorMax": "Exceeds your available balance ({available} USDT)",
       "toastSuccess": "Withdrawal of {amount} USDT created",
       "toastDescription": "You will receive {receive} USDT at {wallet}.",
+      "toastFailed": "Could not create the withdrawal",
+      "toastUnconfirmed": "We could not confirm whether the withdrawal was created",
+      "toastUnconfirmedDescription": "Check your withdrawal history before you try again.",
+      "submitting": "Sending request…",
       "addWallet": "Add wallet",
       "submitLocked": "Withdrawals unavailable",
       "lock": {

@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import en from '@/locales/en/common.json';
 import vi from '@/locales/vi/common.json';
 import { ApiError } from '@/lib/services/api-error';
-import { loadErrorReason, LoadErrorReason } from '@/lib/services/load-error';
+import { actionErrorKey, loadErrorReason, LoadErrorReason } from '@/lib/services/load-error';
 import { echoTranslator } from '../helpers/element-tree';
 import { withAuth } from '../helpers/with-auth';
 
@@ -37,6 +37,16 @@ describe('load error reasons', () => {
     for (const error of [new Error(RAW), null, 'x', { digest: 'API_ERROR_' }, { digest: '123' }]) {
       expect(loadErrorReason(error)).toBe(LoadErrorReason.GENERIC);
     }
+  });
+
+  it('never says that loading failed when a save or send failed', () => {
+    expect(actionErrorKey(new TypeError('Failed to fetch'))).toBe('actionFailed');
+    expect(actionErrorKey(new ApiError({ message: RAW, statusCode: 404 }))).toBe('actionFailed');
+    expect(actionErrorKey(new ApiError({ message: RAW, statusCode: 429 }))).toBe(
+      'loadErrors.rateLimited'
+    );
+    expect(vi.common.actionFailed).toBeTruthy();
+    expect(en.common.actionFailed).toBeTruthy();
   });
 
   it('has a text for every reason in both languages', () => {

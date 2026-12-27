@@ -26,12 +26,6 @@ export const REQUIRED_BLOCK_CONFIRMATIONS = 15;
 export const DEFAULT_CURRENCY = 'USD';
 export const WALLET_DISPLAY_LOCALE = 'vi-VN';
 
-export const WITHDRAW_MESSAGES = {
-  WALLET_REQUIRED: 'Vui lòng thiết lập ví nhận tiền trước khi rút',
-  CREATE_FAILED: 'Lỗi khi tạo yêu cầu rút tiền',
-  SUBMITTING: 'Đang gửi yêu cầu...'
-} as const;
-
 // Each one is a request every few seconds, and the gateway limits requests per minute
 export const MAX_POLLED_PAYOUTS = 5;
 
