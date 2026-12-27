@@ -85,14 +85,14 @@ export function TransactionTableHeader({
 
       <div className='flex items-center gap-2 w-full'>
         <div className='relative flex items-center w-full'>
-          <Icons.search className='absolute left-3.5 size-4 text-muted-foreground/60' />
+          <Icons.search className='absolute left-3.5 size-4 text-muted-foreground' />
           <input
             type='text'
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={t('searchPlaceholder')}
             aria-label={t('searchPlaceholder')}
-            className='w-full h-10 pointer-coarse:min-h-11 bg-muted/30 hover:bg-muted/40 border border-border/60 pl-10 pr-10 text-xs sm:text-sm pointer-coarse:text-base font-bold rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/60 transition-all placeholder:text-muted-foreground/50 text-foreground shadow-xs'
+            className='w-full h-10 pointer-coarse:min-h-11 bg-muted/30 hover:bg-muted/40 border border-border/60 pl-10 pr-10 text-xs sm:text-sm pointer-coarse:text-base font-bold rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/60 transition-all placeholder:text-muted-foreground text-foreground shadow-xs'
           />
           {searchQuery && (
             <button
@@ -100,7 +100,7 @@ export function TransactionTableHeader({
               onClick={() => onSearchChange('')}
               className={cn(
                 TOUCH_TARGET,
-                'absolute right-3 p-1 text-muted-foreground/60 hover:text-foreground rounded-lg transition-colors'
+                'absolute right-3 p-1 text-muted-foreground hover:text-foreground rounded-lg transition-colors'
               )}
             >
               <Icons.close className='size-4' />

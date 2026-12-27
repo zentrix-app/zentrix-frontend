@@ -24,14 +24,14 @@ export function RootCard({ node, totals, needle, chevron }: RootCardProps) {
         <span className='block truncate font-bold'>
           <Highlight text={node.name} needle={needle} />
         </span>
-        <span className='num block truncate text-[11px] opacity-85'>
+        <span className='num block truncate text-[11px] opacity-90'>
           {t('rootMeta', {
             lots: formatMetric(node.root.lots),
             kept: formatMetric(node.root.kept)
           })}
         </span>
       </span>
-      <span className='num hidden shrink-0 text-[12px] font-semibold opacity-85 @min-[460px]:block'>
+      <span className='num hidden shrink-0 text-[12px] font-semibold opacity-90 @min-[460px]:block'>
         {t('rootSummary', { agents: totals.agents, traders: totals.traders })}
       </span>
     </div>
@@ -58,7 +58,7 @@ export function BranchRootCard({ node, totals, needle, chevron }: BranchRootCard
             {node.root.code}
           </span>
         </span>
-        <span className='num block text-[11px] opacity-85'>
+        <span className='num block text-[11px] opacity-90'>
           {tb('rootMeta', {
             lots: formatMetric(node.root.lots),
             received: formatMetric(node.root.branchReceived),
@@ -66,7 +66,7 @@ export function BranchRootCard({ node, totals, needle, chevron }: BranchRootCard
           })}
         </span>
       </span>
-      <span className='num hidden shrink-0 text-[12px] font-semibold opacity-85 @min-[560px]:block'>
+      <span className='num hidden shrink-0 text-[12px] font-semibold opacity-90 @min-[560px]:block'>
         {tb('rootSummary', { count: totals.traders })}
       </span>
     </div>

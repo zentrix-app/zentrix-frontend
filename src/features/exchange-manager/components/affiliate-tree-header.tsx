@@ -52,7 +52,7 @@ export function AffiliateTreeHeader({
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder={t('searchPlaceholder')}
-          className='h-8 pl-8 pr-7 text-xs pointer-coarse:text-base bg-background/50 focus-visible:bg-background border-border/60 rounded-lg placeholder:text-muted-foreground/70'
+          className='h-8 pl-8 pr-7 text-xs pointer-coarse:text-base bg-background/50 focus-visible:bg-background border-border/60 rounded-lg placeholder:text-muted-foreground'
         />
         {searchQuery && (
           <button

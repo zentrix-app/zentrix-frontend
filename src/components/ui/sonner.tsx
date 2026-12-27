@@ -9,6 +9,15 @@ import { cn } from '@/lib/utils';
 // Installed on iOS, the page also fills the area behind the status bar and the notch
 const SAFE_OFFSET = { top: 'calc(1rem + env(safe-area-inset-top))' };
 
+// Sonner's own stylesheet beats Tailwind's layers, so its colors are set through its variables
+const TOASTER_STYLE = {
+  '--normal-bg': 'var(--z-surface)',
+  '--normal-bg-hover': 'var(--z-surface2)',
+  '--normal-border': 'var(--z-line)',
+  '--normal-border-hover': 'var(--z-line2)',
+  '--normal-text': 'var(--z-fg)'
+} as React.CSSProperties;
+
 const Toaster = ({ ...props }: ToasterProps) => {
   const isMobile = useIsMobile();
 
@@ -16,6 +25,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme='dark'
       className='toaster group'
+      style={TOASTER_STYLE}
       richColors={false}
       closeButton
       position={isMobile ? 'top-center' : 'bottom-right'}
@@ -35,8 +45,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
         classNames: {
           toast: cn(
             'group toast font-sans select-none',
-            'bg-z-surface/92 text-z-fg backdrop-blur-xl',
-            'border border-z-line rounded-2xl shadow-z-pop',
+            'rounded-2xl! shadow-z-pop!',
             'px-4 py-3.5 gap-3 transition-all duration-300'
           ),
           title: 'text-[13px] font-semibold text-z-fg leading-tight',
@@ -53,10 +62,10 @@ const Toaster = ({ ...props }: ToasterProps) => {
             'border-z-line bg-z-surface text-z-muted',
             'hover:text-z-fg hover:bg-z-surface2 transition-colors'
           ),
-          success: 'border-l-[3px] border-l-z-primary',
-          error: 'border-l-[3px] border-l-z-down',
-          warning: 'border-l-[3px] border-l-z-warn',
-          info: 'border-l-[3px] border-l-z-info'
+          success: 'border-l-[3px]! border-l-z-primary!',
+          error: 'border-l-[3px]! border-l-z-down!',
+          warning: 'border-l-[3px]! border-l-z-warn!',
+          info: 'border-l-[3px]! border-l-z-info!'
         }
       }}
       {...props}
