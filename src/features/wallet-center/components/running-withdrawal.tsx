@@ -2,107 +2,64 @@
 
 import { useTranslations } from 'next-intl';
 
-import { Icons } from '@/components/icons';
-import { ZPill, zText } from '@/components/zentrix/primitives';
+import { ZButton, ZPill, zText, type ZTone } from '@/components/zentrix/primitives';
+import { SupportLink } from '@/features/support/components/support-link';
+import { SupportCategory } from '@/features/support/types';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 
-import {
-  WithdrawalStepKey,
-  WithdrawalStepState,
-  type RunningWithdrawal as RunningWithdrawalData,
-  type WithdrawalQueue,
-  type WithdrawalStep
-} from '../types';
-import { truncateHex } from '@/lib/format-address';
-import { bscTxUrl } from '../format';
-import { REQUIRED_BLOCK_CONFIRMATIONS } from '../constants';
-import { formatDateTime } from '@/lib/format-date';
-import { SupportLink } from '@/features/support/components/support-link';
-import { SupportCategory } from '@/features/support/types';
-import { TOUCH_TARGET } from '@/lib/touch-target';
+import { WithdrawalOutcome, type RunningWithdrawal as RunningWithdrawalData } from '../types';
 import { CancelWithdrawalButton } from './cancel-withdrawal-button';
+import { WithdrawalStepper } from './withdrawal-stepper';
 
 interface RunningWithdrawalProps {
   withdrawal: RunningWithdrawalData;
+  // Missing while a new withdrawal is not possible
+  onRetry?: () => void;
+  onDismiss?: () => void;
 }
 
-const STEP_MARKER_MAP: Record<WithdrawalStep['state'], React.ReactNode> = {
-  [WithdrawalStepState.DONE]: (
-    <span className='bg-z-up-soft text-z-up inline-flex size-7 shrink-0 items-center justify-center rounded-full'>
-      <Icons.zCheck size={14} strokeWidth={2.5} />
-    </span>
-  ),
-  [WithdrawalStepState.ACTIVE]: (
-    <span className='border-z-info inline-flex size-7 shrink-0 items-center justify-center rounded-full border-2'>
-      <span className='bg-z-info size-2.5 rounded-full' />
-    </span>
-  ),
-  [WithdrawalStepState.PENDING]: (
-    <span className='border-z-line2 size-7 shrink-0 rounded-full border-2' />
-  )
+interface StatusBadge {
+  tone: ZTone;
+  key:
+    | 'status'
+    | 'statusApproval'
+    | 'statusQueued'
+    | 'statusReview'
+    | `outcome.${WithdrawalOutcome}`;
+}
+
+const OUTCOME_TONE: Record<WithdrawalOutcome, ZTone> = {
+  [WithdrawalOutcome.COMPLETED]: 'up',
+  [WithdrawalOutcome.REFUNDING]: 'warn',
+  [WithdrawalOutcome.REFUNDED]: 'down',
+  [WithdrawalOutcome.CANCELED]: 'neu'
 };
 
-function StepMarker({ state }: { state: WithdrawalStep['state'] }) {
-  return STEP_MARKER_MAP[state] ?? STEP_MARKER_MAP[WithdrawalStepState.PENDING];
+function statusBadge(withdrawal: RunningWithdrawalData): StatusBadge {
+  const { outcome, awaitingApproval, queue, underReview } = withdrawal;
+  if (outcome) return { tone: OUTCOME_TONE[outcome], key: `outcome.${outcome}` };
+  if (awaitingApproval) return { tone: 'warn', key: 'statusApproval' };
+  if (queue) return { tone: 'warn', key: 'statusQueued' };
+  if (underReview) return { tone: 'warn', key: 'statusReview' };
+  return { tone: 'info', key: 'status' };
 }
 
-export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
+export function RunningWithdrawal({ withdrawal, onRetry, onDismiss }: RunningWithdrawalProps) {
   const t = useTranslations('walletCenter.running');
-  const { confirmations, underReview, awaitingApproval, queue } = withdrawal;
+  const tHistory = useTranslations('walletCenter.history');
+  const { id, amount, received, outcome, queue, refundReason, refundNote } = withdrawal;
+  const badge = statusBadge(withdrawal);
+  const refunded = outcome === WithdrawalOutcome.REFUNDED;
+  const paysOut = !outcome || outcome === WithdrawalOutcome.COMPLETED;
+  const finished = outcome !== undefined && outcome !== WithdrawalOutcome.REFUNDING;
+  const needsSupport = !finished || refunded;
+  const note = footerNote();
 
-  function statusLabel(): string {
-    if (awaitingApproval) return t('statusApproval');
-    if (queue) return t('statusQueued');
-    return underReview ? t('statusReview') : t('status');
-  }
-
-  function renderQueueHint({ reason, nextAttemptAt }: WithdrawalQueue) {
-    return (
-      <>
-        {t(`queueReason.${reason ?? 'UNKNOWN'}`)}
-        {nextAttemptAt && (
-          <span className='num block'>
-            {t('nextAttempt', { time: formatDateTime(nextAttemptAt) })}
-          </span>
-        )}
-      </>
-    );
-  }
-
-  function renderConfirmingHint() {
-    if (underReview) return t('reviewHint');
-    if (confirmations) {
-      return t('blocks', { done: confirmations.done, required: confirmations.required });
-    }
-    return t('blocksRequired', { required: REQUIRED_BLOCK_CONFIRMATIONS });
-  }
-
-  function renderHint(step: WithdrawalStep) {
-    if (step.key === WithdrawalStepKey.CONFIRMING) return renderConfirmingHint();
-    if (step.key === WithdrawalStepKey.COMPLETED) {
-      return t('completedHint');
-    }
-    if (step.key === WithdrawalStepKey.BROADCAST) {
-      if (awaitingApproval) return t('approvalHint');
-      if (queue) return renderQueueHint(queue);
-    }
-    if (!step.txHash) return step.time;
-
-    return (
-      <>
-        {step.time} ·{' '}
-        <a
-          href={bscTxUrl(step.txHash)}
-          target='_blank'
-          rel='noopener noreferrer'
-          aria-label={t('viewTx', { hash: truncateHex(step.txHash) })}
-          className={cn(TOUCH_TARGET, zText.mono, zText.link)}
-        >
-          {truncateHex(step.txHash)}
-        </a>
-      </>
-    );
+  function footerNote(): string | null {
+    if (refundReason) return tHistory(`refundReason.${refundReason}`);
+    if (refundNote) return tHistory('refundNote', { reason: refundNote });
+    return queue ? t('queueNote') : null;
   }
 
   return (
@@ -110,54 +67,39 @@ export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
       <div className='mb-4 flex flex-wrap items-center justify-between gap-3'>
         <span className='flex items-center gap-2.5'>
           <span className={cn(zText.mono, 'font-bold')}>{withdrawal.code}</span>
-          <ZPill tone={underReview || awaitingApproval || queue ? 'warn' : 'info'} dot>
-            {statusLabel()}
+          <ZPill tone={badge.tone} dot>
+            {t(badge.key)}
           </ZPill>
         </span>
         <span className='num font-bold'>
-          {t('amount', { amount: formatAmount(withdrawal.amount) })}{' '}
-          <span className='text-z-muted font-medium'>
-            {t('receive', { amount: formatAmount(withdrawal.received) })}
-          </span>
+          {t('amount', { amount: formatAmount(amount) })}
+          {paysOut && (
+            <span className='text-z-muted font-medium'>
+              {' '}
+              {t('receive', { amount: formatAmount(received) })}
+            </span>
+          )}
         </span>
       </div>
-      <ol className='flex flex-wrap gap-y-3 max-[700px]:flex-col'>
-        {withdrawal.steps.map((step, index) => {
-          const isLast = index === withdrawal.steps.length - 1;
-          return (
-            <li
-              key={step.key}
-              className='flex min-w-[150px] flex-1 max-[700px]:flex-none'
-              aria-current={step.state === WithdrawalStepState.ACTIVE ? 'step' : undefined}
-            >
-              <div className='flex min-w-0 flex-col gap-2 max-[700px]:flex-row max-[700px]:gap-3'>
-                <StepMarker state={step.state} />
-                <div>
-                  <div className='text-[13px] font-semibold'>{t(`steps.${step.key}`)}</div>
-                  <div className='text-z-muted text-[11px]'>{renderHint(step)}</div>
-                </div>
-              </div>
-              {!isLast && (
-                <span
-                  aria-hidden='true'
-                  className={cn(
-                    'mx-2 mt-[13px] h-0.5 flex-1 max-[700px]:hidden',
-                    step.state === WithdrawalStepState.DONE ? 'bg-z-up' : 'bg-z-line'
-                  )}
-                />
-              )}
-            </li>
-          );
-        })}
-      </ol>
-      {(queue || withdrawal.id) && (
-        <div className='border-z-line-soft mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t pt-3.5'>
-          <span className='text-z-muted min-w-0 flex-1 text-[12px]'>{queue && t('queueNote')}</span>
-          {withdrawal.id && (
-            <SupportLink category={SupportCategory.WITHDRAWAL} reference={withdrawal.id} />
+      <WithdrawalStepper withdrawal={withdrawal} />
+      {id && (
+        <div className='border-z-line-soft mt-4 flex flex-wrap items-center justify-end gap-x-4 gap-y-2 border-t pt-3.5'>
+          {note && (
+            <span className='text-z-muted min-w-0 flex-1 text-[12px] break-words max-[700px]:basis-full'>
+              {note}
+            </span>
           )}
-          {awaitingApproval && withdrawal.id && (
-            <CancelWithdrawalButton id={withdrawal.id} amount={withdrawal.amount} />
+          {needsSupport && <SupportLink category={SupportCategory.WITHDRAWAL} reference={id} />}
+          {withdrawal.awaitingApproval && <CancelWithdrawalButton id={id} amount={amount} />}
+          {refunded && onRetry && (
+            <ZButton size='sm' variant='soft' onClick={onRetry}>
+              {t('retry')}
+            </ZButton>
+          )}
+          {finished && onDismiss && (
+            <ZButton size='sm' onClick={onDismiss}>
+              {t('dismiss')}
+            </ZButton>
           )}
         </div>
       )}

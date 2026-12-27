@@ -12,9 +12,9 @@ import {
   computeWithdrawLock,
   mergePayoutStatuses,
   toPayoutWallet,
-  toRunningWithdrawals,
   toWithdrawalRecord
 } from '@/features/wallet-center/mappers';
+import { toRunningWithdrawals } from '@/features/wallet-center/running-withdrawals';
 import {
   ChainType,
   PayoutWalletStatus,

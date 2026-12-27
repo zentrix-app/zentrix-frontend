@@ -144,7 +144,7 @@ export function useWithdrawForm({
     },
     // Reformat without rounding; over-precise input stays as typed so the error shows
     onBlur: () => {
-      setTouched(true);
+      if (raw) setTouched(true);
       const tooPrecise = fractionDigits(raw.replace(/,/g, '').trim()) > WITHDRAW_AMOUNT_DECIMALS;
       if (!Number.isNaN(parsed) && !tooPrecise)
         form.setFieldValue('raw', formatInputAmount(parsed));
