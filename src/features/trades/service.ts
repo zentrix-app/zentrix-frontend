@@ -3,6 +3,8 @@ import { parseResponse } from '@/lib/services/parse';
 import type { PaginationMeta } from '@/lib/services/service-types';
 import { ViewPersona } from '@/lib/view-persona';
 import { TRADE_CONSTANTS, TRADES_API_BASE_PATH } from './constants';
+import { earningsSummarySchema, mapEarningsSummary } from './earnings-schema';
+import type { EarningsSummary } from './earnings-types';
 import { mapTradeDto, mapTradeListItem } from './mappers';
 import { tradeDtoSchema, tradeListDtoSchema } from './schema';
 import {
@@ -110,6 +112,12 @@ export class TradesService extends BaseService {
         statusCode
       };
     }
+  }
+
+  /** GET /earnings/summary: the caller's own money of trades closed in the period; 0 days = all time. */
+  async getEarningsSummary(days: number, options?: RequestOptions): Promise<EarningsSummary> {
+    const data = await this.get<unknown>('/earnings/summary', { days }, options);
+    return mapEarningsSummary(parseResponse(earningsSummarySchema, data, 'earnings summary'));
   }
 }
 

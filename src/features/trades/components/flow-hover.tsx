@@ -24,6 +24,8 @@ interface HoverState {
   key: string;
   x: number;
   y: number;
+  // Share of the card's width left of the cursor, in percent
+  across: number;
 }
 
 // Highlights the hovered flow (elements tagged data-flow-key / data-flow) and dims the rest
@@ -39,12 +41,11 @@ export function FlowHover({ tooltips, children }: FlowHoverProps) {
       return;
     }
     const box = e.currentTarget.getBoundingClientRect();
-    setHover({ key, x: e.clientX - box.left, y: e.clientY - box.top });
+    const x = e.clientX - box.left;
+    setHover({ key, x, y: e.clientY - box.top, across: (x / box.width) * 100 });
   };
 
   const tip = hover ? tooltips[hover.key] : null;
-  // Flip to the left of the cursor near the right edge
-  const flip = hover !== null && hover.x > 560;
 
   return (
     <div
@@ -63,8 +64,9 @@ export function FlowHover({ tooltips, children }: FlowHoverProps) {
           className='bg-z-surface border-z-line shadow-z-pop pointer-events-none absolute z-10 min-w-[190px] rounded-xl border px-3 py-2 whitespace-nowrap'
           style={{
             top: hover.y + 14,
-            left: flip ? undefined : hover.x + 14,
-            right: flip ? `calc(100% - ${hover.x - 14}px)` : undefined
+            left: hover.x,
+            // As much of it goes left of the cursor as the cursor is across, so it never leaves the card
+            transform: `translateX(-${hover.across}%)`
           }}
         >
           <div className='text-[13px] font-semibold'>{tip.title}</div>

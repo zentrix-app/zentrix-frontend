@@ -40,10 +40,8 @@ export const TOP_PERFORMER_SHARE_PERCENT = 30;
 export const TOP_PERFORMER_LOTS = 50;
 // Share of the member's money that waits for a payout
 export const PENDING_LOCK_WARN_PERCENT = 50;
-export const SIMULATOR_DEFAULT_R1 = 60;
-export const SIMULATOR_DEFAULT_R2 = 30;
-export const SIMULATOR_MIN_RATE = 5;
-export const SIMULATOR_MAX_RATE = 95;
+export const SIMULATOR_MIN_RATE = 0;
+export const SIMULATOR_MAX_RATE = 100;
 export const SIMULATOR_STEP_RATE = 1;
 
 export const HEALTHY_SCORE_BASELINE = 86;

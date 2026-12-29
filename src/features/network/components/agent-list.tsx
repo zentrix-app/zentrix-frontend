@@ -19,7 +19,7 @@ export function AgentList({ agents, selectedId, onSelect }: AgentListProps) {
         <thead>
           <tr>
             <ZTh>{t('agent')}</ZTh>
-            <ZTh>{t('code')}</ZTh>
+            <ZTh>{t('account')}</ZTh>
             <ZTh align='right'>{t('traders')}</ZTh>
             <ZTh align='right'>{t('lots')}</ZTh>
             <ZTh align='right'>{t('r1')}</ZTh>
@@ -43,7 +43,7 @@ export function AgentList({ agents, selectedId, onSelect }: AgentListProps) {
                     </span>
                   </button>
                 </ZTd>
-                <ZTd className={cn(zText.mono, 'text-z-text2')}>{agent.code}</ZTd>
+                <ZTd className={cn(zText.mono, 'text-z-text2')}>{agent.account}</ZTd>
                 <ZTd align='right'>{agent.traderCount}</ZTd>
                 <ZTd align='right' className='font-semibold'>
                   {formatMetric(agent.lots)}

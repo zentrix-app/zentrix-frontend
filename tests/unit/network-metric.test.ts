@@ -43,6 +43,7 @@ describe('network figures', () => {
     expect(isSameMonth('2026-11-30T18:00:00Z', now)).toBe(true);
     expect(isSameMonth('2026-11-30T16:00:00Z', now)).toBe(false);
     expect(isSameMonth(null, now)).toBe(false);
+    expect(isRecent(null, now)).toBe(false);
     expect(isRecent('2026-11-11T00:00:00Z', now)).toBe(true);
     expect(isRecent('2026-11-09T00:00:00Z', now)).toBe(false);
   });

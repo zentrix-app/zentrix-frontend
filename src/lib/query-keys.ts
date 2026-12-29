@@ -38,6 +38,10 @@ export const QUERY_KEYS = {
     state: () => [...QUERY_KEYS.kyc.all, 'state'] as const
   },
 
+  trades: {
+    all: ['trades'] as const
+  },
+
   support: {
     all: ['support'] as const,
     list: (page: number) => [...QUERY_KEYS.support.all, 'list', page] as const,
@@ -176,6 +180,7 @@ export function triggerFromDomainEvent(
     case 'broker.rebate-events':
       return Promise.all([
         queryTriggers.invalidateWallet(client),
+        client.invalidateQueries({ queryKey: QUERY_KEYS.trades.all }),
         queryTriggers.invalidateOverview(client),
         queryTriggers.invalidateNotifications(client)
       ]);
@@ -196,6 +201,7 @@ export function triggerFromDomainEvent(
 // Canonical Aliases for Backward Compatibility
 export const walletKeys = QUERY_KEYS.wallet;
 export const kycKeys = QUERY_KEYS.kyc;
+export const tradeKeys = QUERY_KEYS.trades;
 export const supportKeys = QUERY_KEYS.support;
 export const networkKeys = QUERY_KEYS.network;
 export const payoutKeys = QUERY_KEYS.payout;

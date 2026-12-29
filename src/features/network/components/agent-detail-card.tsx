@@ -5,6 +5,7 @@ import { ZAvatar, ZCard, ZCardBody, zText } from '@/components/zentrix/primitive
 import { cn } from '@/lib/utils';
 import type { F1Agent } from '../types';
 import { buildAgentTradesHref, formatDay } from '../format';
+import { NotSignedIn } from './not-signed-in';
 import { R1DealPanel } from './r1-deal-panel';
 import { R1History } from './r1-history';
 import type { RateDrafts } from './rate-drafts';
@@ -30,19 +31,20 @@ export function AgentDetailCard({ agent, presets, rateDrafts, onSaveR1 }: AgentD
             <div className='text-[17px] font-bold'>{agent.name}</div>
             <div className='text-z-muted text-[11px]'>
               {t.rich('meta', {
-                code: agent.code,
+                account: agent.account,
                 date: formatDay(agent.joinedAt),
                 mono: (chunks) => <span className={zText.mono}>{chunks}</span>
               })}
             </div>
+            {!agent.signedIn && <NotSignedIn />}
           </div>
         </div>
         <div className='grid grid-cols-2 gap-2.5'>
           <StatTile label={t('totalLots')} value={agent.lots} />
           <StatTile label={t('branchPaid')} value={agent.branchPaid} />
           <StatTile
-            label={t('agentReceives', { name: agent.shortName })}
-            value={agent.agentReceived}
+            label={t('branchReceives', { name: agent.shortName })}
+            value={agent.branchReceived}
           />
           <StatTile label={t('youKeep')} value={agent.youKeep} highlight />
         </div>

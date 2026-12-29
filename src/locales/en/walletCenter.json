@@ -87,7 +87,6 @@
         "noWallet": "Add and verify a BEP-20 wallet to withdraw.",
         "unverified": "Your payout wallet is awaiting email OTP verification.",
         "unlinked": "No agent linked and no receiving wallet yet.",
-        "linkAgent": "Enter agent code",
         "frozen": "Your wallet is frozen, so you can't withdraw. Your balance is unchanged. Please contact support.",
         "coolingDown": "For your safety, the new wallet can be used from {time}.",
         "kycRequired": "Verify your identity before withdrawing.",

@@ -13,6 +13,8 @@ export interface ApiErrorResponse {
 
 export const API_ERROR_DIGEST_PREFIX = 'API_ERROR_';
 
+const UNSUPPORTED_ENDPOINT_STATUSES: ReadonlySet<number> = new Set([404, 405, 501]);
+
 export class ApiError extends Error {
   statusCode: number;
   // The only part of a server component error that production sends to the browser
@@ -38,4 +40,9 @@ export class ApiError extends Error {
   getFieldError(field: string): string | undefined {
     return this.errors?.find((e) => e.field === field)?.message;
   }
+}
+
+/** The backend in use is older than the endpoint. */
+export function isUnsupportedEndpointError(error: unknown): boolean {
+  return error instanceof ApiError && UNSUPPORTED_ENDPOINT_STATUSES.has(error.statusCode);
 }

@@ -11,7 +11,6 @@ import { AuthContext, UserStatus, UserTier } from '@/lib/auth';
 import { SessionAccess } from '@/lib/auth/session-access';
 import NetworkLoading from '@/app/dashboard/network/loading';
 import NotificationsLoading from '@/app/dashboard/notifications/loading';
-import ExchangeManagerLoading from '@/app/dashboard/exchange-manager/loading';
 
 const noop = async () => {};
 const USER = { id: '1', email: 'a@t.dev', name: 'A', status: UserStatus.ACTIVE };
@@ -74,12 +73,5 @@ describe('Dashboard Skeletons & Anti-CLS Loading Views', () => {
 
     expect(blocks(UserTier.F0)).toBe(blocks(UserTier.F1));
     expect(blocks(UserTier.F2)).toBeLessThan(blocks(UserTier.F1));
-  });
-
-  it('renders ExchangeManagerLoading with tree directory and details grid', () => {
-    const html = renderToStaticMarkup(<ExchangeManagerLoading />);
-    expect(html).toContain('data-slot="page-shell-skeleton"');
-    expect(html).toContain('md:col-span-5');
-    expect(html).toContain('md:col-span-7');
   });
 });

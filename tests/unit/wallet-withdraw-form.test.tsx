@@ -5,7 +5,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { walletKeys } from '@/lib/query-keys';
 import { echoTranslator, findByType } from '../helpers/element-tree';
 
-mock.module('next-intl', () => ({ useTranslations: echoTranslator }));
+const richTranslator = (namespace?: string) =>
+  Object.assign(echoTranslator(namespace), {
+    rich: (key: string, { support }: { support: (chunks: string) => React.ReactNode }) =>
+      support(`${namespace}.${key}`)
+  });
+
+mock.module('next-intl', () => ({ useTranslations: richTranslator }));
 mock.module('next/dynamic', () => ({ default: () => () => null }));
 mock.module('next/link', () => ({
   default: ({ href, children }: { href: string; children: React.ReactNode }) => (
@@ -105,6 +111,13 @@ describe('WithdrawForm validation and submit state', () => {
   it('shows the locked label on submit when locked', () => {
     const html = renderForm({ lock: WithdrawLock.NO_WALLET });
     expect(html).toContain('walletCenter.form.submitLocked');
+  });
+
+  it('sends a member without an agent to the broker and support, not to a code', () => {
+    const html = renderForm({ lock: WithdrawLock.UNLINKED });
+    expect(html).toContain('walletCenter.form.lock.unlinked');
+    expect(html).toContain('<a href="/dashboard/support">home.noAgent.text</a>');
+    expect(html).not.toContain('link-agent');
   });
 
   it('disables submit when locked', () => {

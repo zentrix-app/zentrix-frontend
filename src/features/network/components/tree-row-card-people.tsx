@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { ZAvatar, ZPill } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
+import { MISSING_VALUE } from '../constants';
 import { formatMetric, formatR1 } from '../format';
 import { Chevron, Highlight, MatchedKey, Metric, cardBase, selectable } from './tree-widgets';
 import type { CardCommonProps, NodeOfKind, TreeTotals } from './tree-row-card-types';
@@ -30,9 +31,11 @@ export function AgentCard({
           <ZPill tone='pri' className='h-5 shrink-0 px-2 text-[11px]'>
             F1
           </ZPill>
-          <span className='text-z-muted hidden shrink-0 font-mono text-[11px] @min-[560px]:inline'>
-            <Highlight text={agent.code} needle={needle} />
-          </span>
+          {agent.account !== MISSING_VALUE && (
+            <span className='text-z-muted hidden shrink-0 font-mono text-[11px] @min-[560px]:inline'>
+              <Highlight text={agent.account} needle={needle} />
+            </span>
+          )}
         </span>
         <MatchedKey node={node} needle={needle} />
       </span>

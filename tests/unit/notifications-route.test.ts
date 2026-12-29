@@ -140,10 +140,8 @@ describe('/api/notifications aggregator', () => {
     expect(byId.get('wd-w-review')?.title).toContain('đang được kiểm tra');
     expect(byId.get('wd-w-ok')?.title).toBe('Rút 20.00 USDT thành công');
 
-    expect(byId.get('trade-CLAWBACK-88812345')).toMatchObject({
-      kind: 'clawback',
-      title: 'Sàn thu hồi -56.00 USD'
-    });
+    // wallet-svc sends its own notice for a recall
+    expect(byId.has('trade-CLAWBACK-88812345')).toBe(false);
     expect(byId.get('trade-TRADE-88812401')).toMatchObject({
       kind: 'commission',
       title: 'Hoa hồng +28.00 USD'
@@ -158,7 +156,7 @@ describe('/api/notifications aggregator', () => {
 
     // Newest first
     expect(items[0].id).toBe('0b8a6c1e-0000-4000-8000-000000000001');
-    expect(json.data.unreadCount).toBe(5);
+    expect(json.data.unreadCount).toBe(4);
   });
 
   it('returns an empty inbox when every upstream is empty', async () => {

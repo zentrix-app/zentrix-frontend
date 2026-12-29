@@ -1,13 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { networkKeys } from '@/lib/query-keys';
 import { networkService } from './service';
-import type {
-  BranchOverview,
-  LinkReferralPayload,
-  NetworkOverview,
-  SetR1Payload,
-  SetR2Payload
-} from './types';
+import type { BranchOverview, NetworkOverview, SetR1Payload, SetR2Payload } from './types';
 
 export { networkKeys };
 
@@ -42,16 +36,6 @@ export function useSetR2() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: SetR2Payload) => networkService.setR2(payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: networkKeys.all });
-    }
-  });
-}
-
-export function useLinkReferral() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (payload: LinkReferralPayload) => networkService.linkReferral(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: networkKeys.all });
     }

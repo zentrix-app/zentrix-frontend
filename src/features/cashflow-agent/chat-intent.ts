@@ -22,10 +22,7 @@ export function findMatchedBranch(
   const normalized = message.trim().toLowerCase();
   if (!normalized) return undefined;
   return branches.find(
-    (b) =>
-      b.name.toLowerCase().includes(normalized) ||
-      (b.code && normalized.includes(b.code.toLowerCase())) ||
-      normalized.includes(b.name.toLowerCase())
+    (b) => b.name.toLowerCase().includes(normalized) || normalized.includes(b.name.toLowerCase())
   );
 }
 

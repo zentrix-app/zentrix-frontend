@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { UserStatus, UserTier, ReferralStatus, mapBackendUserToAuthUser } from '@/lib/auth/types';
+import { AgentStatus, UserStatus, UserTier, mapBackendUserToAuthUser } from '@/lib/auth/types';
 import {
   isTokenExpired,
   isValidJwtStructure,
@@ -27,18 +27,12 @@ describe('Auth Core Utilities', () => {
       }
     };
 
-    const user = mapBackendUserToAuthUser(
-      backendResponse.user,
-      'f1',
-      'REF12345',
-      ReferralStatus.LINKED
-    );
+    const user = mapBackendUserToAuthUser(backendResponse.user, 'f1', AgentStatus.LINKED);
     expect(user.id).toBe('usr_abc123');
     expect(user.name).toBe('Nguyen Van A');
     expect(user.email).toBe('user@zentrix.io');
     expect(user.tier).toBe(UserTier.F1);
-    expect(user.referralCode).toBe('REF12345');
-    expect(user.referralStatus).toBe(ReferralStatus.LINKED);
+    expect(user.agentStatus).toBe(AgentStatus.LINKED);
   });
 
   it('defaults to F2 tier when role is missing or invalid (fail-closed)', () => {

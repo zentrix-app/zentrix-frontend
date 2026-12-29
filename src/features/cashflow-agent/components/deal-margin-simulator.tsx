@@ -5,6 +5,7 @@ import { Icons } from '@/components/icons';
 import { ZCard, ZCardBody, ZCardHeader, ZPill } from '@/components/zentrix/primitives';
 import type { PersonaTier } from '@/lib/view-persona';
 import type { DownlineCashflowNode } from '../types';
+import { useBranchTotals } from '../use-branch-totals';
 import { useDealSimulation } from '../use-deal-simulation';
 import { DealBranchTable } from './deal-branch-table';
 import { DealSimulationPanel } from './deal-simulation-panel';
@@ -25,7 +26,8 @@ export function DealMarginSimulator({
   onAskBranch
 }: DealMarginSimulatorProps) {
   const t = useTranslations('cashflowAgent');
-  const simulation = useDealSimulation({ tier, branches, viewerR2Rate });
+  const totals = useBranchTotals(tier);
+  const simulation = useDealSimulation({ tier, branches, viewerR2Rate, totals });
   const { isF0, activeBranch, selectBranch } = simulation;
 
   if (branches.length === 0) {

@@ -13,6 +13,7 @@ import {
   TradeScope,
   type AvatarTone,
   type BranchTradeDetail,
+  type OwnShare,
   type OwnTradeDetail,
   type TradeClawback,
   type TradeDetail,
@@ -96,6 +97,12 @@ function mapRecipient(dto: TradeRecipientDto): TradeRecipient {
   };
 }
 
+function mapOwnShare({ mine }: Pick<TradeDto, 'mine'>): { mine?: OwnShare } {
+  if (!mine) return {};
+  const { amount, recalled, net, state } = mine;
+  return { mine: { amount, recalled, net, state } };
+}
+
 function mapBase(dto: TradeDto) {
   return {
     ticket: dto.ticket,
@@ -108,7 +115,8 @@ function mapBase(dto: TradeDto) {
     status: dto.status || DEFAULT_TRADE_STATUS,
     closedAt: dto.closedAt,
     statementAt: dto.statementAt,
-    clawback: mapClawback(dto.clawback)
+    clawback: mapClawback(dto.clawback),
+    ...mapOwnShare(dto)
   };
 }
 
@@ -128,6 +136,7 @@ const SCOPE_MAPPERS: Record<TradeScope, (dto: TradeDto, base: BaseFields) => Tra
   [TradeScope.BRANCH]: (dto, base): BranchTradeDetail => ({
     ...base,
     scope: TradeScope.BRANCH,
+    payout: dto.split?.total,
     branchAmount: num(dto.branchAmount),
     traderRate: rate(dto.traderRate),
     recipients: (dto.recipients ?? []).map(mapRecipient)
@@ -156,10 +165,11 @@ export function mapTradeListItem(dto: TradeListItemDto): TradeListItem {
     rebateUsd: num(dto.rebateUsd),
     status: dto.status || DEFAULT_TRADE_STATUS,
     closeTime: dto.closeTime || '',
-    tradingAccountNumber: dto.tradingAccountNumber || NO_ACCOUNT_PLACEHOLDER
+    tradingAccountNumber: dto.tradingAccountNumber || NO_ACCOUNT_PLACEHOLDER,
+    ...mapOwnShare(dto)
   };
 
-  const traderId = firstNonEmpty(dto.traderId, dto.trader_id);
+  const traderId = firstNonEmpty(dto.traderId, dto.trader_id, dto.tenant_user_id);
   const traderName = firstNonEmpty(dto.traderName, dto.trader_name);
   const traderTier = normalizeMemberTier(firstNonEmpty(dto.traderRole, dto.trader_role));
   const agentId = firstNonEmpty(dto.agentId, dto.agent_id);

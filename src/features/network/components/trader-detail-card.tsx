@@ -6,6 +6,7 @@ import { TOUCH_TARGET } from '@/lib/touch-target';
 import { cn } from '@/lib/utils';
 import { buildTraderTradesHref } from '../format';
 import type { NetworkTrader } from '../types';
+import { NotSignedIn } from './not-signed-in';
 import { StatTile } from './stat-tile';
 
 interface TraderDetailCardProps {
@@ -39,6 +40,7 @@ export function TraderDetailCard({ trader, agentName }: TraderDetailCardProps) {
                 mono: (chunks) => <span className={zText.mono}>{chunks}</span>
               })}
             </div>
+            {!trader.signedIn && <NotSignedIn />}
           </div>
         </div>
         <div className='grid grid-cols-2 gap-2.5'>

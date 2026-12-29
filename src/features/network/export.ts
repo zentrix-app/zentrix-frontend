@@ -18,8 +18,6 @@ export interface NetworkExportRow {
   tier: TreeTier.F1 | TreeTier.F2 | null;
   name: string;
   email: string;
-  // Referral code of an F1, trading account of a trader
-  code: string;
   account: string;
   agent: string;
   joinedAt: string;
@@ -35,8 +33,6 @@ const EMPTY_LABELS = { rootName: '', groupName: '' };
 const known = (value: string): string => (value === MISSING_VALUE ? '' : value);
 
 const BLANK_ROW = {
-  code: '',
-  account: '',
   agent: '',
   joinedAt: '',
   r1: null,
@@ -57,7 +53,7 @@ function toNetworkRow(
       tier: TreeTier.F1,
       name: agent.name,
       email: known(agent.email),
-      code: known(agent.code),
+      account: known(agent.account),
       joinedAt: known(agent.joinedAt),
       r1: agent.r1,
       r2: agent.r2,
@@ -99,7 +95,6 @@ export function networkExportColumns(t: Translate): ReadonlyArray<CsvColumn<Netw
     { header: t('tier'), value: (row) => row.tier ?? t('unlinked') },
     { header: t('name'), value: (row) => row.name },
     { header: t('email'), value: (row) => row.email },
-    { header: t('code'), value: (row) => row.code },
     { header: t('account'), value: (row) => row.account },
     { header: t('agent'), value: (row) => row.agent },
     { header: t('joinedAt'), value: (row) => row.joinedAt },

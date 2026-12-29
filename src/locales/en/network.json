@@ -6,9 +6,9 @@
     },
     "eyebrow": "{exchange} · you are the master agent",
     "title": "My network",
+    "notSignedIn": "Never signed in",
     "actions": {
-      "export": "Export list",
-      "invite": "Invite F1 agent"
+      "export": "Export list"
     },
     "stats": {
       "ariaLabel": "Network figures",
@@ -30,7 +30,7 @@
       "rootLabel": "You · F0",
       "rootMeta": "{lots} lots · keep {kept}",
       "treeAria": "F1 agents and traders",
-      "searchPlaceholder": "Search name, email, code, account",
+      "searchPlaceholder": "Search name, email, account",
       "searchAria": "Search the agent tree",
       "clearSearch": "Clear search",
       "resultCount": "{matched}/{total} results",
@@ -49,7 +49,7 @@
       "new": "New",
       "groupLabel": "Unlinked",
       "groupTitle": "Unlinked · {count}",
-      "groupMeta": "No F1 code yet · you keep 100%",
+      "groupMeta": "No agent yet · you keep 100%",
       "more": "Show {count} more",
       "moreMeta": "{shown}/{total}",
       "emptyTitle": "No one found",
@@ -57,7 +57,7 @@
     },
     "list": {
       "agent": "Agent",
-      "code": "Code",
+      "account": "Account",
       "traders": "Traders",
       "lots": "Lots",
       "r1": "R1"
@@ -75,15 +75,14 @@
     },
     "unlinked": {
       "title": "{count} unlinked traders",
-      "description": "They signed up under your {exchange} account but haven't entered an F1 code yet. You keep 100%.",
-      "remind": "Send reminder"
+      "description": "{exchange} lists them under your account without an F1 agent. You keep 100%."
     },
     "detail": {
       "ariaLabel": "{name} details",
-      "meta": "F1 · code <mono>{code}</mono> · joined {date}",
+      "meta": "F1 · account <mono>{account}</mono> · joined {date}",
       "totalLots": "Total lots",
       "branchPaid": "Paid to branch",
-      "agentReceives": "{name} gets",
+      "branchReceives": "{name}'s branch gets",
       "youKeep": "You keep",
       "viewTrades": "View branch trades"
     },
@@ -103,8 +102,7 @@
       "unlinkedPill": "Unlinked",
       "totalLots": "Total lots",
       "youKeep": "You keep 100%",
-      "unlinkedDescription": "{name} hasn’t entered an F1 code yet, so you keep the full exchange rebate. Remind them to enter one to share it with an agent.",
-      "remind": "Send reminder",
+      "unlinkedDescription": "The broker’s data lists no F1 agent for {name}, so you keep the full exchange rebate.",
       "viewTrades": "View trades"
     },
     "r1": {
@@ -131,16 +129,12 @@
     "branch": {
       "metadata": {
         "title": "My branch",
-        "description": "Your F2 traders, R2 share and referral code"
+        "description": "Your F2 traders and R2 share"
       },
       "eyebrow": "{exchange} · you are an F1 agent",
       "title": "My branch",
       "actions": {
-        "export": "Export list",
-        "invite": "Invite trader",
-        "inviteShort": "Invite",
-        "invited": "Trader invite link copied (code {code})",
-        "copyFailed": "Couldn't copy, please try again"
+        "export": "Export list"
       },
       "stats": {
         "ariaLabel": "Branch figures",
@@ -211,15 +205,6 @@
         "saveNoRate": "Save share",
         "saved": "{rate} branch-wide share saved for {count, plural, one {# trader} other {# traders}}",
         "saveFailed": "Couldn’t save the R2 share. The previous rate still applies."
-      },
-      "history": {
-        "title": "R2 history"
-      },
-      "referral": {
-        "title": "Referral code",
-        "copyAria": "Copy referral code {code}",
-        "copied": "Code {code} copied",
-        "copyFailed": "Couldn't copy, please try again"
       }
     },
     "csv": {
@@ -227,7 +212,6 @@
       "unlinked": "Not linked",
       "name": "Name",
       "email": "Email",
-      "code": "Referral code",
       "account": "MT5 account",
       "agent": "F1 agent",
       "joinedAt": "Joined",

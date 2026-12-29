@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 import { MotionSwap } from '@/components/zentrix/motion';
 import { ZGrid, zHiddenWhenStacked, zSpan } from '@/components/zentrix/primitives';
 import { useAppUser } from '@/lib/auth';
-import { ViewPersona } from '@/lib/view-persona';
 import { cn } from '@/lib/utils';
 import type { BranchOverview, R2HistoryEntry } from '../types';
 import { useNetworkParams } from '../hooks';
@@ -19,7 +18,6 @@ import { useNodeDetail } from './use-node-detail';
 interface BranchViewProps {
   // Server-loaded snapshot; the client query only refreshes it
   data: BranchOverview;
-  persona?: ViewPersona;
 }
 
 function closeActive(history: R2HistoryEntry[], rate: number): R2HistoryEntry[] {
@@ -31,10 +29,7 @@ function closeActive(history: R2HistoryEntry[], rate: number): R2HistoryEntry[] 
   return [{ rate, from: today, to: null }, ...closed];
 }
 
-export function BranchView({
-  data: initialData,
-  persona: _persona = ViewPersona.F1
-}: BranchViewProps) {
+export function BranchView({ data: initialData }: BranchViewProps) {
   const t = useTranslations('network.branch.selected');
   const { user } = useAppUser();
 

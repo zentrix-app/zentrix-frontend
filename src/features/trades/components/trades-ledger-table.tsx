@@ -7,15 +7,27 @@ import { ZButton, ZPill, ZTable, ZTd, ZTh, zText } from '@/components/zentrix/pr
 import { tradeDetailHref } from '@/config/routes';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import { DEFAULT_TRADE_CURRENCY, REBATE_LABEL_KEY, TRADE_TYPE_CLAWBACK } from '../constants';
+import { DEFAULT_TRADE_CURRENCY, TRADE_TYPE_CLAWBACK } from '../constants';
 import { formatDateTime } from '@/lib/format-date';
-import { unsettledLabelKey } from '../ledger';
-import type { TradeListItem, TradeScope } from '../types';
+import { amountLabelKey, listedAmount, unsettledLabelKey } from '../ledger';
+import {
+  TradeMemberTierEnum,
+  type TradeListItem,
+  type TradeMemberOption,
+  type TradeScope,
+  type TradeTypeFilterEnum
+} from '../types';
+import { RecallPill } from './recall-pill';
 import { TIER_LABEL_KEY, TIER_PILL_TONE } from './trades-ledger-filter-controls';
 
 interface TradesLedgerTableProps {
   trades: TradeListItem[];
   scope: TradeScope;
+  type: TradeTypeFilterEnum;
+  // False with a backend that does not send the viewer's own share yet
+  ownShares: boolean;
+  // Whom the member filter offers
+  memberById: ReadonlyMap<string, TradeMemberOption>;
   showTraderColumn: boolean;
   onSelectTrader: (traderId: string) => void;
 }
@@ -23,6 +35,9 @@ interface TradesLedgerTableProps {
 export function TradesLedgerTable({
   trades,
   scope,
+  type,
+  ownShares,
+  memberById,
   showTraderColumn,
   onSelectTrader
 }: TradesLedgerTableProps) {
@@ -37,7 +52,7 @@ export function TradesLedgerTable({
           <ZTh>{t('symbol')}</ZTh>
           <ZTh>{t('account')}</ZTh>
           <ZTh align='right'>{t('volume')}</ZTh>
-          <ZTh align='right'>{t(REBATE_LABEL_KEY[scope])}</ZTh>
+          <ZTh align='right'>{t(amountLabelKey(scope, ownShares))}</ZTh>
           <ZTh>{t('closedAt')}</ZTh>
           <ZTh align='right' />
         </tr>
@@ -48,6 +63,8 @@ export function TradesLedgerTable({
           const tierKey = item.traderTier ? TIER_LABEL_KEY.get(item.traderTier) : undefined;
           const tierTone = item.traderTier ? (TIER_PILL_TONE.get(item.traderTier) ?? 'neu') : 'neu';
           const pendingKey = unsettledLabelKey(item);
+          // The viewer's own trade comes without a name: the "you" pill says enough
+          const showName = item.traderName || item.traderTier !== TradeMemberTierEnum.SELF;
 
           return (
             <tr key={`${item.type}-${item.ticket}`}>
@@ -60,7 +77,7 @@ export function TradesLedgerTable({
               {showTraderColumn && (
                 <ZTd>
                   <div className='flex items-center gap-2'>
-                    {item.traderId ? (
+                    {item.traderId && memberById.has(item.traderId) ? (
                       <button
                         type='button'
                         onClick={() => onSelectTrader(item.traderId ?? '')}
@@ -70,10 +87,12 @@ export function TradesLedgerTable({
                           t('unknownTrader', { account: item.tradingAccountNumber })}
                       </button>
                     ) : (
-                      <span className='text-z-muted text-[13px]'>
-                        {item.traderName ||
-                          t('unknownTrader', { account: item.tradingAccountNumber })}
-                      </span>
+                      showName && (
+                        <span className='text-z-muted text-[13px]'>
+                          {item.traderName ||
+                            t('unknownTrader', { account: item.tradingAccountNumber })}
+                        </span>
+                      )
                     )}
                     {tierKey && (
                       <ZPill tone={tierTone} className='h-5 px-2 text-[11px]'>
@@ -91,6 +110,8 @@ export function TradesLedgerTable({
                     {isClawback ? t('typeClawback') : t('typeTrade')}
                   </ZPill>
                 </span>
+                {/* On its own line: beside the type it would push the table past its card */}
+                <RecallPill item={item} className='mt-1' />
               </ZTd>
 
               <ZTd className={cn(zText.mono, 'text-z-muted')}>{item.tradingAccountNumber}</ZTd>
@@ -103,7 +124,7 @@ export function TradesLedgerTable({
                   <span className='text-z-muted font-normal'>{t(pendingKey)}</span>
                 ) : (
                   <>
-                    {formatSigned(item.rebateUsd)} {DEFAULT_TRADE_CURRENCY}
+                    {formatSigned(listedAmount(item, type, ownShares))} {DEFAULT_TRADE_CURRENCY}
                   </>
                 )}
               </ZTd>

@@ -2,6 +2,7 @@
  * Trades Feature Constants
  * Conforms to AGENTS.md Rules 10 (Constant Extraction) & 15 (Enum Priority)
  */
+import type { ZTone } from '@/components/zentrix/primitives';
 import { ViewPersona } from '@/lib/view-persona';
 import { RecipientRole, TradeScope, TradeStatus } from './types';
 
@@ -48,11 +49,17 @@ export const NO_ACCOUNT_PLACEHOLDER = '—';
 export const DEFAULT_TRADE_CURRENCY = 'USD';
 export const DEFAULT_TRADE_STATUS = TradeStatus.SETTLED;
 
+export const TRADE_STATUS_TONE: Record<TradeStatus, ZTone> = {
+  [TradeStatus.SETTLED]: 'up',
+  [TradeStatus.PARTIAL_CLAWBACK]: 'warn',
+  [TradeStatus.FULL_CLAWBACK]: 'down'
+};
+
 export const SCOPE_BY_PERSONA: ReadonlyMap<ViewPersona, TradeScope> = new Map([
   [ViewPersona.F0, TradeScope.EXCHANGE],
   [ViewPersona.F1, TradeScope.BRANCH]
 ]);
-// GET /wallet/trades returns the gross rebate to F0, the branch's part to F1 and the own part to F2
+// What `rebateUsd` of a trade holds: the gross rebate for F0, the branch's part for F1, F2's own part
 export const REBATE_LABEL_KEY: Record<TradeScope, 'rebateGross' | 'rebateBranch' | 'rebate'> = {
   [TradeScope.EXCHANGE]: 'rebateGross',
   [TradeScope.BRANCH]: 'rebateBranch',

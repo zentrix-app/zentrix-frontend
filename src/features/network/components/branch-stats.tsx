@@ -8,10 +8,9 @@ import { AutoCount } from '@/components/zentrix/motion';
 
 interface BranchStatsProps {
   stats: BranchStatsData;
-  linkedThisMonth?: number;
 }
 
-export async function BranchStats({ stats, linkedThisMonth }: BranchStatsProps) {
+export async function BranchStats({ stats }: BranchStatsProps) {
   const t = await getTranslations('network.branch.stats');
   const items = [
     { key: 'traders', value: String(stats.traders) },
@@ -28,9 +27,9 @@ export async function BranchStats({ stats, linkedThisMonth }: BranchStatsProps) 
           <div key={item.key} className={cn('py-[18px]', zStatStrip.cell)}>
             <div className='flex items-center justify-between gap-2 max-[700px]:flex-wrap max-[700px]:gap-y-0.5'>
               <div className={zText.eyebrow}>{t(item.key)}</div>
-              {item.key === 'traders' && linkedThisMonth !== undefined && linkedThisMonth > 0 && (
+              {item.key === 'traders' && stats.linkedThisMonth > 0 && (
                 <ZPill tone='up' className='h-5 px-2 text-[11px]'>
-                  {t('linkedThisMonth', { count: linkedThisMonth })}
+                  {t('linkedThisMonth', { count: stats.linkedThisMonth })}
                 </ZPill>
               )}
             </div>

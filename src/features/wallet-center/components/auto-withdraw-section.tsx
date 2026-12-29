@@ -7,15 +7,12 @@ import { Icons } from '@/components/icons';
 import { Switch } from '@/components/ui/switch';
 import { ZIconTile, ZPill, zText } from '@/components/zentrix/primitives';
 import { formatAmount } from '@/lib/format-number';
+import { isUnsupportedEndpointError } from '@/lib/services/api-error';
 import { loadErrorReason, LoadErrorReason } from '@/lib/services/load-error';
 import { cn } from '@/lib/utils';
 
 import { DEFAULT_AUTO_WITHDRAW_THRESHOLD } from '../constants';
-import {
-  isUnsupportedEndpointError,
-  useAutoWithdrawConfig,
-  useUpdateAutoWithdrawConfig
-} from '../queries';
+import { useAutoWithdrawConfig, useUpdateAutoWithdrawConfig } from '../queries';
 import type { PayoutWallet } from '../types';
 import { mapWithdrawRequestError } from '../withdraw-errors';
 import { TOUCH_TARGET } from '@/lib/touch-target';

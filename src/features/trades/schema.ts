@@ -1,9 +1,26 @@
 import { z } from 'zod';
 import { ClawbackReason } from '@/config/constants';
-import { RecipientRole, TradeScope, TradeStatus } from './types';
+import { RecipientRole, ShareState, TradeScope, TradeStatus } from './types';
 
 // The backend serialises decimals as numbers or strings; mappers coerce with Number()
 const looseNumberSchema = z.union([z.number(), z.string()]).nullish();
+
+// An amount that must be a real number: a malformed one is never shown as 0
+export const decimalSchema = z
+  .union([z.number(), z.string().min(1)])
+  .transform(Number)
+  .pipe(z.number());
+
+// Missing or malformed as a whole falls back to the older fields instead of failing the page
+const ownShareSchema = z
+  .looseObject({
+    amount: decimalSchema,
+    recalled: decimalSchema,
+    net: decimalSchema,
+    state: z.enum(ShareState)
+  })
+  .nullish()
+  .catch(undefined);
 
 // Brokers send upper-case codes; an unknown one names no reason instead of failing the page
 export const clawbackReasonSchema = z
@@ -52,12 +69,14 @@ export const tradeDtoSchema = z.looseObject({
   splitRates: z.looseObject({ r1: looseNumberSchema, r2: looseNumberSchema }).nullish(),
   recipients: z.array(recipientDtoSchema).nullish(),
   // branch scope
+  split: z.looseObject({ total: decimalSchema }).nullish().catch(undefined),
   branchAmount: looseNumberSchema,
   traderRate: looseNumberSchema,
   // own scope
   rebate: looseNumberSchema,
   rebateClawback: looseNumberSchema,
-  balanceAfterClawback: looseNumberSchema
+  balanceAfterClawback: looseNumberSchema,
+  mine: ownShareSchema
 });
 
 export const tradeListItemDtoSchema = z.looseObject({
@@ -78,7 +97,10 @@ export const tradeListItemDtoSchema = z.looseObject({
   agentId: z.union([z.string(), z.number()]).transform(String).nullish(),
   agent_id: z.union([z.string(), z.number()]).transform(String).nullish(),
   agentName: z.string().nullish(),
-  agent_name: z.string().nullish()
+  agent_name: z.string().nullish(),
+  // Owner of the trading account
+  tenant_user_id: z.string().nullish(),
+  mine: ownShareSchema
 });
 
 export const tradeListDtoSchema = z.array(tradeListItemDtoSchema);

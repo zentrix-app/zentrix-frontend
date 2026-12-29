@@ -87,7 +87,6 @@
         "noWallet": "Cần thêm và xác thực ví BEP-20 để rút tiền.",
         "unverified": "Ví đang chờ xác thực OTP qua email.",
         "unlinked": "Chưa liên kết đại lý và chưa có ví nhận.",
-        "linkAgent": "Nhập mã đại lý",
         "frozen": "Ví đang bị khóa nên bạn chưa thể rút tiền. Số dư vẫn giữ nguyên. Vui lòng liên hệ hỗ trợ.",
         "coolingDown": "Vì an toàn, ví mới dùng được từ {time}.",
         "kycRequired": "Cần xác minh danh tính trước khi rút tiền.",

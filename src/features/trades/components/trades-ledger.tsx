@@ -11,7 +11,12 @@ import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import { FALLBACK_TRADE_SCOPE, TRADE_PAGE_SIZES } from '../constants';
 import { loadTradesForExport, tradeExportColumns } from '../export';
-import { filterTrades, hasActiveTradesFilters, summarizeFilteredTrades } from '../ledger';
+import {
+  filterTrades,
+  hasActiveTradesFilters,
+  hasOwnShares,
+  summarizeFilteredTrades
+} from '../ledger';
 import { tradesLedgerHref } from '../ledger-url';
 import type { PaginationMeta } from '@/lib/services/service-types';
 import {
@@ -64,7 +69,8 @@ export function TradesLedger({
   );
 
   const filteredTrades = filterTrades(trades, filters, memberById);
-  const summary = summarizeFilteredTrades(filteredTrades);
+  const ownShares = hasOwnShares(trades);
+  const summary = summarizeFilteredTrades(filteredTrades, filters.type, ownShares);
 
   const selectedTrader = filters.traderId ? memberById.get(filters.traderId) : undefined;
   const selectedAgent = filters.agentId ? memberById.get(filters.agentId) : undefined;
@@ -89,7 +95,7 @@ export function TradesLedger({
               {t('summaryLine', {
                 count: summary.count,
                 lots: formatAmount(summary.totalLots),
-                rebate: formatSigned(summary.totalRebateUsd)
+                rebate: formatSigned(summary.totalUsd)
               })}
             </span>
             {activeScopeLabel && (
@@ -126,7 +132,7 @@ export function TradesLedger({
               size='sm'
               label={t('export')}
               fileName='zentrix-trades'
-              columns={tradeExportColumns(t, scope)}
+              columns={tradeExportColumns(t, scope, ownShares, filters.type)}
               disabled={!user}
               loadRows={() => (user ? loadTradesForExport(user, filters, members, asOf) : [])}
             />
@@ -159,10 +165,18 @@ export function TradesLedger({
         <TradesLedgerTable
           trades={filteredTrades}
           scope={scope}
+          type={filters.type}
+          ownShares={ownShares}
+          memberById={memberById}
           showTraderColumn={showTraderColumn}
           onSelectTrader={(traderId) => changeFilters({ traderId })}
         />
-        <TradesLedgerCards trades={filteredTrades} showTrader={showTraderColumn} />
+        <TradesLedgerCards
+          trades={filteredTrades}
+          type={filters.type}
+          ownShares={ownShares}
+          showTrader={showTraderColumn}
+        />
         {filteredTrades.length === 0 && (
           <div className='text-z-muted flex flex-col items-center gap-3 px-4 py-10 text-center text-[13px]'>
             <span>{t('emptyFiltered')}</span>

@@ -9,6 +9,13 @@ export function toNumber(value: unknown): number {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
+/**
+ * The trade with the viewer's own share as its amount. An older backend sends only the gross
+ * rebate (F0) or the branch's part (F1).
+ */
+export const toOwnTrade = (trade: TradeListItem): TradeListItem =>
+  trade.mine ? { ...trade, rebateUsd: trade.mine.amount } : trade;
+
 export function isClawbackTrade(trade: TradeListItem): boolean {
   const typeUpper = (trade.type ?? '').toUpperCase();
   const statusUpper = (trade.status ?? '').toUpperCase();

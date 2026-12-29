@@ -23,7 +23,6 @@ const TREE = {
       role: 'F1',
       user_name: 'Lan Tran Pham',
       user_email: 'lan@example.com',
-      referral_code: 'LAN2025',
       created_at: '2026-01-15T10:00:00Z',
       linked_at: '2026-02-03T10:00:00Z',
       total_lots: '12.5',
@@ -37,6 +36,7 @@ const TREE = {
       user_name: 'Hoa',
       user_email: 'hoa@example.com',
       account_number: 'MT5-111',
+      signed_in: false,
       total_lots: 4,
       total_commission: '25.5'
     },
@@ -104,7 +104,9 @@ describe('network service characterization', () => {
       shortName: 'Pham',
       initials: 'LP',
       tone: 2,
-      code: 'LAN2025',
+      // Not told by an older backend: never marked
+      signedIn: true,
+      account: '—',
       email: 'lan@example.com',
       joinedAt: '2026-02-03',
       lots: 12.5,
@@ -128,6 +130,7 @@ describe('network service characterization', () => {
       lots: 4,
       received: 25.5,
       isNew: false,
+      signedIn: false,
       email: 'hoa@example.com',
       account: 'MT5-111'
     });
@@ -146,7 +149,6 @@ describe('network service characterization', () => {
       name: 'Agent F1 (2)',
       shortName: '(2)',
       initials: 'A(',
-      code: '—',
       email: '—',
       r1: null,
       draftR1: null,
@@ -166,6 +168,7 @@ describe('network service characterization', () => {
       lots: 2,
       youKeep: null,
       isNew: false,
+      signedIn: true,
       email: '—',
       account: '—'
     });
@@ -207,8 +210,8 @@ describe('network service characterization', () => {
         })
     });
     const { agents, unlinked } = await service.getNetworkOverview(TENANT, F0);
-    expect(agents[0]).toMatchObject({ branchPaid: 500.5, youKeep: 0 });
-    expect(agents[1]).toMatchObject({ branchPaid: null, youKeep: null });
+    expect(agents[0]).toMatchObject({ branchPaid: 500.5, branchReceived: 500.5, youKeep: 0 });
+    expect(agents[1]).toMatchObject({ branchPaid: null, branchReceived: null, youKeep: null });
     expect(unlinked[0].youKeep).toBe(12);
   });
 
@@ -249,7 +252,6 @@ describe('network service characterization', () => {
           viewer: {
             id: F1_A,
             user_name: 'Lan Tran',
-            referral_code: 'LAN2025',
             total_lots: '9',
             total_commission: '40'
           },
@@ -273,6 +275,7 @@ describe('network service characterization', () => {
 
     expect(branch.stats).toEqual({
       traders: 2,
+      linkedThisMonth: 1,
       activeTraders: 1,
       totalLots: 9,
       branchReceived: 65.5,
@@ -280,7 +283,6 @@ describe('network service characterization', () => {
     });
     expect(branch.root).toEqual({
       initials: 'LT',
-      code: 'LAN2025',
       lots: 9,
       branchReceived: 65.5,
       youKeep: 40
@@ -289,7 +291,6 @@ describe('network service characterization', () => {
     expect(branch.draftR2).toBe(45);
     expect(branch.r2Presets).toEqual([30, 35, 40, 45, 50]);
     expect(branch.history).toEqual([{ rate: 45, from: '2026-05-01', to: null }]);
-    expect(branch.referral).toEqual({ code: 'LAN2025', linkedThisMonth: 1 });
     expect(branch.traders[0]).toEqual({
       id: F2_A,
       name: 'Hoa',
@@ -301,6 +302,7 @@ describe('network service characterization', () => {
       youKeep: 30,
       hasTrades: true,
       isNew: true,
+      signedIn: false,
       email: 'hoa@example.com',
       account: 'MT5-111'
     });
@@ -342,14 +344,12 @@ describe('network service characterization', () => {
     });
   });
 
-  it('never invents a referral code or R2 deal when endpoints are empty', async () => {
+  it('never invents an R2 deal when endpoints are empty', async () => {
     mockRoutes({ '/tree/': () => json({ viewer: { id: F1_A }, downlines: [] }) });
 
     const branch = await service.getBranchOverview(TENANT, F1_A);
 
     expect(branch.root.initials).toBe('TL');
-    expect(branch.root.code).toBe('');
-    expect(branch.referral.code).toBe('');
     expect(branch.r2).toBeNull();
     expect(branch.draftR2).toBeNull();
     expect(branch.history).toEqual([]);
@@ -361,7 +361,7 @@ describe('network service characterization', () => {
     await expect(service.getBranchOverview(TENANT, F1_A)).rejects.toThrow('boom');
   });
 
-  it('posts snake_case payloads for agreements and referral linking', async () => {
+  it('posts snake_case payloads for agreements', async () => {
     const bodies: Record<string, unknown> = {};
     globalThis.fetch = mock(async (url: string | URL | Request, init?: RequestInit) => {
       bodies[url.toString()] = JSON.parse(String(init?.body));
@@ -370,7 +370,6 @@ describe('network service characterization', () => {
 
     await service.setR1({ tenantId: 't', f0TenantUserId: 'a', f1TenantUserId: 'b', rate: '70' });
     await service.setR2({ tenantId: 't', f1TenantUserId: 'b', rate: '40' });
-    await service.linkReferral({ tenantId: 't', tenantUserId: 'u', referralCode: 'CODE' });
 
     const byPath = (suffix: string) =>
       Object.entries(bodies).find(([url]) => url.endsWith(suffix))?.[1];
@@ -384,11 +383,6 @@ describe('network service characterization', () => {
       tenant_id: 't',
       f1_tenant_user_id: 'b',
       rate: '40'
-    });
-    expect(byPath('/tree/link')).toEqual({
-      tenant_id: 't',
-      tenant_user_id: 'u',
-      referral_code: 'CODE'
     });
   });
 });

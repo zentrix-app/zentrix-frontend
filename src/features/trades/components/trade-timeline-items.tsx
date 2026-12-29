@@ -87,7 +87,11 @@ function buildClawbackItem(trade: TradeView, t: TimelineTranslator): TimelineIte
     key: 'clawback',
     tone: 'down',
     icon: <Icons.zUndo {...ICON_PROPS} />,
-    title: t('timeline.clawbackTitle', { rate: clawback.ratePercent }),
+    // An F2 is told no rate
+    title:
+      trade.scope === TradeScope.OWN
+        ? t('timeline.clawbackTitleOwn')
+        : t('timeline.clawbackTitle', { rate: clawback.ratePercent }),
     detail: [
       t(CLAWBACK_DETAIL_KEY[trade.scope], {
         time: formatDateTime(clawback.at, false),

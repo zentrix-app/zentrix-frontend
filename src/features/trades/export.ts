@@ -6,15 +6,19 @@ import type { PaginatedResult } from '@/lib/services/service-types';
 import { NO_ACCOUNT_PLACEHOLDER, REBATE_LABEL_KEY, TRADE_TYPE_CLAWBACK } from './constants';
 import { formatDateTime } from '@/lib/format-date';
 import {
+  amountLabelKey,
   enrichTradesWithMembers,
   filterTrades,
+  ownAmount,
   toTradeListQuery,
   unsettledLabelKey
 } from './ledger';
 import { tradesService } from './service';
 import {
   TradeFetchStatus,
+  TradeMemberTierEnum,
   TradeScope,
+  TradeTypeFilterEnum,
   type TradeListItem,
   type TradeListQueryFilters,
   type TradeMemberOption,
@@ -64,18 +68,52 @@ export async function loadTradesForExport(
     (page) => loadPage(viewer, query, page),
     (item) => `${item.type}-${item.ticket}`
   );
-  const enriched = enrichTradesWithMembers(trades, { members, byId, byAccount });
+  const enriched = enrichTradesWithMembers(trades, {
+    members,
+    byId,
+    byAccount,
+    viewerId: viewer.tenantUserId
+  });
   return filterTrades(enriched.trades, filters, byId);
+}
+
+/** The base amount of an agent beside the own share, and what a list of trades alone leaves out. */
+function amountColumns(
+  t: Translate,
+  scope: TradeScope,
+  ownShares: boolean,
+  type: TradeTypeFilterEnum
+): CsvColumn<TradeListItem>[] {
+  const column = (
+    label: string,
+    amount: (row: TradeListItem) => number | undefined
+  ): CsvColumn<TradeListItem> => ({
+    header: `${t(label)} (USD)`,
+    value: (row) => (unsettledLabelKey(row) ? '' : amount(row))
+  });
+  const base = column(REBATE_LABEL_KEY[scope], (row) => row.rebateUsd);
+  if (!ownShares) return [base];
+  return [
+    ...(scope === TradeScope.OWN ? [] : [base]),
+    // A row without the own share stays empty: the base is not the viewer's money
+    column(amountLabelKey(scope, true), (row) => ownAmount(row, type)),
+    ...(type === TradeTypeFilterEnum.TRADE
+      ? [column('csvRecalled', (row) => row.mine?.recalled)]
+      : [])
+  ];
 }
 
 /** Only an F0 gets the agent column; an F1 file must not name anybody above the traders. */
 export function tradeExportColumns(
   t: Translate,
-  scope: TradeScope
+  scope: TradeScope,
+  ownShares: boolean,
+  type: TradeTypeFilterEnum
 ): ReadonlyArray<CsvColumn<TradeListItem>> {
   const trader: CsvColumn<TradeListItem> = {
     header: t('trader'),
-    value: (row) => row.traderName ?? ''
+    value: (row) =>
+      row.traderName ?? (row.traderTier === TradeMemberTierEnum.SELF ? t('tierSelf') : '')
   };
   const agent: CsvColumn<TradeListItem> = {
     header: t('csvAgent'),
@@ -96,10 +134,7 @@ export function tradeExportColumns(
         row.tradingAccountNumber === NO_ACCOUNT_PLACEHOLDER ? '' : row.tradingAccountNumber
     },
     { header: t('volume'), value: (row) => row.lots },
-    {
-      header: `${t(REBATE_LABEL_KEY[scope])} (USD)`,
-      value: (row) => (unsettledLabelKey(row) ? '' : row.rebateUsd)
-    },
+    ...amountColumns(t, scope, ownShares, type),
     {
       header: t('csvStatus'),
       value: (row) => t(unsettledLabelKey(row) ?? 'csvSettled')

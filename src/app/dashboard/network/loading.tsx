@@ -21,7 +21,7 @@ const PRESETS = [0, 1, 2, 3, 4];
 
 export default function NetworkLoading() {
   return (
-    <PageShellSkeleton actions={['w-11 min-[701px]:w-[167px]', 'w-[75px] min-[701px]:w-[131px]']}>
+    <PageShellSkeleton actions={['w-11 min-[701px]:w-[167px]']}>
       <NetworkStatsSkeleton />
       <ZGrid>
         <ZCard span={8}>

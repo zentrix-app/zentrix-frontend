@@ -1,27 +1,8 @@
 {
   "home": {
-    "link": {
-      "title": "Link to an agent",
-      "description": "Enter your agent’s code to earn rebates on trades closed from now on.",
-      "status": "Not linked",
-      "label": "Referral code",
-      "placeholder": "Enter your agent’s code",
-      "hint": "Ask your level-1 agent (F1) for their code.",
-      "submit": "Link",
-      "errorEmpty": "Please enter a referral code.",
-      "errorMaster": "This is a master agent code. Enter a level-1 agent (F1) code instead.",
-      "errorNotFound": "We couldn’t find this code.",
-      "success": "Linked to agent {code}",
-      "successDesc": "Trades closed from now on will earn rebates.",
-      "rulesAria": "Before you link",
-      "rule1": "Once linked, you can’t change agents on this exchange.",
-      "rule2": "Only trades closed after linking earn rebates.",
-      "rule3": "If the exchange claws back a trade, its rebate is deducted.",
-      "errorSelf": "You can’t enter your own code.",
-      "errorDownline": "You can’t enter the code of someone in your downline.",
-      "errorTraderCode": "This is a trader (F2) code. Enter a level-1 agent (F1) code instead.",
-      "errorAlreadyLinked": "Can’t change upline: you are already linked to an agent.",
-      "errorGeneric": "Couldn’t link right now. Please try again later."
+    "noAgent": {
+      "title": "You are not under an agent yet",
+      "text": "{broker} records which agent you belong to. Once the broker updates it, rebates are calculated for trades closed from then on. If you already have an agent, contact the broker or <support>support</support>."
     }
   }
 }

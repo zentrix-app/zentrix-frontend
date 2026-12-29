@@ -61,7 +61,9 @@ export const unlinkedRule: PlaybookRule = ({ tier, unlinkedCount }) => {
   };
 };
 
-export const dealEfficiencyRule: PlaybookRule = ({ branches }) => {
+export const dealEfficiencyRule: PlaybookRule = ({ tier, branches }) => {
+  // Only an F0 sets a rate per branch; an F1 has one rate for everybody
+  if (tier !== PersonaTier.F0) return null;
   const overpaid = branches.find((b) => b.efficiencyFlag === DealEfficiencyFlag.HIGH_RATE_LOW_VOL);
   if (!overpaid) return null;
   const rate = overpaid.r1Rate ?? 0;

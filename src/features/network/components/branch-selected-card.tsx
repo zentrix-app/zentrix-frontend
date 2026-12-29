@@ -7,6 +7,7 @@ import { ZAvatar, ZCard, ZCardBody, ZPill, zText } from '@/components/zentrix/pr
 import { cn } from '@/lib/utils';
 import { buildTraderTradesHref, formatMetric } from '../format';
 import type { BranchTrader } from '../types';
+import { NotSignedIn } from './not-signed-in';
 import { TOUCH_TARGET } from '@/lib/touch-target';
 
 interface BranchSelectedCardProps {
@@ -75,6 +76,7 @@ export function BranchSelectedCard({ trader, onClose }: BranchSelectedCardProps)
                 mono: (chunks) => <span className='font-mono'>{chunks}</span>
               })}
             </div>
+            {!trader.signedIn && <NotSignedIn />}
           </div>
         </div>
         <div className='grid grid-cols-2 gap-2'>

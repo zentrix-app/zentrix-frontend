@@ -49,18 +49,17 @@ export const PlaybookItemDtoSchema = z.object({
 export const DownlineCashflowNodeDtoSchema = z.object({
   id: z.string(),
   name: z.string(),
-  code: z.string().default(''),
   role: z.string().default('F1'),
   volume_lots: numLike,
   commission_usd: numLike,
+  viewer_commission_usd: nullableNumLike,
   clawback_usd: numLike.default(0),
   share_percent: numLike,
   r1_rate: nullableNumLike,
   r2_rate: nullableNumLike,
   spread_margin_pct: nullableNumLike,
   efficiency_flag: z.nativeEnum(DealEfficiencyFlag).catch(DealEfficiencyFlag.BALANCED),
-  health: z.nativeEnum(CashflowHealthStatus).catch(CashflowHealthStatus.HEALTHY),
-  sub_member_count: numLike
+  health: z.nativeEnum(CashflowHealthStatus).catch(CashflowHealthStatus.HEALTHY)
 });
 
 export const ProductAnalysisDtoSchema = z.object({

@@ -6,9 +6,9 @@
     },
     "eyebrow": "{exchange} · bạn là tổng đại lý",
     "title": "Mạng lưới của tôi",
+    "notSignedIn": "Chưa đăng nhập",
     "actions": {
-      "export": "Xuất danh sách",
-      "invite": "Mời đại lý F1"
+      "export": "Xuất danh sách"
     },
     "stats": {
       "ariaLabel": "Số liệu mạng lưới",
@@ -30,7 +30,7 @@
       "rootLabel": "Bạn · F0",
       "rootMeta": "{lots} lot · giữ {kept}",
       "treeAria": "Đại lý F1 và trader",
-      "searchPlaceholder": "Tìm tên, email, mã, số tài khoản",
+      "searchPlaceholder": "Tìm tên, email, số tài khoản",
       "searchAria": "Tìm trong cây đại lý",
       "clearSearch": "Xoá tìm kiếm",
       "resultCount": "{matched}/{total} kết quả",
@@ -49,7 +49,7 @@
       "new": "Mới",
       "groupLabel": "Chưa liên kết",
       "groupTitle": "Chưa liên kết · {count}",
-      "groupMeta": "Chưa nhập mã F1 · bạn giữ 100%",
+      "groupMeta": "Chưa có đại lý · bạn giữ 100%",
       "more": "Xem thêm {count} trader",
       "moreMeta": "{shown}/{total}",
       "emptyTitle": "Không tìm thấy ai",
@@ -57,7 +57,7 @@
     },
     "list": {
       "agent": "Đại lý",
-      "code": "Mã",
+      "account": "Tài khoản",
       "traders": "Trader",
       "lots": "Lot",
       "r1": "R1"
@@ -75,15 +75,14 @@
     },
     "unlinked": {
       "title": "{count} trader chưa liên kết",
-      "description": "Họ đăng nhập bằng tài khoản {exchange} của bạn nhưng chưa nhập mã F1 nào. Bạn đang giữ 100%.",
-      "remind": "Gửi nhắc"
+      "description": "Theo dữ liệu sàn {exchange}, họ thuộc tài khoản của bạn nhưng chưa có đại lý F1. Bạn đang giữ 100%."
     },
     "detail": {
       "ariaLabel": "Chi tiết {name}",
-      "meta": "F1 · mã <mono>{code}</mono> · vào cây {date}",
+      "meta": "F1 · tài khoản <mono>{account}</mono> · vào cây {date}",
       "totalLots": "Tổng lot",
       "branchPaid": "Sàn trả nhánh",
-      "agentReceives": "{name} nhận",
+      "branchReceives": "Nhánh {name} nhận",
       "youKeep": "Bạn giữ",
       "viewTrades": "Xem giao dịch nhánh"
     },
@@ -103,8 +102,7 @@
       "unlinkedPill": "Chưa liên kết",
       "totalLots": "Tổng lot",
       "youKeep": "Bạn giữ 100%",
-      "unlinkedDescription": "{name} chưa nhập mã F1 nào, nên bạn giữ toàn bộ hoa hồng sàn trả. Nhắc trader nhập mã để chia cho đại lý.",
-      "remind": "Gửi nhắc",
+      "unlinkedDescription": "{name} chưa có đại lý F1 theo dữ liệu sàn, nên bạn giữ toàn bộ hoa hồng sàn trả.",
       "viewTrades": "Xem giao dịch"
     },
     "r1": {
@@ -131,16 +129,12 @@
     "branch": {
       "metadata": {
         "title": "Nhánh của tôi",
-        "description": "Trader F2 trong nhánh, mức chia R2 và mã giới thiệu của bạn"
+        "description": "Trader F2 trong nhánh và mức chia R2 của bạn"
       },
       "eyebrow": "{exchange} · bạn là đại lý F1",
       "title": "Nhánh của tôi",
       "actions": {
-        "export": "Xuất danh sách",
-        "invite": "Mời trader",
-        "inviteShort": "Mời",
-        "invited": "Đã sao chép link mời trader (mã {code})",
-        "copyFailed": "Không sao chép được, hãy thử lại"
+        "export": "Xuất danh sách"
       },
       "stats": {
         "ariaLabel": "Số liệu nhánh",
@@ -211,15 +205,6 @@
         "saveNoRate": "Lưu mức chia",
         "saved": "Đã lưu mức chia {rate} cho toàn bộ nhánh ({count} trader)",
         "saveFailed": "Chưa lưu được mức chia R2. Mức cũ vẫn đang áp dụng."
-      },
-      "history": {
-        "title": "Lịch sử R2"
-      },
-      "referral": {
-        "title": "Mã giới thiệu",
-        "copyAria": "Sao chép mã giới thiệu {code}",
-        "copied": "Đã sao chép mã {code}",
-        "copyFailed": "Không sao chép được, hãy thử lại"
       }
     },
     "csv": {
@@ -227,7 +212,6 @@
       "unlinked": "Chưa liên kết",
       "name": "Tên",
       "email": "Email",
-      "code": "Mã giới thiệu",
       "account": "Tài khoản MT5",
       "agent": "Đại lý F1",
       "joinedAt": "Ngày vào cây",

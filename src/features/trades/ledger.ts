@@ -1,8 +1,15 @@
 import type { DownlineTreeDto, TreeNodeDto } from '@/features/network/schema';
-import { NO_ACCOUNT_PLACEHOLDER, TRADE_TYPE_CLAWBACK, UNSETTLED_LABEL_KEY } from './constants';
+import {
+  NO_ACCOUNT_PLACEHOLDER,
+  REBATE_LABEL_KEY,
+  TRADE_TYPE_CLAWBACK,
+  UNSETTLED_LABEL_KEY
+} from './constants';
 import { DEFAULT_DATE_RANGE, resolvePeriod } from './date-range';
 import {
   TradeMemberTierEnum,
+  TradeScope,
+  TradeStatus,
   TradeTypeFilterEnum,
   type TradeListItem,
   type TradeListQueryFilters,
@@ -15,6 +22,8 @@ export interface MemberDirectory {
   members: TradeMemberOption[];
   byId: ReadonlyMap<string, TradeMemberOption>;
   byAccount: ReadonlyMap<string, TradeMemberOption>;
+  // The signed-in member; the tree does not always hold them
+  viewerId?: string;
 }
 
 export interface EnrichedTradesResult {
@@ -25,8 +34,7 @@ export interface EnrichedTradesResult {
 export interface FilteredTradesSummary {
   count: number;
   totalLots: number;
-  totalRebateUsd: number;
-  clawbackCount: number;
+  totalUsd: number;
 }
 
 export const DEFAULT_FILTERS: TradesLedgerFilters = {
@@ -56,7 +64,7 @@ const UUID_PATTERN = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 export function hasActiveTradesFilters(filters: TradesLedgerFilters): boolean {
   return (
-    filters.type !== TradeTypeFilterEnum.ALL ||
+    filters.type !== DEFAULT_FILTERS.type ||
     filters.range !== DEFAULT_DATE_RANGE ||
     [filters.traderId, filters.agentId, filters.account, filters.query.trim()].some(Boolean)
   );
@@ -95,10 +103,13 @@ function toMemberName(node: TreeNodeDto, fallbackTier: TradeMemberTierEnum): str
   );
 }
 
-export function buildMemberDirectory(tree: DownlineTreeDto | null): MemberDirectory {
+export function buildMemberDirectory(
+  tree: DownlineTreeDto | null,
+  viewerId?: string
+): MemberDirectory {
   const byId = new Map<string, TradeMemberOption>();
   const byAccount = new Map<string, TradeMemberOption>();
-  if (!tree) return { members: [], byId, byAccount };
+  if (!tree) return { members: [], byId, byAccount, viewerId };
 
   const downlines = tree.downlines ?? [];
   const agentNames = new Map<string, string>();
@@ -125,7 +136,9 @@ export function buildMemberDirectory(tree: DownlineTreeDto | null): MemberDirect
     }
   };
 
-  for (const node of downlines) registerNode(node);
+  for (const node of downlines) {
+    registerNode(node, node.id === viewerId ? TradeMemberTierEnum.SELF : undefined);
+  }
   for (const node of tree.unlinked ?? []) registerNode(node, TradeMemberTierEnum.UNLINKED);
 
   const members = Array.from(byId.values()).toSorted((a, b) => {
@@ -133,7 +146,7 @@ export function buildMemberDirectory(tree: DownlineTreeDto | null): MemberDirect
     return tierDiff !== 0 ? tierDiff : a.name.localeCompare(b.name);
   });
 
-  return { members, byId, byAccount };
+  return { members, byId, byAccount, viewerId };
 }
 
 export function enrichTradesWithMembers(
@@ -151,10 +164,15 @@ export function enrichTradesWithMembers(
       (item.traderId ? directory.byId.get(item.traderId) : undefined) ??
       (accountKey ? directory.byAccount.get(accountKey) : undefined);
 
-    if (!member && item.traderId && !extraMembers.has(item.traderId)) {
+    if (!member && item.traderId && item.traderId === directory.viewerId) {
+      return { ...item, traderTier: TradeMemberTierEnum.SELF };
+    }
+
+    // An id without a name would put a bare UUID in the member filter
+    if (!member && item.traderId && item.traderName && !extraMembers.has(item.traderId)) {
       extraMembers.set(item.traderId, {
         id: item.traderId,
-        name: item.traderName || item.traderId,
+        name: item.traderName,
         tier: item.traderTier ?? TradeMemberTierEnum.F2,
         accountNumber: accountKey || undefined,
         parentAgentId: item.agentId,
@@ -189,10 +207,7 @@ export function filterTrades(
   const needle = filters.query.trim().toLowerCase();
 
   return trades.filter((item) => {
-    if (filters.agentId && item.agentId !== filters.agentId && item.traderId !== filters.agentId) {
-      return false;
-    }
-
+    // The server decides about `agentId`: it knows who the F1 was when the trade closed
     if (filters.traderId) {
       const matchesId = item.traderId === filters.traderId;
       const matchesMemberAccount =
@@ -226,27 +241,59 @@ export function filterTrades(
   });
 }
 
-/** Before the split is posted, F1 and F2 get 0 that is not a real amount. */
-export function unsettledLabelKey({ rebateUsd, status }: TradeListItem) {
-  return rebateUsd === 0 ? UNSETTLED_LABEL_KEY.get(status.toUpperCase()) : undefined;
+/** The viewer's amount as posted: their own share, or what an older backend sends. */
+const postedAmount = ({ mine, rebateUsd }: TradeListItem) => mine?.amount ?? rebateUsd;
+
+/** Before the split is posted, the viewer gets 0 that is not a real amount. */
+export function unsettledLabelKey(item: TradeListItem) {
+  const { status } = item;
+  return postedAmount(item) === 0 ? UNSETTLED_LABEL_KEY.get(status.toUpperCase()) : undefined;
 }
 
-export function summarizeFilteredTrades(trades: TradeListItem[]): FilteredTradesSummary {
+/** Without own shares the list keeps the amounts and labels of an older backend. */
+export function hasOwnShares(trades: TradeListItem[]): boolean {
+  return trades.every((item) => item.mine);
+}
+
+/** An F2's rebate is their own share already. */
+export function amountLabelKey(scope: TradeScope, ownShares: boolean) {
+  return ownShares && scope !== TradeScope.OWN ? 'own' : REBATE_LABEL_KEY[scope];
+}
+
+/**
+ * The viewer's own share as posted where recalls are rows of their own, so a recall counts once;
+ * net of recalls where only trades are listed.
+ */
+export function ownAmount({ mine }: TradeListItem, type: TradeTypeFilterEnum): number | undefined {
+  return type === TradeTypeFilterEnum.TRADE ? mine?.net : mine?.amount;
+}
+
+/** What the amount column shows. */
+export function listedAmount(
+  item: TradeListItem,
+  type: TradeTypeFilterEnum,
+  ownShares: boolean
+): number {
+  return (ownShares ? ownAmount(item, type) : undefined) ?? item.rebateUsd;
+}
+
+/** Status of a trade the broker took the viewer's share back from; undefined for any other row. */
+export function recallStatus({ mine }: TradeListItem) {
+  if (!mine || mine.recalled === 0) return undefined;
+  return mine.net === 0 ? TradeStatus.FULL_CLAWBACK : TradeStatus.PARTIAL_CLAWBACK;
+}
+
+export function summarizeFilteredTrades(
+  trades: TradeListItem[],
+  type: TradeTypeFilterEnum,
+  ownShares: boolean
+): FilteredTradesSummary {
   let totalLots = 0;
-  let totalRebateUsd = 0;
-  let clawbackCount = 0;
-
+  let totalUsd = 0;
   for (const item of trades) {
-    totalRebateUsd += item.rebateUsd;
+    totalUsd += listedAmount(item, type, ownShares);
     // A clawback adds no volume of its own
-    if (item.type === TRADE_TYPE_CLAWBACK) clawbackCount += 1;
-    else totalLots += item.lots;
+    if (item.type !== TRADE_TYPE_CLAWBACK) totalLots += item.lots;
   }
-
-  return {
-    count: trades.length,
-    totalLots,
-    totalRebateUsd,
-    clawbackCount
-  };
+  return { count: trades.length, totalLots, totalUsd };
 }

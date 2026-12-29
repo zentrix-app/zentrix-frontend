@@ -55,10 +55,12 @@ export interface ActionPlaybookItem {
 export interface DownlineCashflowNode {
   id: string;
   name: string;
-  code: string;
   role: string;
   volumeLots: number;
+  // What the downline received
   commissionUsd: number;
+  // What the viewer kept from the same trades; null when the backend does not tell
+  viewerUsd: number | null;
   clawbackUsd: number;
   sharePercent: number;
   r1Rate: number | null;
@@ -66,7 +68,6 @@ export interface DownlineCashflowNode {
   spreadMarginPct: number | null;
   efficiencyFlag: DealEfficiencyFlag;
   health: CashflowHealthStatus;
-  subMemberCount: number;
 }
 
 export interface SymbolClawbackItem {

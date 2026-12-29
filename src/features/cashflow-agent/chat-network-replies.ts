@@ -92,7 +92,6 @@ export const branchDrilldown: ReplyBuilder = (briefing, t, message) => {
     content: t('drilldown.summary', {
       unit,
       name: matched.name,
-      code: matched.code,
       commission,
       lots,
       share: matched.sharePercent,

@@ -50,13 +50,8 @@ export function BranchRootCard({ node, totals, needle, chevron }: BranchRootCard
       {chevron}
       <span className={ROOT_AVATAR_CLASS}>{node.root.initials}</span>
       <span className='min-w-0 flex-1 leading-[1.25]'>
-        <span className='flex min-w-0 items-center gap-1.5'>
-          <span className='truncate font-bold'>
-            <Highlight text={node.name} needle={needle} />
-          </span>
-          <span className='shrink-0 rounded-md bg-black/16 px-1.5 font-mono text-[11px]'>
-            {node.root.code}
-          </span>
+        <span className='block truncate font-bold'>
+          <Highlight text={node.name} needle={needle} />
         </span>
         <span className='num block text-[11px] opacity-85'>
           {tb('rootMeta', {

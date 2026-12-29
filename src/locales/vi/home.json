@@ -1,27 +1,8 @@
 {
   "home": {
-    "link": {
-      "title": "Liên kết với đại lý",
-      "description": "Nhập mã đại lý để nhận hoàn phí cho lệnh đóng từ nay.",
-      "status": "Chưa liên kết",
-      "label": "Mã giới thiệu",
-      "placeholder": "Nhập mã của đại lý",
-      "hint": "Hỏi đại lý cấp 1 (F1) của bạn để lấy mã.",
-      "submit": "Liên kết",
-      "errorEmpty": "Hãy nhập mã giới thiệu.",
-      "errorMaster": "Đây là mã tổng đại lý. Hãy nhập mã đại lý cấp 1 (F1).",
-      "errorNotFound": "Không tìm thấy mã này.",
-      "success": "Đã liên kết với đại lý {code}",
-      "successDesc": "Lệnh đóng từ bây giờ sẽ được chia hoàn phí.",
-      "rulesAria": "Lưu ý khi liên kết",
-      "rule1": "Không đổi được đại lý sau khi liên kết trên sàn này.",
-      "rule2": "Chỉ lệnh đóng sau lúc liên kết mới được chia hoàn phí.",
-      "rule3": "Sàn thu hồi thì trừ lại phần hoàn phí của lệnh đó.",
-      "errorSelf": "Không thể nhập mã của chính bạn.",
-      "errorDownline": "Không thể nhập mã của người thuộc tuyến dưới của bạn.",
-      "errorTraderCode": "Đây là mã của trader (F2). Hãy nhập mã đại lý cấp 1 (F1).",
-      "errorAlreadyLinked": "Không thể đổi tuyến: bạn đã liên kết với một đại lý.",
-      "errorGeneric": "Chưa liên kết được. Vui lòng thử lại sau."
+    "noAgent": {
+      "title": "Bạn chưa thuộc đại lý nào",
+      "text": "Tuyến đại lý do sàn {broker} ghi nhận. Khi sàn cập nhật, hoàn phí sẽ được tính cho các lệnh đóng từ lúc đó. Nếu bạn đã có đại lý, hãy liên hệ sàn hoặc <support>hỗ trợ</support>."
     }
   }
 }

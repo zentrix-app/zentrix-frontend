@@ -24,15 +24,6 @@
       "F2": "Trader · F2"
     },
     "switchExchange": "Switch exchange",
-    "referral": {
-      "title": "Your referral code",
-      "copy": "Copy",
-      "copiedShort": "Copied",
-      "copyAria": "Copy code",
-      "copied": "Referral code copied",
-      "hintF1": "Send it to F1 agents so they join your tree.",
-      "hintF2": "Send it to F2 traders so they join your branch."
-    },
     "search": {
       "aria": "Search",
       "placeholder": "Search traders, tickets, wallets…",
@@ -43,13 +34,6 @@
     "notificationsAria": "Notifications, {count} unread",
     "logout": "Sign out",
     "breadcrumbAria": "Breadcrumb",
-    "agent": {
-      "linkedTitle": "Your agent",
-      "linkedSince": "Linked since {since}",
-      "unlinkedTitle": "No agent linked",
-      "unlinkedHint": "Enter your F1 agent’s code to start earning rebates.",
-      "unlinkedCta": "Enter code"
-    },
     "persona": {
       "f0": "Master IB · F0",
       "f1": "Sub-IB · F1",

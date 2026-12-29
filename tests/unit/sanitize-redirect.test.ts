@@ -5,7 +5,7 @@ import { DEFAULT_AUTH_REDIRECT } from '@/config/routes';
 describe('sanitizeRedirectUrl', () => {
   it('returns valid internal paths unchanged', () => {
     expect(sanitizeRedirectUrl('/dashboard/setting')).toBe('/dashboard/setting');
-    expect(sanitizeRedirectUrl('/dashboard/exchange-manager')).toBe('/dashboard/exchange-manager');
+    expect(sanitizeRedirectUrl('/dashboard/wallet')).toBe('/dashboard/wallet');
     expect(sanitizeRedirectUrl('/profile?tab=security')).toBe('/profile?tab=security');
   });
 

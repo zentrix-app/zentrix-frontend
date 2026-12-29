@@ -66,7 +66,7 @@ export function buildNodes(data: TreeData, labels: TreeLabels): NetworkTreeNode[
       parentId: ROOT_ID,
       tier: TreeTier.F1,
       name: agent.name,
-      keys: [agent.code, agent.email]
+      keys: [agent.email, agent.account]
     });
     for (const trader of agent.traders) {
       nodes.push({

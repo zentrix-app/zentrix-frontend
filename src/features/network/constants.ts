@@ -10,11 +10,6 @@ export const TREE_DIMENSIONS = {
   INDENT_CSS_VAR: 'var(--ti)'
 } as const;
 
-export const TREE_MODES = {
-  NETWORK: 'network',
-  BRANCH: 'branch'
-} as const;
-
 export const TREE_TIERS = {
   F0: 'F0',
   F1: 'F1',

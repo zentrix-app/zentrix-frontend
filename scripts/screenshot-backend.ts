@@ -29,7 +29,6 @@ const PROFILE = {
   name: 'Alex Nguyen',
   is_linked: true,
   linked_at: '2025-11-03T00:00:00Z',
-  parent_referral_code: 'ZENTRIX',
   role: 'F2'
 };
 

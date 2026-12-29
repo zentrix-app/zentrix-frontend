@@ -43,7 +43,7 @@ export type NetworkTreeNode = NodeData & {
   parentId: string | null;
   tier: TreeTier | null;
   name: string;
-  // Searched besides the name: email, account number, referral code
+  // Searched besides the name: email, account number
   keys: string[];
 };
 

@@ -44,8 +44,8 @@ function agent(id: string, name: string, traders: NetworkTrader[]): F1Agent {
     id,
     name,
     initials: 'AA',
-    code: `CODE-${id}`,
     email: `${id}@agent.test`,
+    account: `ACC-${id}`,
     traders
   } as unknown as F1Agent;
 }
@@ -72,7 +72,7 @@ const NETWORK: TreeData = {
 
 const BRANCH: TreeData = {
   mode: 'branch',
-  root: { initials: 'F1', code: 'C', lots: 1, branchReceived: 1, youKeep: 1 },
+  root: { initials: 'F1', lots: 1, branchReceived: 1, youKeep: 1 },
   traders: [
     { id: 'b1', name: 'Frank', email: 'f@b.test', account: 'B-1' },
     { id: 'b2', name: 'Gina', email: 'g@b.test', account: 'B-2' }
@@ -123,7 +123,7 @@ describe('network tree logic: build', () => {
       ['u2', 'unlinked', null, 'unlinked']
     ]);
     expect(nodes[0]?.name).toBe('You');
-    expect(nodes[1]?.keys).toEqual(['CODE-a1', 'a1@agent.test']);
+    expect(nodes[1]?.keys).toEqual(['a1@agent.test', 'ACC-a1']);
     expect(nodes[2]?.keys).toEqual(['t1@mail.test', 'ACC-t1']);
     expect(nodes[5]?.name).toBe('Unlinked');
   });

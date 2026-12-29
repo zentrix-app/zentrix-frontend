@@ -15,9 +15,7 @@
     "noData": "No data",
     "copy": "Copy",
     "copied": "Copied!",
-    "copiedCode": "Copied code {code}",
     "copyFailed": "Failed to copy, please try again",
-    "copyRefCode": "Copy referral code",
     "dashboardDescription": "Overview of trading performance and affiliate rebates",
     "error": "Error",
     "success": "Success",
@@ -40,7 +38,6 @@
       "description": "Sorry, the page you are looking for doesn't exist or has been moved.",
       "goBack": "Go back"
     },
-    "notAvailableYet": "Not available yet",
     "session": {
       "locked": {
         "title": "Account locked",
@@ -71,7 +68,6 @@
   "nav": {
     "overview": "Overview",
     "dashboard": "Dashboard",
-    "exchangeManager": "Exchange Manager",
     "setting": "Settings"
   },
   "pwa": {

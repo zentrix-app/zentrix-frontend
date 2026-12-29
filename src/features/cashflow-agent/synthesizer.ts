@@ -22,7 +22,7 @@ import {
 import { CashflowDataSource, CashflowHealthStatus, CashflowPeriod } from './enums';
 import { buildPlaybook } from './playbook';
 import { analyzeSymbolMix } from './symbol-mix';
-import { toNumber } from './trade-flow';
+import { toNumber, toOwnTrade } from './trade-flow';
 import type { CashflowBriefing } from './types';
 
 export interface LiveCashflowSnapshot {
@@ -63,9 +63,9 @@ export function synthesizeCashflowBriefing(snapshot: LiveCashflowSnapshot): Cash
     viewerR2Rate = null,
     overview,
     balance,
-    withdrawals,
-    trades = []
+    withdrawals
   } = snapshot;
+  const trades = (snapshot.trades ?? []).map(toOwnTrade);
   const currency = balance?.currency || overview?.commission?.currency || DEFAULT_CURRENCY;
 
   const clawback = analyzeClawbacks(trades, tier);

@@ -16,15 +16,23 @@ export interface SetR2Payload {
   rate: string;
 }
 
-export interface LinkReferralPayload {
-  tenantId: string;
-  tenantUserId: string;
-  referralCode: string;
-}
-
 export type NetworkAvatarTone = 1 | 2 | 3 | 4 | 5;
 
 // In every figure below null means the API gives this viewer no value; it renders as '—'
+
+/**
+ * All-time amounts of one set of trades, net of clawbacks and in whole cents.
+ * branch = agent + trader; for an F0 viewer also total = mine + branch.
+ */
+export interface MoneyFlow {
+  trades: number;
+  lots: number;
+  total: number;
+  branch: number;
+  agent: number;
+  trader: number;
+  mine: number;
+}
 
 // Last 30 days of the whole network; a change is null without an earlier period to compare with
 export interface NetworkPeriod {
@@ -43,6 +51,7 @@ export interface NetworkRoot {
   initials: string;
   // All-time lots of every member
   lots: number | null;
+  // The F0's own commission
   kept: number | null;
 }
 
@@ -54,12 +63,14 @@ export interface NetworkTrader {
   lots: number | null;
   received: number | null;
   isNew: boolean;
+  // False for a member the broker reported who never opened Zentrix
+  signedIn: boolean;
   email: string;
   // Exchange trading account number
   account: string;
 }
 
-// Trader under the F0's exchange account without an F1 code; the F0 keeps 100%
+// Trader the broker's data puts under no agent; the F0 keeps 100%
 export interface UnlinkedTrader {
   id: string;
   name: string;
@@ -68,6 +79,7 @@ export interface UnlinkedTrader {
   lots: number | null;
   youKeep: number | null;
   isNew: boolean;
+  signedIn: boolean;
   email: string;
   account: string;
 }
@@ -85,18 +97,23 @@ export interface F1Agent {
   shortName: string;
   initials: string;
   tone: NetworkAvatarTone;
-  code: string;
+  signedIn: boolean;
   email: string;
+  // Exchange trading account number
+  account: string;
   joinedAt: string;
   lots: number | null;
   // Active R1 share in percent; null when no deal is set yet
   r1: number | null;
   // Rate pre-filled in the deal editor, if any
   draftR1: number | null;
-  // Gross rebate of the branch; no wallet-svc field yet
+  // What the broker paid for the branch: branchReceived + youKeep
   branchPaid: number | null;
+  // What the F1 and the traders got together
+  branchReceived: number | null;
+  // The F1's own part of it
   agentReceived: number | null;
-  // The F0's cut of this branch; no wallet-svc field yet
+  // The F0's cut of this branch
   youKeep: number | null;
   // Active R2 share in percent; null when no deal is set yet
   r2: number | null;
@@ -115,8 +132,10 @@ export interface NetworkOverview {
 
 // F1 "my branch" view: only the F1 → F2 branch, nothing about F0
 
+/** All-time figures; the amounts cover every trade that paid the F1. */
 export interface BranchStats {
   traders: number;
+  linkedThisMonth: number;
   activeTraders: number;
   totalLots: number | null;
   branchReceived: number | null;
@@ -134,6 +153,7 @@ export interface BranchTrader {
   youKeep: number | null;
   hasTrades: boolean;
   isNew: boolean;
+  signedIn: boolean;
   email: string;
   account: string;
 }
@@ -141,18 +161,12 @@ export interface BranchTrader {
 // Tree root of the F1 view: the F1 themself
 export interface BranchRoot {
   initials: string;
-  code: string;
   lots: number | null;
   branchReceived: number | null;
   youKeep: number | null;
 }
 
 export type R2HistoryEntry = R1HistoryEntry;
-
-export interface BranchReferral {
-  code: string;
-  linkedThisMonth: number;
-}
 
 export interface BranchOverview {
   stats: BranchStats;
@@ -164,5 +178,4 @@ export interface BranchOverview {
   draftR2: number | null;
   r2Presets: number[];
   history: R2HistoryEntry[];
-  referral: BranchReferral;
 }

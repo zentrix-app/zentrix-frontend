@@ -235,7 +235,7 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
   });
 
   describe('POST /api/auth/[...path]', () => {
-    it('POST sso callback exchanges tokens and sets session cookies with referral', async () => {
+    it('POST sso callback exchanges tokens, forwards only known fields and sets session cookies', async () => {
       const calls: string[] = [];
       let capturedBody: Record<string, unknown> = {};
 
@@ -272,7 +272,7 @@ describe('Auth Route Handlers & Cookie Helpers', () => {
           code: 'auth_code_123',
           state: 'state_abc',
           login_ticket: 'ticket_xyz',
-          referral_code: 'REF123'
+          unknown_field: 'x'
         })
       });
 

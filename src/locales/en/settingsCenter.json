@@ -35,7 +35,7 @@
       "empty": {
         "title": "No balance activity yet",
         "commission": "Commissions, withdrawals and clawbacks show up here.",
-        "rebate": "Link an agent to start earning rebates. Activity shows up here."
+        "rebate": "Rebates, withdrawals and clawbacks show up here."
       },
       "export": "Export CSV",
       "reason": "Reason: {reason}",

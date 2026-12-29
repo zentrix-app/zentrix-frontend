@@ -95,18 +95,17 @@ export function mapBriefingDto(
     branches: dto.branches.map((b) => ({
       id: b.id,
       name: b.name,
-      code: b.code,
       role: b.role,
       volumeLots: b.volume_lots,
       commissionUsd: b.commission_usd,
+      viewerUsd: b.viewer_commission_usd,
       clawbackUsd: b.clawback_usd,
       sharePercent: b.share_percent,
       r1Rate: b.r1_rate ?? null,
       r2Rate: b.r2_rate ?? null,
       spreadMarginPct: b.spread_margin_pct ?? null,
       efficiencyFlag: b.efficiency_flag,
-      health: b.health,
-      subMemberCount: b.sub_member_count
+      health: b.health
     })),
     clawback: dto.clawback
       ? {

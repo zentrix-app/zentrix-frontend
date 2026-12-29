@@ -15,7 +15,7 @@ import { cashflowAgentService } from '@/features/cashflow-agent/service';
 import { synthesizeCashflowBriefing } from '@/features/cashflow-agent/synthesizer';
 import type { OverviewDto } from '@/features/network/overview-schema';
 import type { NetworkOverview } from '@/features/network/types';
-import type { TradeListItem } from '@/features/trades/types';
+import { ShareState, type TradeListItem } from '@/features/trades/types';
 import { WithdrawalDtoStatus } from '@/features/wallet-center/types';
 import { PersonaTier } from '@/lib/view-persona';
 import { replyTranslator } from '../helpers/cashflow-reply';
@@ -127,7 +127,6 @@ describe('synthesizeCashflowBriefing 4-pillar intelligence', () => {
             id: 'f1-alpha',
             role: 'F1',
             user_name: 'Alpha Desk',
-            referral_code: 'ALPHA01',
             total_lots: '120',
             total_commission: '900'
           },
@@ -135,7 +134,6 @@ describe('synthesizeCashflowBriefing 4-pillar intelligence', () => {
             id: 'f1-beta',
             role: 'F1',
             user_name: 'Beta Desk',
-            referral_code: 'BETA02',
             total_lots: '6',
             total_commission: '100'
           }
@@ -243,6 +241,45 @@ describe('synthesizeCashflowBriefing 4-pillar intelligence', () => {
     expect(clawback).toMatchObject({ grossUsd: 200, totalLossUsd: 40, ratePercent: 20 });
   });
 
+  it('uses the own share of a trade, not what the broker paid or recalled', () => {
+    const own = (amount: number) => ({
+      amount,
+      recalled: 0,
+      net: amount,
+      state: ShareState.HELD
+    });
+    // P = 100 with 20 recalled; the F0 keeps 30%
+    const { clawback, symbolMix } = synthesizeCashflowBriefing({
+      tier: PersonaTier.F0,
+      period: CashflowPeriod.THIRTY_DAYS,
+      nowIso: '2026-12-06T10:00:00.000Z',
+      tree: null,
+      overview: null,
+      balance: null,
+      withdrawals: [],
+      trades: [
+        { ...sampleTrades[0], rebateUsd: 100, mine: own(30) },
+        { ...sampleTrades[1], rebateUsd: -20, mine: own(-6) }
+      ]
+    });
+    expect(clawback).toMatchObject({ grossUsd: 30, totalLossUsd: 6, ratePercent: 20 });
+    expect(symbolMix[0]).toMatchObject({ netRebateUsd: 24, clawbackUsd: 6 });
+  });
+
+  it('blames no single trader of an F1 for the rate that all of them share', () => {
+    const { playbook } = synthesizeCashflowBriefing({
+      tier: PersonaTier.F1,
+      period: CashflowPeriod.THIRTY_DAYS,
+      nowIso: '2026-12-06T10:00:00.000Z',
+      tree: { downlines: [node('f2-1', 'Trader One')] },
+      viewerR2Rate: 70,
+      overview: null,
+      balance: null,
+      withdrawals: []
+    });
+    expect(playbook.map((item) => item.id)).not.toContain('deal-efficiency');
+  });
+
   it('flags critical health when available balance is negative', () => {
     const briefing = synthesizeCashflowBriefing({
       tier: PersonaTier.F2,
@@ -284,7 +321,6 @@ describe('synthesizeCashflowChatReply', () => {
           id: 'f1-alpha',
           role: 'F1',
           user_name: 'Alpha Desk',
-          referral_code: 'ALPHA01',
           total_lots: 50,
           total_commission: 400
         }

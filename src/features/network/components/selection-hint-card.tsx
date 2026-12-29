@@ -11,10 +11,10 @@ import {
   ZPill,
   zText
 } from '@/components/zentrix/primitives';
-import { UnavailableButton } from '@/components/zentrix/unavailable-button';
 import { cn } from '@/lib/utils';
 import { buildTraderTradesHref, formatMetric } from '../format';
 import type { UnlinkedTrader } from '../types';
+import { NotSignedIn } from './not-signed-in';
 
 interface SelectionHintCardProps {
   // Selected unlinked trader, if any; otherwise nothing is selected
@@ -52,6 +52,7 @@ export function SelectionHintCard({ trader }: SelectionHintCardProps) {
               </ZPill>
               <span className={cn(zText.mono, 'text-z-muted text-[11px]')}>{trader.account}</span>
             </div>
+            {!trader.signedIn && <NotSignedIn />}
           </div>
         </div>
         <div className='grid grid-cols-2 gap-2.5'>
@@ -70,11 +71,7 @@ export function SelectionHintCard({ trader }: SelectionHintCardProps) {
           <Icons.zInfo size={14} className='mt-px shrink-0' />
           <span>{t('unlinkedDescription', { name: trader.name })}</span>
         </div>
-        <div className='flex flex-wrap items-center justify-between gap-2'>
-          <UnavailableButton>
-            <Icons.zSend size={16} />
-            {t('remind')}
-          </UnavailableButton>
+        <div className='flex justify-end'>
           <Link
             href={buildTraderTradesHref(trader.id)}
             className={cn(zText.link, 'inline-flex items-center gap-1 text-[12px] font-semibold')}

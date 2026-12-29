@@ -10,7 +10,8 @@ import { truncateHex } from '@/lib/format-address';
 import { cn } from '@/lib/utils';
 
 import { PAYOUT_WALLETS_ID } from '../constants';
-import { isUnsupportedEndpointError, useAutoWithdrawConfig } from '../queries';
+import { isUnsupportedEndpointError } from '@/lib/services/api-error';
+import { useAutoWithdrawConfig } from '../queries';
 import type { PayoutWallet, PayoutWalletDto } from '../types';
 import { AutoWithdrawSection } from './auto-withdraw-section';
 import { PayoutWalletList } from './payout-wallet-list';

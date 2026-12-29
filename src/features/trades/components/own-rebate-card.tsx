@@ -1,7 +1,8 @@
 import { getTranslations } from 'next-intl/server';
-import { ZCard, ZCardBody, ZCardHeader, ZKv, ZPill, zText } from '@/components/zentrix/primitives';
+import { ZCard, ZCardBody, ZCardHeader, ZKv, zText } from '@/components/zentrix/primitives';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
+import { ownShareOf } from '../own-share';
 import type { OwnTradeDetail } from '../types';
 import { formatDateTime } from '@/lib/format-date';
 
@@ -12,7 +13,7 @@ interface OwnRebateCardProps {
 // F2 replaces the split diagram with a plain breakdown of their own rebate
 export async function OwnRebateCard({ trade }: OwnRebateCardProps) {
   const t = await getTranslations('trade.rebate');
-  const final = trade.rebate - trade.rebateClawback;
+  const own = ownShareOf(trade);
 
   return (
     <ZCard span={8} aria-label={t('title')}>
@@ -44,20 +45,13 @@ export async function OwnRebateCard({ trade }: OwnRebateCardProps) {
             <ZKv
               className='text-[12px]'
               label={t('before')}
-              value={`${formatAmount(trade.rebate)} ${trade.currency}`}
+              value={`${formatAmount(own.amount)} ${trade.currency}`}
             />
             {trade.clawback && (
               <ZKv
                 className='text-[12px] [&>span:last-child]:text-z-down-text'
-                label={
-                  <span className='flex flex-wrap items-center gap-1.5'>
-                    {t('clawback')}
-                    <ZPill tone='warn' className='h-5 text-[11px]'>
-                      {t('clawbackRate', { rate: trade.clawback.ratePercent })}
-                    </ZPill>
-                  </span>
-                }
-                value={formatSigned(-trade.rebateClawback)}
+                label={t('clawback')}
+                value={formatSigned(-own.recalled)}
               />
             )}
             <ZKv
@@ -66,7 +60,7 @@ export async function OwnRebateCard({ trade }: OwnRebateCardProps) {
                 '[&>span:last-child]:text-z-primary-text [&>span:last-child]:text-[18px] [&>span:last-child]:font-extrabold'
               )}
               label={t('after')}
-              value={`${formatAmount(final)} ${trade.currency}`}
+              value={`${formatAmount(own.net)} ${trade.currency}`}
             />
           </div>
         </div>

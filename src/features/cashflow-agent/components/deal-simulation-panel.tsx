@@ -4,6 +4,7 @@ import { Icons } from '@/components/icons';
 import { Slider } from '@/components/ui/slider';
 import { ZButton } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
+import { MISSING_VALUE } from '@/features/network/constants';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import { SIMULATOR_MAX_RATE, SIMULATOR_MIN_RATE, SIMULATOR_STEP_RATE } from '../constants';
@@ -23,8 +24,9 @@ export function DealSimulationPanel({
   onAskBranch
 }: DealSimulationPanelProps) {
   const t = useTranslations('cashflowAgent');
-  const { isF0, activeBranch, baselineRate, simulatedRate, setSimulatedRate, retainedDeltaUsd } =
+  const { isF0, activeBranch, currentRate, simulatedRate, setSimulatedRate, retainedDeltaUsd } =
     simulation;
+  const delta = retainedDeltaUsd ?? 0;
 
   return (
     <div className='border-z-line-soft bg-z-sunken flex flex-col gap-3 rounded-2xl border p-4'>
@@ -38,7 +40,7 @@ export function DealSimulationPanel({
           <div className='mt-0.5 flex items-baseline gap-2'>
             <span className='num text-z-fg text-[22px] font-bold'>{simulatedRate}%</span>
             <span className='text-z-muted text-[12px]'>
-              {t('dealMargin.currentRateLabel', { rate: baselineRate })}
+              {t('dealMargin.currentRateLabel', { rate: currentRate ?? 0 })}
             </span>
           </div>
         </div>
@@ -48,12 +50,14 @@ export function DealSimulationPanel({
           <div
             className={cn(
               'num text-z-muted text-[18px] font-bold',
-              retainedDeltaUsd > 0 && 'text-z-up',
-              retainedDeltaUsd < 0 && 'text-z-down'
+              delta > 0 && 'text-z-up',
+              delta < 0 && 'text-z-down'
             )}
           >
-            {retainedDeltaUsd > 0 ? '+' : ''}
-            {formatAmount(retainedDeltaUsd)} {currency}
+            {delta > 0 ? '+' : ''}
+            {retainedDeltaUsd === null
+              ? MISSING_VALUE
+              : `${formatAmount(retainedDeltaUsd)} ${currency}`}
           </div>
         </div>
       </div>

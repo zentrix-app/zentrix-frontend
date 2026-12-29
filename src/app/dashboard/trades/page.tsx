@@ -23,8 +23,7 @@ interface TradesPageProps {
 
 export default async function TradesPage({ searchParams }: TradesPageProps) {
   const persona = await getViewPersona();
-  if (persona === ViewPersona.F2_UNLINKED) return <TradesEmptyView showLinkForm />;
-
+  const hasNoAgent = persona === ViewPersona.F2_UNLINKED;
   const resolvedParams = searchParams ? await searchParams : undefined;
   const { page, size, asOf } = parseLedgerPosition(resolvedParams);
   const filters = parseTradesLedgerFilters(resolvedParams);
@@ -36,7 +35,7 @@ export default async function TradesPage({ searchParams }: TradesPageProps) {
   if (result.status === TradeFetchStatus.ERROR) throwLoadFailure(result);
 
   if (result.trades.length === 0) {
-    if (result.latestAt === null) return <TradesEmptyView />;
+    if (result.latestAt === null) return <TradesEmptyView hasNoAgent={hasNoAgent} />;
 
     const lastPage = result.pagination?.total_pages ?? 0;
     if (lastPage > 0 && page > lastPage) {
@@ -53,6 +52,7 @@ export default async function TradesPage({ searchParams }: TradesPageProps) {
       showTraderColumn={result.showTraderColumn}
       scope={SCOPE_BY_PERSONA.get(persona) ?? FALLBACK_TRADE_SCOPE}
       pagination={result.pagination}
+      hasNoAgent={hasNoAgent}
       snapshotAt={result.snapshotAt}
       latestAt={result.latestAt ?? undefined}
     />

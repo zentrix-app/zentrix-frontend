@@ -97,7 +97,7 @@
       "churnTitle": "{unit, select, trader {Trader {name}} other {Nhánh {name}}} sụt giảm {drop}% (nguy cơ mất {atRisk} {currency})",
       "churnSummary": "Dòng hoa hồng 7 ngày gần nhất giảm mạnh so với 7 ngày trước đó. Nên liên hệ kiểm tra ngay.",
       "unlinkedTitle": "{count} trader F2 chưa được gắn vào nhánh",
-      "unlinkedSummary": "Các trader này chưa có đại lý tuyến trên trong cây, có nguy cơ bỏ lỡ phân bổ hoa hồng.",
+      "unlinkedSummary": "Các trader này chưa có đại lý tuyến trên trong cây. Bạn giữ toàn bộ hoa hồng sàn trả cho lệnh của họ.",
       "dealInefficientTitle": "Nhánh {name} nhận R1 {rate}% nhưng mới chạy {lots} lot",
       "dealInefficientSummary": "Mức chia đang cao hơn sản lượng thực tế. Dùng bộ giả lập bên dưới để tính biên lợi nhuận giữ lại nếu điều chỉnh R1.",
       "concentrationTitle": "Phụ thuộc {share}% vào {unit, select, trader {trader} other {nhánh}} {name}",
@@ -153,16 +153,16 @@
       "count": "{count} cảnh báo",
       "healthyTitle": "Mạng lưới duy trì nhịp độ ổn định",
       "healthyDesc": "Chưa phát hiện nhánh hay trader nào sụt giảm mạnh so với tuần trước.",
-      "unlinkedName": "{count} trader F2 chưa gắn mã",
+      "unlinkedName": "{count} trader F2 chưa có đại lý",
       "desc": {
         "cooling": "7N qua đạt {recent} {currency} (tuần trước {prior} {currency}, giảm {drop}%)",
         "silent": "Chưa phát sinh giao dịch mới trong kỳ theo dõi",
-        "unlinked": "Đang chờ gán tuyến trên trong cây đại lý"
+        "unlinked": "Sàn chưa ghi tuyến trên trong cây đại lý"
       },
       "cta": {
         "cooling": "Kiểm tra lệnh",
         "silent": "Xem nhánh",
-        "unlinked": "Gắn nhánh"
+        "unlinked": "Mở mạng lưới"
       }
     },
     "products": {
@@ -201,10 +201,9 @@
       "emptyDesc": "Khi có đại lý F1 hoặc trader F2 vào cây, hệ thống sẽ tính biên lợi nhuận và phân tích từng nhánh tại đây.",
       "colBranch": "Tuyến dưới",
       "colVolume": "Volume (Lot)",
-      "colCommission": "Hoa hồng",
+      "colCommission": "Bạn nhận",
       "analyzeCta": "Hỏi AI nhánh",
-      "analyzePrompt": "Phân tích chi tiết dòng tiền, clawback và hiệu quả deal của nhánh {name}",
-      "colBranchCommission": "Hoa hồng của nhánh"
+      "analyzePrompt": "Phân tích chi tiết dòng tiền, clawback và hiệu quả deal của nhánh {name}"
     },
     "prompts": {
       "clawbackLabel": "Kiểm toán Clawback",
@@ -283,7 +282,7 @@
         "runRateLabel": "Dự phóng 30 ngày"
       },
       "drilldown": {
-        "summary": "{unit, select, trader {Trader {name}} other {Nhánh {name}}} ({code}) ghi nhận {commission} hoa hồng{unit, select, trader {} other { cho đại lý và trader}}, từ {lots} lot (chiếm {share}% tỷ trọng){hasR1, select, yes { với mức deal R1 {r1}%} other {}}.",
+        "summary": "{unit, select, trader {Trader {name}} other {Nhánh {name}}} ghi nhận {commission} hoa hồng{unit, select, trader {} other { cho đại lý và trader}}, từ {lots} lot (chiếm {share}% tỷ trọng){hasR1, select, yes { với mức deal R1 {r1}%} other {}}.",
         "volumeLabel": "Volume",
         "lots": "{lots} lots",
         "clawbackLabel": "Thu hồi"

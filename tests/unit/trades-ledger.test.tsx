@@ -189,13 +189,22 @@ describe('trades ledger enrichment and filtering', () => {
   });
 
   it('summarizes filtered trades totals accurately', () => {
-    expect(summarizeFilteredTrades(SAMPLE_TRADES)).toEqual({
+    expect(summarizeFilteredTrades(SAMPLE_TRADES, TradeTypeFilterEnum.ALL, false)).toEqual({
       count: 3,
       // The clawback row adds no volume
       totalLots: 3.5,
-      totalRebateUsd: 40.75,
-      clawbackCount: 1
+      totalUsd: 40.75
     });
+  });
+
+  it.each([
+    [undefined, TradeTypeFilterEnum.ALL],
+    ['unknown', TradeTypeFilterEnum.ALL],
+    ['ALL', TradeTypeFilterEnum.ALL],
+    ['TRADE', TradeTypeFilterEnum.TRADE],
+    ['CLAWBACK', TradeTypeFilterEnum.CLAWBACK]
+  ])('opens a link with type %p in its tab', (type, expected) => {
+    expect(parseTradesLedgerFilters({ type }).type).toBe(expected);
   });
 
   it('maps optional snake_case and camelCase trader metadata on trade list DTOs', () => {
@@ -308,7 +317,7 @@ describe('Network member trade filter links', () => {
       youKeep: 12,
       hasTrades: true,
       isNew: false,
-      tradeId: null,
+      signedIn: true,
       email: 'hoa@example.com',
       account: '51234567'
     };
@@ -333,13 +342,15 @@ describe('Network member trade filter links', () => {
       shortName: 'Pham',
       initials: 'LP',
       tone: 2 as const,
-      code: 'LAN2025',
+      signedIn: true,
       email: 'lan@example.com',
+      account: '51230000',
       joinedAt: '2026-02-03',
       lots: 12,
       r1: 70,
       draftR1: 70,
       branchPaid: 100,
+      branchReceived: 70,
       agentReceived: 70,
       youKeep: 30,
       r2: 40,
@@ -353,7 +364,7 @@ describe('Network member trade filter links', () => {
           lots: 4,
           received: 12,
           isNew: false,
-          tradeId: 'tr-f2hoa',
+          signedIn: true,
           email: 'hoa@example.com',
           account: '51234567'
         }
@@ -369,6 +380,7 @@ describe('Network member trade filter links', () => {
       lots: 2,
       youKeep: 20,
       isNew: false,
+      signedIn: true,
       email: 'nam@example.com',
       account: '58888888'
     };

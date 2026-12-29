@@ -14,7 +14,6 @@ import {
 } from '@/components/zentrix/primitives';
 import { useAppUser } from '@/lib/auth';
 import { cn } from '@/lib/utils';
-import { ViewPersona } from '@/lib/view-persona';
 import type { F1Agent, NetworkOverview, NetworkTrader } from '../types';
 import { useNetworkParams, useNetworkSearch } from '../hooks';
 import { useNetworkOverview, useSetR1 } from '../queries';
@@ -41,7 +40,6 @@ type TreeView = 'diagram' | 'list';
 interface NetworkViewProps {
   // Server-loaded snapshot; the client query only refreshes it
   data: NetworkOverview;
-  persona?: ViewPersona;
 }
 
 function applyR1(agent: F1Agent, rate: number): F1Agent {
@@ -56,10 +54,7 @@ function applyR1(agent: F1Agent, rate: number): F1Agent {
   };
 }
 
-export function NetworkView({
-  data: initialData,
-  persona: _persona = ViewPersona.F0
-}: NetworkViewProps) {
+export function NetworkView({ data: initialData }: NetworkViewProps) {
   const t = useTranslations('network.tree');
   const tSelection = useTranslations('network.selection');
   const { user } = useAppUser();

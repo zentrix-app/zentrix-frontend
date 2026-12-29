@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 import { ZPill, ZTable, ZTd, ZTh, zText, type ZTone } from '@/components/zentrix/primitives';
+import { MISSING_VALUE } from '@/features/network/constants';
 import { cn } from '@/lib/utils';
 import { DealEfficiencyFlag } from '../enums';
 import type { DownlineCashflowNode } from '../types';
@@ -11,7 +12,7 @@ const FLAG_TONE_MAP: Record<DealEfficiencyFlag, ZTone> = {
   [DealEfficiencyFlag.BALANCED]: 'neu'
 };
 
-const percentOrDash = (value: number | null) => (value === null ? '—' : `${value}%`);
+const percentOrDash = (value: number | null) => (value === null ? MISSING_VALUE : `${value}%`);
 
 interface DealBranchTableProps {
   branches: DownlineCashflowNode[];
@@ -38,9 +39,7 @@ export function DealBranchTable({
           <ZTh align='right'>{isF0 ? 'R1' : 'R2'}</ZTh>
           <ZTh align='right'>{t('dealMargin.colMargin')}</ZTh>
           <ZTh align='right'>{t('branches.colVolume')}</ZTh>
-          <ZTh align='right'>
-            {t(isF0 ? 'branches.colBranchCommission' : 'branches.colCommission')}
-          </ZTh>
+          <ZTh align='right'>{t('branches.colCommission')}</ZTh>
           <ZTh>{t('dealMargin.colStatus')}</ZTh>
         </tr>
       </thead>
@@ -57,9 +56,7 @@ export function DealBranchTable({
             <ZTd>
               <div className='flex flex-col'>
                 <span className='text-z-fg font-semibold'>{branch.name}</span>
-                <span className={cn(zText.mono, 'text-z-muted text-[11px]')}>
-                  {branch.code} · {branch.role}
-                </span>
+                <span className={cn(zText.mono, 'text-z-muted text-[11px]')}>{branch.role}</span>
               </div>
             </ZTd>
             <ZTd align='right'>{percentOrDash(isF0 ? branch.r1Rate : branch.r2Rate)}</ZTd>
@@ -68,7 +65,9 @@ export function DealBranchTable({
             </ZTd>
             <ZTd align='right'>{branch.volumeLots.toFixed(2)}</ZTd>
             <ZTd align='right' className='font-semibold'>
-              {branch.commissionUsd.toFixed(2)} {currency}
+              {branch.viewerUsd === null
+                ? MISSING_VALUE
+                : `${branch.viewerUsd.toFixed(2)} ${currency}`}
             </ZTd>
             <ZTd>
               <ZPill tone={FLAG_TONE_MAP[branch.efficiencyFlag]}>

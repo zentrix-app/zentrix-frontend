@@ -1,7 +1,6 @@
 import React from 'react';
 import { describe, expect, it, mock } from 'bun:test';
 import { createTranslator } from 'next-intl';
-import { renderToStaticMarkup } from 'react-dom/server';
 import {
   CashflowDataSource,
   CashflowHealthStatus,
@@ -10,7 +9,6 @@ import {
 } from '@/features/cashflow-agent/enums';
 import { synthesizeCashflowChatReply } from '@/features/cashflow-agent/analyzer';
 import type { CashflowBriefing } from '@/features/cashflow-agent/types';
-import { formatLots, formatRebate } from '@/features/exchange-manager/format';
 import { NetworkRole } from '@/features/network/types';
 import { PersonaTier } from '@/lib/view-persona';
 import enCashflow from '@/locales/en/cashflowAgent.json';
@@ -23,7 +21,6 @@ import { replyTranslator } from '../helpers/cashflow-reply';
 import { echoTranslator } from '../helpers/element-tree';
 
 mock.module('next-intl', () => ({ useTranslations: echoTranslator, createTranslator }));
-const { TransactionRow } = await import('@/features/exchange-manager/components/transaction-rows');
 
 const LAN = 'Trần Thị Lan';
 
@@ -31,33 +28,6 @@ describe('promises of a message', () => {
   it('trades and deals never claim that somebody was told', () => {
     const texts = JSON.stringify([enTrade, enNetwork.network.r1, viTrade, viNetwork.network.r1]);
     expect(texts).not.toMatch(/notif|e-?mail|thông báo|đã báo/i);
-  });
-});
-
-describe('small amounts and missing figures of the exchange page', () => {
-  it('keeps small rebates visible and missing ones unknown', () => {
-    expect(formatRebate(0.12)).toBe('$0.12');
-    expect(formatRebate(0.0042)).toBe('$0.0042');
-    expect(formatRebate(0)).toBe('$0.00');
-    expect(formatRebate(1302.09)).toBe('$1,302.09');
-    expect(formatRebate(null)).toBe('—');
-    expect(formatLots(null)).toBe('—');
-    expect(formatLots(0)).toBe('0.00');
-  });
-
-  it('renders them in a transaction row', () => {
-    const tx = { id: 'TX-1', userId: '1', userLabel: 'T', createdAt: '2026-12-01' };
-    const html = renderToStaticMarkup(
-      <table>
-        <tbody>
-          <TransactionRow
-            tx={{ ...tx, volume: null, rebate: 0.12, quarter: 'Q4', month: 'Dec', year: 2026 }}
-          />
-        </tbody>
-      </table>
-    );
-    expect(html).toContain('$0.12');
-    expect(html).toContain('—');
   });
 });
 
@@ -134,18 +104,17 @@ describe('branch totals in the cashflow text', () => {
       {
         id: 'lan',
         name: LAN,
-        code: 'LAN',
         role: NetworkRole.F1,
         volumeLots: 5,
         commissionUsd: 1302.09,
+        viewerUsd: 558.04,
         clawbackUsd: 0,
         sharePercent: 100,
         r1Rate: null,
         r2Rate: null,
         spreadMarginPct: null,
         efficiencyFlag: DealEfficiencyFlag.BALANCED,
-        health: CashflowHealthStatus.HEALTHY,
-        subMemberCount: 1
+        health: CashflowHealthStatus.HEALTHY
       }
     ],
     clawback: {

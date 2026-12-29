@@ -97,7 +97,7 @@
       "churnTitle": "{unit, select, trader {Trader {name}} other {{name}'s branch}} dropped {drop}% ({atRisk} {currency} at risk)",
       "churnSummary": "Last 7 days of commissions fell sharply compared to the prior 7 days. Follow up to prevent branch churn.",
       "unlinkedTitle": "{count} unlinked F2 trader(s) outside tree",
-      "unlinkedSummary": "These traders have no assigned upline agent yet and represent unplaced rebate flow.",
+      "unlinkedSummary": "These traders have no upline agent in the tree yet. You keep the full broker rebate on their trades.",
       "dealInefficientTitle": "{name}'s branch has {rate}% R1 with only {lots} lots",
       "dealInefficientSummary": "Deal split is high relative to volume delivered. Use the simulator below to model retained margin.",
       "concentrationTitle": "{share}% revenue concentration in {unit, select, trader {trader {name}} other {{name}'s branch}}",
@@ -126,7 +126,7 @@
       "currentRateLabel": "(Current: {rate}%)",
       "projectedDelta": "Projected retained delta",
       "sliderAria": "Adjust simulated deal rate",
-      "keptMarginHint": "You retain {pct}% of gross flow on this deal configuration",
+      "keptMarginHint": "You retain {pct}% of this branch's commission flow",
       "applyOnNetwork": "Apply on Network",
       "colMargin": "Kept Margin",
       "colStatus": "Efficiency",
@@ -157,12 +157,12 @@
       "desc": {
         "cooling": "Last 7D: {recent} {currency} vs prior 7D: {prior} {currency} (-{drop}%)",
         "silent": "Zero recent trading activity recorded in this window",
-        "unlinked": "Waiting for upline assignment in agent tree"
+        "unlinked": "The broker lists no upline for them yet"
       },
       "cta": {
         "cooling": "Inspect trades",
         "silent": "Open branch",
-        "unlinked": "Assign branch"
+        "unlinked": "Open network"
       }
     },
     "products": {
@@ -201,10 +201,9 @@
       "emptyDesc": "Once F1 agents or F2 traders join your tree, deal margins and branch analytics will appear here.",
       "colBranch": "Branch",
       "colVolume": "Volume (Lots)",
-      "colCommission": "Commission",
+      "colCommission": "You receive",
       "analyzeCta": "Ask AI",
-      "analyzePrompt": "Analyze cashflow, clawback exposure, and deal margin for branch {name}",
-      "colBranchCommission": "Branch commission"
+      "analyzePrompt": "Analyze cashflow, clawback exposure, and deal margin for branch {name}"
     },
     "prompts": {
       "clawbackLabel": "Clawback audit",
@@ -283,7 +282,7 @@
         "runRateLabel": "30D Run-Rate"
       },
       "drilldown": {
-        "summary": "{unit, select, trader {Trader {name}} other {{name}'s branch}} ({code}) earned {commission} commission{unit, select, trader {} other { for the agent and traders together}}, from {lots} lots ({share}% share){hasR1, select, yes { at {r1}% R1 deal} other {}}.",
+        "summary": "{unit, select, trader {Trader {name}} other {{name}'s branch}} earned {commission} commission{unit, select, trader {} other { for the agent and traders together}}, from {lots} lots ({share}% share){hasR1, select, yes { at {r1}% R1 deal} other {}}.",
         "volumeLabel": "Volume",
         "lots": "{lots} lots",
         "clawbackLabel": "Clawback"

@@ -9,17 +9,21 @@ import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import { DEFAULT_TRADE_CURRENCY, NO_ACCOUNT_PLACEHOLDER, TRADE_TYPE_CLAWBACK } from '../constants';
 import { formatDateTime } from '@/lib/format-date';
-import { unsettledLabelKey } from '../ledger';
-import type { TradeListItem } from '../types';
+import { listedAmount, unsettledLabelKey } from '../ledger';
+import { TradeMemberTierEnum, type TradeListItem, type TradeTypeFilterEnum } from '../types';
+import { RecallPill } from './recall-pill';
 import { TIER_LABEL_KEY, TIER_PILL_TONE } from './trades-ledger-filter-controls';
 
 interface TradesLedgerCardsProps {
   trades: TradeListItem[];
+  type: TradeTypeFilterEnum;
+  // False with a backend that does not send the viewer's own share yet
+  ownShares: boolean;
   showTrader: boolean;
 }
 
 /** Phone layout of the ledger: one tappable card per trade. */
-export function TradesLedgerCards({ trades, showTrader }: TradesLedgerCardsProps) {
+export function TradesLedgerCards({ trades, type, ownShares, showTrader }: TradesLedgerCardsProps) {
   const t = useTranslations('trade.list');
 
   return (
@@ -40,13 +44,17 @@ export function TradesLedgerCards({ trades, showTrader }: TradesLedgerCardsProps
                 <div className='flex items-center gap-2 text-[15px] font-semibold'>
                   <span className='shrink-0'>{item.symbol}</span>
                   {isClawback && <ZPill tone='down'>{t('typeClawback')}</ZPill>}
+                  <RecallPill item={item} />
                 </div>
                 {showTrader && (
                   <div className='mt-1.5 flex items-center gap-2 text-[13px]'>
-                    <span className='truncate'>
-                      {item.traderName ||
-                        t('unknownTrader', { account: item.tradingAccountNumber })}
-                    </span>
+                    {/* The viewer's own trade comes without a name: the "you" pill says enough */}
+                    {(item.traderName || item.traderTier !== TradeMemberTierEnum.SELF) && (
+                      <span className='truncate'>
+                        {item.traderName ||
+                          t('unknownTrader', { account: item.tradingAccountNumber })}
+                      </span>
+                    )}
                     {tierKey && (
                       <ZPill tone={tierTone} className='h-5 px-2 text-[11px]'>
                         {t(tierKey)}
@@ -72,7 +80,7 @@ export function TradesLedgerCards({ trades, showTrader }: TradesLedgerCardsProps
                     <span className='text-z-muted text-[13px] font-normal'>{t(pendingKey)}</span>
                   ) : (
                     <>
-                      {formatSigned(item.rebateUsd)}{' '}
+                      {formatSigned(listedAmount(item, type, ownShares))}{' '}
                       <span className='text-[12px] font-medium'>{DEFAULT_TRADE_CURRENCY}</span>
                     </>
                   )}

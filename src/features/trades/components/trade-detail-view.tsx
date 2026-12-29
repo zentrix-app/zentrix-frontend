@@ -7,7 +7,6 @@ import {
   ZButton,
   ZGrid,
   ZPill,
-  type ZTone,
   zPhoneIconOnly,
   zSpan,
   zText
@@ -16,7 +15,8 @@ import { newSupportTicketHref, ROUTES } from '@/config/routes';
 import { SupportCategory } from '@/features/support/types';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import { RecipientRole, TradeScope, TradeStatus, type TradeView } from '../types';
+import { TRADE_STATUS_TONE } from '../constants';
+import { RecipientRole, TradeScope, type TradeView } from '../types';
 import { formatDateTime } from '@/lib/format-date';
 import { BackToLedgerButton } from './back-to-ledger-button';
 import { ClawbackExplainer } from './clawback-explainer';
@@ -27,12 +27,6 @@ import { MoneyFlowTable } from './money-flow-table';
 import { OwnRebateCard } from './own-rebate-card';
 import { TradeSummary } from './trade-summary';
 import { TradeTimeline } from './trade-timeline';
-
-const statusTone: Record<TradeStatus, ZTone> = {
-  [TradeStatus.SETTLED]: 'up',
-  [TradeStatus.PARTIAL_CLAWBACK]: 'warn',
-  [TradeStatus.FULL_CLAWBACK]: 'down'
-};
 
 interface TradeDetailViewProps {
   trade: TradeView;
@@ -67,7 +61,7 @@ export async function TradeDetailView({ trade }: TradeDetailViewProps) {
           <span>
             {t('header.title', { symbol: trade.symbol, volume: formatAmount(trade.volume) })}
           </span>
-          <ZPill tone={statusTone[trade.status]} dot className='tracking-normal'>
+          <ZPill tone={TRADE_STATUS_TONE[trade.status]} dot className='tracking-normal'>
             {t(`status.${trade.status}`)}
           </ZPill>
         </span>

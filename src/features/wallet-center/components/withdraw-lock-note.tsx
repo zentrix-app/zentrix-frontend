@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { ZNote, zText } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
+import { NoAgentText } from '@/features/home/components/no-agent-notice';
 import { formatDateTime } from '@/lib/format-date';
 import { cn } from '@/lib/utils';
 
@@ -49,7 +50,6 @@ export function WithdrawLockNote({
   const t = useTranslations('walletCenter.form');
   const kycLinkKey = KYC_LINK_KEY.get(lock);
   const isDanger = DANGER_LOCKS.has(lock);
-  const isUnlinked = lock === WithdrawLock.UNLINKED;
   const canOpenWalletDialog = WALLET_DIALOG_LOCKS.has(lock) && Boolean(onOpenWalletDialog);
 
   return (
@@ -80,15 +80,10 @@ export function WithdrawLockNote({
             </Link>
           </>
         )}
-        {isUnlinked && (
+        {lock === WithdrawLock.UNLINKED && (
           <>
             {' '}
-            <Link
-              href={`${ROUTES.DASHBOARD.TRADES}#link-agent`}
-              className={cn(TOUCH_TARGET, zText.link, 'inline-block font-semibold')}
-            >
-              {t('lock.linkAgent')}
-            </Link>
+            <NoAgentText />
           </>
         )}
         {canOpenWalletDialog && (

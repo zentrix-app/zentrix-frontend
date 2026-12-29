@@ -25,6 +25,22 @@ export enum TradeScope {
   OWN = 'own'
 }
 
+export enum ShareState {
+  HELD = 'held',
+  RELEASED = 'released',
+  RECALLED = 'recalled',
+  NONE = 'none'
+}
+
+/** The viewer's own money of a trade. */
+export interface OwnShare {
+  // Negative on a clawback row
+  amount: number;
+  recalled: number;
+  net: number;
+  state: ShareState;
+}
+
 export interface TradeRecipient {
   id: string;
   name: string;
@@ -62,6 +78,8 @@ interface TradeBase {
   closedAt: string;
   statementAt: string;
   clawback: TradeClawback | null;
+  // Absent when the backend is older than this field
+  mine?: OwnShare;
 }
 
 export interface TradeDetail extends TradeBase {
@@ -70,17 +88,19 @@ export interface TradeDetail extends TradeBase {
   // Split rates applied by the statement: R1 = branch share, R2 = trader share within branch
   // null when the statement carries no deal rate
   splitRates: { r1: number | null; r2: number | null };
-  // Ordered F0 → F1 → ...; index 0 is the signed-in agent, the rest form the downline branch
+  // Find the viewer by role `self`; a trade that paid them nothing has no such row
   recipients: TradeRecipient[];
 }
 
-// F1 view: starts at the branch amount, nothing about the upline
+// F1 view: what the broker paid and the branch's part of it; the F0's own part is never named
 export interface BranchTradeDetail extends TradeBase {
   scope: TradeScope.BRANCH;
+  // What the broker paid for the trade; absent when the backend is older than this field
+  payout?: number;
   branchAmount: number;
   // R2: trader share of the branch, set by the F1
   traderRate: number | null;
-  // Index 0 is the signed-in F1, then the trader
+  // Find the viewer by role `self`; a trade that paid them nothing has no such row
   recipients: TradeRecipient[];
 }
 
@@ -141,7 +161,10 @@ export interface TradeListItem {
   symbol: string;
   lots: number;
   type: string;
+  // Gross rebate for an F0, the branch's part for an F1, the own part for an F2
   rebateUsd: number;
+  // Absent when the backend is older than this field
+  mine?: OwnShare;
   status: string;
   closeTime: string;
   tradingAccountNumber: string;

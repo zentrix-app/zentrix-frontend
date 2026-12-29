@@ -57,7 +57,7 @@ sequenceDiagram
 ```mermaid
 flowchart TD
     subgraph Browser["Client (React 19 + TanStack Query v5)"]
-        Pages["Dashboard Routes\noverview | trades | network |\nwallet | exchange-manager |\nnotifications | setting"]
+        Pages["Dashboard Routes\noverview | trades | network |\nwallet | notifications | setting"]
         Services["Feature Services\nsrc/features/*/"]
         Pages --> Services
     end

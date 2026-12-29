@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { ZCard, zStatStrip, zText } from '@/components/zentrix/primitives';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
+import { ownShareOf } from '../own-share';
 import { TradeScope, type TradeView } from '../types';
 import { AutoCount } from '@/components/zentrix/motion';
 
@@ -24,27 +25,26 @@ const VALUE_CLASS = cn(zText.mid, zStatStrip.value, 'mt-1 max-[700px]:mt-0.5');
 
 export async function TradeSummary({ trade }: TradeSummaryProps) {
   const t = await getTranslations('trade.summary');
-  const clawback = trade.clawback?.amount ?? 0;
+  const own = ownShareOf(trade);
 
   let figures: SummaryFigures;
   if (trade.scope === TradeScope.OWN) {
     figures = {
       sourceLabel: t('rebate'),
-      source: trade.rebate,
-      clawback: trade.rebateClawback,
+      source: own.amount,
+      clawback: own.recalled,
       showNet: false,
       finalLabel: t('youReceive'),
-      final: trade.rebate - trade.rebateClawback
+      final: own.net
     };
   } else {
-    const self = trade.recipients[0];
     figures = {
       sourceLabel: trade.scope === TradeScope.EXCHANGE ? t('commission') : t('branchReceived'),
       source: trade.scope === TradeScope.EXCHANGE ? trade.commission : trade.branchAmount,
-      clawback,
+      clawback: trade.clawback?.amount ?? 0,
       showNet: true,
       finalLabel: t('youKeep'),
-      final: self ? self.original - self.clawback : 0
+      final: own.net
     };
   }
 

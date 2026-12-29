@@ -13,7 +13,6 @@ mock.module('next-intl', () => ({ useTranslations: echoTranslator }));
 const { default: DashboardError } = await import('@/app/dashboard/error');
 const { SessionBlocked } = await import('@/components/layout/session-blocked');
 const { SessionAccess, accessFromStatus } = await import('@/lib/auth/session-access');
-const { UnavailableButton } = await import('@/components/zentrix/unavailable-button');
 
 const RAW = 'dial tcp 10.0.0.3:5432: connect refused';
 const render = (error: Error) =>
@@ -72,13 +71,5 @@ describe('blocked session', () => {
     expect(html).toContain('common.session.locked.title');
     expect(html).toContain('common.session.locked.action');
     expect(html).not.toContain('href=');
-  });
-});
-
-describe('UnavailableButton', () => {
-  it('is disabled and says so', () => {
-    const html = renderToStaticMarkup(<UnavailableButton>Export</UnavailableButton>);
-    expect(html).toContain('disabled');
-    expect(html).toContain('common.notAvailableYet');
   });
 });

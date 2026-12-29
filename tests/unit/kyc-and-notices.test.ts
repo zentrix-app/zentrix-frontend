@@ -183,19 +183,26 @@ const wallet = (id: string, over: Partial<PayoutWalletDto> = {}): PayoutWalletDt
   ...over
 });
 
-const clawback = (ticket: string) => ({ ticket, type: 'CLAWBACK', rebateUsd: '-1' });
+const mine = (amount: string) => ({ amount, state: 'held' });
 
-describe('clawback notices', () => {
-  it('hides the wallet copy of a clawback whose id the backend made from the ticket', async () => {
+describe('trade items beside the inbox', () => {
+  it('tells one recall once, whatever id the broker gave it, and skips trades that paid nothing', async () => {
     globalThis.fetch = mock(async (input: string) => {
       const url = String(input);
       if (url.includes('/notifications')) return Response.json({ data: [notice('CLAWBACK', '9')] });
       if (url.includes('/withdrawals')) return Response.json({ data: [] });
-      return Response.json({ data: [clawback('CB-2026-12-23-9'), clawback('CB-2026-12-23-19')] });
+      return Response.json({
+        data: [
+          { ticket: 'BROKER-REF-7', type: 'CLAWBACK', rebateUsd: '-20', mine: mine('-6') },
+          { ticket: '10', type: 'TRADE', rebateUsd: '100', mine: mine('0') },
+          { ticket: '9', type: 'TRADE', rebateUsd: '100', mine: mine('30') }
+        ]
+      });
     }) as unknown as typeof fetch;
     const out: InAppNotification[] = [];
-    await collectNotifications({ headers: {}, tenantId: 't', userId: 'u', role: 'F2' }, out);
-    expect(out.map((n) => n.id)).toEqual(['n', 'trade-CLAWBACK-CB-2026-12-23-19']);
+    await collectNotifications({ headers: {}, tenantId: 't', userId: 'u', role: 'F0' }, out);
+    expect(out.map((n) => n.id)).toEqual(['n', 'trade-TRADE-9']);
+    expect(out[1]?.title).toContain('+30.00');
   });
 });
 

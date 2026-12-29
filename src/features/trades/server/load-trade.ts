@@ -82,7 +82,7 @@ export async function fetchTradesLedgerContext(
 
   if (tradesResult.status !== TradeFetchStatus.OK) return tradesResult;
 
-  const directory = buildMemberDirectory(tree);
+  const directory = buildMemberDirectory(tree, user?.tenantUserId);
   const { trades, members } = enrichTradesWithMembers(tradesResult.trades, directory);
   return {
     status: TradeFetchStatus.OK,
