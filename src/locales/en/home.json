@@ -2,7 +2,7 @@
   "home": {
     "noAgent": {
       "title": "You are not under an agent yet",
-      "text": "{broker} records which agent you belong to. Once the broker updates it, rebates are calculated for trades closed from then on. If you already have an agent, contact the broker or <support>support</support>."
+      "text": "{broker} records which agent you belong to. The trades you closed are kept, and their rebates are calculated once the broker places you under an agent. If you already have an agent, contact the broker or <support>support</support>."
     }
   }
 }
