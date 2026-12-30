@@ -3,7 +3,7 @@ import { ZCard, zStatStrip, zText } from '@/components/zentrix/primitives';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import { ownShareOf } from '../own-share';
-import { TradeScope, type TradeView } from '../types';
+import { TradeScope, TradeStatus, type TradeView } from '../types';
 import { AutoCount } from '@/components/zentrix/motion';
 
 interface TradeSummaryProps {
@@ -20,12 +20,16 @@ interface SummaryFigures {
   final: number;
 }
 
+const NOT_SPLIT_YET = '—';
+
 const CELL_CLASS = cn('py-5', zStatStrip.cell);
 const VALUE_CLASS = cn(zText.mid, zStatStrip.value, 'mt-1 max-[700px]:mt-0.5');
 
 export async function TradeSummary({ trade }: TradeSummaryProps) {
   const t = await getTranslations('trade.summary');
   const own = ownShareOf(trade);
+  const isWaiting = trade.status === TradeStatus.WAITING;
+  const shareText = (amount: number) => (isWaiting ? NOT_SPLIT_YET : formatAmount(amount));
 
   let figures: SummaryFigures;
   if (trade.scope === TradeScope.OWN) {
@@ -59,7 +63,13 @@ export async function TradeSummary({ trade }: TradeSummaryProps) {
         <div className={CELL_CLASS}>
           <div className={zText.eyebrow}>{figures.sourceLabel}</div>
           <div className={VALUE_CLASS}>
-            <AutoCount text={formatAmount(figures.source)} />{' '}
+            <AutoCount
+              text={
+                trade.scope === TradeScope.EXCHANGE
+                  ? formatAmount(figures.source)
+                  : shareText(figures.source)
+              }
+            />{' '}
             <span className={cn(zText.unit, 'text-[13px]')}>{trade.currency}</span>
           </div>
         </div>
@@ -73,7 +83,7 @@ export async function TradeSummary({ trade }: TradeSummaryProps) {
           <div className={CELL_CLASS}>
             <div className={zText.eyebrow}>{t('net')}</div>
             <div className={VALUE_CLASS}>
-              <AutoCount text={formatAmount(figures.source - figures.clawback)} />
+              <AutoCount text={shareText(figures.source - figures.clawback)} />
             </div>
           </div>
         )}
@@ -86,7 +96,7 @@ export async function TradeSummary({ trade }: TradeSummaryProps) {
         >
           <div className={cn(zText.eyebrow, 'text-z-primary-text')}>{figures.finalLabel}</div>
           <div className={cn(VALUE_CLASS, 'text-z-primary-text')}>
-            <AutoCount text={formatAmount(figures.final)} />
+            <AutoCount text={shareText(figures.final)} />
           </div>
         </div>
       </div>

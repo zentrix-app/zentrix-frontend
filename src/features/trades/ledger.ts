@@ -198,13 +198,13 @@ export function enrichTradesWithMembers(
   };
 }
 
+/** `query` is left to the server: it also knows names that these rows do not carry. */
 export function filterTrades(
   trades: TradeListItem[],
   filters: TradesLedgerFilters,
   memberById?: ReadonlyMap<string, TradeMemberOption>
 ): TradeListItem[] {
   const selectedMember = filters.traderId ? memberById?.get(filters.traderId) : undefined;
-  const needle = filters.query.trim().toLowerCase();
 
   return trades.filter((item) => {
     // The server decides about `agentId`: it knows who the F1 was when the trade closed
@@ -227,17 +227,7 @@ export function filterTrades(
       return false;
     }
 
-    if (!needle) return true;
-    const haystack = [
-      item.ticket,
-      item.symbol,
-      item.tradingAccountNumber,
-      item.traderName ?? '',
-      item.agentName ?? ''
-    ]
-      .join(' ')
-      .toLowerCase();
-    return haystack.includes(needle);
+    return true;
   });
 }
 

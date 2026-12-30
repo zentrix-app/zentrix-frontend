@@ -124,7 +124,8 @@
       "since": "từ {date}",
       "range": "{from} – {to}",
       "active": "Đang áp dụng",
-      "empty": "Chưa có giao kèo nào"
+      "empty": "Chưa có giao kèo nào",
+      "loadFailed": "Không tải được lịch sử. Vui lòng tải lại trang."
     },
     "branch": {
       "metadata": {

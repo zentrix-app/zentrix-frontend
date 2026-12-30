@@ -254,6 +254,20 @@ describe('trade detail', () => {
     expect(html).not.toContain('30.00');
   });
 
+  it.each([
+    [ViewPersona.F0, { scope: 'exchange', commission: '100' }],
+    [ViewPersona.F1, { scope: 'branch', branchAmount: '0' }],
+    [ViewPersona.F2, { scope: 'own', rebate: '0' }]
+  ])('never calls a waiting trade paid (%s)', async (persona, over) => {
+    const html = await detail(
+      { ...over, status: 'settled', mine: mine('0', { state: 'none', zeroReason: 'waiting' }) },
+      persona
+    );
+    expect(html).toContain('Đang chờ chia');
+    expect(html).toMatch(/Bạn (giữ|nhận) cuối cùng —/);
+    expect(html).not.toMatch(/Đã chia đủ|Sao kê ghi nhận hoa hồng|Chờ đối soát/);
+  });
+
   it('takes a recall off the final amount of an F1', async () => {
     const html = await detail(
       { ...F1_DETAIL, mine: mine('42', { recalled: '8.4', net: '33.6' }) },

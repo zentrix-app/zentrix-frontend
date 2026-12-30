@@ -6,6 +6,7 @@ import { MotionSwap } from '@/components/zentrix/motion';
 import { ZGrid, zHiddenWhenStacked, zSpan } from '@/components/zentrix/primitives';
 import { useAppUser } from '@/lib/auth';
 import { cn } from '@/lib/utils';
+import { dayKeyOf } from '@/features/trades/date-range';
 import type { BranchOverview, R2HistoryEntry } from '../types';
 import { useNetworkParams } from '../hooks';
 import { useBranchOverview, useSetR2 } from '../queries';
@@ -21,7 +22,7 @@ interface BranchViewProps {
 }
 
 function closeActive(history: R2HistoryEntry[], rate: number): R2HistoryEntry[] {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = dayKeyOf(new Date());
   const closed = history
     .map((entry) => (entry.to === null ? { ...entry, to: today } : entry))
     // Drop deals that were replaced on the same day they started
@@ -67,7 +68,7 @@ export function BranchView({ data: initialData }: BranchViewProps) {
       rate: rate.toFixed(2)
     });
     setR2(rate);
-    setHistory((prev) => closeActive(prev, rate));
+    setHistory((prev) => prev && closeActive(prev, rate));
   }
 
   return (

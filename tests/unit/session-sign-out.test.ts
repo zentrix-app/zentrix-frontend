@@ -70,6 +70,35 @@ describe('GET /api/auth/me', () => {
   });
 });
 
+describe('GET /api/auth/me after the broker changed the role', () => {
+  // `access` always issues F1
+  it.each([
+    ['F1', 200, []],
+    ['F0', 200, Object.values(AUTH_COOKIES)],
+    ['F0', 503, [AUTH_COOKIES.USER_PROFILE]]
+  ])('role %s with refresh status %d', async (role, refreshStatus, cookies) => {
+    let refreshes = 0;
+    globalThis.fetch = mock(async (url: string | URL | Request) => {
+      if (!String(url).endsWith('/token/refresh')) return reply({ data: { id: 7, role } });
+      refreshes++;
+      return reply(
+        { data: { access_token: access(3600), refresh_token: 'rotated' } },
+        refreshStatus
+      );
+    }) as unknown as typeof fetch;
+
+    const res = await me(`role-${role}-${refreshStatus}`, 3600);
+
+    expect(res.status).toBe(200);
+    expect((await res.json()).data.user.tier).toBe(role);
+    // The new token still says F1 here, and that must not start another refresh
+    expect(refreshes).toBe(role === 'F1' ? 0 : 1);
+    expect(freshCookies(res).toSorted()).toEqual(
+      (cookies.length ? [...cookies] : [AUTH_COOKIES.USER_PROFILE]).toSorted()
+    );
+  });
+});
+
 describe('sign-out during a running refresh', () => {
   const senders: [string, (token: string) => Promise<NextResponse>][] = [
     ['refresh-route', refresh],

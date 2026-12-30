@@ -40,7 +40,7 @@ describe('SSO failure reasons', () => {
   ])('maps %d to %s without the server text', async (status, reason) => {
     failWith(status);
     for (const err of [
-      await caught(startSSOLogin('sim')),
+      await caught(startSSOLogin('/dashboard/trades')),
       await caught(verifySSOCallback('c', 's'))
     ]) {
       expect(ssoReasonOf(err)).toBe(reason);

@@ -150,7 +150,7 @@ describe('trades ledger enrichment and filtering', () => {
     });
   });
 
-  it('filters trades by traderId, agentId, type, and search query', () => {
+  it('filters trades by traderId, agentId and type, and leaves the search to the server', () => {
     const directory = buildMemberDirectory(SAMPLE_TREE);
     const { trades } = enrichTradesWithMembers(SAMPLE_TRADES, directory);
 
@@ -166,9 +166,9 @@ describe('trades ledger enrichment and filtering', () => {
       }).map((t) => t.ticket)
     ).toEqual(['1002']);
 
-    expect(
-      filterTrades(trades, { ...DEFAULT_FILTERS, query: 'Nam Le' }).map((t) => t.ticket)
-    ).toEqual(['1003']);
+    expect(filterTrades(trades, { ...DEFAULT_FILTERS, query: 'Somebody who left' })).toHaveLength(
+      3
+    );
   });
 
   it('parses and serializes URL filter query parameters', () => {
@@ -293,10 +293,10 @@ describe('TradesListView agency ledger UI', () => {
 
   it('renders empty filtered state when no trades match', async () => {
     const directory = buildMemberDirectory(SAMPLE_TREE);
-    const { trades, members } = enrichTradesWithMembers(SAMPLE_TRADES, directory);
+    const { members } = enrichTradesWithMembers(SAMPLE_TRADES, directory);
 
     const html = await renderAsync(
-      withAuth(<TradesListView trades={trades} members={members} showTraderColumn />),
+      withAuth(<TradesListView trades={[]} members={members} showTraderColumn />),
       '?q=NONEXISTENT'
     );
 

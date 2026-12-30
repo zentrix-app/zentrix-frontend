@@ -1,9 +1,10 @@
 import { overviewResponseSchema } from './overview-schema';
 import { tradesService } from '@/features/trades/service';
 import { ApiError, BaseService, type RequestOptions } from '@/lib/services/base.service';
-import { parseResponse, parseResponseOr } from '@/lib/services/parse';
+import { parseResponse } from '@/lib/services/parse';
 import { z } from 'zod';
 import { mapBranchOverview, mapKeptByTrader, type KeptByTrader } from './branch-mappers';
+import { HISTORY_PAGE_SIZE } from './constants';
 import { toRate } from './mappers';
 import { mapNetworkOverview, mapNetworkPeriod, type AgentRates } from './network-mappers';
 import {
@@ -70,16 +71,25 @@ export class NetworkService extends BaseService {
     return parseResponse(AgreementDtoSchema.nullable(), raw, 'current R2 agreement');
   }
 
+  /** Every deal the parent ever gave, newest first; one failed page fails the whole call. */
   async getAgreementHistory(
     tenantId: string,
     parentTenantUserId: string,
     options?: RequestOptions
   ): Promise<AgreementHistoryItemDto[]> {
-    const raw = await this.get<unknown>(
-      `/agreements/history/${tenantId}/${parentTenantUserId}`,
-      options
-    );
-    return parseResponse(AgreementHistoryDtoSchema, raw, 'agreement history');
+    const deals: AgreementHistoryItemDto[] = [];
+    for (let offset = 0; ; offset += HISTORY_PAGE_SIZE) {
+      const raw = await this.get<unknown>(
+        `/agreements/history/${tenantId}/${parentTenantUserId}`,
+        { limit: HISTORY_PAGE_SIZE, offset },
+        options
+      );
+      // The backend sends null for an empty page
+      const page =
+        parseResponse(AgreementHistoryDtoSchema.nullable(), raw, 'agreement history') ?? [];
+      deals.push(...page);
+      if (page.length < HISTORY_PAGE_SIZE) return deals;
+    }
   }
 
   async setR1(payload: SetR1Payload): Promise<unknown> {
@@ -99,23 +109,6 @@ export class NetworkService extends BaseService {
       rate: String(payload.rate)
     });
     return parseResponse(MutationAckSchema, raw, 'set R2 agreement');
-  }
-
-  /** History is optional context: any failure or malformed payload yields an empty list. */
-  private async getHistoryOrEmpty(
-    tenantId: string,
-    parentTenantUserId: string,
-    options?: RequestOptions
-  ): Promise<AgreementHistoryItemDto[]> {
-    try {
-      const raw = await this.get<unknown>(
-        `/agreements/history/${tenantId}/${parentTenantUserId}`,
-        options
-      );
-      return parseResponseOr(AgreementHistoryDtoSchema, raw, []);
-    } catch {
-      return [];
-    }
   }
 
   /** Only the overview splits the F1's share per trader; without it those figures stay unknown. */
@@ -172,7 +165,10 @@ export class NetworkService extends BaseService {
     options?: RequestOptions
   ): Promise<NetworkOverview> {
     const tree = await this.getDownlineTree(tenantId, f0TenantUserId, options);
-    const history = await this.getHistoryOrEmpty(tenantId, f0TenantUserId, options);
+    // The page works without the history; null says that it is missing, not empty
+    const history = await this.getAgreementHistory(tenantId, f0TenantUserId, options).catch(
+      () => null
+    );
     const ratesByAgent = await this.resolveAgentRates(tenantId, f0TenantUserId, tree, options);
     return mapNetworkOverview({ tree, history, ratesByAgent, now: new Date().toISOString() });
   }
@@ -185,7 +181,7 @@ export class NetworkService extends BaseService {
     const tree = await this.getDownlineTree(tenantId, f1TenantUserId, options);
     const [deal, history, keptByTrader, earnings] = await Promise.all([
       resolveDeal(this.getCurrentR2(tenantId, f1TenantUserId, options)),
-      this.getHistoryOrEmpty(tenantId, f1TenantUserId, options),
+      this.getAgreementHistory(tenantId, f1TenantUserId, options).catch(() => null),
       this.getKeptByTrader(tenantId, f1TenantUserId, options),
       // Null when the backend cannot answer: the totals then come from the tree
       tradesService.getEarningsSummary(ALL_TIME_DAYS, options).catch(() => null)

@@ -4,12 +4,13 @@ import React, { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { DEFAULT_AUTH_REDIRECT, ROUTES } from '@/config/routes';
+import { ROUTES } from '@/config/routes';
 import { reasonFromOAuthError, SsoErrorReason, ssoReasonOf } from '@/features/auth/sso-error';
 import { verifySSOCallback } from '@/features/auth/sso-flow';
 import { Icons } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/use-current-tenant';
+import { useAppUser } from '@/lib/auth';
 import Link from 'next/link';
 
 function SSOCallbackHandler() {
@@ -17,6 +18,7 @@ function SSOCallbackHandler() {
   const searchParams = useSearchParams();
   const t = useTranslations('auth');
   const tenant = useTenant();
+  const { isLoaded } = useAppUser();
   const [errorReason, setErrorReason] = useState<SsoErrorReason | null>(null);
   const isProcessingRef = React.useRef(false);
 
@@ -39,17 +41,22 @@ function SSOCallbackHandler() {
       return;
     }
 
-    if (isProcessingRef.current) {
+    // The session check of the previous account may still set cookies, which must not replace the new ones
+    if (!isLoaded || isProcessingRef.current) {
       return;
     }
     isProcessingRef.current = true;
 
     async function handleExchange() {
       try {
-        await verifySSOCallback(code as string, state as string, searchParams.get('iss'));
+        const returnTo = await verifySSOCallback(
+          code as string,
+          state as string,
+          searchParams.get('iss')
+        );
         toast.success(t('notifications.loginSuccess'));
-        // Use full page reload to refresh cookies and Server Components
-        window.location.href = DEFAULT_AUTH_REDIRECT;
+        // Full page load for the new cookies; replaced, because the used code would fail on "back"
+        window.location.replace(returnTo);
       } catch (err) {
         const reason = ssoReasonOf(err);
         setErrorReason(reason);
@@ -58,7 +65,7 @@ function SSOCallbackHandler() {
     }
 
     void handleExchange();
-  }, [searchParams, router, t]);
+  }, [searchParams, router, t, isLoaded]);
 
   if (errorReason) {
     return (

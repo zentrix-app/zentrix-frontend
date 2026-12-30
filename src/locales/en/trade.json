@@ -17,8 +17,13 @@
     },
     "status": {
       "settled": "Fully paid",
+      "waiting": "Pending",
       "partialClawback": "Partially clawed back",
       "fullClawback": "Fully clawed back"
+    },
+    "waiting": {
+      "text": "The broker has not placed the trader under an agent yet, so the commission of this trade is not split. The trade is kept and split once the broker does.",
+      "own": "The broker has not placed you under an agent yet, so this trade has no rebate so far. The trade is kept and its rebate is calculated once the broker does."
     },
     "actions": {
       "back": "Back",
@@ -85,6 +90,7 @@
       "closedDetail": "{time} · {symbol} {volume} lot · account {account}",
       "statementTitle": "Commission recorded in statement",
       "statementDetail": "{time} · {amount} {currency}, split by R1 {r1} · R2 {r2}",
+      "waitingDetail": "{time} · trade received from the broker",
       "clawbackTitle": "Broker clawed back {rate}%",
       "clawbackTitleOwn": "Broker clawback",
       "clawbackDetail": "{time} · {amount} {currency}",

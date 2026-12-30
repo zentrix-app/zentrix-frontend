@@ -28,7 +28,7 @@ interface BranchR2CardProps {
   draft: number | null;
   presets: number[];
   traderCount: number;
-  history: R2HistoryEntry[];
+  history: R2HistoryEntry[] | null;
   onSave: (rate: number) => Promise<void>;
 }
 
@@ -66,7 +66,7 @@ export function BranchR2Card({
             </TabsTrigger>
             <TabsTrigger value={BranchR2Tab.HISTORY} className={TAB_TRIGGER_CLASS}>
               <span>{t('tabHistory')}</span>
-              {history.length > 0 && (
+              {history !== null && history.length > 0 && (
                 <span className='bg-z-sunken text-z-muted num ml-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold'>
                   {history.length}
                 </span>

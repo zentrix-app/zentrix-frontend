@@ -16,7 +16,7 @@ import { SupportCategory } from '@/features/support/types';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import { TRADE_STATUS_TONE } from '../constants';
-import { RecipientRole, TradeScope, type TradeView } from '../types';
+import { RecipientRole, TradeScope, TradeStatus, type TradeView } from '../types';
 import { formatDateTime } from '@/lib/format-date';
 import { BackToLedgerButton } from './back-to-ledger-button';
 import { ClawbackExplainer } from './clawback-explainer';
@@ -27,9 +27,21 @@ import { MoneyFlowTable } from './money-flow-table';
 import { OwnRebateCard } from './own-rebate-card';
 import { TradeSummary } from './trade-summary';
 import { TradeTimeline } from './trade-timeline';
+import { WaitingShareCard } from './waiting-share-card';
 
 interface TradeDetailViewProps {
   trade: TradeView;
+}
+
+function TradeShareCard({ trade }: TradeDetailViewProps) {
+  if (trade.status === TradeStatus.WAITING) return <WaitingShareCard trade={trade} />;
+  if (trade.scope === TradeScope.OWN) return <OwnRebateCard trade={trade} />;
+  return (
+    <MoneyFlowCard
+      diagram={<MoneyFlowDiagram trade={trade} />}
+      table={<MoneyFlowTable trade={trade} />}
+    />
+  );
 }
 
 export async function TradeDetailView({ trade }: TradeDetailViewProps) {
@@ -97,14 +109,7 @@ export async function TradeDetailView({ trade }: TradeDetailViewProps) {
     >
       <TradeSummary trade={trade} />
       <ZGrid>
-        {trade.scope === TradeScope.OWN ? (
-          <OwnRebateCard trade={trade} />
-        ) : (
-          <MoneyFlowCard
-            diagram={<MoneyFlowDiagram trade={trade} />}
-            table={<MoneyFlowTable trade={trade} />}
-          />
-        )}
+        <TradeShareCard trade={trade} />
         <div className={cn(zSpan(4), 'flex min-w-0 flex-col gap-5 max-[700px]:gap-3')}>
           <TradeTimeline trade={trade} />
           {trade.clawback && <ClawbackExplainer trade={trade} />}

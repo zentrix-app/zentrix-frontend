@@ -124,7 +124,8 @@
       "since": "since {date}",
       "range": "{from} – {to}",
       "active": "Active",
-      "empty": "No deals yet"
+      "empty": "No deals yet",
+      "loadFailed": "The history could not be loaded. Please reload the page."
     },
     "branch": {
       "metadata": {

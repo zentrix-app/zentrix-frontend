@@ -1,10 +1,5 @@
-import {
-  FALLBACK_INITIALS,
-  ISO_DATE_LENGTH,
-  MISSING_VALUE,
-  NETWORK_TIME_ZONE,
-  NEW_MEMBER_DAYS
-} from './constants';
+import { dayKeyOf } from '@/features/trades/date-range';
+import { FALLBACK_INITIALS, MISSING_VALUE, NETWORK_TIME_ZONE, NEW_MEMBER_DAYS } from './constants';
 import type { AgreementHistoryItemDto } from './schema';
 import type { R1HistoryEntry } from './types';
 
@@ -21,8 +16,10 @@ export function getShortName(name: string): string {
   return parts[parts.length - 1];
 }
 
+/** The Vietnam day of an API time; empty when there is none. */
 export function toIsoDate(value: string): string {
-  return value.slice(0, ISO_DATE_LENGTH);
+  const time = parseTime(value);
+  return time === null ? '' : dayKeyOf(new Date(time));
 }
 
 /** API value or '—'; never a synthesized email or account number. */

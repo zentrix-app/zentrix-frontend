@@ -3,7 +3,7 @@ import { Icons } from '@/components/icons';
 import type { ZTone } from '@/components/zentrix/primitives';
 import { formatAmount, formatPercent, formatSigned } from '@/lib/format-number';
 import { formatDateTime } from '@/lib/format-date';
-import { TradeScope, type TradeView } from '../types';
+import { TradeScope, TradeStatus, type TradeView } from '../types';
 
 export interface TimelineItem {
   key: string;
@@ -71,6 +71,15 @@ function buildClosedItem(trade: TradeView, t: TimelineTranslator): TimelineItem 
 }
 
 function buildStatementItem(trade: TradeView, t: TimelineTranslator): TimelineItem {
+  if (trade.status === TradeStatus.WAITING) {
+    return {
+      key: 'waiting',
+      tone: 'neu',
+      icon: <Icons.zLayers {...ICON_PROPS} />,
+      title: t(`status.${TradeStatus.WAITING}`),
+      detail: t('timeline.waitingDetail', { time: formatDateTime(trade.statementAt, false) })
+    };
+  }
   return {
     key: 'statement',
     tone: 'pri',

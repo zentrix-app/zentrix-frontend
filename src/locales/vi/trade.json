@@ -17,8 +17,13 @@
     },
     "status": {
       "settled": "Đã chia đủ",
+      "waiting": "Đang chờ chia",
       "partialClawback": "Thu hồi một phần",
       "fullClawback": "Thu hồi toàn bộ"
+    },
+    "waiting": {
+      "text": "Sàn chưa xếp người đặt lệnh vào tuyến đại lý nên hoa hồng của lệnh này chưa được chia. Lệnh được giữ lại và chia khi sàn xếp xong.",
+      "own": "Sàn chưa xếp bạn vào một đại lý nên lệnh này chưa được tính hoàn phí. Lệnh được giữ lại và tính hoàn phí khi sàn xếp xong."
     },
     "actions": {
       "back": "Quay lại",
@@ -85,6 +90,7 @@
       "closedDetail": "{time} · {symbol} {volume} lot · tài khoản {account}",
       "statementTitle": "Sao kê ghi nhận hoa hồng",
       "statementDetail": "{time} · {amount} {currency}, chia theo R1 {r1} · R2 {r2}",
+      "waitingDetail": "{time} · đã nhận lệnh từ sàn",
       "clawbackTitle": "Sàn thu hồi {rate}%",
       "clawbackTitleOwn": "Sàn thu hồi",
       "clawbackDetail": "{time} · {amount} {currency}",

@@ -19,7 +19,7 @@ export function LoginForm() {
   const tError = useTranslations('auth.ssoErrors');
   const tenant = useTenant();
   const { isAuthenticated } = useAppAuth();
-  const { redirectToTarget } = useAuthRedirect();
+  const { redirectTarget, redirectToTarget } = useAuthRedirect();
   const [isSSOLoading, setIsSSOLoading] = useState(false);
 
   useEffect(() => {
@@ -32,7 +32,7 @@ export function LoginForm() {
     if (isSSOLoading) return;
     setIsSSOLoading(true);
     try {
-      await startSSOLogin();
+      await startSSOLogin(redirectTarget);
     } catch (err) {
       setIsSSOLoading(false);
       void requestLogout().catch(() => null);

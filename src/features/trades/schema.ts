@@ -17,7 +17,8 @@ const ownShareSchema = z
     amount: decimalSchema,
     recalled: decimalSchema,
     net: decimalSchema,
-    state: z.enum(ShareState)
+    state: z.enum(ShareState),
+    zeroReason: z.string().nullish().catch(undefined)
   })
   .nullish()
   .catch(undefined);

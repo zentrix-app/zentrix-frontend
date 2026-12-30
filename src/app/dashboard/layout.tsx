@@ -40,7 +40,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const persona = await getViewPersona();
   const t = await getTranslations('common');
   return (
-    <SessionGate>
+    <SessionGate tier={user.tier}>
       <KBar>
         <div className='bg-z-bg text-z-fg flex min-h-dvh text-sm leading-normal'>
           <a

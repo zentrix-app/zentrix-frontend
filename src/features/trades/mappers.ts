@@ -5,12 +5,14 @@ import {
   DEFAULT_TRADE_STATUS,
   FALLBACK_TRADE_SCOPE,
   NO_ACCOUNT_PLACEHOLDER,
-  SCOPE_BY_PERSONA
+  SCOPE_BY_PERSONA,
+  WAITING_ZERO_REASON
 } from './constants';
 import type { TradeClawbackDto, TradeDto, TradeListItemDto, TradeRecipientDto } from './schema';
 import {
   TradeMemberTierEnum,
   TradeScope,
+  TradeStatus,
   type AvatarTone,
   type BranchTradeDetail,
   type OwnShare,
@@ -112,7 +114,10 @@ function mapBase(dto: TradeDto) {
     broker: dto.broker || ACTIVE_TENANT.name,
     brokerUrl: httpUrlOrNull(dto.brokerUrl),
     currency: dto.currency || DEFAULT_TRADE_CURRENCY,
-    status: dto.status || DEFAULT_TRADE_STATUS,
+    status:
+      dto.mine?.zeroReason === WAITING_ZERO_REASON
+        ? TradeStatus.WAITING
+        : dto.status || DEFAULT_TRADE_STATUS,
     closedAt: dto.closedAt,
     statementAt: dto.statementAt,
     clawback: mapClawback(dto.clawback),

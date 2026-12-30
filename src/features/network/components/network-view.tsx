@@ -14,6 +14,7 @@ import {
 } from '@/components/zentrix/primitives';
 import { useAppUser } from '@/lib/auth';
 import { cn } from '@/lib/utils';
+import { dayKeyOf } from '@/features/trades/date-range';
 import type { F1Agent, NetworkOverview, NetworkTrader } from '../types';
 import { useNetworkParams, useNetworkSearch } from '../hooks';
 import { useNetworkOverview, useSetR1 } from '../queries';
@@ -43,14 +44,14 @@ interface NetworkViewProps {
 }
 
 function applyR1(agent: F1Agent, rate: number): F1Agent {
-  const today = new Date().toISOString().slice(0, 10);
-  const history = agent.history.map((entry) =>
+  const today = dayKeyOf(new Date());
+  const history = agent.history?.map((entry) =>
     entry.to === null ? { ...entry, to: today } : entry
   );
   return {
     ...agent,
     r1: rate,
-    history: [{ rate, from: today, to: null }, ...history]
+    history: history ? [{ rate, from: today, to: null }, ...history] : null
   };
 }
 
@@ -74,9 +75,7 @@ export function NetworkView({ data: initialData }: NetworkViewProps) {
   const [rateDrafts] = React.useState(createRateDrafts);
 
   React.useEffect(() => {
-    if (data.agents && data.agents.length > 0) {
-      setAgents(data.agents);
-    }
+    setAgents(data.agents);
   }, [data.agents]);
 
   const treeData = React.useMemo<TreeData>(

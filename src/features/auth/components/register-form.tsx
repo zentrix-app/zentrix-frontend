@@ -18,7 +18,7 @@ export function RegisterForm() {
   const tError = useTranslations('auth.ssoErrors');
   const tenant = useTenant();
   const { isAuthenticated } = useAppAuth();
-  const { redirectToTarget } = useAuthRedirect();
+  const { redirectTarget, redirectToTarget } = useAuthRedirect();
   const [isSSOLoading, setIsSSOLoading] = useState(false);
 
   useEffect(() => {
@@ -31,7 +31,7 @@ export function RegisterForm() {
     if (isSSOLoading) return;
     setIsSSOLoading(true);
     try {
-      await startSSOLogin();
+      await startSSOLogin(redirectTarget);
     } catch (err) {
       setIsSSOLoading(false);
       toast.error(tError(ssoReasonOf(err)));

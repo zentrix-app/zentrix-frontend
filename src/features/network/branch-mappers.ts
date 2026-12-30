@@ -21,7 +21,8 @@ export type KeptByTrader = ReadonlyMap<string, number | null>;
 
 export interface BranchOverviewInput {
   tree: DownlineTreeDto;
-  history: AgreementHistoryItemDto[];
+  // Null when it could not be loaded
+  history: AgreementHistoryItemDto[] | null;
   // Null when no R2 deal exists yet
   r2: number | null;
   r2Since?: string | null;
@@ -120,6 +121,6 @@ export function mapBranchOverview({
     r2,
     draftR2: r2,
     r2Presets: [...R2_PRESETS],
-    history: withActiveDealFallback(history.map(mapHistoryEntry), r2, r2Since)
+    history: history && withActiveDealFallback(history.map(mapHistoryEntry), r2, r2Since)
   };
 }

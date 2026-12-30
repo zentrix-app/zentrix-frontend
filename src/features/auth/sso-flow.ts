@@ -1,3 +1,4 @@
+import { sanitizeRedirectUrl } from '@/lib/auth/redirect';
 import { DEFAULT_TENANT_CODE, SSO_CALLBACK_PATH, SSO_STORAGE_KEYS } from './constants';
 import { ssoService } from './service';
 import { SsoError, SsoErrorReason } from './sso-error';
@@ -19,9 +20,9 @@ function isSafeAuthorizationUrl(value: string): boolean {
   }
 }
 
-/** Asks for the broker's authorization URL and leaves the app for it. */
-export async function startSSOLogin(customTenantCode?: string): Promise<void> {
-  const tenantCode = customTenantCode || defaultTenantCode();
+/** Asks for the broker's authorization URL and leaves the app for it; `returnTo` opens after the sign-in. */
+export async function startSSOLogin(returnTo: string): Promise<void> {
+  const tenantCode = defaultTenantCode();
   const { authorization_url: authorizationUrl, login_ticket: loginTicket } =
     await ssoService.authorize({
       tenant_code: tenantCode,
@@ -32,16 +33,17 @@ export async function startSSOLogin(customTenantCode?: string): Promise<void> {
   // Persist ticket for verification on callback
   sessionStorage.setItem(SSO_STORAGE_KEYS.LOGIN_TICKET, loginTicket);
   sessionStorage.setItem(SSO_STORAGE_KEYS.TENANT, tenantCode);
+  sessionStorage.setItem(SSO_STORAGE_KEYS.REDIRECT, returnTo);
 
   window.location.href = authorizationUrl;
 }
 
-/** Exchanges the broker's code and the stored login ticket for session cookies. */
+/** Exchanges the broker's code and the stored login ticket for session cookies; returns the path to open. */
 export async function verifySSOCallback(
   code: string,
   state: string,
   iss?: string | null
-): Promise<void> {
+): Promise<string> {
   await ssoService.exchangeCode({
     tenant_code: sessionStorage.getItem(SSO_STORAGE_KEYS.TENANT) || defaultTenantCode(),
     code,
@@ -50,7 +52,10 @@ export async function verifySSOCallback(
     ...(iss ? { iss } : {})
   });
 
+  const returnTo = sanitizeRedirectUrl(sessionStorage.getItem(SSO_STORAGE_KEYS.REDIRECT));
   sessionStorage.removeItem(SSO_STORAGE_KEYS.LOGIN_TICKET);
   sessionStorage.removeItem(SSO_STORAGE_KEYS.STATE);
   sessionStorage.removeItem(SSO_STORAGE_KEYS.TENANT);
+  sessionStorage.removeItem(SSO_STORAGE_KEYS.REDIRECT);
+  return returnTo;
 }

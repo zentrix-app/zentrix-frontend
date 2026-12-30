@@ -48,9 +48,12 @@ export const TRADES_API_BASE_PATH = '/api/wallet';
 export const NO_ACCOUNT_PLACEHOLDER = '—';
 export const DEFAULT_TRADE_CURRENCY = 'USD';
 export const DEFAULT_TRADE_STATUS = TradeStatus.SETTLED;
+// `mine.zeroReason` of a trade without a split; the backend still calls its status settled
+export const WAITING_ZERO_REASON = 'waiting';
 
 export const TRADE_STATUS_TONE: Record<TradeStatus, ZTone> = {
   [TradeStatus.SETTLED]: 'up',
+  [TradeStatus.WAITING]: 'neu',
   [TradeStatus.PARTIAL_CLAWBACK]: 'warn',
   [TradeStatus.FULL_CLAWBACK]: 'down'
 };

@@ -19,7 +19,8 @@ export const TREE_TIERS = {
 export const R1_PRESETS: readonly number[] = [60, 65, 70, 75, 80];
 export const R2_PRESETS: readonly number[] = [30, 35, 40, 45, 50];
 
-export const ISO_DATE_LENGTH = 10;
+// The most wallet-svc sends in one page
+export const HISTORY_PAGE_SIZE = 100;
 export const AVATAR_TONE_COUNT = 5;
 export const F1_AVATAR_TONE = 2;
 export const UNLINKED_AVATAR_TONE = 4;

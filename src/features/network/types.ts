@@ -119,7 +119,8 @@ export interface F1Agent {
   r2: number | null;
   traderCount: number;
   traders: NetworkTrader[];
-  history: R1HistoryEntry[];
+  // Null when it could not be loaded
+  history: R1HistoryEntry[] | null;
 }
 
 export interface NetworkOverview {
@@ -177,5 +178,6 @@ export interface BranchOverview {
   // Rate pre-filled in the R2 editor, if any
   draftR2: number | null;
   r2Presets: number[];
-  history: R2HistoryEntry[];
+  // Null when it could not be loaded
+  history: R2HistoryEntry[] | null;
 }

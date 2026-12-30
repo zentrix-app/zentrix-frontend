@@ -3,6 +3,8 @@ import type { PaginationMeta } from '@/lib/services/service-types';
 
 export enum TradeStatus {
   SETTLED = 'settled',
+  // Nobody is paid until the broker gives the trader a place in the tree
+  WAITING = 'waiting',
   PARTIAL_CLAWBACK = 'partialClawback',
   FULL_CLAWBACK = 'fullClawback'
 }
