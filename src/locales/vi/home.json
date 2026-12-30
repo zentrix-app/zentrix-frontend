@@ -2,7 +2,7 @@
   "home": {
     "noAgent": {
       "title": "Bạn chưa thuộc đại lý nào",
-      "text": "Tuyến đại lý do sàn {broker} ghi nhận. Khi sàn cập nhật, hoàn phí sẽ được tính cho các lệnh đóng từ lúc đó. Nếu bạn đã có đại lý, hãy liên hệ sàn hoặc <support>hỗ trợ</support>."
+      "text": "Tuyến đại lý do sàn {broker} ghi nhận. Các lệnh bạn đã đóng được giữ lại và tính hoàn phí khi sàn xếp bạn vào một đại lý. Nếu bạn đã có đại lý, hãy liên hệ sàn hoặc <support>hỗ trợ</support>."
     }
   }
 }
