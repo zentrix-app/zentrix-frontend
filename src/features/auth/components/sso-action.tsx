@@ -5,17 +5,20 @@ import { Icons } from '@/components/icons';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useExchangeName, useSsoLogin } from '../hooks';
+import type { SsoErrorReason } from '../sso-error';
 
 interface SsoActionProps {
   label: string;
+  returnTo?: string;
+  initialError?: SsoErrorReason;
 }
 
 /** The only way in: sends the visitor to the exchange, and keeps a failure on screen until the next try. */
-export function SsoAction({ label }: SsoActionProps) {
+export function SsoAction({ label, returnTo, initialError }: SsoActionProps) {
   const t = useTranslations('auth.login');
   const tError = useTranslations('auth.ssoErrors');
   const exchangeName = useExchangeName();
-  const { isRedirecting, errorReason, startLogin } = useSsoLogin();
+  const { isRedirecting, errorReason, startLogin } = useSsoLogin({ returnTo, initialError });
 
   const redirectingLabel = exchangeName
     ? t('ssoRedirecting', { brand: exchangeName })

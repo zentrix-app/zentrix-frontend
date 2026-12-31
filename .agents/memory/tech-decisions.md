@@ -26,8 +26,9 @@ updated: 2026-11-22
 - **Developer Tooling & Scripts Standardization (Option A):** Organized `scripts/` into 4 cohesive tool groups: Tenant Ops (`tenant-cli.ts` with `list`, `create`, `env`, `validate`), Asset Ops (`generate-pwa-icons.ts` with tenant color awareness + `capture-screenshots.ts`), i18n Guard (`scripts/i18n-check.ts` checking key parity across 14 namespaces), and one-shot Pre-flight Verification (`bun run verify`).
 
 ## Auth Screens (2026-12-31)
-- Sign-in, sign-up and the SSO callback share `AuthShell`, mounted in `src/app/auth/layout.tsx`: form on the left, money flow (exchange → rebate → wallet) on the right from 1024px.
-- The flow panel shows no amounts, real or sample, so nothing reads as an income promise.
+- Keep them minimal: one centered column with logo, title, one button and one hint (`AuthShell`, mounted in `src/app/auth/layout.tsx`). The user rejected the split layout with a product panel as cluttered.
+- One entry point: joining and signing in are the same SSO step, so `/auth/sign-up` only redirects to `/auth/sign-in`.
+- The callback error page retries SSO in place and keeps the page first asked for.
 - SSO buttons name the exchange (`useExchangeName`), never the Zentrix brand; SSO failures stay inline until the next try.
 
 ## Mobile UI (2026-12-25)

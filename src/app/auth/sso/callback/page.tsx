@@ -3,17 +3,16 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { ROUTES } from '@/config/routes';
 import { AuthHeading } from '@/features/auth/components/auth-heading';
+import { SsoAction } from '@/features/auth/components/sso-action';
 import { useExchangeName } from '@/features/auth/hooks';
 import { reasonFromOAuthError, SsoErrorReason, ssoReasonOf } from '@/features/auth/sso-error';
 import { verifySSOCallback } from '@/features/auth/sso-flow';
 import { Icons } from '@/components/icons';
-import { Button } from '@/components/ui/button';
-import { ZIconTile } from '@/components/zentrix/primitives';
 import { useAppUser } from '@/lib/auth';
 import { saveFlashToast } from '@/lib/flash-toast';
-import Link from 'next/link';
+
+const SPINNER = <Icons.spinner className='text-primary mx-auto size-6 animate-spin' />;
 
 function SSOCallbackHandler() {
   const searchParams = useSearchParams();
@@ -66,21 +65,15 @@ function SSOCallbackHandler() {
 
   if (errorReason) {
     return (
-      <div role='alert' className='flex flex-col gap-6'>
-        <ZIconTile tone='down'>
-          <Icons.warning size={18} />
-        </ZIconTile>
-        <AuthHeading title={t('login.ssoFailed')} description={t(`ssoErrors.${errorReason}`)} />
-        <Button asChild size='lg' className='h-12 w-full text-[15px] font-semibold'>
-          <Link href={ROUTES.AUTH.SIGN_IN}>{t('login.ssoRetry')}</Link>
-        </Button>
+      <div className='flex flex-col gap-8'>
+        <AuthHeading title={t('login.ssoFailed')} />
+        <SsoAction label={t('login.ssoRetry')} initialError={errorReason} />
       </div>
     );
   }
 
   return (
-    <div role='status' className='flex flex-col gap-6'>
-      <CallbackSpinner />
+    <div role='status' className='flex flex-col gap-8'>
       <AuthHeading
         title={t('login.ssoAuthenticating')}
         description={
@@ -89,21 +82,14 @@ function SSOCallbackHandler() {
             : t('login.ssoDefaultReturned')
         }
       />
+      {SPINNER}
     </div>
-  );
-}
-
-function CallbackSpinner() {
-  return (
-    <ZIconTile tone='pri'>
-      <Icons.spinner size={18} className='animate-spin' />
-    </ZIconTile>
   );
 }
 
 export default function SSOCallbackPage() {
   return (
-    <Suspense fallback={<CallbackSpinner />}>
+    <Suspense fallback={SPINNER}>
       <SSOCallbackHandler />
     </Suspense>
   );

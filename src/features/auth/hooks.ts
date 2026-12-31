@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useAppAuth } from '@/lib/auth';
 import { sanitizeRedirectUrl } from '@/lib/auth/redirect';
 import { requestLogout } from '@/lib/services/refresh';
 import { DEFAULT_TENANT_CONFIG } from '@/config/current-tenant';
@@ -42,17 +41,15 @@ export function useExchangeName(): string | null {
   return exchange.name === DEFAULT_TENANT_CONFIG.exchange.name ? null : exchange.name;
 }
 
-export function useSsoLogin() {
-  const { isAuthenticated } = useAppAuth();
-  const { redirectTarget, redirectToTarget } = useAuthRedirect();
-  const [isRedirecting, setIsRedirecting] = useState(false);
-  const [errorReason, setErrorReason] = useState<SsoErrorReason | null>(null);
+interface SsoLoginOptions {
+  /** Page to open after the sign-in; left out, the target of the previous try is kept. */
+  returnTo?: string;
+  initialError?: SsoErrorReason;
+}
 
-  useEffect(() => {
-    if (isAuthenticated) {
-      redirectToTarget();
-    }
-  }, [isAuthenticated, redirectToTarget]);
+export function useSsoLogin({ returnTo, initialError }: SsoLoginOptions) {
+  const [isRedirecting, setIsRedirecting] = useState(false);
+  const [errorReason, setErrorReason] = useState<SsoErrorReason | null>(initialError ?? null);
 
   // "Back" from the exchange can restore this page as it was left, with the button still busy
   useEffect(() => {
@@ -68,7 +65,7 @@ export function useSsoLogin() {
     setIsRedirecting(true);
     setErrorReason(null);
     try {
-      await startSSOLogin(redirectTarget);
+      await startSSOLogin(returnTo);
     } catch (err) {
       setIsRedirecting(false);
       setErrorReason(ssoReasonOf(err));
