@@ -8,8 +8,6 @@ import {
 } from '@/lib/auth/types';
 import { subjectFromClaims, tierFromClaims, type ZentrixTokenClaims } from '@/lib/auth/jwt';
 
-const FALLBACK_USER_NAME = 'User';
-
 export function buildProfile(
   claims: ZentrixTokenClaims | null,
   fallbackEmail: string,
@@ -25,11 +23,12 @@ export function buildProfile(
   return {
     id: subjectFromClaims(claims),
     email,
-    name: backendProfile?.name || email.split('@')[0] || FALLBACK_USER_NAME,
+    name: backendProfile?.name || email.split('@')[0],
     tier,
     status: UserStatus.ACTIVE,
     tenantId: backendProfile?.tenant_id || claims?.tenant_id,
     tenantUserId: backendProfile?.tenant_user_id || claims?.tenant_user_id,
+    brokerName: backendProfile?.tenant_name || undefined,
     agentStatus,
     createdAt: backendProfile?.linked_at || undefined
   };

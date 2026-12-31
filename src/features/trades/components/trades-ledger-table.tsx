@@ -17,7 +17,7 @@ import {
   type TradeScope,
   type TradeTypeFilterEnum
 } from '../types';
-import { RecallPill } from './recall-pill';
+import { RowSharePills } from './share-state-pills';
 import { TIER_LABEL_KEY, TIER_PILL_TONE } from './trades-ledger-filter-controls';
 
 interface TradesLedgerTableProps {
@@ -111,7 +111,7 @@ export function TradesLedgerTable({
                   </ZPill>
                 </span>
                 {/* On its own line: beside the type it would push the table past its card */}
-                <RecallPill item={item} className='mt-1' />
+                <RowSharePills item={item} className='mt-1' />
               </ZTd>
 
               <ZTd className={cn(zText.mono, 'text-z-muted')}>{item.tradingAccountNumber}</ZTd>

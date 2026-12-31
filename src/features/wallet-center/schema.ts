@@ -6,10 +6,9 @@ import {
   WithdrawalDtoStatus,
   WithdrawalSource
 } from './types';
-import { DEFAULT_MIN_WITHDRAW_AMOUNT, WITHDRAW_AMOUNT_DECIMALS } from './constants';
+import { WITHDRAW_AMOUNT_DECIMALS } from './constants';
 
 export const EVM_ADDRESS_REGEX = /^0x[a-fA-F0-9]{40}$/;
-export const MIN_WITHDRAWAL_AMOUNT = DEFAULT_MIN_WITHDRAW_AMOUNT;
 // Digits with an optional fraction, after grouping commas are stripped
 const AMOUNT_INPUT_REGEX = /^\d*\.?\d*$/;
 
@@ -32,18 +31,6 @@ export const payoutWalletSchema = z.object({
 });
 
 export type PayoutWalletFormValues = z.infer<typeof payoutWalletSchema>;
-
-export const withdrawalSchema = z.object({
-  amount: z
-    .number({ message: WALLET_ERROR_KEYS.AMOUNT_INVALID })
-    .min(MIN_WITHDRAWAL_AMOUNT, WALLET_ERROR_KEYS.AMOUNT_MIN)
-    .refine((n) => fractionDigits(String(n)) <= WITHDRAW_AMOUNT_DECIMALS, {
-      message: WALLET_ERROR_KEYS.AMOUNT_PRECISION
-    }),
-  payoutWalletId: z.string().min(1, WALLET_ERROR_KEYS.WALLET_REQUIRED)
-});
-
-export type WithdrawalFormValues = z.infer<typeof withdrawalSchema>;
 
 // Number of digits after the decimal point in a plain decimal string
 export function fractionDigits(value: string): number {
@@ -205,7 +192,9 @@ export const withdrawalLimitsWireSchema = z.object({
   approval_threshold: requiredAmount,
   // Null when approval is off, missing on older backends
   auto_approve_remaining: requiredAmount.nullish(),
-  fee: requiredAmount
+  fee: requiredAmount,
+  // Missing on older backends
+  required_confirmations: requiredAmount.nullish()
 });
 
 export const autoWithdrawWireSchema = z.looseObject({

@@ -5,6 +5,8 @@ import PageContainer from '@/components/layout/page-container';
 import { ZButton, ZCard, ZCardBody } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
 import { NoAgentNotice } from '@/features/home/components/no-agent-notice';
+import { RateGapNotice } from '@/features/home/components/rate-gap-notice';
+import type { RateGap } from '@/features/network/types';
 import type { PaginationMeta } from '@/lib/services/service-types';
 import { FALLBACK_TRADE_SCOPE } from '../constants';
 import type { TradeListItem, TradeMemberOption, TradeScope } from '../types';
@@ -18,6 +20,7 @@ interface TradesListViewProps {
   pagination?: PaginationMeta;
   // The broker can take a trader out of a branch; his past trades stay
   hasNoAgent?: boolean;
+  rateGaps?: RateGap[];
   snapshotAt?: string;
   latestAt?: string;
 }
@@ -29,6 +32,7 @@ export async function TradesListView({
   scope = FALLBACK_TRADE_SCOPE,
   pagination,
   hasNoAgent = false,
+  rateGaps = [],
   snapshotAt,
   latestAt
 }: TradesListViewProps) {
@@ -50,6 +54,7 @@ export async function TradesListView({
       }
     >
       {hasNoAgent && <NoAgentNotice />}
+      <RateGapNotice gaps={rateGaps} />
       <ZCard>
         <ZCardBody className='p-0 max-[700px]:p-0'>
           <TradesLedger

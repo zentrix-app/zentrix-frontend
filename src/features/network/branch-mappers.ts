@@ -1,6 +1,6 @@
 import type { EarningsSummary } from '@/features/trades/earnings-types';
 import type { OverviewDto } from './overview-schema';
-import { BRANCH_TRADER_AVATAR_TONE, FALLBACK_BRANCH_ROOT_INITIALS, R2_PRESETS } from './constants';
+import { BRANCH_TRADER_AVATAR_TONE, R2_PRESETS } from './constants';
 import {
   byLotsDesc,
   getInitials,
@@ -113,7 +113,7 @@ export function mapBranchOverview({
       ...totals
     },
     root: {
-      initials: getInitials(viewer?.user_name || FALLBACK_BRANCH_ROOT_INITIALS),
+      initials: getInitials(viewer?.user_name),
       lots,
       ...totals
     },

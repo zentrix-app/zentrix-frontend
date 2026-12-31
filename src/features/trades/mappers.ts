@@ -1,18 +1,17 @@
-import { ACTIVE_TENANT } from '@/config/tenant';
 import type { ViewPersona } from '@/lib/view-persona';
 import {
   DEFAULT_TRADE_CURRENCY,
   DEFAULT_TRADE_STATUS,
   FALLBACK_TRADE_SCOPE,
   NO_ACCOUNT_PLACEHOLDER,
-  SCOPE_BY_PERSONA,
-  WAITING_ZERO_REASON
+  SCOPE_BY_PERSONA
 } from './constants';
 import type { TradeClawbackDto, TradeDto, TradeListItemDto, TradeRecipientDto } from './schema';
 import {
   TradeMemberTierEnum,
   TradeScope,
   TradeStatus,
+  ZeroReason,
   type AvatarTone,
   type BranchTradeDetail,
   type OwnShare,
@@ -101,8 +100,17 @@ function mapRecipient(dto: TradeRecipientDto): TradeRecipient {
 
 function mapOwnShare({ mine }: Pick<TradeDto, 'mine'>): { mine?: OwnShare } {
   if (!mine) return {};
-  const { amount, recalled, net, state } = mine;
-  return { mine: { amount, recalled, net, state } };
+  const { amount, recalled, net, state, zeroReason, releasedAt } = mine;
+  return {
+    mine: {
+      amount,
+      recalled,
+      net,
+      state,
+      ...(zeroReason ? { zeroReason } : {}),
+      ...(releasedAt ? { releasedAt } : {})
+    }
+  };
 }
 
 function mapBase(dto: TradeDto) {
@@ -111,11 +119,11 @@ function mapBase(dto: TradeDto) {
     symbol: dto.symbol,
     volume: num(dto.volume),
     mt5Account: dto.mt5Account || NO_ACCOUNT_PLACEHOLDER,
-    broker: dto.broker || ACTIVE_TENANT.name,
+    broker: dto.broker || NO_ACCOUNT_PLACEHOLDER,
     brokerUrl: httpUrlOrNull(dto.brokerUrl),
     currency: dto.currency || DEFAULT_TRADE_CURRENCY,
     status:
-      dto.mine?.zeroReason === WAITING_ZERO_REASON
+      dto.mine?.zeroReason === ZeroReason.WAITING
         ? TradeStatus.WAITING
         : dto.status || DEFAULT_TRADE_STATUS,
     closedAt: dto.closedAt,

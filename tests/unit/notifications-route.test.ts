@@ -135,10 +135,10 @@ describe('/api/notifications aggregator', () => {
     const items: InAppNotification[] = json.data.notifications;
     const byId = new Map(items.map((n) => [n.id, n]));
 
-    expect(byId.get('wd-w-failed')?.title).toBe('Lệnh rút 400.00 USDT thất bại');
-    expect(byId.get('wd-w-failed')?.body).toContain('hoàn lại vào số dư khả dụng');
-    expect(byId.get('wd-w-review')?.title).toContain('đang được kiểm tra');
-    expect(byId.get('wd-w-ok')?.title).toBe('Rút 20.00 USDT thành công');
+    expect(byId.get('wd-w-failed-FAILED')?.title).toBe('Lệnh rút 400.00 USDT thất bại');
+    expect(byId.get('wd-w-failed-FAILED')?.body).toContain('hoàn lại vào số dư khả dụng');
+    expect(byId.get('wd-w-review-NEEDS_REVIEW')?.title).toContain('đang được kiểm tra');
+    expect(byId.get('wd-w-ok-CONFIRMED')?.title).toBe('Rút 20.00 USDT thành công');
 
     // wallet-svc sends its own notice for a recall
     expect(byId.has('trade-CLAWBACK-88812345')).toBe(false);

@@ -4,14 +4,11 @@
  */
 import type { ZTone } from '@/components/zentrix/primitives';
 import { ViewPersona } from '@/lib/view-persona';
-import { RecipientRole, TradeScope, TradeStatus } from './types';
-
-export const DEFAULT_TRADE_TICKET = '88812345';
+import { RecipientRole, ShareState, TradeScope, TradeStatus } from './types';
 
 export const TRADE_CONSTANTS = {
   DEFAULT_PAGE_SIZE: 20,
-  LEDGER_PAGE_SIZE: 100,
-  DEFAULT_TICKET: DEFAULT_TRADE_TICKET
+  LEDGER_PAGE_SIZE: 100
 } as const;
 
 export const TRADE_QUERY_KEYS = {
@@ -48,14 +45,19 @@ export const TRADES_API_BASE_PATH = '/api/wallet';
 export const NO_ACCOUNT_PLACEHOLDER = '—';
 export const DEFAULT_TRADE_CURRENCY = 'USD';
 export const DEFAULT_TRADE_STATUS = TradeStatus.SETTLED;
-// `mine.zeroReason` of a trade without a split; the backend still calls its status settled
-export const WAITING_ZERO_REASON = 'waiting';
 
 export const TRADE_STATUS_TONE: Record<TradeStatus, ZTone> = {
   [TradeStatus.SETTLED]: 'up',
   [TradeStatus.WAITING]: 'neu',
   [TradeStatus.PARTIAL_CLAWBACK]: 'warn',
   [TradeStatus.FULL_CLAWBACK]: 'down'
+};
+
+export const SHARE_STATE_TONE: Record<ShareState, ZTone> = {
+  [ShareState.HELD]: 'info',
+  [ShareState.RELEASED]: 'up',
+  [ShareState.RECALLED]: 'down',
+  [ShareState.NONE]: 'neu'
 };
 
 export const SCOPE_BY_PERSONA: ReadonlyMap<ViewPersona, TradeScope> = new Map([

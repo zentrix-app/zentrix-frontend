@@ -10,6 +10,7 @@ import {
   enrichTradesWithMembers,
   filterTrades,
   ownAmount,
+  shareStateOf,
   toTradeListQuery,
   unsettledLabelKey
 } from './ledger';
@@ -103,6 +104,11 @@ function amountColumns(
   ];
 }
 
+function statusLabelKey(row: TradeListItem): string {
+  const state = shareStateOf(row);
+  return unsettledLabelKey(row) ?? (state ? `shareState.${state}` : 'csvSettled');
+}
+
 /** Only an F0 gets the agent column; an F1 file must not name anybody above the traders. */
 export function tradeExportColumns(
   t: Translate,
@@ -137,7 +143,7 @@ export function tradeExportColumns(
     ...amountColumns(t, scope, ownShares, type),
     {
       header: t('csvStatus'),
-      value: (row) => t(unsettledLabelKey(row) ?? 'csvSettled')
+      value: (row) => t(statusLabelKey(row))
     },
     {
       header: t('closedAt'),

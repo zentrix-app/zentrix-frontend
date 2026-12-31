@@ -30,10 +30,8 @@ export interface TenantBrandConfig {
 export interface TenantExchangeConfig {
   id: string;
   name: string;
-  defaultCurrency: string;
   authRequirement: AuthRequirement | 'uid_only' | 'api_key' | 'oauth';
   supportUrl?: string;
-  brokerUrl?: string;
   chartColor?: string;
 }
 

@@ -9,7 +9,7 @@ import { formatLimit } from '../format';
 import { LimitsState, type WithdrawConfig } from '../types';
 
 interface WithdrawProcessingNoteProps {
-  config: WithdrawConfig;
+  config: WithdrawConfig | null;
   limitsState: LimitsState;
   needsApproval: boolean;
   onRetryLimits?: () => void;
@@ -25,8 +25,8 @@ export function WithdrawProcessingNote({
   const t = useTranslations('walletCenter.form');
 
   function approvalText(): string {
-    const threshold = formatLimit(config.approvalThreshold ?? 0);
-    return config.autoApproveRemaining === undefined
+    const threshold = formatLimit(config?.approvalThreshold ?? 0);
+    return config?.autoApproveRemaining === undefined
       ? t('approvalNotice', { threshold })
       : t('approvalNoticeDaily', {
           threshold,

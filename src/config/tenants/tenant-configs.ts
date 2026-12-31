@@ -36,7 +36,6 @@ export const DEFAULT_TENANT_CONFIG: TenantConfig = {
   exchange: {
     id: TenantId.ZENTRIX,
     name: 'Zentrix',
-    defaultCurrency: 'USDT',
     authRequirement: AuthRequirement.UID_ONLY,
     chartColor: '#00FF7F'
   },
@@ -63,9 +62,7 @@ function createExchangeTenantConfig(id: TenantId, tagline: string): TenantConfig
     exchange: {
       id: meta.id,
       name: meta.name,
-      defaultCurrency: meta.defaultCurrency,
       authRequirement: AuthRequirement.UID_ONLY,
-      brokerUrl: meta.brokerUrl,
       chartColor: meta.chartColor
     },
     auth: { provider: AuthProvider.NATIVE },

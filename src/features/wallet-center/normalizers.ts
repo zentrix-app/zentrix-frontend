@@ -1,4 +1,4 @@
-import { DEFAULT_AUTO_WITHDRAW_THRESHOLD, DEFAULT_CURRENCY } from './constants';
+import { DEFAULT_CURRENCY } from './constants';
 import type {
   AutoWithdrawWire,
   BalanceWire,
@@ -116,7 +116,8 @@ export function normalizeWithdrawalLimits(wire: WithdrawalLimitsWire): WithdrawC
     maxAmount: wire.max_amount,
     approvalThreshold: approvalOn ? wire.approval_threshold : undefined,
     autoApproveRemaining: approvalOn ? (wire.auto_approve_remaining ?? undefined) : undefined,
-    networkFee: wire.fee
+    networkFee: wire.fee,
+    requiredConfirmations: wire.required_confirmations ?? undefined
   };
 }
 
@@ -124,10 +125,7 @@ export function normalizeAutoWithdrawConfig(wire: AutoWithdrawWire): AutoWithdra
   const rawThreshold = Number(wire.threshold ?? wire.min_threshold ?? wire.minThreshold);
   return {
     enabled: Boolean(wire.enabled ?? wire.is_enabled ?? false),
-    threshold:
-      Number.isFinite(rawThreshold) && rawThreshold > 0
-        ? rawThreshold
-        : DEFAULT_AUTO_WITHDRAW_THRESHOLD,
+    threshold: Number.isFinite(rawThreshold) && rawThreshold > 0 ? rawThreshold : undefined,
     payoutWalletId: wire.user_wallet_id || wire.payoutWalletId || undefined,
     updatedAt: wire.updated_at || wire.updatedAt || undefined,
     available: wire.available ?? true,

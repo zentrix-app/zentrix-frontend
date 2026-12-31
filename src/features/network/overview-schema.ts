@@ -22,7 +22,6 @@ const commissionSchema = z.looseObject({
   changePct: numLike,
   today: numLike,
   avgPerDay: numLike,
-  chartMax: numLike,
   points: z.array(commissionPointSchema).optional().catch(undefined)
 });
 

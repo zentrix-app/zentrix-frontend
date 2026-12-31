@@ -3,7 +3,8 @@ import { Icons } from '@/components/icons';
 import type { ZTone } from '@/components/zentrix/primitives';
 import { formatAmount, formatPercent, formatSigned } from '@/lib/format-number';
 import { formatDateTime } from '@/lib/format-date';
-import { TradeScope, TradeStatus, type TradeView } from '../types';
+import { isHeld } from '../own-share';
+import { ShareState, TradeScope, TradeStatus, type TradeView } from '../types';
 
 export interface TimelineItem {
   key: string;
@@ -115,10 +116,42 @@ function buildClawbackItem(trade: TradeView, t: TimelineTranslator): TimelineIte
   };
 }
 
+const timeOf = (iso?: string): number => (iso ? new Date(iso).getTime() : Number.NaN);
+
+/** A recall that is not later than the release took held money. */
+const isRecalledBeforeRelease = ({ clawback, mine }: TradeView): boolean =>
+  timeOf(clawback?.at) <= timeOf(mine?.releasedAt);
+
+function buildReleaseItem(trade: TradeView, t: TimelineTranslator): TimelineItem | null {
+  const { mine } = trade;
+  if (isHeld(trade)) {
+    return {
+      key: 'held',
+      tone: 'neu',
+      icon: <Icons.clock {...ICON_PROPS} />,
+      title: t(`list.shareState.${ShareState.HELD}`),
+      detail: t('timeline.heldDetail', { broker: trade.broker })
+    };
+  }
+  if (!mine?.releasedAt) return null;
+  // Nothing was left to pay out
+  if (mine.state === ShareState.RECALLED && isRecalledBeforeRelease(trade)) return null;
+  return {
+    key: 'released',
+    tone: 'up',
+    icon: <Icons.zCheck {...ICON_PROPS} />,
+    title: t(`list.shareState.${ShareState.RELEASED}`),
+    detail: t('timeline.releasedDetail', { time: formatDateTime(mine.releasedAt, false) })
+  };
+}
+
 export function buildTimelineItems(trade: TradeView, t: TimelineTranslator): TimelineItem[] {
+  const release = buildReleaseItem(trade, t);
+  const clawback = buildClawbackItem(trade, t);
+  const isReleaseLast = isHeld(trade) || isRecalledBeforeRelease(trade);
   return [
     buildClosedItem(trade, t),
     buildStatementItem(trade, t),
-    buildClawbackItem(trade, t)
+    ...(isReleaseLast ? [clawback, release] : [release, clawback])
   ].filter((item): item is TimelineItem => item !== null);
 }

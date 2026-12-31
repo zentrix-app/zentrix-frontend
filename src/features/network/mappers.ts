@@ -1,10 +1,10 @@
 import { dayKeyOf } from '@/features/trades/date-range';
-import { FALLBACK_INITIALS, MISSING_VALUE, NETWORK_TIME_ZONE, NEW_MEMBER_DAYS } from './constants';
+import { MISSING_VALUE, NETWORK_TIME_ZONE, NEW_MEMBER_DAYS } from './constants';
 import type { AgreementHistoryItemDto } from './schema';
 import type { R1HistoryEntry } from './types';
 
 export function getInitials(name: string | null | undefined): string {
-  if (!name) return FALLBACK_INITIALS;
+  if (!name) return MISSING_VALUE;
   const parts = name.trim().split(/\s+/);
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();

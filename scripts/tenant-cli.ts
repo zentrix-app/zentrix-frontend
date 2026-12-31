@@ -22,11 +22,11 @@ function listTenants() {
 
   console.log('\n📚 Pre-configured Tenants in Registry:');
   console.log('--------------------------------------------------------------------------');
-  console.log('| ID         | Brand Name           | Exchange  | Currency | Chart Color |');
+  console.log('| ID         | Brand Name           | Exchange  | Chart Color |');
   console.log('--------------------------------------------------------------------------');
   for (const [id, config] of TENANT_REGISTRY.entries()) {
     console.log(
-      `| ${id.padEnd(10)} | ${config.brand.name.padEnd(20)} | ${config.exchange.name.padEnd(9)} | ${config.exchange.defaultCurrency.padEnd(8)} | ${(config.exchange.chartColor || '-').padEnd(11)} |`
+      `| ${id.padEnd(10)} | ${config.brand.name.padEnd(20)} | ${config.exchange.name.padEnd(9)} | ${(config.exchange.chartColor || '-').padEnd(11)} |`
     );
   }
   console.log('--------------------------------------------------------------------------');

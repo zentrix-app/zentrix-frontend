@@ -80,10 +80,10 @@ export function BranchSelectedCard({ trader, onClose }: BranchSelectedCardProps)
           </div>
         </div>
         <div className='grid grid-cols-2 gap-2'>
+          <Tile label={t('youKeep')} value={trader.youKeep} highlight />
           <Tile label={t('lots')} value={trader.lots} />
           <Tile label={t('branchReceived')} value={trader.branchReceived} />
           <Tile label={t('traderReceived')} value={trader.traderReceived} />
-          <Tile label={t('youKeep')} value={trader.youKeep} highlight />
         </div>
         <div className='flex flex-wrap items-center justify-between gap-2'>
           {trader.hasTrades ? (

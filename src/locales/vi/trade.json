@@ -13,7 +13,7 @@
     },
     "header": {
       "title": "{symbol} · {volume} lot",
-      "description": "Ticket <mono>#{ticket}</mono> · MT5 {account} · đóng {closedAt}"
+      "description": "Ticket <mono>#{ticket}</mono> · TK {account} · đóng {closedAt}"
     },
     "status": {
       "settled": "Đã chia đủ",
@@ -41,7 +41,8 @@
       "youKeep": "Bạn giữ cuối cùng",
       "branchReceived": "Nhánh nhận",
       "rebate": "Hoàn phí",
-      "youReceive": "Bạn nhận cuối cùng"
+      "youReceive": "Bạn nhận cuối cùng",
+      "yourShareHeld": "Phần của bạn, chờ đối soát"
     },
     "flow": {
       "title": "Dòng tiền của lệnh",
@@ -86,7 +87,7 @@
     },
     "timeline": {
       "title": "Diễn biến",
-      "closedTitle": "Lệnh đóng trên MT5",
+      "closedTitle": "Lệnh đóng trên sàn",
       "closedDetail": "{time} · {symbol} {volume} lot · tài khoản {account}",
       "statementTitle": "Sao kê ghi nhận hoa hồng",
       "statementDetail": "{time} · {amount} {currency}, chia theo R1 {r1} · R2 {r2}",
@@ -98,7 +99,9 @@
       "statementDetailOwn": "{time} · hoàn phí {amount} {currency} cho bạn",
       "clawbackDetailBranch": "{time} · nhánh bị trừ {amount} {currency}",
       "clawbackDetailOwn": "{time} · bạn bị trừ {amount} {currency}",
-      "clawbackReason": "lý do: {reason}"
+      "clawbackReason": "lý do: {reason}",
+      "heldDetail": "chuyển vào ví sau khi {broker} thanh toán",
+      "releasedDetail": "{time} · phần của bạn vào số dư khả dụng"
     },
     "reasons": {
       "scalping": "giữ lệnh quá ngắn (scalping)",
@@ -119,7 +122,7 @@
         "other": "{broker} đã thu hồi hoa hồng của lệnh này vì lý do khác.",
         "unknown": "{broker} đã thu hồi hoa hồng của lệnh này."
       },
-      "effect": "Phần bị thu hồi được trừ theo đúng tỷ lệ mỗi người đã nhận, nên không ai chịu thay ai.",
+      "effect": "Phần bị thu hồi được trừ theo đúng tỷ lệ đã chia cho mỗi người, nên không ai chịu thay ai.",
       "effectOwn": "Hoàn phí của lệnh bị trừ {amount} {currency}."
     },
     "rebate": {
@@ -128,12 +131,13 @@
       "symbol": "Cặp giao dịch",
       "volume": "Khối lượng",
       "volumeValue": "{volume} lot",
-      "account": "Tài khoản MT5",
+      "account": "Tài khoản giao dịch",
       "closedAt": "Đóng lệnh",
       "before": "Hoàn phí ban đầu",
       "clawback": "Sàn thu hồi",
       "after": "Bạn nhận cuối cùng",
-      "note": "Số tiền tính bằng USD, rút ra bằng USDT theo tỷ lệ 1:1."
+      "note": "Số tiền tính bằng USD, rút ra bằng USDT theo tỷ lệ 1:1.",
+      "afterHeld": "Phần của bạn, chờ đối soát"
     },
     "empty": {
       "title": "Giao dịch của tôi",
@@ -146,7 +150,7 @@
       "ticket": "Ticket",
       "trader": "Người đặt lệnh",
       "symbol": "Cặp giao dịch",
-      "account": "Tài khoản MT5",
+      "account": "Tài khoản giao dịch",
       "volume": "Khối lượng",
       "rebate": "Hoàn phí",
       "closedAt": "Đóng lệnh",
@@ -205,7 +209,21 @@
       "csvAgent": "Đại lý F1",
       "csvType": "Loại",
       "csvStatus": "Trạng thái",
-      "csvSettled": "Đã chia"
+      "csvSettled": "Đã chia",
+      "shareState": {
+        "held": "Chờ đối soát",
+        "released": "Đã vào ví",
+        "recalled": "Đã thu hồi",
+        "none": "Không có phần của bạn"
+      }
+    },
+    "zeroReason": {
+      "no_deal_r1": "Bạn không có phần từ lệnh này: lúc lệnh đóng, nhánh chưa có mức chia R1.",
+      "no_deal_r2": "Bạn không có phần từ lệnh này: lúc lệnh đóng, nhánh chưa có mức chia R2.",
+      "zero_rate": "Bạn không có phần từ lệnh này: theo mức chia lúc lệnh đóng, phần của bạn là 0.",
+      "not_linked": "Bạn không có phần từ lệnh này: lúc lệnh đóng, người đặt lệnh chưa thuộc đại lý nào.",
+      "earlier_upline": "Bạn không có phần từ lệnh này: lệnh đã chia cho tuyến đại lý lúc lệnh đóng.",
+      "no_rebate": "Lệnh này không có hoa hồng cho bạn."
     }
   }
 }

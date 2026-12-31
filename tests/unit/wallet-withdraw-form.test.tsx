@@ -12,6 +12,7 @@ const richTranslator = (namespace?: string) =>
   });
 
 mock.module('next-intl', () => ({ useTranslations: richTranslator }));
+mock.module('@/hooks/use-broker-name', () => ({ useBrokerName: () => 'Acme Broker' }));
 mock.module('next/dynamic', () => ({ default: () => () => null }));
 mock.module('next/link', () => ({
   default: ({ href, children }: { href: string; children: React.ReactNode }) => (
@@ -66,6 +67,14 @@ function submitButtonTag(html: string): string {
 }
 
 describe('WithdrawForm validation and submit state', () => {
+  it('shows no fee or minimum and blocks submit until the backend sends the limits', () => {
+    const html = renderForm({ config: null, initialAmount: 1000 });
+    expect(submitButtonTag(html)).toContain('disabled=""');
+    expect(html).not.toContain('minHint');
+    expect(html).not.toContain('limitHint');
+    expect(html).toContain('—');
+  });
+
   it('starts empty with submit disabled and without an error alert on initial load', () => {
     const html = renderForm({ available: 4820 });
     expect(html).not.toContain('role="alert"');
@@ -227,7 +236,7 @@ describe('phone wallet layout', () => {
 });
 
 describe('AutoWithdrawSection', () => {
-  it('renders the >= 100 USDT rule and prompts for wallet verification when unverified', () => {
+  it('shows no threshold before the backend answers and prompts for wallet verification when unverified', () => {
     const html = renderToStaticMarkup(
       <QueryClientProvider client={new QueryClient()}>
         <AutoWithdrawSection payoutWallet={null} />
@@ -235,7 +244,7 @@ describe('AutoWithdrawSection', () => {
     );
     expect(html).toContain('walletCenter.autoWithdraw.title');
     expect(html).toContain(
-      'walletCenter.autoWithdraw.description{&quot;threshold&quot;:&quot;100&quot;}'
+      'walletCenter.autoWithdraw.description{&quot;threshold&quot;:&quot;—&quot;}'
     );
     expect(html).toContain('walletCenter.autoWithdraw.requiresWallet');
     expect(html).toContain('role="switch"');

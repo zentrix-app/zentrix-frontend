@@ -72,7 +72,7 @@ export const QUERY_KEYS = {
 
   notifications: {
     all: ['notifications'] as const,
-    list: () => [...QUERY_KEYS.notifications.all, 'list'] as const,
+    list: (userId?: string) => [...QUERY_KEYS.notifications.all, 'list', userId ?? 'me'] as const,
     // Outside `all`, so reading a notification does not reload it
     preferences: () => ['notification-preferences'] as const
   },

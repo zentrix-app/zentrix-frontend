@@ -27,11 +27,7 @@ export const UNLINKED_AVATAR_TONE = 4;
 export const BRANCH_TRADER_AVATAR_TONE = 3;
 export const TRADER_TONE_OFFSET = 2;
 
-export const FALLBACK_INITIALS = 'ZX';
-export const FALLBACK_NETWORK_ROOT_INITIALS = 'MN';
-export const FALLBACK_BRANCH_ROOT_INITIALS = 'TL';
-export const FALLBACK_TRADER_INITIALS = 'TR';
-// Shown when the API has no email or trading account
+// Shown when the API has no name, email or trading account
 export const MISSING_VALUE = '—';
 // Same window as `is_new` in wallet-svc
 export const NEW_MEMBER_DAYS = 30;

@@ -13,7 +13,7 @@ import { WithdrawSummary } from './withdraw-summary';
 export interface WithdrawFormFieldsProps {
   state: WithdrawFormState;
   available: number;
-  config: WithdrawConfig;
+  config: WithdrawConfig | null;
   limitsState: LimitsState;
   onRetryLimits?: () => void;
   payoutWallet: PayoutWallet | null;
@@ -35,13 +35,13 @@ export function WithdrawFormFields({
   const t = useTranslations('walletCenter.form');
   const { locked, error } = state;
 
-  const limitHint =
-    config.maxAmount !== undefined
-      ? t('limitHint', {
-          min: formatLimit(config.minAmount),
-          max: formatLimit(config.maxAmount)
-        })
-      : t('minHint', { min: formatLimit(config.minAmount) });
+  function limitHint(): string | undefined {
+    if (!config) return undefined;
+    const min = formatLimit(config.minAmount);
+    return config.maxAmount === undefined
+      ? t('minHint', { min })
+      : t('limitHint', { min, max: formatLimit(config.maxAmount) });
+  }
 
   return (
     <>
@@ -49,7 +49,7 @@ export function WithdrawFormFields({
         raw={state.raw}
         error={error}
         locked={locked}
-        hint={limitHint}
+        hint={limitHint()}
         onChange={state.onChange}
         onBlur={state.onBlur}
         onPreset={state.onPreset}
@@ -57,7 +57,7 @@ export function WithdrawFormFields({
       />
       <WithdrawSummary
         address={payoutWallet?.address}
-        networkFee={config.networkFee}
+        networkFee={config?.networkFee ?? null}
         receive={state.receive}
         after={state.after}
       />

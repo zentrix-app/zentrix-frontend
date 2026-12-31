@@ -136,7 +136,7 @@ describe('network service characterization', () => {
     });
     expect(agentA.traders[1]).toMatchObject({
       name: 'Trader 2',
-      initials: 'TR',
+      initials: '—',
       tone: 4,
       email: '—',
       account: '—',
@@ -369,7 +369,7 @@ describe('network service characterization', () => {
 
     const branch = await service.getBranchOverview(TENANT, F1_A);
 
-    expect(branch.root.initials).toBe('TL');
+    expect(branch.root.initials).toBe('—');
     expect(branch.r2).toBeNull();
     expect(branch.draftR2).toBeNull();
     expect(branch.history).toEqual([]);

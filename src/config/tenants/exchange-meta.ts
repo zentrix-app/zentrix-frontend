@@ -4,29 +4,21 @@ export interface ExchangeMeta {
   id: string;
   name: string;
   chartColor: string;
-  brokerUrl?: string;
-  defaultCurrency: string;
 }
 
 const FALLBACK_CHART_COLOR = '#6B7280';
-const FALLBACK_CURRENCY = 'USDT';
 
 export const EXCHANGE_METADATA_MAP: ReadonlyMap<string, ExchangeMeta> = new Map<
   string,
   ExchangeMeta
 >([
-  [
-    TenantId.ZENTRIX,
-    { id: TenantId.ZENTRIX, name: 'Zentrix', chartColor: '#00FF7F', defaultCurrency: 'USDT' }
-  ],
+  [TenantId.ZENTRIX, { id: TenantId.ZENTRIX, name: 'Zentrix', chartColor: '#00FF7F' }],
   [
     TenantId.EXNESS,
     {
       id: TenantId.EXNESS,
       name: 'Exness',
-      chartColor: '#F59E0B',
-      brokerUrl: 'https://www.exness.com',
-      defaultCurrency: 'USD'
+      chartColor: '#F59E0B'
     }
   ],
   [
@@ -34,9 +26,7 @@ export const EXCHANGE_METADATA_MAP: ReadonlyMap<string, ExchangeMeta> = new Map<
     {
       id: TenantId.BINANCE,
       name: 'Binance',
-      chartColor: '#F3BA2F',
-      brokerUrl: 'https://www.binance.com',
-      defaultCurrency: 'USDT'
+      chartColor: '#F3BA2F'
     }
   ],
   [
@@ -44,9 +34,7 @@ export const EXCHANGE_METADATA_MAP: ReadonlyMap<string, ExchangeMeta> = new Map<
     {
       id: TenantId.BYBIT,
       name: 'Bybit',
-      chartColor: '#FF9900',
-      brokerUrl: 'https://www.bybit.com',
-      defaultCurrency: 'USDT'
+      chartColor: '#FF9900'
     }
   ],
   [
@@ -54,9 +42,7 @@ export const EXCHANGE_METADATA_MAP: ReadonlyMap<string, ExchangeMeta> = new Map<
     {
       id: TenantId.OKX,
       name: 'OKX',
-      chartColor: '#3E4149',
-      brokerUrl: 'https://www.okx.com',
-      defaultCurrency: 'USDT'
+      chartColor: '#3E4149'
     }
   ],
   [
@@ -64,9 +50,7 @@ export const EXCHANGE_METADATA_MAP: ReadonlyMap<string, ExchangeMeta> = new Map<
     {
       id: TenantId.BINGX,
       name: 'BingX',
-      chartColor: '#6366F1',
-      brokerUrl: 'https://www.bingx.com',
-      defaultCurrency: 'USDT'
+      chartColor: '#6366F1'
     }
   ]
 ]);
@@ -79,7 +63,6 @@ export function getExchangeMeta(exchangeId: string): ExchangeMeta {
   return {
     id: normalized,
     name: normalized.charAt(0).toUpperCase() + normalized.slice(1),
-    chartColor: FALLBACK_CHART_COLOR,
-    defaultCurrency: FALLBACK_CURRENCY
+    chartColor: FALLBACK_CHART_COLOR
   };
 }

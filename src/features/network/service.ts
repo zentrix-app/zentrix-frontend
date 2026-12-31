@@ -11,15 +11,18 @@ import {
   AgreementDtoSchema,
   AgreementHistoryDtoSchema,
   DownlineTreeDtoSchema,
+  MyRatesDtoSchema,
   type AgreementDto,
   type AgreementHistoryItemDto,
   type DownlineTreeDto
 } from './schema';
+import { mapRateGaps } from './rate-gaps';
 import { NetworkRole } from './types';
 import type {
   BranchOverview,
   NetworkOverview,
   NetworkPeriod,
+  RateGap,
   SetR1Payload,
   SetR2Payload
 } from './types';
@@ -69,6 +72,16 @@ export class NetworkService extends BaseService {
   async getCurrentR2(tenantId: string, f1Id: string, options?: RequestOptions) {
     const raw = await this.get<unknown>(`/agreements/r2/${tenantId}/${f1Id}`, options);
     return parseResponse(AgreementDtoSchema.nullable(), raw, 'current R2 agreement');
+  }
+
+  /** Deals missing for the caller. Only a hint, so a failure shows none. */
+  async getRateGaps(options?: RequestOptions): Promise<RateGap[]> {
+    try {
+      const raw = await this.get<unknown>('/agreements/mine', options);
+      return mapRateGaps(parseResponse(MyRatesDtoSchema, raw, 'my rates'));
+    } catch {
+      return [];
+    }
   }
 
   /** Every deal the parent ever gave, newest first; one failed page fails the whole call. */

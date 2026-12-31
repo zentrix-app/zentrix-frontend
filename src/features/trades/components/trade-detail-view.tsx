@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { Icons } from '@/components/icons';
 import PageContainer from '@/components/layout/page-container';
@@ -6,6 +7,7 @@ import { ZBreadcrumb } from '@/components/zentrix/breadcrumb';
 import {
   ZButton,
   ZGrid,
+  ZNote,
   ZPill,
   zPhoneIconOnly,
   zSpan,
@@ -16,7 +18,8 @@ import { SupportCategory } from '@/features/support/types';
 import { formatAmount } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
 import { TRADE_STATUS_TONE } from '../constants';
-import { RecipientRole, TradeScope, TradeStatus, type TradeView } from '../types';
+import { zeroReasonOf } from '../own-share';
+import { RecipientRole, ShareState, TradeScope, TradeStatus, type TradeView } from '../types';
 import { formatDateTime } from '@/lib/format-date';
 import { BackToLedgerButton } from './back-to-ledger-button';
 import { ClawbackExplainer } from './clawback-explainer';
@@ -25,12 +28,38 @@ import { MoneyFlowCard } from './money-flow-card';
 import { MoneyFlowDiagram } from './money-flow-diagram';
 import { MoneyFlowTable } from './money-flow-table';
 import { OwnRebateCard } from './own-rebate-card';
+import { ShareStatePills } from './share-state-pills';
 import { TradeSummary } from './trade-summary';
 import { TradeTimeline } from './trade-timeline';
 import { WaitingShareCard } from './waiting-share-card';
 
 interface TradeDetailViewProps {
   trade: TradeView;
+}
+
+const RECALL_STATUSES: ReadonlySet<TradeStatus> = new Set([
+  TradeStatus.PARTIAL_CLAWBACK,
+  TradeStatus.FULL_CLAWBACK
+]);
+
+/** The viewer's own money decides; the trade's status stands in while it waits or without `mine`. */
+function TradeStatusPills({ trade }: TradeDetailViewProps) {
+  const t = useTranslations('trade.status');
+  const { mine, status } = trade;
+  if (!mine || status === TradeStatus.WAITING) {
+    return (
+      <ZPill tone={TRADE_STATUS_TONE[status]} dot className='tracking-normal'>
+        {t(status)}
+      </ZPill>
+    );
+  }
+  const isToldByState = status === TradeStatus.FULL_CLAWBACK && mine.state === ShareState.RECALLED;
+  return (
+    <ShareStatePills
+      state={mine.state}
+      recall={RECALL_STATUSES.has(status) && !isToldByState ? status : undefined}
+    />
+  );
 }
 
 function TradeShareCard({ trade }: TradeDetailViewProps) {
@@ -51,6 +80,7 @@ export async function TradeDetailView({ trade }: TradeDetailViewProps) {
     trade.scope === TradeScope.OWN
       ? undefined
       : trade.recipients.find((r) => r.role === RecipientRole.TRADER);
+  const zeroReason = zeroReasonOf(trade);
   const rootCrumb =
     trade.scope === TradeScope.OWN
       ? { label: t('breadcrumb.myTrades'), href: ROUTES.DASHBOARD.TRADES }
@@ -73,9 +103,7 @@ export async function TradeDetailView({ trade }: TradeDetailViewProps) {
           <span>
             {t('header.title', { symbol: trade.symbol, volume: formatAmount(trade.volume) })}
           </span>
-          <ZPill tone={TRADE_STATUS_TONE[trade.status]} dot className='tracking-normal'>
-            {t(`status.${trade.status}`)}
-          </ZPill>
+          <TradeStatusPills trade={trade} />
         </span>
       }
       pageDescription={t.rich('header.description', {
@@ -108,6 +136,12 @@ export async function TradeDetailView({ trade }: TradeDetailViewProps) {
       }
     >
       <TradeSummary trade={trade} />
+      {zeroReason && (
+        <ZNote>
+          <Icons.zInfo size={14} className='text-z-muted mt-0.5 shrink-0' />
+          <span className='min-w-0'>{t(`zeroReason.${zeroReason}`)}</span>
+        </ZNote>
+      )}
       <ZGrid>
         <TradeShareCard trade={trade} />
         <div className={cn(zSpan(4), 'flex min-w-0 flex-col gap-5 max-[700px]:gap-3')}>

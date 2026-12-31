@@ -1,17 +1,12 @@
 import { describe, expect, it } from 'bun:test';
 import { ApiError } from '@/lib/services/base.service';
-import { WITHDRAW_CONFIG } from '@/features/wallet-center/constants';
 import {
   formatInputAmount,
   maxWithdrawable,
   parseAmount,
   presetAmount
 } from '@/features/wallet-center/format';
-import {
-  WithdrawAmountErrorEnum,
-  withdrawAmountError,
-  withdrawalSchema
-} from '@/features/wallet-center/schema';
+import { WithdrawAmountErrorEnum, withdrawAmountError } from '@/features/wallet-center/schema';
 import {
   WithdrawRequestErrorEnum,
   describeRefund,
@@ -27,18 +22,6 @@ import {
 const DAILY_LIMIT_REASON = 'daily payout limit reached, please retry after 00:00 UTC';
 
 describe('Per-withdrawal limit and precision', () => {
-  it('has no artificial per-withdrawal cap in WITHDRAW_CONFIG', () => {
-    expect('maxAmount' in WITHDRAW_CONFIG).toBe(false);
-  });
-
-  it('withdrawalSchema allows large amounts and rejects more than 6 decimals', () => {
-    const ok = (amount: number) => withdrawalSchema.safeParse({ amount, payoutWalletId: 'pw' });
-    expect(ok(1000).success).toBe(true);
-    expect(ok(4820).success).toBe(true);
-    expect(ok(10.123456).success).toBe(true);
-    expect(ok(10.1234567).success).toBe(false);
-  });
-
   it('withdrawAmountError checks available when uncapped and enforces cap when provided', () => {
     const uncapped = { min: 10, available: 5000 };
     expect(withdrawAmountError('', uncapped)).toBe(WithdrawAmountErrorEnum.EMPTY);

@@ -4,24 +4,13 @@
  */
 
 export const WITHDRAW_FORM_PRESETS = [25, 50, 75] as const;
-export const DEFAULT_MIN_WITHDRAW_AMOUNT = 10;
-export const DEFAULT_NETWORK_FEE = 0.2;
-export const DEFAULT_AUTO_WITHDRAW_THRESHOLD = 100;
 // wallet-svc ledger precision; more decimals are rejected
 export const WITHDRAW_AMOUNT_DECIMALS = 6;
-
-export const WITHDRAW_CONFIG = {
-  minAmount: DEFAULT_MIN_WITHDRAW_AMOUNT,
-  networkFee: DEFAULT_NETWORK_FEE
-} as const;
 
 export const WALLET_STORAGE_KEYS = {
   LAST_AMOUNT: 'zentrix_last_withdraw_amount',
   LAST_ADDRESS: 'zentrix_last_payout_address'
 } as const;
-
-// Business rule (user-spec §6): success after 15 BSC block confirmations
-export const REQUIRED_BLOCK_CONFIRMATIONS = 15;
 
 export const DEFAULT_CURRENCY = 'USD';
 export const WALLET_DISPLAY_LOCALE = 'vi-VN';

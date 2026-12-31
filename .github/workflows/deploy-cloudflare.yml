@@ -90,6 +90,8 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # Broker code the sign-in asks for; inlined at build time
+          NEXT_PUBLIC_APP_TENANT: ${{ vars.NEXT_PUBLIC_APP_TENANT }}
         run: |
           echo "🚀 Building OpenNext Cloudflare package for $TARGET_ENV..."
           bun run deploy:${{ steps.env-setup.outputs.target_env }}

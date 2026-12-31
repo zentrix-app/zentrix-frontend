@@ -17,9 +17,11 @@ export interface WithdrawConfig {
   // What is left of that total for this user (undefined = the backend did not say)
   autoApproveRemaining?: number;
   networkFee: number;
+  // Blocks a payout needs before it succeeds (undefined = the backend did not say)
+  requiredConfirmations?: number;
 }
 
-// Whether WithdrawConfig holds the backend's limits or only defaults
+// Whether the backend's limits have arrived; without them nothing can be withdrawn
 export enum LimitsState {
   READY = 'ready',
   LOADING = 'loading',
@@ -279,7 +281,7 @@ export interface CreateWithdrawalResponseDto {
 export interface AutoWithdrawConfig {
   enabled: boolean;
   // Minimum available balance (USDT) that triggers sweeping the entire balance to the payout wallet
-  threshold: number;
+  threshold?: number;
   payoutWalletId?: string;
   updatedAt?: string;
   // False while the platform has auto-withdraw switched off

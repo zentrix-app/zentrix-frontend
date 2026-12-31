@@ -27,7 +27,8 @@ import { submitWithdrawAttempt, WithdrawOutcomeEnum } from './withdraw-submissio
 
 interface UseWithdrawFormParams {
   available: number;
-  config: WithdrawConfig;
+  // Null until the backend's limits arrive
+  config: WithdrawConfig | null;
   payoutWallet: PayoutWallet | null;
   tenantId?: string;
   tenantUserId?: string;
@@ -54,8 +55,8 @@ export function useWithdrawForm({
   const locked = lock !== null;
   const attemptKey = React.useState(createWithdrawAttemptKey)[0];
   const [touched, setTouched] = React.useState(initialAmount !== undefined);
-  const limits = { min: config.minAmount, max: config.maxAmount, available };
-  const withdrawableMax = maxWithdrawable(available, config.maxAmount);
+  const limits = { min: config?.minAmount ?? 0, max: config?.maxAmount, available };
+  const withdrawableMax = maxWithdrawable(available, config?.maxAmount);
 
   const form = useAppForm({
     defaultValues: {
@@ -64,7 +65,7 @@ export function useWithdrawForm({
     onSubmit: async ({ value }) => {
       setTouched(true);
       const requested = parseAmount(value.raw);
-      if (locked || withdrawAmountError(value.raw, limits) !== null) return;
+      if (!config || locked || withdrawAmountError(value.raw, limits) !== null) return;
       if (!payoutWallet?.id || !tenantId || !tenantUserId) {
         toast.error(WITHDRAW_MESSAGES.WALLET_REQUIRED);
         return;
@@ -121,9 +122,9 @@ export function useWithdrawForm({
     [WithdrawAmountErrorEnum.EMPTY]: () => t('errorEmpty'),
     [WithdrawAmountErrorEnum.PRECISION]: () =>
       t('errorPrecision', { decimals: WITHDRAW_AMOUNT_DECIMALS }),
-    [WithdrawAmountErrorEnum.MIN]: () => t('errorMin', { min: formatLimit(config.minAmount) }),
+    [WithdrawAmountErrorEnum.MIN]: () => t('errorMin', { min: formatLimit(limits.min) }),
     [WithdrawAmountErrorEnum.LIMIT]: () =>
-      t('errorLimit', { max: formatLimit(config.maxAmount ?? available) }),
+      t('errorLimit', { max: formatLimit(limits.max ?? available) }),
     [WithdrawAmountErrorEnum.AVAILABLE]: () => t('errorMax', { available: formatAmount(available) })
   };
 
@@ -131,11 +132,12 @@ export function useWithdrawForm({
     form,
     raw,
     amount,
-    receive: amount > 0 ? Math.max(0, amount - config.networkFee) : 0,
+    // Null while the fee is unknown
+    receive: config && (amount > 0 ? Math.max(0, amount - config.networkFee) : 0),
     after: available - amount,
     error: visibleError ? errorMessages[visibleError]() : null,
-    canSubmit: !locked && rawError === null,
-    needsApproval: !locked && rawError === null && needsApproval(amount, config),
+    canSubmit: config !== null && !locked && rawError === null,
+    needsApproval: config !== null && !locked && rawError === null && needsApproval(amount, config),
     locked,
     isPending: createWithdrawal.isPending,
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => {

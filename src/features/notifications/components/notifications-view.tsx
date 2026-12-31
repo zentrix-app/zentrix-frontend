@@ -15,6 +15,7 @@ import {
   ZNote,
   ZSegmented
 } from '@/components/zentrix/primitives';
+import { useBrokerName } from '@/hooks/use-broker-name';
 import { PersonaTier } from '@/lib/view-persona';
 import { getAvailableFilters, matchesFilter, NotificationFilter } from '../filters';
 import { formatDayLabel, getDayKeys, groupByDay, sortNewestFirst } from '../groups';
@@ -29,12 +30,12 @@ import {
 import { NotificationStatus } from '../types';
 
 export interface NotificationsViewProps {
-  exchange: string;
   tier: PersonaTier;
 }
 
-export function NotificationsView({ exchange, tier }: NotificationsViewProps) {
+export function NotificationsView({ tier }: NotificationsViewProps) {
   const t = useTranslations('notificationsCenter');
+  const exchange = useBrokerName();
   const query = useNotificationsQuery();
   const storeNotifications = useNotificationStore((s) => s.notifications);
   const notifications = React.useMemo(() => {

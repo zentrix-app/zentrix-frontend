@@ -78,20 +78,20 @@ describe('what the F0 sees of a branch', () => {
     [
       'after a clawback',
       { total: '80', branch: '56', agent: '33.6', trader: '22.4', mine: '24', master: '24' },
-      'Sàn trả nhánh 80.00 Nhánh An nhận 56.00 Bạn giữ 24.00',
+      'Bạn giữ 24.00 Tổng lot — Sàn trả nhánh 80.00 Nhánh An nhận 56.00',
       33.6
     ],
     [
       // The trader sits in another branch now; the money of his old trades stays whole
       'after its trader moved away',
       { total: '100', branch: '70', agent: '42', trader: '28', mine: '30', master: '30' },
-      'Sàn trả nhánh 100.00 Nhánh An nhận 70.00 Bạn giữ 30.00',
+      'Bạn giữ 30.00 Tổng lot — Sàn trả nhánh 100.00 Nhánh An nhận 70.00',
       42
     ],
     [
       'with fractions of a cent',
       { total: '10', branch: '6.67', agent: '3.335', trader: '3.335', mine: '3.33' },
-      'Sàn trả nhánh 10.00 Nhánh An nhận 6.67 Bạn giữ 3.33',
+      'Bạn giữ 3.33 Tổng lot — Sàn trả nhánh 10.00 Nhánh An nhận 6.67',
       3.33
     ]
   ])('adds up %s', async (_case, amounts, expected, agentReceived) => {
@@ -242,7 +242,8 @@ describe('what the F1 sees of his branch', () => {
       textOf(<NetworkTree data={treeData} selectedId='' onSelect={() => {}} />),
       selected
     ].join('\n');
-    expect(rendered).toContain('Nhánh nhận 214.90 Bạn giữ 156.94');
+    expect(rendered).toMatch(/^\s*Bạn giữ 156\.94 .*Nhánh nhận 214\.90/);
+    expect(rendered).toContain('Bạn giữ 44.94 Tổng lot');
     expect(rendered).toContain('74.90 29.96 44.94');
     expect(rendered).toContain('nhánh nhận 214.90 · bạn giữ 156.94');
     expect(selected).toContain('Chưa đăng nhập');

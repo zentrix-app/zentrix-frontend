@@ -7,7 +7,8 @@ import { ZGrid, zHiddenWhenStacked, zSpan } from '@/components/zentrix/primitive
 import { useAppUser } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 import { dayKeyOf } from '@/features/trades/date-range';
-import type { BranchOverview, R2HistoryEntry } from '../types';
+import { RateGapNotice } from '@/features/home/components/rate-gap-notice';
+import { RateGap, type BranchOverview, type R2HistoryEntry } from '../types';
 import { useNetworkParams } from '../hooks';
 import { useBranchOverview, useSetR2 } from '../queries';
 import { BranchR2Card } from './branch-r2-card';
@@ -19,6 +20,8 @@ import { useNodeDetail } from './use-node-detail';
 interface BranchViewProps {
   // Server-loaded snapshot; the client query only refreshes it
   data: BranchOverview;
+  // The branch has no share of the broker's payment yet
+  hasNoR1?: boolean;
 }
 
 function closeActive(history: R2HistoryEntry[], rate: number): R2HistoryEntry[] {
@@ -30,7 +33,7 @@ function closeActive(history: R2HistoryEntry[], rate: number): R2HistoryEntry[] 
   return [{ rate, from: today, to: null }, ...closed];
 }
 
-export function BranchView({ data: initialData }: BranchViewProps) {
+export function BranchView({ data: initialData, hasNoR1 = false }: BranchViewProps) {
   const t = useTranslations('network.branch.selected');
   const { user } = useAppUser();
 
@@ -71,34 +74,40 @@ export function BranchView({ data: initialData }: BranchViewProps) {
     setHistory((prev) => prev && closeActive(prev, rate));
   }
 
+  // From the live rate, so saving one removes the warning
+  const rateGaps = [...(hasNoR1 ? [RateGap.NO_R1] : []), ...(r2 === null ? [RateGap.NO_R2] : [])];
+
   return (
-    <ZGrid>
-      <BranchTradersCard
-        root={data.root}
-        traders={data.traders}
-        selectedId={node}
-        onSelect={detail.select}
-      />
-      <div className={cn(zSpan(4), 'flex min-w-0 flex-col gap-5 self-start max-[700px]:gap-3')}>
-        <BranchR2Card
-          rate={r2}
-          draft={data.draftR2}
-          presets={data.r2Presets}
-          traderCount={data.stats.traders}
-          history={history}
-          onSave={handleSaveR2}
+    <>
+      <RateGapNotice gaps={rateGaps} />
+      <ZGrid>
+        <BranchTradersCard
+          root={data.root}
+          traders={data.traders}
+          selectedId={node}
+          onSelect={detail.select}
         />
+        <div className={cn(zSpan(4), 'flex min-w-0 flex-col gap-5 self-start max-[700px]:gap-3')}>
+          <BranchR2Card
+            rate={r2}
+            draft={data.draftR2}
+            presets={data.r2Presets}
+            traderCount={data.stats.traders}
+            history={history}
+            onSave={handleSaveR2}
+          />
+          {selected && (
+            <MotionSwap swapKey={selected.id} className={zHiddenWhenStacked}>
+              <BranchSelectedCard trader={selected} onClose={() => detail.select(null)} />
+            </MotionSwap>
+          )}
+        </div>
         {selected && (
-          <MotionSwap swapKey={selected.id} className={zHiddenWhenStacked}>
-            <BranchSelectedCard trader={selected} onClose={() => detail.select(null)} />
-          </MotionSwap>
+          <NodeDetailDialog title={t('title')} open={detail.isOpen} onClose={detail.close}>
+            <BranchSelectedCard trader={selected} />
+          </NodeDetailDialog>
         )}
-      </div>
-      {selected && (
-        <NodeDetailDialog title={t('title')} open={detail.isOpen} onClose={detail.close}>
-          <BranchSelectedCard trader={selected} />
-        </NodeDetailDialog>
-      )}
-    </ZGrid>
+      </ZGrid>
+    </>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { payoutWalletSchema, withdrawalSchema } from '@/features/wallet-center/schema';
+import { payoutWalletSchema } from '@/features/wallet-center/schema';
 
 describe('Wallet Schemas Validation', () => {
   describe('payoutWalletSchema', () => {
@@ -36,35 +36,6 @@ describe('Wallet Schemas Validation', () => {
         isDefault: false
       };
       const res = payoutWalletSchema.safeParse(invalid);
-      expect(res.success).toBe(false);
-    });
-  });
-
-  describe('withdrawalSchema', () => {
-    it('accepts valid withdrawal amount >= 10', () => {
-      const valid = {
-        amount: 50.0,
-        payoutWalletId: 'pw-001'
-      };
-      const res = withdrawalSchema.safeParse(valid);
-      expect(res.success).toBe(true);
-    });
-
-    it('rejects withdrawal amount < 10', () => {
-      const invalid = {
-        amount: 5.0,
-        payoutWalletId: 'pw-001'
-      };
-      const res = withdrawalSchema.safeParse(invalid);
-      expect(res.success).toBe(false);
-    });
-
-    it('rejects missing payoutWalletId', () => {
-      const invalid = {
-        amount: 100.0,
-        payoutWalletId: ''
-      };
-      const res = withdrawalSchema.safeParse(invalid);
       expect(res.success).toBe(false);
     });
   });

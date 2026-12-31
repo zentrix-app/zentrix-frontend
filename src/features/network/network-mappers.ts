@@ -1,7 +1,5 @@
 import {
   AVATAR_TONE_COUNT,
-  FALLBACK_NETWORK_ROOT_INITIALS,
-  FALLBACK_TRADER_INITIALS,
   F1_AVATAR_TONE,
   MISSING_VALUE,
   R1_PRESETS,
@@ -71,7 +69,7 @@ function mapTrader(node: TreeNodeDto, index: number, now: string): NetworkTrader
   return {
     id: node.id,
     name,
-    initials: getInitials(node.user_name || FALLBACK_TRADER_INITIALS),
+    initials: getInitials(node.user_name),
     tone: (((index + TRADER_TONE_OFFSET) % AVATAR_TONE_COUNT) + 1) as NetworkAvatarTone,
     lots: toMetric(node.total_lots),
     received: flow ? flow.trader : toMetric(node.total_commission),
@@ -188,7 +186,7 @@ export function mapNetworkOverview({
 
   return {
     root: {
-      initials: getInitials(tree.viewer?.user_name || FALLBACK_NETWORK_ROOT_INITIALS),
+      initials: getInitials(tree.viewer?.user_name),
       lots: totalLots,
       kept: toMetric(tree.viewer?.total_commission)
     },
