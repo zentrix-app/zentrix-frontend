@@ -3,6 +3,20 @@
     "noAgent": {
       "title": "You are not under an agent yet",
       "text": "{broker} records which agent you belong to. The trades you closed are kept, and their rebates are calculated once the broker places you under an agent. If you already have an agent, contact the broker or <support>support</support>."
+    },
+    "rateGap": {
+      "noR1": {
+        "title": "Your branch has no R1 rate yet.",
+        "text": "Trades closing now have no share for you or your traders. A rate only applies to trades that close after it is set."
+      },
+      "noR2": {
+        "title": "You have not set an R2 rate yet.",
+        "text": "Your traders get no rebate from trades closing now. Set the rate on the My branch page; it applies to trades that close after that."
+      },
+      "noRebate": {
+        "title": "Your trades have no rebate at the moment.",
+        "text": "Once a rebate applies, only trades that close after that will count."
+      }
     }
   }
 }

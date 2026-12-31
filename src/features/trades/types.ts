@@ -3,6 +3,8 @@ import type { PaginationMeta } from '@/lib/services/service-types';
 
 export enum TradeStatus {
   SETTLED = 'settled',
+  // Nobody is paid until the broker gives the trader a place in the tree
+  WAITING = 'waiting',
   PARTIAL_CLAWBACK = 'partialClawback',
   FULL_CLAWBACK = 'fullClawback'
 }
@@ -32,13 +34,29 @@ export enum ShareState {
   NONE = 'none'
 }
 
+// `mine.zeroReason`: why a trade paid the viewer nothing
+export enum ZeroReason {
+  NO_DEAL_R1 = 'no_deal_r1',
+  NO_DEAL_R2 = 'no_deal_r2',
+  ZERO_RATE = 'zero_rate',
+  NOT_LINKED = 'not_linked',
+  EARLIER_UPLINE = 'earlier_upline',
+  // Not split yet; the backend still calls the status of such a trade settled
+  WAITING = 'waiting',
+  NO_REBATE = 'no_rebate'
+}
+
 /** The viewer's own money of a trade. */
 export interface OwnShare {
   // Negative on a clawback row
   amount: number;
   recalled: number;
   net: number;
+  // RECALLED only once nothing is left; a partial recall keeps HELD or RELEASED
   state: ShareState;
+  zeroReason?: ZeroReason;
+  // Only on the detail; absent while held and for money from before settlements
+  releasedAt?: string;
 }
 
 export interface TradeRecipient {

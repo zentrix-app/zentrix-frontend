@@ -182,7 +182,7 @@ describe('wallet-center service response validation', () => {
 });
 
 describe('auto-withdraw config normalization and endpoint guard', () => {
-  it('normalizes snake_case payloads and falls back to 100 USDT threshold', () => {
+  it('normalizes snake_case payloads and leaves a missing threshold unknown', () => {
     expect(
       normalizeAutoWithdrawConfig({
         is_enabled: true,
@@ -200,7 +200,7 @@ describe('auto-withdraw config normalization and endpoint guard', () => {
 
     expect(normalizeAutoWithdrawConfig({})).toEqual({
       enabled: false,
-      threshold: 100,
+      threshold: undefined,
       payoutWalletId: undefined,
       updatedAt: undefined,
       available: true,

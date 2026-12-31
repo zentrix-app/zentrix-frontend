@@ -1,6 +1,6 @@
 import type { EarningsSummary } from '@/features/trades/earnings-types';
 import type { OverviewDto } from './overview-schema';
-import { BRANCH_TRADER_AVATAR_TONE, FALLBACK_BRANCH_ROOT_INITIALS, R2_PRESETS } from './constants';
+import { BRANCH_TRADER_AVATAR_TONE, R2_PRESETS } from './constants';
 import {
   byLotsDesc,
   getInitials,
@@ -21,7 +21,8 @@ export type KeptByTrader = ReadonlyMap<string, number | null>;
 
 export interface BranchOverviewInput {
   tree: DownlineTreeDto;
-  history: AgreementHistoryItemDto[];
+  // Null when it could not be loaded
+  history: AgreementHistoryItemDto[] | null;
   // Null when no R2 deal exists yet
   r2: number | null;
   r2Since?: string | null;
@@ -112,7 +113,7 @@ export function mapBranchOverview({
       ...totals
     },
     root: {
-      initials: getInitials(viewer?.user_name || FALLBACK_BRANCH_ROOT_INITIALS),
+      initials: getInitials(viewer?.user_name),
       lots,
       ...totals
     },
@@ -120,6 +121,6 @@ export function mapBranchOverview({
     r2,
     draftR2: r2,
     r2Presets: [...R2_PRESETS],
-    history: withActiveDealFallback(history.map(mapHistoryEntry), r2, r2Since)
+    history: history && withActiveDealFallback(history.map(mapHistoryEntry), r2, r2Since)
   };
 }

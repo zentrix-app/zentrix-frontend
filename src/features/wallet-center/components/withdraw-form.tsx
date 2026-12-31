@@ -21,7 +21,7 @@ const ChangeWalletDialog = dynamic(
 
 interface WithdrawFormProps {
   available: number;
-  config: WithdrawConfig;
+  config: WithdrawConfig | null;
   limitsState?: LimitsState;
   onRetryLimits?: () => void;
   payoutWallet: PayoutWallet | null;

@@ -40,13 +40,13 @@ export function AgentDetailCard({ agent, presets, rateDrafts, onSaveR1 }: AgentD
           </div>
         </div>
         <div className='grid grid-cols-2 gap-2.5'>
+          <StatTile label={t('youKeep')} value={agent.youKeep} highlight />
           <StatTile label={t('totalLots')} value={agent.lots} />
           <StatTile label={t('branchPaid')} value={agent.branchPaid} />
           <StatTile
             label={t('branchReceives', { name: agent.shortName })}
             value={agent.branchReceived}
           />
-          <StatTile label={t('youKeep')} value={agent.youKeep} highlight />
         </div>
         <div className='bg-z-line-soft h-px' />
         <R1DealPanel

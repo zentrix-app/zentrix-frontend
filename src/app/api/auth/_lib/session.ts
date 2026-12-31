@@ -90,7 +90,14 @@ async function recoverSession(refreshToken: string): Promise<NextResponse> {
     return refreshFailure(result.status, 'Phiên đăng nhập đã hết hạn', 'UNAUTHORIZED');
   }
 
-  const tokens = toBackendTokens(result.tokens);
+  return respondWithSession(refreshToken, result.tokens);
+}
+
+async function respondWithSession(
+  refreshToken: string,
+  refreshed: RefreshedTokens
+): Promise<NextResponse> {
+  const tokens = toBackendTokens(refreshed);
   const newClaims = decodeTokenClaims(tokens.access_token);
   const backendProfile = await fetchUserProfile(tokens.access_token);
   const userProfile = buildProfile(newClaims, backendProfile?.email || '', backendProfile);
@@ -143,6 +150,12 @@ export async function handleMe(req: NextRequest): Promise<NextResponse> {
   // Always asked, so that a suspension shows; the cached profile only covers an outage
   const backendProfile = await fetchUserProfile(accessToken!);
   const userProfile = buildProfile(claims, backendProfile?.email || '', backendProfile);
+
+  // The broker moved the member: pages and services read the role from the token
+  if (refreshToken && userProfile.tier !== tierFromClaims(claims)) {
+    const result = await refreshTokens(refreshToken);
+    if (result.status === RefreshStatus.OK) return respondWithSession(refreshToken, result.tokens);
+  }
 
   if (isSignedOut(refreshToken)) return signedOutResponse();
   const cached = readCachedProfile(req.cookies.get(PROFILE_COOKIE)?.value, claims);

@@ -2,7 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { ZCard, ZCardBody, ZCardHeader, ZKv, zText } from '@/components/zentrix/primitives';
 import { formatAmount, formatSigned } from '@/lib/format-number';
 import { cn } from '@/lib/utils';
-import { ownShareOf } from '../own-share';
+import { isHeld, ownShareOf } from '../own-share';
 import type { OwnTradeDetail } from '../types';
 import { formatDateTime } from '@/lib/format-date';
 
@@ -59,7 +59,7 @@ export async function OwnRebateCard({ trade }: OwnRebateCardProps) {
                 '[&>span:first-child]:text-z-fg [&>span:first-child]:font-semibold',
                 '[&>span:last-child]:text-z-primary-text [&>span:last-child]:text-[18px] [&>span:last-child]:font-extrabold'
               )}
-              label={t('after')}
+              label={isHeld(trade) ? t('afterHeld') : t('after')}
               value={`${formatAmount(own.net)} ${trade.currency}`}
             />
           </div>

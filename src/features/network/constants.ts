@@ -19,18 +19,15 @@ export const TREE_TIERS = {
 export const R1_PRESETS: readonly number[] = [60, 65, 70, 75, 80];
 export const R2_PRESETS: readonly number[] = [30, 35, 40, 45, 50];
 
-export const ISO_DATE_LENGTH = 10;
+// The most wallet-svc sends in one page
+export const HISTORY_PAGE_SIZE = 100;
 export const AVATAR_TONE_COUNT = 5;
 export const F1_AVATAR_TONE = 2;
 export const UNLINKED_AVATAR_TONE = 4;
 export const BRANCH_TRADER_AVATAR_TONE = 3;
 export const TRADER_TONE_OFFSET = 2;
 
-export const FALLBACK_INITIALS = 'ZX';
-export const FALLBACK_NETWORK_ROOT_INITIALS = 'MN';
-export const FALLBACK_BRANCH_ROOT_INITIALS = 'TL';
-export const FALLBACK_TRADER_INITIALS = 'TR';
-// Shown when the API has no email or trading account
+// Shown when the API has no name, email or trading account
 export const MISSING_VALUE = '—';
 // Same window as `is_new` in wallet-svc
 export const NEW_MEMBER_DAYS = 30;

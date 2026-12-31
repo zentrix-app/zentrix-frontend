@@ -11,9 +11,11 @@ export { mapKafkaEventToNotification };
 
 type NotificationState = {
   notifications: Notification[];
-  readIds: string[];
-  // Syncs remote notifications while preserving persisted read states
-  syncWithRemote: (items: Notification[]) => void;
+  // Tenant user the inbox belongs to; empty without a membership
+  ownerId: string;
+  readIdsByOwner: Record<string, string[]>;
+  // Syncs the owner's remote notifications while preserving persisted read states
+  syncWithRemote: (items: Notification[], ownerId?: string) => void;
   markAsRead: (id: string) => void;
   markAllAsRead: () => void;
   removeNotification: (id: string) => void;
@@ -22,46 +24,51 @@ type NotificationState = {
   receiveKafkaEvent: (event: KafkaNotificationPayload) => void;
 };
 
+const readIdsOf = ({ ownerId, readIdsByOwner }: NotificationState): string[] =>
+  readIdsByOwner[ownerId] ?? [];
+
+const withRead = (state: NotificationState, ids: string[]) => ({
+  ...state.readIdsByOwner,
+  [state.ownerId]: [...new Set([...readIdsOf(state), ...ids])]
+});
+
 export const useNotificationStore = create<NotificationState>()(
   persist(
     (set, get) => ({
       notifications: [],
-      readIds: [],
+      ownerId: '',
+      readIdsByOwner: {},
 
-      syncWithRemote: (items) => {
-        const { readIds } = get();
+      syncWithRemote: (items, ownerId = '') => {
+        const readIds = get().readIdsByOwner[ownerId] ?? [];
         const mapped: Notification[] = items.map((n) => ({
           ...n,
           status: readIds.includes(n.id) ? NotificationStatus.READ : n.status
         }));
-        set({ notifications: mapped });
+        set({ ownerId, notifications: mapped });
       },
 
       markAsRead: (id) => {
-        set((state) => {
-          const newReadIds = state.readIds.includes(id) ? state.readIds : [...state.readIds, id];
-          return {
-            readIds: newReadIds,
-            notifications: state.notifications.map((n) =>
-              n.id === id ? { ...n, status: NotificationStatus.READ } : n
-            )
-          };
-        });
+        set((state) => ({
+          readIdsByOwner: withRead(state, [id]),
+          notifications: state.notifications.map((n) =>
+            n.id === id ? { ...n, status: NotificationStatus.READ } : n
+          )
+        }));
         void notificationService.markAsRead(id);
       },
 
       markAllAsRead: () => {
-        set((state) => {
-          const allIds = state.notifications.map((n) => n.id);
-          const newReadIds = Array.from(new Set([...state.readIds, ...allIds]));
-          return {
-            readIds: newReadIds,
-            notifications: state.notifications.map((n) => ({
-              ...n,
-              status: NotificationStatus.READ
-            }))
-          };
-        });
+        set((state) => ({
+          readIdsByOwner: withRead(
+            state,
+            state.notifications.map((n) => n.id)
+          ),
+          notifications: state.notifications.map((n) => ({
+            ...n,
+            status: NotificationStatus.READ
+          }))
+        }));
         void notificationService.markAllAsRead();
       },
 
@@ -72,8 +79,7 @@ export const useNotificationStore = create<NotificationState>()(
 
       addNotification: (notification) =>
         set((state) => {
-          const { readIds } = get();
-          const status = readIds.includes(notification.id)
+          const status = readIdsOf(state).includes(notification.id)
             ? NotificationStatus.READ
             : NotificationStatus.UNREAD;
           return {
@@ -90,7 +96,7 @@ export const useNotificationStore = create<NotificationState>()(
     }),
     {
       name: NOTIFICATION_STORAGE_KEYS.PERSIST,
-      partialize: (state) => ({ readIds: state.readIds })
+      partialize: (state) => ({ readIdsByOwner: state.readIdsByOwner })
     }
   )
 );

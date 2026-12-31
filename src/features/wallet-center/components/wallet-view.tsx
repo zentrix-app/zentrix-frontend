@@ -11,7 +11,7 @@ import { maskEmail } from '../format';
 import { incomeKindOfPersona } from '../ledger-mappers';
 import type { ViewPersona } from '@/lib/view-persona';
 
-import { UNKNOWN_VALUE, WITHDRAW_CONFIG } from '../constants';
+import { UNKNOWN_VALUE } from '../constants';
 import { toLimitsState } from '../mappers';
 import { useWalletCenter } from '../use-wallet-center';
 import { BalanceCard } from './balance-card';
@@ -71,7 +71,7 @@ export function WalletView({ persona }: WalletViewProps) {
         )}
         <WithdrawForm
           available={balances.available}
-          config={limitsQuery.data ?? WITHDRAW_CONFIG}
+          config={limitsQuery.data ?? null}
           limitsState={toLimitsState(limitsQuery)}
           onRetryLimits={() => void limitsQuery.refetch()}
           payoutWallet={payoutWallet}
@@ -93,7 +93,11 @@ export function WalletView({ persona }: WalletViewProps) {
           <ZCard span={12}>
             <ZCardBody className='gap-4 p-5 max-[700px]:gap-3 max-[700px]:p-3'>
               {wallet.running.map((withdrawal, index) => (
-                <RunningWithdrawal key={`${withdrawal.code}-${index}`} withdrawal={withdrawal} />
+                <RunningWithdrawal
+                  key={`${withdrawal.code}-${index}`}
+                  withdrawal={withdrawal}
+                  requiredConfirmations={limitsQuery.data?.requiredConfirmations}
+                />
               ))}
             </ZCardBody>
           </ZCard>

@@ -6,7 +6,8 @@ import { formatPercent } from '@/lib/format-number';
 import { formatDay } from '../format';
 
 interface R1HistoryProps {
-  entries: R1HistoryEntry[];
+  // Null when the history could not be loaded
+  entries: R1HistoryEntry[] | null;
   hideTitle?: boolean;
 }
 
@@ -20,8 +21,10 @@ export function R1History({ entries, hideTitle = false }: R1HistoryProps) {
   return (
     <div>
       {!hideTitle && <div className={zText.label}>{t('title')}</div>}
-      {entries.length === 0 && <div className='text-z-muted text-[11px]'>{t('empty')}</div>}
-      {entries.map((entry) => {
+      {!entries?.length && (
+        <div className='text-z-muted text-[11px]'>{entries ? t('empty') : t('loadFailed')}</div>
+      )}
+      {entries?.map((entry) => {
         const active = entry.to === null;
         return (
           <div key={`${entry.from}-${entry.rate}`} className='flex items-center gap-3 py-1.5'>

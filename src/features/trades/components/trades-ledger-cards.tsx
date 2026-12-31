@@ -11,7 +11,7 @@ import { DEFAULT_TRADE_CURRENCY, NO_ACCOUNT_PLACEHOLDER, TRADE_TYPE_CLAWBACK } f
 import { formatDateTime } from '@/lib/format-date';
 import { listedAmount, unsettledLabelKey } from '../ledger';
 import { TradeMemberTierEnum, type TradeListItem, type TradeTypeFilterEnum } from '../types';
-import { RecallPill } from './recall-pill';
+import { RowSharePills } from './share-state-pills';
 import { TIER_LABEL_KEY, TIER_PILL_TONE } from './trades-ledger-filter-controls';
 
 interface TradesLedgerCardsProps {
@@ -41,10 +41,10 @@ export function TradesLedgerCards({ trades, type, ownShares, showTrader }: Trade
               className='active:bg-z-hover focus-visible:outline-z-primary flex items-center gap-3 px-4 py-3.5 focus-visible:outline-2 focus-visible:-outline-offset-2'
             >
               <div className='min-w-0 flex-1'>
-                <div className='flex items-center gap-2 text-[15px] font-semibold'>
+                <div className='flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] font-semibold'>
                   <span className='shrink-0'>{item.symbol}</span>
                   {isClawback && <ZPill tone='down'>{t('typeClawback')}</ZPill>}
-                  <RecallPill item={item} />
+                  <RowSharePills item={item} />
                 </div>
                 {showTrader && (
                   <div className='mt-1.5 flex items-center gap-2 text-[13px]'>

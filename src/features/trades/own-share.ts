@@ -1,4 +1,11 @@
-import { RecipientRole, TradeScope, type TradeRecipient, type TradeView } from './types';
+import {
+  RecipientRole,
+  ShareState,
+  TradeScope,
+  ZeroReason,
+  type TradeRecipient,
+  type TradeView
+} from './types';
 
 /** The viewer's own row; absent when the trade paid them nothing. */
 export function findSelf(recipients: TradeRecipient[]): TradeRecipient | undefined {
@@ -13,6 +20,22 @@ export function ownShareOf(trade: TradeView): { amount: number; recalled: number
       ? { amount: trade.rebate, recalled: trade.rebateClawback }
       : fromRecipient(findSelf(trade.recipients));
   return { amount, recalled, net: amount - recalled };
+}
+
+/** Held money waits for the broker's payment, so no label may call it received. */
+export const isHeld = ({ mine }: TradeView): boolean => mine?.state === ShareState.HELD;
+
+// What an F2 may be told; anything about rates is between his uplines
+const OWN_SCOPE_REASONS: ReadonlySet<ZeroReason> = new Set([
+  ZeroReason.NOT_LINKED,
+  ZeroReason.NO_REBATE
+]);
+
+/** Why the trade paid the viewer nothing; undefined when it did, or while it waits for its split. */
+export function zeroReasonOf({ mine, scope }: TradeView): ZeroReason | undefined {
+  const reason = mine?.zeroReason;
+  if (!reason || reason === ZeroReason.WAITING) return undefined;
+  return scope === TradeScope.OWN && !OWN_SCOPE_REASONS.has(reason) ? ZeroReason.NO_REBATE : reason;
 }
 
 const fromRecipient = (self?: TradeRecipient) => ({

@@ -16,7 +16,6 @@ import {
 } from '../types';
 import { truncateHex } from '@/lib/format-address';
 import { bscTxUrl } from '../format';
-import { REQUIRED_BLOCK_CONFIRMATIONS } from '../constants';
 import { formatDateTime } from '@/lib/format-date';
 import { SupportLink } from '@/features/support/components/support-link';
 import { SupportCategory } from '@/features/support/types';
@@ -25,6 +24,7 @@ import { CancelWithdrawalButton } from './cancel-withdrawal-button';
 
 interface RunningWithdrawalProps {
   withdrawal: RunningWithdrawalData;
+  requiredConfirmations?: number;
 }
 
 const STEP_MARKER_MAP: Record<WithdrawalStep['state'], React.ReactNode> = {
@@ -47,7 +47,7 @@ function StepMarker({ state }: { state: WithdrawalStep['state'] }) {
   return STEP_MARKER_MAP[state] ?? STEP_MARKER_MAP[WithdrawalStepState.PENDING];
 }
 
-export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
+export function RunningWithdrawal({ withdrawal, requiredConfirmations }: RunningWithdrawalProps) {
   const t = useTranslations('walletCenter.running');
   const { confirmations, underReview, awaitingApproval, queue } = withdrawal;
 
@@ -75,7 +75,9 @@ export function RunningWithdrawal({ withdrawal }: RunningWithdrawalProps) {
     if (confirmations) {
       return t('blocks', { done: confirmations.done, required: confirmations.required });
     }
-    return t('blocksRequired', { required: REQUIRED_BLOCK_CONFIRMATIONS });
+    return requiredConfirmations
+      ? t('blocksRequired', { required: requiredConfirmations })
+      : t('blocksWaiting');
   }
 
   function renderHint(step: WithdrawalStep) {

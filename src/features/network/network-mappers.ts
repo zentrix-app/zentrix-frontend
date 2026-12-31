@@ -1,7 +1,5 @@
 import {
   AVATAR_TONE_COUNT,
-  FALLBACK_NETWORK_ROOT_INITIALS,
-  FALLBACK_TRADER_INITIALS,
   F1_AVATAR_TONE,
   MISSING_VALUE,
   R1_PRESETS,
@@ -43,7 +41,8 @@ export interface AgentRates {
 
 export interface NetworkOverviewInput {
   tree: DownlineTreeDto;
-  history: AgreementHistoryItemDto[];
+  // Null when it could not be loaded
+  history: AgreementHistoryItemDto[] | null;
   /** Resolved R1/R2 per F1 id; missing ids have no deal yet. */
   ratesByAgent: ReadonlyMap<string, AgentRates>;
   /** ISO timestamp that "new" is measured against. */
@@ -70,7 +69,7 @@ function mapTrader(node: TreeNodeDto, index: number, now: string): NetworkTrader
   return {
     id: node.id,
     name,
-    initials: getInitials(node.user_name || FALLBACK_TRADER_INITIALS),
+    initials: getInitials(node.user_name),
     tone: (((index + TRADER_TONE_OFFSET) % AVATAR_TONE_COUNT) + 1) as NetworkAvatarTone,
     lots: toMetric(node.total_lots),
     received: flow ? flow.trader : toMetric(node.total_commission),
@@ -85,7 +84,7 @@ function mapAgent(
   node: TreeNodeDto,
   index: number,
   traderNodes: TreeNodeDto[],
-  history: AgreementHistoryItemDto[],
+  history: AgreementHistoryItemDto[] | null,
   rates: AgentRates,
   now: string
 ): F1Agent {
@@ -117,7 +116,8 @@ function mapAgent(
     r2: rates.r2,
     traderCount: traders.length,
     traders,
-    history: withActiveDealFallback(history.map(mapHistoryEntry), rates.r1, rates.r1Since)
+    history:
+      history && withActiveDealFallback(history.map(mapHistoryEntry), rates.r1, rates.r1Since)
   };
 }
 
@@ -163,14 +163,14 @@ export function mapNetworkOverview({
   const f1Nodes = byRole.get(NetworkRole.F1) ?? [];
   const f2Nodes = byRole.get(NetworkRole.F2) ?? [];
   const tradersByParent = groupBy(f2Nodes, (node) => node.parent_tenant_user_id);
-  const historyByChild = groupHistoryByChild(history);
+  const historyByChild = history && groupHistoryByChild(history);
 
   const agents = f1Nodes.map((node, index) =>
     mapAgent(
       node,
       index,
       tradersByParent.get(node.id) ?? [],
-      historyByChild.get(node.id) ?? [],
+      historyByChild && (historyByChild.get(node.id) ?? []),
       ratesByAgent.get(node.id) ?? NO_DEAL_RATES,
       now
     )
@@ -186,7 +186,7 @@ export function mapNetworkOverview({
 
   return {
     root: {
-      initials: getInitials(tree.viewer?.user_name || FALLBACK_NETWORK_ROOT_INITIALS),
+      initials: getInitials(tree.viewer?.user_name),
       lots: totalLots,
       kept: toMetric(tree.viewer?.total_commission)
     },

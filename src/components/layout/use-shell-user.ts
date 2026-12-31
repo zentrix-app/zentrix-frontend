@@ -9,12 +9,12 @@ import {
   type ViewPersona
 } from '@/lib/view-persona';
 
-const FALLBACK_INITIALS = 'ZX';
-const FALLBACK_NAME = 'User';
+// Shown when the account has no name yet
+const UNKNOWN_NAME = '—';
 const INITIALS_LENGTH = 2;
 
 function getInitials(name?: string): string {
-  if (!name) return FALLBACK_INITIALS;
+  if (!name) return UNKNOWN_NAME;
   const parts = name.trim().split(/\s+/);
   if (parts.length === 1) return parts[0].slice(0, INITIALS_LENGTH).toUpperCase();
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
@@ -30,7 +30,7 @@ export function useShellUser({ persona, initialUser }: ShellUserProps) {
   const { user: authUser, signOut } = useAppAuth();
   const user = authUser || initialUser || null;
   const tier: PersonaTier = parsePersonaTier(user?.tier) ?? tierOfPersona(persona);
-  const name = user?.name || user?.email?.split('@')[0] || FALLBACK_NAME;
+  const name = user?.name || user?.email?.split('@')[0] || UNKNOWN_NAME;
 
   return {
     user,

@@ -66,6 +66,17 @@ export const AgreementHistoryItemDtoSchema = z.looseObject({
 
 export const AgreementHistoryDtoSchema = z.array(AgreementHistoryItemDtoSchema);
 
+// Null is "no deal yet"; a payload without the field fails instead of passing for one
+const myRateSchema = z.looseObject({}).nullable();
+
+export const MyRatesDtoSchema = z.looseObject({
+  role: z.string(),
+  received: myRateSchema,
+  given: myRateSchema,
+  earns: z.boolean()
+});
+
+export type MyRatesDto = z.output<typeof MyRatesDtoSchema>;
 export type FlowDto = z.output<typeof FlowDtoSchema>;
 export type TreeNodeDto = z.output<typeof TreeNodeDtoSchema>;
 export type DownlineTreeDto = z.output<typeof DownlineTreeDtoSchema>;

@@ -105,12 +105,13 @@ describe('Notification Service & Store Integration', () => {
   it('synchronizes remote notifications and remembers read state', () => {
     const store = useNotificationStore.getState();
 
+    store.syncWithRemote([], 'member-a');
     // Mark one as read
     store.markAsRead('test-n-1');
-    expect(useNotificationStore.getState().readIds).toContain('test-n-1');
+    expect(useNotificationStore.getState().readIdsByOwner['member-a']).toEqual(['test-n-1']);
 
     // Sync remote data which comes back as 'unread'
-    store.syncWithRemote([
+    const remote = [
       {
         id: 'test-n-1',
         title: 'Hoa hồng mới nhận được',
@@ -127,7 +128,8 @@ describe('Notification Service & Store Integration', () => {
         createdAt: '2026-11-22T10:05:00.000Z',
         kind: NotificationKind.WITHDRAWAL
       }
-    ]);
+    ];
+    store.syncWithRemote(remote, 'member-a');
 
     const updated = useNotificationStore.getState().notifications;
     const test1 = updated.find((n) => n.id === 'test-n-1');
@@ -137,6 +139,13 @@ describe('Notification Service & Store Integration', () => {
     expect(test1?.status).toBe(NotificationStatus.READ);
     // test-n-2 remains unread
     expect(test2?.status).toBe(NotificationStatus.UNREAD);
+    expect(useNotificationStore.getState().unreadCount()).toBe(1);
+
+    // Another member on the same browser has read nothing
+    store.syncWithRemote(remote, 'member-b');
+    expect(useNotificationStore.getState().unreadCount()).toBe(2);
+    store.markAllAsRead();
+    store.syncWithRemote(remote, 'member-a');
     expect(useNotificationStore.getState().unreadCount()).toBe(1);
   });
 });

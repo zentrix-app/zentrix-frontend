@@ -9,7 +9,6 @@ import {
   type TradeFetchResult,
   type TradeView
 } from '@/features/trades/types';
-import { ACTIVE_TENANT } from '@/config/tenant';
 import { ViewPersona } from '@/lib/view-persona';
 
 const recipientDto = (overrides: Record<string, unknown> = {}) => ({
@@ -141,7 +140,7 @@ describe('TradesService.getTrade characterization', () => {
       scope: 'exchange',
       volume: 0,
       mt5Account: '—',
-      broker: ACTIVE_TENANT.name,
+      broker: '—',
       brokerUrl: null,
       currency: 'USD',
       status: 'settled',

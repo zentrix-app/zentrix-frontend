@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { executeSingleFlightRefresh } from '@/lib/services/refresh';
 import { authService } from './service';
 import { accessFromStatus, SessionAccess } from './session-access';
@@ -17,6 +17,18 @@ export function useSessionRefresh() {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [access, setAccess] = useState(SessionAccess.ACTIVE);
+  const shownMemberRef = useRef<string | undefined>(undefined);
+
+  const showUser = useCallback((next: AuthUser) => {
+    const member = next.tenantUserId ?? next.id;
+    if (shownMemberRef.current && shownMemberRef.current !== member) {
+      // Somebody else signed in from another tab: the page and the query cache hold the first one's data
+      window.location.reload();
+      return;
+    }
+    shownMemberRef.current = member;
+    setUser(next);
+  }, []);
 
   const refreshUser = useCallback(async () => {
     try {
@@ -28,13 +40,14 @@ export function useSessionRefresh() {
         session = await authService.getSession();
       }
       setAccess(accessFromStatus(session.status));
-      setUser(session.user);
+      if (session.user) showUser(session.user);
+      else setUser(null);
     } catch {
       setUser(null);
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [showUser]);
 
   useEffect(() => {
     refreshUser();
@@ -44,7 +57,7 @@ export function useSessionRefresh() {
         if (await executeSingleFlightRefresh()) {
           const session = await authService.getSession();
           setAccess(accessFromStatus(session.status));
-          if (session.user) setUser(session.user);
+          if (session.user) showUser(session.user);
         }
       } catch {
         // Background refresh failure handled gracefully
@@ -52,7 +65,7 @@ export function useSessionRefresh() {
     }, BACKGROUND_REFRESH_INTERVAL_MS);
 
     return () => clearInterval(interval);
-  }, [refreshUser]);
+  }, [refreshUser, showUser]);
 
   return { user, setUser, isLoading, setIsLoading, access, refreshUser };
 }

@@ -6,16 +6,16 @@ import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
 import { ZCard, ZCardBody, ZIconTile, zText } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
-import { useCurrentTenant } from '@/hooks/use-current-tenant';
+import { useBrokerName } from '@/hooks/use-broker-name';
 import { cn } from '@/lib/utils';
 
 /** Only the broker's data can place a member under an agent. */
 export function NoAgentText() {
   const t = useTranslations('home.noAgent');
-  const tenant = useCurrentTenant();
+  const brokerName = useBrokerName();
 
   return t.rich('text', {
-    broker: tenant.exchange.name,
+    broker: brokerName,
     support: (chunks) => (
       <Link href={ROUTES.DASHBOARD.SUPPORT} className={cn(zText.link, 'font-semibold')}>
         {chunks}

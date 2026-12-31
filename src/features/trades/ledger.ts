@@ -7,9 +7,9 @@ import {
 } from './constants';
 import { DEFAULT_DATE_RANGE, resolvePeriod } from './date-range';
 import {
+  ShareState,
   TradeMemberTierEnum,
   TradeScope,
-  TradeStatus,
   TradeTypeFilterEnum,
   type TradeListItem,
   type TradeListQueryFilters,
@@ -198,13 +198,13 @@ export function enrichTradesWithMembers(
   };
 }
 
+/** `query` is left to the server: it also knows names that these rows do not carry. */
 export function filterTrades(
   trades: TradeListItem[],
   filters: TradesLedgerFilters,
   memberById?: ReadonlyMap<string, TradeMemberOption>
 ): TradeListItem[] {
   const selectedMember = filters.traderId ? memberById?.get(filters.traderId) : undefined;
-  const needle = filters.query.trim().toLowerCase();
 
   return trades.filter((item) => {
     // The server decides about `agentId`: it knows who the F1 was when the trade closed
@@ -227,17 +227,7 @@ export function filterTrades(
       return false;
     }
 
-    if (!needle) return true;
-    const haystack = [
-      item.ticket,
-      item.symbol,
-      item.tradingAccountNumber,
-      item.traderName ?? '',
-      item.agentName ?? ''
-    ]
-      .join(' ')
-      .toLowerCase();
-    return haystack.includes(needle);
+    return true;
   });
 }
 
@@ -277,10 +267,14 @@ export function listedAmount(
   return (ownShares ? ownAmount(item, type) : undefined) ?? item.rebateUsd;
 }
 
-/** Status of a trade the broker took the viewer's share back from; undefined for any other row. */
-export function recallStatus({ mine }: TradeListItem) {
-  if (!mine || mine.recalled === 0) return undefined;
-  return mine.net === 0 ? TradeStatus.FULL_CLAWBACK : TradeStatus.PARTIAL_CLAWBACK;
+/** Where the viewer's money of a row is; a recall row only says from which balance it was taken. */
+export function shareStateOf({ mine, type }: TradeListItem): ShareState | undefined {
+  return mine && type === TRADE_TYPE_CLAWBACK ? ShareState.RECALLED : mine?.state;
+}
+
+/** The broker took back a part of the viewer's share, and the rest is still theirs. */
+export function isPartlyRecalled({ mine }: TradeListItem): boolean {
+  return Boolean(mine && mine.recalled !== 0 && mine.net !== 0);
 }
 
 export function summarizeFilteredTrades(

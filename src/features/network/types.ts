@@ -3,6 +3,14 @@ export enum NetworkRole {
   F2 = 'F2'
 }
 
+/** A deal that is missing for the signed-in member; a missing rate counts as 0%. */
+export enum RateGap {
+  NO_R1 = 'noR1',
+  NO_R2 = 'noR2',
+  // All an F2 is told: neither the rate nor whose deal it is
+  NO_REBATE = 'noRebate'
+}
+
 export interface SetR1Payload {
   tenantId: string;
   f0TenantUserId: string;
@@ -119,7 +127,8 @@ export interface F1Agent {
   r2: number | null;
   traderCount: number;
   traders: NetworkTrader[];
-  history: R1HistoryEntry[];
+  // Null when it could not be loaded
+  history: R1HistoryEntry[] | null;
 }
 
 export interface NetworkOverview {
@@ -177,5 +186,6 @@ export interface BranchOverview {
   // Rate pre-filled in the R2 editor, if any
   draftR2: number | null;
   r2Presets: number[];
-  history: R2HistoryEntry[];
+  // Null when it could not be loaded
+  history: R2HistoryEntry[] | null;
 }

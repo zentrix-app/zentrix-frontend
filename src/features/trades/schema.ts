@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { ClawbackReason } from '@/config/constants';
-import { RecipientRole, ShareState, TradeScope, TradeStatus } from './types';
+import { RecipientRole, ShareState, TradeScope, TradeStatus, ZeroReason } from './types';
 
 // The backend serialises decimals as numbers or strings; mappers coerce with Number()
 const looseNumberSchema = z.union([z.number(), z.string()]).nullish();
@@ -17,7 +17,9 @@ const ownShareSchema = z
     amount: decimalSchema,
     recalled: decimalSchema,
     net: decimalSchema,
-    state: z.enum(ShareState)
+    state: z.enum(ShareState),
+    zeroReason: z.enum(ZeroReason).nullish().catch(undefined),
+    releasedAt: z.string().nullish().catch(undefined)
   })
   .nullish()
   .catch(undefined);

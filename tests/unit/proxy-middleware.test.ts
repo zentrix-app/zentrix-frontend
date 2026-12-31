@@ -159,6 +159,16 @@ describe('Proxy Middleware (src/proxy.ts)', () => {
       expect(res.headers.get('location')).toBe('http://localhost:3000/dashboard/trades');
     });
 
+    it('lets the SSO callback of a signed-in browser run', async () => {
+      const req = new NextRequest('http://localhost:3000/auth/sso/callback?code=c&state=s', {
+        headers: { cookie: `${ACCESS_TOKEN_COOKIE}=${createMockJwt()}` }
+      });
+      const res = await proxy(req);
+
+      expect(res.status).toBe(200);
+      expect(res.headers.get('location')).toBeNull();
+    });
+
     it('does not redirect away from /auth/sign-in when token is dummy "dev"', async () => {
       const req = new NextRequest('http://localhost:3000/auth/sign-in', {
         headers: {

@@ -13,6 +13,7 @@ export const sessionResponseSchema = z.object({
     status: z.enum(UserStatus),
     tenantId: optionalText,
     tenantUserId: optionalText,
+    brokerName: optionalText,
     agentStatus: z.enum(AgentStatus).optional().catch(undefined),
     createdAt: optionalText
   })

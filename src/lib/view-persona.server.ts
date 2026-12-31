@@ -5,11 +5,6 @@ import { SERVICE_CONFIGS } from '@/lib/gateway/constants';
 import { ViewPersona, PersonaTier, parsePersonaTier } from './view-persona';
 import { AgentStatus, UserStatus, UserTier, type AuthUser } from '@/lib/auth/types';
 
-const DEFAULT_NAME_BY_TIER: Record<UserTier, string> = {
-  [UserTier.F0]: 'Master IB',
-  [UserTier.F1]: 'Sub IB',
-  [UserTier.F2]: 'Trader'
-};
 const KNOWN_AGENT_STATUSES = new Set<string>(Object.values(AgentStatus));
 
 function parseAgentStatus(value: unknown): AgentStatus | undefined {
@@ -43,7 +38,7 @@ export async function getServerAuthUser(): Promise<AuthUser | null> {
 
   const tier = tierFromClaims(claims);
 
-  if (token && stored.agentStatus !== AgentStatus.LINKED) {
+  if (token && (stored.agentStatus !== AgentStatus.LINKED || !stored.brokerName)) {
     try {
       const authBase =
         SERVICE_CONFIGS.AUTH.baseUrl + (SERVICE_CONFIGS.AUTH.prefix || '/api/v1/auth');
@@ -60,6 +55,7 @@ export async function getServerAuthUser(): Promise<AuthUser | null> {
             stored.agentStatus = isLinked ? AgentStatus.LINKED : AgentStatus.UNLINKED;
           }
           if (data.name) stored.name = data.name;
+          if (data.tenant_name) stored.brokerName = data.tenant_name;
           if (data.linked_at) stored.createdAt = data.linked_at;
         }
       }
@@ -71,11 +67,12 @@ export async function getServerAuthUser(): Promise<AuthUser | null> {
   return {
     id: stored.id || String(claims.user_id || claims.sub || ''),
     email: stored.email || '',
-    name: stored.name || DEFAULT_NAME_BY_TIER[tier],
+    name: stored.name || stored.email?.split('@')[0] || '',
     tier,
     status: UserStatus.ACTIVE,
     tenantId: claims.tenant_id,
     tenantUserId: claims.tenant_user_id,
+    brokerName: stored.brokerName,
     // Undefined means unknown; never default to unlinked
     agentStatus: parseAgentStatus(stored.agentStatus),
     createdAt: stored.createdAt

@@ -5,13 +5,15 @@ import { useTranslations } from 'next-intl';
 import { ZKv, zText } from '@/components/zentrix/primitives';
 import { truncateHex } from '@/lib/format-address';
 import { formatAmount, formatSigned } from '@/lib/format-number';
+import { UNKNOWN_VALUE } from '../constants';
 import { formatBalance } from '../format';
 
 interface WithdrawSummaryProps {
   // Where the money goes; a wallet still cooling down is not used
   address?: string;
-  networkFee: number;
-  receive: number;
+  // Null until the backend's fee is known
+  networkFee: number | null;
+  receive: number | null;
   after: number;
 }
 
@@ -34,7 +36,11 @@ export function WithdrawSummary({ address, networkFee, receive, after }: Withdra
       <ZKv
         className='text-[12px]'
         label={t('summaryFee')}
-        value={t('summaryValue', { amount: formatSigned(-networkFee) })}
+        value={
+          networkFee === null
+            ? UNKNOWN_VALUE
+            : t('summaryValue', { amount: formatSigned(-networkFee) })
+        }
       />
       <ZKv
         className='text-[12px]'
@@ -44,7 +50,9 @@ export function WithdrawSummary({ address, networkFee, receive, after }: Withdra
       <ZKv
         className='[&>span:first-child]:text-z-fg [&>span:first-child]:font-semibold [&>span:last-child]:text-[18px] [&>span:last-child]:font-extrabold'
         label={t('summaryReceive')}
-        value={t('summaryValue', { amount: formatAmount(receive) })}
+        value={
+          receive === null ? UNKNOWN_VALUE : t('summaryValue', { amount: formatAmount(receive) })
+        }
       />
     </div>
   );

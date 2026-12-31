@@ -7,11 +7,12 @@ import { Icons } from '@/components/icons';
 import { Dialog, DialogContent, DialogPlacement, DialogTitle } from '@/components/ui/dialog';
 import { useKeyboardFrame } from '@/hooks/use-keyboard-frame';
 import { formatAmount } from '@/lib/format-number';
+import { UNKNOWN_VALUE } from '../constants';
 
 interface WithdrawPhoneDialogProps {
   open: boolean;
   onOpenChange?: (open: boolean) => void;
-  receive: number;
+  receive: number | null;
   needsApproval: boolean;
   submit: React.ReactNode;
   children: React.ReactNode;
@@ -50,7 +51,9 @@ export function WithdrawPhoneDialog({
               <div className='flex items-center justify-between gap-3 text-[13px]'>
                 <span className='text-z-muted'>{t('summaryReceive')}</span>
                 <span className='num font-bold'>
-                  {t('summaryValue', { amount: formatAmount(receive) })}
+                  {receive === null
+                    ? UNKNOWN_VALUE
+                    : t('summaryValue', { amount: formatAmount(receive) })}
                 </span>
               </div>
               {needsApproval && (

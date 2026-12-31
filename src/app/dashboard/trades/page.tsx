@@ -15,7 +15,12 @@ import {
 } from '@/features/trades/server/load-trade';
 import { TradeFetchStatus } from '@/features/trades/types';
 import { ViewPersona } from '@/lib/view-persona';
+import { networkService } from '@/features/network/service';
+import { getServerAuthRequestOptions } from '@/lib/services/server-auth';
 import { getViewPersona } from '@/lib/view-persona.server';
+
+// An F0 has no deal above, and a member without an agent gets their own notice
+const RATE_GAP_PERSONAS: ReadonlySet<ViewPersona> = new Set([ViewPersona.F1, ViewPersona.F2]);
 
 interface TradesPageProps {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
@@ -27,7 +32,12 @@ export default async function TradesPage({ searchParams }: TradesPageProps) {
   const resolvedParams = searchParams ? await searchParams : undefined;
   const { page, size, asOf } = parseLedgerPosition(resolvedParams);
   const filters = parseTradesLedgerFilters(resolvedParams);
-  const result = await fetchTradesLedgerContext(size, page, filters, asOf);
+  const [result, rateGaps] = await Promise.all([
+    fetchTradesLedgerContext(size, page, filters, asOf),
+    RATE_GAP_PERSONAS.has(persona)
+      ? getServerAuthRequestOptions().then((options) => networkService.getRateGaps(options))
+      : []
+  ]);
 
   if (result.status === TradeFetchStatus.UNAUTHORIZED) {
     return redirectToSignIn(ROUTES.DASHBOARD.TRADES);
@@ -35,7 +45,9 @@ export default async function TradesPage({ searchParams }: TradesPageProps) {
   if (result.status === TradeFetchStatus.ERROR) throwLoadFailure(result);
 
   if (result.trades.length === 0) {
-    if (result.latestAt === null) return <TradesEmptyView hasNoAgent={hasNoAgent} />;
+    if (result.latestAt === null) {
+      return <TradesEmptyView hasNoAgent={hasNoAgent} rateGaps={rateGaps} />;
+    }
 
     const lastPage = result.pagination?.total_pages ?? 0;
     if (lastPage > 0 && page > lastPage) {
@@ -53,6 +65,7 @@ export default async function TradesPage({ searchParams }: TradesPageProps) {
       scope={SCOPE_BY_PERSONA.get(persona) ?? FALLBACK_TRADE_SCOPE}
       pagination={result.pagination}
       hasNoAgent={hasNoAgent}
+      rateGaps={rateGaps}
       snapshotAt={result.snapshotAt}
       latestAt={result.latestAt ?? undefined}
     />

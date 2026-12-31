@@ -61,11 +61,30 @@ describe('SSO issuer', () => {
   });
 });
 
+describe('SSO return path', () => {
+  it.each([
+    ['/dashboard/network?node=a', '/dashboard/network?node=a'],
+    ['//evil.example.com', '/dashboard/trades'],
+    ['https://evil.example.com', '/dashboard/trades']
+  ])('opens %s as %s after the round trip', async (asked, opened) => {
+    const store = new Map<string, string>();
+    scope.sessionStorage = {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, value),
+      removeItem: (key: string) => store.delete(key)
+    };
+    answerWith({ success: true, data: { authorization_url: ISSUER, login_ticket: 'lt' } });
+    await startSSOLogin(asked);
+    expect(await verifySSOCallback('c', 's')).toBe(opened);
+    expect(store.size).toBe(0);
+  });
+});
+
 describe('SSO authorization URL', () => {
   const login = async (url: string, nodeEnv: string) => {
     env.NODE_ENV = nodeEnv;
     answerWith({ success: true, data: { authorization_url: url, login_ticket: 'lt' } });
-    await startSSOLogin('sim').catch(() => null);
+    await startSSOLogin('/dashboard/wallet').catch(() => null);
     return location.href;
   };
 

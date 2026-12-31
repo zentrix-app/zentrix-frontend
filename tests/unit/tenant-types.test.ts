@@ -22,7 +22,6 @@ describe('Tenant Types & Validation', () => {
       exchange: {
         id: 'binance',
         name: 'Binance',
-        defaultCurrency: 'USDT',
         authRequirement: 'uid_only'
       },
       auth: {

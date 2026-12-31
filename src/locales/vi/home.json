@@ -3,6 +3,20 @@
     "noAgent": {
       "title": "Bạn chưa thuộc đại lý nào",
       "text": "Tuyến đại lý do sàn {broker} ghi nhận. Các lệnh bạn đã đóng được giữ lại và tính hoàn phí khi sàn xếp bạn vào một đại lý. Nếu bạn đã có đại lý, hãy liên hệ sàn hoặc <support>hỗ trợ</support>."
+    },
+    "rateGap": {
+      "noR1": {
+        "title": "Nhánh của bạn chưa có mức chia R1.",
+        "text": "Lệnh đóng lúc này chưa có phần cho bạn và trader của bạn. Mức chia chỉ áp dụng cho lệnh đóng sau khi được đặt."
+      },
+      "noR2": {
+        "title": "Bạn chưa đặt mức chia R2.",
+        "text": "Trader của bạn chưa có hoàn phí từ lệnh đóng lúc này. Đặt mức chia ở trang Nhánh của tôi, áp dụng cho lệnh đóng sau đó."
+      },
+      "noRebate": {
+        "title": "Lệnh của bạn hiện chưa có hoàn phí.",
+        "text": "Khi hoàn phí được áp dụng, chỉ các lệnh đóng sau đó mới được tính."
+      }
     }
   }
 }

@@ -43,7 +43,6 @@ describe('Tenant Configurations & Dynamic Resolution', () => {
       exchange: {
         id: 'bybit',
         name: 'Bybit',
-        defaultCurrency: 'USDT',
         authRequirement: 'uid_only'
       }
     });

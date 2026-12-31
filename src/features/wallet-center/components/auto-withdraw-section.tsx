@@ -11,7 +11,7 @@ import { isUnsupportedEndpointError } from '@/lib/services/api-error';
 import { loadErrorReason, LoadErrorReason } from '@/lib/services/load-error';
 import { cn } from '@/lib/utils';
 
-import { DEFAULT_AUTO_WITHDRAW_THRESHOLD } from '../constants';
+import { UNKNOWN_VALUE } from '../constants';
 import { useAutoWithdrawConfig, useUpdateAutoWithdrawConfig } from '../queries';
 import type { PayoutWallet } from '../types';
 import { mapWithdrawRequestError } from '../withdraw-errors';
@@ -37,7 +37,7 @@ export function AutoWithdrawSection({
   const backendUnsupported = configQuery.isError && isUnsupportedEndpointError(configQuery.error);
   const loadFailed = configQuery.isError && !backendUnsupported;
   const enabled = configQuery.data?.enabled ?? false;
-  const threshold = configQuery.data?.threshold ?? DEFAULT_AUTO_WITHDRAW_THRESHOLD;
+  const threshold = configQuery.data?.threshold;
   // Only an explicit false from the backend means the platform switched it off
   const switchedOff = configQuery.data?.available === false;
   const lastError = configQuery.data?.lastError;
@@ -47,6 +47,7 @@ export function AutoWithdrawSection({
 
   const disabled =
     !idsReady ||
+    threshold === undefined ||
     !walletVerified ||
     backendUnsupported ||
     switchedOff ||
@@ -62,7 +63,7 @@ export function AutoWithdrawSection({
   }
 
   async function handleToggle(nextEnabled: boolean): Promise<void> {
-    if (!tenantId || !tenantUserId || !payoutWallet?.verified) return;
+    if (!tenantId || !tenantUserId || !payoutWallet?.verified || threshold === undefined) return;
     try {
       await updateConfig.mutateAsync({
         tenantId,
@@ -98,7 +99,9 @@ export function AutoWithdrawSection({
           )}
         </div>
         <p className='text-z-muted m-0 mt-0.5 text-[11px]'>
-          {t('description', { threshold: formatAmount(threshold, 0) })}
+          {t('description', {
+            threshold: threshold === undefined ? UNKNOWN_VALUE : formatAmount(threshold, 0)
+          })}
         </p>
         {switchedOff && <p className='text-z-warn-text m-0 mt-1 text-[11px]'>{t('unavailable')}</p>}
         {lastError && (

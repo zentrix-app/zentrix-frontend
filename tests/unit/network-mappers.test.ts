@@ -136,7 +136,7 @@ describe('network service characterization', () => {
     });
     expect(agentA.traders[1]).toMatchObject({
       name: 'Trader 2',
-      initials: 'TR',
+      initials: '—',
       tone: 4,
       email: '—',
       account: '—',
@@ -224,19 +224,36 @@ describe('network service characterization', () => {
     expect(overview.unlinked[0].lots).toBeNull();
   });
 
-  it('tolerates a failing or malformed history endpoint', async () => {
-    mockRoutes({
-      '/tree/': () => json(TREE),
-      '/agreements/history/': () => json({ not: 'an array' })
-    });
+  it.each([
+    ['failing', () => json({ message: 'down' }, 500)],
+    ['malformed', () => json({ not: 'an array' })]
+  ])('does not present a %s history as an empty one', async (_, answer) => {
+    mockRoutes({ '/tree/': () => json(TREE), '/agreements/history/': answer });
 
     const overview = await service.getNetworkOverview(TENANT, F0);
 
-    // No R1 endpoint and no history: "no deal yet" rather than a synthesized entry
-    expect(overview.agents.map((agent) => [agent.r1, agent.history])).toEqual([
-      [null, []],
-      [null, []]
-    ]);
+    expect(overview.agents.map((agent) => agent.history)).toEqual([null, null]);
+  });
+
+  it('loads every page of the history and dates it in Vietnam', async () => {
+    const deals = Array.from({ length: 130 }, () => ({
+      child_tenant_user_id: F1_A,
+      rate: '70',
+      effective_from: '2026-03-01T18:00:00Z'
+    }));
+    globalThis.fetch = mock(async (url: string | URL | Request) => {
+      const { pathname, searchParams } = new URL(String(url), 'http://localhost');
+      if (pathname.includes('/tree/')) return json(TREE);
+      if (!pathname.includes('/agreements/history/')) return json({ message: 'no deal' }, 404);
+      const offset = Number(searchParams.get('offset'));
+      const limit = Math.min(Number(searchParams.get('limit')) || 50, 100);
+      return json(deals.slice(offset, offset + limit));
+    }) as unknown as typeof fetch;
+
+    const { agents } = await service.getNetworkOverview(TENANT, F0);
+
+    expect(agents[0].history).toHaveLength(130);
+    expect(agents[0].history?.[0].from).toBe('2026-03-02');
   });
 
   it('propagates a failing tree call instead of an empty overview', async () => {
@@ -345,11 +362,14 @@ describe('network service characterization', () => {
   });
 
   it('never invents an R2 deal when endpoints are empty', async () => {
-    mockRoutes({ '/tree/': () => json({ viewer: { id: F1_A }, downlines: [] }) });
+    mockRoutes({
+      '/tree/': () => json({ viewer: { id: F1_A }, downlines: [] }),
+      '/agreements/history/': () => json({ status_code: 200, data: null })
+    });
 
     const branch = await service.getBranchOverview(TENANT, F1_A);
 
-    expect(branch.root.initials).toBe('TL');
+    expect(branch.root.initials).toBe('—');
     expect(branch.r2).toBeNull();
     expect(branch.draftR2).toBeNull();
     expect(branch.history).toEqual([]);

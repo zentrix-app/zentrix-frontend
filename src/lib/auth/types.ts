@@ -23,6 +23,8 @@ export interface AuthUser {
   status: UserStatus;
   tenantId?: string;
   tenantUserId?: string;
+  // Name of the member's broker, from the backend
+  brokerName?: string;
   agentStatus?: AgentStatus;
   createdAt?: string;
 }
@@ -43,6 +45,7 @@ export interface BackendProfileDto {
   status: string;
   role?: string;
   tenant_id?: string;
+  tenant_name?: string;
   tenant_user_id?: string;
   linked_at?: string | null;
   is_linked?: boolean;
@@ -79,7 +82,7 @@ export function mapBackendUserToAuthUser(
   return {
     id: rawUser?.public_id || '',
     email: rawUser?.email || '',
-    name: rawUser?.name || 'User',
+    name: rawUser?.name || '',
     tier: normalizeTier(role),
     status: UserStatus.ACTIVE,
     tenantId,

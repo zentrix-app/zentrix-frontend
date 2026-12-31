@@ -13,12 +13,17 @@
     },
     "header": {
       "title": "{symbol} · {volume} lot",
-      "description": "Ticket <mono>#{ticket}</mono> · MT5 {account} · closed {closedAt}"
+      "description": "Ticket <mono>#{ticket}</mono> · account {account} · closed {closedAt}"
     },
     "status": {
       "settled": "Fully paid",
+      "waiting": "Pending",
       "partialClawback": "Partially clawed back",
       "fullClawback": "Fully clawed back"
+    },
+    "waiting": {
+      "text": "The broker has not placed the trader under an agent yet, so the commission of this trade is not split. The trade is kept and split once the broker does.",
+      "own": "The broker has not placed you under an agent yet, so this trade has no rebate so far. The trade is kept and its rebate is calculated once the broker does."
     },
     "actions": {
       "back": "Back",
@@ -36,7 +41,8 @@
       "youKeep": "You keep in the end",
       "branchReceived": "Branch receives",
       "rebate": "Rebate",
-      "youReceive": "You receive in the end"
+      "youReceive": "You receive in the end",
+      "yourShareHeld": "Your share, awaiting settlement"
     },
     "flow": {
       "title": "Money flow for this trade",
@@ -81,10 +87,11 @@
     },
     "timeline": {
       "title": "Timeline",
-      "closedTitle": "Trade closed on MT5",
+      "closedTitle": "Trade closed at the broker",
       "closedDetail": "{time} · {symbol} {volume} lot · account {account}",
       "statementTitle": "Commission recorded in statement",
       "statementDetail": "{time} · {amount} {currency}, split by R1 {r1} · R2 {r2}",
+      "waitingDetail": "{time} · trade received from the broker",
       "clawbackTitle": "Broker clawed back {rate}%",
       "clawbackTitleOwn": "Broker clawback",
       "clawbackDetail": "{time} · {amount} {currency}",
@@ -92,7 +99,9 @@
       "statementDetailOwn": "{time} · rebate of {amount} {currency} to you",
       "clawbackDetailBranch": "{time} · branch deducted {amount} {currency}",
       "clawbackDetailOwn": "{time} · you were deducted {amount} {currency}",
-      "clawbackReason": "reason: {reason}"
+      "clawbackReason": "reason: {reason}",
+      "heldDetail": "goes to your wallet once {broker} pays",
+      "releasedDetail": "{time} · your share moved to your available balance"
     },
     "reasons": {
       "scalping": "held too briefly (scalping)",
@@ -113,7 +122,7 @@
         "other": "{broker} recalled the commission of this trade for another reason.",
         "unknown": "{broker} recalled the commission of this trade."
       },
-      "effect": "Everyone gives back the same share they received, so no one covers for anyone else.",
+      "effect": "Everyone gives back the same share they were given, so no one covers for anyone else.",
       "effectOwn": "{amount} {currency} was taken from the rebate of this trade."
     },
     "rebate": {
@@ -122,12 +131,13 @@
       "symbol": "Symbol",
       "volume": "Volume",
       "volumeValue": "{volume} lot",
-      "account": "MT5 account",
+      "account": "Trading account",
       "closedAt": "Closed",
       "before": "Original rebate",
       "clawback": "Broker clawback",
       "after": "You receive in the end",
-      "note": "Amounts are in USD and withdrawn as USDT at 1:1."
+      "note": "Amounts are in USD and withdrawn as USDT at 1:1.",
+      "afterHeld": "Your share, awaiting settlement"
     },
     "empty": {
       "title": "My trades",
@@ -140,7 +150,7 @@
       "ticket": "Ticket",
       "trader": "Trader",
       "symbol": "Symbol",
-      "account": "MT5 account",
+      "account": "Trading account",
       "volume": "Volume",
       "rebate": "Rebate",
       "closedAt": "Closed",
@@ -199,7 +209,21 @@
       "csvAgent": "F1 agent",
       "csvType": "Type",
       "csvStatus": "Status",
-      "csvSettled": "Settled"
+      "csvSettled": "Settled",
+      "shareState": {
+        "held": "Awaiting settlement",
+        "released": "In your wallet",
+        "recalled": "Clawed back",
+        "none": "No share for you"
+      }
+    },
+    "zeroReason": {
+      "no_deal_r1": "You have no share of this trade: the branch had no R1 rate when it closed.",
+      "no_deal_r2": "You have no share of this trade: the branch had no R2 rate when it closed.",
+      "zero_rate": "You have no share of this trade: at the rates in force when it closed, your part is 0.",
+      "not_linked": "You have no share of this trade: the trader was not under any agent when it closed.",
+      "earlier_upline": "You have no share of this trade: it was split with the agents in place when it closed.",
+      "no_rebate": "This trade paid no commission to you."
     }
   }
 }

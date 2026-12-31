@@ -245,7 +245,7 @@ describe('trade detail', () => {
   it('finds the row of an F1 wherever it is, and leads its money through the F0 without his part', async () => {
     const html = await detail(F1_DETAIL, ViewPersona.F1);
     expect(html).toMatch(/Nhánh nhận 70\.00/);
-    expect(html).toMatch(/Bạn giữ cuối cùng 42\.00/);
+    expect(html).toMatch(/Phần của bạn, chờ đối soát 42\.00 USD Nhánh nhận/);
     expect(html).toMatch(
       /trả 100\.00 USD.*Tổng đại lý · F0 chia 70% cho nhánh.*Bạn · F1 giữ 42\.00.*b · F2 nhận 28\.00/
     );
@@ -254,12 +254,26 @@ describe('trade detail', () => {
     expect(html).not.toContain('30.00');
   });
 
+  it.each([
+    [ViewPersona.F0, { scope: 'exchange', commission: '100' }],
+    [ViewPersona.F1, { scope: 'branch', branchAmount: '0' }],
+    [ViewPersona.F2, { scope: 'own', rebate: '0' }]
+  ])('never calls a waiting trade paid (%s)', async (persona, over) => {
+    const html = await detail(
+      { ...over, status: 'settled', mine: mine('0', { state: 'none', zeroReason: 'waiting' }) },
+      persona
+    );
+    expect(html).toContain('Đang chờ chia');
+    expect(html).toMatch(/Bạn (giữ|nhận) cuối cùng —/);
+    expect(html).not.toMatch(/Đã chia đủ|Sao kê ghi nhận hoa hồng|Chờ đối soát/);
+  });
+
   it('takes a recall off the final amount of an F1', async () => {
     const html = await detail(
       { ...F1_DETAIL, mine: mine('42', { recalled: '8.4', net: '33.6' }) },
       ViewPersona.F1
     );
-    expect(html).toMatch(/Bạn giữ cuối cùng 33\.60/);
+    expect(html).toMatch(/Phần của bạn, chờ đối soát 33\.60/);
   });
 
   const F0_NOTHING = {
@@ -343,6 +357,110 @@ describe('trade detail', () => {
     expect(html).toContain('Sàn thu hồi −5.60');
     expect(html).not.toContain('%');
     expect(html).not.toMatch(/100\.00|70\.00|42\.00/);
+  });
+});
+
+const recallAt = (at: string) => ({
+  ratePercent: '20',
+  amount: '5.6',
+  reference: 'CB-1',
+  at
+});
+
+describe('where the money of a trade is', () => {
+  const own = (share: Record<string, unknown>, over: Record<string, unknown> = {}) =>
+    detail({ scope: 'own', rebate: '28', viewerRole: 'F2', mine: share, ...over }, ViewPersona.F2);
+
+  it('never words held money as received', async () => {
+    const html = await own(mine('28'));
+    expect(html).toContain('Phần của bạn, chờ đối soát 28.00');
+    expect(html).toContain('Chờ đối soát chuyển vào ví sau khi Exness thanh toán');
+    expect(html).not.toMatch(/Đã chia đủ|Đã vào ví|Bạn nhận cuối cùng/);
+  });
+
+  it('shows released money with the time of its release', async () => {
+    const html = await own(mine('28', { state: 'released', releasedAt: '2026-12-22T03:00:00Z' }));
+    expect(html).toContain('Đã vào ví Ticket');
+    expect(html).toContain('Đã vào ví 22/12 10:00 · phần của bạn vào số dư khả dụng');
+    expect(html).toContain('Bạn nhận cuối cùng 28.00');
+  });
+
+  it('adds no release step to money from before settlements', async () => {
+    const html = await own(mine('28', { state: 'released', releasedAt: null }));
+    expect(html).not.toContain('vào số dư khả dụng');
+  });
+
+  it.each([
+    ['held', null, 'Chờ đối soát'],
+    ['released', '2026-12-22T03:00:00Z', 'Đã vào ví']
+  ])('never calls a partly recalled %s trade recalled', async (state, releasedAt, label) => {
+    const html = await own(mine('28', { recalled: '5.6', net: '22.4', state, releasedAt }), {
+      status: 'partialClawback',
+      clawback: recallAt('2026-12-21T03:00:00Z')
+    });
+    expect(html).toContain(`${label} Thu hồi một phần`);
+    expect(html).not.toContain('Đã thu hồi');
+    // The recall came first, so what happened to the rest is the last step
+    expect(html.lastIndexOf(label)).toBeGreaterThan(html.indexOf('CB-1'));
+  });
+
+  it.each([
+    ['before', '2026-12-21T03:00:00Z', false],
+    ['after', '2026-12-23T03:00:00Z', true]
+  ])('tells a full recall %s the release', async (_, at, wasReleased) => {
+    const html = await own(
+      mine('28', {
+        recalled: '28',
+        net: '0',
+        state: 'recalled',
+        releasedAt: '2026-12-22T03:00:00Z'
+      }),
+      { status: 'fullClawback', clawback: recallAt(at) }
+    );
+    expect(html).toContain('Đã thu hồi Ticket');
+    expect(html.includes('Đã vào ví')).toBe(wasReleased);
+  });
+
+  const NOTHING = (zeroReason: string) => mine('0', { state: 'none', zeroReason });
+
+  it('says why an F1 has no share, and tells an F2 nothing about rates', async () => {
+    const f1 = await detail(
+      { scope: 'branch', branchAmount: '0', mine: NOTHING('no_deal_r1') },
+      ViewPersona.F1
+    );
+    expect(f1).toContain('Không có phần của bạn');
+    expect(f1).toContain('nhánh chưa có mức chia R1');
+
+    const f2 = await own(NOTHING('no_deal_r1'));
+    expect(f2).toContain('Lệnh này không có hoa hồng cho bạn.');
+    expect(f2).not.toMatch(/R1|R2/);
+  });
+
+  it('ignores a reason it does not know', async () => {
+    expect(await own(NOTHING('new_reason'))).not.toContain('Bạn không có phần từ lệnh này');
+  });
+
+  const STATES = [
+    ['held', 'Chờ đối soát'],
+    ['released', 'Đã vào ví'],
+    ['recalled', 'Đã thu hồi']
+  ] as const;
+
+  it.each(STATES)('shows the state %s in the list and the file', async (state, label) => {
+    const item = row({ ...F1_ROW, mine: mine('42', { state }) });
+    expect(await renderList([item], TradeScope.BRANCH)).toContain(label);
+    const status = tradeExportColumns(
+      translator('trade.list') as unknown as (key: string) => string,
+      TradeScope.BRANCH,
+      true,
+      TradeTypeFilterEnum.ALL
+    ).find((column) => column.header === 'Trạng thái');
+    expect(status?.value(item)).toBe(label);
+    // A recall row is taken out of a balance, never put into the wallet
+    const recall = row({ ...F1_ROW, type: 'CLAWBACK', mine: mine('-8', { state }) });
+    expect(status?.value(recall)).toBe('Đã thu hồi');
+    const waiting = row({ status: 'PENDING', mine: NOTHING('waiting') });
+    expect(status?.value(waiting)).toBe('Đang chờ chia');
   });
 });
 

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { QUERY_STALE_TIME_MS } from '@/config/constants';
+import { useAppUser } from '@/lib/auth';
 import { notificationKeys } from '@/lib/query-keys';
 import { notificationService } from './service';
 import { useNotificationStore } from './store';
@@ -10,12 +11,16 @@ export { notificationKeys };
 
 export function useNotificationsQuery(_persona?: ViewPersona) {
   const syncWithRemote = useNotificationStore((s) => s.syncWithRemote);
+  const { user, isLoaded } = useAppUser();
+  const ownerId = user?.tenantUserId;
 
   return useQuery<NotificationsResponse>({
-    queryKey: notificationKeys.list(),
+    queryKey: notificationKeys.list(ownerId),
+    // The read states below belong to the signed-in member
+    enabled: isLoaded,
     queryFn: async ({ signal }) => {
       const data = await notificationService.getNotifications({ signal });
-      syncWithRemote(data?.notifications || []);
+      syncWithRemote(data?.notifications || [], ownerId);
       return data;
     },
     staleTime: QUERY_STALE_TIME_MS.REALTIME,

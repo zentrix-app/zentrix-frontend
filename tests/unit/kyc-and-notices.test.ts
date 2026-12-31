@@ -165,7 +165,7 @@ describe('member notices', () => {
     }) as unknown as typeof fetch;
     const out: InAppNotification[] = [];
     await collectNotifications({ headers: {}, tenantId: 't', userId: 'u', role: 'F2' }, out);
-    expect(out.map((n) => n.id)).toEqual(['n', 'n', 'wd-w2']);
+    expect(out.map((n) => n.id)).toEqual(['n', 'n', 'wd-w2-FAILED']);
     expect(out[2]?.title).toContain('Bạn đã hủy');
   });
 });
@@ -201,7 +201,7 @@ describe('trade items beside the inbox', () => {
     }) as unknown as typeof fetch;
     const out: InAppNotification[] = [];
     await collectNotifications({ headers: {}, tenantId: 't', userId: 'u', role: 'F0' }, out);
-    expect(out.map((n) => n.id)).toEqual(['n', 'trade-TRADE-9']);
+    expect(out.map((n) => n.id)).toEqual(['n', 'trade-TRADE-9-held']);
     expect(out[1]?.title).toContain('+30.00');
   });
 });

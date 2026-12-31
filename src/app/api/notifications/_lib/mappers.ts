@@ -111,7 +111,8 @@ export function mapWithdrawal(w: RawWithdrawal): InAppNotification {
   const notice = canceled ? undefined : RESULT_NOTICE.get(status);
   const copy = canceled ? CANCELED_COPY : WITHDRAWAL_COPY[status];
   return {
-    id: `wd-${w.id}`,
+    // A new status is news again, so it must not inherit the read state
+    id: `wd-${w.id}-${status}`,
     kind: NotificationKind.WITHDRAWAL,
     title: copy.title(toFixed2(w.amount), w.asset || DEFAULT_ASSET),
     body: `Mã lệnh: ${formatWithdrawalCode(w.id)} · ${copy.detail}`,
@@ -142,7 +143,7 @@ export function mapTrade(t: RawTrade, role?: string): InAppNotification {
   const amount = Number(t.mine?.amount ?? t.rebateUsd) || 0;
   const state = SHARE_STATE_COPY.get(t.mine?.state ?? '');
   return {
-    id: `trade-${t.type || TRADE_TYPE}-${t.ticket}`,
+    id: ['trade', t.type || TRADE_TYPE, t.ticket, t.mine?.state].filter(Boolean).join('-'),
     kind: NotificationKind.COMMISSION,
     title: `${title} ${amount >= 0 ? '+' : ''}${toFixed2(amount)} USD`,
     body: `Lệnh #${t.ticket} · ${t.tradingAccountNumber || NO_ACCOUNT} (${Number(t.lots) || 0} lot)${state ? ` · ${state}` : ''}`,

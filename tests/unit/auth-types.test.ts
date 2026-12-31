@@ -19,14 +19,14 @@ describe('Auth Types & Tier Normalizer', () => {
     expect(normalizeTier(undefined)).toBe(UserTier.F2);
   });
 
-  it('maps backend user with fallback name and leaves unknown agent status undefined', () => {
+  it('never invents a name and leaves unknown agent status undefined', () => {
     const user = mapBackendUserToAuthUser({
       public_id: 'usr_unlinked',
       email: 'unlinked@zentrix.io'
     });
 
     expect(user.id).toBe('usr_unlinked');
-    expect(user.name).toBe('User');
+    expect(user.name).toBe('');
     expect(user.email).toBe('unlinked@zentrix.io');
     expect(user.tier).toBe(UserTier.F2);
     expect(user.status).toBe(UserStatus.ACTIVE);

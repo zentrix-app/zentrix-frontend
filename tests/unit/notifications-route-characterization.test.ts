@@ -181,20 +181,20 @@ describe('GET /api/notifications characterization', () => {
     const byId = new Map<string, Record<string, unknown>>(
       data.notifications.map((n: Record<string, unknown>) => [n.id as string, n])
     );
-    expect(byId.get('wd-w0')).toMatchObject({
+    expect(byId.get('wd-w0-CONFIRMED')).toMatchObject({
       kind: 'withdrawal',
       title: 'Rút 12.35 USDT thành công',
       body: 'Mã lệnh: #WD-W0 · Đã giải ngân on-chain',
       status: 'unread',
       href: '/dashboard/wallet'
     });
-    expect(byId.get('wd-w1')?.title).toBe('Rút 12.35 BTC thành công');
-    expect(byId.get('wd-w2')).toMatchObject({
+    expect(byId.get('wd-w1-CONFIRMED')?.title).toBe('Rút 12.35 BTC thành công');
+    expect(byId.get('wd-w2-PENDING')).toMatchObject({
       title: 'Lệnh rút 12.35 BTC đang xử lý',
       body: 'Mã lệnh: #WD-W2 · Đang chờ xử lý'
     });
-    expect(byId.has('wd-w5')).toBe(false);
-    expect(data.notifications[0].id).toBe('wd-w4');
+    expect(byId.has('wd-w5-PENDING')).toBe(false);
+    expect(data.notifications[0].id).toBe('wd-w4-PENDING');
   });
 
   it('uses createdAt camelCase and zero amount fallbacks for withdrawals', async () => {

@@ -13,11 +13,11 @@ interface BranchStatsProps {
 export async function BranchStats({ stats }: BranchStatsProps) {
   const t = await getTranslations('network.branch.stats');
   const items = [
+    { key: 'youKeep', value: formatMetric(stats.youKeep), highlight: true },
     { key: 'traders', value: String(stats.traders) },
     { key: 'activeTraders', value: String(stats.activeTraders) },
     { key: 'totalLots', value: formatMetric(stats.totalLots) },
-    { key: 'branchReceived', value: formatMetric(stats.branchReceived) },
-    { key: 'youKeep', value: formatMetric(stats.youKeep), highlight: true }
+    { key: 'branchReceived', value: formatMetric(stats.branchReceived) }
   ] as const;
 
   return (

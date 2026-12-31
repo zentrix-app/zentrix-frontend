@@ -13,6 +13,7 @@ import {
   type RefreshedTokens
 } from '@/lib/proxy/token-refresh';
 import { DEFAULT_AUTH_REDIRECT, getDefaultDashboardRoute, ROUTES } from '@/config/routes';
+import { SSO_CALLBACK_PATH } from '@/features/auth/constants';
 
 export { ACCESS_TOKEN_COOKIE, REFRESH_TOKEN_COOKIE };
 
@@ -119,8 +120,9 @@ export async function proxy(req: NextRequest) {
     }
   }
 
-  // 3. Redirect authenticated users away from /auth routes to dashboard
-  if (pathname.startsWith(ROUTES.AUTH.ROOT)) {
+  // 3. Redirect authenticated users away from /auth routes to dashboard, except when the broker
+  // returns a code: it may belong to another account
+  if (pathname.startsWith(ROUTES.AUTH.ROOT) && pathname !== SSO_CALLBACK_PATH) {
     if (isAccessValid) {
       const tier = tierFromClaims(decodeTokenClaims(accessToken));
       return redirectTo(getDefaultDashboardRoute(tier))();
