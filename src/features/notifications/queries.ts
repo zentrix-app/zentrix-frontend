@@ -44,14 +44,16 @@ export function useMarkAsReadMutation() {
   });
 }
 
+/** Resolves to false when the server refused; the notices then stay unread so it can be retried. */
 export function useMarkAllAsReadMutation() {
   const queryClient = useQueryClient();
   const markAllAsRead = useNotificationStore((s) => s.markAllAsRead);
 
   return useMutation({
     mutationFn: async () => {
-      markAllAsRead();
-      return notificationService.markAllAsRead();
+      const saved = await notificationService.markAllAsRead();
+      if (saved) markAllAsRead();
+      return saved;
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: notificationKeys.all });

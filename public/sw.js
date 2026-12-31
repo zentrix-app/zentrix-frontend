@@ -6,6 +6,7 @@ const PRECACHE_RESOURCES = [
   OFFLINE_URL,
   '/assets/icon.png',
   '/assets/logo.svg',
+  '/assets/logo-light.svg',
   '/assets/icons/icon-192x192.png',
   '/assets/icons/icon-512x512.png',
   '/assets/icons/icon-512x512-maskable.png',

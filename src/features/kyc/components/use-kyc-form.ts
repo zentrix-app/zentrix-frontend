@@ -5,8 +5,8 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import { useAppForm } from '@/components/ui/tanstack-form';
+import { useActionErrorText } from '@/hooks/use-action-error-text';
 import { ApiError } from '@/lib/services/api-error';
-import { loadErrorReason } from '@/lib/services/load-error';
 import { EMPTY_KYC_FORM } from '../constants';
 import { useSubmitKyc } from '../queries';
 import type { KycField, KycFormErrors } from '../types';
@@ -17,7 +17,7 @@ const HTTP_CONFLICT = 409;
 
 export function useKycForm() {
   const t = useTranslations('kyc.form');
-  const tCommon = useTranslations('common');
+  const actionErrorText = useActionErrorText();
   const submitKyc = useSubmitKyc();
   const [errors, setErrors] = React.useState<KycFormErrors>({});
 
@@ -25,7 +25,7 @@ export function useKycForm() {
     const status = error instanceof ApiError ? error.statusCode : null;
     if (status === HTTP_CONFLICT) return t('alreadySent');
     if (status !== null && INVALID_INPUT_STATUSES.has(status)) return t('refused');
-    return tCommon(`loadErrors.${loadErrorReason(error)}`);
+    return actionErrorText(error);
   }
 
   const form = useAppForm({

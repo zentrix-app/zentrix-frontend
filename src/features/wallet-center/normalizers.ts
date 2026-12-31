@@ -87,6 +87,9 @@ export function normalizeWithdrawal(
     confirmedBlock: optionalNumber(wire.confirmed_block ?? wire.confirmedBlock),
     failureReason: wire.failure_reason || wire.failureReason || undefined,
     source: wire.source ?? undefined,
+    approvedAt: wire.approved_at || undefined,
+    broadcastAt: wire.broadcast_at || undefined,
+    completedAt: wire.completed_at || undefined,
     createdAt: wire.requested_at || wire.created_at || wire.createdAt || '',
     updatedAt: wire.updated_at || wire.updatedAt || undefined
   };

@@ -1,9 +1,8 @@
 'use client';
 
 import React, { Suspense, useEffect, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
 import { ROUTES } from '@/config/routes';
 import { reasonFromOAuthError, SsoErrorReason, ssoReasonOf } from '@/features/auth/sso-error';
 import { verifySSOCallback } from '@/features/auth/sso-flow';
@@ -11,10 +10,10 @@ import { Icons } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/use-current-tenant';
 import { useAppUser } from '@/lib/auth';
+import { saveFlashToast } from '@/lib/flash-toast';
 import Link from 'next/link';
 
 function SSOCallbackHandler() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const t = useTranslations('auth');
   const tenant = useTenant();
@@ -54,18 +53,17 @@ function SSOCallbackHandler() {
           state as string,
           searchParams.get('iss')
         );
-        toast.success(t('notifications.loginSuccess'));
+        // The full page load would remove a toast shown here
+        saveFlashToast({ title: t('notifications.loginSuccess') });
         // Full page load for the new cookies; replaced, because the used code would fail on "back"
         window.location.replace(returnTo);
       } catch (err) {
-        const reason = ssoReasonOf(err);
-        setErrorReason(reason);
-        toast.error(t(`ssoErrors.${reason}`));
+        setErrorReason(ssoReasonOf(err));
       }
     }
 
     void handleExchange();
-  }, [searchParams, router, t, isLoaded]);
+  }, [searchParams, t, isLoaded]);
 
   if (errorReason) {
     return (

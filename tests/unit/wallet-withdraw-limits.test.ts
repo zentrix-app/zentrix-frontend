@@ -10,6 +10,7 @@ import { WithdrawAmountErrorEnum, withdrawAmountError } from '@/features/wallet-
 import {
   WithdrawRequestErrorEnum,
   describeRefund,
+  isWithdrawOutcomeUnknown,
   mapWithdrawRequestError
 } from '@/features/wallet-center/withdraw-errors';
 import { toWithdrawalRecord } from '@/features/wallet-center/mappers';
@@ -140,5 +141,15 @@ describe('Backend withdrawal messages', () => {
       WithdrawalRefundReason.DAILY_LIMIT
     );
     expect(toWithdrawalRecord(dto(WithdrawalDtoStatus.PENDING), 0).refundReason).toBeUndefined();
+  });
+});
+
+describe('isWithdrawOutcomeUnknown', () => {
+  it('is unknown after a lost answer or a server error, but not after a refusal', () => {
+    const withStatus = (statusCode: number) => new ApiError({ message: 'x', statusCode });
+    expect(isWithdrawOutcomeUnknown(new TypeError('Failed to fetch'))).toBe(true);
+    expect(isWithdrawOutcomeUnknown(withStatus(504))).toBe(true);
+    expect(isWithdrawOutcomeUnknown(withStatus(400))).toBe(false);
+    expect(isWithdrawOutcomeUnknown(withStatus(429))).toBe(false);
   });
 });
