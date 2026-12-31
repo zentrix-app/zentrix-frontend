@@ -1,5 +1,6 @@
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { AUTH_FORM_CLASS } from '../constants';
 
 export interface LoginFormSkeletonProps {
   className?: string;
@@ -11,20 +12,22 @@ export function LoginFormSkeleton({ className }: LoginFormSkeletonProps) {
       role='status'
       aria-label='Loading login form'
       data-slot='skeleton'
-      className={cn('grid gap-6 w-full max-w-sm', className)}
+      className={cn(AUTH_FORM_CLASS, className)}
     >
-      <div className='flex flex-col items-center space-y-2 text-center'>
-        <Skeleton className='h-8 w-40' />
-        <Skeleton className='h-4 w-64' />
+      <div className='space-y-2.5'>
+        <Skeleton className='h-9 w-44' />
+        <Skeleton className='h-6 w-full' />
       </div>
 
-      <div className='space-y-4'>
-        <Skeleton className='h-11 w-full rounded-md' />
-        <Skeleton className='h-14 w-full rounded-lg' />
+      <Skeleton className='h-32 w-full rounded-2xl max-sm:my-auto lg:hidden' />
+
+      <div className='space-y-3'>
+        <Skeleton className='h-12 w-full rounded-md' />
+        <Skeleton className='mx-auto h-5 w-72' />
       </div>
 
-      <div className='flex justify-center pt-2 border-t border-border'>
-        <Skeleton className='h-4 w-48' />
+      <div className='border-border flex justify-center border-t pt-5'>
+        <Skeleton className='h-5 w-56' />
       </div>
     </div>
   );

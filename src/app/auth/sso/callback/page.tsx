@@ -4,11 +4,13 @@ import React, { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { ROUTES } from '@/config/routes';
+import { AuthHeading } from '@/features/auth/components/auth-heading';
+import { useExchangeName } from '@/features/auth/hooks';
 import { reasonFromOAuthError, SsoErrorReason, ssoReasonOf } from '@/features/auth/sso-error';
 import { verifySSOCallback } from '@/features/auth/sso-flow';
 import { Icons } from '@/components/icons';
 import { Button } from '@/components/ui/button';
-import { useTenant } from '@/hooks/use-current-tenant';
+import { ZIconTile } from '@/components/zentrix/primitives';
 import { useAppUser } from '@/lib/auth';
 import { saveFlashToast } from '@/lib/flash-toast';
 import Link from 'next/link';
@@ -16,13 +18,10 @@ import Link from 'next/link';
 function SSOCallbackHandler() {
   const searchParams = useSearchParams();
   const t = useTranslations('auth');
-  const tenant = useTenant();
+  const exchangeName = useExchangeName();
   const { isLoaded } = useAppUser();
   const [errorReason, setErrorReason] = useState<SsoErrorReason | null>(null);
   const isProcessingRef = React.useRef(false);
-
-  const brandName = tenant?.brand?.name || 'Zentrix';
-  const redirectLabel = t('login.ssoRedirecting', { brand: brandName });
 
   useEffect(() => {
     const code = searchParams.get('code');
@@ -67,41 +66,44 @@ function SSOCallbackHandler() {
 
   if (errorReason) {
     return (
-      <div className='flex min-h-screen flex-col items-center justify-center p-4 text-center'>
-        <div className='bg-z-surface border-z-line w-full max-w-md rounded-2xl border p-6 shadow-lg'>
-          <div className='mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive'>
-            <Icons.warning size={24} />
-          </div>
-          <h2 className='text-lg font-bold'>{t('login.ssoFailed')}</h2>
-          <p className='text-z-muted mt-2 text-sm'>{t(`ssoErrors.${errorReason}`)}</p>
-          <Button asChild className='mt-6 w-full' variant='default'>
-            <Link href={ROUTES.AUTH.SIGN_IN}>{t('login.ssoRetry')}</Link>
-          </Button>
-        </div>
+      <div role='alert' className='flex flex-col gap-6'>
+        <ZIconTile tone='down'>
+          <Icons.warning size={18} />
+        </ZIconTile>
+        <AuthHeading title={t('login.ssoFailed')} description={t(`ssoErrors.${errorReason}`)} />
+        <Button asChild size='lg' className='h-12 w-full text-[15px] font-semibold'>
+          <Link href={ROUTES.AUTH.SIGN_IN}>{t('login.ssoRetry')}</Link>
+        </Button>
       </div>
     );
   }
 
   return (
-    <div className='flex min-h-screen flex-col items-center justify-center p-4 text-center'>
-      <div className='bg-z-surface border-z-line flex w-full max-w-sm flex-col items-center rounded-2xl border p-8 shadow-lg'>
-        <Icons.spinner className='text-primary size-8 animate-spin' />
-        <h2 className='mt-4 text-base font-semibold'>{t('login.ssoAuthenticating')}</h2>
-        <p className='text-z-muted mt-1 text-xs'>{redirectLabel}</p>
-      </div>
+    <div role='status' className='flex flex-col gap-6'>
+      <CallbackSpinner />
+      <AuthHeading
+        title={t('login.ssoAuthenticating')}
+        description={
+          exchangeName
+            ? t('login.ssoReturned', { brand: exchangeName })
+            : t('login.ssoDefaultReturned')
+        }
+      />
     </div>
+  );
+}
+
+function CallbackSpinner() {
+  return (
+    <ZIconTile tone='pri'>
+      <Icons.spinner size={18} className='animate-spin' />
+    </ZIconTile>
   );
 }
 
 export default function SSOCallbackPage() {
   return (
-    <Suspense
-      fallback={
-        <div className='flex min-h-screen items-center justify-center'>
-          <Icons.spinner className='text-primary size-8 animate-spin' />
-        </div>
-      }
-    >
+    <Suspense fallback={<CallbackSpinner />}>
       <SSOCallbackHandler />
     </Suspense>
   );

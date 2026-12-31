@@ -1,116 +1,47 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
-import { Button } from '@/components/ui/button';
 import { Icons } from '@/components/icons';
-import Link from 'next/link';
+import { ZIconTile } from '@/components/zentrix/primitives';
 import { ROUTES } from '@/config/routes';
-import { useAppAuth } from '@/lib/auth';
-import { useTenant } from '@/hooks/use-current-tenant';
-import { useAuthRedirect } from '../hooks';
-import { ssoReasonOf } from '../sso-error';
-import { startSSOLogin } from '../sso-flow';
-import { toast } from 'sonner';
+import { AUTH_FORM_CLASS } from '../constants';
+import { useExchangeName } from '../hooks';
+import { AuthHeading } from './auth-heading';
+import { AuthSwitchLink } from './auth-switch-link';
+import { SsoAction } from './sso-action';
+
+const BENEFITS = [
+  { id: 'benefit1', icon: Icons.zTrades },
+  { id: 'benefit2', icon: Icons.zNetwork },
+  { id: 'benefit3', icon: Icons.zWallet }
+] as const;
 
 export function RegisterForm() {
   const t = useTranslations('auth.register');
-  const tError = useTranslations('auth.ssoErrors');
-  const tenant = useTenant();
-  const { isAuthenticated } = useAppAuth();
-  const { redirectTarget, redirectToTarget } = useAuthRedirect();
-  const [isSSOLoading, setIsSSOLoading] = useState(false);
-
-  useEffect(() => {
-    if (isAuthenticated) {
-      redirectToTarget();
-    }
-  }, [isAuthenticated, redirectToTarget]);
-
-  const handleSSO = async () => {
-    if (isSSOLoading) return;
-    setIsSSOLoading(true);
-    try {
-      await startSSOLogin(redirectTarget);
-    } catch (err) {
-      setIsSSOLoading(false);
-      toast.error(tError(ssoReasonOf(err)));
-    }
-  };
-
-  const brandName = tenant?.brand?.name || 'Broker';
-
-  const benefits = [
-    {
-      icon: Icons.zTrades,
-      title: t('benefit1Title'),
-      desc: t('benefit1Desc')
-    },
-    {
-      icon: Icons.zNetwork,
-      title: t('benefit2Title'),
-      desc: t('benefit2Desc')
-    },
-    {
-      icon: Icons.zWallet,
-      title: t('benefit3Title'),
-      desc: t('benefit3Desc')
-    }
-  ];
+  const exchangeName = useExchangeName();
 
   return (
-    <div className='grid gap-6 w-full max-w-sm'>
-      <div className='flex flex-col space-y-2 text-center'>
-        <h1 className='text-2xl font-bold tracking-tight'>{t('title')}</h1>
-        <p className='text-sm text-muted-foreground'>{t('subtitle')}</p>
-      </div>
-
-      <div className='space-y-3 rounded-lg border border-border bg-card/50 p-4'>
-        {benefits.map((item, idx) => {
-          const Icon = item.icon;
-          return (
-            <div key={idx} className='flex items-start gap-3'>
-              <div className='rounded-md bg-z-surface2 p-1.5 text-z-primary shrink-0 mt-0.5 border border-z-line2'>
-                <Icon className='size-4' />
-              </div>
-              <div className='space-y-0.5'>
-                <p className='text-xs font-semibold text-foreground'>{item.title}</p>
-                <p className='text-[11px] text-muted-foreground leading-normal'>{item.desc}</p>
-              </div>
+    <div className={AUTH_FORM_CLASS}>
+      <AuthHeading title={t('title')} description={t('subtitle')} />
+      <ul className='space-y-5 max-sm:my-auto'>
+        {BENEFITS.map(({ id, icon: BenefitIcon }) => (
+          <li key={id} className='flex items-start gap-3.5'>
+            <ZIconTile>
+              <BenefitIcon size={18} />
+            </ZIconTile>
+            <div className='min-w-0'>
+              <p className='text-sm font-semibold'>{t(`${id}Title`)}</p>
+              <p className='text-muted-foreground mt-0.5 text-[13px] leading-relaxed text-pretty'>
+                {t(`${id}Desc`)}
+              </p>
             </div>
-          );
-        })}
-      </div>
-
-      <div className='space-y-2'>
-        <Button
-          type='button'
-          variant='default'
-          size='lg'
-          className='w-full font-semibold shadow-sm text-sm'
-          disabled={isSSOLoading}
-          onClick={handleSSO}
-        >
-          {isSSOLoading ? (
-            <Icons.spinner className='mr-2 size-4 animate-spin' />
-          ) : (
-            <Icons.zShieldCheck className='mr-2 size-4' />
-          )}
-          {isSSOLoading
-            ? t('ssoRedirecting', { brand: brandName })
-            : t('ssoSubmit', { brand: brandName })}
-        </Button>
-      </div>
-
-      <div className='text-center text-sm text-muted-foreground pt-2 border-t border-border'>
-        {t('hasAccount')}{' '}
-        <Link
-          href={ROUTES.AUTH.SIGN_IN}
-          className='underline underline-offset-4 hover:text-primary font-medium text-foreground'
-        >
-          {t('loginNow')}
-        </Link>
-      </div>
+          </li>
+        ))}
+      </ul>
+      <SsoAction
+        label={exchangeName ? t('ssoSubmit', { brand: exchangeName }) : t('ssoDefaultSubmit')}
+      />
+      <AuthSwitchLink prompt={t('hasAccount')} label={t('loginNow')} href={ROUTES.AUTH.SIGN_IN} />
     </div>
   );
 }

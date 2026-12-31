@@ -25,6 +25,11 @@ updated: 2026-11-22
 - **Pragmatic Flat Feature Structure (Option A):** Flatten deep nesting in `src/features/<feature>/` by eliminating single-file subfolders (`schemas/`, `utils/`, `constants/`, `store/`, `data/`). Consolidate to maximum 2 levels: `components/` (UI), `types.ts`, `service.ts`, `queries.ts`, `mock.ts`, `constants.ts`, and `index.ts`.
 - **Developer Tooling & Scripts Standardization (Option A):** Organized `scripts/` into 4 cohesive tool groups: Tenant Ops (`tenant-cli.ts` with `list`, `create`, `env`, `validate`), Asset Ops (`generate-pwa-icons.ts` with tenant color awareness + `capture-screenshots.ts`), i18n Guard (`scripts/i18n-check.ts` checking key parity across 14 namespaces), and one-shot Pre-flight Verification (`bun run verify`).
 
+## Auth Screens (2026-12-31)
+- Sign-in, sign-up and the SSO callback share `AuthShell`, mounted in `src/app/auth/layout.tsx`: form on the left, money flow (exchange → rebate → wallet) on the right from 1024px.
+- The flow panel shows no amounts, real or sample, so nothing reads as an income promise.
+- SSO buttons name the exchange (`useExchangeName`), never the Zentrix brand; SSO failures stay inline until the next try.
+
 ## Mobile UI (2026-12-25)
 - F2 traders are the primary mobile audience; navigation below 900px is a bottom tab bar (not a drawer).
 - Phase 1 covers shell, safe areas, trade/withdrawal cards, filter sheet, dialog sheets and 16px inputs. Phase 2 covers 44px touch targets (`TOUCH_TARGET`), Exchange Manager list → detail, and PWA screenshots from a fixture backend.

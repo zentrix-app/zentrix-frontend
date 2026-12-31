@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { AuthShell } from '@/features/auth/components/auth-shell';
 
 export const metadata: Metadata = {
   robots: {
@@ -8,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return <AuthShell>{children}</AuthShell>;
 }

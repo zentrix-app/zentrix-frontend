@@ -95,6 +95,19 @@ describe('Auth UI Components & Pages', () => {
       expect(html).toContain('/auth/sign-up');
       expect(html).toContain('Tìm hiểu quyền lợi hoàn phí');
     });
+
+    it('names the exchange, not the Zentrix brand, when the tenant has one', () => {
+      const saved = process.env.NEXT_PUBLIC_APP_TENANT;
+      process.env.NEXT_PUBLIC_APP_TENANT = 'exness';
+      try {
+        const html = renderWithAuth(<LoginForm />);
+        expect(html).toContain('Đăng nhập với Exness');
+        expect(html).not.toContain('Đăng nhập với Zentrix');
+      } finally {
+        if (saved === undefined) delete process.env.NEXT_PUBLIC_APP_TENANT;
+        else process.env.NEXT_PUBLIC_APP_TENANT = saved;
+      }
+    });
   });
 
   describe('RegisterForm', () => {

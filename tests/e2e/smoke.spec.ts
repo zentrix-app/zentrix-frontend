@@ -21,7 +21,7 @@ test.describe('smoke', () => {
   test('renders the sign-in page with the broker SSO button', async ({ page }) => {
     await page.goto(ROUTES.AUTH.SIGN_IN);
 
-    await expect(page.getByRole('button').first()).toBeVisible();
+    await expect(page.getByRole('main').getByRole('button').first()).toBeVisible();
     await expect(page.locator('input[type="password"]')).toHaveCount(0);
   });
 
@@ -29,7 +29,7 @@ test.describe('smoke', () => {
     test.skip(!SSO_USERNAME || !SSO_PASSWORD, 'E2E_SSO_USERNAME / E2E_SSO_PASSWORD not set');
 
     await page.goto(ROUTES.AUTH.SIGN_IN);
-    await page.getByRole('button').first().click();
+    await page.getByRole('main').getByRole('button').first().click();
     await page
       .locator(SSO_USERNAME_SELECTOR)
       .first()

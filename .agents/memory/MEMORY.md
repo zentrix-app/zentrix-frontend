@@ -14,3 +14,4 @@
 - [project] Core stack: Next.js 16, React 19, Bun, OpenNext Cloudflare & Oxlint → tech-decisions.md
 - [project] Architecture refactor: i18n Domain Namespaces, Centralized Tenant Registry, Pragmatic Flat Feature Structure → tech-decisions.md
 - [project] Developer scripts toolkit: bun run verify, i18n:check, tenant:env, tenant-aware icons:generate → tech-decisions.md
+- [project] Auth screens share AuthShell; flow panel without amounts, SSO errors inline → tech-decisions.md
