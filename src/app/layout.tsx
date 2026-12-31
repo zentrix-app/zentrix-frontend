@@ -1,4 +1,5 @@
 import Providers from '@/components/layout/providers';
+import { FlashToast } from '@/components/layout/flash-toast';
 import { Toaster } from '@/components/ui/sonner';
 import { fontVariables } from '@/components/themes/font.config';
 import { getCurrentTenant } from '@/config/current-tenant';
@@ -77,21 +78,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             `
           }}
         />
+        {/* Only the raw brand color: each theme derives its own tokens from it in src/styles */}
         {primaryColor && (
           <style
             dangerouslySetInnerHTML={{
               __html: `
                 :root {
-                  --primary: ${primaryColor};
-                  --ring: ${primaryColor};
-                  --sidebar-primary: ${primaryColor};
-                  --sidebar-ring: ${primaryColor};
-                  --z-primary: ${primaryColor};
-                  ${
-                    primaryForeground
-                      ? `--primary-foreground: ${primaryForeground}; --sidebar-primary-foreground: ${primaryForeground};`
-                      : ''
-                  }
+                  --tenant-primary: ${primaryColor};
+                  ${primaryForeground ? `--tenant-primary-foreground: ${primaryForeground};` : ''}
                 }
               `
             }}
@@ -110,6 +104,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Providers>
               <PwaRegistration />
               <Toaster />
+              <FlashToast />
               {children}
             </Providers>
           </NuqsAdapter>

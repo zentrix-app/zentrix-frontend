@@ -57,6 +57,7 @@
       "unavailable": "Dịch vụ đang gián đoạn. Vui lòng thử lại sau.",
       "generic": "Không tải được dữ liệu. Vui lòng thử lại."
     },
+    "actionFailed": "Vui lòng thử lại.",
     "goBack": "Quay lại",
     "export": {
       "working": "Đang xuất…",
@@ -71,10 +72,10 @@
     "setting": "Cài đặt"
   },
   "pwa": {
-    "updateTitle": "Bản cập nhật mới đã sẵn sàng!",
+    "updateTitle": "Bản cập nhật mới đã sẵn sàng",
     "updateDesc": "Nhấn tải lại để áp dụng các cải tiến mới nhất.",
     "reload": "Tải lại",
-    "installed": "Cài đặt ứng dụng thành công!",
+    "installed": "Đã cài đặt ứng dụng",
     "installTitle": "Cài đặt {brand} về máy",
     "installApp": "Cài đặt App"
   },

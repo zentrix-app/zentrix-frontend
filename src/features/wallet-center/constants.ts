@@ -15,17 +15,13 @@ export const WALLET_STORAGE_KEYS = {
 export const DEFAULT_CURRENCY = 'USD';
 export const WALLET_DISPLAY_LOCALE = 'vi-VN';
 
-export const WITHDRAW_MESSAGES = {
-  WALLET_REQUIRED: 'Vui lòng thiết lập ví nhận tiền trước khi rút',
-  CREATE_FAILED: 'Lỗi khi tạo yêu cầu rút tiền',
-  SUBMITTING: 'Đang gửi yêu cầu...'
-} as const;
-
 // Each one is a request every few seconds, and the gateway limits requests per minute
 export const MAX_POLLED_PAYOUTS = 5;
 
 // Shown when a real value (e.g. the signed-in email) is not known
 export const UNKNOWN_VALUE = '—';
+
+export const WITHDRAW_AMOUNT_ID = 'withdraw-amount';
 
 // Notification links point at these sections
 export const LEDGER_ID = 'ledger';

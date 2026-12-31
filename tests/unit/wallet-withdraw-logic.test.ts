@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'bun:test';
 import {
   computeWithdrawLock,
-  findRunningWithdrawals,
   mapWithdrawalStatus,
   toPayoutWallet as selectPayoutWallet,
-  toRunningWithdrawals,
   toWithdrawalRecord
 } from '@/features/wallet-center/mappers';
+import {
+  findRunningWithdrawals,
+  toRunningWithdrawals
+} from '@/features/wallet-center/running-withdrawals';
 import {
   ChainType,
   PayoutWalletStatus,

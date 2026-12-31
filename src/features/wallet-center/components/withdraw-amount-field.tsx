@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { ZButton, zFieldClass, zText } from '@/components/zentrix/primitives';
 import { cn } from '@/lib/utils';
 
-import { WITHDRAW_FORM_PRESETS } from '../constants';
+import { WITHDRAW_AMOUNT_ID, WITHDRAW_FORM_PRESETS } from '../constants';
 
 interface WithdrawAmountFieldProps {
   raw: string;
@@ -40,12 +40,12 @@ export function WithdrawAmountField({
 
   return (
     <div>
-      <label className={zText.label} htmlFor='withdraw-amount'>
+      <label className={zText.label} htmlFor={WITHDRAW_AMOUNT_ID}>
         {t('amount')}
       </label>
       <div className='relative'>
         <input
-          id='withdraw-amount'
+          id={WITHDRAW_AMOUNT_ID}
           className={cn(
             zFieldClass,
             'num h-16 pr-20 text-[28px] pointer-coarse:text-[28px] font-bold tracking-[-0.01em]',

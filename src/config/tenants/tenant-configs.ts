@@ -3,7 +3,8 @@ import { themeConfig } from '../theme.config';
 import { EXCHANGE_METADATA_MAP } from './exchange-meta';
 import { TenantId } from './tenant-id';
 
-const LOGO_PATH = '/assets/logo.svg';
+const LOGO_LIGHT_PATH = '/assets/logo-light.svg';
+const LOGO_DARK_PATH = '/assets/logo.svg';
 const FAVICON_PATH = '/assets/icon.png';
 const LOGO_WIDTH = 120;
 const LOGO_HEIGHT = 32;
@@ -14,8 +15,8 @@ const sharedTheme = () => ({
 });
 
 const buildLogo = (alt: string) => ({
-  light: LOGO_PATH,
-  dark: LOGO_PATH,
+  light: LOGO_LIGHT_PATH,
+  dark: LOGO_DARK_PATH,
   alt,
   width: LOGO_WIDTH,
   height: LOGO_HEIGHT

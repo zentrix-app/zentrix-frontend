@@ -53,12 +53,7 @@ mock.module('sonner', () => ({
 
 // Mock next-intl
 mock.module('next-intl', () => ({
-  useTranslations: () => (key: string) => {
-    const map: Record<string, string> = {
-      logoutSuccess: 'Đã đăng xuất'
-    };
-    return map[key] || key;
-  }
+  useTranslations: () => (key: string) => key
 }));
 
 describe('Auth Context & Hooks', () => {
@@ -126,7 +121,7 @@ describe('Auth Context & Hooks', () => {
       return captured;
     }
 
-    it('logout: clears user session, calls toast success, and redirects to sign-in', async () => {
+    it('logout: clears user session and redirects to sign-in', async () => {
       const auth = extractContextMethods();
 
       mockFetch(async () => {
@@ -138,7 +133,7 @@ describe('Auth Context & Hooks', () => {
 
       await auth.logout();
 
-      expect(toasts.some((t) => t.type === 'success' && t.message === 'Đã đăng xuất')).toBe(true);
+      expect(toasts).toEqual([]);
       expect(pushedRoutes).toContain('/auth/sign-in');
     });
 

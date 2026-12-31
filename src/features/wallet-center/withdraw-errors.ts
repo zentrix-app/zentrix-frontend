@@ -159,6 +159,12 @@ export function mapWithdrawRequestError(error: unknown): WithdrawRequestErrorMes
   return null;
 }
 
+const HTTP_SERVER_ERROR = 500;
+
+/** No clear refusal: the request may still have created the withdrawal and held the money. */
+export const isWithdrawOutcomeUnknown = (error: unknown): boolean =>
+  !(error instanceof ApiError) || error.statusCode >= HTTP_SERVER_ERROR;
+
 export const isCanceledByMember = (reason: string | null | undefined): boolean =>
   reason === CANCELED_BY_MEMBER;
 

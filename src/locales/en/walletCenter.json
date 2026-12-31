@@ -38,12 +38,31 @@
       "viewTx": "View transaction {hash} on BscScan",
       "steps": {
         "created": "Order created, funds held",
-        "broadcast": "Sent to BNB Chain",
-        "confirming": "Confirming",
-        "completed": "Completed"
+        "approval": "Admin approval",
+        "broadcast": "Send to BNB Chain",
+        "confirming": "Chain confirmation",
+        "completed": "Completed",
+        "refund": "Refunded",
+        "refunding": "Refunding"
       },
+      "outcome": {
+        "completed": "Completed",
+        "refunding": "Failed · refunding",
+        "refunded": "Failed · refunded",
+        "canceled": "Canceled by you · refunded"
+      },
+      "sendingHint": "Preparing the transaction",
+      "notSentHint": "Could not be sent",
+      "chainFailedHint": "The transaction failed",
+      "refundingHint": "{amount} USDT is returning to Available",
+      "refundedHint": "{amount} USDT is back in Available",
+      "retry": "Withdraw again",
+      "dismiss": "Dismiss",
+      "toastCompleted": "{amount} USDT arrived in your wallet",
+      "toastRefunded": "Withdrawal failed, {amount} USDT refunded",
       "blocks": "{done}/{required} blocks",
-      "completedHint": "funds arrive in your wallet",
+      "blocksDone": "{required} block confirmations reached",
+      "completedHint": "The money is in your wallet",
       "statusReview": "Under review",
       "reviewHint": "Being checked by an admin before it settles",
       "blocksRequired": "Needs {required} block confirmations",
@@ -80,6 +99,10 @@
       "errorMax": "Exceeds your available balance ({available} USDT)",
       "toastSuccess": "Withdrawal of {amount} USDT created",
       "toastDescription": "You will receive {receive} USDT at {wallet}.",
+      "toastFailed": "Could not create the withdrawal",
+      "toastUnconfirmed": "We could not confirm whether the withdrawal was created",
+      "toastUnconfirmedDescription": "Check your withdrawal history before you try again.",
+      "submitting": "Sending request…",
       "addWallet": "Add wallet",
       "submitLocked": "Withdrawals unavailable",
       "lock": {
@@ -136,6 +159,8 @@
         "tx": "Transaction"
       },
       "status": {
+        "queued": "Queued",
+        "refunding": "Failed · refunding",
         "confirming": "Confirming",
         "underReview": "Under review",
         "success": "Completed",

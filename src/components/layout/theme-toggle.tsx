@@ -35,7 +35,7 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
       <span className='relative flex h-4 w-4 items-center justify-center'>
         {mounted ? (
           isLight ? (
-            <Icons.zSun className='h-4 w-4 text-amber-500 transition-transform duration-300' />
+            <Icons.zSun className='h-4 w-4 text-z-warn transition-transform duration-300' />
           ) : (
             <Icons.zMoon className='text-z-primary h-4 w-4 transition-transform duration-300' />
           )

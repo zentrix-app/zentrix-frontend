@@ -47,7 +47,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     setUser(null);
     setIsLoading(false);
-    toast.success(t('logoutSuccess'));
     router.push(ROUTES.AUTH.SIGN_IN);
     scheduleHardNavigation('replace', ROUTES.AUTH.SIGN_IN, LOGOUT_HARD_NAV_DELAY_MS);
   };

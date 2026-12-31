@@ -72,7 +72,11 @@ export function AutoWithdrawSection({
         threshold,
         payoutWalletId: payoutWallet.id
       });
-      toast.success(nextEnabled ? t('toastEnabled', { threshold }) : t('toastDisabled'));
+      toast.success(
+        nextEnabled
+          ? t('toastEnabled', { threshold: formatAmount(threshold, 0) })
+          : t('toastDisabled')
+      );
     } catch (err: unknown) {
       toast.error(failureText(err));
     }

@@ -8,6 +8,7 @@ import {
 import { isUnsupportedEndpointError } from '@/lib/services/api-error';
 import type { PaginatedResult } from '@/lib/services/service-types';
 import { walletKeys } from '@/lib/query-keys';
+import { findRunningWithdrawals } from './running-withdrawals';
 import { walletService } from './service';
 import type {
   AutoWithdrawConfig,
@@ -25,6 +26,11 @@ export { walletKeys };
 
 // One reload is several requests, and the gateway limits requests per minute
 const BOOKING_REFRESH_MS = 10_000;
+// payout-svc is asked more often, but it knows nothing about an admin's approval or review
+const RUNNING_REFRESH_MS = 60_000;
+
+const runningRefreshInterval = (rows: WithdrawalRecordDto[] | undefined): number | false =>
+  findRunningWithdrawals(rows).length > 0 ? RUNNING_REFRESH_MS : false;
 
 // Queries are disabled until both ids are known, so this only guards direct calls
 function requireIds(tenantId?: string, userId?: string): [string, string] {
@@ -64,7 +70,8 @@ export function useWithdrawalsHistory(tenantId?: string, userId?: string) {
     queryKey: walletKeys.withdrawals(tenantId, userId),
     queryFn: ({ signal }) =>
       walletService.getWithdrawals(...requireIds(tenantId, userId), { signal }),
-    enabled: Boolean(tenantId && userId)
+    enabled: Boolean(tenantId && userId),
+    refetchInterval: ({ state }) => runningRefreshInterval(state.data)
   });
 }
 
@@ -82,7 +89,8 @@ export function useWithdrawalsHistoryPaginated(
         { page, pageSize },
         { signal }
       ),
-    enabled: Boolean(tenantId && userId)
+    enabled: Boolean(tenantId && userId),
+    refetchInterval: ({ state }) => runningRefreshInterval(state.data?.data)
   });
 }
 

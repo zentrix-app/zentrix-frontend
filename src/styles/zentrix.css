@@ -14,7 +14,7 @@
   --z-muted: #90a3b0;
   --z-text2: #c3d1da;
   --z-ph: #6f8492;
-  --z-primary: #00ff7f;
+  --z-primary: var(--tenant-primary, #00ff7f);
   --z-primary-text: #00ff7f;
   --z-on-primary: #0a1117;
   --z-primary-soft: rgba(0, 255, 127, 0.14);
@@ -85,25 +85,26 @@
   --z-line2: #cbd5e1;
   --z-card-line: #e2e8f0;
   --z-fg: #0f172a;
-  --z-muted: #64748b;
+  --z-muted: #5b6a80;
   --z-text2: #334155;
-  --z-ph: #94a3b8;
-  --z-primary: #00a854;
-  --z-primary-text: #008744;
+  --z-ph: #5f6e84;
+  /* Fallback for browsers without relative colors; see the @supports block below */
+  --z-primary: #007a32;
+  --z-primary-text: color-mix(in srgb, var(--z-primary) 90%, black);
   --z-on-primary: #ffffff;
-  --z-primary-soft: rgba(0, 168, 84, 0.12);
-  --z-primary-softer: rgba(0, 168, 84, 0.06);
-  --z-primary-line: rgba(0, 168, 84, 0.28);
-  --z-up: #10b981;
-  --z-up-text: #047857;
+  --z-primary-soft: color-mix(in srgb, var(--z-primary) 12%, transparent);
+  --z-primary-softer: color-mix(in srgb, var(--z-primary) 6%, transparent);
+  --z-primary-line: color-mix(in srgb, var(--z-primary) 30%, transparent);
+  --z-up: #047857;
+  --z-up-text: #046c4e;
   --z-up-soft: rgb(16 185 129 / 0.12);
-  --z-down: #ef4444;
+  --z-down: #c81e1e;
   --z-down-text: #b91c1c;
   --z-down-soft: rgb(239 68 68 / 0.12);
-  --z-warn: #f59e0b;
-  --z-warn-text: #b45309;
+  --z-warn: #b45309;
+  --z-warn-text: #92400e;
   --z-warn-soft: rgb(245 158 11 / 0.12);
-  --z-info: #0284c7;
+  --z-info: #0369a1;
   --z-info-text: #0369a1;
   --z-info-soft: rgb(2 132 199 / 0.12);
   --z-neutral-soft: rgb(0 0 0 / 0.05);
@@ -120,7 +121,7 @@
   --z-av4: oklch(0.45 0.12 70);
   --z-av5-bg: oklch(0.75 0.12 15 / 0.16);
   --z-av5: oklch(0.45 0.12 15);
-  --z-exchange: #d97706;
+  --z-exchange: #a34a08;
   --z-on-exchange: #ffffff;
   --z-data-1: var(--z-primary);
   --z-data-2: #0284c7;
@@ -141,6 +142,14 @@
   --input: var(--z-line2);
   --accent: var(--z-hover);
   --accent-foreground: var(--z-fg);
+}
+
+/* A bright brand color is unreadable on white, so light uses a darker shade of the same hue.
+   The capped lightness keeps white text on it above 4.5:1 for every hue. */
+@supports (color: oklch(from red l c h)) {
+  [data-theme='light'] {
+    --z-primary: oklch(from var(--tenant-primary, #00ff7f) min(l, 0.5) min(c, 0.15) h);
+  }
 }
 
 @theme inline {

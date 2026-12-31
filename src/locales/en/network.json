@@ -116,7 +116,7 @@
       "save": "Save {rate} deal",
       "saveNoRate": "Save deal",
       "saved": "R1 deal of {rate} saved for {name}",
-      "saveFailed": "Couldn’t save the R1 deal. The previous rate still applies.",
+      "saveFailed": "Couldn’t save the R1 deal",
       "branchReceives": "{name}'s branch gets"
     },
     "history": {
@@ -205,7 +205,7 @@
         "save": "Save {rate} share",
         "saveNoRate": "Save share",
         "saved": "{rate} branch-wide share saved for {count, plural, one {# trader} other {# traders}}",
-        "saveFailed": "Couldn’t save the R2 share. The previous rate still applies."
+        "saveFailed": "Couldn’t save the R2 share"
       }
     },
     "csv": {
