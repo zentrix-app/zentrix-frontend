@@ -10,9 +10,6 @@ import { AuthProvider } from '@/lib/auth';
 
 // Mock next/navigation
 mock.module('next/navigation', () => ({
-  redirect: (url: string) => {
-    throw new Error(`redirect ${url}`);
-  },
   useRouter: () => ({
     push: () => {},
     replace: () => {},
@@ -106,7 +103,9 @@ describe('Auth UI Components & Pages', () => {
       ]
     ])('sends old sign-up links with %j to %s', async (query, target) => {
       const visit = SignUpPage({ searchParams: Promise.resolve(query) });
-      await expect(visit).rejects.toThrow(`redirect ${target}`);
+      await expect(visit).rejects.toMatchObject({
+        digest: expect.stringContaining(`;${target};`)
+      });
     });
   });
 
