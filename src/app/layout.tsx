@@ -38,7 +38,6 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: THEME_COLORS[DEFAULT_THEME],
   viewportFit: 'cover'
 };
 
@@ -68,6 +67,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       suppressHydrationWarning
     >
       <head>
+        {/* Not in `viewport`: Next.js recreates those tags on navigation, which would undo a switch to dark */}
+        <meta name='theme-color' content={THEME_COLORS[DEFAULT_THEME]} />
         <script
           dangerouslySetInnerHTML={{
             __html: `

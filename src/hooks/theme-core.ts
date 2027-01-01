@@ -44,10 +44,9 @@ export const applyThemeToDOM = (targetTheme: Theme) => {
   document.documentElement.setAttribute('data-theme', targetTheme);
   document.documentElement.style.colorScheme = targetTheme;
 
-  const themeColorMeta =
-    document.querySelector('meta[name="theme-color"]:not([media])') ||
-    document.querySelector('meta[name="theme-color"]');
-  themeColorMeta?.setAttribute('content', THEME_COLORS[targetTheme]);
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', THEME_COLORS[targetTheme]);
 };
 
 export const persistTheme = (targetTheme: Theme) => {
