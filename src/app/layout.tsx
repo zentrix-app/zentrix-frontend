@@ -4,7 +4,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { fontVariables } from '@/components/themes/font.config';
 import { getCurrentTenant } from '@/config/current-tenant';
 import { PwaRegistration } from '@/components/pwa/pwa-registration';
-import { DEFAULT_THEME, Theme, THEME_COLORS, THEME_STORAGE_KEY } from '@/hooks/theme-core';
+import { DEFAULT_THEME, THEME_COLORS, THEME_STORAGE_KEY } from '@/hooks/theme-core';
 import { cn } from '@/lib/utils';
 import type { Metadata, Viewport } from 'next';
 import { cookies } from 'next/headers';
@@ -23,8 +23,8 @@ export const metadata: Metadata = {
   description: 'Automated Rebate Platform - Safe & Transparent',
   appleWebApp: {
     capable: true,
-    // 'black-translucent' forces white status bar text, unreadable on the light theme
-    statusBarStyle: 'default',
+    // White status bar text over the page, for the dark default theme; iOS cannot change it per user
+    statusBarStyle: 'black-translucent',
     title: 'Zentrix'
   },
   icons: {
@@ -67,17 +67,19 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       suppressHydrationWarning
     >
       <head>
-        {/* Not in `viewport`: Next.js recreates those tags on navigation, which would undo a switch to dark */}
+        {/* Not in `viewport`: Next.js recreates those tags on navigation, which would undo a theme switch */}
         <meta name='theme-color' content={THEME_COLORS[DEFAULT_THEME]} />
         <script
           dangerouslySetInnerHTML={{
             __html: `
               try {
-                if (localStorage.getItem('${THEME_STORAGE_KEY}') === '${Theme.Dark}') {
-                  document.documentElement.setAttribute('data-theme', '${Theme.Dark}');
-                  document.documentElement.style.colorScheme = '${Theme.Dark}';
+                var colors = ${JSON.stringify(THEME_COLORS)};
+                var theme = localStorage.getItem('${THEME_STORAGE_KEY}');
+                if (colors[theme]) {
+                  document.documentElement.setAttribute('data-theme', theme);
+                  document.documentElement.style.colorScheme = theme;
                   var meta = document.querySelector('meta[name="theme-color"]');
-                  if (meta) meta.setAttribute('content', '${THEME_COLORS[Theme.Dark]}');
+                  if (meta) meta.setAttribute('content', colors[theme]);
                 }
               } catch (e) {}
             `

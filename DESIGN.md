@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Zentrix Portal
-description: Light-by-default fintech portal with a dark theme, for automated rebate/commission tracking. Tokens mirror src/styles/zentrix.css (--z-*) and src/styles/theme.css (shadcn aliases).
+description: Dark-by-default fintech portal with a light theme, for automated rebate/commission tracking. Tokens mirror src/styles/zentrix.css (--z-*) and src/styles/theme.css (shadcn aliases).
 colors:
   bg: "#0A1117"
   side: "#0C151C"
@@ -70,7 +70,7 @@ components:
 > the font sizes and line heights above are indicative defaults, not extracted from CSS.
 
 ## Overview
-Light-by-default portal where affiliates (F0 exchange, F1 agents, F2 traders) track trades, commissions,
+Dark-by-default portal where affiliates (F0 exchange, F1 agents, F2 traders) track trades, commissions,
 network trees and withdrawals. Tone: precise, calm, data-dense. Money and direction (up/down) are the
 loudest signals on screen. Multi-tenant: `primary` is overridable per tenant via
 `NEXT_PUBLIC_PRIMARY_COLOR` / `NEXT_PUBLIC_THEME_RADIUS`, so never hard-code the green in components.
@@ -81,7 +81,8 @@ loudest signals on screen. Multi-tenant: `primary` is overridable per tenant via
 - **Semantic:** `up` / `down` for PnL and direction, `warn`, `info`. Use the `*-text` variant for text on tinted soft backgrounds.
 - **Data series:** `data-1..5` in order; `data-1` is always the brand green.
 - **Exchange (#FFCF00):** reserved for exchange-owner (F0) identity only.
-- **Light theme:** the default for anyone who has not picked a theme, whatever the OS setting. Dark stays the `:root` token baseline; light overrides it via `[data-theme='light']`. Primary shifts to `light-primary`, a darker shade derived from the tenant color, with white text (≥ 4.5:1). `up`, `down`, `warn`, `info` and `muted` are darker too, because they color text and figures. Set `--tenant-primary` only; never override `--primary` or `--z-primary` directly.
+- **Dark theme:** the default for anyone who has not picked a theme, whatever the OS setting, and the `:root` token baseline.
+- **Light theme:** opt-in via the theme toggle; overrides the baseline via `[data-theme='light']`. Primary shifts to `light-primary`, a darker shade derived from the tenant color, with white text (≥ 4.5:1). `up`, `down`, `warn`, `info` and `muted` are darker too, because they color text and figures. Set `--tenant-primary` only; never override `--primary` or `--z-primary` directly.
 - Purple appears only inside `data-3` and avatar hues, never as a UI accent.
 
 ## Typography

@@ -5,7 +5,7 @@ export enum Theme {
 
 export const THEME_STORAGE_KEY = 'zentrix-theme' as const;
 
-export const DEFAULT_THEME = Theme.Light;
+export const DEFAULT_THEME = Theme.Dark;
 
 export const THEME_COLORS: Record<Theme, string> = {
   [Theme.Light]: '#f8fafc',
