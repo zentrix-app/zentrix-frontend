@@ -26,7 +26,7 @@ updated: 2026-11-22
 - **Developer Tooling & Scripts Standardization (Option A):** Organized `scripts/` into 4 cohesive tool groups: Tenant Ops (`tenant-cli.ts` with `list`, `create`, `env`, `validate`), Asset Ops (`generate-pwa-icons.ts` with tenant color awareness + `capture-screenshots.ts`), i18n Guard (`scripts/i18n-check.ts` checking key parity across 14 namespaces), and one-shot Pre-flight Verification (`bun run verify`).
 
 ## Auth Screens (2026-12-31)
-- One left-aligned message, one button and one hint over an oversized tonal Z (`public/assets/mark.svg`) in `AuthShell`, mounted in `src/app/auth/layout.tsx` (chosen from mockups 2027-01-01). The user rejected the split layout with a product panel as cluttered, and the bare centered column as uglier than the original.
+- One left-aligned message, one button and one hint over an oversized Z (`public/assets/mark.svg`; muted brand green on dark because gray looked washed out, gray on light) in `AuthShell`, mounted in `src/app/auth/layout.tsx` (chosen from mockups 2027-01-01). The user rejected the split layout with a product panel as cluttered, and the bare centered column as uglier than the original.
 - The title must not repeat the button ("Đăng nhập").
 - For visual feedback, show rendered mockups to choose from instead of describing options in words.
 - One entry point: joining and signing in are the same SSO step, so `/auth/sign-up` only redirects to `/auth/sign-in`.
