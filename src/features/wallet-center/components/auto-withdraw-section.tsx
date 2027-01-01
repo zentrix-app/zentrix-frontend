@@ -83,40 +83,54 @@ export function AutoWithdrawSection({
   }
 
   return (
-    <div className='border-z-line bg-z-sunken flex items-center gap-3 rounded-[14px] border px-4 py-3'>
-      <ZIconTile tone={enabled ? 'up' : 'neu'} size='sm'>
+    <div className='border-z-line bg-z-sunken grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 rounded-[14px] border px-4 py-3'>
+      <ZIconTile tone={enabled ? 'up' : 'neu'} size='sm' className='min-[701px]:row-span-2'>
         <Icons.refresh size={15} />
       </ZIconTile>
-      <div className='min-w-0 flex-1'>
-        <div className='flex flex-wrap items-center gap-2'>
-          <span className='text-[13px] font-semibold'>{t('title')}</span>
-          {backendUnsupported || switchedOff ? (
-            <ZPill tone='neu' className='h-5 text-[11px]'>
-              {backendUnsupported ? t('comingSoon') : t('paused')}
+      <div className='flex flex-wrap items-center gap-2'>
+        <span className='text-[13px] font-semibold'>{t('title')}</span>
+        {backendUnsupported || switchedOff ? (
+          <ZPill tone='neu' className='h-5 text-[11px]'>
+            {backendUnsupported ? t('comingSoon') : t('paused')}
+          </ZPill>
+        ) : (
+          enabled && (
+            <ZPill tone='up' className='h-5 text-[11px]'>
+              {t('active')}
             </ZPill>
-          ) : (
-            enabled && (
-              <ZPill tone='up' className='h-5 text-[11px]'>
-                {t('active')}
-              </ZPill>
-            )
-          )}
-        </div>
-        <p className='text-z-muted m-0 mt-0.5 text-[11px]'>
+          )
+        )}
+      </div>
+      <Switch
+        checked={enabled}
+        disabled={disabled}
+        className='min-[701px]:row-span-2'
+        aria-label={t('ariaLabel')}
+        onCheckedChange={(checked) => void handleToggle(checked)}
+      />
+      {/* Full width on phones, beside the icon from 701px */}
+      <div className='min-w-0 max-[700px]:col-span-full max-[700px]:mt-1.5'>
+        <p className='text-z-muted m-0 mt-0.5 text-[11px] max-[700px]:text-[12px]'>
           {t('description', {
             threshold: threshold === undefined ? UNKNOWN_VALUE : formatAmount(threshold, 0)
           })}
         </p>
-        {switchedOff && <p className='text-z-warn-text m-0 mt-1 text-[11px]'>{t('unavailable')}</p>}
+        {switchedOff && (
+          <p className='text-z-warn-text m-0 mt-1 text-[11px] max-[700px]:text-[12px]'>
+            {t('unavailable')}
+          </p>
+        )}
         {lastError && (
-          <p className='text-z-warn-text m-0 mt-1 text-[11px] break-words'>
+          <p className='text-z-warn-text m-0 mt-1 text-[11px] max-[700px]:text-[12px] break-words'>
             {t('lastError', {
               reason: knownError ? tForm(knownError.key, knownError.values) : t('unknownReason')
             })}
           </p>
         )}
         {!walletVerified && (
-          <p className='text-z-warn-text m-0 mt-1 text-[11px]'>{t('requiresWallet')}</p>
+          <p className='text-z-warn-text m-0 mt-1 text-[11px] max-[700px]:text-[12px]'>
+            {t('requiresWallet')}
+          </p>
         )}
         {loadFailed && (
           <button
@@ -132,12 +146,6 @@ export function AutoWithdrawSection({
           </button>
         )}
       </div>
-      <Switch
-        checked={enabled}
-        disabled={disabled}
-        aria-label={t('ariaLabel')}
-        onCheckedChange={(checked) => void handleToggle(checked)}
-      />
     </div>
   );
 }
