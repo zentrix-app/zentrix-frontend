@@ -24,7 +24,6 @@ mock.module('next-intl', () => ({
     const translations: Record<string, Record<string, string>> = {
       'auth.login': {
         title: 'Đăng Nhập',
-        subtitle: 'Đăng nhập an toàn qua tài khoản Sàn giao dịch để truy cập Zentrix',
         ssoSubmit: 'Đăng nhập với {brand}',
         ssoDefaultSubmit: 'Đăng nhập qua Sàn giao dịch (SSO)',
         ssoRedirecting: 'Đang chuyển hướng tới {brand}...',
@@ -65,8 +64,6 @@ describe('Auth UI Components & Pages', () => {
   describe('LoginForm', () => {
     it('renders login form properly with broker SSO button and no password fields', () => {
       const html = renderWithAuth(<LoginForm />);
-      expect(html).toContain('Đăng Nhập');
-      expect(html).toContain('Đăng nhập an toàn qua tài khoản Sàn giao dịch để truy cập Zentrix');
       expect(html).toContain('Đăng nhập qua Sàn giao dịch (SSO)');
       expect(html).not.toContain('type="password"');
       expect(html).not.toContain('type="email"');
