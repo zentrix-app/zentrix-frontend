@@ -59,8 +59,19 @@
         "NEXTJS_ENV": "production",
         "NEXT_PUBLIC_APP_ENV": "production",
         "NEXT_PUBLIC_APP_URL": "https://app.zentrix.cash",
+        // Needs the GITHUB_FEEDBACK_TOKEN secret: wrangler secret put GITHUB_FEEDBACK_TOKEN --env production
+        "FEEDBACK_ENABLED": "true",
+        "GITHUB_FEEDBACK_REPO": "zentrix-app/zentrix-frontend",
         "APP_ORIGIN": "https://app.zentrix.cash"
       },
+      "ratelimits": [
+        {
+          "name": "FEEDBACK_RATE_LIMITER",
+          // Must stay unique within the Cloudflare account
+          "namespace_id": "2602",
+          "simple": { "limit": 5, "period": 60 }
+        }
+      ],
       "routes": [
         {
           "pattern": "app.zentrix.cash",

@@ -13,7 +13,7 @@
       "bug": "What did you do? What happened? What did you expect?",
       "idea": "What are you trying to do that is not easy today?"
     },
-    "privacyHint": "The page, picked element, browser and your account ID are included. Do not enter passwords or OTP codes.",
+    "privacyHint": "Reports are posted publicly on GitHub with the page, picked element, browser, and your account ID and role. Do not enter passwords, OTP codes or personal details.",
     "location": {
       "page": "Page: {title}",
       "nothingPicked": "No element picked (optional)",
