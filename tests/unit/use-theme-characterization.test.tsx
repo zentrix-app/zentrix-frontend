@@ -99,23 +99,23 @@ const clickAt = (x: number, y: number): ToggleEvent =>
   ({ clientX: x, clientY: y }) as unknown as ToggleEvent;
 
 describe('useTheme initial theme', () => {
-  it('defaults to dark when window is unavailable', () => {
+  it('defaults to light when window is unavailable', () => {
     delete g.window;
-    expect(renderHook().theme).toBe(Theme.Dark);
-  });
-
-  it('prefers stored value, then data-theme attribute, else dark', () => {
-    installEnv({ stored: new Map([[THEME_STORAGE_KEY, 'light']]) });
-    expect(renderHook()).toMatchObject({ theme: Theme.Light, isDark: false });
-    installEnv({ initialDataTheme: 'light' });
     expect(renderHook().theme).toBe(Theme.Light);
-    installEnv({ stored: new Map([[THEME_STORAGE_KEY, 'junk']]), initialDataTheme: 'dark' });
-    expect(renderHook()).toMatchObject({ theme: Theme.Dark, isDark: true });
   });
 
-  it('falls back to dark when storage throws', () => {
-    installEnv({ storageThrows: true, initialDataTheme: 'light' });
+  it('prefers stored value, then data-theme attribute, else light', () => {
+    installEnv({ stored: new Map([[THEME_STORAGE_KEY, 'dark']]), initialDataTheme: 'light' });
+    expect(renderHook()).toMatchObject({ theme: Theme.Dark, isDark: true });
+    installEnv({ stored: new Map([[THEME_STORAGE_KEY, 'junk']]), initialDataTheme: 'dark' });
     expect(renderHook().theme).toBe(Theme.Dark);
+    installEnv({ stored: new Map([[THEME_STORAGE_KEY, 'junk']]) });
+    expect(renderHook()).toMatchObject({ theme: Theme.Light, isDark: false });
+  });
+
+  it('falls back to light when storage throws', () => {
+    installEnv({ storageThrows: true, initialDataTheme: 'light' });
+    expect(renderHook().theme).toBe(Theme.Light);
   });
 });
 
@@ -124,23 +124,23 @@ describe('useTheme toggleTheme', () => {
     const env = installEnv({ reducedMotion: true });
     renderHook().toggleTheme(clickAt(10, 10));
     expect(env.transitions).toBe(0);
-    expect(env.attrs.get('data-theme')).toBe('light');
-    expect(env.style.colorScheme).toBe('light');
-    expect(env.metaContent).toEqual(['#f8fafc']);
-    expect(env.stored.get(THEME_STORAGE_KEY)).toBe('light');
+    expect(env.attrs.get('data-theme')).toBe('dark');
+    expect(env.style.colorScheme).toBe('dark');
+    expect(env.metaContent).toEqual(['#0a1117']);
+    expect(env.stored.get(THEME_STORAGE_KEY)).toBe('dark');
   });
 
   it('switches instantly without View Transition support, ignoring storage errors', () => {
     const env = installEnv({ runTransition: false, storageThrows: true });
     expect(() => renderHook().toggleTheme()).not.toThrow();
-    expect(env.attrs.get('data-theme')).toBe('light');
+    expect(env.attrs.get('data-theme')).toBe('dark');
   });
 
-  it('toggles from light to dark', () => {
-    const env = installEnv({ reducedMotion: true, initialDataTheme: 'light' });
+  it('toggles from dark to light', () => {
+    const env = installEnv({ reducedMotion: true, initialDataTheme: 'dark' });
     renderHook().toggleTheme();
-    expect(env.attrs.get('data-theme')).toBe('dark');
-    expect(env.metaContent).toEqual(['#0a1117']);
+    expect(env.attrs.get('data-theme')).toBe('light');
+    expect(env.metaContent).toEqual(['#f8fafc']);
   });
 
   it('runs a circular ripple from the pointer position', async () => {
@@ -148,7 +148,7 @@ describe('useTheme toggleTheme', () => {
     renderHook().toggleTheme(clickAt(100, 50));
     await flush();
     expect(env.transitions).toBe(1);
-    expect(env.stored.get(THEME_STORAGE_KEY)).toBe('light');
+    expect(env.stored.get(THEME_STORAGE_KEY)).toBe('dark');
     const radius = Math.hypot(900, 550);
     expect(env.animations).toEqual([
       {

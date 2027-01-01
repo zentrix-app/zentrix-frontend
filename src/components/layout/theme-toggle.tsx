@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { useTranslations } from 'next-intl';
 import { Icons } from '@/components/icons';
+import { DEFAULT_THEME } from '@/hooks/theme-core';
 import { Theme, useTheme } from '@/hooks/use-theme';
 import { cn } from '@/lib/utils';
 
@@ -19,8 +20,8 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
     setMounted(true);
   }, []);
 
-  // The server cannot know the stored theme, so the first render must match its dark markup
-  const isLight = mounted && theme === Theme.Light;
+  // The server cannot know the stored theme, so the first render must match its default markup
+  const isLight = (mounted ? theme : DEFAULT_THEME) === Theme.Light;
 
   return (
     <button

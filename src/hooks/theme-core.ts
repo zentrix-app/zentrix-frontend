@@ -5,7 +5,9 @@ export enum Theme {
 
 export const THEME_STORAGE_KEY = 'zentrix-theme' as const;
 
-const THEME_COLORS: Record<Theme, string> = {
+export const DEFAULT_THEME = Theme.Light;
+
+export const THEME_COLORS: Record<Theme, string> = {
   [Theme.Light]: '#f8fafc',
   [Theme.Dark]: '#0a1117'
 };
@@ -21,16 +23,20 @@ interface PointerLike {
   currentTarget?: unknown;
 }
 
+const isTheme = (value: string | null): value is Theme =>
+  value === Theme.Light || value === Theme.Dark;
+
+export const parseTheme = (value: string | null): Theme => (isTheme(value) ? value : DEFAULT_THEME);
+
 export const resolveInitialTheme = (): Theme => {
-  if (typeof window === 'undefined') return Theme.Dark;
+  if (typeof window === 'undefined') return DEFAULT_THEME;
   try {
     const stored = localStorage.getItem(THEME_STORAGE_KEY);
-    if (stored === Theme.Light || stored === Theme.Dark) return stored;
-    return document.documentElement.getAttribute('data-theme') === Theme.Light
-      ? Theme.Light
-      : Theme.Dark;
+    return isTheme(stored)
+      ? stored
+      : parseTheme(document.documentElement.getAttribute('data-theme'));
   } catch {
-    return Theme.Dark;
+    return DEFAULT_THEME;
   }
 };
 
@@ -38,10 +44,9 @@ export const applyThemeToDOM = (targetTheme: Theme) => {
   document.documentElement.setAttribute('data-theme', targetTheme);
   document.documentElement.style.colorScheme = targetTheme;
 
-  const themeColorMeta =
-    document.querySelector('meta[name="theme-color"]:not([media])') ||
-    document.querySelector('meta[name="theme-color"]');
-  themeColorMeta?.setAttribute('content', THEME_COLORS[targetTheme]);
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', THEME_COLORS[targetTheme]);
 };
 
 export const persistTheme = (targetTheme: Theme) => {

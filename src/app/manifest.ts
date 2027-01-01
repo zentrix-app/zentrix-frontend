@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { getCurrentTenant } from '@/config/current-tenant';
 import { DEFAULT_AUTH_REDIRECT } from '@/config/routes';
+import { DEFAULT_THEME, THEME_COLORS } from '@/hooks/theme-core';
 
 export default function manifest(): MetadataRoute.Manifest {
   const tenant = getCurrentTenant();
@@ -15,8 +16,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: DEFAULT_AUTH_REDIRECT,
     display: 'standalone',
     display_override: ['window-controls-overlay', 'standalone', 'minimal-ui'],
-    background_color: '#0a1117',
-    theme_color: '#0a1117',
+    background_color: THEME_COLORS[DEFAULT_THEME],
+    theme_color: THEME_COLORS[DEFAULT_THEME],
     orientation: 'any',
     scope: '/',
     categories: ['finance', 'business', 'utilities'],

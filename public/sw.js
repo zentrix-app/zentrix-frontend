@@ -1,5 +1,5 @@
 // Zentrix Portal - Service Worker
-const CACHE_NAME = 'zentrix-pwa-v1';
+const CACHE_NAME = 'zentrix-pwa-v2';
 const OFFLINE_URL = '/offline';
 
 const PRECACHE_RESOURCES = [
