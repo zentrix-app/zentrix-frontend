@@ -13,7 +13,7 @@
       "bug": "Bạn đã làm gì? Kết quả ra sao? Bạn mong đợi điều gì?",
       "idea": "Bạn đang muốn làm việc gì mà chưa thuận tiện?"
     },
-    "privacyHint": "Trang, vị trí đã chọn, trình duyệt và ID tài khoản được gửi kèm. Không nhập mật khẩu hay mã OTP.",
+    "privacyHint": "Góp ý được đăng công khai trên GitHub, kèm trang, vị trí đã chọn, trình duyệt, ID và vai trò tài khoản. Không nhập mật khẩu, mã OTP hay thông tin cá nhân.",
     "location": {
       "page": "Trang: {title}",
       "nothingPicked": "Chưa chọn vị trí (tùy chọn)",
