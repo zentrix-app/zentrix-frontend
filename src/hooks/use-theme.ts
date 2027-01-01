@@ -6,6 +6,7 @@ import {
   THEME_STORAGE_KEY,
   applyThemeToDOM,
   canAnimateThemeChange,
+  parseTheme,
   persistTheme,
   playCircularReveal,
   resolveInitialTheme,
@@ -23,7 +24,7 @@ export function useTheme() {
   useEffect(() => {
     const handleStorage = (e: StorageEvent) => {
       if (e.key !== THEME_STORAGE_KEY) return;
-      const newTheme = e.newValue === Theme.Light ? Theme.Light : Theme.Dark;
+      const newTheme = parseTheme(e.newValue);
       setThemeState(newTheme);
       applyThemeToDOM(newTheme);
     };

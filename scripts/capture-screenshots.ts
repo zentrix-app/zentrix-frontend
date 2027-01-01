@@ -223,7 +223,7 @@ async function main() {
       const context = await browser.newContext({
         viewport: { width: config.width, height: config.height },
         deviceScaleFactor: config.deviceScaleFactor || 1,
-        colorScheme: 'dark',
+        colorScheme: 'light',
         isMobile: config.isMobile || false,
         hasTouch: config.hasTouch || false
       });

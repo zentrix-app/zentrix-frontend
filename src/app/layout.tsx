@@ -4,6 +4,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { fontVariables } from '@/components/themes/font.config';
 import { getCurrentTenant } from '@/config/current-tenant';
 import { PwaRegistration } from '@/components/pwa/pwa-registration';
+import { DEFAULT_THEME, Theme, THEME_COLORS, THEME_STORAGE_KEY } from '@/hooks/theme-core';
 import { cn } from '@/lib/utils';
 import type { Metadata, Viewport } from 'next';
 import { cookies } from 'next/headers';
@@ -22,7 +23,8 @@ export const metadata: Metadata = {
   description: 'Automated Rebate Platform - Safe & Transparent',
   appleWebApp: {
     capable: true,
-    statusBarStyle: 'black-translucent',
+    // 'black-translucent' forces white status bar text, unreadable on the light theme
+    statusBarStyle: 'default',
     title: 'Zentrix'
   },
   icons: {
@@ -36,10 +38,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f8fafc' },
-    { media: '(prefers-color-scheme: dark)', color: '#0a1117' }
-  ],
+  themeColor: THEME_COLORS[DEFAULT_THEME],
   viewportFit: 'cover'
 };
 
@@ -62,18 +61,23 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const messages = await getMessages();
 
   return (
-    <html lang={locale} className='bg-background text-foreground' suppressHydrationWarning>
+    <html
+      lang={locale}
+      data-theme={DEFAULT_THEME}
+      className='bg-background text-foreground'
+      suppressHydrationWarning
+    >
       <head>
         <script
           dangerouslySetInnerHTML={{
             __html: `
               try {
-                var theme = localStorage.getItem('zentrix-theme');
-                var isLight = theme === 'light';
-                document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
-                document.documentElement.style.colorScheme = isLight ? 'light' : 'dark';
-                var meta = document.querySelector('meta[name="theme-color"]:not([media])') || document.querySelector('meta[name="theme-color"]');
-                if (meta) meta.setAttribute('content', isLight ? '#f8fafc' : '#0a1117');
+                if (localStorage.getItem('${THEME_STORAGE_KEY}') === '${Theme.Dark}') {
+                  document.documentElement.setAttribute('data-theme', '${Theme.Dark}');
+                  document.documentElement.style.colorScheme = '${Theme.Dark}';
+                  var meta = document.querySelector('meta[name="theme-color"]');
+                  if (meta) meta.setAttribute('content', '${THEME_COLORS[Theme.Dark]}');
+                }
               } catch (e) {}
             `
           }}
