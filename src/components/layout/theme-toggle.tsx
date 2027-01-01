@@ -19,7 +19,8 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
     setMounted(true);
   }, []);
 
-  const isLight = theme === Theme.Light;
+  // The server cannot know the stored theme, so the first render must match its dark markup
+  const isLight = mounted && theme === Theme.Light;
 
   return (
     <button

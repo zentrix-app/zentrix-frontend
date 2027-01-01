@@ -25,6 +25,15 @@ updated: 2026-11-22
 - **Pragmatic Flat Feature Structure (Option A):** Flatten deep nesting in `src/features/<feature>/` by eliminating single-file subfolders (`schemas/`, `utils/`, `constants/`, `store/`, `data/`). Consolidate to maximum 2 levels: `components/` (UI), `types.ts`, `service.ts`, `queries.ts`, `mock.ts`, `constants.ts`, and `index.ts`.
 - **Developer Tooling & Scripts Standardization (Option A):** Organized `scripts/` into 4 cohesive tool groups: Tenant Ops (`tenant-cli.ts` with `list`, `create`, `env`, `validate`), Asset Ops (`generate-pwa-icons.ts` with tenant color awareness + `capture-screenshots.ts`), i18n Guard (`scripts/i18n-check.ts` checking key parity across 14 namespaces), and one-shot Pre-flight Verification (`bun run verify`).
 
+## Auth Screens (2026-12-31)
+- One left-aligned message, one button and one hint over an oversized Z (`public/assets/mark.svg`; muted brand green on dark because gray looked washed out, gray on light) in `AuthShell`, mounted in `src/app/auth/layout.tsx` (chosen from mockups 2027-01-01). The user rejected the split layout with a product panel as cluttered, and the bare centered column as uglier than the original.
+- Auth pages are exactly one screen tall (`h-svh`); the Z shrinks before the button is ever pushed below the fold. Do not pin the button to the bottom edge: browser bars hide it.
+- The title must not repeat the button ("Đăng nhập").
+- For visual feedback, show rendered mockups to choose from instead of describing options in words.
+- One entry point: joining and signing in are the same SSO step, so `/auth/sign-up` only redirects to `/auth/sign-in`.
+- The callback error page retries SSO in place and keeps the page first asked for.
+- SSO buttons name the exchange (`useExchangeName`), never the Zentrix brand; SSO failures stay inline until the next try.
+
 ## Mobile UI (2026-12-25)
 - F2 traders are the primary mobile audience; navigation below 900px is a bottom tab bar (not a drawer).
 - Phase 1 covers shell, safe areas, trade/withdrawal cards, filter sheet, dialog sheets and 16px inputs. Phase 2 covers 44px touch targets (`TOUCH_TARGET`), Exchange Manager list → detail, and PWA screenshots from a fixture backend.

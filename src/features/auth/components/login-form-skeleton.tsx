@@ -11,20 +11,15 @@ export function LoginFormSkeleton({ className }: LoginFormSkeletonProps) {
       role='status'
       aria-label='Loading login form'
       data-slot='skeleton'
-      className={cn('grid gap-6 w-full max-w-sm', className)}
+      className={cn('flex flex-col gap-8', className)}
     >
-      <div className='flex flex-col items-center space-y-2 text-center'>
-        <Skeleton className='h-8 w-40' />
-        <Skeleton className='h-4 w-64' />
+      <div className='space-y-2'>
+        <Skeleton className='h-8 w-full max-w-80 lg:h-12 lg:max-w-md' />
+        <Skeleton className='h-8 w-full max-w-72 lg:h-12 lg:max-w-sm' />
       </div>
-
-      <div className='space-y-4'>
-        <Skeleton className='h-11 w-full rounded-md' />
-        <Skeleton className='h-14 w-full rounded-lg' />
-      </div>
-
-      <div className='flex justify-center pt-2 border-t border-border'>
-        <Skeleton className='h-4 w-48' />
+      <div className='space-y-3 sm:max-w-sm'>
+        <Skeleton className='h-12 w-full rounded-md' />
+        <Skeleton className='h-5 w-64' />
       </div>
     </div>
   );

@@ -75,6 +75,8 @@ describe('SSO return path', () => {
     };
     answerWith({ success: true, data: { authorization_url: ISSUER, login_ticket: 'lt' } });
     await startSSOLogin(asked);
+    // "Try again" on the callback page starts over without a target
+    await startSSOLogin();
     expect(await verifySSOCallback('c', 's')).toBe(opened);
     expect(store.size).toBe(0);
   });

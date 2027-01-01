@@ -20,8 +20,11 @@ function isSafeAuthorizationUrl(value: string): boolean {
   }
 }
 
-/** Asks for the broker's authorization URL and leaves the app for it; `returnTo` opens after the sign-in. */
-export async function startSSOLogin(returnTo: string): Promise<void> {
+/**
+ * Asks for the broker's authorization URL and leaves the app for it. `returnTo` opens after the
+ * sign-in; a retry leaves it out to keep the page that was first asked for.
+ */
+export async function startSSOLogin(returnTo?: string): Promise<void> {
   const tenantCode = defaultTenantCode();
   const { authorization_url: authorizationUrl, login_ticket: loginTicket } =
     await ssoService.authorize({
@@ -33,7 +36,7 @@ export async function startSSOLogin(returnTo: string): Promise<void> {
   // Persist ticket for verification on callback
   sessionStorage.setItem(SSO_STORAGE_KEYS.LOGIN_TICKET, loginTicket);
   sessionStorage.setItem(SSO_STORAGE_KEYS.TENANT, tenantCode);
-  sessionStorage.setItem(SSO_STORAGE_KEYS.REDIRECT, returnTo);
+  if (returnTo) sessionStorage.setItem(SSO_STORAGE_KEYS.REDIRECT, returnTo);
 
   window.location.href = authorizationUrl;
 }

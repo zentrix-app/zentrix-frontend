@@ -49,6 +49,8 @@ typography:
   body-md: { fontFamily: Be Vietnam Pro, fontSize: 14px, fontWeight: 400, lineHeight: 1.5 }
   label-md: { fontFamily: Be Vietnam Pro, fontSize: 12px, fontWeight: 500, lineHeight: 1.4 }
   heading-md: { fontFamily: Be Vietnam Pro, fontSize: 18px, fontWeight: 600, lineHeight: 1.3 }
+  display-md: { fontFamily: Be Vietnam Pro, fontSize: 30px, fontWeight: 700, lineHeight: 1.2 }
+  display-lg: { fontFamily: Be Vietnam Pro, fontSize: 48px, fontWeight: 700, lineHeight: 1.15 }
   figure-md: { fontFamily: JetBrains Mono, fontSize: 14px, fontWeight: 500, lineHeight: 1.4 }
 components:
   card:
@@ -86,6 +88,7 @@ loudest signals on screen. Multi-tenant: `primary` is overridable per tenant via
 - **Be Vietnam Pro** (400-800, latin + vietnamese subsets) is the UI font via `--font-sans`; Vietnamese diacritics must render correctly, so never swap in a latin-only font.
 - **JetBrains Mono** (500, 700) via `--font-mono` for addresses, hashes, tickets and code-like identifiers.
 - Numbers in tables and KPIs use the `num` utility (`tabular-nums`) so columns align.
+- `display-lg` is for the auth screens only (32px on phones).
 - The full 9-15 level type scale is not defined yet; add levels here when a screen needs one.
 
 ## Layout
