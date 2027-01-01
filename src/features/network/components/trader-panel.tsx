@@ -8,7 +8,10 @@ import { cn } from '@/lib/utils';
 import { buildTraderTradesHref, formatMetric } from '../format';
 import type { F1Agent } from '../types';
 
-const ROW_COLS = 'grid grid-cols-[minmax(0,1fr)_72px_90px] gap-3';
+const ROW_COLS =
+  'grid grid-cols-[minmax(0,1fr)_72px_90px] gap-3 max-[700px]:grid-cols-[auto_1fr] max-[700px]:gap-y-1';
+// Phones have no header row, so each figure carries its own label
+const PHONE_LABEL = 'text-z-muted mr-1.5 text-[11px] font-normal min-[701px]:hidden';
 // Rows shown before "view all"
 const PANEL_ROWS = 6;
 
@@ -31,7 +34,7 @@ export function TraderPanel({ agent }: TraderPanelProps) {
           {agent.r2 === null ? t('metaNoDeal') : t('meta', { rate: agent.r2 })}
         </span>
       </div>
-      <div className={cn(ROW_COLS, 'text-z-muted px-3 pb-1.5 text-[11px]')}>
+      <div className={cn(ROW_COLS, 'text-z-muted px-3 pb-1.5 text-[11px] max-[700px]:hidden')}>
         <span>{t('trader')}</span>
         <span className='text-right'>{t('lot')}</span>
         <span className='text-right'>{t('received')}</span>
@@ -45,17 +48,23 @@ export function TraderPanel({ agent }: TraderPanelProps) {
             'text-z-fg hover:bg-z-surface hover:text-z-fg items-center rounded-xl px-3 py-2.5'
           )}
         >
-          <span className='flex min-w-0 items-center gap-2.5'>
+          <span className='flex min-w-0 items-center gap-2.5 max-[700px]:col-span-full'>
             <ZAvatar initials={tr.initials} tone={tr.tone} size='sm' />
-            <span className='truncate text-[13px] font-medium'>{tr.name}</span>
+            <span className='truncate text-[13px] font-medium max-[700px]:break-words max-[700px]:whitespace-normal'>
+              {tr.name}
+            </span>
             {tr.isNew && (
-              <ZPill tone='info' className='h-5 text-[11px]'>
+              <ZPill tone='info' className='h-5 shrink-0 text-[11px]'>
                 {t('new')}
               </ZPill>
             )}
           </span>
-          <span className='num text-right text-[12px]'>{formatMetric(tr.lots)}</span>
+          <span className='num text-right text-[12px] max-[700px]:pl-[38px]'>
+            <span className={PHONE_LABEL}>{t('lot')}</span>
+            {formatMetric(tr.lots)}
+          </span>
           <span className='num text-right text-[12px] font-semibold'>
+            <span className={PHONE_LABEL}>{t('received')}</span>
             {formatMetric(tr.received)}
           </span>
         </Link>

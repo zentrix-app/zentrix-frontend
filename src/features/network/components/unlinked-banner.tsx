@@ -18,7 +18,7 @@ export function UnlinkedBanner({ count }: UnlinkedBannerProps) {
       </ZIconTile>
       <span className='min-w-0 flex-1'>
         <span className='block font-semibold'>{t('title', { count })}</span>
-        <span className='text-z-text2 text-[11px]'>
+        <span className='text-z-text2 mt-0.5 block text-[11px] max-[700px]:text-[12px]'>
           {t('description', { exchange: brokerName })}
         </span>
       </span>

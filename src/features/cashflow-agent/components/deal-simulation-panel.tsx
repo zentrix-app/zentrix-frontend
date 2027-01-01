@@ -77,14 +77,19 @@ export function DealSimulationPanel({
         <span className='text-z-muted text-[11.5px]'>
           {t('dealMargin.keptMarginHint', { pct: 100 - simulatedRate })}
         </span>
-        <div className='flex items-center gap-2'>
+        <div className='flex flex-wrap items-center gap-2 max-[700px]:w-full'>
           {activeBranch && (
-            <ZButton variant='soft' size='sm' onClick={() => onAskBranch(activeBranch)}>
+            <ZButton
+              variant='soft'
+              size='sm'
+              className='max-[700px]:flex-1'
+              onClick={() => onAskBranch(activeBranch)}
+            >
               <Icons.zAiAgent size={13} />
               {t('branches.analyzeCta')}
             </ZButton>
           )}
-          <ZButton asChild variant='default' size='sm'>
+          <ZButton asChild variant='default' size='sm' className='max-[700px]:flex-1'>
             <Link
               href={
                 isF0 && activeBranch ? networkNodeHref(activeBranch.id) : ROUTES.DASHBOARD.NETWORK
