@@ -1,6 +1,7 @@
 import type { NextRequest, NextResponse } from 'next/server';
 import { isAppOrigin } from '@/lib/gateway/request-guard';
 import { errorResponse, successResponse } from '@/lib/gateway/response';
+import { tenantHostOf } from '@/lib/gateway/tenant-host';
 import type { AuthTokenBackendResponse } from '@/lib/auth/types';
 import { decodeTokenClaims } from '@/lib/auth/jwt';
 import { BACKEND_PATHS, backendUrl, fetchUserProfile, postJson } from './backend';
@@ -15,18 +16,22 @@ async function readBody(req: NextRequest): Promise<JsonBody> {
   return (await req.json().catch(() => ({}))) as JsonBody;
 }
 
-function readTenantCode(body: JsonBody): string {
+/** On a broker's own address the address decides; the page only knows the tenant it was built for. */
+function readTenantCode(req: NextRequest, body: JsonBody): string {
   return String(
-    body?.tenant_code || process.env.NEXT_PUBLIC_APP_TENANT || DEFAULT_TENANT_CODE
+    tenantHostOf(req.headers)?.code ||
+      body?.tenant_code ||
+      process.env.NEXT_PUBLIC_APP_TENANT ||
+      DEFAULT_TENANT_CODE
   ).trim();
 }
 
-function isSafeRedirect(redirectURI: string): boolean {
+function isSafeRedirect(req: NextRequest, redirectURI: string): boolean {
   const isRelative =
     redirectURI.startsWith('/') && !redirectURI.startsWith('//') && !redirectURI.includes('\\');
   if (isRelative) return true;
   try {
-    return isAppOrigin(new URL(redirectURI).origin);
+    return isAppOrigin(new URL(redirectURI).origin, req);
   } catch {
     return false;
   }
@@ -39,7 +44,7 @@ export async function handleSsoAuthorize(req: NextRequest): Promise<NextResponse
   if (!redirectURI) {
     return errorResponse('redirect_uri is required', 400, 'BAD_REQUEST');
   }
-  if (!isSafeRedirect(redirectURI)) {
+  if (!isSafeRedirect(req, redirectURI)) {
     return errorResponse(
       'Invalid redirect_uri: open redirect or untrusted domain detected',
       400,
@@ -48,7 +53,7 @@ export async function handleSsoAuthorize(req: NextRequest): Promise<NextResponse
   }
 
   const { res: upstreamRes, json } = await postJson(backendUrl(BACKEND_PATHS.SSO_AUTHORIZE), {
-    tenant_code: readTenantCode(body),
+    tenant_code: readTenantCode(req, body),
     redirect_uri: redirectURI
   });
 
@@ -79,7 +84,7 @@ export async function handleSsoCallback(req: NextRequest): Promise<NextResponse>
   }
 
   const { res: upstreamRes, json } = await postJson(backendUrl(BACKEND_PATHS.SSO_CALLBACK), {
-    tenant_code: readTenantCode(body),
+    tenant_code: readTenantCode(req, body),
     code,
     state,
     login_ticket: loginTicket,
