@@ -76,15 +76,18 @@ export function SidebarUserMenu({
           align={compact ? 'end' : 'start'}
           className={compact ? 'w-64' : 'w-56'}
         >
-          <div className='border-b border-border px-2 py-1.5'>
-            <div className='flex items-center justify-between gap-2'>
-              <p className='truncate text-xs font-semibold text-foreground'>{name}</p>
-              <span className='border-z-primary-line bg-z-primary-soft text-z-primary-text inline-flex shrink-0 items-center rounded border px-1.5 py-0.5 font-mono text-[10px] font-bold'>
-                {tier}
-              </span>
+          {/* The full trigger already shows the identity; the compact one is only an avatar */}
+          {compact && (
+            <div className='border-b border-border px-2 py-1.5'>
+              <div className='flex items-center justify-between gap-2'>
+                <p className='truncate text-xs font-semibold text-foreground'>{name}</p>
+                <span className='border-z-primary-line bg-z-primary-soft text-z-primary-text inline-flex shrink-0 items-center rounded border px-1.5 py-0.5 font-mono text-[10px] font-bold'>
+                  {tier}
+                </span>
+              </div>
+              <p className='truncate text-xs text-muted-foreground'>{email}</p>
             </div>
-            <p className='truncate text-xs text-muted-foreground'>{email}</p>
-          </div>
+          )}
           {children}
           <DropdownMenuItem
             onClick={onSignOut}

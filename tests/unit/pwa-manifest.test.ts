@@ -22,8 +22,8 @@ describe('PWA Manifest & Multi-tenant Synchronization', () => {
     expect(result.short_name).toBe('Zentrix');
     expect(result.start_url).toBe('/dashboard/trades');
     expect(result.display).toBe('standalone');
-    expect(result.background_color).toBe('#f8fafc');
-    expect(result.theme_color).toBe('#f8fafc');
+    expect(result.background_color).toBe('#0a1117');
+    expect(result.theme_color).toBe('#0a1117');
 
     // Rich Install UI capabilities
     expect(result.display_override).toContain('window-controls-overlay');

@@ -7,9 +7,9 @@ updated: 2026-11-22
 # Technical Decisions
 
 ## Dark & Light Theme Architecture with Circular Ripple (Updated 2027-01-01)
-- **Default theme:** Light for everyone without a saved choice, including existing users; the OS setting is ignored on purpose. Change it in `DEFAULT_THEME` (`src/hooks/theme-core.ts`). Saved dark choices are kept.
+- **Default theme:** Dark for everyone without a saved choice (the user's decision; light was the default for a few hours on 2027-01-01); the OS setting is ignored on purpose. Saved light choices are kept. Change it in `DEFAULT_THEME` (`src/hooks/theme-core.ts`), together with `statusBarStyle` in `src/app/layout.tsx`, the `public/sw.js` cache name and the PWA screenshots.
 - **Baseline Architecture:** Dark mode remains the native `:root` baseline. Light mode tokens are scoped to `[data-theme='light']` in `src/styles/theme.css` and `src/styles/zentrix.css`.
-- **Zero-FOUC Guarantee:** Pre-paint inline script in `src/app/layout.tsx` switches the server-rendered `data-theme='light'` to dark before the browser paints when `localStorage['zentrix-theme']` is `dark`.
+- **Zero-FOUC Guarantee:** Pre-paint inline script in `src/app/layout.tsx` applies the theme saved in `localStorage['zentrix-theme']` over the server-rendered default before the browser paints.
 - **Circular Ripple Transition:** Driven by W3C View Transitions API (`document.startViewTransition`) with dynamic radial `clip-path: circle(...)` expanding from click `(x, y)` coordinates at 450ms cubic-bezier.
 - **Accessibility & Fallback:** Respects `prefers-reduced-motion` and unsupported browsers with instant theme switching.
 
