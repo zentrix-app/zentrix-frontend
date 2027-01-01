@@ -3,6 +3,12 @@ import packageJson from '../../package.json';
 import { resolveTarget } from '../../scripts/cloudflare';
 import wranglerConfig from '../../wrangler.jsonc';
 
+interface Release {
+  vars: { APP_ORIGIN: string; TENANT_APP_ORIGIN: string };
+  routes: { pattern: string; custom_domain?: boolean }[];
+}
+const RELEASES = Object.values(wranglerConfig.env) as Release[];
+
 const REFUSED: string[][] = [
   ['deploy'],
   ['upload'],
@@ -26,6 +32,19 @@ describe('Cloudflare release scripts', () => {
       const target = { command, environment };
       expect(resolveTarget([command, '--env', environment], wranglerConfig)).toEqual(target);
       expect(resolveTarget([command, `--env=${environment}`], wranglerConfig)).toEqual(target);
+    }
+  });
+
+  it('a route for brokers reaches only the addresses made from a broker code', () => {
+    for (const { vars, routes } of RELEASES) {
+      const suffix = vars.TENANT_APP_ORIGIN.replace('https://{code}', '');
+      const patterns = routes.filter((r) => !r.custom_domain).map((r) => r.pattern);
+      expect(patterns).toEqual([`*${suffix}/*`]);
+      // A route runs before the custom domains, tunnels and Workers of the same zone
+      expect(suffix.startsWith('-')).toBe(true);
+      for (const { vars: other } of RELEASES) {
+        expect(other.APP_ORIGIN.endsWith(suffix)).toBe(false);
+      }
     }
   });
 

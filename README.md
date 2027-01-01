@@ -110,6 +110,22 @@ State-changing `/api` requests are accepted only from the app's own origin. In p
 - **`bun run start` / `preview`:** production mode too, so set it to the local address, for example
   `APP_ORIGIN=http://localhost:3000 bun run start`, or put it in `.dev.vars` for `preview`.
 
+## One address per broker (`TENANT_APP_ORIGIN`)
+
+One deployment serves every broker. `APP_ORIGIN` belongs to the broker in `NEXT_PUBLIC_APP_TENANT`; any other broker signs in
+on the address made from its code:
+
+| Environment | Address | Set in |
+| --- | --- | --- |
+| production | `https://<code>-portal.zentrix.cash` | `wrangler.jsonc`, `TENANT_APP_ORIGIN` |
+| staging | `https://<code>-staging.zentrix.cash` | `wrangler.jsonc`, `TENANT_APP_ORIGIN` |
+
+- Adding a broker in the admin console is enough: no build, DNS record or server change.
+- Needs one proxied DNS record in the `zentrix.cash` zone, once: type `AAAA`, name `*`, content `100::`.
+- The backend builds the same address in `AUTH_SSO_TENANT_REDIRECT_URI`. Change both together.
+- A request on a broker's address may only come from that same address, so brokers cannot act on each other's sessions.
+- The pages look the same on every address; branding is still chosen at build time.
+
 ## Canonical docs
 
 - [API gateway and client architecture](docs/api-architecture.md)
