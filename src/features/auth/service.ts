@@ -5,6 +5,8 @@ import { ssoAuthorizationSchema } from './schema';
 import { reasonFromStatus, SsoError, SsoErrorReason } from './sso-error';
 import type { SsoAuthorization, SsoAuthorizePayload, SsoCallbackPayload } from './types';
 
+const CONFLICT_STATUS = 409;
+
 /** Keeps only the reason, so server text never reaches the page. */
 function toSsoError(err: unknown): SsoError {
   return new SsoError(
@@ -31,6 +33,10 @@ export class SsoService extends BaseService {
     try {
       await this.post<unknown>('/callback', payload);
     } catch (err) {
+      // Only here: a 409 from /authorize is a broker setup fault, not about this person's email
+      if (err instanceof ApiError && err.statusCode === CONFLICT_STATUS) {
+        throw new SsoError(SsoErrorReason.ALREADY_LINKED);
+      }
       throw toSsoError(err);
     }
   }

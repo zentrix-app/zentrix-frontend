@@ -2,6 +2,7 @@ export enum SsoErrorReason {
   CANCELLED = 'cancelled',
   EXPIRED = 'expired',
   REFUSED = 'refused',
+  ALREADY_LINKED = 'alreadyLinked',
   RATE_LIMITED = 'rateLimited',
   UNAVAILABLE = 'unavailable',
   FAILED = 'failed'
