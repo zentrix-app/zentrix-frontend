@@ -27,6 +27,7 @@ updated: 2026-11-22
 
 ## Auth Screens (2026-12-31)
 - One left-aligned message, one button and one hint over an oversized Z (`public/assets/mark.svg`; muted brand green on dark because gray looked washed out, gray on light) in `AuthShell`, mounted in `src/app/auth/layout.tsx` (chosen from mockups 2027-01-01). The user rejected the split layout with a product panel as cluttered, and the bare centered column as uglier than the original.
+- Auth pages are exactly one screen tall (`h-svh`); the Z shrinks before the button is ever pushed below the fold. Do not pin the button to the bottom edge: browser bars hide it.
 - The title must not repeat the button ("Đăng nhập").
 - For visual feedback, show rendered mockups to choose from instead of describing options in words.
 - One entry point: joining and signing in are the same SSO step, so `/auth/sign-up` only redirects to `/auth/sign-in`.

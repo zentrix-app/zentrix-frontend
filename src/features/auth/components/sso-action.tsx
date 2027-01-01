@@ -25,7 +25,7 @@ export function SsoAction({ label, returnTo, initialError }: SsoActionProps) {
     : t('ssoDefaultRedirecting');
 
   return (
-    <div className='space-y-3 md:max-w-sm'>
+    <div className='space-y-3 sm:max-w-sm'>
       {errorReason && (
         <Alert className='border-z-down/30 bg-z-down-soft text-z-down-text'>
           <Icons.alertCircle />

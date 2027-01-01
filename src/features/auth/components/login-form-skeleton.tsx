@@ -17,7 +17,7 @@ export function LoginFormSkeleton({ className }: LoginFormSkeletonProps) {
         <Skeleton className='h-8 w-full max-w-80 lg:h-12 lg:max-w-md' />
         <Skeleton className='h-8 w-full max-w-72 lg:h-12 lg:max-w-sm' />
       </div>
-      <div className='space-y-3 md:max-w-sm'>
+      <div className='space-y-3 sm:max-w-sm'>
         <Skeleton className='h-12 w-full rounded-md' />
         <Skeleton className='h-5 w-64' />
       </div>
