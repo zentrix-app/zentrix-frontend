@@ -1,5 +1,6 @@
 import type { NextRequest, NextResponse } from 'next/server';
 import { errorResponse } from './response';
+import { tenantHostOf } from './tenant-host';
 
 const SAFE_METHODS: ReadonlySet<string> = new Set(['GET', 'HEAD', 'OPTIONS']);
 const LOOPBACK_HOSTS: ReadonlySet<string> = new Set(['localhost', '127.0.0.1', '[::1]']);
@@ -25,15 +26,21 @@ export function configuredAppOrigin(): string | null {
   return parseOrigin(process.env.APP_ORIGIN || process.env.NEXT_PUBLIC_APP_URL)?.origin ?? null;
 }
 
-/** Outside production any loopback origin passes, so local ports need no setup. */
-export function isAppOrigin(origin: string): boolean {
-  if (origin === configuredAppOrigin()) return true;
+/**
+ * Whether the origin is the address this request came in on. Brokers' addresses are same-site, so one
+ * must never pass for another. Outside production any loopback origin passes, so local ports need no setup.
+ */
+export function isAppOrigin(origin: string, req: NextRequest): boolean {
+  const expected = tenantHostOf(req.headers)?.origin ?? configuredAppOrigin();
+  if (origin === expected) return true;
   return !isProduction() && LOOPBACK_HOSTS.has(parseOrigin(origin)?.hostname ?? '');
 }
 
 function isSameOriginRequest(req: NextRequest): boolean {
   const origin = req.headers.get('origin');
-  return origin === null ? req.headers.get('sec-fetch-site') === SAME_ORIGIN : isAppOrigin(origin);
+  return origin === null
+    ? req.headers.get('sec-fetch-site') === SAME_ORIGIN
+    : isAppOrigin(origin, req);
 }
 
 export const mediaTypeOf = (req: NextRequest): string | null =>

@@ -14,7 +14,8 @@ const env = process.env as Record<string, string | undefined>;
 const savedEnv = {
   NODE_ENV: env.NODE_ENV,
   APP_ORIGIN: env.APP_ORIGIN,
-  NEXT_PUBLIC_APP_URL: env.NEXT_PUBLIC_APP_URL
+  NEXT_PUBLIC_APP_URL: env.NEXT_PUBLIC_APP_URL,
+  TENANT_APP_ORIGIN: env.TENANT_APP_ORIGIN
 };
 const realFetch = globalThis.fetch;
 
@@ -339,5 +340,83 @@ describe('token exposure: no response body carries a token', () => {
         if (cookie?.value) expect(cookie.httpOnly).toBe(true);
       }
     }
+  });
+});
+
+const sentTenant = (spy: ReturnType<typeof setFetch>) =>
+  JSON.parse(String((spy.mock.calls[0]![1] as RequestInit).body)).tenant_code;
+
+describe('one address per broker', () => {
+  const ALPHA = 'https://alpha-portal.zentrix.cash';
+  const BETA = 'https://beta-portal.zentrix.cash';
+  const SSO = { code: 'c', state: 's', login_ticket: 't', tenant_code: 'sim' };
+  const at = (origin: string, from: string, path: string, body: unknown) =>
+    new NextRequest(`${origin}/api/auth/sso/${path}`, {
+      method: 'POST',
+      headers: { ...JSON_TYPE, host: new URL(origin).host, origin: from },
+      body: JSON.stringify(body)
+    });
+  const authorize = (origin: string, from = origin, redirectTo = origin) =>
+    authPost(
+      at(origin, from, 'authorize', {
+        tenant_code: 'sim',
+        redirect_uri: `${redirectTo}/auth/sso/callback`
+      }),
+      ctx(['sso', 'authorize'])
+    );
+
+  beforeEach(() => {
+    env.TENANT_APP_ORIGIN = 'https://{code}-portal.zentrix.cash';
+  });
+
+  it('takes the broker from the address, not from the page', async () => {
+    const upstream = setFetch(async () =>
+      reply({ data: { authorization_url: 'u', login_ticket: 't' } })
+    );
+    expect((await authorize(ALPHA)).status).toBe(200);
+    expect(sentTenant(upstream)).toBe('alpha');
+
+    const exchange = setFetch(async () => reply({}, 401));
+    await authPost(at(BETA, BETA, 'callback', SSO), ctx(['sso', 'callback']));
+    expect(sentTenant(exchange)).toBe('beta');
+  });
+
+  it('keeps the shared address for the broker it was built for', async () => {
+    const upstream = setFetch(async () => reply({ data: {} }));
+    expect((await authorize(APP)).status).toBe(200);
+    expect(sentTenant(upstream)).toBe('sim');
+  });
+
+  it.each([
+    ['another broker', ALPHA, BETA],
+    ['the shared address', ALPHA, APP],
+    ['a broker on the shared address', APP, ALPHA],
+    ['plain http', ALPHA, 'http://alpha-portal.zentrix.cash'],
+    ['an unrelated sibling', ALPHA, SIBLING]
+  ])('refuses a request from %s', async (_name, target, from) => {
+    const upstream = setFetch(async () => reply({}));
+    expect((await authorize(target, from)).status).toBe(403);
+    expect(upstream).not.toHaveBeenCalled();
+  });
+
+  it('refuses a callback on another broker', async () => {
+    const upstream = setFetch(async () => reply({}));
+    expect((await authorize(ALPHA, ALPHA, BETA)).status).toBe(400);
+    expect(upstream).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    'a.b-portal.zentrix.cash',
+    '-portal.zentrix.cash',
+    'alpha-portal.zentrix.cash.evil.com'
+  ])('does not treat %s as a broker', async (host) => {
+    setFetch(async () => reply({}));
+    expect((await authorize(`https://${host}`)).status).toBe(403);
+  });
+
+  it('serves only the shared address while the setting is empty', async () => {
+    delete env.TENANT_APP_ORIGIN;
+    setFetch(async () => reply({}));
+    expect((await authorize(ALPHA)).status).toBe(403);
   });
 });

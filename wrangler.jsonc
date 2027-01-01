@@ -27,7 +27,9 @@
         // Needs the GITHUB_FEEDBACK_TOKEN secret: wrangler secret put GITHUB_FEEDBACK_TOKEN --env staging
         "FEEDBACK_ENABLED": "true",
         "GITHUB_FEEDBACK_REPO": "zentrix-app/zentrix-frontend",
-        "APP_ORIGIN": "https://staging-app.zentrix.cash"
+        "APP_ORIGIN": "https://staging-app.zentrix.cash",
+        // Each broker signs in on its own address; must match AUTH_SSO_TENANT_REDIRECT_URI of the backend
+        "TENANT_APP_ORIGIN": "https://{code}-staging.zentrix.cash"
       },
       "ratelimits": [
         {
@@ -41,6 +43,11 @@
         {
           "pattern": "staging-app.zentrix.cash",
           "custom_domain": true
+        },
+        // Needs the proxied DNS record "*". Never "*.zentrix.cash/*": a route runs before every other service of the zone
+        {
+          "pattern": "*-staging.zentrix.cash/*",
+          "zone_name": "zentrix.cash"
         }
       ],
       "services": [
@@ -62,7 +69,9 @@
         // Needs the GITHUB_FEEDBACK_TOKEN secret: wrangler secret put GITHUB_FEEDBACK_TOKEN --env production
         "FEEDBACK_ENABLED": "true",
         "GITHUB_FEEDBACK_REPO": "zentrix-app/zentrix-frontend",
-        "APP_ORIGIN": "https://app.zentrix.cash"
+        "APP_ORIGIN": "https://app.zentrix.cash",
+        // Each broker signs in on its own address; must match AUTH_SSO_TENANT_REDIRECT_URI of the backend
+        "TENANT_APP_ORIGIN": "https://{code}-portal.zentrix.cash"
       },
       "ratelimits": [
         {
@@ -76,6 +85,11 @@
         {
           "pattern": "app.zentrix.cash",
           "custom_domain": true
+        },
+        // Needs the proxied DNS record "*". Never "*.zentrix.cash/*": a route runs before every other service of the zone
+        {
+          "pattern": "*-portal.zentrix.cash/*",
+          "zone_name": "zentrix.cash"
         }
       ],
       "services": [
