@@ -5,12 +5,12 @@ interface AuthHeadingProps {
 
 export function AuthHeading({ title, description }: AuthHeadingProps) {
   return (
-    <div className='space-y-2 text-center'>
-      <h1 className='text-3xl font-bold tracking-tight text-balance'>{title}</h1>
+    <div className='max-w-xl space-y-3'>
+      <h1 className='text-[2rem] leading-[1.15] font-bold tracking-[-0.03em] text-balance sm:text-4xl lg:text-5xl lg:leading-[1.15]'>
+        {title}
+      </h1>
       {description && (
-        <p className='text-muted-foreground text-[15px] leading-relaxed text-balance'>
-          {description}
-        </p>
+        <p className='text-muted-foreground max-w-md text-[15px] leading-relaxed'>{description}</p>
       )}
     </div>
   );

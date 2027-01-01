@@ -23,7 +23,7 @@ mock.module('next-intl', () => ({
   useTranslations: (namespace?: string) => (key: string, params?: Record<string, string>) => {
     const translations: Record<string, Record<string, string>> = {
       'auth.login': {
-        title: 'Đăng Nhập',
+        title: 'Hoàn phí và ví USDT của bạn, ở một nơi.',
         ssoSubmit: 'Đăng nhập với {brand}',
         ssoDefaultSubmit: 'Đăng nhập qua Sàn giao dịch (SSO)',
         ssoRedirecting: 'Đang chuyển hướng tới {brand}...',
@@ -89,7 +89,7 @@ describe('Auth UI Components & Pages', () => {
       const signInMetadata = await generateSignInMetadata();
       expect(signInMetadata.title).toContain('Đăng Nhập');
       const html = renderWithAuth(<SignInPage />);
-      expect(html).toContain('Đăng Nhập');
+      expect(html).toContain('Hoàn phí và ví USDT của bạn, ở một nơi.');
     });
 
     it.each([

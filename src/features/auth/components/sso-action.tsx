@@ -25,7 +25,7 @@ export function SsoAction({ label, returnTo, initialError }: SsoActionProps) {
     : t('ssoDefaultRedirecting');
 
   return (
-    <div className='space-y-3'>
+    <div className='space-y-3 md:max-w-sm'>
       {errorReason && (
         <Alert className='border-z-down/30 bg-z-down-soft text-z-down-text'>
           <Icons.alertCircle />
@@ -44,7 +44,7 @@ export function SsoAction({ label, returnTo, initialError }: SsoActionProps) {
         {isRedirecting ? redirectingLabel : label}
         {!isRedirecting && <Icons.arrowRight />}
       </Button>
-      <p className='text-muted-foreground flex items-start justify-center gap-2 text-[13px] leading-relaxed'>
+      <p className='text-muted-foreground flex items-start gap-2 text-[13px] leading-relaxed'>
         <Icons.lock className='mt-[3px] size-3.5 shrink-0' />
         {t('ssoHint')}
       </p>

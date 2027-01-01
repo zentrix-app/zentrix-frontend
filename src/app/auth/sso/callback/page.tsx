@@ -12,7 +12,7 @@ import { Icons } from '@/components/icons';
 import { useAppUser } from '@/lib/auth';
 import { saveFlashToast } from '@/lib/flash-toast';
 
-const SPINNER = <Icons.spinner className='text-primary mx-auto size-6 animate-spin' />;
+const SPINNER = <Icons.spinner className='text-primary size-6 animate-spin' />;
 
 function SSOCallbackHandler() {
   const searchParams = useSearchParams();

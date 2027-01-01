@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { useAppAuth } from '@/lib/auth';
 import { useAuthRedirect, useExchangeName } from '../hooks';
+import { AuthHeading } from './auth-heading';
 import { SsoAction } from './sso-action';
 
 export function LoginForm() {
@@ -19,13 +20,12 @@ export function LoginForm() {
   }, [isAuthenticated, redirectToTarget]);
 
   return (
-    <>
-      {/* The button already says it on screen; screen readers still need a page heading */}
-      <h1 className='sr-only'>{t('title')}</h1>
+    <div className='flex flex-col gap-8'>
+      <AuthHeading title={t('title')} />
       <SsoAction
         label={exchangeName ? t('ssoSubmit', { brand: exchangeName }) : t('ssoDefaultSubmit')}
         returnTo={redirectTarget}
       />
-    </>
+    </div>
   );
 }
