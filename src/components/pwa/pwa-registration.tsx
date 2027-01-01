@@ -45,7 +45,13 @@ export function PwaRegistration() {
     }
 
     let refreshing = false;
+    // The first worker also takes control, but this page is already the latest version
+    let isFirstInstall = !navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (isFirstInstall) {
+        isFirstInstall = false;
+        return;
+      }
       if (!refreshing) {
         refreshing = true;
         window.location.reload();
