@@ -34,7 +34,6 @@ describe('SSO failure reasons', () => {
     [400, SsoErrorReason.EXPIRED],
     [401, SsoErrorReason.EXPIRED],
     [403, SsoErrorReason.REFUSED],
-    [409, SsoErrorReason.FAILED],
     [429, SsoErrorReason.RATE_LIMITED],
     [502, SsoErrorReason.UNAVAILABLE]
   ])('maps %d to %s without the server text', async (status, reason) => {
@@ -46,6 +45,14 @@ describe('SSO failure reasons', () => {
       expect(ssoReasonOf(err)).toBe(reason);
       expect(err?.message).not.toContain(SERVER_TEXT);
     }
+  });
+
+  it('reports a linked email only when the broker has confirmed the person', async () => {
+    failWith(409);
+    expect(ssoReasonOf(await caught(startSSOLogin()))).toBe(SsoErrorReason.FAILED);
+    const err = await caught(verifySSOCallback('c', 's'));
+    expect(ssoReasonOf(err)).toBe(SsoErrorReason.ALREADY_LINKED);
+    expect(err?.message).not.toContain(SERVER_TEXT);
   });
 
   it('treats a network failure as unavailable', async () => {
