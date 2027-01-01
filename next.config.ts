@@ -11,6 +11,9 @@ const envDevOrigins = process.env.ALLOWED_DEV_ORIGINS
   : [];
 const allowedDevOrigins = Array.from(new Set([...defaultDevOrigins, ...envDevOrigins]));
 
+// Cloudflare injects its Web Analytics script from here; the path carries a version, so allow the host
+const CLOUDFLARE_ANALYTICS_ORIGIN = 'https://static.cloudflareinsights.com';
+
 const baseConfig: NextConfig = {
   allowedDevOrigins,
   // Inlined at build time; GitHub Actions sets GITHUB_SHA, local builds have none
@@ -26,7 +29,7 @@ const baseConfig: NextConfig = {
   async headers() {
     const contentSecurityPolicy = [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+      `script-src 'self' 'unsafe-inline' 'unsafe-eval' ${CLOUDFLARE_ANALYTICS_ORIGIN}`,
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob:",
       "font-src 'self' data:",
