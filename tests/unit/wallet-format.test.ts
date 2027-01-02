@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'bun:test';
-import { formatWithdrawalCode } from '@/features/wallet-center/format';
+import { bscTxUrl, formatWithdrawalCode } from '@/features/wallet-center/format';
+
+it('links a payout to BSC testnet, where it was sent', () => {
+  expect(bscTxUrl('0xab')).toBe('https://testnet.bscscan.com/tx/0xab');
+});
 
 describe('formatWithdrawalCode Helper', () => {
   it('handles UUIDs by taking distinguishing suffix to prevent collisions', () => {

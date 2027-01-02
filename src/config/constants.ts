@@ -25,7 +25,8 @@ export enum BlockchainNetwork {
 }
 
 export const BLOCKCHAIN_EXPLORERS = {
-  BSC: (hash: string) => `https://bscscan.com/tx/${hash}`,
+  // Payouts run on BSC testnet; change this together with the backend's CHAIN_ID
+  BSC: (hash: string) => `https://testnet.bscscan.com/tx/${hash}`,
   ETHEREUM: (hash: string) => `https://etherscan.io/tx/${hash}`,
   ARBITRUM: (hash: string) => `https://arbiscan.io/tx/${hash}`,
   POLYGON: (hash: string) => `https://polygonscan.com/tx/${hash}`
