@@ -97,7 +97,7 @@
       "churnTitle": "{unit, select, trader {Trader {name}} other {Nhánh {name}}} sụt giảm {drop}% (nguy cơ mất {atRisk} {currency})",
       "churnSummary": "Dòng hoa hồng 7 ngày gần nhất giảm mạnh so với 7 ngày trước đó. Nên liên hệ kiểm tra ngay.",
       "unlinkedTitle": "{count} trader F2 chưa được gắn vào nhánh",
-      "unlinkedSummary": "Các trader này chưa có đại lý tuyến trên trong cây. Bạn giữ toàn bộ hoa hồng sàn trả cho lệnh của họ.",
+      "unlinkedSummary": "Các trader này chưa có đại lý tuyến trên trong cây. Bạn giữ toàn bộ hoa hồng để chia từ lệnh của họ.",
       "dealInefficientTitle": "Nhánh {name} nhận R1 {rate}% nhưng mới chạy {lots} lot",
       "dealInefficientSummary": "Mức chia đang cao hơn sản lượng thực tế. Dùng bộ giả lập bên dưới để tính biên lợi nhuận giữ lại nếu điều chỉnh R1.",
       "concentrationTitle": "Phụ thuộc {share}% vào {unit, select, trader {trader} other {nhánh}} {name}",

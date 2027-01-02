@@ -20,7 +20,7 @@ import { useNodeDetail } from './use-node-detail';
 interface BranchViewProps {
   // Server-loaded snapshot; the client query only refreshes it
   data: BranchOverview;
-  // The branch has no share of the broker's payment yet
+  // The branch has no share of the rebate yet
   hasNoR1?: boolean;
 }
 

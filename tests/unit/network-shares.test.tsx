@@ -78,20 +78,20 @@ describe('what the F0 sees of a branch', () => {
     [
       'after a clawback',
       { total: '80', branch: '56', agent: '33.6', trader: '22.4', mine: '24', master: '24' },
-      'Bạn giữ 24.00 Tổng lot — Sàn trả nhánh 80.00 Nhánh An nhận 56.00',
+      'Bạn giữ 24.00 Tổng lot — Hoa hồng để chia 80.00 Nhánh An nhận 56.00',
       33.6
     ],
     [
       // The trader sits in another branch now; the money of his old trades stays whole
       'after its trader moved away',
       { total: '100', branch: '70', agent: '42', trader: '28', mine: '30', master: '30' },
-      'Bạn giữ 30.00 Tổng lot — Sàn trả nhánh 100.00 Nhánh An nhận 70.00',
+      'Bạn giữ 30.00 Tổng lot — Hoa hồng để chia 100.00 Nhánh An nhận 70.00',
       42
     ],
     [
       'with fractions of a cent',
       { total: '10', branch: '6.67', agent: '3.335', trader: '3.335', mine: '3.33' },
-      'Bạn giữ 3.33 Tổng lot — Sàn trả nhánh 10.00 Nhánh An nhận 6.67',
+      'Bạn giữ 3.33 Tổng lot — Hoa hồng để chia 10.00 Nhánh An nhận 6.67',
       3.33
     ]
   ])('adds up %s', async (_case, amounts, expected, agentReceived) => {
@@ -153,7 +153,7 @@ describe('rate form previews', () => {
       <R2DealPanel rate={rate} draft={draft} presets={[]} traderCount={3} onSave={async () => {}} />
     );
 
-  it('splits what the broker pays between the F0 and the branch', async () => {
+  it('splits the rebate to share between the F0 and the branch', async () => {
     expect(await r1Form({ r1: 70, draftR1: 70 })).toContain('Bạn giữ 300 Nhánh An nhận 700');
     expect(await r1Form({ r1: 70, draftR1: 60 })).toContain(
       'Bạn giữ 300 → 400 (+100) Nhánh An nhận 700 → 600 (−100)'
@@ -256,7 +256,7 @@ describe('what the F1 sees of his branch', () => {
       ),
       JSON.stringify(data)
     ].join('\n');
-    // What the broker paid for this trader, and the F0's part of it
+    // The rebate to share from this trader, and the F0's part of it
     expect(screens).not.toMatch(/32\.1|\b107\b|F0/);
   });
 });

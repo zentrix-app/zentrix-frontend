@@ -10,8 +10,8 @@ export function toNumber(value: unknown): number {
 }
 
 /**
- * The trade with the viewer's own share as its amount. An older backend sends only the gross
- * rebate (F0) or the branch's part (F1).
+ * The trade with the viewer's own share as its amount. An older backend sends only the rebate
+ * to share (F0) or the branch's part (F1).
  */
 export const toOwnTrade = (trade: TradeListItem): TradeListItem =>
   trade.mine ? { ...trade, rebateUsd: trade.mine.amount } : trade;

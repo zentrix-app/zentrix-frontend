@@ -184,7 +184,7 @@
     },
     "negative": {
       "title": "Số dư khả dụng đang âm {balance} USDT",
-      "body": "<link>Lệnh #{ticket}</link> bị sàn thu hồi {amount} USDT (<mono>{reference}</mono>). Hoa hồng được đối soát tiếp theo sẽ bù {deficit} USDT trước, sau đó mới rút được.",
+      "body": "<link>Lệnh #{ticket}</link> bị sàn thu hồi, bạn bị trừ {amount} USDT (<mono>{reference}</mono>). Hoa hồng được đối soát tiếp theo sẽ bù {deficit} USDT trước, sau đó mới rút được.",
       "bodyGeneric": "Một khoản sàn thu hồi đã trừ vào số dư. Hoa hồng được đối soát tiếp theo sẽ bù {deficit} USDT trước, sau đó mới rút được.",
       "pendingSafe": "Lệnh rút đang chạy (nếu có) không bị ảnh hưởng."
     },

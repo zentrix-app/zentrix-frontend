@@ -51,7 +51,7 @@ export interface NetworkPeriod {
   lotsChangePercent: number | null;
   traders: number | null;
   activeTraders: number | null;
-  // Gross rebate the exchange took back
+  // The recalled part of the rebate to share
   clawback: number | null;
 }
 
@@ -115,7 +115,7 @@ export interface F1Agent {
   r1: number | null;
   // Rate pre-filled in the deal editor, if any
   draftR1: number | null;
-  // What the broker paid for the branch: branchReceived + youKeep
+  // Rebate to share from the branch: branchReceived + youKeep
   branchPaid: number | null;
   // What the F1 and the traders got together
   branchReceived: number | null;

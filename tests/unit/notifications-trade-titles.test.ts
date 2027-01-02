@@ -14,7 +14,7 @@ describe('trade notification titles', () => {
   it('names whose amount an older backend sends', () => {
     const title = (role: string, rebateUsd: number) =>
       mapTrade({ ticket: '1', type: 'TRADE', rebateUsd }, role).title;
-    expect(title('F0', 100)).toBe('Sàn trả hoa hồng +100.00 USD');
+    expect(title('F0', 100)).toBe('Hoa hồng để chia +100.00 USD');
     expect(title('F1', 60)).toBe('Nhánh nhận hoa hồng +60.00 USD');
     expect(title('F2', 24)).toBe('Hoa hồng +24.00 USD');
   });

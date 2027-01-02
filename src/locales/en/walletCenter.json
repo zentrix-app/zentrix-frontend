@@ -184,7 +184,7 @@
     },
     "negative": {
       "title": "Available balance is negative: {balance} USDT",
-      "body": "<link>Trade #{ticket}</link> was clawed back {amount} USDT (<mono>{reference}</mono>). The next settled commission covers the {deficit} USDT first, then you can withdraw.",
+      "body": "<link>Trade #{ticket}</link> was clawed back: {amount} USDT was deducted from you (<mono>{reference}</mono>). The next settled commission covers the {deficit} USDT first, then you can withdraw.",
       "bodyGeneric": "A broker clawback was deducted from your balance. The next settled commission covers the {deficit} USDT first, then you can withdraw.",
       "pendingSafe": "Withdrawals already in progress are not affected."
     },
