@@ -17,13 +17,13 @@
       "kept": "Bạn giữ lại",
       "lots": "Lot",
       "activeTraders": "Trader có lệnh",
-      "clawback": "Sàn thu hồi",
+      "clawback": "Bị thu hồi",
       "unlinked": "Chưa liên kết"
     },
     "tree": {
       "ariaLabel": "Cây đại lý",
       "title": "Cây đại lý",
-      "hint": "Ai vào mạng lưới qua ai. Lot và tiền (USD) cộng dồn từ trước tới nay; R1 là phần hoa hồng nhánh được nhận.",
+      "hint": "Ai vào mạng lưới qua ai. Lot và tiền (USD) cộng dồn từ trước tới nay; R1 là phần nhánh được nhận trên hoa hồng để chia.",
       "viewAria": "Kiểu xem",
       "diagram": "Sơ đồ",
       "list": "Danh sách",
@@ -75,13 +75,13 @@
     },
     "unlinked": {
       "title": "{count} trader chưa liên kết",
-      "description": "Theo dữ liệu sàn {exchange}, họ thuộc tài khoản của bạn nhưng chưa có đại lý F1. Bạn đang giữ 100%."
+      "description": "Theo dữ liệu sàn {exchange}, họ thuộc tài khoản của bạn nhưng chưa có đại lý F1. Bạn đang giữ 100% hoa hồng để chia."
     },
     "detail": {
       "ariaLabel": "Chi tiết {name}",
       "meta": "F1 · tài khoản <mono>{account}</mono> · vào cây {date}",
       "totalLots": "Tổng lot",
-      "branchPaid": "Sàn trả nhánh",
+      "branchPaid": "Hoa hồng để chia",
       "branchReceives": "Nhánh {name} nhận",
       "youKeep": "Bạn giữ",
       "viewTrades": "Xem giao dịch nhánh"
@@ -102,14 +102,14 @@
       "unlinkedPill": "Chưa liên kết",
       "totalLots": "Tổng lot",
       "youKeep": "Bạn giữ 100%",
-      "unlinkedDescription": "{name} chưa có đại lý F1 theo dữ liệu sàn, nên bạn giữ toàn bộ hoa hồng sàn trả.",
+      "unlinkedDescription": "{name} chưa có đại lý F1 theo dữ liệu sàn, nên bạn giữ toàn bộ hoa hồng để chia.",
       "viewTrades": "Xem giao dịch"
     },
     "r1": {
       "label": "Giao kèo R1",
       "current": "đang áp dụng {rate}",
       "none": "chưa có giao kèo",
-      "previewTitle": "Mỗi {base} USD sàn trả cho nhánh {name}",
+      "previewTitle": "Mỗi {base} USD hoa hồng để chia từ nhánh {name}",
       "youKeep": "Bạn giữ",
       "note": "Chỉ áp dụng cho lệnh đóng sau lúc lưu.",
       "cancel": "Huỷ",
@@ -219,7 +219,7 @@
       "r1": "R1 (%)",
       "r2": "R2 (%)",
       "lots": "Lot",
-      "branchPaid": "Sàn trả nhánh (USD)",
+      "branchPaid": "Hoa hồng để chia (USD)",
       "branchReceived": "Nhánh nhận (USD)",
       "received": "Người này nhận (USD)",
       "youKeep": "Bạn giữ (USD)"

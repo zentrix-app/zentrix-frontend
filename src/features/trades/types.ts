@@ -110,10 +110,10 @@ export interface TradeDetail extends TradeBase {
   recipients: TradeRecipient[];
 }
 
-// F1 view: what the broker paid and the branch's part of it; the F0's own part is never named
+// F1 view: the rebate to share and the branch's part of it; the F0's own part is never named
 export interface BranchTradeDetail extends TradeBase {
   scope: TradeScope.BRANCH;
-  // What the broker paid for the trade; absent when the backend is older than this field
+  // The rebate to share of the trade; absent when the backend is older than this field
   payout?: number;
   branchAmount: number;
   // R2: trader share of the branch, set by the F1
@@ -179,7 +179,7 @@ export interface TradeListItem {
   symbol: string;
   lots: number;
   type: string;
-  // Gross rebate for an F0, the branch's part for an F1, the own part for an F2
+  // The rebate to share for an F0, the branch's part for an F1, the own part for an F2
   rebateUsd: number;
   // Absent when the backend is older than this field
   mine?: OwnShare;

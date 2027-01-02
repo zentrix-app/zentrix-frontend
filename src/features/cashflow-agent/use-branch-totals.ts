@@ -11,7 +11,7 @@ import { PersonaTier } from '@/lib/view-persona';
 export type BranchTotals = ReadonlyMap<string, number>;
 
 /**
- * All-time amount that R1 (F0: what the broker paid for a branch) or R2 (F1: what the branch
+ * All-time amount that R1 (F0: the rebate to share from a branch) or R2 (F1: what the branch
  * received for a trader) was taken from. Downlines without a split from the backend are left out.
  */
 export function useBranchTotals(tier: PersonaTier): BranchTotals {

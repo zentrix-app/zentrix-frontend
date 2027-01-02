@@ -8,7 +8,7 @@ import { DealRateForm } from './deal-rate-form';
 import type { RateDrafts } from './rate-drafts';
 import { ShareRow } from './share-row';
 
-// Preview base: every 1,000 USD the exchange pays the branch
+// Preview base: every 1,000 USD of rebate to share from the branch
 const PREVIEW_BASE = 1000;
 
 interface R1DealPanelProps {

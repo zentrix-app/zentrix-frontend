@@ -247,7 +247,7 @@ describe('trade detail', () => {
     expect(html).toMatch(/Nhánh nhận 70\.00/);
     expect(html).toMatch(/Phần của bạn, chờ đối soát 42\.00 USD Nhánh nhận/);
     expect(html).toMatch(
-      /trả 100\.00 USD.*Tổng đại lý · F0 chia 70% cho nhánh.*Bạn · F1 giữ 42\.00.*b · F2 nhận 28\.00/
+      /Hoa hồng để chia 100\.00 USD.*Tổng đại lý · F0 chia 70% cho nhánh.*Bạn · F1 giữ 42\.00.*b · F2 nhận 28\.00/
     );
     expect(html).toContain('70% · 70.00');
     expect(html).toContain('40% · 28.00');
@@ -265,7 +265,7 @@ describe('trade detail', () => {
     );
     expect(html).toContain('Đang chờ chia');
     expect(html).toMatch(/Bạn (giữ|nhận) cuối cùng —/);
-    expect(html).not.toMatch(/Đã chia đủ|Sao kê ghi nhận hoa hồng|Chờ đối soát/);
+    expect(html).not.toMatch(/Đã chia đủ|Đã ghi nhận hoa hồng|Chờ đối soát/);
   });
 
   it('takes a recall off the final amount of an F1', async () => {

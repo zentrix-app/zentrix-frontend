@@ -97,7 +97,7 @@
       "churnTitle": "{unit, select, trader {Trader {name}} other {{name}'s branch}} dropped {drop}% ({atRisk} {currency} at risk)",
       "churnSummary": "Last 7 days of commissions fell sharply compared to the prior 7 days. Follow up to prevent branch churn.",
       "unlinkedTitle": "{count} unlinked F2 trader(s) outside tree",
-      "unlinkedSummary": "These traders have no upline agent in the tree yet. You keep the full broker rebate on their trades.",
+      "unlinkedSummary": "These traders have no upline agent in the tree yet. You keep all of the rebate to share from their trades.",
       "dealInefficientTitle": "{name}'s branch has {rate}% R1 with only {lots} lots",
       "dealInefficientSummary": "Deal split is high relative to volume delivered. Use the simulator below to model retained margin.",
       "concentrationTitle": "{share}% revenue concentration in {unit, select, trader {trader {name}} other {{name}'s branch}}",

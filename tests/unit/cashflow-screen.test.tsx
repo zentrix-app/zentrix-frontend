@@ -172,7 +172,7 @@ describe('AI page', () => {
   it('shows a trader neither rates nor other people', () => {
     const text = render(ViewPersona.F2, PersonaTier.F2, { churn_signals: [COOLING] });
     expect(text).toContain('30.00 USD');
-    expect(text).not.toMatch(/\bR[12]\b|Radar|nhánh|sàn trả|70%|\bAn\b/i);
+    expect(text).not.toMatch(/\bR[12]\b|Radar|nhánh|sàn trả|để chia|70%|\bAn\b/i);
   });
 
   it('tells a trader about held money only when there is some', () => {

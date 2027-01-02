@@ -109,7 +109,7 @@ function ariaLabel(trade: FlowTrade, steps: FlowStep[], t: DiagramT, format: For
   });
 }
 
-// Broker → F0 → F1 → F2, as far down as the trade paid someone
+// Rebate to share → F0 → F1 → F2, as far down as the trade paid someone
 function flowModel(trade: FlowTrade, t: DiagramT, format: Formatter): FlowModel | null {
   const steps = flowSteps(trade);
   const [first] = steps;
@@ -118,7 +118,7 @@ function flowModel(trade: FlowTrade, t: DiagramT, format: Formatter): FlowModel 
 
   const nodes = steps.map((step) => stepNode(trade, step, t));
   return {
-    sourceTitle: first.level === 'F0' ? t('source', { broker: trade.broker }) : t('branchSource'),
+    sourceTitle: first.level === 'F0' ? t('source') : t('branchSource'),
     sourceValue: t('sourceAmount', {
       amount: formatAmount(first.received),
       currency: trade.currency

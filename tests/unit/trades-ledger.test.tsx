@@ -268,7 +268,7 @@ describe('TradesListView agency ledger UI', () => {
   });
 
   it.each([
-    [TradeScope.EXCHANGE, 'trade.list.rebateGross'],
+    [TradeScope.EXCHANGE, 'trade.list.rebateToShare'],
     [TradeScope.BRANCH, 'trade.list.rebateBranch'],
     [undefined, 'trade.list.rebate<']
   ])('names whose amount the rebate column holds for scope %s', async (scope, label) => {

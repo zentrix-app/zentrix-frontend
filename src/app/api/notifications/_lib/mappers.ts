@@ -124,10 +124,10 @@ export function mapWithdrawal(w: RawWithdrawal): InAppNotification {
 }
 
 const OWN_TRADE_TITLE = 'Hoa hồng của bạn';
-// Without `mine` (older backend) rebateUsd is the gross rebate for F0, the branch's part for F1
+// Without `mine` (older backend) rebateUsd is the rebate to share for F0, the branch's part for F1
 const DEFAULT_TRADE_TITLE = 'Hoa hồng';
 const TRADE_TITLE_BY_ROLE: ReadonlyMap<string, string> = new Map([
-  ['F0', 'Sàn trả hoa hồng'],
+  ['F0', 'Hoa hồng để chia'],
   ['F1', 'Nhánh nhận hoa hồng']
 ]);
 const SHARE_STATE_COPY: ReadonlyMap<string, string> = new Map([

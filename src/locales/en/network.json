@@ -23,7 +23,7 @@
     "tree": {
       "ariaLabel": "Agent tree",
       "title": "Agent tree",
-      "hint": "Who joined under whom. Lots and money (USD) are all-time totals; R1 is the share of commission a branch receives.",
+      "hint": "Who joined under whom. Lots and money (USD) are all-time totals; R1 is the part of the rebate to share that a branch receives.",
       "viewAria": "View mode",
       "diagram": "Diagram",
       "list": "List",
@@ -75,13 +75,13 @@
     },
     "unlinked": {
       "title": "{count} unlinked traders",
-      "description": "{exchange} lists them under your account without an F1 agent. You keep 100%."
+      "description": "{exchange} lists them under your account without an F1 agent. You keep 100% of the rebate to share."
     },
     "detail": {
       "ariaLabel": "{name} details",
       "meta": "F1 · account <mono>{account}</mono> · joined {date}",
       "totalLots": "Total lots",
-      "branchPaid": "Paid to branch",
+      "branchPaid": "Rebate to share",
       "branchReceives": "{name}'s branch gets",
       "youKeep": "You keep",
       "viewTrades": "View branch trades"
@@ -102,14 +102,14 @@
       "unlinkedPill": "Unlinked",
       "totalLots": "Total lots",
       "youKeep": "You keep 100%",
-      "unlinkedDescription": "The broker’s data lists no F1 agent for {name}, so you keep the full exchange rebate.",
+      "unlinkedDescription": "The broker’s data lists no F1 agent for {name}, so you keep all of the rebate to share.",
       "viewTrades": "View trades"
     },
     "r1": {
       "label": "R1 deal",
       "current": "currently {rate}",
       "none": "no deal yet",
-      "previewTitle": "Per {base} USD the exchange pays {name}'s branch",
+      "previewTitle": "Per {base} USD of rebate to share from {name}'s branch",
       "youKeep": "You keep",
       "note": "Only applies to trades closed after saving.",
       "cancel": "Cancel",
@@ -219,7 +219,7 @@
       "r1": "R1 (%)",
       "r2": "R2 (%)",
       "lots": "Lots",
-      "branchPaid": "Broker paid branch (USD)",
+      "branchPaid": "Rebate to share (USD)",
       "branchReceived": "Branch received (USD)",
       "received": "Person received (USD)",
       "youKeep": "You keep (USD)"

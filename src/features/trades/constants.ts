@@ -64,9 +64,9 @@ export const SCOPE_BY_PERSONA: ReadonlyMap<ViewPersona, TradeScope> = new Map([
   [ViewPersona.F0, TradeScope.EXCHANGE],
   [ViewPersona.F1, TradeScope.BRANCH]
 ]);
-// What `rebateUsd` of a trade holds: the gross rebate for F0, the branch's part for F1, F2's own part
-export const REBATE_LABEL_KEY: Record<TradeScope, 'rebateGross' | 'rebateBranch' | 'rebate'> = {
-  [TradeScope.EXCHANGE]: 'rebateGross',
+// What `rebateUsd` of a trade holds: the rebate to share for F0, the branch's part for F1, F2's own part
+export const REBATE_LABEL_KEY: Record<TradeScope, 'rebateToShare' | 'rebateBranch' | 'rebate'> = {
+  [TradeScope.EXCHANGE]: 'rebateToShare',
   [TradeScope.BRANCH]: 'rebateBranch',
   [TradeScope.OWN]: 'rebate'
 };
